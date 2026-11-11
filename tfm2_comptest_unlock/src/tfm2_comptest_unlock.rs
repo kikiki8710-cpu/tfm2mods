@@ -353,6 +353,59 @@ fn log(s: &str) {
     }
 }
 
+// ── 화면 문구 한·영 (i18n, 2026-11-11 · 게임 0.7.2) ─────────────────────────────────────
+// 게임 언어가 한국어면 원래 문구 그대로(ko 값 = 원래 format! 리터럴과 글자까지 같음), 그 밖의 언어면 영어.
+//   영어 게임 폰트엔 한글 글리프가 없어 남은 한글은 □ 로 보인다 ⟹ 플레이어 눈에 보이는 문구는 전부 이 표를 거친다.
+//   (로그 문자열은 대상 아님.)
+// 판정 = custom_tier 방식: 게임 i18n 샘플 키에 한글이 있으면 ko, 아니면 en. 빈 값이면 ko(현행 유지).
+//   post_update(메인 스레드)에서 60프레임마다 + 노드 스폰 직전에 다시 본다(게임 중 언어 변경 대응).
+static LANG_KO: AtomicBool = AtomicBool::new(true);
+static LANG_TICK: AtomicU64 = AtomicU64::new(0);
+fn ko() -> bool { LANG_KO.load(Ordering::Relaxed) }
+fn lang_refresh(ctx: &StableClient<'_>) {
+    let sample = ctx.i18n("#asset/base/text/ui?main.champion_info.reset_tier").unwrap_or_default();
+    LANG_KO.store(sample.is_empty() || sample.chars().any(|c| ('\u{ac00}'..='\u{d7a3}').contains(&c)), Ordering::Relaxed);
+}
+fn lang_tick(ctx: &StableClient<'_>) {
+    if LANG_TICK.fetch_add(1, Ordering::Relaxed) % 60 == 0 { lang_refresh(ctx); }
+}
+/// 화면 문구 표. `{}` 자리는 `tf()` 가 순서대로 채운다.
+fn t(key: &str) -> &'static str {
+    let k = ko();
+    match key {
+        // 경기 수 선택(−/+) 가운데 라벨 — 폭 196px
+        "runs"     => if k { "한 번에 {}경기" } else { "{} matches at once" },
+        "runs_one" => if k { "한 번에 {}경기" } else { "{} match at once" },
+        // 기록탭 위 이번 회차 승패 집계 "블루 N : M 레드"
+        "blue"     => if k { "블루" } else { "Blue" },
+        "red"      => if k { "레드" } else { "Red" },
+        // 킬스코어 현황판 — 상태 줄
+        "ks_wrap"  => if k { "결과 정리 중  {} / {}" } else { "Processing results  {} / {}" },
+        "ks_run"   => if k { "경기 진행 중  {} / {} 완료" } else { "Matches in progress  {} / {} done" },
+        // 킬스코어 현황판 — 경기별 줄
+        "ks_wait"  => if k { "경기 {}   대기 중" } else { "Match {}   Waiting" },
+        "ks_done"  => if k { "경기 {}   {} : {}   완료" } else { "Match {}   {} : {}   Done" },
+        "ks_pct"   => if k { "경기 {}   {} : {}   {}%" } else { "Match {}   {} : {}   {}%" },
+        // 기록탭 범위 토글(color_selectable 폭 182px)
+        "hs_last"  => if k { "테스트 결과" } else { "Latest Results" },
+        "hs_all"   => if k { "모든 결과" } else { "All Results" },
+        _ => "",
+    }
+}
+/// `t(key)` 의 `{}` 를 args 로 순서대로 채운다(원래 `format!("…{}…", a)` 와 같은 출력).
+fn tf(key: &str, args: &[&dyn std::fmt::Display]) -> String {
+    let mut rest = t(key);
+    let mut out = String::with_capacity(rest.len() + 16);
+    let mut it = args.iter();
+    while let Some(p) = rest.find("{}") {
+        out.push_str(&rest[..p]);
+        if let Some(a) = it.next() { out.push_str(&a.to_string()); }
+        rest = &rest[p + 2..];
+    }
+    out.push_str(rest);
+    out
+}
+
 unsafe fn apply_one(p: &Patch) -> Result<String, String> {
     // rva 0 = 현재 게임버전에서 사이트 미해결(재핀 실패) → 패치 스킵. base+0 를 건드리지 않는다.
     if p.rva == 0 { return Ok("skip (0.5.3 미해결 사이트)".into()); }
@@ -2530,7 +2583,7 @@ fn scope_tick(ctx: &mut StableClient<'_>, popup: Option<&str>) {
     for i in 0..2 {
         let want = (i == 0 && page == 0) || (i == 1 && page == 3);
         uk::set_visible(ctx, ui_inject::RUNS_BOX_ID[i], want);
-        if want { uk::label_set(ctx, ui_inject::RUNS_VAL_ID[i], &format!("한 번에 {}경기", runs)); }
+        if want { uk::label_set(ctx, ui_inject::RUNS_VAL_ID[i], &tf(if runs == 1 { "runs_one" } else { "runs" }, &[&runs])); }
     }
     let on_history = unsafe {
         let node = RV_NODE.load(Ordering::Relaxed);
@@ -2546,6 +2599,18 @@ fn scope_tick(ctx: &mut StableClient<'_>, popup: Option<&str>) {
         uk::toggle_set(ctx, ui_inject::HS_LAST_ID, sc == 0);
         uk::toggle_set(ctx, ui_inject::HS_ALL_ID, sc == 1);
     }
+    // i18n: 범위 토글 문구는 스폰 때 박힌다 → 스폰 뒤 게임 언어가 바뀐 경우에만 다시 쓴다(언어 전환당 1회).
+    //   스폰 때 언어 그대로면(평상시) 아무것도 하지 않는다.
+    {
+        let cur = if ko() { 1u8 } else { 2u8 };
+        let sp = ui_inject::SPAWN_LANG.load(Ordering::Relaxed);
+        if sp != 0 && sp != cur {
+            for (id, key) in [(ui_inject::HS_LAST_ID, "hs_last"), (ui_inject::HS_ALL_ID, "hs_all")] {
+                if let Some(p) = uk::find(ctx, id) { let _ = ctx.ui_set_properties(&p, &format!("text: \"{}\";", t(key))); }
+            }
+            ui_inject::SPAWN_LANG.store(cur, Ordering::Relaxed);
+        }
+    }
     if show_wl {
         let n = M_N.load(Ordering::Relaxed) as usize;
         let (mut b, mut r) = (0u32, 0u32);
@@ -2553,11 +2618,11 @@ fn scope_tick(ctx: &mut StableClient<'_>, popup: Option<&str>) {
             match M_WIN[i].load(Ordering::Relaxed) { 2 => b += 1, 1 => r += 1, _ => {} }
         }
         for (id, txt, col) in [
-            (ui_inject::WL_BL_ID, "블루".to_string(),  ui_inject::COL_BLUE),
+            (ui_inject::WL_BL_ID, t("blue").to_string(), ui_inject::COL_BLUE),
             (ui_inject::WL_BN_ID, format!("{}", b),    ui_inject::COL_WHITE),
             (ui_inject::WL_C_ID,  ":".to_string(),     ui_inject::COL_DIM),
             (ui_inject::WL_RN_ID, format!("{}", r),    ui_inject::COL_WHITE),
-            (ui_inject::WL_RL_ID, "레드".to_string(),  ui_inject::COL_RED),
+            (ui_inject::WL_RL_ID, t("red").to_string(),  ui_inject::COL_RED),
         ] {
             uk::label_set(ctx, id, &txt);
             uk::label_set_color(ctx, id, uk::Rgba::hex(col));
@@ -2653,9 +2718,9 @@ fn killscore_overlay(ctx: &mut StableClient<'_>, popup: Option<&str>) {
     for i in 0..ui_inject::KS_MAX { uk::set_visible(ctx, &ui_inject::ks_id(i), show && i < n); }
     if !show { return; }
     let msg = if queued > 0 || done < n {
-        if done >= n { format!("결과 정리 중  {} / {}", HPUSH_HITS.load(Ordering::Relaxed).min(n as u64), n) }
-        else { format!("경기 진행 중  {} / {} 완료", done, n) }
-    } else { format!("결과 정리 중  {} / {}", HPUSH_HITS.load(Ordering::Relaxed).min(n as u64), n) };
+        if done >= n { tf("ks_wrap", &[&HPUSH_HITS.load(Ordering::Relaxed).min(n as u64), &n]) }
+        else { tf("ks_run", &[&done, &n]) }
+    } else { tf("ks_wrap", &[&HPUSH_HITS.load(Ordering::Relaxed).min(n as u64), &n]) };
     {
         let mut last = KS_LAST_MSG.lock().unwrap_or_else(|e| e.into_inner());
         if *last != msg { uk::label_set(ctx, ui_inject::KS_MSG_ID, &msg); *last = msg; }
@@ -2665,9 +2730,9 @@ fn killscore_overlay(ctx: &mut StableClient<'_>, popup: Option<&str>) {
         let t0 = M_T0[i].load(Ordering::Relaxed);
         let tick = M_TICK[i].load(Ordering::Relaxed);
         let fin = M_FIN[i].load(Ordering::Relaxed) != 0;
-        let line = if t0 == 0 { format!("경기 {}   대기 중", i + 1) }
-            else if fin { format!("경기 {}   {} : {}   완료", i + 1, b, r) }
-            else { let pct = ((tick.min(KS_TICK_FULL) * 100) / KS_TICK_FULL).min(99); format!("경기 {}   {} : {}   {}%", i + 1, b, r, pct) };
+        let line = if t0 == 0 { tf("ks_wait", &[&(i + 1)]) }
+            else if fin { tf("ks_done", &[&(i + 1), &b, &r]) }
+            else { let pct = ((tick.min(KS_TICK_FULL) * 100) / KS_TICK_FULL).min(99); tf("ks_pct", &[&(i + 1), &b, &r, &pct]) };
         let col = match M_WIN[i].load(Ordering::Relaxed) { 2 => ui_inject::COL_BLUE, 1 => ui_inject::COL_RED, _ => ui_inject::COL_DIM };
         let id = ui_inject::ks_id(i);
         uk::label_set(ctx, &id, &line);
@@ -4314,6 +4379,7 @@ impl StableExtension for CompTestExt {
     fn post_update(&self, ctx: &mut StableClient<'_>, _dt: u64) {
         let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         uk::frame_begin();
+        lang_tick(ctx);                                 // i18n: 게임 언어 재판정(60프레임마다)
         if CONC_PROBE_ON { tickmap_dump_periodic(); }   // (14) 틱맵 덤프 = UI 스레드 전용
         watch_tick();                                   // (20) 러너 상태 폴링(읽기 전용)
         resultview_tick();                              // (23) 결과화면 이탈 시 기록탭 원복

@@ -10,6 +10,8 @@
 //!   · 버프/너프 색칠 = 현재 brief vs 번들 시트 기본값(6 스탯) → 카드 `name` 라벨 color
 //! 흐름: 클라가 (config + 챔프별 [카테고리, stat_norm]) 을 `send_command("cta_apply")` → 서버가 성적 혼합·컷오프·쓰기·유니캐스트 → `cta_result` 이벤트.
 //! 설정 = mods\custom_tier_assignment\custom_tier_assignment.cfg (key=value).
+//! 문구 = 소스 내장 한·영 표(`t()`) + 게임 언어 판정(`lang_tick` · 샘플 키 한글 유무). ★0.7.2 i18n(11-11): 서버 결과 토스트도 표/분기로 · 판정을 뷰 열 때 1회 →
+//!   메인 씬 60프레임마다로 넓힘 · 언어가 바뀌면 스폰 노드 재생성.
 #![allow(dead_code)]
 use mod_api_stable::{declare_stable_mod, ClientSceneKindV1, CommandResultV1, LogLevel, RecordKindV1, StableClient, StableCommand, StableExtension, StableHost, StableMod, StableServerCtx, StableServerExtension};
 use serde_json::Value;
@@ -165,6 +167,15 @@ fn log(s: &str) {
 }
 fn ko() -> bool { LANG_KO.load(Ordering::Relaxed) }
 static LANG_KO: AtomicBool = AtomicBool::new(true);
+/// ★0.7.2 i18n(11-11): ~~뷰가 열릴 때 1회만 판정~~ → 메인 씬에서 60프레임마다도 판정(단축키·매일 자동 적용 = 뷰 밖에서도 서버 결과 문구가 나간다 ·
+///   게임 중 언어 변경). 빈 값이면 직전 판정 유지(시작값 ko). ko↔en 이 바뀌면 true → 스폰 노드(문구가 스폰 시점 언어로 박힘)를 다시 만든다.
+static LANG_DIRTY: AtomicBool = AtomicBool::new(false);
+fn lang_tick(ctx: &StableClient<'_>) {
+    let sample = ctx.i18n("#asset/base/text/ui?main.champion_info.reset_tier").unwrap_or_default();
+    if sample.is_empty() { return; }
+    let k = sample.chars().any(|c| ('\u{ac00}'..='\u{d7a3}').contains(&c));
+    if LANG_KO.swap(k, Ordering::Relaxed) != k { LANG_DIRTY.store(true, Ordering::Relaxed); }
+}
 fn t(key: &str) -> &'static str {
     let k = ko();
     match key {
@@ -192,6 +203,11 @@ fn t(key: &str) -> &'static str {
         "patch_mode" => if k { "성적 범위" } else { "Scope" }, "patch_cur" => if k { "현재 시즌" } else { "Current" }, "patch_all" => if k { "전체" } else { "All" },
         "reset" => if k { "기본값 복원" } else { "Restore Defaults" },
         "hint" => if k { "값 바꾼 뒤 나만의 티어 분류 버튼(또는 grave 키)을 다시 누르면 적용" } else { "Press Assign Custom Tiers (or the grave key) again to apply" },
+        // ★0.7.2 i18n(11-11): 서버 결과 토스트(구 서버 리터럴 → 표)
+        "err_panic" => if k { "오류: 서버 패닉" } else { "Error: server panic" },
+        "err_no_champ" => if k { "오류: 챔피언 0개" } else { "Error: 0 champions" },
+        "err_no_team" => if k { "오류: 팀 없음" } else { "Error: no team" },
+        "sync_later" => if k { " (화면 반영은 다음 진행 시)" } else { " (shown after next Proceed)" },
         _ => "",
     }
 }
@@ -368,6 +384,7 @@ impl StableExtension for Ext {
             let evs = ctx.input_events();
             if !evs.is_empty() && !KEY_LOGGED.load(Ordering::Relaxed) { log(&format!("input_events 표본: {:?}", evs.iter().map(|e| (e.kind, e.key.clone())).take(4).collect::<Vec<_>>())); if evs.len() >= 1 { KEY_LOGGED.store(true, Ordering::Relaxed); } }
             if ctx.client_scene_kind() != Some(ClientSceneKindV1::Main) { deactivate(); return; }
+            if f % 60 == 0 { lang_tick(ctx); }
             if evs.iter().any(|e| e.kind == Some(mod_api_stable::InputEventKindV1::KeyPressed) && matches!(e.key.as_str(), "Backquote" | "Grave" | "`" | "Backtick")) { APPLY_REQ.store(true, Ordering::Relaxed); }
             // 매일 자동
             if let (Some((y, m, d)), true) = (ctx.game_date(), ctx.ui_exists("main.top.right")) {
@@ -395,11 +412,15 @@ impl StableExtension for Ext {
             if !ACTIVE.swap(true, Ordering::Relaxed) {
                 log("champion_info 뷰 활성");
                 // 언어: 게임 텍스트로 판정
-                let sample = ctx.i18n("#asset/base/text/ui?main.champion_info.reset_tier").unwrap_or_default();
-                LANG_KO.store(sample.is_empty() || sample.chars().any(|c| ('\u{ac00}'..='\u{d7a3}').contains(&c)), Ordering::Relaxed);
+                lang_tick(ctx);
                 *TINTS.lock().unwrap_or_else(|e| e.into_inner()) = Some(compute_tints(ctx));
             }
             let (b_cls, b_cfg, b_col, panel, tst) = (format!("{}.cta_btn", ACTIONS), format!("{}.cta_cfg", ACTIONS), format!("{}.cta_color", ACTIONS), format!("{}.cta_panel", VIEW), format!("{}.data.cta_toast", VIEW));
+            // ★0.7.2 i18n: 언어가 ko↔en 으로 바뀌었으면 스폰 5개를 한꺼번에 지운다 → 바로 아래(cta_btn 없음) 가 새 언어로 5개를 다시 스폰(클릭 핸들러는 경로 키라 그대로 유효).
+            if LANG_DIRTY.swap(false, Ordering::Relaxed) {
+                log("게임 언어 변경 → 버튼·패널·토스트 재스폰");
+                for n in [&b_cls, &b_cfg, &b_col, &panel, &tst] { if ctx.ui_exists(n) { ctx.ui_remove_node(n); } }
+            }
             if !ctx.ui_exists(&b_cls) {
                 let o1 = ctx.ui_spawn_source(ACTIONS, &btn("cta_btn", 790, 200, t("classify")));
                 let o2 = ctx.ui_spawn_source(ACTIONS, &btn("cta_cfg", 1000, 96, t("settings")));
@@ -525,7 +546,7 @@ impl StableServerExtension for Srv {
     log("[t][server] 명령 수신");
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| apply(ctx, cmd)));
     log(&format!("[t][server] apply {}ms", t0.elapsed().as_millis()));
-        let msg = match r { Ok(m) => m, Err(_) => "오류: 서버 패닉".to_string() };
+        let msg = match r { Ok(m) => m, Err(_) => t("err_panic").to_string() };
         log(&format!("[server] {}", msg));
         ctx.emit_event(reply, EVT, msg.as_bytes());
         CommandResultV1::Handled
@@ -537,8 +558,9 @@ fn apply(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
     let c = Config::decode(lines.next().unwrap_or(""));
     let mut rows: Vec<(String, usize, f32)> = Vec::new();
     for l in lines { let parts: Vec<&str> = l.split('\t').collect(); if parts.len() == 3 { if let (Ok(cat), Ok(s)) = (parts[1].parse::<usize>(), parts[2].parse::<f32>()) { rows.push((parts[0].to_string(), cat.min(4), s)); } } }
-    let n = rows.len(); if n == 0 { return "오류: 챔피언 0개".into(); }
-    let Some(team) = cmd.sender_team_id else { return "오류: 팀 없음".into() };
+    // ★0.7.2 i18n: 결과 토스트 문구 = 클라가 판정해 둔 언어(ko()) — 한국어는 구 리터럴 그대로(t() 표 · 아래 분기).
+    let n = rows.len(); if n == 0 { return t("err_no_champ").into(); }
+    let Some(team) = cmd.sender_team_id else { return t("err_no_team").into() };
     // 성적 혼합
     let mut scores: Vec<f32> = rows.iter().map(|r| r.2).collect();
     let mut live_note = String::new();
@@ -553,7 +575,7 @@ fn apply(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
         let a = c.live_weight.clamp(0.0, 1.0);
         let bw = c.winban.clamp(0.0, 1.0);
         for i in 0..n { let emp = bw * p_wr[i] + (1.0 - bw) * p_br[i]; scores[i] = (1.0 - a) * rows[i].2 + a * emp; }
-        live_note = format!(" · 성적 {}대회 {}세트", comps, sets);
+        live_note = if ko() { format!(" · 성적 {}대회 {}세트", comps, sets) } else { format!(" · results: {} competitions, {} sets", comps, sets) };
     }
     // 컷오프
     let mut tiers: Vec<(String, &str)> = Vec::new();
@@ -576,11 +598,12 @@ fn apply(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
     for (name, tier) in &tiers { map.insert(name.clone(), Value::String(tier.to_string())); cnt[match *tier { "S" => 0, "A" => 1, "B" => 2, "C" => 3, _ => 4 }] += 1; }
     let body = Value::Object(map).to_string();
     let ok = ctx.team_set_json(team, "champion_tiers", &body);
-    if !ok { return format!("오류: champion_tiers 쓰기 거부({}B)", body.len()); }
+    if !ok { return if ko() { format!("오류: champion_tiers 쓰기 거부({}B)", body.len()) } else { format!("Error: champion_tiers write rejected ({}B)", body.len()) }; }
     let ts = std::time::Instant::now();
-    let sync = match team_sync::unicast_team(ctx, team) { Ok(m) => { log(&format!("[server] sync: {}", m)); "" } Err(e) => { log(&format!("[server] sync 실패: {}", e)); " (화면 반영은 다음 진행 시)" } };
+    let sync = match team_sync::unicast_team(ctx, team) { Ok(m) => { log(&format!("[server] sync: {}", m)); "" } Err(e) => { log(&format!("[server] sync 실패: {}", e)); t("sync_later") } };
     log(&format!("[t][server] set_json+sync {}ms", ts.elapsed().as_millis()));
-    format!("티어 {}개 적용: S{} A{} B{} C{} D{}{}{}", n, cnt[0], cnt[1], cnt[2], cnt[3], cnt[4], live_note, sync)
+    if ko() { format!("티어 {}개 적용: S{} A{} B{} C{} D{}{}{}", n, cnt[0], cnt[1], cnt[2], cnt[3], cnt[4], live_note, sync) }
+    else { format!("Applied {} tiers: S{} A{} B{} C{} D{}{}{}", n, cnt[0], cnt[1], cnt[2], cnt[3], cnt[4], live_note, sync) }
 }
 
 fn init(host: &StableHost) -> StableMod {
@@ -594,3 +617,23 @@ fn init(host: &StableHost) -> StableMod {
     d
 }
 declare_stable_mod!(init);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const KEYS: &[&str] = &["classify", "settings", "color_on", "color_off", "title", "sec_cutoff", "desc_cutoff", "cut_s", "cut_a", "cut_b", "cut_c", "sec_weights", "desc_weights",
+        "damage", "hp", "defence", "mr", "move", "as", "range", "sec_level", "desc_level", "level", "sec_method", "desc_method", "cross", "cross_cat", "cross_all", "auto", "on", "off",
+        "sec_live", "desc_live", "live_weight", "winban", "patch_mode", "patch_cur", "patch_all", "reset", "hint", "err_panic", "err_no_champ", "err_no_team", "sync_later"];
+    fn hangul(s: &str) -> bool { s.chars().any(|c| ('\u{ac00}'..='\u{d7a3}').contains(&c)) }
+    /// 정적 상태(LANG_KO)를 바꾸므로 테스트 하나에 몰아 둔다.
+    #[test]
+    fn ko_unchanged_en_no_hangul() {
+        LANG_KO.store(true, Ordering::Relaxed);
+        for (k, v) in [("err_panic", "오류: 서버 패닉"), ("err_no_champ", "오류: 챔피언 0개"), ("err_no_team", "오류: 팀 없음"), ("sync_later", " (화면 반영은 다음 진행 시)")] { assert_eq!(t(k), v, "{k}"); }
+        for &k in KEYS { assert!(!t(k).is_empty(), "ko {k} 비어 있음"); }
+        LANG_KO.store(false, Ordering::Relaxed);
+        for &k in KEYS { assert!(!t(k).is_empty() && !hangul(t(k)), "en {k}: {}", t(k)); }
+        assert!(!hangul(&panel_src()), "패널 소스에 한글");
+        LANG_KO.store(true, Ordering::Relaxed);
+    }
+}

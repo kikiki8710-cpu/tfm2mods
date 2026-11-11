@@ -113,6 +113,7 @@ fn ct_label_align(id: &str, x: u32, y: u32, w: u32, size: u32, align: &str) -> S
 x: {}px; y: {}px; width: {}px; height: 30px; align_x: {}; align_y: Center; \
 text: \"\"; size: {}; }}", id, x, y, w, align, size)
 }
+// 문구 = crate::t("hs_last"/"hs_all") — ko 는 원래 "테스트 결과"/"모든 결과" 그대로, 그 밖의 언어는 영어(i18n 2026-11-11).
 fn ct_scope_toggle() -> String {
     format!("{}:color {{ visible: false; x: 820px; y: 62px; width: 372px; height: 40px; \
 padding: {{ left: 4px; right: 4px; top: 4px; bottom: 4px; }} \
@@ -120,11 +121,14 @@ color: #4a4c56ff; stroke: 1; back_color: #00000000; \
 rounding: Uniform {{ rounding: 8; }} \
 child_type: LeftToRight {{ spacing: 0px; }} \
 #{}:color_selectable {{ @\"asset/base/style/main#strategy_option\"; width: 182px; height: 32px; \
-label: {{ size: 16; }} selected_label: {{ size: 16; }} text: \"테스트 결과\"; }} \
+label: {{ size: 16; }} selected_label: {{ size: 16; }} text: \"{}\"; }} \
 #{}:color_selectable {{ @\"asset/base/style/main#strategy_option\"; width: 182px; height: 32px; \
-label: {{ size: 16; }} selected_label: {{ size: 16; }} text: \"모든 결과\"; }} }}",
-        HS_BOX_ID, HS_LAST_ID, HS_ALL_ID)
+label: {{ size: 16; }} selected_label: {{ size: 16; }} text: \"{}\"; }} }}",
+        HS_BOX_ID, HS_LAST_ID, crate::t("hs_last"), HS_ALL_ID, crate::t("hs_all"))
 }
+/// 범위 토글을 스폰할 때의 언어(0 = 아직 스폰 안 함 / 1 = ko / 2 = 그 밖). 스폰 뒤 게임 언어가 바뀌면
+///   scope_tick 이 토글 문구만 다시 쓴다(라벨류는 매 프레임 label_set 이라 자동으로 따라간다).
+pub static SPAWN_LANG: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
 /// ★경기 수 선택 — 준비 화면에서 1~10을 즉석으로 고른다.
 ///   ⚠**드롭다운(`:dropdown`)은 쓸 수 없다**: `.ui`에 항목(items)을 선언하는 문법이 없고 게임 코드가
@@ -300,6 +304,8 @@ fn loader_body(path: *const u8, len: usize, r: usize) {
 pub fn ensure_spawned(ctx: &mut mod_api_stable::StableClient<'_>, popup: &str) {
     let marker = format!("{}.{}", popup, KS_MSG_ID);
     if ctx.ui_exists(&marker) { return; }
+    crate::lang_refresh(ctx);   // 스폰 직전 언어 재판정(토글 문구가 스폰 때 박힌다)
+    SPAWN_LANG.store(if crate::ko() { 1 } else { 2 }, Ordering::Relaxed);
     let mut n = 0usize;
     let mut frags: Vec<String> = Vec::new();
     frags.push(ct_label(KS_MSG_ID, 150, 20));

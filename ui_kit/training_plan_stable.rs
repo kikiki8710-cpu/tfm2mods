@@ -216,3 +216,46 @@ pub fn apply(ctx: &StableServerCtx<'_>, team_id: usize, set: &[(u64, String)], c
         Ok(format!("team {} 훈련 챔피언 {}명 기록(유지 {} · 삭제 {} · items {}→{} · delegated {}→0 · 유니캐스트 OK)", team_id, inserted, kept, clear.len(), items_before, items_tmp, delegated_before))
     }
 }
+
+/// ★0.7.2 i18n(11-11): `apply` 가 돌려준 Ok/Err 문구(한국어 · 로그엔 그대로 쓴다)를 **비-한국어 게임 화면**에 띄울 때의 영어판.
+///   소비 모드(training_view_plus)는 실패 시 「오류: {이유}」 를 패널 상태줄에 보인다 → 영어 게임 폰트엔 한글 글리프가 없어 □ 로 보였다.
+///   방식 = `apply` 문구의 고정 조각을 순서대로 치환(동적 부분 = 숫자·hex·영문이라 그대로 남는다) → 표에 없는 한글이 남으면 '?' 로(화면 한글 0 보장).
+///   ⚠`apply` 의 문구를 바꾸거나 더하면 이 표도 같이 고칠 것(빠뜨려도 크래시는 없고 그 조각만 '?' 로 보인다).
+pub fn reason_en(reason: &str) -> String {
+    // 긴 조각 먼저(짧은 조각이 긴 조각의 일부를 먼저 먹지 않게).
+    const MAP: [(&str, &str); 22] = [
+        ("서버 DB 는 교체됨(", "server DB updated ("),
+        (") 그러나 응답 tag ", ") but response tag "),
+        (" 예상 밖 — 클라 반영은 다음 진행 시", " unexpected — screen updates after next Proceed"),
+        (") 그러나 send 실패(", ") but send failed ("),
+        (" 의 훈련 계획 노드 없음(순회 ", ": training plan node not found (walked "),
+        ("송신자 addr", "sender addr"),
+        ("센티널 노드", "sentinel node"),
+        ("센티널", "sentinel"),
+        ("노드", "node"),
+        (" 코드 읽기 불가", " code unreadable"),
+        (" 읽기 불가", " unreadable"),
+        (" 이상 ", " invalid "),
+        ("가드① 실패", "guard 1 failed"),
+        ("가드② 실패", "guard 2 failed"),
+        ("가드③ 실패", "guard 3 failed"),
+        (" 진입 ", " entry "),
+        ("≠ 기대", "!= expected"),
+        (" 실패", " failed"),
+        // Ok 문구(로그용 — 화면에 갈 일은 없지만 같이)
+        (" 훈련 챔피언 ", " training champions "),
+        ("명 기록(유지 ", " written (kept "),
+        (" · 삭제 ", " · cleared "),
+        (" · 유니캐스트 OK)", " · unicast OK)"),
+    ];
+    let mut s = reason.to_string();
+    for (k, e) in MAP { if s.contains(k) { s = s.replace(k, e); } }
+    // 표에 없는 한글·원문자(①②③ — 영어 폰트에 없을 수 있음)는 연속 구간마다 '?' 하나로.
+    let mut out = String::with_capacity(s.len());
+    let mut in_bad = false;
+    for c in s.chars() {
+        let bad = ('\u{ac00}'..='\u{d7a3}').contains(&c) || ('\u{1100}'..='\u{11ff}').contains(&c) || ('\u{3130}'..='\u{318f}').contains(&c) || ('\u{2460}'..='\u{24ff}').contains(&c);
+        if bad { if !in_bad { out.push('?'); } in_bad = true; } else { out.push(c); in_bad = false; }
+    }
+    out
+}

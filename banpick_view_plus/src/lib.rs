@@ -452,10 +452,50 @@ fn pack_rows(il: &Illust) -> Vec<(String, String, Option<u32>)> {
     }
     out
 }
-fn pack_row_label(row: &(String, String, Option<u32>), ko: bool) -> String {
-    let (_, raw, n) = row;
-    let base = if raw.is_empty() { (if ko { "내 그림" } else { "My art" }).to_string() } else { raw.split(" (").next().unwrap_or(raw).trim().to_string() };
-    match n { Some(n) if ko => format!("{} (대체{})", base, n), Some(n) => format!("{} (alt{})", base, n), None => base }
+// ───────── 화면 문구(i18n · 11-11) ─────────
+/// 게임 언어 = custom_tier 방식: 게임 샘플 키에 한글이 있으면 ko, 빈 값이면 ko(현행 유지). 밴픽 진입·설정 패널이 열려 있는 동안 주기적으로 다시 본다.
+static LANG_KO: AtomicBool = AtomicBool::new(true);
+fn ko() -> bool { LANG_KO.load(Ordering::Relaxed) }
+fn is_hangul(c: char) -> bool { ('\u{ac00}'..='\u{d7a3}').contains(&c) || ('\u{1100}'..='\u{11ff}').contains(&c) || ('\u{3130}'..='\u{318f}').contains(&c) }
+fn refresh_lang(ctx: &StableClient<'_>) {
+    let sample = ctx.i18n("#asset/base/text/ui?main.champion_info.reset_tier").unwrap_or_default();
+    LANG_KO.store(sample.is_empty() || sample.chars().any(is_hangul), Ordering::Relaxed);
+}
+/// 소스 내장 한·영 표 = `text/bvp.i18n` 을 못 읽을 때(머지 실패·키 없음)의 폴백. ★ko 값은 bvp.i18n 의 ko 와 글자까지 같아야 한다.
+fn t_builtin(key: &str) -> &'static str {
+    let k = ko();
+    match key {
+        "pack_myart" => if k { "내 그림" } else { "My art" },
+        "pack_alt" => if k { "대체" } else { "alt" },
+        "pack_none" => if k { "적용 가능한 팩 없음" } else { "No packs available" },
+        "pack_select" => if k { "스플래시 아트 팩 선택..." } else { "Select pack..." },
+        _ => "",
+    }
+}
+/// 모드 문구 = `#asset/base/text/ui?banpick_view_plus.<key>`(bvp.i18n merge · 언어별 블록) → 못 읽으면 내장 표.
+fn tr(ctx: &StableClient<'_>, key: &str) -> String {
+    ctx.i18n(&format!("#asset/base/text/ui?banpick_view_plus.{}", key))
+        .filter(|s| !s.is_empty() && !s.starts_with('#') && !s.contains("banpick_view_plus."))
+        .unwrap_or_else(|| t_builtin(key).to_string())
+}
+/// 팩 버튼·풀다운 문구(설정 패널이 열려 있는 틱마다 읽는다).
+struct PackTxt { ko: bool, my_art: String, alt: String }
+/// 영어 화면용 팩 표시명: 표시명(= 다른 모드 mod_info `name`, 예 「밴픽 일러스트 (Ban/Pick Illust)」)의 앞부분에 한글이 있으면
+///   괄호 안 영문을, 그것도 한글이면 팩 id(폴더명)를 쓴다(영어 폰트엔 한글 글리프가 없어 □ 로 보인다).
+fn en_pack_name(id: &str, raw: &str) -> String {
+    let has_ko = |s: &str| s.chars().any(is_hangul);
+    let head = raw.split(" (").next().unwrap_or(raw).trim();
+    if !has_ko(head) { return head.to_string(); }
+    if let Some(i) = raw.find(" (") {
+        let inner = raw[i + 2..].split(')').next().unwrap_or("").trim();
+        if !inner.is_empty() && !has_ko(inner) { return inner.to_string(); }
+    }
+    id.to_string()
+}
+fn pack_row_label(row: &(String, String, Option<u32>), tx: &PackTxt) -> String {
+    let (id, raw, n) = row;
+    let base = if raw.is_empty() { tx.my_art.clone() } else if tx.ko { raw.split(" (").next().unwrap_or(raw).trim().to_string() } else { en_pack_name(id, raw) };
+    match n { Some(n) => format!("{} ({}{})", base, tx.alt, n), None => base }
 }
 fn apply_pack_row(il: &Illust, row: &(String, String, Option<u32>)) {
     let (pack, _, n) = row;
@@ -631,6 +671,7 @@ impl StableExtension for Ext {
             if !ACTIVE.swap(true, Ordering::Relaxed) {
                 DIAG.store(mod_dir().map(|d| std::path::Path::new(&format!(r"{}\bp_diag.flag", d)).exists()).unwrap_or(false), Ordering::Relaxed);
                 log("밴픽 화면 활성");
+                refresh_lang(ctx); // ★11-11 i18n: 밴픽 진입마다 게임 언어 재판정
                 *AXES.lock().unwrap_or_else(|e| e.into_inner()) = Some(compute_axes(ctx));
                 *NAME_COLOR.lock().unwrap_or_else(|e| e.into_inner()) = None;
                 *LAST_LAYOUT.lock().unwrap_or_else(|e| e.into_inner()) = (-1.0, -1.0);
@@ -748,22 +789,23 @@ impl StableExtension for Ext {
                     set_vis(ctx, &format!("{}.{}.on", PANEL, btn), on); set_vis(ctx, &format!("{}.{}.off", PANEL, btn), !on);
                 }
                 let bg_cands = flat_cands(&il, "bg").len();
-                let title = ctx.ui_text(&format!("{}.title", PANEL)).unwrap_or_default();
-                let ko = title.contains("환경설정");
+                // ★11-11 i18n: ~~패널 제목에 「환경설정」이 있으면 ko~~ → 공통 언어 판정(LANG_KO) + bvp.i18n 키. 패널이 열려 있는 동안 1초마다 언어 재확인.
+                if f % 60 == 0 { refresh_lang(ctx); }
+                let tx = PackTxt { ko: ko(), my_art: tr(ctx, "pack_myart"), alt: tr(ctx, "pack_alt") };
                 let bg_label = if bg_cands == 0 { "0".to_string() } else { let cur = chosen_key(&il, "bg"); let c = flat_cands(&il, "bg"); let pos = cur.as_deref().and_then(|k| c.iter().position(|x| x == k)).unwrap_or(0); format!("{}/{}", pos + 1, c.len()) };
                 ctx.ui_set_text(&format!("{}.bp_bg_cycle.idx", PANEL), &bg_label);
                 let staged = *STAGED.lock().unwrap_or_else(|e| e.into_inner());
                 let rows = pack_rows(&il);
                 let pack_label = match staged {
-                    Some(i) => rows.get(i).map(|r| pack_row_label(r, ko)).unwrap_or_default(),
-                    None if rows.is_empty() => (if ko { "적용 가능한 팩 없음" } else { "No packs available" }).to_string(),
-                    None => (if ko { "스플래시 아트 팩 선택..." } else { "Select pack..." }).to_string(),
+                    Some(i) => rows.get(i).map(|r| pack_row_label(r, &tx)).unwrap_or_default(),
+                    None if rows.is_empty() => tr(ctx, "pack_none"),
+                    None => tr(ctx, "pack_select"),
                 };
                 ctx.ui_set_text(&format!("{}.bp_pack_cycle.label", PANEL), &pack_label);
                 set_vis(ctx, &format!("{}.skin_pack_caption", PANEL), false);
                 set_vis(ctx, &format!("{}.bp_skin_pack_cycle", PANEL), false);
                 for (btn, dis) in [("bp_follow_toggle", !c.show_bg), ("bp_bg_cycle", !(c.show_bg && bg_cands >= 2)), ("bp_pack_cycle", rows.len() < 2)] { ctx.ui_set_properties(&format!("{}.{}", PANEL, btn), &format!("disabled: {};", dis)); }
-                draw_pack_list(ctx, &rows, staged, ko);
+                draw_pack_list(ctx, &rows, staged, &tx);
             }
             // ── 픽 슬롯 챔피언: done.name 은 **선수 이름**이라 못 쓴다(0.6.0 실측). 카드 그리드의 `blue`/`red` 오버레이(픽 표시)가 새로 켜진
             //    챔피언과 새로 `done` 이 된 슬롯을 같은 틱에서 짝지운다(픽 순서 = 슬롯 완료 순서). 늦게 켠 경우엔 남은 것끼리 순서대로.
@@ -1147,7 +1189,7 @@ const PACK_ROW_H: usize = 34;
 const PACK_LIST_MAX_ROWS: usize = 8;
 const PACK_LIST_Y: usize = 362;
 const PANEL_H: usize = 412;
-fn draw_pack_list(ctx: &mut StableClient<'_>, rows: &[(String, String, Option<u32>)], staged: Option<usize>, ko: bool) {
+fn draw_pack_list(ctx: &mut StableClient<'_>, rows: &[(String, String, Option<u32>)], staged: Option<usize>, tx: &PackTxt) {
     let lp = format!("{}.bp_pack_list", PANEL);
     let sv = format!("{}.list", lp);
     let open = PACK_LIST_OPEN.load(Ordering::Relaxed) && rows.len() >= 2;
@@ -1155,7 +1197,7 @@ fn draw_pack_list(ctx: &mut StableClient<'_>, rows: &[(String, String, Option<u3
         if !ctx.ui_exists(&format!("{}.bp_pack_row_0", sv)) {
             let mut ok = 0;
             for (i, r) in rows.iter().enumerate() {
-                let t = pack_row_label(r, ko).replace('\\', "").replace('"', "'");
+                let t = pack_row_label(r, tx).replace('\\', "").replace('"', "'");
                 let src = format!("bp_pack_row_{i}:color_icon_button {{ @\"asset/base/style/main#tertiary_button\"; z: 952; x: 0px; y: {y}px; width: 276px; height: 32px;\n  #label:label {{ @\"asset/base/style/main#label\"; z: 953; ignore_event: true; x: 10px; width: 256px; height: 100%; size: 14; color: #e8e8e8ff; align_y: Center; text: \"{t}\"; }}\n}}", i = i, y = i * PACK_ROW_H, t = t);
                 if ctx.ui_spawn_source(&sv, &src) { ok += 1; }
             }

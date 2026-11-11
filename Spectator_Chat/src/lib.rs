@@ -7,6 +7,8 @@
 //!   · **재생 커서 = 화면 `game_time.value` 라벨("MM:SS")** ×30 + 라벨 변경 후 경과 ms 보간. (sim 은 재생보다 앞서 달린다 → tick 게이트로 표시.)
 //!   · 패널 = `ingame` 루트에 `sc_panel` 스폰(배경·헤더·줄 라벨 20). 드래그/리사이즈 = Win32 커서·좌클릭 폴링 → `ui_set_properties(x/y/width/height)`.
 //!   · 문구/닉/메시지 생성 = 원작 그대로(`phrases.rs`, `chat_lines.txt` 핫리로드).
+//!   · i18n(2026-11-11): 게임 언어가 ko 가 아니면 영어(내장 `default_phrases_en`·영어 닉·`t()` 표). 판정 = `refresh_lang`(활성 시 + 2초마다).
+//!     영어일 땐 `chat_lines_en.txt` → 한글 없는 `chat_lines.txt` → 내장 영어 순(한글이 든 배포본 chat_lines.txt 는 쓰지 않는다).
 //! 설정 = mods\Spectator_Chat\Spectator_Chat.cfg (x,y,w,h,visible).
 #![allow(dead_code)]
 use mod_api_stable::{declare_stable_mod, LogLevel, SimOriginKindV1, StableClient, StableExtension, StableHost, StableMatchHook, StableMod, StableSim};
@@ -208,6 +210,30 @@ static DRAG: Mutex<Option<(u8, f32, f32, f32, f32, f32, f32)>> = Mutex::new(None
 static LAST_PRESS: AtomicBool = AtomicBool::new(false);
 static LAST_BUF: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
+// ───────── 언어 (i18n, 2026-11-11) ─────────
+static FULL_REBUILD: AtomicBool = AtomicBool::new(false);
+/// 게임 언어 판정(공통 규칙 = custom_tier 방식): 게임 i18n 샘플 키에 한글이 있으면 ko, 없으면 en. 빈 값이면 ko(현행 유지).
+fn detect_en(ctx: &StableClient<'_>) -> bool {
+    let s = ctx.i18n("#asset/base/text/ui?main.champion_info.reset_tier").unwrap_or_default();
+    !(s.is_empty() || s.chars().any(|c| ('\u{ac00}'..='\u{d7a3}').contains(&c)))
+}
+/// 언어가 바뀌었으면 문구를 새 언어로 다시 읽고, 이미 만든 채팅 줄(옛 언어)을 버려 새 언어로 다시 만든다.
+fn refresh_lang(ctx: &mut StableClient<'_>) {
+    let en = detect_en(ctx);
+    if LANG_EN.swap(en, Ordering::Relaxed) == en { return; }
+    log(&format!("언어 변경 → {}", if en { "en" } else { "ko" }));
+    ensure_phrases();
+    let had = { let mut i = INDEX.lock().unwrap_or_else(|e| e.into_inner()); let h = !i.is_empty(); i.clear(); h };
+    if had { FULL_REBUILD.store(true, Ordering::Relaxed); }
+    CHEER.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    *NAMES.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    BUILT_GEN.store(0, Ordering::Relaxed); BUILT_N.store(0, Ordering::Relaxed);
+    if ctx.ui_exists(PANEL) {
+        ctx.ui_set_text(&format!("{}.title", PANEL), t("title"));
+        ctx.ui_set_text(&format!("{}.grip", PANEL), t("grip"));
+    }
+}
+
 fn parse_game_time(s: &str) -> Option<i64> { let (m, sec) = s.trim().split_once(':')?; Some((m.trim().parse::<i64>().ok()? * 60 + sec.trim().parse::<i64>().ok()?) * TICKS_PER_SEC) }
 fn lines_for_height(h: f32) -> usize { (((h - HEADER_H - PAD * 2.0) / (LINE_H + LINE_GAP)).floor() as usize).clamp(1, LINE_SLOTS) }
 fn champ_display(ctx: &StableClient<'_>, id: &str) -> String { ctx.i18n(&format!("#asset/base/text/champion?description.{}.name", id)).filter(|s| !s.is_empty()).unwrap_or_else(|| id.to_string()) }
@@ -265,7 +291,7 @@ fn rebuild(ctx: &StableClient<'_>, played: i64) {
         if used[i] { continue; }
         let (t0, p0, k0) = cc[i]; let team0 = team_of(&p0); let mut ids = vec![p0]; used[i] = true;
         for j in (i + 1)..cc.len() { if used[j] { continue; } if cc[j].0 > t0 + 30 { break; } if team_of(&cc[j].1) == team0 && !ids.contains(&cc[j].1) { ids.push(cc[j].1); used[j] = true; } }
-        if ids.len() >= 2 { let kind = match k0 { 1 => "스턴", 0 => "에어본", _ => "속박" }; let cnt = 2 + rng() % 2; for jj in 0..cnt { let who = name(&ids[rng() % ids.len()]); nidx.push(Indexed { tick: t0 + jj as i64 * SPREAD, text: msg_cc(ids.len(), kind, jj % 2 == 0, &who) }); } }
+        if ids.len() >= 2 { let kind = match k0 { 1 => t("cc_stun"), 0 => t("cc_airborne"), _ => t("cc_bind") }; let cnt = 2 + rng() % 2; for jj in 0..cnt { let who = name(&ids[rng() % ids.len()]); nidx.push(Indexed { tick: t0 + jj as i64 * SPREAD, text: msg_cc(ids.len(), kind, jj % 2 == 0, &who) }); } }
     }
     nidx.sort_by_key(|m| m.tick);
     // 잡담·응원
@@ -281,8 +307,11 @@ fn rebuild(ctx: &StableClient<'_>, played: i64) {
     nidx.extend(amb); nidx.sort_by_key(|m| m.tick);
     let mut prev = i64::MIN; for m in nidx.iter_mut() { if m.tick < prev + SPREAD { m.tick = prev + SPREAD; } prev = m.tick; }
     let mut index = INDEX.lock().unwrap_or_else(|e| e.into_inner());
-    index.retain(|m| m.tick <= played);
-    index.extend(nidx.into_iter().filter(|m| m.tick > played));
+    if FULL_REBUILD.swap(false, Ordering::Relaxed) { index.clear(); index.extend(nidx); } // 경기 도중 언어 변경 → 지난 줄까지 새 언어로
+    else {
+        index.retain(|m| m.tick <= played);
+        index.extend(nidx.into_iter().filter(|m| m.tick > played));
+    }
     index.sort_by_key(|m| m.tick);
     BUILT_GEN.store(gen, Ordering::Relaxed); BUILT_N.store(events.len() as u64, Ordering::Relaxed);
     log(&format!("rebuild gen={} events={} index={} played={} ult={}", gen, events.len(), index.len(), played, ult_cnt));
@@ -292,8 +321,8 @@ fn panel_src(c: &Cfg) -> String {
     let mut s = format!("sc_panel:empty {{ x: {}px; y: {}px; width: {}px; height: {}px; z: 800; visible: {};\n", c.x as i32, c.y as i32, c.w as i32, c.h as i32, c.visible);
     s.push_str("  #bg:color { ignore_event: true; width: 100%; height: 100%; color: #0f1016d9; rounding: Uniform { rounding: 8; } }\n");
     s.push_str(&format!("  #header:color {{ ignore_event: true; width: 100%; height: {}px; color: #161721ff; rounding: Uniform {{ rounding: 8; }} }}\n", HEADER_H as i32));
-    s.push_str(&format!("  #title:label {{ @\"asset/base/style/main#bold_label\"; ignore_event: true; x: 10px; y: 0px; width: 200px; height: {}px; size: 13; color: #a3a9b6ff; align_y: Center; text: \"관중 채팅\"; }}\n", HEADER_H as i32));
-    s.push_str(&format!("  #grip:label {{ @\"asset/base/style/main#label\"; ignore_event: true; anchor_x: 1; pivot_x: 1; anchor_y: 1; pivot_y: 1; x: -4px; y: -2px; width: 16px; height: 16px; size: 12; color: #6a7086ff; align_x: Center; align_y: Center; text: \"◢\"; }}\n"));
+    s.push_str(&format!("  #title:label {{ @\"asset/base/style/main#bold_label\"; ignore_event: true; x: 10px; y: 0px; width: 200px; height: {}px; size: 13; color: #a3a9b6ff; align_y: Center; text: \"{}\"; }}\n", HEADER_H as i32, t("title")));
+    s.push_str(&format!("  #grip:label {{ @\"asset/base/style/main#label\"; ignore_event: true; anchor_x: 1; pivot_x: 1; anchor_y: 1; pivot_y: 1; x: -4px; y: -2px; width: 16px; height: 16px; size: 12; color: #6a7086ff; align_x: Center; align_y: Center; text: \"{}\"; }}\n", t("grip")));
     for i in 0..LINE_SLOTS { s.push_str(&format!("  #l{}:label {{ @\"asset/base/style/main#label\"; ignore_event: true; x: {}px; y: {}px; width: {}px; height: {}px; size: 15; color: #e8e8e8ff; align_y: Center; visible: false; text: \"\"; }}\n", i, PAD as i32, (HEADER_H + PAD + i as f32 * (LINE_H + LINE_GAP)) as i32, (c.w - PAD * 2.0) as i32, LINE_H as i32)); }
     s.push('}'); s
 }
@@ -322,7 +351,8 @@ impl StableExtension for Ext {
                 else { PLAYED_MS.fetch_add(dt, Ordering::Relaxed); }
             }
             let played = base + ((PLAYED_MS.load(Ordering::Relaxed) as i64 * TICKS_PER_SEC / 1000).min(TICKS_PER_SEC - 1));
-            if !ACTIVE.swap(true, Ordering::Relaxed) { log(&format!("경기 화면 활성 game_time={:?}", gt)); if PHRASES.lock().unwrap_or_else(|e| e.into_inner()).is_none() { load_phrases(); } }
+            if !ACTIVE.swap(true, Ordering::Relaxed) { log(&format!("경기 화면 활성 game_time={:?}", gt)); refresh_lang(ctx); ensure_phrases(); }
+            else if f % 120 == 0 { refresh_lang(ctx); } // 게임 중 언어 변경 대비(2초마다)
             // 패널
             if !ctx.ui_exists(PANEL) {
                 let ok = ctx.ui_spawn_source(ROOT, &panel_src(&cfg()));
@@ -399,6 +429,7 @@ fn deactivate() {
         CHEER.lock().unwrap_or_else(|e| e.into_inner()).clear();
         *NAMES.lock().unwrap_or_else(|e| e.into_inner()) = None;
         BUILT_GEN.store(0, Ordering::Relaxed); BUILT_N.store(0, Ordering::Relaxed);
+        FULL_REBUILD.store(false, Ordering::Relaxed);
         *LAST_LABEL.lock().unwrap_or_else(|e| e.into_inner()) = String::new();
         uk::index_clear();
     }

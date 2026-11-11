@@ -8,6 +8,8 @@
 //!   · 상품 정의(dev_cost/unit_cost/margin/demand) = data_setting.merchandise_product_setting 0.6.0 값 하드코딩(PRODUCTS)
 //!   · 절감율 = 시설 화면 라벨 `merch_cost_reduction_value`("7%") 파싱, 날짜 = `game_date()` — 둘 다 클라가 payload 로 전달
 //! 상태(수량) = mods\facility_view_plus\facility_view_plus.cfg (`count=1000`).
+//! 문구(★0.7.2 i18n 11-11): 소스 내장 한·영 표(`t()` + 한국어 분기는 구 리터럴 그대로) · 게임 언어 = 샘플 키 한글 판정(`lang_tick`) → 한국어 외 = 영어.
+//!   서버 결과(토스트)·소식(news_push) 문구도 클라가 판정해 둔 같은 원자값(LANG_KO)을 읽는다. 새 파일 없음(배포 = dll 만).
 #![allow(dead_code)]
 use mod_api_stable::{declare_stable_mod, ClientSceneKindV1, CommandResultV1, LogLevel, RecordKindV1, StableClient, StableCommand, StableExtension, StableHost, StableMod, StableServerCtx, StableServerExtension};
 use serde_json::{json, Value};
@@ -89,8 +91,48 @@ fn load_count() -> i64 {
 fn save_count(n: i64) { if let Some(p) = cfg_path() { let _ = std::fs::write(p, format!("count={}\n", n)); } }
 fn fmt_won(v: f64) -> String {
     let a = v.abs();
-    let s = if a >= 1e8 { format!("{:.2} 억원", a / 1e8) } else if a >= 1e4 { format!("{:.0} 만원", a / 1e4) } else { format!("{:.0} 원", a) };
+    let s = if ko() {
+        if a >= 1e8 { format!("{:.2} 억원", a / 1e8) } else if a >= 1e4 { format!("{:.0} 만원", a / 1e4) } else { format!("{:.0} 원", a) }
+    } else {
+        // 영어 = 게임 「100M KRW」 표기 계열(database_edit.number_prize_unit.krw) · ASCII 만(영어 폰트 글리프 안전)
+        if a >= 1e9 { format!("{:.2}B KRW", a / 1e9) } else if a >= 1e6 { format!("{:.1}M KRW", a / 1e6) } else if a >= 1e4 { format!("{:.0}K KRW", a / 1e3) } else { format!("{:.0} KRW", a) }
+    };
     if v < 0.0 { format!("-{}", s) } else { s }
+}
+
+// ───────── 언어(★0.7.2 i18n 11-11) ─────────
+// 게임 언어가 한국어면 지금 문구 그대로, 그 밖이면 영어(영어 폰트엔 한글 글리프가 없다). 판정 = custom_tier 방식:
+//   게임 샘플 키에 한글이 있으면 ko(빈 값이면 직전 판정 유지 · 시작값 ko). 클라가 주기적으로 판정해 원자값에 두고, 서버(handle_command)도 같은 값을 읽는다(같은 dll·같은 프로세스).
+const LANG_SAMPLE_KEY: &str = "#asset/base/text/ui?main.champion_info.reset_tier";
+static LANG_KO: AtomicBool = AtomicBool::new(true);
+/// 언어가 바뀌어 스폰 노드를 새로 만들어야 함(뷰가 안 보일 때 바뀌어도 다음에 뷰가 보일 때 처리).
+static LANG_DIRTY: AtomicBool = AtomicBool::new(false);
+fn ko() -> bool { LANG_KO.load(Ordering::Relaxed) }
+/// 판정해 두고, ko↔en 이 바뀌었으면 true(스폰 노드를 새 언어로 다시 만들 때).
+fn lang_tick(ctx: &StableClient<'_>) -> bool {
+    let s = ctx.i18n(LANG_SAMPLE_KEY).unwrap_or_default();
+    if s.is_empty() { return false; }
+    let k = s.chars().any(|c| ('\u{ac00}'..='\u{d7a3}').contains(&c));
+    LANG_KO.swap(k, Ordering::Relaxed) != k
+}
+fn t(key: &str) -> &'static str {
+    let k = ko();
+    match key {
+        "btn_add" => if k { "전체 추가 생산" } else { "Restock All" },
+        "btn_new" => if k { "전체 신규 생산" } else { "Produce New" },
+        "title_add" => if k { "전체 추가 생산" } else { "Restock All Products" },
+        "title_new" => if k { "전체 신규 생산" } else { "Produce New Products" },
+        "count_label" => if k { "상품별 수량" } else { "Qty per item" },
+        "cancel" => if k { "취소" } else { "Cancel" },
+        "confirm" => if k { "확인" } else { "Confirm" },
+        "stopped" => if k { " (자금 부족으로 중단)" } else { " (stopped: out of funds)" },
+        "sync_later" => if k { " (화면 반영은 다음 진행 시)" } else { " (shown after next Proceed)" },
+        "err_panic" => if k { "오류: 서버 처리 중 패닉" } else { "Error: server panic while processing" },
+        "err_no_athletes" => if k { "오류: 우리 팀 선수를 찾지 못함(contract.team_id)" } else { "Error: no players found on our team (contract.team_id)" },
+        "no_funds" => if k { "자금 부족: 아무것도 생산하지 못함" } else { "Not enough funds: nothing produced" },
+        "nothing" => if k { "생산할 대상이 없음" } else { "Nothing to produce" },
+        _ => "",
+    }
 }
 
 // ───────── 클라이언트 UI ─────────
@@ -104,14 +146,14 @@ fn popup_src() -> String {
     s.push_str("  #box:color { width: 560px; height: 300px; anchor_x: 0.5; pivot_x: 0.5; anchor_y: 0.5; pivot_y: 0.5; color: #161721ff; rounding: Uniform { rounding: 12; }\n");
     s.push_str("    #title:label { @\"asset/base/style/main#bold_label\"; x: 24px; y: 20px; width: 500px; height: 28px; size: 18; align_y: Center; text: \"\"; }\n");
     s.push_str("    #desc:label { @\"asset/base/style/main#label\"; x: 24px; y: 60px; width: 512px; height: 60px; size: 14; color: #a8a8b3ff; text: \"\"; }\n");
-    s.push_str("    #count_label:label { @\"asset/base/style/main#label\"; x: 24px; y: 140px; width: 120px; height: 36px; size: 16; align_y: Center; text: \"상품별 수량\"; }\n");
+    s.push_str(&format!("    #count_label:label {{ @\"asset/base/style/main#label\"; x: 24px; y: 140px; width: 120px; height: 36px; size: 16; align_y: Center; text: \"{}\"; }}\n", t("count_label")));
     for (i, (id, dx, t)) in [("m500", 150, "-500"), ("m100", 214, "-100"), ("p100", 366, "+100"), ("p500", 430, "+500")].iter().enumerate() {
         let _ = i;
         s.push_str(&format!("    #{}:color_icon_button {{ @\"asset/base/style/main#tertiary_button\"; x: {}px; y: 140px; width: 58px; height: 36px; text: {{ text: \"{}\"; size: 14; align_x: Center; align_y: Center; }} }}\n", id, dx, t));
     }
     s.push_str("    #count:label { @\"asset/base/style/main#bold_label\"; x: 278px; y: 140px; width: 82px; height: 36px; size: 18; align_x: Center; align_y: Center; text: \"1000\"; }\n");
-    s.push_str("    #cancel:color_icon_button { @\"asset/base/style/main#tertiary_button\"; x: 24px; y: 236px; width: 248px; height: 44px; text: { text: \"취소\"; size: 16; align_x: Center; align_y: Center; } }\n");
-    s.push_str("    #confirm:color_icon_button { @\"asset/base/style/main#secondary_button\"; x: 288px; y: 236px; width: 248px; height: 44px; text: { text: \"확인\"; font: \"asset/base/font/set/bold\"; size: 16; align_x: Center; align_y: Center; } }\n");
+    s.push_str(&format!("    #cancel:color_icon_button {{ @\"asset/base/style/main#tertiary_button\"; x: 24px; y: 236px; width: 248px; height: 44px; text: {{ text: \"{}\"; size: 16; align_x: Center; align_y: Center; }} }}\n", t("cancel")));
+    s.push_str(&format!("    #confirm:color_icon_button {{ @\"asset/base/style/main#secondary_button\"; x: 288px; y: 236px; width: 248px; height: 44px; text: {{ text: \"{}\"; font: \"asset/base/font/set/bold\"; size: 16; align_x: Center; align_y: Center; }} }}\n", t("confirm")));
     s.push_str("  }\n}");
     s
 }
@@ -144,16 +186,23 @@ impl StableExtension for Ext {
             }
             if f % 6 != 0 { return; }
             if ctx.client_scene_kind() != Some(ClientSceneKindV1::Main) { deactivate(); return; }
+            // ★0.7.2 i18n: 언어 판정(뷰 밖에서도 60프레임마다 — 서버 결과 문구도 이 값을 쓴다)
+            if f % 60 == 0 && lang_tick(ctx) { LANG_DIRTY.store(true, Ordering::Relaxed); }
             if !ctx.ui_exists(PANEL) || !ctx.ui_visible(VIEW).unwrap_or(false) { deactivate(); return; }
-            if !ACTIVE.swap(true, Ordering::Relaxed) { log("facility 뷰 활성"); }
+            if !ACTIVE.swap(true, Ordering::Relaxed) { log("facility 뷰 활성"); if lang_tick(ctx) { LANG_DIRTY.store(true, Ordering::Relaxed); } }
             let (b_add, b_new, popup, toast) = (format!("{}.{}", PANEL, BTN_ADD), format!("{}.{}", PANEL, BTN_NEW), format!("{}.{}", VIEW, POPUP), format!("{}.{}", PANEL, TOAST));
+            // 게임 언어가 ko↔en 으로 바뀌었으면 스폰 노드(문구가 스폰 시점 언어로 박힘)를 지운다 → 바로 아래 멱등 스폰이 새 언어로 다시 만든다(클릭 핸들러는 경로 키라 그대로 유효).
+            if LANG_DIRTY.swap(false, Ordering::Relaxed) {
+                log("게임 언어 변경 → 버튼·팝업·토스트 재스폰");
+                for n in [&b_add, &b_new, &popup, &toast] { if ctx.ui_exists(n) { ctx.ui_remove_node(n); } }
+            }
             // ★09-28 유저 제보 "시설에 버튼이 여러 개 생긴다": ~~add 하나만 보고 4개를 통째로 재스폰~~ → add 스폰이 실패하거나
             //   add 만 사라진 경우 6프레임마다 new/popup/toast 가 계속 쌓였다(구조상 가능 · 로컬 미재현 = 추정).
             //   → 노드별로 없을 때만 스폰(멱등).
             if !ctx.ui_exists(&b_add) || !ctx.ui_exists(&b_new) || !ctx.ui_exists(&popup) || !ctx.ui_exists(&toast) {
                 let x0 = if ctx.ui_exists(&format!("{}.{}", PANEL, GAME_BTN)) { BTN_X0_AFTER_GAME } else { 20 };
-                let ok1 = ctx.ui_exists(&b_add) || ctx.ui_spawn_source(PANEL, &btn_src(BTN_ADD, x0, "전체 추가 생산"));
-                let ok2 = ctx.ui_exists(&b_new) || ctx.ui_spawn_source(PANEL, &btn_src(BTN_NEW, x0 + 172, "전체 신규 생산"));
+                let ok1 = ctx.ui_exists(&b_add) || ctx.ui_spawn_source(PANEL, &btn_src(BTN_ADD, x0, t("btn_add")));
+                let ok2 = ctx.ui_exists(&b_new) || ctx.ui_spawn_source(PANEL, &btn_src(BTN_NEW, x0 + 172, t("btn_new")));
                 let ok3 = ctx.ui_exists(&popup) || ctx.ui_spawn_source(VIEW, &popup_src());
                 let ok4 = ctx.ui_exists(&toast) || ctx.ui_spawn_source(PANEL, &toast_src());
                 log(&format!("스폰 add={} new={} popup={} toast={} add_rect={:?} popup_rect={:?}", ok1, ok2, ok3, ok4, ctx.ui_node_rect(&b_add), ctx.ui_node_rect(&popup)));
@@ -179,10 +228,13 @@ impl StableExtension for Ext {
                 let bx = format!("{}.box", popup);
                 let n = COUNT.load(Ordering::Relaxed);
                 let red = ctx.ui_text(&format!("{}.merch_cost_reduction_value", PANEL)).and_then(|t| parse_pct(&t)).unwrap_or(0.0);
+                // 영어판: 영어 폰트에 없을 수 있는 U+2212(−) 대신 ASCII '-' · ×(U+00D7)는 게임 영어 문구에도 쓰임
                 let (title, desc) = if m == "add" {
-                    ("전체 추가 생산".to_string(), format!("기존 모든 상품의 재고를 상품별 {}개씩 보충합니다.\n비용 = 수량 × 원가 × (1 − 절감율 {:.0}%). 자금이 모자라면 거기서 멈춥니다.", n, red * 100.0))
+                    (t("title_add").to_string(), if ko() { format!("기존 모든 상품의 재고를 상품별 {}개씩 보충합니다.\n비용 = 수량 × 원가 × (1 − 절감율 {:.0}%). 자금이 모자라면 거기서 멈춥니다.", n, red * 100.0) }
+                        else { format!("Adds {} units to the stock of every existing product.\nCost = qty × unit cost × (1 - {:.0}% off). Stops if funds run out.", n, red * 100.0) })
                 } else {
-                    ("전체 신규 생산".to_string(), format!("우리 선수 전원 × 아직 없는 상품 종류를 {}개씩 생산합니다(판매가 기본).\n비용 = 개발비 + 수량 × 원가 × (1 − 절감율 {:.0}%). 자금이 모자라면 거기서 멈춥니다.", n, red * 100.0))
+                    (t("title_new").to_string(), if ko() { format!("우리 선수 전원 × 아직 없는 상품 종류를 {}개씩 생산합니다(판매가 기본).\n비용 = 개발비 + 수량 × 원가 × (1 − 절감율 {:.0}%). 자금이 모자라면 거기서 멈춥니다.", n, red * 100.0) }
+                        else { format!("For every player, makes {} units of each product they lack (default price).\nCost = dev cost + qty × unit cost × (1 - {:.0}% off). Stops if funds run out.", n, red * 100.0) })
                 };
                 ctx.ui_set_text(&format!("{}.title", bx), &title);
                 ctx.ui_set_text(&format!("{}.desc", bx), &desc);
@@ -261,7 +313,7 @@ impl StableServerExtension for Srv {
         if cmd.command != CMD { return CommandResultV1::Pass; }
         let reply = cmd.reply_target();
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| produce(ctx, cmd)));
-        let msg = match r { Ok(m) => m, Err(_) => "오류: 서버 처리 중 패닉".to_string() };
+        let msg = match r { Ok(m) => m, Err(_) => t("err_panic").to_string() };
         log(&format!("[server] {}", msg));
         ctx.emit_event(reply, EVT, msg.as_bytes());
         CommandResultV1::Handled
@@ -270,7 +322,8 @@ impl StableServerExtension for Srv {
 fn produce(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
     let p = String::from_utf8_lossy(cmd.payload).to_string();
     let parts: Vec<&str> = p.split('\t').collect();
-    if parts.len() < 5 { return format!("오류: payload {:?}", p); }
+    // ★0.7.2 i18n: 아래 결과·소식 문구는 클라가 판정해 둔 언어(ko()) 로 — 한국어 분기는 구 리터럴 그대로.
+    if parts.len() < 5 { return if ko() { format!("오류: payload {:?}", p) } else { format!("Error: payload {:?}", p) }; }
     let (mode, n, red, date) = (parts[0], parts[1].parse::<i64>().unwrap_or(1000).clamp(COUNT_MIN, COUNT_MAX), parts[2].parse::<f64>().unwrap_or(0.0), parts[3]);
     let team = cmd.sender_team_id.or_else(|| parts[4].parse().ok()).unwrap_or(0);
     let cur = ctx.team_get_json(team, "merchandise_products").unwrap_or_else(|| "[]".into());
@@ -298,7 +351,7 @@ fn produce(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
                 let root = ctx.athlete_get_json(*id, "").unwrap_or_default();
                 log(&format!("[server] 표본 Athlete {} root({}B): {}", id, root.len(), &root[..root.len().min(2500)]));
             }
-            return "오류: 우리 팀 선수를 찾지 못함(contract.team_id)".into();
+            return t("err_no_athletes").into();
         }
         if DBG { if let Some(&aid) = athletes.first() { let root = ctx.athlete_get_json(aid, "").unwrap_or_default(); log(&format!("[server] 표본 Athlete {} root({}B): {}", aid, root.len(), &root[..root.len().min(2500)])); } }
         // 같은 product_type 의 게임 생성 레코드가 있으면 anchor_purchase_rate 힌트(세이브 DB product def 반영)
@@ -316,22 +369,28 @@ fn produce(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
             }
         }
     }
-    if done == 0 { return if stopped { "자금 부족: 아무것도 생산하지 못함".into() } else { "생산할 대상이 없음".into() }; }
+    if done == 0 { return if stopped { t("no_funds").into() } else { t("nothing").into() }; }
     let body = serde_json::to_string(&products).unwrap_or_default();
     let ok1 = ctx.team_set_json(team, "merchandise_products", &body);
     let ok2 = ctx.team_set_json(team, "total_balance", &format!("{}", balance));
     log(&format!("[server] set merchandise_products({}B)={} total_balance={} → {:.0}", body.len(), ok1, ok2, balance));
-    if !ok1 || !ok2 { return format!("오류: 저장 거부 products={} balance={}", ok1, ok2); }
+    if !ok1 || !ok2 { return if ko() { format!("오류: 저장 거부 products={} balance={}", ok1, ok2) } else { format!("Error: save rejected products={} balance={}", ok1, ok2) }; }
     // ★team_set_json 은 서버 DB 만 바꾸고 클라 복제본은 다음 게임 패킷/틱까지 갱신되지 않는다(0.6.0 실측: 잔고·표 그대로).
     //   뉴스 푸시가 팀 동기화를 유발하는지 시험(⬜) — 겸사겸사 생산 내역도 소식함에 남긴다.
-    let title = format!("상품 {} 생산 {}건", if mode == "add" { "추가" } else { "신규" }, done);
-    let content = format!("{} 상품별 {}개, 총 비용 {}{}", if mode == "add" { "기존 상품 재고 보충:" } else { "선수 전원 신규 상품:" }, n, fmt_won(start_balance - balance), if stopped { " (자금 부족으로 중단)" } else { "" });
+    let (title, content) = if ko() {
+        (format!("상품 {} 생산 {}건", if mode == "add" { "추가" } else { "신규" }, done),
+         format!("{} 상품별 {}개, 총 비용 {}{}", if mode == "add" { "기존 상품 재고 보충:" } else { "선수 전원 신규 상품:" }, n, fmt_won(start_balance - balance), if stopped { " (자금 부족으로 중단)" } else { "" }))
+    } else {
+        (format!("Merchandise {}: {} items", if mode == "add" { "restocked" } else { "produced" }, done),
+         format!("{} {} units each, total cost {}{}", if mode == "add" { "Restocked existing products:" } else { "New products for all players:" }, n, fmt_won(start_balance - balance), if stopped { t("stopped") } else { "" }))
+    };
     let nk = ctx.news_push(team, &title, &content, "facility_view_plus");
     log(&format!("[server] news_push={}", nk));
     // 클라 복제본 즉시 갱신: ResponseTeam 유니캐스트(네이티브 레시피, ui_kit/team_sync_stable.rs). 실패해도 데이터는 이미 서버에 반영됨.
     let synced = match team_sync::unicast_team(ctx, team) { Ok(m) => { log(&format!("[server] sync: {}", m)); true } Err(e) => { log(&format!("[server] sync 실패: {}", e)); false } };
-    let sync_note = if synced { "" } else { " (화면 반영은 다음 진행 시)" };
-    format!("{} {}건 생산 완료 · 비용 {}{}{}", if mode == "add" { "추가" } else { "신규" }, done, fmt_won(start_balance - balance), if stopped { " (자금 부족으로 중단)" } else { "" }, sync_note)
+    let sync_note = if synced { "" } else { t("sync_later") };
+    if ko() { format!("{} {}건 생산 완료 · 비용 {}{}{}", if mode == "add" { "추가" } else { "신규" }, done, fmt_won(start_balance - balance), if stopped { " (자금 부족으로 중단)" } else { "" }, sync_note) }
+    else { format!("{} {} done · cost {}{}{}", if mode == "add" { "Restock:" } else { "New products:" }, done, fmt_won(start_balance - balance), if stopped { t("stopped") } else { "" }, sync_note) }
 }
 
 fn init(host: &StableHost) -> StableMod {
@@ -345,3 +404,35 @@ fn init(host: &StableHost) -> StableMod {
     d
 }
 declare_stable_mod!(init);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const KEYS: [&str; 13] = ["btn_add", "btn_new", "title_add", "title_new", "count_label", "cancel", "confirm", "stopped", "sync_later", "err_panic", "err_no_athletes", "no_funds", "nothing"];
+    fn hangul(s: &str) -> bool { s.chars().any(|c| ('\u{ac00}'..='\u{d7a3}').contains(&c)) }
+    /// 정적 상태(LANG_KO)를 바꾸므로 테스트 하나에 몰아 둔다(병렬 테스트 경합 방지).
+    #[test]
+    fn ko_unchanged_en_no_hangul() {
+        LANG_KO.store(true, Ordering::Relaxed);
+        // 한국어: 구 리터럴과 같음
+        let old = [("btn_add", "전체 추가 생산"), ("btn_new", "전체 신규 생산"), ("count_label", "상품별 수량"), ("cancel", "취소"), ("confirm", "확인"),
+            ("stopped", " (자금 부족으로 중단)"), ("sync_later", " (화면 반영은 다음 진행 시)"), ("err_panic", "오류: 서버 처리 중 패닉"),
+            ("err_no_athletes", "오류: 우리 팀 선수를 찾지 못함(contract.team_id)"), ("no_funds", "자금 부족: 아무것도 생산하지 못함"), ("nothing", "생산할 대상이 없음")];
+        for (k, v) in old { assert_eq!(t(k), v, "{k}"); }
+        for (v, want) in [(1.5e8, "1.50 억원"), (2.5e5, "25 만원"), (900.0, "900 원"), (-3e8, "-3.00 억원")] { assert_eq!(fmt_won(v), want); }
+        // format! 으로 바꾼 팝업 3줄 = 구 리터럴 줄과 바이트 동일
+        for old_line in [
+            "    #count_label:label { @\"asset/base/style/main#label\"; x: 24px; y: 140px; width: 120px; height: 36px; size: 16; align_y: Center; text: \"상품별 수량\"; }\n",
+            "    #cancel:color_icon_button { @\"asset/base/style/main#tertiary_button\"; x: 24px; y: 236px; width: 248px; height: 44px; text: { text: \"취소\"; size: 16; align_x: Center; align_y: Center; } }\n",
+            "    #confirm:color_icon_button { @\"asset/base/style/main#secondary_button\"; x: 288px; y: 236px; width: 248px; height: 44px; text: { text: \"확인\"; font: \"asset/base/font/set/bold\"; size: 16; align_x: Center; align_y: Center; } }\n",
+        ] { assert!(popup_src().contains(old_line), "팝업 줄 달라짐: {old_line}"); }
+        assert_eq!(btn_src(BTN_ADD, 272, t("btn_add")), btn_src(BTN_ADD, 272, "전체 추가 생산"));
+        // 영어: 한글 0
+        LANG_KO.store(false, Ordering::Relaxed);
+        for k in KEYS { assert!(!t(k).is_empty() && !hangul(t(k)), "{k}: {}", t(k)); }
+        for v in [1.5e9, 1.5e8, 2.5e5, 900.0, -3e8] { assert!(!hangul(&fmt_won(v)), "{}", fmt_won(v)); }
+        assert!(!hangul(&popup_src()));
+        assert_eq!(fmt_won(1.5e8), "150.0M KRW");
+        LANG_KO.store(true, Ordering::Relaxed);
+    }
+}

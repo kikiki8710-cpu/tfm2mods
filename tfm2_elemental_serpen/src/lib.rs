@@ -183,6 +183,7 @@ const STAT_PCT: [bool; NUM_STATS] = [
 struct Attr {
     name: String,
     display_name: String,
+    display_cfg: bool, // display_name 이 cfg 에 명시됨(하위호환) → 언어 전환 시에도 그대로
     sprite: String,
     name_buf: String, // "{sprite}_monster" — 세르펜 엔티티 스프라이트 이름으로 교체할 값
     anim_key: String, // "asset/<modid>/aseprite_resources/ingame/{sprite}#anim" (base→modid 교체용)
@@ -1476,8 +1477,10 @@ extern "win64" fn serpen_detour(rcx: u64, rdx: u64, r8: u64, r9: u64, a5: u64, a
 }
 
 // ───────────────────────── i18n (텍스트 분리) ─────────────────────────
-//   사용자 표시 문자열은 전부 text/<lang>.txt(key = value, BOM 없는 UTF-8)에서 로드.
-//   언어 선택 = config/serpen.cfg 의 `language`(기본 en). 키 미존재 시 en 폴백 → 그래도 없으면 key 자체.
+//   사용자 표시 문자열은 전부 text/serpen.i18n(JSON `{lang:{ns:{key:val}}}`, BOM 없는 UTF-8)에서 로드.
+//   언어 선택 = config/serpen.cfg 의 `language`(auto = 게임 언어). 키 미존재 시 en 폴백 → 그래도 없으면 key 자체.
+//   ⟹ ko 외 언어(ja·de·zh-hans…)는 serpen.i18n 에 블록이 없어 en 그대로 = 영어 폴백.
+//   ★2026-11-11: 실행 중 언어 전환 추종 = poll_i18n_lang(post_update · ~5초 주기 · base.json + 게임 i18n 샘플 교차).
 //   ⚠게임 툴팁 감지 키워드("세르펜"/"누적 효과" 등, update_tooltip/parse_stacks)는 **게임 UI 언어** 의존이라
 //     이 i18n 범위 밖(모드 출력이 아니라 게임 텍스트 매칭). 그쪽은 별도.
 static I18N: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
@@ -1607,20 +1610,51 @@ fn game_lang() -> Option<String> {
     let txt = fs::read_to_string(p).ok()?;
     JsonParser::new(&txt).parse_value()?.get("lang")?.as_str().map(|s| s.to_lowercase())
 }
-fn load_i18n() {
-    // 언어 = ①게임 언어 자동(base.json) ②serpen.cfg `language`가 auto/빈값 아니면 override.
-    //   ⚠참조(#asset)가 인라인서 안 풀려(07-25 실측) 우리가 serpen.i18n을 직접 파싱.
-    let mut lang = game_lang().unwrap_or_else(|| "en".to_string());
-    if let Some(txt) = read_text("config/serpen.cfg") {
-        for line in txt.lines() {
-            if let Some((k, v)) = line.trim().split_once('=') {
-                if k.trim() == "language" {
-                    let val = v.split('#').next().unwrap_or("").trim().to_lowercase();
-                    if !val.is_empty() && val != "auto" { lang = val; } // 명시 override
-                }
+// serpen.cfg `language` 명시값(auto/빈값이면 None = 게임 언어 따라감).
+fn cfg_lang_override() -> Option<String> {
+    let txt = read_text("config/serpen.cfg")?;
+    let mut out = None;
+    for line in txt.lines() {
+        if let Some((k, v)) = line.trim().split_once('=') {
+            if k.trim() == "language" {
+                let val = v.split('#').next().unwrap_or("").trim().to_lowercase();
+                out = if !val.is_empty() && val != "auto" { Some(val) } else { None };
             }
         }
     }
+    out
+}
+fn load_i18n() {
+    // 언어 = ①게임 언어 자동(base.json) ②serpen.cfg `language`가 auto/빈값 아니면 override.
+    //   ⚠참조(#asset)가 인라인서 안 풀려(07-25 실측) 우리가 serpen.i18n을 직접 파싱.
+    let lang = cfg_lang_override().unwrap_or_else(|| game_lang().unwrap_or_else(|| "en".to_string()));
+    load_i18n_lang(&lang);
+}
+// ★게임 언어 실행 중 전환 추종(2026-11-11 i18n): 시작 시 1회 로드만 하면 옵션에서 언어를 바꿨을 때
+//   우리 문구만 옛 언어로 남는다(영어 폰트 + 한글 = □). post_update(메인 스레드)에서 주기적으로 다시 판정한다.
+//   판정 = base.json `lang` + 게임 i18n 샘플 키(custom_tier 방식: 한글이 있으면 ko) 교차 확인.
+//   cfg `language` 명시값이 있으면 그것을 고정(추종 안 함).
+const LANG_SAMPLE_KEY: &str = "#asset/base/text/ui?main.champion_info.reset_tier";
+static I18N_POLL: AtomicU64 = AtomicU64::new(0);
+fn desired_lang(ctx: &StableClient<'_>) -> String {
+    if let Some(o) = cfg_lang_override() { return o; }
+    let mut lang = game_lang().unwrap_or_else(|| "en".to_string());
+    if let Some(s) = ctx.i18n(LANG_SAMPLE_KEY) {
+        if !s.is_empty() && !s.starts_with('#') {
+            let han = s.chars().any(|c| ('\u{ac00}'..='\u{d7a3}').contains(&c));
+            if han { lang = "ko".to_string(); } else if lang == "ko" { lang = "en".to_string(); }
+        }
+    }
+    lang
+}
+fn poll_i18n_lang(ctx: &StableClient<'_>) {
+    if I18N_POLL.fetch_add(1, Ordering::Relaxed) % 300 != 0 { return; } // ~5초에 한 번(첫 프레임 포함)
+    let want = desired_lang(ctx);
+    let cur = I18N_LANG.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    if cur.as_deref() != Some(want.as_str()) { load_i18n_lang(&want); }
+}
+fn load_i18n_lang(lang: &str) {
+    let lang = lang.to_string();
     let mut map = HashMap::new();
     if let Some(txt) = read_text("text/serpen.i18n") {
         if let Some(root) = JsonParser::new(&txt).parse_value() {
@@ -1631,6 +1665,14 @@ fn load_i18n() {
     log_push(format!("[{}ms] i18n 로드: lang={} 키={}개", now_ms(), lang, map.len()));
     *I18N.lock().unwrap_or_else(|e| e.into_inner()) = Some(map);
     *I18N_LANG.lock().unwrap_or_else(|e| e.into_inner()) = Some(lang);
+}
+// 화면 표시용 속성 이름 = **지금 언어**의 i18n `attr.<name>`(실행 중 언어 전환 추종). cfg 명시값이 있으면 그것.
+//   display_name(로드 시점 언어로 굳은 값)은 로그용으로만 남긴다.
+fn attr_label(a: &Attr) -> String {
+    if a.display_cfg { return a.display_name.clone(); }
+    let k = format!("attr.{}", a.name);
+    let v = tr(&k);
+    if v == k { a.name.clone() } else { v }
 }
 fn parse_attr(name: &str, txt: &str) -> Attr {
     // 표시명 = i18n `attr.<파일명>`(예: attr.fire). 미존재면 파일명 그대로.
@@ -1646,7 +1688,7 @@ fn parse_attr(name: &str, txt: &str) -> Attr {
         let (k, v) = (k.trim(), v.split('#').next().unwrap_or("").trim()); // 인라인 주석(#) 제거
         match k {
             // display_name은 i18n(attr.<name>)에서 옴 — cfg엔 없음. 하위호환: cfg에 있으면 우선 적용.
-            "display_name" => a.display_name = v.to_string(),
+            "display_name" => { a.display_name = v.to_string(); a.display_cfg = true; }
             "sprite" => a.sprite = v.to_string(),
             "weight" => a.weight = v.parse().unwrap_or(1),
             "execute_hp_threshold_percent" => a.execute_hp_pct = v.parse().unwrap_or(0),
@@ -2734,7 +2776,7 @@ fn build_tooltip_text(team: u64) -> String {
     idx.sort_by_key(|(a, _)| **a);
     for (a, c) in idx {
         let Some(at) = get(*a) else { continue };
-        lines.push(format!("{} x{}", at.display_name, c));
+        lines.push(format!("{} x{}", attr_label(at), c));
         for i in 0..NUM_STATS { total[i] = total[i].saturating_add(at.stats[i] * (*c as i32)); }
     }
     let sum: Vec<String> = (0..NUM_STATS)
@@ -3144,6 +3186,7 @@ impl StableExtension for ElementalSerpenExt {
     fn post_update(&self, ctx: &mut StableClient<'_>, _dt: u64) {
         let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         ensure_setup();
+        poll_i18n_lang(ctx);     // ★게임 언어 실행 중 전환 추종(~5초 주기) — 툴팁·장로 라벨은 매 프레임 tr() 로 다시 만든다
         launcher_install_tick(); // ★0.5.6 런처 지연 설치(외부훅 위 체인) — 설치 확정 후 no-op
         uk::frame_begin();
         // ★경기 화면 판정 = ingame 루트 + game_time 노드 존재. 같은 노드 자식 `value` 텍스트("06:42") = 재생 커서(폴백).

@@ -9,103 +9,199 @@
       "follow_toggle": "호버 챔피언 배경",
       "bgcycle_label": "기본 배경",
       "pack_caption": "스플래시 아트 팩 일괄 적용",
-      "zoom_toggle": "확대 그림(-1) 사용"    }
+      "zoom_toggle": "확대 그림(-1) 사용",
+      "pack_myart": "내 그림",
+      "pack_alt": "대체",
+      "pack_none": "적용 가능한 팩 없음",
+      "pack_select": "스플래시 아트 팩 선택..."
+    }
   },
   "en": {
     "banpick_view_plus": {
       "settings_title": "Settings",
       "panel_toggle": "Bottom stat panel",
       "namecolor_toggle": "Buff/nerf name color",
-      "redflip_toggle": "Red-team unflip",
+      "redflip_toggle": "Don't mirror red side",
       "hoverbg_toggle": "Show background",
       "follow_toggle": "Hover champ background",
       "bgcycle_label": "Default background",
       "pack_caption": "Apply art pack in bulk",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "ja": {
     "banpick_view_plus": {
       "settings_title": "Settings",
       "panel_toggle": "Bottom stat panel",
       "namecolor_toggle": "Buff/nerf name color",
-      "redflip_toggle": "Red-team unflip",
+      "redflip_toggle": "Don't mirror red side",
       "hoverbg_toggle": "Show background",
       "follow_toggle": "Hover champ background",
       "bgcycle_label": "Default background",
       "pack_caption": "Apply art pack in bulk",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "de": {
     "banpick_view_plus": {
       "settings_title": "Settings",
       "panel_toggle": "Bottom stat panel",
       "namecolor_toggle": "Buff/nerf name color",
-      "redflip_toggle": "Red-team unflip",
+      "redflip_toggle": "Don't mirror red side",
       "hoverbg_toggle": "Show background",
       "follow_toggle": "Hover champ background",
       "bgcycle_label": "Default background",
       "pack_caption": "Apply art pack in bulk",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "vi": {
     "banpick_view_plus": {
       "settings_title": "Settings",
       "panel_toggle": "Bottom stat panel",
       "namecolor_toggle": "Buff/nerf name color",
-      "redflip_toggle": "Red-team unflip",
+      "redflip_toggle": "Don't mirror red side",
       "hoverbg_toggle": "Show background",
       "follow_toggle": "Hover champ background",
       "bgcycle_label": "Default background",
       "pack_caption": "Apply art pack in bulk",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
+  },
+  "pt-BR": {
+    "banpick_view_plus": {
+      "settings_title": "Settings",
+      "panel_toggle": "Bottom stat panel",
+      "namecolor_toggle": "Buff/nerf name color",
+      "redflip_toggle": "Don't mirror red side",
+      "hoverbg_toggle": "Show background",
+      "follow_toggle": "Hover champ background",
+      "bgcycle_label": "Default background",
+      "pack_caption": "Apply art pack in bulk",
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "tr": {
     "banpick_view_plus": {
       "settings_title": "Settings",
       "panel_toggle": "Bottom stat panel",
       "namecolor_toggle": "Buff/nerf name color",
-      "redflip_toggle": "Red-team unflip",
+      "redflip_toggle": "Don't mirror red side",
       "hoverbg_toggle": "Show background",
       "follow_toggle": "Hover champ background",
       "bgcycle_label": "Default background",
       "pack_caption": "Apply art pack in bulk",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "nl": {
     "banpick_view_plus": {
       "settings_title": "Settings",
       "panel_toggle": "Bottom stat panel",
       "namecolor_toggle": "Buff/nerf name color",
-      "redflip_toggle": "Red-team unflip",
+      "redflip_toggle": "Don't mirror red side",
       "hoverbg_toggle": "Show background",
       "follow_toggle": "Hover champ background",
       "bgcycle_label": "Default background",
       "pack_caption": "Apply art pack in bulk",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "ru": {
     "banpick_view_plus": {
       "settings_title": "Settings",
       "panel_toggle": "Bottom stat panel",
       "namecolor_toggle": "Buff/nerf name color",
-      "redflip_toggle": "Red-team unflip",
+      "redflip_toggle": "Don't mirror red side",
       "hoverbg_toggle": "Show background",
       "follow_toggle": "Hover champ background",
       "bgcycle_label": "Default background",
       "pack_caption": "Apply art pack in bulk",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
+  },
+  "es-ES": {
+    "banpick_view_plus": {
+      "settings_title": "Settings",
+      "panel_toggle": "Bottom stat panel",
+      "namecolor_toggle": "Buff/nerf name color",
+      "redflip_toggle": "Don't mirror red side",
+      "hoverbg_toggle": "Show background",
+      "follow_toggle": "Hover champ background",
+      "bgcycle_label": "Default background",
+      "pack_caption": "Apply art pack in bulk",
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "fr": {
     "banpick_view_plus": {
       "settings_title": "Settings",
       "panel_toggle": "Bottom stat panel",
       "namecolor_toggle": "Buff/nerf name color",
-      "redflip_toggle": "Red-team unflip",
+      "redflip_toggle": "Don't mirror red side",
       "hoverbg_toggle": "Show background",
       "follow_toggle": "Hover champ background",
       "bgcycle_label": "Default background",
       "pack_caption": "Apply art pack in bulk",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
+  },
+  "it": {
+    "banpick_view_plus": {
+      "settings_title": "Settings",
+      "panel_toggle": "Bottom stat panel",
+      "namecolor_toggle": "Buff/nerf name color",
+      "redflip_toggle": "Don't mirror red side",
+      "hoverbg_toggle": "Show background",
+      "follow_toggle": "Hover champ background",
+      "bgcycle_label": "Default background",
+      "pack_caption": "Apply art pack in bulk",
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "zh-hans": {
     "banpick_view_plus": {
@@ -117,7 +213,12 @@
       "follow_toggle": "悬停英雄背景",
       "bgcycle_label": "默认背景",
       "pack_caption": "原画包批量应用",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "zh-hant": {
     "banpick_view_plus": {
@@ -129,7 +230,63 @@
       "follow_toggle": "懸停英雄背景",
       "bgcycle_label": "預設背景",
       "pack_caption": "原畫包批量應用",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
+  },
+  "pl": {
+    "banpick_view_plus": {
+      "settings_title": "Settings",
+      "panel_toggle": "Bottom stat panel",
+      "namecolor_toggle": "Buff/nerf name color",
+      "redflip_toggle": "Don't mirror red side",
+      "hoverbg_toggle": "Show background",
+      "follow_toggle": "Hover champ background",
+      "bgcycle_label": "Default background",
+      "pack_caption": "Apply art pack in bulk",
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
+  },
+  "th": {
+    "banpick_view_plus": {
+      "settings_title": "Settings",
+      "panel_toggle": "Bottom stat panel",
+      "namecolor_toggle": "Buff/nerf name color",
+      "redflip_toggle": "Don't mirror red side",
+      "hoverbg_toggle": "Show background",
+      "follow_toggle": "Hover champ background",
+      "bgcycle_label": "Default background",
+      "pack_caption": "Apply art pack in bulk",
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
+  },
+  "haw": {
+    "banpick_view_plus": {
+      "settings_title": "Settings",
+      "panel_toggle": "Bottom stat panel",
+      "namecolor_toggle": "Buff/nerf name color",
+      "redflip_toggle": "Don't mirror red side",
+      "hoverbg_toggle": "Show background",
+      "follow_toggle": "Hover champ background",
+      "bgcycle_label": "Default background",
+      "pack_caption": "Apply art pack in bulk",
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "zh-CN": {
     "banpick_view_plus": {
@@ -141,7 +298,12 @@
       "follow_toggle": "悬停英雄背景",
       "bgcycle_label": "默认背景",
       "pack_caption": "原画包批量应用",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "zh": {
     "banpick_view_plus": {
@@ -153,7 +315,12 @@
       "follow_toggle": "悬停英雄背景",
       "bgcycle_label": "默认背景",
       "pack_caption": "原画包批量应用",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "schinese": {
     "banpick_view_plus": {
@@ -165,7 +332,12 @@
       "follow_toggle": "悬停英雄背景",
       "bgcycle_label": "默认背景",
       "pack_caption": "原画包批量应用",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "zh-TW": {
     "banpick_view_plus": {
@@ -177,7 +349,12 @@
       "follow_toggle": "懸停英雄背景",
       "bgcycle_label": "預設背景",
       "pack_caption": "原畫包批量應用",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   },
   "tchinese": {
     "banpick_view_plus": {
@@ -189,6 +366,11 @@
       "follow_toggle": "懸停英雄背景",
       "bgcycle_label": "預設背景",
       "pack_caption": "原畫包批量應用",
-      "zoom_toggle": "Zoomed art (-1)"    }
+      "zoom_toggle": "Zoomed art (-1)",
+      "pack_myart": "My art",
+      "pack_alt": "alt",
+      "pack_none": "No packs available",
+      "pack_select": "Select pack..."
+    }
   }
 }

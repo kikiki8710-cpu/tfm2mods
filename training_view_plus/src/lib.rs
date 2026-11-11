@@ -6,6 +6,8 @@
 //!   선수(포지션·계약)·챔피언 역할군(클라가 payload 로 전달)으로 목록을 만들고 `ui_kit\training_plan_stable.rs`(0.6.0 RE 경로 B: Database 훈련계획 직접 쓰기 + ResponseTrainingPlan 유니캐스트).
 //! 근거 RE = `mods_report/daram2_view_plus/RE/2026-09-18_0.6.0-훈련계획-TeamTrainingPlan-저장처-응답경로.md`.
 //! 파일: <게임>\mods\training_view_plus\training_view_plus.cfg(pos0..4=역할군 idx · auto=0/1) · tvp_log.txt(DBG).
+//! 문구(★0.7.2 i18n 11-11): 화면 문구 전부 = `text/tvp.i18n`(mod.override_info 로 asset/base/text/ui 에 merge · 게임 17개 언어 블록, ko 외 = 영어).
+//!   서버 결과는 `TVP1\t…` 구조로 보내고 클라가 그 i18n 으로 문구를 만든다(server_text). ⟹ **배포 시 text/tvp.i18n 도 같이 갱신**(dll 만 바꾸면 새 키가 없어 키 이름이 보인다).
 //! ===========================================================================
 use mod_api_stable::{declare_stable_mod, ClientSceneKindV1, CommandResultV1, LogLevel, RecordKindV1, StableClient, StableCommand, StableExtension, StableHost, StableMod, StableServerCtx, StableServerExtension};
 use serde_json::Value;
@@ -91,7 +93,10 @@ static CLICKS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static LAST_CLICK: Mutex<Option<(u64, String)>> = Mutex::new(None);
 static APPLY_REQ: AtomicBool = AtomicBool::new(false);
 static LAST_DAY: AtomicI64 = AtomicI64::new(i64::MIN);
-static STATUS: Mutex<Option<String>> = Mutex::new(None);
+/// 상태줄 = 「무엇을 보일지」만 들고 있고 글자는 매번 지금 언어로 만든다(게임 중 언어를 바꿔도 따라감 · ★0.7.2 i18n 11-11).
+#[derive(Clone, PartialEq)]
+enum Status { Key(&'static str), Server(String) }
+static STATUS: Mutex<Option<Status>> = Mutex::new(None);
 static SPAWN_FAIL: AtomicUsize = AtomicUsize::new(0);
 static HAD_PANEL: AtomicBool = AtomicBool::new(false);
 static APPLY_AT: Mutex<Option<std::time::Instant>> = Mutex::new(None);
@@ -99,6 +104,63 @@ static PENDING_RESULT: Mutex<Option<String>> = Mutex::new(None);
 
 fn push_click(s: &str) { CLICKS.lock().unwrap_or_else(|e| e.into_inner()).push(s.to_string()); }
 fn t(ctx: &StableClient<'_>, k: &str) -> String { ctx.i18n(&format!("{}{}", I18N, k)).unwrap_or_else(|| k.to_string()) }
+
+// ── 언어(★0.7.2 i18n 11-11) ── 화면 문구는 `text/tvp.i18n`(게임 언어별 블록)이 정한다. 여기선 ①언어가 바뀐 것을 알아채 스폰 노드를
+//   새로 만들고 ②서버가 넘긴 ui_kit 실패 이유(한국어)를 비-한국어일 때 영어로 바꾸는 데만 쓴다. 판정 = custom_tier 방식(게임 샘플 키에 한글이 있나).
+const LANG_SAMPLE_KEY: &str = "#asset/base/text/ui?main.champion_info.reset_tier";
+static LANG_KO: AtomicBool = AtomicBool::new(true);
+static LANG_SAMPLE: Mutex<String> = Mutex::new(String::new());
+fn has_hangul(s: &str) -> bool { s.chars().any(|c| ('\u{ac00}'..='\u{d7a3}').contains(&c)) }
+/// 게임 언어 판정(빈 값이면 직전 판정 유지 — 시작값 = ko). 샘플이 바뀌었으면(=게임 언어 변경) true.
+fn lang_tick(ctx: &StableClient<'_>) -> bool {
+    let s = ctx.i18n(LANG_SAMPLE_KEY).unwrap_or_default();
+    if s.is_empty() { return false; }
+    LANG_KO.store(has_hangul(&s), Ordering::Relaxed);
+    let mut g = LANG_SAMPLE.lock().unwrap_or_else(|e| e.into_inner());
+    if *g == s { return false; }
+    let first = g.is_empty();
+    *g = s;
+    !first
+}
+/// 서버 결과 이벤트 = `TVP1\t<종류>\t…`(문구는 클라가 i18n 으로 만든다 — 서버엔 i18n 이 없다). 모르는 형식이면 받은 그대로.
+const RES_TAG: &str = "TVP1";
+fn fill(tpl: String, args: &[(&str, &str)]) -> String { let mut s = tpl; for (k, v) in args { s = s.replace(&format!("{{{}}}", k), v); } s }
+fn server_text(ctx: &StableClient<'_>, m: &str) -> String { server_text_with(|k| t(ctx, k), LANG_KO.load(Ordering::Relaxed), m) }
+/// 결과 문구 6키의 내장 사본 — 배포된 tvp.i18n 이 옛판(새 키 없음)이면 i18n 이 키 이름을 돌려주므로 이걸 쓴다(값 = tvp.i18n ko/en 과 같음 · 테스트로 대조).
+fn builtin(k: &str, ko: bool) -> Option<&'static str> {
+    Some(match k {
+        "err_no_team" => if ko { "오류: 팀 id 없음" } else { "Error: no team id" },
+        "err_panic" => if ko { "오류: 서버 처리 중 패닉" } else { "Error: server panic while processing" },
+        "error" => if ko { "오류: {reason}" } else { "Error: {reason}" },
+        "result_none" => if ko { "변경 없음(대상 선수 0 · 포지션 미확인 {nopos})" } else { "No changes (0 target players · {nopos} no position)" },
+        "result_ok" => if ko { "적용 완료: 설정 {set}명 · 팀 훈련 따름 {clear}명" } else { "Applied: {set} set · {clear} follow team" },
+        "result_ok_nopos" => if ko { "적용 완료: 설정 {set}명 · 팀 훈련 따름 {clear}명 (포지션 미확인 {nopos}명 제외)" } else { "Applied: {set} set · {clear} follow team ({nopos} skipped, no position)" },
+        _ => return None,
+    })
+}
+/// `tr` = i18n 키 → 문구(테스트에선 tvp.i18n 블록을 직접 읽는다).
+fn server_text_with(tr: impl Fn(&str) -> String, ko: bool, m: &str) -> String {
+    // 키 없음 = None→키 이름(t 의 폴백) · 빈 값 · 경로 그대로(`#asset/…`) 중 무엇이 와도 내장 사본으로
+    let tr = |k: &str| { let s = tr(k); if s == k || s.is_empty() || s.starts_with('#') { builtin(k, ko).map(|b| b.to_string()).unwrap_or(s) } else { s } };
+    let f: Vec<&str> = m.split('\t').collect();
+    if f.first() != Some(&RES_TAG) { return m.to_string(); }
+    match &f[1..] {
+        ["no_team"] => tr("err_no_team"),
+        ["panic"] => tr("err_panic"),
+        ["none", nopos] => fill(tr("result_none"), &[("nopos", *nopos)]),
+        ["ok", set, clear, nopos] => {
+            let key = if nopos.parse::<usize>().unwrap_or(0) > 0 { "result_ok_nopos" } else { "result_ok" };
+            fill(tr(key), &[("set", *set), ("clear", *clear), ("nopos", *nopos)])
+        }
+        ["fail", reason @ ..] => {
+            let r = reason.join("\t");
+            let r = if ko { r } else { training_plan::reason_en(&r) };
+            fill(tr("error"), &[("reason", &r)])
+        }
+        _ => m.to_string(),
+    }
+}
+fn status_text(ctx: &StableClient<'_>, s: &Status) -> String { match s { Status::Key(k) => t(ctx, k), Status::Server(m) => server_text(ctx, m) } }
 
 fn panel_source() -> String {
     let mut s = format!(
@@ -144,7 +206,7 @@ fn register(ctx: &mut StableClient<'_>) {
     }
 }
 
-fn set_status(s: String) { *STATUS.lock().unwrap_or_else(|e| e.into_inner()) = Some(s); }
+fn set_status(s: Status) { *STATUS.lock().unwrap_or_else(|e| e.into_inner()) = Some(s); }
 
 /// 적용 payload: roles + 챔피언 역할군 표(서버엔 champion_brief 가 없음).
 fn build_payload(ctx: &StableClient<'_>) -> String {
@@ -163,9 +225,16 @@ fn tick(ctx: &mut StableClient<'_>) {
     for ev in ctx.take_events() { if ev.event == EVT { let m = String::from_utf8_lossy(&ev.payload).to_string(); log(&format!("서버 응답: {}", m)); *PENDING_RESULT.lock().unwrap_or_else(|e| e.into_inner()) = Some(m); } }
     {
         let shown = APPLY_AT.lock().unwrap_or_else(|e| e.into_inner()).map(|t0| t0.elapsed() >= APPLY_MIN_SHOW).unwrap_or(true);
-        if shown { if let Some(m) = PENDING_RESULT.lock().unwrap_or_else(|e| e.into_inner()).take() { set_status(m); } }
+        if shown { if let Some(m) = PENDING_RESULT.lock().unwrap_or_else(|e| e.into_inner()).take() { set_status(Status::Server(m)); } }
     }
     if ctx.client_scene_kind() != Some(ClientSceneKindV1::Main) { if ACTIVE.swap(false, Ordering::Relaxed) { PANEL_OPEN.store(false, Ordering::Relaxed); } return; }
+    // ★0.7.2 i18n: 게임 언어가 바뀌면 스폰 노드(문구가 스폰 시점 언어로 박힘)를 지워 아래 재스폰 경로가 새 언어로 다시 만들게 한다.
+    if f % 30 == 0 && lang_tick(ctx) {
+        log("게임 언어 변경 → 버튼·패널 재스폰");
+        for n in [format!("{BTN_PARENT}.{BTN}"), format!("{VIEW}.{PANEL}")].into_iter().chain((0..5).map(|i| format!("{VIEW}.dl{i}"))) { if ctx.ui_exists(&n) { ctx.ui_remove_node(&n); } }
+        for d in &DD_OPEN { d.store(false, Ordering::Relaxed); }
+        HAD_PANEL.store(false, Ordering::Relaxed);
+    }
     // 매일 자동
     if let (Some((y, m, d)), true) = (ctx.game_date(), ctx.ui_exists("main.top.right")) {
         let today = y as i64 * 10000 + m as i64 * 100 + d as i64;
@@ -176,7 +245,7 @@ fn tick(ctx: &mut StableClient<'_>) {
         let p = build_payload(ctx);
         let ok = ctx.send_command(CMD, p.as_bytes());
         log(&format!("send_command {} ({}B) → {}", CMD, p.len(), ok));
-        set_status(t(ctx, "applying"));
+        set_status(Status::Key("applying"));
         *APPLY_AT.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::time::Instant::now());
     }
     if f % 3 != 0 { return; }
@@ -207,7 +276,7 @@ fn tick(ctx: &mut StableClient<'_>) {
     for c in clicks {
         { let mut lc = LAST_CLICK.lock().unwrap_or_else(|e| e.into_inner()); if lc.as_ref().map(|(ff, s)| *ff == f && *s == c).unwrap_or(false) { continue; } *lc = Some((f, c.clone())); }
         match c.as_str() {
-            "open" => { PANEL_OPEN.fetch_xor(true, Ordering::Relaxed); set_status(t(ctx, "status_idle")); }
+            "open" => { PANEL_OPEN.fetch_xor(true, Ordering::Relaxed); set_status(Status::Key("status_idle")); }
             "close" | "close_x" => { PANEL_OPEN.store(false, Ordering::Relaxed); for d in &DD_OPEN { d.store(false, Ordering::Relaxed); } }
             "apply" => { cfg_save(); APPLY_REQ.store(true, Ordering::Relaxed); }
             "auto_b" => { AUTO.fetch_xor(true, Ordering::Relaxed); cfg_save(); }
@@ -235,7 +304,7 @@ fn tick(ctx: &mut StableClient<'_>) {
         ctx.ui_set_text(&al, &auto_txt);
         ctx.ui_set_properties(&al, &format!("color: {};", if on { AUTO_ON_COLOR } else { AUTO_OFF_COLOR }));
     }
-    if let Some(s) = STATUS.lock().unwrap_or_else(|e| e.into_inner()).clone() { if ctx.ui_text(&format!("{p}.status")).as_deref() != Some(&s) { ctx.ui_set_text(&format!("{p}.status"), &s); } }
+    if let Some(st) = STATUS.lock().unwrap_or_else(|e| e.into_inner()).clone() { let s = status_text(ctx, &st); if ctx.ui_text(&format!("{p}.status")).as_deref() != Some(&s) { ctx.ui_set_text(&format!("{p}.status"), &s); } }
 }
 
 struct Ext;
@@ -266,7 +335,8 @@ fn tier_rank(t: &str) -> usize { match t.trim().to_ascii_uppercase().as_str() { 
 
 fn apply_server(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
     let team = cmd.sender_team_id.or_else(|| cmd.sender_player_id.and_then(|p| ctx.player_team_id(p)));
-    let Some(team) = team else { return "오류: 팀 id 없음".into() };
+    // ★0.7.2 i18n: 결과는 `TVP1\t…` 구조로만 보내고 화면 문구(ko/en)는 클라가 tvp.i18n 으로 만든다(server_text) — 구 한국어 리터럴 = tvp.i18n ko 블록.
+    let Some(team) = team else { return format!("{RES_TAG}\tno_team") };
     let p = String::from_utf8_lossy(cmd.payload).to_string();
     let mut roles = [0usize; 5];
     let mut cats: HashMap<String, i64> = HashMap::new();
@@ -340,10 +410,10 @@ fn apply_server(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> Strin
         }
     }
     log(&format!("[server] team={} roles={:?} set={} clear={} nopos={} src(선발/필드/통계/적성)={:?} last_starting={:?} tiers={} cats={}", team, roles, set.len(), clear.len(), nopos, src, starting, tiers.len(), cats.len()));
-    if set.is_empty() && clear.is_empty() { return format!("변경 없음(대상 선수 0 · 포지션 미확인 {})", nopos); }
+    if set.is_empty() && clear.is_empty() { return format!("{RES_TAG}\tnone\t{}", nopos); }
     match training_plan::apply(ctx, team, &set, &clear) {
-        Ok(m) => { log(&format!("[server] {}", m)); format!("적용 완료: 설정 {}명 · 팀 훈련 따름 {}명{}", set.len(), clear.len(), if nopos > 0 { format!(" (포지션 미확인 {}명 제외)", nopos) } else { String::new() }) }
-        Err(e) => { log(&format!("[server] 실패: {}", e)); format!("오류: {}", e) }
+        Ok(m) => { log(&format!("[server] {}", m)); format!("{RES_TAG}\tok\t{}\t{}\t{}", set.len(), clear.len(), nopos) }
+        Err(e) => { log(&format!("[server] 실패: {}", e)); format!("{RES_TAG}\tfail\t{}", e) }
     }
 }
 struct Srv;
@@ -352,7 +422,7 @@ impl StableServerExtension for Srv {
         if cmd.command != CMD { return CommandResultV1::Pass; }
         let reply = cmd.reply_target();
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| apply_server(ctx, cmd)));
-        let msg = match r { Ok(m) => m, Err(_) => "오류: 서버 처리 중 패닉".to_string() };
+        let msg = match r { Ok(m) => m, Err(_) => format!("{RES_TAG}\tpanic") };
         ctx.emit_event(reply, EVT, msg.as_bytes());
         CommandResultV1::Handled
     }
@@ -367,3 +437,67 @@ fn init(host: &StableHost) -> StableMod {
     d
 }
 declare_stable_mod!(init);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const LANGS: [&str; 17] = ["ko", "en", "ja", "de", "vi", "pt-BR", "tr", "nl", "ru", "es-ES", "fr", "it", "zh-hans", "zh-hant", "pl", "th", "haw"];
+    fn i18n() -> Value { serde_json::from_str(include_str!("../text/tvp.i18n")).expect("tvp.i18n JSON") }
+    fn tr(lang: &str) -> impl Fn(&str) -> String { let v = i18n(); let lang = lang.to_string(); move |k: &str| v[&lang]["training_view_plus"][k].as_str().map(|s| s.to_string()).unwrap_or_else(|| k.to_string()) }
+    /// 한국어 화면 문구가 i18n 이관 전 서버 리터럴과 바이트까지 같은지.
+    #[test]
+    fn ko_identical_to_old_literals() {
+        let ko = tr("ko");
+        for (set, clear, nopos) in [(5usize, 3usize, 0usize), (1, 0, 2), (0, 7, 11), (12, 12, 1)] {
+            let old = format!("적용 완료: 설정 {}명 · 팀 훈련 따름 {}명{}", set, clear, if nopos > 0 { format!(" (포지션 미확인 {}명 제외)", nopos) } else { String::new() });
+            assert_eq!(server_text_with(&ko, true, &format!("{RES_TAG}\tok\t{set}\t{clear}\t{nopos}")), old);
+        }
+        for nopos in [0usize, 4] { assert_eq!(server_text_with(&ko, true, &format!("{RES_TAG}\tnone\t{nopos}")), format!("변경 없음(대상 선수 0 · 포지션 미확인 {})", nopos)); }
+        assert_eq!(server_text_with(&ko, true, &format!("{RES_TAG}\tno_team")), "오류: 팀 id 없음");
+        assert_eq!(server_text_with(&ko, true, &format!("{RES_TAG}\tpanic")), "오류: 서버 처리 중 패닉");
+        let e = "가드① 실패: loop+state_off=Some(0)";
+        assert_eq!(server_text_with(&ko, true, &format!("{RES_TAG}\tfail\t{e}")), format!("오류: {}", e));
+    }
+    /// 17개 언어 블록이 다 있고, ko 외 블록에 한글이 없고, 키가 ko 와 같은지.
+    #[test]
+    fn all_lang_blocks_complete() {
+        let v = i18n();
+        let ko = v["ko"]["training_view_plus"].as_object().unwrap().clone();
+        for l in LANGS {
+            let b = v[l]["training_view_plus"].as_object().unwrap_or_else(|| panic!("{l} 블록 없음"));
+            for k in ko.keys() { assert!(b.contains_key(k), "{l}.{k} 없음"); }
+            if l != "ko" { for (k, s) in b { assert!(!has_hangul(s.as_str().unwrap()), "{l}.{k} 에 한글: {s}"); } }
+        }
+    }
+    /// 영어 게임: ui_kit 실패 이유를 포함한 서버 결과 전부 한글 0.
+    #[test]
+    fn en_server_text_has_no_hangul() {
+        let en = tr("en");
+        let reasons = [
+            "ctx raw 읽기 불가", "ctx.state 읽기 불가", "host_state 읽기 불가", "state 읽기 불가", "server 읽기 불가",
+            "state/server 이상 db=0x0 server=0x10", "가드① 실패: loop+state_off=Some(5)", "가드② 실패: sender.kind=Some(9)", "송신자 addr 읽기 불가", "module base 0",
+            "clone 코드 읽기 불가", "가드③ 실패: insert 진입 [55, 41, 57] ≠ 기대 (RVA stale?)", "가드③ 실패: drop_res", "센티널 읽기 불가", "센티널 노드 읽기 불가",
+            "센티널 prev 읽기 불가", "노드 0x1234 읽기 불가", "노드 prev 읽기 불가", "team 3 의 훈련 계획 노드 없음(순회 17)", "HeapAlloc 실패",
+            "서버 DB 는 교체됨(items 2→5) 그러나 응답 tag 0x3 예상 밖 — 클라 반영은 다음 진행 시", "서버 DB 는 교체됨(items 2→5) 그러나 send 실패(res 0x1)",
+            "team 3 훈련 챔피언 5명 기록(유지 1 · 삭제 2 · items 2→5 · delegated 1→0 · 유니캐스트 OK)",
+        ];
+        for r in reasons {
+            let s = server_text_with(&en, false, &format!("{RES_TAG}\tfail\t{r}"));
+            assert!(!has_hangul(&s) && s.matches('?').count() == r.matches('?').count(), "번역 누락: {r} → {s}");
+        }
+        for m in ["ok\t5\t3\t0", "ok\t5\t3\t2", "none\t4", "no_team", "panic"] { let s = server_text_with(&en, false, &format!("{RES_TAG}\t{m}")); assert!(!has_hangul(&s) && !s.contains('{'), "{m} → {s}"); }
+        assert_eq!(training_plan::reason_en("새 문구 0x1 미정"), "? ? 0x1 ?");
+    }
+    /// 내장 사본 = tvp.i18n ko/en 값과 같은지 + 옛 i18n(새 키 없음)일 때도 문구가 나오는지.
+    #[test]
+    fn builtin_matches_i18n_and_covers_stale_file() {
+        let v = i18n();
+        for k in ["err_no_team", "err_panic", "error", "result_none", "result_ok", "result_ok_nopos"] {
+            assert_eq!(Some(v["ko"]["training_view_plus"][k].as_str().unwrap()), builtin(k, true), "ko {k}");
+            assert_eq!(Some(v["en"]["training_view_plus"][k].as_str().unwrap()), builtin(k, false), "en {k}");
+        }
+        let stale = |k: &str| k.to_string(); // 옛 i18n = 키 이름이 그대로 돌아온다
+        assert_eq!(server_text_with(stale, true, &format!("{RES_TAG}\tok\t5\t3\t2")), "적용 완료: 설정 5명 · 팀 훈련 따름 3명 (포지션 미확인 2명 제외)");
+        assert_eq!(server_text_with(stale, false, &format!("{RES_TAG}\tfail\tHeapAlloc 실패")), "Error: HeapAlloc failed");
+    }
+}
