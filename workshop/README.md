@@ -1,0 +1,26 @@
+# 스팀 창작마당 소개문구 (게임 0.7.2 · 영어 · 2026-11-11)
+
+- 항목 폴더마다 `title.txt`(제목) + `description.bbcode.txt`(설명 · Steam BBCode · 이미지 태그 없음).
+- 글자 수 = `description.bbcode.txt` 의 문자 수(창작마당 상한 8000). 전부 BOM 없는 UTF-8 · LF · 제어문자 0 · 태그 짝 검사 통과.
+- 사실 출처 = 아래 표의 파일(경로 약어: `MODS\` = `F:\claude\tfm2mods\` · `REPORT\` = `F:\claude\tfm2\mods_report\` · `GAME\` = 게임 설치 폴더 · `REL\` = `MODS\release\0.7.2\`). 영어 화면 용어는 게임 `ui.i18n`(`F:\claude\tfm2\bundle_unpacked_0826\text\`)·모드 `.i18n`·영어 화면 캡처(`workshop\_tools\raw\`)에서 땄다.
+
+| 항목 | 제목 | 글자 수 | 출처 파일 |
+|---|---|---|---|
+| `tfm2_level_cap` | Champion Level Cap 18 | 2958 | `MODS\tfm2_level_cap\README.txt` · `REPORT\tfm2_level_cap\01_구조.md` · `REL\tfm2_level_cap.zip`(cfg) |
+| `tfm2_champion_exclude` | Champion Additions Control | 2458 | `REPORT\tfm2_champion_exclude\01_구조.md`·`02_구현정보.md` · `MODS\tfm2_champion_exclude\assets\champion_exclude.i18n`(en) · `src\ui.rs`(검색) · `mod.mod_info` |
+| `tfm2_comptest_unlock` | Composition Test Unlocked | 2425 | `REPORT\tfm2_comptest_unlock\01_구조.md`·`02_구현정보.md` · `src\tfm2_comptest_unlock.rs`(영어 문구 표) · `REL\tfm2_comptest_unlock.zip`(comptest_items.cfg) · `REPORT\_검증_체크리스트_0.7.2.md` |
+| `tfm2_elemental_serpen` | Elemental & Elder Serpen | 3670 | `REPORT\tfm2_elemental_serpen\01_구조.md`·`02_구현정보.md`·`03_시행착오.md`(60틱=1초) · `REL\tfm2_elemental_serpen.zip`(README_en.md·config\*.cfg) · `GAME\mods\tfm2_elemental_serpen\text\serpen.i18n`(en) · `src\lib.rs`(툴팁 % 표기) |
+| `tfm2_champ_pos_lock` | Champion Position Lock | 3849 | `REPORT\tfm2_champ_pos_lock\01_구조.md` · `MODS\tfm2_champ_pos_lock\assets\text\poslock.i18n`(en) · `REL\tfm2_champ_pos_lock.zip`(mod_info·cfg) · `REPORT\_검증_체크리스트_0.7.2.md` §5 |
+| `tfm2_transfer_fix` | Transfer & Salary Fix | 3467 | `MODS\tfm2_transfer_fix\README.txt` · `src\lib.rs`(cfg 템플릿) |
+| `Spectator_Chat` | Crowd Chat (Spectator Chat) | 2234 | `REPORT\Spectator_Chat\01_구조.md`·`02_구현정보.md`(2026-11-11 영어 지원 절) · `MODS\MIG\_patchday\0.7.2\i18n\spectator_chat_ko_en.md` · `MODS\Spectator_Chat\src\lib.rs`(cfg) |
+| `tfm2_mod_order` | Mod List Reorder | 1643 | `MODS\tfm2_mod_order\README_설치안내.txt` · `REPORT\tfm2_mod_order\01_구조.md` |
+| `tfm2_detail_tactics` | Detail Tactics | 5860 | `MODS\tfm2_detail_tactics\README.md` · `src\lang.rs`·`lang_en.rs`·`presentation.rs`(탭별 63개)·`values.rs` · `REPORT\tfm2_detail_tactics\24_0.7.2_마이그.md` · `REL\tfm2_detail_tactics.zip`(values cfg) |
+| `daram2_view_plus` | View Plus (Integrated) | 5659 | `REPORT\daram2_view_plus\01_구조.md`·`02_구현정보.md` · `REPORT\banpick_view_plus\01_구조.md` · `MODS\banpick_view_plus\text\bvp.i18n`·`src\lib.rs`(illust 경로·embedded) · `MODS\training_view_plus\text\tvp.i18n` · `REPORT\_0.7.2_i18n_영어지원.md` §3 · `REL\daram2_viewplus.zip`(mod_info) |
+
+- `daram2_view_plus\package\` 는 통합판 제작 쪽 산출물이라 이 표와 무관(건드리지 않았다).
+
+## 이미지 (2026-11-12)
+- 항목 폴더마다 `preview.png`(512x512 · 업로더 미리보기) + `images\NN_*.png`(갤러리 · 항목을 올린 뒤 스팀 페이지에서 추가). 전부 1MB 이하 · 1호기 실제 영어 화면.
+- 다시 만들기: `python -X utf8 _tools\compose.py _tools\specs\<항목>.json` (원본 캡처 `_tools\raw\` 는 git 제외 — 메인 PC 에만 있다).
+- 통합판 밴픽 화면은 **새 구독자 상태**(사용자 그림 없음 · `_tools\vp_install.ps1 fresh`)로 찍은 v21~v25 를 쓴다.
+- 경위·올리기 전 결정 사항 = `F:\claude\tfm2\mods_report\_0.7.2_창작마당_준비.md`(작업 워크트리 브랜치 `claude/0-7-2-migration-prep-2f74ee`).

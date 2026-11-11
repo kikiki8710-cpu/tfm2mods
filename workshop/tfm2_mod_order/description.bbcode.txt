@@ -1,0 +1,33 @@
+[b]Reorder the mod list in the game's Mod Manager with the keyboard.[/b]
+The game always lists mods alphabetically by mod ID. This mod lets you put them in any order you like, and remembers it.
+
+[h2]Features[/h2]
+[list]
+[*]Click a row or use [b]↑ / ↓[/b] to select a mod. The selected row gets a highlighted background.
+[*][b]Ctrl + ↑ / ↓[/b] moves the selected mod up or down. The new order is saved immediately.
+[*]Hold the key to keep moving after a short delay.
+[*]The order is kept between launches.
+[*]Display only: mod load order, gameplay and saves are not affected.
+[/list]
+
+[h2]How to use[/h2]
+[olist]
+[*]Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game.
+[*]Open [b]Mods[/b] on the title screen, select a mod and move it with [b]Ctrl + ↑ / ↓[/b].
+[/olist]
+
+[h2]Settings[/h2]
+The order is saved to [b]mod_order.txt[/b] in the mod folder. You can also edit it by hand: one mod ID per line, top to bottom. Lines starting with # are comments.
+
+[h2]Compatibility[/h2]
+[list]
+[*]Uses only the game's official stable mod API, with no hooks into game code and no hard-coded addresses. Requires game [b]0.6.0 or later[/b].
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]Has no text of its own, so it works the same in every game language.
+[*]Turn the mod off and the game's default order (alphabetical by mod ID) comes back. Only the order file stays behind.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]No auto-scroll: if the selected mod is outside the visible part of the list, scroll with the mouse wheel.
+[/list]

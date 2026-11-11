@@ -12,6 +12,7 @@
 //!   · 버프/너프·레이더 축 = 현재 `champion_brief` vs 번들 `champion_info` 시트(기본값) — 사거리/공속 축은 현재값 없음 → 0
 //! 설정 = mods\banpick_view_plus\banpick_view_plus.cfg / 스플래시 선택 = splash.cfg
 #![allow(dead_code)]
+#![cfg_attr(feature = "embedded", allow(unused_imports))] // 통합판 빌드: declare_stable_mod 미사용
 use mod_api_stable::{declare_stable_mod, LogLevel, StableClient, StableExtension, StableHost, StableMod, StableSpriteParams, TextAlignXV1, TextAlignYV1};
 use serde_json::Value;
 use std::collections::{BTreeSet, HashMap};
@@ -26,6 +27,11 @@ mod showcase; // ★09-20: tfm2_banpick_illust 쇼케이스(밴/픽 연출 카�
 mod log_dir; // ★10-21: 로그 폴더(`mods\_log_root.txt` 있으면 그 아래) — debug.log·radar_dump.txt·showcase_log.txt 만. splash.cfg·*.flag 는 모드 폴더 그대로
 
 const MOD_ID: &str = "banpick_view_plus";
+/// 에셋 경로의 모드 id(`asset/<id>/…` = 그 모드 폴더). 통합판(daram2_view_plus · feature "embedded")은 파일이 통합판 폴더에 있다(2026-11-11).
+///   모드 폴더(`mod_dir()`)는 원래부터 이 dll 의 폴더라 통합판에선 저절로 통합판 폴더가 된다.
+const ASSET_ID: &str = if cfg!(feature = "embedded") { "daram2_view_plus" } else { MOD_ID };
+/// debug.log 파일 이름 — 통합판은 7개 모듈이 한 폴더를 같이 써서 모듈 접두(단독판 = 그대로 `debug.log`).
+const DEBUG_LOG: &str = if cfg!(feature = "embedded") { "banpick_view_plus_debug.log" } else { "debug.log" };
 const RADAR_DUMP: bool = false; // ★10-07 레이더 실측 덤프(mods\banpick_view_plus\radar_dump.txt) — 릴리스 false
 /// 씬 phase 가 이 값 이상 = 양쪽 스왑 확정 후(8~9 = 전략 진입 · RE 10-15 `+0x3a8` · debug.log 10-14 실측 5→6→7→8→9). 스왑 결과 공개 기준.
 const PHASE_REVEAL: u32 = draft_scene::PHASE_SWAP + 1;
@@ -37,7 +43,11 @@ const HOVER_BG: &str = "main.bp_hover_bg";
 const CARDS: &str = "main.champions.contents";
 const PACK_USER: &str = "User_Splash_Art";
 /// ★09-20 유저 지시: 유저 그림 폴더 = 게임 로컬 `mods\banpick_view_plus\illust\{blue,red,red_noflip}` (구 일러 모드의 폴더 규칙을 이 모드 이름으로 — 워크샵 폴더가 아니라 갱신에 안 지워짐)
+#[cfg(not(feature = "embedded"))]
 const USER_ILLUST_DIR: &str = r"mods\banpick_view_plus\illust";
+/// 통합판: 유저 그림 폴더도 통합판 이름으로(`<게임>\mods\daram2_view_plus\illust\{blue,red,red_noflip}`).
+#[cfg(feature = "embedded")]
+const USER_ILLUST_DIR: &str = r"mods\daram2_view_plus\illust";
 const DEFAULT_ILLUST_PACK: &str = "kahluamik_illust";
 const MAX_LEVEL: usize = 12;
 // 레이아웃 상수(원작)
@@ -214,7 +224,7 @@ fn log(s: &str) {
     if !DBG && !DIAG.load(Ordering::Relaxed) { return; }
     if let Some(d) = mod_dir() {
         use std::io::Write;
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\debug.log", log_dir::log_dir(&d))) { let _ = writeln!(f, "[f{}] {}", FRAME.load(Ordering::Relaxed), s); }
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\{}", log_dir::log_dir(&d), DEBUG_LOG)) { let _ = writeln!(f, "[f{}] {}", FRAME.load(Ordering::Relaxed), s); }
     }
 }
 /// 커서 → UI 좌표(1920×1080). 게임 창이 전면이 아니면 None.
@@ -347,24 +357,44 @@ fn prepare_illust() -> Illust {
     //   각 루트 아래 `blue\`(=기본) · `red\` · `red_noflip\`. ②는 원작 호환으로 `User_Splash_Art\` 도 blue 로, ③은 루트 직속 png 도 blue 로 본다.
     let game = exe_dir().unwrap_or_default();
     let roots: Vec<String> = vec![format!(r"{}\{}", game, USER_ILLUST_DIR), format!(r"{}\ModData\illust", game), format!(r"{}\illust", md)];
+    // ★통합판(11-12 1호기 결함 「대기 슬롯 ? 그림 안 나옴」): 단독판 유저 그림 폴더 `<게임>\mods\banpick_view_plus\illust` 도 읽는다
+    //   (통합판 폴더 바로 다음 우선순위 = 단독판에서 ①이던 자리). 안 읽으면 거기 둔 question_blue/red·챔피언 그림이 통째로 빠졌다.
+    //   단독판(로컬)에선 이 폴더가 ①이자 ③이었으므로 루트 직속 png 도 blue 로 본다. 단독판 빌드엔 이 줄이 없다(루트 3개 그대로).
+    #[cfg(feature = "embedded")]
+    let roots = { let mut r = roots; r.insert(1, format!(r"{}\mods\{}\illust", game, MOD_ID)); r };
+    // 루트별 특례 인덱스: ModData = `User_Splash_Art\` 도 blue · 「루트 직속 png 도 blue」 = 모드 폴더(③)(+통합판의 단독판 폴더)
+    let (i_moddata, i_direct): (usize, &[usize]) = if roots.len() == 4 { (2, &[1, 3]) } else { (1, &[2]) };
     for d in ["blue", "red", "red_noflip"] { let _ = std::fs::create_dir_all(format!(r"{}\{}", roots[0], d)); }
     let is_dir = |p: &str| std::path::Path::new(p).is_dir();
     for (i, r) in roots.iter().enumerate() {
         let blue = format!(r"{}\blue", r); if is_dir(&blue) { sources.push((PACK_USER.into(), blue, String::new())); }
-        if i == 1 { let u = format!(r"{}\{}", r, PACK_USER); if is_dir(&u) { sources.push((PACK_USER.into(), u, String::new())); } }
-        if i == 2 && is_dir(r) { sources.push((PACK_USER.into(), r.clone(), String::new())); }
+        if i == i_moddata { let u = format!(r"{}\{}", r, PACK_USER); if is_dir(&u) { sources.push((PACK_USER.into(), u, String::new())); } }
+        if i_direct.contains(&i) && is_dir(r) { sources.push((PACK_USER.into(), r.clone(), String::new())); }
         let red = format!(r"{}\red", r); if is_dir(&red) { sources.push(("_red".into(), red, String::new())); }
         let rnf = format!(r"{}\red_noflip", r); if is_dir(&rnf) { sources.push(("_red_noflip".into(), rnf, String::new())); }
     }
     let mut baseline: Option<(String, String, String)> = None;
     for id in read_enabled_mods() {
-        if id == MOD_ID { continue; }
+        if id == MOD_ID || id == ASSET_ID { continue; }
         let Some(d) = find_mod_dir(&id) else { continue };
         let bp = format!(r"{}\BanPickIllust", d); if !std::path::Path::new(&bp).is_dir() { continue; }
         let name = modinfo_name(&d).unwrap_or_else(|| id.clone());
         if id == DEFAULT_ILLUST_PACK { baseline = Some((id, bp, name)); } else { sources.push((id, bp, name)); }
     }
     if let Some(b) = baseline { sources.push(b); }
+    // ★통합판(11-12): 단독판 캐시 `<게임>\mods\banpick_view_plus\illust\raw\<팩>` 에만 남은 팩(원본 모드가 지금 없는 팩 — 예 kahluamik_illust)도 소스로.
+    //   단독판은 raw 폴더 실제 내용으로 인덱스를 만들어(아래 「나머지(알파벳)」) 이런 팩을 계속 썼고, 이관된 splash.cfg 선택도 그 팩을 가리킨다.
+    //   위에서 이미 소스가 있는 팩·`_` 캐시·User_Splash_Art(유저 그림 루트에서 직접 읽음)는 제외. 순서·표시명 = 단독판의 「나머지」와 같게(알파벳 · 폴더 이름).
+    #[cfg(feature = "embedded")]
+    {
+        let legacy_raw = format!(r"{}\mods\{}\illust\raw", game, MOD_ID);
+        if let Ok(rd) = std::fs::read_dir(&legacy_raw) {
+            let mut extra: Vec<String> = rd.flatten().filter(|e| e.path().is_dir()).filter_map(|e| e.file_name().to_str().map(str::to_string))
+                .filter(|n| !n.starts_with('_') && n != PACK_USER && !sources.iter().any(|s| s.0 == *n)).collect();
+            extra.sort();
+            for n in extra { sources.push((n.clone(), format!(r"{}\{}", legacy_raw, n), n)); }
+        }
+    }
     // 복사(새 파일/크기 변경만)
     let mut copied = 0usize;
     let mut seen: std::collections::HashSet<(String, String)> = std::collections::HashSet::new(); // (pack, 파일명) — 우선순위 높은 소스가 먼저 잡으면 뒤는 무시
@@ -530,7 +560,7 @@ fn art_for(il: &Illust, key: &str, is_blue: bool) -> (String, bool) {
     if !is_blue {
         let stem = key.rsplit('/').next().unwrap_or(key);
         let (set, dir) = if noflip { (&il.red_noflip, "red_noflip") } else { (&il.red, "red") };
-        if set.contains(stem) { return (format!("asset/{}/illust/raw/_{}/{}", MOD_ID, dir, stem), false); }
+        if set.contains(stem) { return (format!("asset/{}/illust/raw/_{}/{}", ASSET_ID, dir, stem), false); }
     }
     (asset_of(key), !is_blue && !noflip)
 }
@@ -546,7 +576,7 @@ fn cycle_illust(base: &str) {
     let i = c.iter().position(|k| *k == cur).unwrap_or(0);
     set_splash(base, &c[(i + 1) % c.len()]);
 }
-fn asset_of(key: &str) -> String { format!("asset/{}/illust/raw/{}", MOD_ID, key) }
+fn asset_of(key: &str) -> String { format!("asset/{}/illust/raw/{}", ASSET_ID, key) }
 
 /// ★09-20(유저 제보 "ㅎ 챔프 일부가 기본 창에서 안 뜸 — 안 보이는 부분에 가려진 듯"): 스페이서로 스크롤 범위를 늘리는 방식은
 ///   마지막 줄이 하단 패널(y 745~985) 뒤에 남는 경우가 있어 폐기. 대신 **스크롤 뷰 높이 자체를 패널 위까지(640px)** 로 두고
@@ -989,7 +1019,9 @@ impl StableExtension for Ext {
                     Some(k) => { let (a, fl) = art_for(&il, k, *is_blue); want_splash.insert(sp.clone(), format!("{}|{}", a, fl && !id.starts_with("question"))); }
                     // ★10-21(해외 제보 영상): 팩에 question_* 그림이 없으면 스플래시를 끄게 돼 **스왑 진입 직후 일러가 바닐라 도트로 돌아갔다**
                     //   (바닐라 "?" 는 ~2.5초 뒤에야 뜬다). 가리는 중에는 모드 기본 "?"(asset/question_blue|red.png)로 덮는다.
-                    None if hide_side == Some(*is_blue) => { want_splash.insert(sp.clone(), format!("asset/{}/asset/{}|false", MOD_ID, id)); }
+                    //   ★11-11(창작마당 준비): ~~가리는 중에만~~ → 대기 슬롯 전부. 「?」는 유저 그림 폴더·남의 팩에서만 오던 거라
+                    //   그림을 안 넣은 새 구독자는 빈 슬롯이 그냥 어두웠다(설명문 "? until a champion is picked" 와 어긋남). 가린 진영도 id 가 question_* 다.
+                    None if id.starts_with("question") => { want_splash.insert(sp.clone(), format!("asset/{}/asset/{}|false", ASSET_ID, id)); }
                     None => {}
                 }
                 let hovered = cur.map(|p| inside(*r, p)).unwrap_or(false);
@@ -1306,4 +1338,21 @@ fn init(host: &StableHost) -> StableMod {
     d.set_extension(Ext);
     d
 }
+#[cfg(not(feature = "embedded"))]
 declare_stable_mod!(init);
+
+// ───────── 통합판(daram2_view_plus) 모듈 진입 — feature "embedded" 일 때만 컴파일(단독 빌드엔 없음 · 2026-11-11) ─────────
+#[cfg(feature = "embedded")]
+pub mod embedded {
+    use super::*;
+    /// 통합판 init 에서 1회. 모드 폴더는 원래부터 dll 위치(`mod_dir()`)라 넘겨받은 폴더는 쓰지 않는다(같은 곳).
+    ///   단독판 `init()` 과 같은 부수효과(설정·일러 팩 준비) 뒤 (클라 확장, 서버 확장 없음).
+    pub fn init(host: &StableHost, _mod_dir: &str) -> (Box<dyn StableExtension>, Option<Box<dyn mod_api_stable::StableServerExtension>>) {
+        host.log(LogLevel::Info, "banpick_view_plus (stable 0.6.0 · daram2_view_plus module)");
+        *CFG.lock().unwrap_or_else(|e| e.into_inner()) = load_cfg();
+        let v = host.game_version();
+        log(&format!("INIT game {}.{}.{} host_abi={} mod_dir={:?} (embedded)", v.major, v.minor, v.patch, host.abi_level(), mod_dir()));
+        let _ = illust();
+        (Box::new(Ext), None)
+    }
+}

@@ -1,0 +1,53 @@
+[b]Raises the maximum champion level in matches from 12 to 18 (configurable).[/b]
+Experience needed up to level 12 stays exactly as in the base game. Only levels 13 and above are added.
+
+[h2]Features[/h2]
+[list]
+[*]Champions keep leveling past 12 during matches. Default cap: [b]18[/b].
+[*]Stats keep growing per level the same way the base game does, so higher levels mean stronger champions.
+[*]Experience needed for levels 13 and above is set in a config file. Levels 1-12 are left untouched.
+[/list]
+
+[h2]How to use[/h2]
+[olist]
+[*]Subscribe, then open [b]Mods[/b] on the title screen (Mod Manager) and enable [b]Champion Level Cap 18[/b].
+[*]Confirm the [b]Code Mod Warning[/b] ([i]Enable Code Mod[/i]).
+[*]Fully restart the game. The new cap applies from then on.
+[/olist]
+
+[h2]Settings[/h2]
+File: [b]tfm2_level_cap.cfg[/b] in the mod folder (open it with Notepad). Restart the game after editing.
+[code]
+18
+2700,3000,3300,3600,3900,4200
+[/code]
+[list]
+[*][b]Line 1[/b] = maximum level (2-500). Default 18.
+[*][b]Line 2[/b] = experience needed for each level from 12→13 upward, separated by commas. You need (max level − 12) values.
+[*]More values than needed: the extra ones are ignored. Fewer: the last value is used for all remaining levels.
+[*]Lines starting with # and empty lines are ignored (the comments in the bundled file are in Korean).
+[/list]
+[table]
+[tr][th]Line 1[/th][th]Line 2[/th][th]Result[/th][/tr]
+[tr][td]18[/td][td]2700,3000,3300,3600,3900,4200[/td][td]Default - each step needs a bit more[/td][/tr]
+[tr][td]20[/td][td]3000[/td][td]Level 20, 3000 XP for every level after 12[/td][/tr]
+[tr][td]30[/td][td]500[/td][td]Level 30, very fast leveling[/td][/tr]
+[tr][td]15[/td][td]2000,2500,3000[/td][td]Level 15, every step set by hand[/td][/tr]
+[tr][td]12[/td][td]0[/td][td]Same as vanilla (same as turning the mod off)[/td][/tr]
+[/table]
+If a value can't be read, the mod falls back to the defaults and writes the reason to [b]tfm2_level_cap.txt[/b] (log file in the mod folder, line starting with "cfg").
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically and the cap goes back to 12.
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]Can be added to an existing save. Matches are simulated, so results will differ from vanilla, including a match that was in progress.
+[*]To remove it, disable it in the Mod Manager or delete the mod folder.
+[*]No in-game text, so it works the same in every game language.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]Very high caps keep adding stats and can break match balance. Starting around 18-20 is recommended.
+[*]If levels stop at 12: check that the mod is enabled and that the game was fully restarted. The "hook" lines in tfm2_level_cap.txt say [i]hooked[/i] when the mod is active.
+[/list]

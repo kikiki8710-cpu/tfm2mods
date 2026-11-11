@@ -1,0 +1,14 @@
+{
+  "item": "tfm2_mod_order",
+  "title": "Mod List Reorder",
+  "tagline": "Reorder the Mod Manager list with the keyboard - the order is remembered",
+  "preview": {"src": "F:/claude/tfm2mods/workshop/_tools/raw/w03_mods_moved.png", "crop": [199, 100, 643, 544]},
+  "shots": [
+    {"name": "01_select", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w02_mods_sel.png", "crop": [199, 100, 992, 544], "scale": 1.5,
+     "caption": "Click a row or use ↑ / ↓ to select a mod - the selected row gets a highlighted background.",
+     "boxes": [[219, 357, 978, 413]]},
+    {"name": "02_move", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w03_mods_moved.png", "crop": [199, 100, 992, 544], "scale": 1.5,
+     "caption": "Ctrl + ↑ / ↓ moves the selected mod (here Elemental Serpen, one place up) and the new order is saved immediately.",
+     "boxes": [[219, 293, 978, 349]]}
+  ]
+}

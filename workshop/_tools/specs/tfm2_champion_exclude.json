@@ -1,0 +1,14 @@
+{
+  "item": "tfm2_champion_exclude",
+  "title": "Champion Additions Control",
+  "tagline": "Choose which unreleased champions season patches will never add",
+  "preview": {"src": "F:/claude/tfm2mods/workshop/_tools/raw/w11_excl.png", "crop": [96, 182, 796, 882]},
+  "shots": [
+    {"name": "01_pick_champions", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w11_excl.png", "crop": [80, 40, 1840, 1044],
+     "caption": "Every unreleased champion in your save is listed (with a class filter and name search) - click one to exclude it (red border) so patches never add it.",
+     "boxes": [[110, 129, 507, 170]]},
+    {"name": "02_bulk_per_save", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w11_excl.png", "crop": [1330, 140, 1830, 760], "scale": 1.6,
+     "caption": "Exclude all blocks every new champion, Clear all returns to vanilla - and the list is stored in this save.",
+     "boxes": [[1356, 644, 1786, 736]]}
+  ]
+}

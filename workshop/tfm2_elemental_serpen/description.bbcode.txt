@@ -1,0 +1,55 @@
+[b]League of Legends-style elemental and elder dragons for the Serpen.[/b]
+Every Serpen spawns with an element and its own look, and the team that slays it gets a permanent buff for that element. Once a team has 4 stacks, the Elder Serpen appears: a strong buff plus an execute.
+
+[h2]Features[/h2]
+[list]
+[*]Six elements - [b]Fire, Earth, Wind, Ocean, Hextech, Chemtech[/b] - each with its own sprite on the map.
+[*]Slaying a Serpen gives the whole killing team a permanent buff for that element. Buffs stack.
+[*]Element order follows the LoL dragon rule: the first 3 Serpens never repeat an element, then the 3rd element keeps coming back.
+[*][b]Elder Serpen[/b]: once one team reaches 4 stacks, every following Serpen is the Elder. The team that slays it gets the Elder buff and, for 60 seconds, executes enemy champions below 20% HP. A timer ("Elder m:ss") appears in the match header.
+[*]Hover the Serpen kill counter in the match header to see each team's stacks and total buff (after at least one kill).
+[*]Applies to every match, including other teams' matches simulated in the background, and to replays.
+[/list]
+
+[h2]Default buffs[/h2]
+[table]
+[tr][th]Serpen[/th][th]Buff for the killing team[/th][/tr]
+[tr][td]Fire[/td][td]Attack +10%, Crit +8[/td][/tr]
+[tr][td]Earth[/td][td]Defense +15, Magic Resist +15, HP +8%, Tenacity +10[/td][/tr]
+[tr][td]Wind[/td][td]Move Speed +12%, Attack Speed +12%[/td][/tr]
+[tr][td]Ocean[/td][td]HP Regen +15, Lifesteal +10, HP +6%[/td][/tr]
+[tr][td]Hextech[/td][td]Attack Speed +8%, Skill CDR +10%, Ult CDR +8%[/td][/tr]
+[tr][td]Chemtech[/td][td]Tenacity +12, Damage Taken Down +6, DoT Amp +10[/td][/tr]
+[tr][td]Elder[/td][td]Attack +15%, Magic +15%, Move Speed +10%, Skill Max-HP Damage +8, execute below 20% HP for 60 s[/td][/tr]
+[/table]
+
+[h2]How to use[/h2]
+Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game. Then just play matches.
+
+[h2]Settings[/h2]
+All settings are plain text files in the mod folder. Restart the game after editing.
+[list]
+[*][b]config/serpen.cfg[/b]
+[list]
+[*]language = auto (follow the game; or force en / ko)
+[*]elemental_enabled = 1 (elements and team buffs; 0 = off)
+[*]elder_enabled = 1 (Elder Serpen; 0 = off). Both 0 = vanilla Serpens. Elder only or elements only are both fine.
+[*]elder_stacks = 4 (stacks one team needs before the Elder appears; the first elder_stacks - 1 Serpens never repeat an element)
+[/list]
+[*][b]config/fire.cfg, earth.cfg, wind.cfg, ocean.cfg, hextech.cfg, chemtech.cfg, elder.cfg[/b] - all 32 buff fields of each Serpen, one per line with a comment. Fields ending in _mult are percent. [i]weight[/i] = relative chance of that element.
+[*][b]config/elder.cfg[/b] - execute_hp_threshold_percent = 20, execute_duration_tick = 3600 (60 ticks = 1 second, so 60 seconds; 0 = no time limit).
+[*][b]text/serpen.i18n[/b] - names shown in tooltips (per language).
+[/list]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. The mod hooks the game's match code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]Language: follows the game (Korean / English; other game languages show English).
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]The Elder only appears after one team reaches 4 stacks, so many matches end without it.
+[*]The tooltip and the Elder timer follow the Serpen kills already shown on screen. If you skip straight to the match result (View Match Result Immediately), they can differ from the final count.
+[/list]

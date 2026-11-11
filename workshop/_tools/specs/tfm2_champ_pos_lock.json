@@ -1,0 +1,17 @@
+{
+  "item": "tfm2_champ_pos_lock",
+  "title": "Champion Position Lock",
+  "tagline": "Decide which champions may play each position - for you and the AI",
+  "preview": {"src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e06_poslock.png", "crop": [86, 112, 846, 872]},
+  "shots": [
+    {"name": "01_pool_per_position", "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e06_poslock.png", "crop": [80, 40, 1840, 1044],
+     "caption": "Choose the allowed champions for each position - the window shows how many champions every position has and needs.",
+     "boxes": [[113, 121, 868, 156], [1352, 375, 1725, 612]]},
+    {"name": "02_draft_grey_out", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w15_bp_block.png", "crop": [370, 110, 1545, 740],
+     "caption": "In the draft, champions that would make a legal lineup impossible are greyed out - hover one to see why.",
+     "boxes": [[1384, 124, 1532, 252], [1160, 259, 1400, 292]]},
+    {"name": "03_swap_check", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w17_swap_invalid.png", "crop": [300, 480, 1620, 990],
+     "caption": "Swap into an illegal order and \"This swap is not valid.\" appears - Confirm stays disabled until you fix it.",
+     "boxes": [[966, 866, 1610, 972]]}
+  ]
+}

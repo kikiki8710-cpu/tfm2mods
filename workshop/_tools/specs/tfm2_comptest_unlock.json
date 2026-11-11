@@ -1,0 +1,17 @@
+{
+  "item": "tfm2_comptest_unlock",
+  "title": "Composition Test Unlocked",
+  "tagline": "Run up to 10 test matches at once - no daily limit, no stamina cost",
+  "preview": {"src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e16_hist.png", "crop": [330, 190, 1590, 1000]},
+  "shots": [
+    {"name": "01_matches_at_once", "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e13_ten.png", "crop": [320, 190, 1600, 890],
+     "caption": "Choose how many test matches to run at once (1-10) right in the Composition Test window.",
+     "boxes": [[1272, 696, 1578, 732]]},
+    {"name": "02_live_progress", "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e15_prog.png", "crop": [320, 90, 1600, 480],
+     "caption": "All matches are simulated in parallel with a live scoreboard for each one.",
+     "boxes": [[796, 232, 1124, 460]]},
+    {"name": "03_results", "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e16_hist.png", "crop": [320, 190, 1600, 1000],
+     "caption": "When they finish, every result is saved to History with a Blue : Red summary - and today's test count does not go up.",
+     "boxes": [[1016, 262, 1430, 300]]}
+  ]
+}

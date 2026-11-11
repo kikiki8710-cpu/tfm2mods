@@ -1,0 +1,37 @@
+[b]Choose which unreleased champions will never be added by in-game season patches.[/b]
+Pick them in a window under Options. Everything else about patches (balance changes, other new champions) works as normal.
+
+[h2]Features[/h2]
+[list]
+[*]Lists every champion that has not been released yet in your save, base game and modded champions alike.
+[*]Click a champion to exclude it (red border). Excluded champions are taken out of the pool that patches draw new champions from, so they are never released.
+[*][b]Exclude all (block additions)[/b] = no new champions are ever added, exactly as if every champion had already been released. [b]Clear all (allow additions)[/b] = vanilla behavior.
+[*]Class filter (All / Melee / Ranged / Mage / Support / Assassin) and champion name search.
+[*]Champions that are already released are never touched.
+[*]Settings are stored per save, so every career can have its own list.
+[/list]
+
+[h2]How to use[/h2]
+[olist]
+[*]Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game.
+[*]Load your save and open [b]Options › Gameplay[/b]. At the bottom, find [b]Champion Additions[/b] and press [b]Configure[/b].
+[*]Click the champions you never want added (red border), then press [b]OK[/b].
+[*]Save the game. The setting lives inside that save file.
+[/olist]
+
+[h2]Settings[/h2]
+No config file. The list is kept in each save (as mod data inside the save file), so it travels with the save and its copies. A save with no setting behaves like vanilla. The window shows where the current setting is stored.
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. The mod hooks the game's patch-day code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]Language: Korean when the game is set to Korean, English for every other game language.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]Only champions added by patches during your career are affected. The starting champion pool of a new game is not changed by this mod (the game's own [i]Select Starting Champions[/i] option handles that).
+[*]Set your exclusions before the patch that would add the champion. A champion that has already been added stays in the game.
+[*]Changes are kept only after the game saves (manual save or autosave).
+[/list]

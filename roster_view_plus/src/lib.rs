@@ -8,6 +8,7 @@
 //!   · 헤더 클릭 정렬 = **미지원**(stable 에 자식 순서 변경 없음)
 //! 상태(모드 on/off) = mods\roster_view_plus\roster_view_plus.cfg (`show_ability=1`).
 #![allow(dead_code)]
+#![cfg_attr(feature = "embedded", allow(unused_imports))] // 통합판 빌드: declare_stable_mod 미사용
 use mod_api_stable::{declare_stable_mod, ClientSceneKindV1, LogLevel, RecordKindV1, StableClient, StableExtension, StableHost, StableMod};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -55,6 +56,7 @@ static DIAG: AtomicBool = AtomicBool::new(false);
 
 #[link(name = "kernel32")]
 extern "system" { fn GetModuleFileNameW(module: usize, buf: *mut u16, size: u32) -> u32; }
+#[cfg(not(feature = "embedded"))]
 fn mod_dir() -> Option<String> {
     let mut buf = [0u16; 520];
     let n = unsafe { GetModuleFileNameW(0, buf.as_mut_ptr(), buf.len() as u32) } as usize;
@@ -62,11 +64,16 @@ fn mod_dir() -> Option<String> {
     let exe = String::from_utf16_lossy(&buf[..n]);
     exe.rfind(|c| c == '\\' || c == '/').map(|i| format!(r"{}\mods\{}", &exe[..i], MOD_ID))
 }
+/// 통합판(daram2_view_plus · feature "embedded"): 모드 폴더 = 통합판 dll 폴더(`embedded::init` 이 넘겨준 값).
+#[cfg(feature = "embedded")]
+fn mod_dir() -> Option<String> { embedded::dir() }
+/// debug.log 파일 이름 — 통합판은 7개 모듈이 한 폴더를 같이 써서 모듈 접두(단독판 = 그대로 `debug.log`).
+const DEBUG_LOG: &str = if cfg!(feature = "embedded") { "roster_view_plus_debug.log" } else { "debug.log" };
 fn log(s: &str) {
     if !DBG && !DIAG.load(Ordering::Relaxed) { return; }
     if let Some(d) = mod_dir() {
         use std::io::Write;
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\debug.log", log_dir::log_dir(&d))) {
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\{}", log_dir::log_dir(&d), DEBUG_LOG)) {
             let _ = writeln!(f, "[f{}] {}", FRAME.load(Ordering::Relaxed), s);
         }
     }
@@ -313,4 +320,24 @@ fn init(host: &StableHost) -> StableMod {
     d.set_extension(Ext);
     d
 }
+#[cfg(not(feature = "embedded"))]
 declare_stable_mod!(init);
+
+// ───────── 통합판(daram2_view_plus) 모듈 진입 — feature "embedded" 일 때만 컴파일(단독 빌드엔 없음 · 2026-11-11) ─────────
+#[cfg(feature = "embedded")]
+pub mod embedded {
+    use super::*;
+    static DIR: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    /// 통합판 폴더(= 단독판 `mods\roster_view_plus` 자리 · roster_view_plus.cfg·rvp_diag.flag 이름 그대로). init 전엔 None(파일 안 씀).
+    pub(crate) fn dir() -> Option<String> { DIR.get().cloned() }
+    /// 통합판 init 에서 1회. `mod_dir` = 통합판 dll 폴더. 단독판 `init()` 과 같은 부수효과 뒤 (클라 확장, 서버 확장 없음).
+    pub fn init(host: &StableHost, mod_dir: &str) -> (Box<dyn StableExtension>, Option<Box<dyn mod_api_stable::StableServerExtension>>) {
+        let _ = DIR.set(mod_dir.to_string());
+        host.log(LogLevel::Info, "roster_view_plus (stable 0.6.0 · daram2_view_plus module)");
+        SHOW.store(load_show(), Ordering::Relaxed);
+        DIAG.store(super::mod_dir().map(|d| std::path::Path::new(&format!(r"{}\rvp_diag.flag", d)).exists()).unwrap_or(false), Ordering::Relaxed);
+        let v = host.game_version();
+        log(&format!("INIT game {}.{}.{} host_abi={} show={} (embedded)", v.major, v.minor, v.patch, host.abi_level(), SHOW.load(Ordering::Relaxed)));
+        (Box::new(Ext), None)
+    }
+}

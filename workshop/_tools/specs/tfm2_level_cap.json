@@ -1,0 +1,23 @@
+{
+  "item": "tfm2_level_cap",
+  "title": "Champion Level Cap 18",
+  "tagline": "Champions keep leveling past 12 in matches - default cap 18, configurable",
+  "preview": {"src": "F:/claude/tfm2mods/workshop/_tools/raw/w22_serpen_tip.png", "crop": [20, 330, 600, 910],
+              "boxes": [[62, 575, 160, 673]]},
+  "shots": [
+    {"name": "01_level_13", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w22_serpen_tip.png", "crop": [20, 120, 900, 950],
+     "caption": "Champions keep leveling past the base game's cap of 12 - in this match Blanc finished at level 13.",
+     "boxes": [[62, 575, 160, 673]]},
+    {"name": "02_settings", "card": {
+      "kicker": "SETTINGS",
+      "heading": "Set your own cap in tfm2_level_cap.cfg",
+      "code": ["18", "2700,3000,3300,3600,3900,4200"],
+      "bullets": [
+        "Line 1 = maximum level (2-500). Default 18.",
+        "Line 2 = experience needed for each level from 12→13 upward, separated by commas.",
+        "Experience needed up to level 12 stays exactly as in the base game. Only levels 13 and above are added.",
+        "Stats keep growing per level the same way the base game does."
+      ],
+      "note": "The file is in the mod folder (open it with Notepad). Restart the game after editing."}}
+  ]
+}

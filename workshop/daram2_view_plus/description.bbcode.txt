@@ -1,0 +1,77 @@
+[b]daram2's View Plus mods in one package.[/b]
+Seven screens get more information and handy bulk actions: Ban/Pick, Roster, Coaching Staff, Recruitment, Training, Facilities and Champ Info (custom tiers).
+
+[h2]Features[/h2]
+[h3]Ban/Pick[/h3]
+[list]
+[*]Rearranged ban/pick screen with a larger champion grid. Every card shows the champion's tier, position icons and a patch buff (green) / nerf (red) name color.
+[*]Hover a champion to see an 8-axis stat radar and its main positions.
+[*]Bottom stat panel: every stat at Lv.1, per level and Lv.12 with patch buffs and nerfs marked, and the skill cards laid out side by side.
+[*]Pick slots become large splash cards ("?" until a champion is picked). During the swap phase the opponent's cards stay "?" until you confirm your own order.
+[*]Settings panel (gear icon, top right): Bottom stat panel, Buff/nerf name color, Don't mirror red side, Show background, Hover champ background, Default background, Apply art pack in bulk, Zoomed art (-1).
+[/list]
+[h3]Roster[/h3]
+[list]
+[*]The ⇄ button at the bottom switches the right-hand columns between match stats and the 12 player abilities, colored by value.
+[*]The ability view also shows each player's top 4 mastered champions with their mastery.
+[/list]
+[h3]Coaching Staff[/h3]
+[list]
+[*]All 10 coach abilities (Ban/Pick, Tactics, Negotiation, Ability Analysis, Potential Analysis, Feedback, Power Analysis, Control Coaching, Judgment Coaching, Mental Coaching) as columns, colored by value. Always on, and the values follow the game's own sorting.
+[/list]
+[h3]Recruitment[/h3]
+[list]
+[*]A ⇄ button next to the tabs switches the Scouting List, Interested, Released and All lists between recruitment info and abilities (12 for players, 10 for staff).
+[/list]
+[h3]Training[/h3]
+[list]
+[*][b]Bulk Champ Training[/b]: pick a role for each lane (Melee, Ranged, Mage, Support, Assassin) and every player in that position is set to train that role's top 4 tier champions. [i]Follow team[/i] clears the personal setting so the player follows team training. [i]Keep[/i] leaves the lane as it is.
+[*]Only the champion list is set; training program ratios are not touched. Tiers come from your current champion tier list, including custom tiers.
+[*]Applied plans are kept after saving and reloading.
+[/list]
+[h3]Facilities[/h3]
+[list]
+[*]Merchandise Production gets [b]Restock All[/b] (adds stock to every existing product) and [b]Produce New[/b] (creates every product type you don't have yet), with a quantity per item (default 1000, ±100 / ±500).
+[*]Normal costs are paid and production stops if funds run out. The table and the News update right away.
+[/list]
+[h3]Champ Info - Custom Tiers[/h3]
+[list]
+[*][b]Assign Custom Tiers[/b] scores every champion from its stats (and optionally season win rates) and fills your team's tier classification with S/A/B/C/D, per role or overall.
+[*][b]Config[/b] opens Custom Tier Settings: tier cutoffs, stat weights, reference level, tier basis, live performance blend and Restore Defaults. Press Assign Custom Tiers (or the grave key `) again to apply. The defaults are only an example; tune them to your taste.
+[/list]
+
+[h2]How to use[/h2]
+[olist]
+[*]If you used the separate View Plus mods, disable them first (see Credits).
+[*]Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game.
+[*]Open each screen as usual. The new buttons and columns appear there.
+[/olist]
+
+[h2]Settings[/h2]
+[list]
+[*]Almost everything is set in-game: the Ban/Pick gear panel, Custom Tier Settings, the Bulk Champ Training panel and the ⇄ buttons. Your choices are remembered.
+[*][b]Splash art is not bundled.[/b] The pick-slot cards, background art and art packs use art you add: art pack mods that ship a [i]BanPickIllust[/i] folder (enable them as usual), or your own PNG files in [i]mods\daram2_view_plus\illust\blue[/i] or [i]ModData\illust\blue[/i] in the game folder, one file per champion. Optional [i]red[/i] / [i]red_noflip[/i] folders hold red-side versions.
+[/list]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. Parts of the mod (Ban/Pick, Training, Facilities, Custom Tiers) hook the game's code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]Language: the mod's own text is Korean when the game is set to Korean and English for every other game language. Roster, Coaching Staff and Recruitment reuse the game's own column names.
+[*]Roster, Coaching Staff, Recruitment and Ban/Pick go back to normal when the mod is turned off. Training plans, tiers and merchandise made with the mod are ordinary game data and stay in your save.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]Finance View Plus and Statistics View Plus from the original set are not included: the game now has similar features built in.
+[*]Facility production costs are taken from your balance but do not show up as a separate expense line in Finance.
+[*]Sorting by the added columns is not supported. The game's own sorting still works and the values move with their rows.
+[*]Mainly checked with the Classic UI style. The new Light / Dark styles are supported, but not every screen was re-checked in them on 0.7.2.
+[/list]
+
+[h2]Credits[/h2]
+[list]
+[*]Original View Plus mods by [b]daram2[/b] (다람이).
+[*]Ported to the game's stable mod API, maintained for current game versions and combined into one mod by tfm2mods.
+[*][b]Separate (standalone) View Plus mods must be disabled when using this integrated version.[/b]
+[/list]

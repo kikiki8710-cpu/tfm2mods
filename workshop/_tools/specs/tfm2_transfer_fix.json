@@ -1,0 +1,35 @@
+{
+  "item": "tfm2_transfer_fix",
+  "title": "Transfer & Salary Fix",
+  "tagline": "Fixes two calculations that push transfer fees and salaries far too high",
+  "preview": {"card": {"tiles": [
+    {"value": "2.59× → ~1.25×", "label": "AI asking price markup: vanilla floor → typical with the mod"},
+    {"value": "5.0× cap", "label": "Safety cap on the salary / player value multiplier (vanilla: no limit)"}
+  ]}},
+  "shots": [
+    {"name": "01_asking_price", "card": {
+      "kicker": "FIX 1",
+      "heading": "AI asking price floor removed",
+      "tiles": [
+        {"value": "≥ 2.59×", "label": "Vanilla: the minimum an AI team asks when it sells a player (× base value)", "accent": false},
+        {"value": "~1.25×", "label": "With the mod: the markup follows the market and usually sits around here"}
+      ],
+      "bullets": [
+        "The same value is also used for the negotiation floor and part of re-signing demands, so those come down too.",
+        "Only values calculated from now on change. Contracts already signed and transfers already completed stay as they are."
+      ]}},
+    {"name": "02_salary_cap", "card": {
+      "kicker": "FIX 2",
+      "heading": "Safety cap on the salary / player value multiplier",
+      "tiles": [
+        {"value": "No limit", "label": "Vanilla: the multiplier keeps compounding every year", "accent": false},
+        {"value": "5.0×", "label": "With the mod: default cap (salary_mult_max)"}
+      ],
+      "bullets": [
+        "The cap rarely triggers in normal play and only cuts runaway values, so the game's own calculation is kept as much as possible.",
+        "Salaries and fees still climbing too much for you? Lower salary_mult_max (e.g. 3.0, or 2.0 for a stronger effect).",
+        "It works right away, even on saves that are already inflated."
+      ],
+      "note": "Setting: salary_mult_max in tfm2_transfer_fix.cfg in the mod folder. Restart the game after editing."}}
+  ]
+}

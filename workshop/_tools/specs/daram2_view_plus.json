@@ -1,0 +1,232 @@
+{
+  "item": "daram2_view_plus",
+  "title": "View Plus (Integrated)",
+  "tagline": "Seven View Plus mods in one: Ban/Pick, Roster, Staff, Recruitment, Training, Facilities, Tiers",
+  "shots": [
+    {
+      "name": "01_banpick",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v21_bp_q_fresh.png",
+      "crop": null,
+      "caption": "Ban/Pick: a larger champion grid shows each tier and the buff/nerf name color (green = patch buff), and the bottom panel lists every stat at Lv.1, per level and Lv.12.",
+      "boxes": [
+        [
+          958,
+          266,
+          1086,
+          394
+        ],
+        [
+          338,
+          750,
+          1586,
+          984
+        ]
+      ]
+    },
+    {
+      "name": "02_radar",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v22_bp_radar_fresh.png",
+      "crop": [
+        780,
+        60,
+        1480,
+        560
+      ],
+      "caption": "Hover a champion to see an 8-axis stat radar and its main positions.",
+      "boxes": [
+        [
+          1098,
+          104,
+          1256,
+          262
+        ],
+        [
+          956,
+          262,
+          1086,
+          330
+        ]
+      ]
+    },
+    {
+      "name": "03_settings",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v13_bp_settings.png",
+      "crop": [
+        1180,
+        40,
+        1915,
+        480
+      ],
+      "caption": "Settings panel (gear icon, top right): turn each display option on or off.",
+      "boxes": [
+        [
+          1592,
+          62,
+          1904,
+          462
+        ]
+      ]
+    },
+    {
+      "name": "04_swap_phase",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v25_swap_fresh.png",
+      "crop": null,
+      "caption": "Pick slots become large cards that stay \"?\" until a champion is picked - in the swap phase the opponent's cards stay hidden until you confirm your order.",
+      "boxes": [
+        [
+          10,
+          60,
+          300,
+          990
+        ]
+      ]
+    },
+    {
+      "name": "05_roster",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v01b_roster.png",
+      "crop": [
+        276,
+        0,
+        1910,
+        1010
+      ],
+      "caption": "Roster: the switch button at the bottom turns the right-hand columns into the 12 player abilities, colored by value, plus each player's top 4 mastered champions.",
+      "boxes": [
+        [
+          614,
+          952,
+          657,
+          995
+        ],
+        [
+          822,
+          72,
+          1024,
+          900
+        ]
+      ]
+    },
+    {
+      "name": "06_coaching_staff",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v02_coach.png",
+      "crop": [
+        276,
+        20,
+        1910,
+        360
+      ],
+      "caption": "Coaching Staff: all 10 coach abilities appear as columns, colored by value.",
+      "boxes": [
+        [
+          1232,
+          38,
+          1885,
+          340
+        ]
+      ]
+    },
+    {
+      "name": "07_recruitment",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v03_recruit.png",
+      "crop": [
+        276,
+        0,
+        1910,
+        1000
+      ],
+      "caption": "Recruitment: a button next to the tabs switches the lists between recruitment info and abilities.",
+      "boxes": [
+        [
+          1432,
+          27,
+          1473,
+          64
+        ]
+      ]
+    },
+    {
+      "name": "08_training",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v04_train_applied.png",
+      "crop": [
+        276,
+        0,
+        1910,
+        760
+      ],
+      "caption": "Training: Bulk Champ Training - pick a role for each lane and every player there trains that role's top 4 tier champions.",
+      "boxes": [
+        [
+          690,
+          258,
+          1066,
+          482
+        ],
+        [
+          1473,
+          25,
+          1658,
+          61
+        ]
+      ]
+    },
+    {
+      "name": "09_facilities",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v06_fac_toast.png",
+      "crop": [
+        276,
+        230,
+        1910,
+        1000
+      ],
+      "caption": "Facilities: Restock All adds stock to every product and Produce New creates every product type you don't have yet - normal costs are paid.",
+      "boxes": [
+        [
+          567,
+          940,
+          902,
+          983
+        ],
+        [
+          1438,
+          944,
+          1706,
+          977
+        ]
+      ]
+    },
+    {
+      "name": "10_custom_tiers",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v07_tier_toast.png",
+      "crop": [
+        276,
+        0,
+        1910,
+        720
+      ],
+      "caption": "Champ Info: Assign Custom Tiers scores every champion and fills your tier classification with S/A/B/C/D.",
+      "boxes": [
+        [
+          1085,
+          563,
+          1393,
+          605
+        ],
+        [
+          1024,
+          518,
+          1468,
+          542
+        ]
+      ]
+    }
+  ],
+  "preview": {
+    "src": "F:/claude/tfm2mods/workshop/_tools/raw/v21_bp_q_fresh.png",
+    "crop": [
+      0,
+      40,
+      960,
+      1000
+    ]
+  }
+}

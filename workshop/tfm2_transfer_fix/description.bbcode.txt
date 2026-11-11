@@ -1,0 +1,42 @@
+[b]Fixes two problems that push transfer fees and salaries far too high.[/b]
+Since the transfer system was rebuilt in game 0.7.0, some calculations produce abnormally high fees and salaries. This mod corrects two of them.
+
+[h2]Features[/h2]
+[olist]
+[*][b]AI asking price floor removed.[/b] In vanilla, when an AI team sells a player it always asks at least [b]2.59×[/b] the base value. With the mod the markup follows the market and usually sits around [b]1.25×[/b]. The same value is also used for the negotiation floor and part of re-signing demands, so those come down too.
+[*][b]Safety cap on the salary / player value multiplier.[/b] In vanilla this multiplier keeps compounding every year with no upper limit. The mod caps it (default [b]5.0×[/b]). The cap rarely triggers in normal play and only cuts runaway values, so the game's own calculation is kept as much as possible. If salaries and fees still climb too much for you, lower [i]salary_mult_max[/i] (e.g. 3.0, or 2.0 for a stronger effect). It works right away, even on saves that are already inflated.
+[/olist]
+
+[h2]How to use[/h2]
+[olist]
+[*]Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game.
+[*]That's it. You can add the mod at any point of a career.
+[/olist]
+Only values calculated from now on change. Contracts already signed and transfers already completed stay as they are; new contracts and re-signings use the fixed calculation.
+
+[h2]Settings[/h2]
+File: [b]tfm2_transfer_fix.cfg[/b] in the mod folder, created on first launch. Restart the game after editing. (The comments in the generated file are in Korean.)
+[table]
+[tr][th]Key[/th][th]Default[/th][th]Meaning[/th][/tr]
+[tr][td]spread_floor_fix[/td][td]1[/td][td]Fix 1 on. 0 = vanilla.[/td][/tr]
+[tr][td]spread_c[/td][td]0.95[/td][td]Base value of the asking price spread. Keeping the vanilla 0.95 is recommended.[/td][/tr]
+[tr][td]spread_default[/td][td]0.23[/td][td]Spread used when there is no market sample to compare (0.23 = about 1.26×).[/td][/tr]
+[tr][td]salary_mult_clamp[/td][td]1[/td][td]Fix 2 on. 0 = vanilla (no cap).[/td][/tr]
+[tr][td]salary_mult_max[/td][td]5.0[/td][td]The cap. Lower it if salaries rise too much (3.0 → 2.0).[/td][/tr]
+[tr][td]salary_mult_min[/td][td]0[/td][td]Lower limit. 0 = none. Use e.g. 0.8 only if low salaries drop too far.[/td][/tr]
+[/table]
+For reference: right after the first new year on game 0.7.0, multipliers measured 0.67-1.85. A cap below 2.0 starts trimming ordinary top players too.
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically. As an extra guard, the mod checks the game code on startup and changes nothing if it does not match (the log tfm2_transfer_fix.txt then shows "selfcheck FAIL" instead of PASS).
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]Turning the mod off returns both calculations to vanilla right away.
+[*]No in-game text, so it works the same in every game language.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]Some cases where 17-year-old prospects get transfer fees in the billions are not fully explained yet. For those, the mod only removes the 2.59× part.
+[*]Both fixes were confirmed in a real game across the first new-year rollover (January 1) on game 0.7.0.
+[/list]

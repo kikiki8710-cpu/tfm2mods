@@ -13,6 +13,7 @@
 //! 문구 = 소스 내장 한·영 표(`t()`) + 게임 언어 판정(`lang_tick` · 샘플 키 한글 유무). ★0.7.2 i18n(11-11): 서버 결과 토스트도 표/분기로 · 판정을 뷰 열 때 1회 →
 //!   메인 씬 60프레임마다로 넓힘 · 언어가 바뀌면 스폰 노드 재생성.
 #![allow(dead_code)]
+#![cfg_attr(feature = "embedded", allow(unused_imports))] // 통합판 빌드: declare_stable_mod 미사용
 use mod_api_stable::{declare_stable_mod, ClientSceneKindV1, CommandResultV1, LogLevel, RecordKindV1, StableClient, StableCommand, StableExtension, StableHost, StableMod, StableServerCtx, StableServerExtension};
 use serde_json::Value;
 use std::collections::HashMap;
@@ -154,13 +155,24 @@ fn exe_dir() -> Option<String> {
     let exe = String::from_utf16_lossy(&buf[..n]);
     exe.rfind(|c| c == '\\' || c == '/').map(|i| exe[..i].to_string())
 }
+#[cfg(not(feature = "embedded"))]
 fn mod_dir() -> Option<String> { exe_dir().map(|d| format!(r"{}\mods\{}", d, MOD_ID)) }
+/// 통합판(daram2_view_plus · feature "embedded"): 모드 폴더 = 통합판 dll 폴더(`embedded::init` 이 넘겨준 값).
+#[cfg(feature = "embedded")]
+fn mod_dir() -> Option<String> { embedded::dir() }
+/// 서버 이벤트 — 단독판 = 이 모드 큐를 직접 비운다. 통합판은 큐가 7개 모듈 공용이라 통합판이 한 번 비워 나눠 준 것(`embedded::feed_events`)을 받는다.
+#[cfg(not(feature = "embedded"))]
+fn take_events(ctx: &mut StableClient<'_>) -> Vec<mod_api_stable::StableModEvent> { ctx.take_events() }
+#[cfg(feature = "embedded")]
+fn take_events(_ctx: &mut StableClient<'_>) -> Vec<mod_api_stable::StableModEvent> { embedded::take_events() }
+/// debug.log 파일 이름 — 통합판은 7개 모듈이 한 폴더를 같이 써서 모듈 접두(단독판 = 그대로 `debug.log`).
+const DEBUG_LOG: &str = if cfg!(feature = "embedded") { "custom_tier_assignment_debug.log" } else { "debug.log" };
 fn cfg_path() -> Option<String> { mod_dir().map(|d| format!(r"{}\custom_tier_assignment.cfg", d)) }
 fn log(s: &str) {
     if !DBG { return; }
     if let Some(d) = mod_dir() {
         use std::io::Write;
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\debug.log", log_dir::log_dir(&d))) {
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\{}", log_dir::log_dir(&d), DEBUG_LOG)) {
             let _ = writeln!(f, "[f{}] {}", FRAME.load(Ordering::Relaxed), s);
         }
     }
@@ -379,7 +391,7 @@ impl StableExtension for Ext {
     fn post_update(&self, ctx: &mut StableClient<'_>, _dt: u64) {
         let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let f = FRAME.fetch_add(1, Ordering::Relaxed);
-            for ev in ctx.take_events() { if ev.event == EVT { log("[t] 서버 응답 수신"); let m = String::from_utf8_lossy(&ev.payload).to_string(); log(&format!("서버 응답: {}", m)); toast(&m); } }
+            for ev in take_events(ctx) { if ev.event == EVT { log("[t] 서버 응답 수신"); let m = String::from_utf8_lossy(&ev.payload).to_string(); log(&format!("서버 응답: {}", m)); toast(&m); } }
             // 단축키 ` (엔진 키 이름 확인용: 처음 누른 키 몇 개 로그)
             let evs = ctx.input_events();
             if !evs.is_empty() && !KEY_LOGGED.load(Ordering::Relaxed) { log(&format!("input_events 표본: {:?}", evs.iter().map(|e| (e.kind, e.key.clone())).take(4).collect::<Vec<_>>())); if evs.len() >= 1 { KEY_LOGGED.store(true, Ordering::Relaxed); } }
@@ -616,7 +628,34 @@ fn init(host: &StableHost) -> StableMod {
     d.set_server_extension(Srv);
     d
 }
+#[cfg(not(feature = "embedded"))]
 declare_stable_mod!(init);
+
+// ───────── 통합판(daram2_view_plus) 모듈 진입 — feature "embedded" 일 때만 컴파일(단독 빌드엔 없음 · 2026-11-11) ─────────
+#[cfg(feature = "embedded")]
+pub mod embedded {
+    use super::*;
+    use mod_api_stable::StableModEvent;
+    static DIR: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    static EVENTS: Mutex<Vec<StableModEvent>> = Mutex::new(Vec::new());
+    /// 통합판 폴더(= 단독판 `mods\custom_tier_assignment` 자리 · custom_tier_assignment.cfg 이름 그대로). init 전엔 None(파일 안 씀).
+    pub(crate) fn dir() -> Option<String> { DIR.get().cloned() }
+    /// 통합판 init 에서 1회. `mod_dir` = 통합판 dll 폴더. 단독판 `init()` 과 같은 부수효과 뒤 (클라 확장, 서버 확장).
+    pub fn init(host: &StableHost, mod_dir: &str) -> (Box<dyn StableExtension>, Option<Box<dyn StableServerExtension>>) {
+        let _ = DIR.set(mod_dir.to_string());
+        host.log(LogLevel::Info, "custom_tier_assignment (stable 0.6.0 · daram2_view_plus module)");
+        *CFG.lock().unwrap_or_else(|e| e.into_inner()) = Config::load();
+        let v = host.game_version();
+        log(&format!("INIT game {}.{}.{} host_abi={} cfg={} (embedded)", v.major, v.minor, v.patch, host.abi_level(), cfg().encode()));
+        (Box::new(Ext), Some(Box::new(Srv)))
+    }
+    /// 통합판이 매 프레임 비운 서버 이벤트 전부 — 이 모듈 것(`cta_result`)만 남겨 다음 `take_events` 때 넘긴다.
+    pub fn feed_events(evs: &[StableModEvent]) {
+        let mut q = EVENTS.lock().unwrap_or_else(|e| e.into_inner());
+        q.extend(evs.iter().filter(|e| e.event == EVT).cloned());
+    }
+    pub(crate) fn take_events() -> Vec<StableModEvent> { std::mem::take(&mut *EVENTS.lock().unwrap_or_else(|e| e.into_inner())) }
+}
 
 #[cfg(test)]
 mod tests {

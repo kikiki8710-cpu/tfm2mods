@@ -7,6 +7,7 @@
 //!   · 헤더 클릭 정렬은 **미지원**(stable 에 자식 순서 변경 API 없음 — 게임 자체 정렬(이름/나이/연봉/직책)만).
 //! ⬜0.6.0 인게임: 스폰 위치(x 680px 기준)·색·값 확인. DBG=true 면 Staff 레코드 JSON 을 debug.log 에 1회 남긴다.
 #![allow(dead_code)]
+#![cfg_attr(feature = "embedded", allow(unused_imports))] // 통합판 빌드: declare_stable_mod 미사용
 use mod_api_stable::{declare_stable_mod, ClientSceneKindV1, LogLevel, RecordKindV1, StableClient, StableExtension, StableHost, StableMod};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -42,6 +43,7 @@ static LAST_ROWS: Mutex<Option<Vec<String>>> = Mutex::new(None);
 
 #[link(name = "kernel32")]
 extern "system" { fn GetModuleFileNameW(module: usize, buf: *mut u16, size: u32) -> u32; }
+#[cfg(not(feature = "embedded"))]
 fn log(s: &str) {
     if !DBG { return; }
     let mut buf = [0u16; 520];
@@ -53,6 +55,16 @@ fn log(s: &str) {
         if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\debug.log", log_dir::log_dir(&format!(r"{}\mods\{}", &exe[..i], MOD_ID)))) {
             let _ = writeln!(f, "[f{}] {}", FRAME.load(Ordering::Relaxed), s);
         }
+    }
+}
+/// 통합판(daram2_view_plus · feature "embedded"): 폴더 = 통합판 dll 폴더 · 파일 = `coaching_staff_view_plus_debug.log`(7개 모듈이 한 폴더라 접두).
+#[cfg(feature = "embedded")]
+fn log(s: &str) {
+    if !DBG { return; }
+    let Some(d) = embedded::dir() else { return };
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\coaching_staff_view_plus_debug.log", log_dir::log_dir(&d))) {
+        let _ = writeln!(f, "[f{}] {}", FRAME.load(Ordering::Relaxed), s);
     }
 }
 
@@ -194,4 +206,22 @@ fn init(host: &StableHost) -> StableMod {
     d.set_extension(Ext);
     d
 }
+#[cfg(not(feature = "embedded"))]
 declare_stable_mod!(init);
+
+// ───────── 통합판(daram2_view_plus) 모듈 진입 — feature "embedded" 일 때만 컴파일(단독 빌드엔 없음 · 2026-11-11) ─────────
+#[cfg(feature = "embedded")]
+pub mod embedded {
+    use super::*;
+    static DIR: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    /// 통합판 폴더(= 단독판 `mods\coaching_staff_view_plus` 자리). init 전엔 None(파일 안 씀).
+    pub(crate) fn dir() -> Option<String> { DIR.get().cloned() }
+    /// 통합판 init 에서 1회. `mod_dir` = 통합판 dll 폴더. 단독판 `init()` 과 같은 부수효과 뒤 (클라 확장, 서버 확장 없음).
+    pub fn init(host: &StableHost, mod_dir: &str) -> (Box<dyn StableExtension>, Option<Box<dyn mod_api_stable::StableServerExtension>>) {
+        let _ = DIR.set(mod_dir.to_string());
+        host.log(LogLevel::Info, "coaching_staff_view_plus (stable 0.6.0 · daram2_view_plus module)");
+        let v = host.game_version();
+        log(&format!("INIT game {}.{}.{} host_abi={} (embedded)", v.major, v.minor, v.patch, host.abi_level()));
+        (Box::new(Ext), None)
+    }
+}

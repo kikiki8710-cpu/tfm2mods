@@ -1,0 +1,33 @@
+[b]Adds a crowd chat window to the match screen.[/b]
+Viewers react to kills, crowd control, ultimates, close escapes, towers, Serpen and the score as the match plays out.
+
+[h2]Features[/h2]
+[list]
+[*]A [b]Crowd Chat[/b] panel on the match screen, both while you watch a match and in replays.
+[*]Reacts to what happens: kills (solo kills, multi-person catches), multi-person stuns / airbornes / binds, ultimates, low-HP escapes, towers, Serpen, score swings and gold leads, plus idle chatter and cheers for players.
+[*]Messages follow the match clock, so they line up with what you are watching.
+[*]Drag the header to move the window, drag the corner grip (◢) to resize it. A taller window shows more lines (up to 20).
+[*]Built-in English lines and nicknames. Champion names appear in the game language.
+[*]Read-only: it does not change the simulation, the AI or match results.
+[/list]
+
+[h2]How to use[/h2]
+Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game. The panel appears when you watch a match or a replay.
+
+[h2]Settings[/h2]
+[list]
+[*][b]Spectator_Chat.cfg[/b] in the mod folder stores the window position and size (x, y, w, h) and visible=true/false. It is written automatically when you move or resize the window.
+[*]Custom lines (optional): put [b]chat_lines_en.txt[/b] next to the mod's DLL to replace the built-in English lines ([b]chat_lines.txt[/b] does the same for Korean). The file is reloaded while the game runs. Placeholders include {k} killer, {d} fallen player, {p} player, {t} team, {b}:{r} score.
+[/list]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Uses only the game's official stable mod API, with no hooks into game code, so it is not tied to one game version. It requires game [b]0.6.0 or later[/b] and was checked on [b]0.7.2[/b].
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]Language: Korean chat when the game is set to Korean, English chat for every other game language.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]In English, towers, multi-person crowd control, ultimates and gold leads each use one fixed line (the extra variations for them exist only in the Korean line file).
+[/list]

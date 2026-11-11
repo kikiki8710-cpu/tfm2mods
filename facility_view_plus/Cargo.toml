@@ -8,7 +8,13 @@ edition = "2021"
 # build: cargo build --release
 
 [lib]
-crate-type = ["cdylib"]
+# rlib = integrated mod daram2_view_plus links this crate by path (2026-11-11). Standalone output is unchanged: target\release\<name>.dll.
+crate-type = ["cdylib", "rlib"]
+
+# embedded = integrated build only: turns off the entry export (declare_stable_mod!) and opens `embedded::init`;
+# files go to the integrated mod folder. Off by default -> standalone build is unaffected.
+[features]
+embedded = []
 
 [dependencies]
 mod-api-stable = { path = "../sdk_060_stable/mod-api-stable" }

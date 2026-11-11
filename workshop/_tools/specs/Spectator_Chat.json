@@ -1,0 +1,13 @@
+{
+  "item": "Spectator_Chat",
+  "title": "Crowd Chat (Spectator Chat)",
+  "tagline": "A crowd chat window on the match screen that reacts to the match",
+  "preview": {"src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e66_full.png", "crop": [0, 60, 335, 395]},
+  "shots": [
+    {"name": "01_crowd_chat_panel", "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e54_full.png", "crop": [0, 0, 980, 760],
+     "caption": "A Crowd Chat panel on the match screen - viewers react as the match plays out, like this close escape.",
+     "boxes": [[4, 112, 362, 298]]},
+    {"name": "02_reactions", "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e66_full.png", "crop": [0, 105, 335, 300], "scale": 2,
+     "caption": "Lines follow the match clock and react to events - here two low-HP escapes and the score."}
+  ]
+}

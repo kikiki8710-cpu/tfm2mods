@@ -172,6 +172,16 @@ sylas/.gemini_key
 !/banpick_view_plus/
 /banpick_view_plus/target/
 /banpick_view_plus/**/*.bak_*
+# 뷰 플러스 7종 통합판(2026-11-11) — 7개 크레이트를 rlib(feature embedded)로 묶는 껍데기
+!/daram2_view_plus/
+/daram2_view_plus/target/
+
+# 스팀 창작마당 업로드 준비물(2026-11-11) — 제목·설명·spec·도구·합성 이미지만. 원본 캡처·패키지(dll)·tar 는 제외
+!/workshop/
+/workshop/_tools/raw/
+/workshop/_tools/*.tar
+/workshop/_tools/*_result.txt
+/workshop/*/package/
 
 # 9) 빌드 위생(PII remap) — cargo 전역 설정. 없으면 dll 에 로컬 경로가 박힌다(0.6.1 실사고).
 !/.cargo/

@@ -1,0 +1,36 @@
+[b]Removes the Composition Test limits and runs several test matches at once.[/b]
+No daily limit, no stamina cost, duplicate players allowed, and one click on [i]Start Test[/i] can run up to 10 matches at the same time with a live scoreboard.
+
+[h2]Features[/h2]
+[list]
+[*][b]No daily limit[/b] - the "Today x/5" counter no longer goes up, so you can test as often as you like.
+[*][b]No stamina cost[/b] - participating players no longer lose 5 stamina per test.
+[*][b]Duplicate players[/b] - the same player can fill more than one slot in a lineup.
+[*][b]Smaller roster is enough[/b] - 5 vs 5 needs only 5 players on your roster instead of 10 (fill the rest with duplicates).
+[*][b]Several matches at once[/b] - pick how many matches one [i]Start Test[/i] runs (1-10) with the - / + selector ("5 matches at once"). Every match uses a different seed, and every result is saved to History.
+[*][b]Live scoreboard[/b] while the matches run: "Matches in progress x / y done", plus the score and progress of each match.
+[*][b]History filter[/b] - switch between "Latest Results" (only the matches from your last run) and "All Results", with a Blue : Red win count for the run.
+[/list]
+
+[h2]How to use[/h2]
+[olist]
+[*]Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game.
+[*]Go to [b]Training › Composition Test[/b] and set up your lineups as usual.
+[*]Choose how many matches to run with the - / + selector, then press [b]Start Test[/b].
+[*]When the matches finish, the results are listed in the [b]History[/b] tab.
+[/olist]
+
+[h2]Settings[/h2]
+File: [b]comptest_items.cfg[/b] in the mod folder. Restart the game after editing. (The comments in this file are in Korean.)
+[table]
+[tr][th]Key[/th][th]Default[/th][th]Meaning[/th][/tr]
+[tr][td]runs[/td][td]5[/td][td]Matches per Start Test (1-10). 1 = vanilla.[/td][/tr]
+[tr][td]parallel[/td][td]1[/td][td]1 = all matches start at the same time (fast). 0 = one after another.[/td][/tr]
+[/table]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]Language: Korean when the game is set to Korean, English for every other game language.
+[/list]

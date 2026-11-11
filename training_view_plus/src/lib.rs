@@ -9,6 +9,7 @@
 //! 문구(★0.7.2 i18n 11-11): 화면 문구 전부 = `text/tvp.i18n`(mod.override_info 로 asset/base/text/ui 에 merge · 게임 17개 언어 블록, ko 외 = 영어).
 //!   서버 결과는 `TVP1\t…` 구조로 보내고 클라가 그 i18n 으로 문구를 만든다(server_text). ⟹ **배포 시 text/tvp.i18n 도 같이 갱신**(dll 만 바꾸면 새 키가 없어 키 이름이 보인다).
 //! ===========================================================================
+#![cfg_attr(feature = "embedded", allow(dead_code, unused_imports))] // 통합판 빌드: init·declare_stable_mod 미사용
 use mod_api_stable::{declare_stable_mod, ClientSceneKindV1, CommandResultV1, LogLevel, RecordKindV1, StableClient, StableCommand, StableExtension, StableHost, StableMod, StableServerCtx, StableServerExtension};
 use serde_json::Value;
 use std::collections::HashMap;
@@ -43,6 +44,7 @@ const ROW_Y0: i32 = 150; const ROW_H: i32 = 46; const DD_X: i32 = 180; const DD_
 
 #[link(name = "kernel32")]
 extern "system" { fn GetModuleFileNameW(h: usize, buf: *mut u16, n: u32) -> u32; }
+#[cfg(not(feature = "embedded"))]
 fn mod_dir() -> Option<String> {
     let mut buf = [0u16; 512];
     let n = unsafe { GetModuleFileNameW(0, buf.as_mut_ptr(), 512) } as usize;
@@ -50,6 +52,15 @@ fn mod_dir() -> Option<String> {
     let exe = String::from_utf16_lossy(&buf[..n]);
     Some(format!("{}\\mods\\{}", std::path::Path::new(&exe).parent()?.display(), MOD_ID))
 }
+/// 통합판(daram2_view_plus · feature "embedded"): 모드 폴더 = 통합판 dll 폴더(`embedded::init` 이 넘겨준 값).
+///   파일 이름(training_view_plus.cfg·tvp_log.txt·tvp_diag.flag)은 이미 모듈 고유라 그대로.
+#[cfg(feature = "embedded")]
+fn mod_dir() -> Option<String> { embedded::dir() }
+/// 서버 이벤트 — 단독판 = 이 모드 큐를 직접 비운다. 통합판은 큐가 7개 모듈 공용이라 통합판이 한 번 비워 나눠 준 것(`embedded::feed_events`)을 받는다.
+#[cfg(not(feature = "embedded"))]
+fn take_events(ctx: &mut StableClient<'_>) -> Vec<mod_api_stable::StableModEvent> { ctx.take_events() }
+#[cfg(feature = "embedded")]
+fn take_events(_ctx: &mut StableClient<'_>) -> Vec<mod_api_stable::StableModEvent> { embedded::take_events() }
 /// ★11-04: `mods\training_view_plus\tvp_diag.flag` 가 있으면 DBG 빌드가 아니어도 tvp_log.txt 를 남긴다(배포 dll 로 현장 진단).
 static DIAG: AtomicBool = AtomicBool::new(false);
 fn log(s: &str) {
@@ -222,7 +233,7 @@ fn build_payload(ctx: &StableClient<'_>) -> String {
 fn tick(ctx: &mut StableClient<'_>) {
     let f = FRAME.fetch_add(1, Ordering::Relaxed);
     cfg_load();
-    for ev in ctx.take_events() { if ev.event == EVT { let m = String::from_utf8_lossy(&ev.payload).to_string(); log(&format!("서버 응답: {}", m)); *PENDING_RESULT.lock().unwrap_or_else(|e| e.into_inner()) = Some(m); } }
+    for ev in take_events(ctx) { if ev.event == EVT { let m = String::from_utf8_lossy(&ev.payload).to_string(); log(&format!("서버 응답: {}", m)); *PENDING_RESULT.lock().unwrap_or_else(|e| e.into_inner()) = Some(m); } }
     {
         let shown = APPLY_AT.lock().unwrap_or_else(|e| e.into_inner()).map(|t0| t0.elapsed() >= APPLY_MIN_SHOW).unwrap_or(true);
         if shown { if let Some(m) = PENDING_RESULT.lock().unwrap_or_else(|e| e.into_inner()).take() { set_status(Status::Server(m)); } }
@@ -436,7 +447,32 @@ fn init(host: &StableHost) -> StableMod {
     d.set_server_extension(Srv);
     d
 }
+#[cfg(not(feature = "embedded"))]
 declare_stable_mod!(init);
+
+// ───────── 통합판(daram2_view_plus) 모듈 진입 — feature "embedded" 일 때만 컴파일(단독 빌드엔 없음 · 2026-11-11) ─────────
+#[cfg(feature = "embedded")]
+pub mod embedded {
+    use super::*;
+    use mod_api_stable::StableModEvent;
+    static DIR: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    static EVENTS: Mutex<Vec<StableModEvent>> = Mutex::new(Vec::new());
+    /// 통합판 폴더(= 단독판 `mods\training_view_plus` 자리). init 전엔 None(파일 안 씀).
+    pub(crate) fn dir() -> Option<String> { DIR.get().cloned() }
+    /// 통합판 init 에서 1회. `mod_dir` = 통합판 dll 폴더. 단독판 `init()` 과 같은 부수효과 뒤 (클라 확장, 서버 확장).
+    pub fn init(host: &StableHost, mod_dir: &str) -> (Box<dyn StableExtension>, Option<Box<dyn StableServerExtension>>) {
+        let _ = DIR.set(mod_dir.to_string());
+        host.log(LogLevel::Info, "training_view_plus v0.6.0 (stable · daram2_view_plus module)");
+        log("init v0.6.0 (embedded)");
+        (Box::new(Ext), Some(Box::new(Srv)))
+    }
+    /// 통합판이 매 프레임 비운 서버 이벤트 전부 — 이 모듈 것(`tvp_result`)만 남겨 다음 `take_events` 때 넘긴다.
+    pub fn feed_events(evs: &[StableModEvent]) {
+        let mut q = EVENTS.lock().unwrap_or_else(|e| e.into_inner());
+        q.extend(evs.iter().filter(|e| e.event == EVT).cloned());
+    }
+    pub(crate) fn take_events() -> Vec<StableModEvent> { std::mem::take(&mut *EVENTS.lock().unwrap_or_else(|e| e.into_inner())) }
+}
 
 #[cfg(test)]
 mod tests {
