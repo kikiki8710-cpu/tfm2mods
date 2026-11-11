@@ -2,26 +2,73 @@
   "item": "tfm2_elemental_serpen",
   "title": "Elemental & Elder Serpen",
   "tagline": "Six Serpen elements with their own look and team buffs, plus the Elder Serpen",
-  "preview": {"src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/subpc/shots/s47_full.png", "crop": [260, 305, 760, 805]},
+  "preview": {
+    "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/subpc/shots/s47_full.png",
+    "crop": [
+      260,
+      305,
+      760,
+      805
+    ]
+  },
   "shots": [
-    {"name": "01_element_sprite", "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/subpc/shots/s47_full.png", "crop": [250, 330, 850, 790], "scale": 2, "resample": "nearest",
-     "caption": "Every Serpen spawns with an element and its own sprite on the map.",
-     "boxes": [[400, 440, 625, 620]]},
-    {"name": "02_team_buff_tooltip", "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e66_full.png", "crop": [330, 0, 1000, 300], "scale": 1.8,
-     "caption": "Slaying a Serpen gives the whole team a permanent buff for its element - hover the Serpen counter to see the stacks and total buff.",
-     "boxes": [[338, 54, 965, 224]]},
-    {"name": "03_default_buffs", "card": {
-      "kicker": "DEFAULT BUFFS FOR THE KILLING TEAM",
-      "heading": "Six elements plus the Elder",
-      "bullets": [
-        "Fire - Attack +10%, Crit +8",
-        "Earth - Defense +15, Magic Resist +15, HP +8%, Tenacity +10",
-        "Wind - Move Speed +12%, Attack Speed +12%",
-        "Ocean - HP Regen +15, Lifesteal +10, HP +6%",
-        "Hextech - Attack Speed +8%, Skill CDR +10%, Ult CDR +8%",
-        "Chemtech - Tenacity +12, Damage Taken Down +6, DoT Amp +10",
-        "Elder - Attack +15%, Magic +15%, Move Speed +10%, Skill Max-HP Damage +8, execute below 20% HP for 60 s"
+    {
+      "name": "01_element_sprite",
+      "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/subpc/shots/s47_full.png",
+      "crop": [
+        250,
+        330,
+        850,
+        790
       ],
-      "note": "Buffs stack. Once one team reaches 4 stacks, every following Serpen is the Elder. All values can be changed in the config files."}}
+      "scale": 2,
+      "resample": "nearest",
+      "caption": "Every Serpen spawns with an element and its own sprite on the map.",
+      "boxes": [
+        [
+          400,
+          440,
+          625,
+          620
+        ]
+      ]
+    },
+    {
+      "name": "02_team_buff_tooltip",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v31_serpen_tip_x3.png",
+      "crop": [
+        935,
+        0,
+        1605,
+        310
+      ],
+      "scale": 1.8,
+      "caption": "Slaying a Serpen gives the whole team a permanent buff for its element - hover the Serpen counter to see the stacks and total buff.",
+      "boxes": [
+        [
+          945,
+          52,
+          1592,
+          298
+        ]
+      ]
+    },
+    {
+      "name": "03_default_buffs",
+      "card": {
+        "kicker": "DEFAULT BUFFS FOR THE KILLING TEAM",
+        "heading": "Six elements plus the Elder",
+        "bullets": [
+          "Fire - Attack +10%, Crit +8",
+          "Earth - Defense +15, Magic Resist +15, HP +8%, Tenacity +10",
+          "Wind - Move Speed +12%, Attack Speed +12%",
+          "Ocean - HP Regen +15, Lifesteal +10, HP +6%",
+          "Hextech - Attack Speed +8%, Skill CDR +10%, Ult CDR +8%",
+          "Chemtech - Tenacity +12, Damage Taken Down +6, DoT Amp +10",
+          "Elder - Attack +15%, Magic +15%, Move Speed +10%, Skill Max-HP Damage +8, execute below 20% HP for 60 s"
+        ],
+        "note": "Buffs stack. Once one team reaches 4 stacks, every following Serpen is the Elder. All values can be changed in the config files."
+      }
+    }
   ]
 }

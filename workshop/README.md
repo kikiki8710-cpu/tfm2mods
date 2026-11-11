@@ -23,4 +23,6 @@
 - 항목 폴더마다 `preview.png`(512x512 · 업로더 미리보기) + `images\NN_*.png`(갤러리 · 항목을 올린 뒤 스팀 페이지에서 추가). 전부 1MB 이하 · 1호기 실제 영어 화면.
 - 다시 만들기: `python -X utf8 _tools\compose.py _tools\specs\<항목>.json` (원본 캡처 `_tools\raw\` 는 git 제외 — 메인 PC 에만 있다).
 - 통합판 밴픽 화면은 **새 구독자 상태**(사용자 그림 없음 · `_tools\vp_install.ps1 fresh`)로 찍은 v21~v25 를 쓴다.
+- ⛔`Spectator_Chat` 은 **창작마당에 올리지 않는다**(유저 2026-11-12). 폴더는 참고용으로만 남긴다.
+- 세르펜 툴팁(`tfm2_elemental_serpen\images\02`)은 영어 「(x3)」 덮어쓰기가 들어간 1호기 화면 `raw\v31` — 올릴 세르펜 패키지에 `mod.override_info` · `text\serpen_object.i18n`(소스 = `F:\claude\tfm2mods\tfm2_elemental_serpen\`)이 있어야 화면과 같다.
 - 경위·올리기 전 결정 사항 = `F:\claude\tfm2\mods_report\_0.7.2_창작마당_준비.md`(작업 워크트리 브랜치 `claude/0-7-2-migration-prep-2f74ee`).

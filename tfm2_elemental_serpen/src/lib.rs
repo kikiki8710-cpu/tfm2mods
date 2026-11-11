@@ -2784,6 +2784,9 @@ fn build_tooltip_text(team: u64) -> String {
         .map(|i| format!("{} +{}{}", tr(&format!("stat.{}", STAT_KEYS[i].0)), total[i], if STAT_PCT[i] { "%" } else { "" }))
         .collect();
     // 구분선 = ASCII(-----). 유니코드 ─(U+2500)은 영어 폰트에 글리프 없어 □로 깨짐(07-25 실측).
+    // ⚠11-12: 블루 카운터 툴팁 셋째 줄(게임 문구 "Attack +3%, …")의 첫 글자가 가려 보인 건 Spectator_Chat 관중 채팅 창이
+    //   툴팁 위에 그려져서다(창과 안 겹치는 레드 쪽은 멀쩡) — 이 모드 문제 아님. 구분선을 길게 하던 시도는 구분선만 줄바꿈돼 폐기.
+    //   영어 「(1 stacks)」는 게임 문구라 `mod.override_info` + `text/serpen_object.i18n`(en current_buff) 덮어쓰기로 고친다.
     format!("\n{}\n-----\n{}", lines.join("\n"), sum.join(", "))
 }
 // ── arg_str 툴팁 표시 훅 (복구 2026-07-26): 세르펜 카운터 호버 시 게임 툴팁 "Stats" 값을
