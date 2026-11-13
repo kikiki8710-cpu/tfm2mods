@@ -25,4 +25,10 @@
 - 통합판 밴픽 화면은 **새 구독자 상태**(사용자 그림 없음 · `_tools\vp_install.ps1 fresh`)로 찍은 v21~v25 를 쓴다.
 - ⛔`Spectator_Chat` 은 **창작마당에 올리지 않는다**(유저 2026-11-12). 폴더는 참고용으로만 남긴다.
 - 세르펜 툴팁(`tfm2_elemental_serpen\images\02`)은 영어 「(x3)」 덮어쓰기가 들어간 1호기 화면 `raw\v31` — 올릴 세르펜 패키지에 `mod.override_info` · `text\serpen_object.i18n`(소스 = `F:\claude\tfm2mods\tfm2_elemental_serpen\`)이 있어야 화면과 같다.
+
+## mod_info (2026-11-13)
+- 올릴 9개 모두 `mod.mod_info` 의 `name` = 위 표의 제목(`title.txt`), `description` = 영어 평문(ASCII · BBCode 없음 — 게임 모드 메뉴에 그대로 나오기 때문).
+- 업로더는 mod_info 의 name·description 을 창작마당 제목·설명으로 쓴다(SDK `docs\workshop-upload.md`). `description.bbcode.txt` 는 **올린 뒤 스팀 항목 페이지에서 설명을 이것으로 바꿔 붙여 넣는다**. 업데이트할 때 업로더가 설명을 평문으로 되돌리는지는 미확인(추정: 되돌린다)이라, 업데이트 뒤에 확인하고 필요하면 다시 붙여 넣는다.
+- 소스(`F:\claude\tfm2mods\<MOD_ID>\mod.mod_info`)만 바꿨다. 게임 폴더·릴리스 zip 사본은 영어판 배포 때 맞춘다(build_inj 는 mod_info 를 복사하지 않는다).
+
 - 경위·올리기 전 결정 사항 = `F:\claude\tfm2\mods_report\_0.7.2_창작마당_준비.md`(작업 워크트리 브랜치 `claude/0-7-2-migration-prep-2f74ee`).
