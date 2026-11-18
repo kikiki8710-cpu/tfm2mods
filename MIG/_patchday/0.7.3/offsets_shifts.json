@@ -1,0 +1,184 @@
+{
+ "tfm2_level_cap": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "tfm2_champion_exclude": {
+  "status": "match",
+  "baseline_ver": "0.7.2",
+  "rows": []
+ },
+ "banpick_view_plus": {
+  "status": "shift",
+  "baseline_ver": "0.7.2",
+  "rows": [
+   {
+    "fn": "RVA_IMG_COLOR",
+    "old": "0x2ac7830",
+    "new": "0x2a6b3c0",
+    "how": "BYTES_UNIQUE(32B)",
+    "delta": 104,
+    "npairs": 7,
+    "pairs": [
+     [
+      "0x38",
+      "0xa0"
+     ],
+     [
+      "0x48",
+      "0xb0"
+     ],
+     [
+      "0x58",
+      "0xc0"
+     ],
+     [
+      "0x68",
+      "0xd0"
+     ],
+     [
+      "0x78",
+      "0xe0"
+     ],
+     [
+      "0x88",
+      "0xf0"
+     ],
+     [
+      "0x8c",
+      "0xf4"
+     ]
+    ],
+    "lost": [
+     "0x18",
+     "0x28",
+     "0x38",
+     "0x48",
+     "0x58",
+     "0x68",
+     "0x78",
+     "0x84",
+     "0x88",
+     "0x8c",
+     "0x91",
+     "0x92"
+    ],
+    "born": [
+     "0x2f",
+     "0xa0",
+     "0xb0",
+     "0xc0",
+     "0xd0",
+     "0xe0",
+     "0xf0",
+     "0xf4",
+     "0xf8"
+    ],
+    "cand": "WEAK",
+    "note": "⚠재핀 후보가 WEAK — 이 행은 엉뚱한 함수를 본 것일 수 있다(재핀 판정 후 다시)"
+   }
+  ]
+ },
+ "tfm2_comptest_unlock": {
+  "status": "shift",
+  "baseline_ver": "0.7.2",
+  "rows": [
+   {
+    "fn": "HPUSH_RVA",
+    "old": "0x1aeee70",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "CT_REGION_LO",
+    "old": "0x20e7560",
+    "new": "0x2c9c4d0",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": -56,
+    "npairs": 3,
+    "pairs": [
+     [
+      "0x100",
+      "0xc8"
+     ],
+     [
+      "0x600",
+      "0x5c8"
+     ],
+     [
+      "0x610",
+      "0x5d8"
+     ]
+    ],
+    "lost": [
+     "0x100",
+     "0x5f0",
+     "0x600",
+     "0x610"
+    ],
+    "born": [
+     "0xc8",
+     "0x5c8",
+     "0x5d8",
+     "0x5e8",
+     "0x5f8",
+     "0x608"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "tfm2_elemental_serpen": {
+  "status": "shift",
+  "baseline_ver": "0.7.2",
+  "rows": [
+   {
+    "fn": "SERPEN_RVA",
+    "old": "0x157c9a0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "MOBATICK_RVA",
+    "old": "0x18a2df0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   }
+  ]
+ },
+ "tfm2_champ_pos_lock": {
+  "status": "match",
+  "baseline_ver": "0.7.2",
+  "rows": []
+ },
+ "training_view_plus": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "facility_view_plus": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "custom_tier_assignment": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "tfm2_detail_tactics": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "tfm2_transfer_fix": {
+  "status": "match",
+  "baseline_ver": "0.7.2",
+  "rows": []
+ },
+ "ui_kit": {
+  "status": "shift",
+  "baseline_ver": "0.7.2",
+  "rows": [
+   {
+    "fn": "RVA_UPDATE",
+    "old": "0x300cda0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   }
+  ]
+ }
+}

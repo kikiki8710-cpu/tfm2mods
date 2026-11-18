@@ -1,0 +1,36 @@
+{
+ "tfm2_level_cap": {
+  "0xccea0b": [
+   "0xbe488b",
+   "HIGH · `cmp r64,[reg+0xd10]` .text 전수 양쪽 1건 · owner 0xcc6b60→0xbdc9b0(head1·콜러 0xcd5450→0xbeb2d0 1/1·callee 64/64) size 40747→40795·8299→8326 명령(레지스터 재배치·TLS disp 0x21900→0x21970 — 사이트 앞뒤 창 차이는 nop·movabs 상수뿐) · 사이트 +0x7eab→+0x7edb · 직후 ja 타깃 site+0xcd5·다음 0xd08 접근 site+0xc9e `mov rax,[rax+0xd08]` 동일 · rax=GameSetting·rcx=index 불변 · orig 7B 483b88100d0000 불변 · 진입분기 0 · need_exp 리더 전수 3↔3 짝 · 엔진값·정렬 AGREE 일치"
+  ],
+  "0x14a25b4": [
+   "0x167e174",
+   "HIGH · 방법①(len 로드+0xd08+sub [..*8-8]) .text 전수 양쪽 1건 · owner 0x14a2140→0x167dd00 skel SAME·size 2064·461/461(유일 차이 = TLS 블록 disp 0x20ac8→0x21440 1줄) · 사이트 +0x474 동일 · rax=GameSetting·r14=level([r12+0x880])·rdx 목적·exp [r12+0x870] 불변 · orig 7B 488b90100d0000 불변 · 진입분기 0 · 엔진값·정렬 EXACT 일치"
+  ]
+ },
+ "tfm2_champion_exclude": {
+  "0x1f615a0": [
+   "0x1f72d30",
+   "HIGH · skel SAME·size 331·86/86 명령 무차이(즉값·disp 포함)·skel 클론 1/1 · 콜러 0x28273b0→0x245ff60(head1, 1/1) · 콜슬롯 5/5 · 앞 48B 신 exe 유일 · 17B HOOK_ORIG 일치 · 콜러는 재작성(4439B·947→936 명령, 프레임 재배치)이나 콜사이트 규약 동일: rcx=&out([rbp+0x5d0]), rdx=&iter([rbp+0x330]), 반환 뒤 out+0x10 len·out+8 ptr · 함수시작 STRONG·엔진값 일치"
+  ]
+ },
+ "tfm2_champ_pos_lock": {
+  "0x17999b0": [
+   "0x1b52a20",
+   "HIGH · skel SAME·size 2569·497/497 명령 무차이·클론 1/1 · 콜러 0x1c88ab0→0x15653a0(skel1) 1/1 · 콜슬롯 16/16 · rip 데이터 36 중 22 동일(차이 14 = panic 위치표 파일 포인터 13 + 상수풀 위치 1, line/col·상수값 동일) · PROL 12B 일치 · 함수시작 STRONG·엔진값 일치"
+  ],
+  "0x2f31020": [
+   "0x20be690",
+   "HIGH · skel SAME·size 423·97/97 명령 무차이(즉값·disp 포함) · 콜러 계보 2/2(0x2416a80→0x29ca4a0, 0x246bce0→0x2a24e70 skel1) · 콜슬롯 4/4 · 12B 유일 · PROL 12B(byte6 0x81) 일치 · rip 차이 = 점프표 상대값·panic 위치표(줄 +277 이동 = 밴픽 소스 파일 줄 이동) · 엔진값 일치"
+  ],
+  "0x24162d0": [
+   "0x29c9cf0",
+   "HIGH · head SAME·skel 불일치 — size 1816→1821·393→394 명령, 차이 1곳 = 패킷 alloc `mov ecx,0x740` → `mov ecx,8; mov edx,0x740`(할당자 0x992ab0→0xbc5dc0 정렬 인자 추가·크기 0x740 유지) · 콜슬롯 27/27 수 일치(skel 불일치 5 = 할당자 1·접두 비교 헬퍼 0x2f636d0→0x20f2f10 1·함수 중간 진입 1·임포트 썽크 2) · 표 슬롯 0x42f1be8/f0(머리 size 0x20·align 8 동일) · [rbx+0x28]/[rbx+0x30]·`mov qword [rcx],0x23`·거절 경로 `mov al,1`·\"champions.contents.\" 유지 · +0x8c0 = SWAP_CONFIRM 인접 유지 · PROL 12B 일치 · 32B 유일 · 함수시작 STRONG·엔진값 일치"
+  ],
+  "0x2416b90": [
+   "0x29ca5b0",
+   "HIGH · skel SAME·size 1197·259/259 명령 무차이 · 콜러 계보 0x246bdf0→0x2a24f80(skel1) · 콜슬롯 13/14(나머지 1 = 임포트 썽크) · 표 슬롯 0x42ec338/40(머리 size 0xc8 동일) · 문자열 swap.bottom.confirm · `mov qword [rax],0x27`·프레임 0x1f28·stride 0x1e90 유지 · PROL 12B 일치 · 32B 유일 · 함수시작 STRONG·엔진값 일치"
+  ]
+ }
+}

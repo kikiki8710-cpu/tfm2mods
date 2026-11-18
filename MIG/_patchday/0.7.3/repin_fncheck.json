@@ -1,0 +1,912 @@
+{
+ "tfm2_champion_exclude": {
+  "0x1f615a0": {
+   "name": "HOOK_RVA",
+   "old": "0x1f615a0",
+   "new": "0x1f72d30",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  }
+ },
+ "banpick_view_plus": {
+  "0x2ac7830": {
+   "name": "RVA_IMG_COLOR",
+   "old": "0x2ac7830",
+   "new": "0x2a6b3c0",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": false,
+   "callers": [
+    10,
+    0
+   ],
+   "callee_proj": null,
+   "size_ratio": 0.75,
+   "votes": 0,
+   "clones": 1,
+   "verdict": "WEAK"
+  },
+  "0x261e90": {
+   "name": "RVA_ANIM_GET",
+   "old": "0x261e90",
+   "new": "0x262360",
+   "kind": "MID_OWNER_CG_MULTI",
+   "skel_same": true,
+   "callers": [
+    67,
+    67
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 28,
+   "verdict": "CLONE"
+  },
+  "0x2f463d0": {
+   "name": "RVA_FX_SET",
+   "old": "0x2f463d0",
+   "new": "0x20d6150",
+   "kind": "BYTES_UNIQUE(64B)",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2f5bd60": {
+   "name": "RVA_CARD_DRAW",
+   "old": "0x2f5bd60",
+   "new": "0x20eb590",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2f9a890": {
+   "name": "RVA_NAME_GET",
+   "old": "0x2f9a890",
+   "new": "0x214a640",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    3,
+    3
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2f9fba0": {
+   "name": "RVA_SPRITE_CALC",
+   "old": "0x2f9fba0",
+   "new": "0x214fb10",
+   "kind": "BYTES_UNIQUE(48B)",
+   "skel_same": true,
+   "callers": [
+    3,
+    3
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x277d4a0": {
+   "name": "RVA_ILLUST_GET",
+   "old": "0x277d4a0",
+   "new": "0x26f5cc0",
+   "kind": "BYTES_UNIQUE(48B)",
+   "skel_same": true,
+   "callers": [
+    3,
+    3
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x367c910": {
+   "name": "RVA_GAME_ALLOC",
+   "old": "0x367c910",
+   "new": "0x3673310",
+   "kind": "BYTES_UNIQUE(20B)",
+   "skel_same": true,
+   "callers": [
+    13262,
+    13257
+   ],
+   "callee_proj": null,
+   "size_ratio": 1.0,
+   "votes": 2,
+   "clones": 1,
+   "verdict": "STRONG"
+  }
+ },
+ "tfm2_comptest_unlock": {
+  "0x229800": {
+   "name": "FN_DD_SETOPT_RVA",
+   "old": "0x229800",
+   "new": "0x229c60",
+   "kind": "BYTES_UNIQUE(20B)",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x3a92f0": {
+   "name": "LOADER_RVA",
+   "old": "0x3a92f0",
+   "new": "0x3b4300",
+   "kind": "MID_OWNER_CG_MULTI",
+   "skel_same": true,
+   "callers": [
+    300,
+    280
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 28,
+   "verdict": "CLONE"
+  },
+  "0x145aa60": {
+   "name": "ORACLE_RVA",
+   "old": "0x145aa60",
+   "new": "0x16349a0",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": false,
+   "callers": [
+    16,
+    16
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.003,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x23b1bb0": {
+   "name": "CTX_DROP_RVA",
+   "old": "0x23b1bb0",
+   "new": "0x204a520",
+   "kind": "MID_OWNER_CG_MULTI",
+   "skel_same": true,
+   "callers": [
+    19,
+    32
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 2,
+   "clones": 6,
+   "verdict": "CLONE"
+  },
+  "0x2edc630": {
+   "name": "WARN_RVA",
+   "old": "0x2edc630",
+   "new": "0x206a050",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    4,
+    4
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2eec0c0": {
+   "name": "REFRESH_RVA",
+   "old": "0x2eec0c0",
+   "new": "0x2079af0",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    27,
+    27
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2ef2dc0": {
+   "name": "CSEND_RVA",
+   "old": "0x2ef2dc0",
+   "new": "0x20807f0",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2ef6b70": {
+   "name": "CGATE_RVA",
+   "old": "0x2ef6b70",
+   "new": "0x20845a0",
+   "kind": "BYTES_UNIQUE(48B)",
+   "skel_same": true,
+   "callers": [
+    5,
+    5
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2f07780": {
+   "name": "RUN_RVA",
+   "old": "0x2f07780",
+   "new": "0x20951b0",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2f092f0": {
+   "name": "COLLECT_RVA",
+   "old": "0x2f092f0",
+   "new": "0x2096d20",
+   "kind": "BYTES_UNIQUE(48B)",
+   "skel_same": true,
+   "callers": [
+    3,
+    3
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2f0d530": {
+   "name": "RPLY3_RVA",
+   "old": "0x2f0d530",
+   "new": "0x209af60",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    2,
+    2
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2f1e2e0": {
+   "name": "RPLY2_RVA",
+   "old": "0x2f1e2e0",
+   "new": "0x20abd10",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2f1eb50": {
+   "name": "ARRIVE_RVA",
+   "old": "0x2f1eb50",
+   "new": "0x20ac580",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x22665c0": {
+   "name": "RESULT_RVA",
+   "old": "0x22665c0",
+   "new": "0x2282d00",
+   "kind": "BYTES_UNIQUE(48B)",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2267c90": {
+   "name": "LIVEB_RVA",
+   "old": "0x2267c90",
+   "new": "0x22844f0",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x219b7e0": {
+   "name": "CLONE_CHAMP_RVA",
+   "old": "0x219b7e0",
+   "new": "0x21c9a10",
+   "kind": "MID_OWNER_CG_MULTI_caller",
+   "skel_same": true,
+   "callers": [
+    23,
+    25
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 5,
+   "verdict": "CLONE"
+  },
+  "0x20e7560": {
+   "name": "CT_REGION_LO",
+   "old": "0x20e7560",
+   "new": "0x2c9c4d0",
+   "kind": "MID_OWNER_CG_NONE",
+   "skel_same": false,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 0.99,
+   "size_ratio": 0.999,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2147360": {
+   "name": "SREG_RVA",
+   "old": "0x2147360",
+   "new": "0x2cf5240",
+   "kind": "BYTES_UNIQUE(64B)",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2155610": {
+   "name": "ITEMCONV_RVA",
+   "old": "0x2155610",
+   "new": "0x2d04400",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": null,
+   "size_ratio": 1.0,
+   "votes": 2,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x28d3a70": {
+   "name": "CTX_CLONE_RVA",
+   "old": "0x28d3a70",
+   "new": "0x250e8f0",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    3,
+    4
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x35b6f00": {
+   "name": "RUST_ALLOC_RVA",
+   "old": "0x35b6f00",
+   "new": "0x35ad720",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    2,
+    2
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x367c910": {
+   "name": "ALLOC_RVA",
+   "old": "0x367c910",
+   "new": "0x3673310",
+   "kind": "BYTES_UNIQUE(20B)",
+   "skel_same": true,
+   "callers": [
+    13262,
+    13257
+   ],
+   "callee_proj": null,
+   "size_ratio": 1.0,
+   "votes": 2,
+   "clones": 1,
+   "verdict": "STRONG"
+  }
+ },
+ "tfm2_elemental_serpen": {
+  "0x3a92f0": {
+   "name": "UILOADER_RVA",
+   "old": "0x3a92f0",
+   "new": "0x3b4300",
+   "kind": "MID_OWNER_CG_MULTI",
+   "skel_same": true,
+   "callers": [
+    300,
+    280
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 28,
+   "verdict": "CLONE"
+  },
+  "0xce5220": {
+   "name": "SPAWN_HOOKS",
+   "old": "0xce5220",
+   "new": "0xc055a0",
+   "kind": "FN_HEAD_UNIQUE",
+   "skel_same": false,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.007,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0xce5f50": {
+   "name": "SPAWN_HOOKS",
+   "old": "0xce5f50",
+   "new": "0xc062e0",
+   "kind": "FN_HEAD_UNIQUE",
+   "skel_same": false,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.007,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0xcd5450": {
+   "name": "RENDER_STEP_RVA",
+   "old": "0xcd5450",
+   "new": "0xbeb2d0",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": false,
+   "callers": [
+    9,
+    8
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x149fea0": {
+   "name": "DMGB_RVA",
+   "old": "0x149fea0",
+   "new": "0x167ba60",
+   "kind": "BYTES_UNIQUE(48B)",
+   "skel_same": true,
+   "callers": [
+    21,
+    21
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x18675c0": {
+   "name": "DMGA_RVA",
+   "old": "0x18675c0",
+   "new": "0x1e9d300",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    4,
+    4
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x1462250": {
+   "name": "LAUNCHER_RVA",
+   "old": "0x1462250",
+   "new": "0x163c1e0",
+   "kind": "FN_HEAD_UNIQUE",
+   "skel_same": false,
+   "callers": [
+    9,
+    9
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.087,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x1463980": {
+   "name": "RUNNER_CTOR_RVA",
+   "old": "0x1463980",
+   "new": "0x163da20",
+   "kind": "FN_HEAD_UNIQUE",
+   "skel_same": false,
+   "callers": [
+    5,
+    5
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.115,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x1986ed0": {
+   "name": "ARG_STR_RVA",
+   "old": "0x1986ed0",
+   "new": "0x19c1020",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    219,
+    219
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2c41c90": {
+   "name": "KEYRES_RVA",
+   "old": "0x2c41c90",
+   "new": "0x274dec0",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    10,
+    10
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x367c910": {
+   "name": "UIALLOC_RVA",
+   "old": "0x367c910",
+   "new": "0x3673310",
+   "kind": "BYTES_UNIQUE(20B)",
+   "skel_same": true,
+   "callers": [
+    13262,
+    13257
+   ],
+   "callee_proj": null,
+   "size_ratio": 1.0,
+   "votes": 2,
+   "clones": 1,
+   "verdict": "STRONG"
+  }
+ },
+ "tfm2_champ_pos_lock": {
+  "0x17999b0": {
+   "name": "RVA_POS_MASK",
+   "old": "0x17999b0",
+   "new": "0x1b52a20",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2f31020": {
+   "name": "RVA_SELECT_SWAP",
+   "old": "0x2f31020",
+   "new": "0x20be690",
+   "kind": "BYTES_UNIQUE(12B)",
+   "skel_same": true,
+   "callers": [
+    2,
+    2
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x24162d0": {
+   "name": "RVA_PICK_CLICK",
+   "old": "0x24162d0",
+   "new": "0x29c9cf0",
+   "kind": "FN_HEAD_UNIQUE",
+   "skel_same": false,
+   "callers": [
+    0,
+    0
+   ],
+   "callee_proj": 0.9,
+   "size_ratio": 1.003,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x2416b90": {
+   "name": "RVA_SWAP_CONFIRM",
+   "old": "0x2416b90",
+   "new": "0x29ca5b0",
+   "kind": "FN_UNIQUE",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  }
+ },
+ "tfm2_transfer_fix": {
+  "0x1770350": {
+   "name": "RVA_P_FN",
+   "old": "0x1770350",
+   "new": "0x1b293c0",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    15,
+    15
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  }
+ },
+ "ui_kit": {
+  "0x216c90": {
+   "name": "DD_SETOPT_RVA",
+   "old": "0x216c90",
+   "new": "0x2170f0",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    11,
+    11
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x351c10": {
+   "name": "RVA_DROP_MAP",
+   "old": "0x351c10",
+   "new": "0x352690",
+   "kind": "MID_OWNER_CG_MULTI",
+   "skel_same": true,
+   "callers": [
+    680,
+    680
+   ],
+   "callee_proj": null,
+   "size_ratio": 1.0,
+   "votes": 2,
+   "clones": 2,
+   "verdict": "CLONE"
+  },
+  "0x363e70": {
+   "name": "RVA_DROP_PLAN",
+   "old": "0x363e70",
+   "new": "0x3648f0",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    91,
+    99
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0xd12ac0": {
+   "name": "RVA_INSERT",
+   "old": "0xd12ac0",
+   "new": "0xc2dda0",
+   "kind": "MID_OWNER_CG_MULTI_caller",
+   "skel_same": true,
+   "callers": [
+    14,
+    14
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 5,
+   "verdict": "CLONE"
+  },
+  "0x21b2ce0": {
+   "name": "RVA_CLONE",
+   "old": "0x21b2ce0",
+   "new": "0x21e3730",
+   "kind": "MID_OWNER_CG_MULTI_caller",
+   "skel_same": true,
+   "callers": [
+    14,
+    13
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 2,
+   "verdict": "CLONE"
+  },
+  "0x225b090": {
+   "name": "RVA_SEND",
+   "old": "0x225b090",
+   "new": "0x22742a0",
+   "kind": "BYTES_UNIQUE(12B)",
+   "skel_same": true,
+   "callers": [
+    31,
+    31
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 3,
+   "verdict": "CLONE"
+  },
+  "0x2143a70": {
+   "name": "RVA_BUILD",
+   "old": "0x2143a70",
+   "new": "0x2cf16a0",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    2,
+    2
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x215da90": {
+   "name": "RVA_SANITIZE",
+   "old": "0x215da90",
+   "new": "0x2d0c800",
+   "kind": "BYTES_UNIQUE(48B)",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 1,
+   "verdict": "STRONG"
+  },
+  "0x20a1910": {
+   "name": "RVA_RESPONSE",
+   "old": "0x20a1910",
+   "new": "0x2c52500",
+   "kind": "BYTES_UNIQUE(32B)",
+   "skel_same": true,
+   "callers": [
+    1,
+    1
+   ],
+   "callee_proj": 1.0,
+   "size_ratio": 1.0,
+   "votes": 3,
+   "clones": 2,
+   "verdict": "CLONE"
+  }
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "banpick_view_plus": {
+  "0x2ac7830": [
+   "0x2f85b60",
+   "HIGH · RVA_IMG_COLOR · ★엔진 오답(0x2a6b3c0 = 콜러 0·1581B·정규화비 0.10 의 다른 함수 — 12B 가 0.7.2 프롤로그(push6·sub 0x1d8)와 같아 BYTES_UNIQUE 로 걸림) · 콜슬롯 계보 33:0 · 콜러 10=10(신 CARD_DRAW 0x20eb590·컨테이너A 0x2196790 포함) · size 2107=2107 · callee 2/2 · 신 CARD_DRAW 콜슬롯 +0x4a4·+0x8f3 · 컨테이너A +0x10ca·+0x1274 가 0x2f85b60 · 점프표 6케이스 [rdx+..] 필드 5/6 동일·케이스7 은 0x30/0x38/0x40 로드 묶음 차이뿐 · 진입 push8·frame 0x1b8·5번째 인자 [rbp+0x1a0]=진입 rsp+0x28 (0.7.1 형태로 복귀) → ABI(out,in,key,len,&rgba) 불변"
+  ],
+  "0x261e90": [
+   "0x262360",
+   "HIGH · RVA_ANIM_GET · 엔진값 맞음 · 클론 28가족 → 콜슬롯 계보 66:0 · 가족 26/28 1:1(중복 0) · 신 CARD_DRAW +0x5b1·SPRITE_CALC +0x118 콜슬롯이 0x262360 · 콜러 67=67 · size 441=441 · nd0 · ⚠구 주소 0x261e90 은 0.7.3 에서 0x261e20 함수 +0x70 중간(0.7.2 까지 주소 불변이던 저번지가 +0x4d0 밀림)"
+  ],
+  "0x2f463d0": [
+   "0x20d6150",
+   "HIGH · RVA_FX_SET(훅A) · skel 유일 · nd0 · 계보 2:0 · 콜러 1=1 · callee 7/7 · 콜 11/11 같은 상대오프셋 · 진입 12B 소스 일치(경계 12) · +0x4c `mov rax,[rcx+0x410]` 그대로"
+  ],
+  "0x2f5bd60": [
+   "0x20eb590",
+   "HIGH · RVA_CARD_DRAW(훅B) · skel 유일 2997B · nd0 · 계보 3:0 · 콜러 1=1 · 콜 27/27 같은 상대오프셋 · 알려진 헬퍼 슬롯 22곳 전부 판정값 · 진입 12B 소스 일치"
+  ],
+  "0x2f66558": [
+   "0x20f5eb8",
+   "HIGH · RVA_D_CUT_LO · 컨테이너B 0x2f664d0→0x20f5e30 nd0(1062B·skel 동일·rip 7개 1:1) · +0x88 불변 · movss xmm8 필드@5 · disp 타깃 0x40e5004 = -70.0 · 엔진·정렬 AGREE"
+  ],
+  "0x2f66566": [
+   "0x20f5ec6",
+   "HIGH · RVA_D_CUT_HI · 컨테이너B +0x96 불변 · movss xmm11 필드@5 · disp 타깃 0x4276924 = +70.0 · 엔진·정렬 AGREE"
+  ],
+  "0x2f9a890": [
+   "0x214a640",
+   "HIGH · RVA_NAME_GET · skel 유일 · nd0 · 계보 3:0 · CARD_DRAW 콜슬롯 +0x13f 일치 · 콜러 3=3 · callee 6/6"
+  ],
+  "0x2f9fba0": [
+   "0x214fb10",
+   "HIGH · RVA_SPRITE_CALC · skel 유일 · nd0 · 계보 4:0 · CARD_DRAW +0x7a4·FX_SET +0x505·컨테이너A 콜슬롯 일치 · 콜러 3=3 · callee 5/5"
+  ],
+  "0x300aa2a": [
+   "0x2196ffa",
+   "HIGH · RVA_I_SNAP_H · 컨테이너A 0x300a1c0→0x2196790 nd0(8717B·skel 유일·rip 153개 1:1·콜 84/84 같은 상대오프셋) · +0x86a 불변 · `mov dword [rsp+0x20],0x43f00000` 필드@4 = 480.0 · 엔진·정렬 AGREE(EXACT)"
+  ],
+  "0x300aa40": [
+   "0x2197010",
+   "HIGH · RVA_D_SNAP_W · 컨테이너A +0x880 · movss xmm3 필드@4 · disp 타깃 0x40d98b0 = 360.0"
+  ],
+  "0x300bad2": [
+   "0x21980a2",
+   "HIGH · RVA_D_ZIG_X1 · 컨테이너A +0x1912 · movss xmm0 필드@4 · disp 타깃 0x4277750 = -180.0"
+  ],
+  "0x300c1b0": [
+   "0x2198780",
+   "HIGH · RVA_D_ZIG_X2 · 컨테이너A +0x1ff0 · movss xmm5 필드@4 · disp 타깃 0x4277750 = -180.0"
+  ],
+  "0x277d4a0": [
+   "0x26f5cc0",
+   "HIGH · RVA_ILLUST_GET(훅C) · skel 유일 · nd0 · 계보 3:0 · CARD_DRAW +0x3aa·컨테이너A +0xfd1 콜슬롯 일치 · 콜러 3=3 · 진입 13B 소스 일치(경계 1,3,4,5,6,13)"
+  ],
+  "0x367c910": [
+   "0x3673310",
+   "HIGH · RVA_GAME_ALLOC · skel 유일 60B · nd0 · 계보 25112(잡표 ≤14) · 콜러 13262→13257 · RESPONSE·BUILD·FX_SET·NAME_GET 내부 alloc 콜도 0x3673310"
+  ],
+  "0x4333430": [
+   "0x42776c0",
+   "HIGH · RVA_C_CARD_RECT · 컨테이너A +0x618·+0xf02 rip 참조 1:1 · 16B 값 동일 (-180,-240,360,480)"
+  ],
+  "0x4333450": [
+   "0x42776f0",
+   "HIGH · RVA_C_SNAP_RECT · 컨테이너A +0x1345 참조 1:1 · 값 (0,0,360,480) · ⚠블록 간격 SNAP=CARD+0x30(0.7.2 는 +0x20) — 소스는 RVA 를 각각 쓰므로 무관"
+  ],
+  "0x4333460": [
+   "0x4277700",
+   "HIGH · RVA_C_NORMAL · 컨테이너A +0x16ef·+0x1843·+0x1f72 참조 1:1 · 값 (0.6866,0.7270)"
+  ],
+  "0x4333480": [
+   "0x4277720",
+   "HIGH · RVA_C_LINE_DIR · 컨테이너A +0x17b6·+0x18e5·+0x1fdb 참조 1:1 · 값 (360,340)"
+  ],
+  "0x4333490": [
+   "0x4277730",
+   "HIGH · RVA_C_LINE_START · 컨테이너A +0x17bd 참조 1:1 · 값 (-180,170)"
+  ],
+  "0x43334a0": [
+   "0x4277740",
+   "HIGH · RVA_C_LINE_ANCHOR · 컨테이너A +0x17c8·+0x1fe2 참조 1:1 · 값 (0,170)"
+  ]
+ },
+ "ui_kit": {
+  "0x216c90": [
+   "0x2170f0",
+   "HIGH · DD_SETOPT_RVA · 엔진값 맞음 · skel 유일 · nd0 · 계보 7:0 · 콜러 11=11 · size 315=315 · callee 1/1 · +0x20 `mov [rcx+0x1810],rdx`(DD_SELECTED_OFF 불변)·`[rcx+0x15f0]` 그대로 · ⚠0.7.2 까지 불변이던 저번지가 +0x460 밀림"
+  ],
+  "0x351c10": [
+   "0x352690",
+   "HIGH · RVA_DROP_MAP · 엔진값 맞음 · 클론 2 · 계보 282:0(형제 0x1ac040→0x1ac040 337표로 분리) · 가족 1:1 · 신 DROP_PLAN 꼬리 jmp 0x352690 · 신 SANITIZE 콜슬롯7 = 0x352690 · PROL 12B 소스 일치"
+  ],
+  "0x363e70": [
+   "0x3648f0",
+   "HIGH · RVA_DROP_PLAN · skel 유일 · nd0 · 계보 28:0 · 콜러 91→99 · 꼬리 jmp 0x352690(=DROP_MAP) · PROL 8B 소스 일치"
+  ],
+  "0xd12ac0": [
+   "0xc2dda0",
+   "HIGH · RVA_INSERT · 엔진값 맞음 · 클론 5 · 계보 9:0(형제 0xd12460→0xc2d740 23표) · 가족 4/5 1:1(구 0x1c06a10 미배정·신 0x1beb150 남음 — 0.7.2 와 같은 꼴) · 신 SANITIZE 콜슬롯6 = 0xc2dda0 · PROL 12B 소스 일치"
+  ],
+  "0x21b2ce0": [
+   "0x21e3730",
+   "HIGH · RVA_CLONE · 엔진값 맞음 · 클론 2 · 계보 10:0(형제 0x24c3d10→0x2a73cf0 12표) · 신 대핸들러 0x2c9c4d0 안 CLONE→RESPONSE→SEND 5곳 시퀀스 구와 동일 · PUSH8 소스 일치"
+  ],
+  "0x202e0d0": [
+   "0x2beed00",
+   "HIGH · RVA_DROP(=training_plan RVA_DROP_RES) · 엔진 FAIL→확정(pdata 없는 leaf) · 패턴 `48 8b 11 48 83 fa ff 74 ?? 48 83 ea ??` 신 4곳 중 E8 261회가 전부 신 대핸들러 0x2c9c4d0(구 260회 전부 0x20e7560) · 짝 0x24013f0 은 16회(구 0x27bbd20 도 16회) = 다른 계보 · BUILD→SEND→DROP 시퀀스 0x2c9fc7e 직접 확인 · 꼬리 jmp 0x2bf8070 = 구 0x2038790 skel 짝 · ⚠니치 `sub rdx,0x5b`→`0x5c` · 첫 바이트 0x48(가드③ 통과)"
+  ],
+  "0x225b090": [
+   "0x22742a0",
+   "HIGH · RVA_SEND · 엔진값 맞음 · 클론(신 3) · 계보 66:0(형제 0x225b200→0x2274410 61표) · nd0 · 대핸들러 안 261회(구 260) · PROL_SEND 12B 소스 일치"
+  ],
+  "0x2143a70": [
+   "0x2cf16a0",
+   "HIGH · RVA_BUILD · 엔진값 맞음 · skel 유일 657B · 차이 2명령 = TLS 0x21900→0x21970 뿐 · 콜러 2=2(신 대핸들러 0x2c9c4d0 + 헬퍼 0x2cf47f0 = 구 0x2146910 skel 짝) · 대핸들러 0x2c9fbfd BUILD→memcpy 0x740→[msg]=0x5d→SEND→DROP 직접 확인 · `mov qword [rsi],0x10` 그대로 · DB 필드 0x17a18/0x17a20/0x17a30 동일"
+  ],
+  "0x215da90": [
+   "0x2d0c800",
+   "HIGH · RVA_SANITIZE · skel 유일 · 차이 2명령 = TLS 0x21900→0x21970 뿐 · 유일 콜러 = 신 대핸들러 0x2c9c4d0 · 콜슬롯 10개 대응(6=INSERT 0xc2dda0 · 7=DROP_MAP 0x352690) · PUSH8 소스 일치"
+  ],
+  "0x300cda0": [
+   "0x2199380",
+   "HIGH · RVA_UPDATE · 엔진 FAIL→확정 · vtable 절대포인터 1곳 0x4295f28(구 0x4291148) · 앞뒤 13슬롯 동일(저번지 스텁 RVA 불변 · +2 슬롯 = 컨테이너A 0x2196790 = 구 0x300a1c0 skel 짝) · head 동일(후보 4: 0xb6890·0x9b6260·0x2199380·0x2396e70 중 vtable 슬롯값) · 콜러 0=0 · callee 160→162 · size 139680→140887 · 생성자 슬롯(-0x130) 0x2168500 alloc 0x490 · 진입 rdx=씬(+0x9a `movss xmm0,[rdx+0x464]`·+0xae `mov rax,[rdx+0x3c8]`) · 소스 씬 필드 사용 프로필·phase 즉치 분포 동일 · PROL 12B 소스 일치"
+  ],
+  "0x20a1910": [
+   "0x2c52500",
+   "HIGH · RVA_RESPONSE · 엔진값 맞음 · 클론 2 · 신 0x2c52500 `mov r8d,0x1f8`·`mov qword [rsi],0x11` / 형제 0x2c52640 은 0xa8·0x30 (구와 같은 짝) · 대핸들러 RESP 6곳·RESP2 6곳 뒤 memcpy 0x740·[msg]=0x5d 시퀀스 구와 동일 · PROL 8B 소스 일치"
+  ]
+ }
+}

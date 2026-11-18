@@ -1,0 +1,14 @@
+0.7.3 마이그: 재핀 8모드 150곳 + 구조체 상수(comptest·ui_kit) + deps 0.7.3
+
+- 런북 ⑧(0.7.2 몫): run_patchday BASE 0.7.1→0.7.2 · 상세전술 기준선 baseline_0.7.2.json(전술 104 · 창 227)
+- run_patchday --skip addrbook 371s · 오류 0 · 비파괴 경고 0 · AI EDITED 1 · stable ABI 10→11(Tank code 5)
+- 판정 5갈래(JUDGE_BRIEF · check PASS 재판정 포함) → _mkfinal073 → final 134 · 엔진 오답 7 교정
+  (view_plus RVA_IMG_COLOR · serpen LAUNCHER_RET_A/B · comptest INLINE:147/:137·CT_CLIENT_LO)
+- RVA 외: comptest HPUSH_PROLOGUE 13B→12B · DRIVE_ORIG [rbp+0x16c60] · shim [rbp+0x18000]
+  ui_kit OFF_SENDER_IN_LOOP 0x450 · OFF_ADDR_IN_LOOP 0x290 · UNICAST 0x5d · transfer_fix GAME_VER 0.7.3
+- check 대상 전 PASS · coverage 클린 · offsets snap 0.7.3(상세전술 제외) · bump_deps 24곳 >=0.7.3, <0.7.4
+- 빌드·배포 10모드 SHA256 10/10 (build_073.console.log) · banpick 레이아웃 재베이스 불필요(BASE_CHANGED 0)
+- run.py 종료 1 = 클래식 sdk_058 8곳(해당없음) + 상세전술 stale dll(별도 세션)
+- 상세전술은 별도 세션(BRIEF_detail_tactics.md) — 이 커밋에 없음 · 인게임 미검증
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
