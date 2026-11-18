@@ -1,0 +1,14 @@
+mods.json 6D46E28D3364 bak 6D46E28D3364
+first 7b
+transfer_fix enabled=False
+base.json same=True
+training_view_plus cfg same=True
+custom_tier_assignment cfg same=True
+champ_pos_lock_log_tail.txt 195710
+champ_pos_lock_save.txt 402
+log.log 1375
+serpen_probe.txt 20099
+tfm2_level_cap_tail.txt 7879
+tfm2_transfer_fix.txt 37023
+tvp_log.txt 4973
+crash 검사 끝
