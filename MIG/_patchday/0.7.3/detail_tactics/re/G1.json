@@ -1,0 +1,79 @@
+{"tactics": {
+"jg_gank_hp_start": {
+  "grade": "B",
+  "spec": "NONE",
+  "spec_note": "갱 시작 체력 50% 판단 두 곳(갱 팔 진입·후보 팔 재검사)이 그대로 다 있다. 진입 쪽은 체력%를 레지스터 대신 메모리 슬롯에 두도록 컴파일만 바뀌었다(0.7.1 과 같은 꼴로 돌아감).",
+  "proposal": {"action": "PORT", "why": "합침·삭제 없음. 추적기 COPIES 2→1 은 진입 게이트 꼴이 `cmp r14,0x32` → `cmp qword ptr [rbp+0x160],0x32`(0xf7a905, HP% 는 0xf7a8c1 mov [rbp+0x160],rax 에 저장 — r14 가 1-팀 번호로 쓰이게 되어 밀려남)로 바뀌어 같은 꼴 검색에서 빠진 것. 0xf7b313 은 후보 팔 사본(구 0xf6e187)일 뿐이라 추적기 제안대로면 두 창이 한 주소에 겹친다. 창1 = rva 0xf7a905·asm 메모리 꼴·imm_at 7(0.7.1 0x10cff15 와 같은 꼴, 8B 단일 명령 창, 창 안 유입 없음). src [rbp+0x1e0]=A5·team_chk [rbp+0x148]=[A5+0x820] 는 flow 로 확정(추적기 제안 맞음). ⚠승격 주의: 초안이 두 창을 같은 0xf7b313 SUBJ 키에 겹쳐 두어, promote_073.py L96-97 이 창1 rva 이동 때 SUBJ['0xf7b313'] 를 pop 하면 창2 의 주체 항목이 사라져 L88 assert 에 걸린다 — 창1 은 SUBJ 를 복사해 새 키 0xf7a905 를 만들어야 한다.", "user_text": ""},
+  "windows": {
+    "jg_gank_hp_start_50@0xf6d785": {"verdict": "EQUIV_FIX", "fix": {"rva": "0xf7a905", "asm": "cmp qword ptr [rbp + 0x160], 0x32", "imm_at": 7}},
+    "jg_gank_hp_start_50@0xf6e187": {"verdict": "EQUIV", "fix": {}}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"jg_gank_hp_floor": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "갱 최소 체력 40% 판단은 그대로다.",
+  "proposal": {"action": "PORT", "why": "두 창 바이트·분기 동일(0xf7a7aa `cmp rax,0x28; ja 0xf7a7d5` · 0xf7a7cf `cmp rax,0x28; jbe 0xf7a7b0` = 구 0xf6d62a/0xf6d64f). 함수 머리(0xf7a650~0xf7a7d5) 는 sub rsp 0x1e8→0x1f8 외 명령 동일(fdiff). flow: [rbp+0x1e0]=A5, [rbp+0x148]=[A5+0x820](0xf7a712 mov [rbp+0x148],r8) — 추적기 제안 그대로.", "user_text": ""},
+  "windows": {
+    "jg_gank_hp_floor_40@0xf6d62a": {"verdict": "EQUIV", "fix": {}},
+    "jg_gank_hp_floor_40@0xf6d64f": {"verdict": "EQUIV", "fix": {}}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"jungle_stop_hp": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "11/21/41% 문턱과 80/70/0 점수는 그대로다.",
+  "proposal": {"action": "PORT", "why": "피호출 0xf864a0→0xf93710 명령·변위 완전 동일(xdiff 0블록), 프롤로그 push7+sub 0x150 → return_off 0x188 유지. 호출처 7→7(ret 0xe4744c·0xf7a77a·0xf7dcbb·0xf7e885·0xf7f184·0xf7f474·0xf92e6a), 래퍼 0xf92df0(=구 0xf85b80, sub 0x28 → 중첩 return_off 0x1b8 유지) 호출처 3→3(0xe4f4b3·0xe4fd25·0xe504f2). 호출자 함수 0xe473b0·0xf7d4c0·0xf7e650·0xf92df0 은 구 판과 명령·변위 완전 동일, 핸들러 0xe49040 은 프레임 불변(변화는 0x5a80→0x5a98 카운터·시간 비교 부호화뿐) → 사례 src 전부 그대로이고 갱 함수 사례만 0x1d0→0x1e0(flow A5). 추적기 제안 그대로.", "user_text": ""},
+  "windows": {
+    "jungle_stop_hp_41@0xf866f9": {"verdict": "EQUIV", "fix": {}},
+    "jungle_stop_hp_41@0xf866ed": {"verdict": "EQUIV", "fix": {}},
+    "jungle_stop_hp_41@0xf86639": {"verdict": "EQUIV", "fix": {}},
+    "jungle_stop_hp_41@0xf86631": {"verdict": "EQUIV", "fix": {}}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"gank_travel_deadline": {
+  "grade": "B",
+  "spec": "NONE",
+  "spec_note": "갱 이동 기한(TPS×12) 판단은 그대로다. TPS 를 담는 프레임 슬롯만 8바이트 밀렸다.",
+  "proposal": {"action": "PORT", "why": "창 0xf7b54a `lea r15,[rax+rax*2]; mov rax,[r13+0x390]` 바이트 동일, dyn mov r15,r11 유지, src [rbp+0x1e0]=A5·team_chk [rbp+0x148] flow 확정. 단 콜백 입력 TPS 슬롯이 [rbp+0x130]→[rbp+0x138] (0xf7b53b mov [rbp+0x138],rax · 소비 0xf7b5e4 add rax,[rbp+0x138]). 신 [rbp+0x130] 은 r10 스필(0xf7abc2 mov [rbp+0x130],r10 = r13+r9*8 포인터) → 그대로 두면 포인터×v 로 기한 오염 또는 조용한 무효.", "user_text": ""},
+  "windows": {
+    "extra_c005@0xf6e3be": {"verdict": "EQUIV_FIX", "fix": {}}
+  },
+  "calc_fix": [{"fn": "gank_deadline", "file": "extra_lane.rs", "old": "Mem(5,0x130)", "new": "Mem(5,0x138)", "why": "신 TPS 저장 = 0xf7b53b mov qword ptr [rbp+0x138],rax (창 3명령 앞 직선 경로, rax=[[rbp+0x68]+0x12f8]) · 소비 0xf7b5e4 add rax,[rbp+0x138]; cmp r15,rax. 구 0xf6e3af [rbp+0x130] 과 같은 역할. 신 [rbp+0x130] = r10 스필 슬롯(0xf7abc2/0xf7b523). verify_default_equiv.py 도 같이: RELATION `_gank_rel` 을 regs[0] = rd(RBP + 0x138) * 4 로(0xf7b53b 저장 · 0xf7b542 lea rax,[rax*4]), MUTATE 'gank_deadline' 음성 대조는 직전판 값 tpsm(f.mem(5, 0x130), v) 로."}],
+  "new_paths": [],
+  "new_candidates": []
+},
+"gank_reevaluate_seconds": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "갱 재평가 간격(TPS×3) 판단은 그대로다.",
+  "proposal": {"action": "PORT", "why": "창 0xf7a6a9 `lea r8,[rsi+rsi*2]; cmovae rcx,rax` 바이트 동일, dyn mov r8,r11 유지(플래그 안 건드림). 콜백 gank_recheck 입력 rsi = 0xf7a692 mov rsi,[r11+0x12f8] (flow rsi <- [[[A6+8]+8]+12f8] = TPS) 그대로. src [rbp+0x1e0]=A5. team_chk null 유지(창 시점엔 팀 슬롯 0xf7a712 저장 전).", "user_text": ""},
+  "windows": {
+    "extra_c025@0xf6d529": {"verdict": "EQUIV", "fix": {}}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"gank_candidate_margin": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "갱 후보 인원 비교(+1)는 그대로다.",
+  "proposal": {"action": "PORT", "why": "창 0xf7b40d `inc rax; cmp rdi,rax` 와 앞뒤(test rax,rax; setne cl / setbe al; test cl,al) 구 0xf6e281 과 동일. dyn add rax,r11 · src [rbp+0x1e0]=A5(flow) · Add 변환이라 콜백 없음.", "user_text": ""},
+  "windows": {
+    "extra_c026@0xf6e281": {"verdict": "EQUIV", "fix": {}}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+}
+}}

@@ -294,13 +294,14 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
         } else {out.push((path,s));}
     }
     #[test] fn tactical_roam_self_hp_window_adds_check_only_when_applied(){
-        // 0.7.0 범위 확장: 전술 로밍 경로(0.7.2 0xe4300f · 0.7.1 0xe40164) `test rsi,rsi ; je 0xe42672` 에 자기 HP 검사를 더하는 창.
+        // 0.7.0 범위 확장: 전술 로밍 경로(0.7.3 0xe4fcff · 0.7.2 0xe4300f · 0.7.1 0xe40164) `test rsi,rsi ; je 0xe4f362` 에 자기 HP 검사를 더하는 창.
+        // 창 이름은 버전마다 RVA 가 바뀌므로 전술 + 창 첫 명령(test rsi,rsi)으로 찾는다(0.7.3 회차에 이름 고정이 깨졌다).
         platform::init_safe_reader().unwrap();
-        let (i,p)=sites::PATCHES.iter().enumerate().find(|(_,p)|p.name=="liner_roam_self_hp_41@0xe4300f").unwrap();
+        let (i,p)=sites::PATCHES.iter().enumerate().find(|(_,p)|tactics::TACTICS[p.tactic].id=="liner_roam_self_hp"&&p.win.starts_with(&[0x48,0x85,0xf6])).unwrap();
         assert_eq!(tactics::TACTICS[p.tactic].id,"liner_roam_self_hp");
         assert_eq!(p.win,&[0x48,0x85,0xf6,0x0f,0x84,0x5a,0xf6,0xff,0xff]);assert_eq!(p.first_len,3);
         assert_eq!(p.dynamic,&[0x41,0x53,0x4c,0x8b,0x5c,0x24,0xf8,0x4d,0x85,0xdb,0x41,0x5b]);
-        assert_eq!(p.branches.len(),1);assert_eq!((p.branches[0].off,p.branches[0].cc,p.branches[0].target_rva),(3,Some(4),0xe42672));
+        assert_eq!(p.branches.len(),1);assert_eq!((p.branches[0].off,p.branches[0].cc,p.branches[0].target_rva),(3,Some(4),0xe4f362));
         // 원본 경로(기본값) = 창 그대로 재배치 — 앞 3바이트가 원래 test rsi,rsi.
         assert_eq!(&relocated(p,0x140000000,false).unwrap()[..3],&[0x48,0x85,0xf6]);
         let mut entity=vec![0u64;0x700/8];let e=entity.as_ptr() as u64;

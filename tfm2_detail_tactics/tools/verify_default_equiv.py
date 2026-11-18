@@ -141,7 +141,7 @@ PORT = {k: opt(x) for k, x in {
     'forward_credit_percent': lambda f, v: f.reg(7) * n(v, 0, 100) // 100,
     'move_penalty_negative': lambda f, v: -n(v, 0, 1000),
     'move_penalty_result': lambda f, v: f.reg(12) - n(v, 0, 1000),
-    'gank_deadline': lambda f, v: tpsm(f.mem(5, 0x130), v) if rng(v) else None,
+    'gank_deadline': lambda f, v: tpsm(f.mem(5, 0x138), v) if rng(v) else None,
     'call_early': lambda f, v: tpsm(f.reg(1), v) if rng(v) else None,
     'call_diagnostic': lambda f, v: tpsm(f.reg(1), v) if rng(v) else None,
     'call_general': lambda f, v: tpsm(f.reg(0), v) if rng(v) else None,
@@ -215,7 +215,7 @@ def _tps_rel(ptr, out, mul):
 
 
 def _gank_rel(regs, rd):
-    regs[0] = rd(RBP + 0x130) * 4   # 0.7.2 TPS = [rbp+0x130] (0xf6e3af 저장 · 0.7.1 [rbp+0xb8] · 0x10d0a73 lea rax,[rax*4])
+    regs[0] = rd(RBP + 0x138) * 4   # 0.7.3 TPS = [rbp+0x138] (0xf7b53b 저장 · 0.7.2 [rbp+0x130] · 0.7.1 [rbp+0xb8] · lea rax,[rax*4])
 
 
 RELATION = {
@@ -236,7 +236,7 @@ MUTATE = {
     'finish_seconds3': lambda f, v: f.reg(14) * n(v, 1, 30),
     'finish_increment2': lambda f, v: f.reg(14) * (n(v, 1, 30) - 2),
     'camp_survival_margin': lambda f, v: scale(f.mem(5, -0x20), n(v, 0, 300)),
-    'gank_deadline': lambda f, v: tpsm(f.mem(5, 0xb8), v),
+    'gank_deadline': lambda f, v: tpsm(f.mem(5, 0x130), v),   # 0.7.2 값
     'combat_rsi_add': lambda f, v: f.reg(6) + n(v, 0, 1000),
 }
 

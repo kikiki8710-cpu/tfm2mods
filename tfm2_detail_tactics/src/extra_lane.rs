@@ -1,10 +1,10 @@
 //! 라인·콜 추가전술의 원래 register snapshot만 읽는 계산 콜백.
-//! 0.7.2 입력: lane_range_a=rdx · lane_range_b=rbx(0.7.1 r12 · 사거리 헬퍼 0xef4280 분리) · lane_range_c=r14(0.7.1 rdi) · gank_recheck=rsi(0.7.1 r15) · gank_deadline=[rbp+0x130](0.7.1 0xb8 · 0.7.0 0xc8) · tactical_roam_self_hp=rsi(0.7.1 r12).
+//! 0.7.2 입력: lane_range_a=rdx · lane_range_b=rbx(0.7.1 r12 · 사거리 헬퍼 0xef4280 분리) · lane_range_c=r14(0.7.1 rdi) · gank_recheck=rsi(0.7.1 r15) · gank_deadline=[rbp+0x138](0.7.3 · 0.7.2 0x130 · 0.7.1 0xb8 · 0.7.0 0xc8) · tactical_roam_self_hp=rsi(0.7.1 r12).
 use crate::micro::{Frame,Src};
 fn valid_tps(t:u64)->Option<u64>{if t>0 && t<=100000 {Some(t)} else {None}}
 fn half_tps(t:u64)->Option<u64>{if t&1!=0 {None}else{valid_tps(t/2)}}
 fn tps_mul(t:u64,v:i64)->Option<u64>{Some(valid_tps(t)?.wrapping_mul(u64::try_from(v).ok()?))}
-pub(crate) fn gank_deadline(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.scalar(Src::Mem(5,0x130))?,v)} // 0.7.2 TPS=[rbp+0x130] (0.7.1 0xb8 · 0.7.0 0xc8)
+pub(crate) fn gank_deadline(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.scalar(Src::Mem(5,0x138))?,v)} // 0.7.3 TPS=[rbp+0x138] (0xf7b53b 저장 · 0.7.2 0x130 · 0.7.1 0xb8 · 0.7.0 0xc8)
 pub(crate) fn call_early(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.reg(1)?,v)}
 pub(crate) fn call_diagnostic(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.reg(1)?,v)}
 pub(crate) fn call_general(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.reg(0)?,v)}

@@ -1,0 +1,78 @@
+{"tactics": {
+  "objective_power_allowance": {
+    "grade": "A",
+    "spec": "NONE",
+    "spec_note": "변화 없습니다. 오브젝트 전 아군·적 체력 합 비교와 200 여유가 그대로이고, 부르는 곳 4곳도 그대로입니다.",
+    "proposal": {"action": "PORT", "why": "owner 0xe9d840→0xeaa610 fcmp IDENT(312/312) · 프롤로그 8push+sub 0x118 → return_off 0x158 · 창 시점 [rbp+0x78]=A4(flow) · 호출처 전수 6=6(타깃 4 + 0.7.2 때부터 미포함 핸들러 2) · 4 콜사이트 모두 r9<-같은 라벨(A8/A5/A4/A4) · 콜사이트 0xea1048→0xeade18 ±24 명령 바이트 동일(추적기 '다름'은 오탐). 추적기 제안 그대로.", "user_text": ""},
+    "windows": {
+      "extra_c007@0xe9d932": {"verdict": "EQUIV", "fix": {}},
+      "extra_c007@0xe9da30": {"verdict": "EQUIV", "fix": {}}
+    },
+    "calc_fix": [],
+    "new_paths": [
+      "ret 0xe57896: 핸들러 0xe49040 e57891 (0.7.2 e4ab66 대응 · 에픽 전력 비교 → 결과 직접 읽기 0건 · 0.7.2 판정과 같음) · 값을 넣으려면 사례 src mem:rbp:0x78 추가",
+      "ret 0xe578f5: 핸들러 0xe49040 e578f0 (0.7.2 e4abc5 대응 · 세르펜 전력 비교) · 값을 넣으려면 사례 src mem:rbp:0x78 추가"
+    ],
+    "new_candidates": []
+  },
+  "objective_lane_pressure_profile": {
+    "grade": "B",
+    "spec": "NONE",
+    "spec_note": "오브젝트 전 라인 압박 판단 자체는 그대로입니다. 바깥 오브젝트 규율 함수가 '곧 쓸 수 있는 아군' 계산을 별도 함수로 빼며 선수 포인터 보관 자리를 옮겼을 뿐, 결과는 같습니다(시간 역전 같은 비정상 값 예외는 추정).",
+    "proposal": {"action": "PORT", "why": "피호출 0xed0130→0xedd0d0 fcmp IDENT(197/197) · return_off 0x68(8push+sub 0x28) 그대로 · 호출처 3=3. 사례[0] 호출자 0xea81b0→0xeb4f80 은 본문이 바뀜(760→744): 0.7.2 는 Player(A3=r8)를 [rsp+0x78](ea8272)에 두었고 0.7.3 는 [rsp+0x20](eb5042 mov [rsp+0x20],r8 → 호출 후 eb505d 에서 다시 읽음)에 둔다. [rsp+0x78] 은 이제 팀 번호(eb5099 mov [rsp+0x78],rcx=[P+0x820]). 피호출 창 시점 = 호출자 rsp−0x70 이므로 stack:0x90. 추적기 값은 맞으나 16진 접두가 빠져 있어 표기만 고친다. 사례[1]·[2] 호출자 IDENT.", "user_text": ""},
+    "windows": {
+      "extra_c028@0xed020d": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xeb5055", "src": "stack:0x90"}, {"ret_rva": "0xeb61f4", "src": "stack:0xc8"}, {"ret_rva": "0xeb6507", "src": "stack:0x60"}]}}},
+      "extra_c028@0xed021b": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xeb5055", "src": "stack:0x90"}, {"ret_rva": "0xeb61f4", "src": "stack:0xc8"}, {"ret_rva": "0xeb6507", "src": "stack:0x60"}]}}},
+      "extra_c028@0xed0224": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xeb5055", "src": "stack:0x90"}, {"ret_rva": "0xeb61f4", "src": "stack:0xc8"}, {"ret_rva": "0xeb6507", "src": "stack:0x60"}]}}},
+      "extra_c028@0xed0279": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xeb5055", "src": "stack:0x90"}, {"ret_rva": "0xeb61f4", "src": "stack:0xc8"}, {"ret_rva": "0xeb6507", "src": "stack:0x60"}]}}},
+      "extra_c028@0xed0283": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xeb5055", "src": "stack:0x90"}, {"ret_rva": "0xeb61f4", "src": "stack:0xc8"}, {"ret_rva": "0xeb6507", "src": "stack:0x60"}]}}},
+      "extra_c028@0xed028c": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xeb5055", "src": "stack:0x90"}, {"ret_rva": "0xeb61f4", "src": "stack:0xc8"}, {"ret_rva": "0xeb6507", "src": "stack:0x60"}]}}},
+      "extra_c028@0xed02b9": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xeb5055", "src": "stack:0x90"}, {"ret_rva": "0xeb61f4", "src": "stack:0xc8"}, {"ret_rva": "0xeb6507", "src": "stack:0x60"}]}}},
+      "extra_c028@0xed02c6": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xeb5055", "src": "stack:0x90"}, {"ret_rva": "0xeb61f4", "src": "stack:0xc8"}, {"ret_rva": "0xeb6507", "src": "stack:0x60"}]}}},
+      "extra_c028@0xed02cf": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xeb5055", "src": "stack:0x90"}, {"ret_rva": "0xeb61f4", "src": "stack:0xc8"}, {"ret_rva": "0xeb6507", "src": "stack:0x60"}]}}}
+    },
+    "calc_fix": [],
+    "new_paths": [],
+    "new_candidates": []
+  },
+  "epic_final_allies_min": {
+    "grade": "B",
+    "spec": "MINOR",
+    "spec_note": "에픽 최종 아군 인원 문턱 3 과 판정식은 그대로입니다. 같은 함수 안의 '곧 쓸 수 있는 아군' 시간 계산이 부호 있는 계산으로 다시 쓰였지만 정상 범위에서는 결과가 같습니다(추정).",
+    "proposal": {"action": "PORT", "why": "창 0xfdf6e4 cmp r8,3; setae cl 및 뒤 소비(or cl,r11b / cmp edx,r10d; setle al) 동일. owner 0xfd0950→0xfddb90 본문 1674→1763 명령(Location IDENTICAL · 즉치값·필드 변위·호출 대상 집합 동일 — 쿨/타이머 헬퍼 i128 재작성과 코드 배치 변화). 추적기 team_chk stack:0x58 은 오답: 0.7.3 에서 [rsp+0x58] 은 처음엔 팀(fdddf4 mov [rsp+0x58],r13)이지만 창으로 가는 모든 경로가 fdede2 mov [rsp+0x58],[A5+0xb0] 을 지나 창 시점엔 [A5+0xb0](flow must). 0.7.3 owner 는 진입 직후 A3(Player)를 [rsp+0x70] 에 저장(fddba3, 함수 안 쓰기 1회)하므로 0.7.2 의 [rsp+0x88]=[A3+0x820] 과 같은 값 = stackmem:0x70:0x820. src(호출자 rbx 저장칸 stack:0x138, ret 0xeb443c, return_off 0x178)는 그대로 맞음(호출처 1=1, eb4437 시점 rbx=r8=A4).", "user_text": ""},
+    "windows": {
+      "extra_c032@0xfd2434": {"verdict": "EQUIV_FIX", "fix": {"team_chk": "stackmem:0x70:0x820"}}
+    },
+    "calc_fix": [],
+    "new_paths": [],
+    "new_candidates": []
+  },
+  "lane_defense_support_margin": {
+    "grade": "A",
+    "spec": "NONE",
+    "spec_note": "변화 없습니다. 라인 방어 지원 인원 여유 판단과 적용 범위(라인 방어 호출만)가 그대로입니다.",
+    "proposal": {"action": "PORT", "why": "owner 0x1186790→0x10ead20 fcmp IDENT(945/945) · 창 0x10eb183 inc rax; cmp rbx,rax 동일 · return_off 0x2d8(8push+sub 0x298) · 창 시점 r15<-A4(flow) · 호출처 4=4 · 호출자 0xf36160→0xf432e0 rip 상대 lea 2개 말고 동일, 콜사이트 f45327 앞 24명령 바이트 동일([rbp+0x510]=1 라인방어 플래그 포함) · 호출 시점 r9<-A5(Player). 추적기 제안 그대로.", "user_text": ""},
+    "windows": {
+      "extra_c055@0x1186bf3": {"verdict": "EQUIV", "fix": {}}
+    },
+    "calc_fix": [],
+    "new_paths": [],
+    "new_candidates": []
+  },
+  "same_lane_partner_radius": {
+    "grade": "A",
+    "spec": "NONE",
+    "spec_note": "변화 없습니다. 같은 라인 동료 근접 반경(기본 150000) 판단과 부르는 곳 세 곳이 그대로입니다.",
+    "proposal": {"action": "PORT", "why": "피호출 0xeed840→0xefa9c0 fcmp IDENT(252/252) · rbp 미보존(7push: rbp 없음)=호출자 rbp · return_off 0x58. 호출처 3=3. 핸들러 0xe49040 프레임 0x30a8·lea rbp,[rsp+0x80] 동일, [rbp+0x2fa0]<-A4(쓰기 1회 e490d3). assign 0xe683d0 프레임 0x11f8→0x1208(+0x10)·lea rbp,[rsp+0x80] 동일 → A5 = [rbp+0x11f0](flow 양 콜사이트 must · 쓰기 0). 추적기 제안 그대로. 콜백 square_shift8 은 입력 없는 순수 함수.", "user_text": ""},
+    "windows": {
+      "extra_n004@0xeed914": {"verdict": "EQUIV", "fix": {}},
+      "extra_n004@0xeed9c9": {"verdict": "EQUIV", "fix": {}},
+      "extra_n004@0xeeda7e": {"verdict": "EQUIV", "fix": {}},
+      "extra_n004@0xeedb33": {"verdict": "EQUIV", "fix": {}},
+      "extra_n004@0xeedbdc": {"verdict": "EQUIV", "fix": {}}
+    },
+    "calc_fix": [],
+    "new_paths": [],
+    "new_candidates": []
+  }
+}}

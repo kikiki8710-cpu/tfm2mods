@@ -1,0 +1,653 @@
+  --- replace
+    - 111e4ec  sub rsp, 0xbe8 [('i', 3048)]
+    + 11a4e1c  sub rsp, 0xbd8 [('i', 3032)]
+  --- replace
+    - 111e555  mov rdx, qword ptr [rsi + 0x5a78] []
+    + 11a4e85  mov rdx, qword ptr [rsi + 0x5ab0] []
+  --- replace
+    - 111e58b  mov r13d, dword ptr [r8 + 0x8b0] []
+    + 11a4ebb  mov ecx, dword ptr [r8 + 0x8b0] []
+    + 11a4ec2  mov qword ptr [rbp + 0x818], rcx []
+  --- replace
+    - 111e5eb  xor r12d, r12d []
+    + 11a4f1f  mov qword ptr [rbp + 0x940], 0 [('i', 0)]
+    + 11a4f2a  mov qword ptr [rbp + 0xb18], rax []
+  --- delete
+    - 111e602  mov qword ptr [rbp + 0xb20], r10 []
+  --- delete
+    - 111e61d  mov r10, qword ptr [rbp + 0xb20] []
+  --- replace
+    - 111e659  cmp rdx, 0x1d [('i', 29)]
+    + 11a4f8e  cmp r8, 0x1d [('i', 29)]
+  --- insert
+    + 11a4f9c  mov rax, qword ptr [rbp + 0x940] []
+    + 11a4fa6  mov qword ptr [rbp + 0x940], rax []
+  --- insert
+    + 11a4fbf  mov r10, qword ptr [rbp + 0xb18] []
+  --- replace
+    - 111e6ca  add r12, 0x151 [('i', 337)]
+    - 111e6d1  mov qword ptr [rbp + 0x9d8], r12 []
+    + 11a5017  add qword ptr [rbp + 0x940], 0x151 [('i', 337)]
+  --- replace
+    - 111e7f3  lea rdx, [rsi + 0x5a68] []
+    + 11a513d  lea rdx, [rsi + 0x5aa0] []
+  --- replace
+    - 111e96f  mov qword ptr [rbp + 0x8e0], r13 []
+    - 111e976  imul rcx, r13, 0x350 [('i', 848)]
+    + 11a52b9  imul rcx, qword ptr [rbp + 0x818], 0x350 [('i', 848)]
+  --- replace
+    - 111ea17  nop word ptr [rax + rax] []
+    - 111ea20  mov rdi, qword ptr [rbp + 0x900] []
+    - 111ea27  mov r11, qword ptr [rbp + 0x9f0] []
+    + 11a535e  nop  []
+  --- replace
+    - 111eb1a  nop word ptr [rax + rax] []
+    + 11a544c  nop dword ptr [rax] []
+  --- insert
+    + 11a58fb  mov rdi, qword ptr [rbp + 0x8f8] []
+    + 11a5902  mov r11, qword ptr [rbp + 0x9e8] []
+  --- replace
+    - 111f17c  nop dword ptr [rax] []
+    - 111f180  mov r9, qword ptr [rbp + 0x920] []
+    - 111f187  mov r15d, dword ptr [rbp + 0xb38] []
+    + 11a5aba  nop word ptr [rax + rax] []
+  --- replace
+    - 111f27f  nop  []
+    + 11a5bb1  nop word ptr cs:[rax + rax] []
+  --- insert
+    + 11a6081  mov r9, qword ptr [rbp + 0x918] []
+    + 11a6088  mov r15d, dword ptr [rbp + 0xb20] []
+  --- delete
+    - 111fb1c  mov r8, qword ptr [rbp + 0xbd0] []
+  --- insert
+    + 11a64c5  mov rcx, qword ptr [rbp + 0xbc0] []
+  --- delete
+    - 111fbc4  mov r8, qword ptr [rbp + 0xbd0] []
+  --- insert
+    + 11a6532  mov rax, qword ptr [rbp + 0xbc0] []
+  --- insert
+    + 11a6647  cmp ebx, 5 [('i', 5)]
+    + 11a664a  je 0x1411a6673 []
+  --- replace
+    - 111fd09  nop dword ptr [rax] []
+    + 11a665a  nop word ptr [rax + rax] []
+  --- replace
+    - 111fe1c  mov rdx, qword ptr [rbp + 0xbd0] []
+    + 11a676c  mov r8, qword ptr [rbp + 0xbc0] []
+  --- delete
+    - 111fe50  mov r10d, dword ptr [rbp + 0xae8] []
+  --- delete
+    - 111fe79  mov r8, qword ptr [rbp + 0xbd0] []
+  --- replace
+    - 111feaa  cmp r10d, -1 [('i', -1)]
+    + 11a67e8  cmp dword ptr [rbp + 0xae8], -1 [('i', -1)]
+  --- replace
+    - 111ff47  nop word ptr [rax + rax] []
+    + 11a6888  nop dword ptr [rax + rax] []
+  --- replace
+    - 11203c9  movzx edi, byte ptr [r13 + 0xec8] []
+    + 11a6d09  movzx r15d, byte ptr [rsi + 0xec8] []
+  --- replace
+    - 112042a  mov byte ptr [rbp + 0x8b0], dil []
+    - 1120431  mov byte ptr [rbp + 0x689], dil []
+    + 11a6d68  mov byte ptr [rbp + 0x8b0], r15b []
+    + 11a6d6f  mov byte ptr [rbp + 0x689], r15b []
+  --- replace
+    - 1120605  mov r13, qword ptr [rbp + 0xb20] []
+    + 11a6f40  mov r8, qword ptr [rbp + 0xb18] []
+  --- delete
+    - 1120662  nop word ptr cs:[rax + rax] []
+  --- insert
+    + 11a727e  mov rcx, qword ptr [rbp + 0xb18] []
+  --- replace
+    - 1120a23  nop word ptr cs:[rax + rax] []
+    + 11a7359  nop dword ptr [rax] []
+  --- insert
+    + 11a7409  mov rsi, qword ptr [rbp + 0xb18] []
+  --- delete
+    - 1120c1f  mov qword ptr [rbp + 0xb18], rdi []
+  --- delete
+    - 1120d84  mov r13, qword ptr [rbp + 0xb08] []
+  --- replace
+    - 1120d8d  nop dword ptr [rax] []
+    + 11a76b6  nop word ptr cs:[rax + rax] []
+  --- insert
+    + 11a7860  mov rdx, qword ptr [rbp + 0xb18] []
+  --- replace
+    - 1120f7a  nop word ptr [rax + rax] []
+    + 11a78ae  nop  []
+  --- insert
+    + 11a78c3  mov qword ptr [rbp + 0xae8], r12 []
+  --- replace
+    - 1120ff9  mov r12, qword ptr [rcx + rdx + 0x28] []
+    + 11a7930  mov r8, qword ptr [rcx + rdx + 0x28] []
+    + 11a7935  mov qword ptr [rbp + 0xb20], r8 []
+  --- replace
+    - 11211ce  nop  []
+    + 11a7b0c  nop dword ptr [rax] []
+  --- insert
+    + 11a7c98  mov qword ptr [rbp + 0xb20], r9 []
+  --- insert
+    + 11a7d30  mov r12, qword ptr [rbp + 0xae8] []
+  --- replace
+    - 1121440  mul r12 []
+    + 11a7d88  mov r8, qword ptr [rbp + 0xb20] []
+    + 11a7d8f  mul r8 []
+  --- insert
+    + 11a7de5  mov qword ptr [rbp + 0xae8], r12 []
+  --- insert
+    + 11a7f98  mov r12, qword ptr [rbp + 0xae8] []
+  --- insert
+    + 11a8032  mov r12, qword ptr [rbp + 0xae8] []
+  --- insert
+    + 11a8042  mov r12, qword ptr [rbp + 0xae8] []
+  --- insert
+    + 11a8190  mov r12, qword ptr [rbp + 0xae8] []
+  --- insert
+    + 11a82f0  mov r12, qword ptr [rbp + 0xae8] []
+  --- delete
+    - 1121a3c  mov rsi, qword ptr [rbp + 0xb18] []
+  --- replace
+    - 1122226  mov r15, qword ptr [rbp + 0xb20] []
+    + 11a8b96  mov r8, qword ptr [rbp + 0xb18] []
+  --- replace
+    - 1122270  mov r15, qword ptr [rbp + 0xb20] []
+    + 11a8be0  mov r8, qword ptr [rbp + 0xb18] []
+  --- replace
+    - 112241d  mov r15, qword ptr [rbp + 0xb20] []
+    + 11a8d8d  mov r8, qword ptr [rbp + 0xb18] []
+  --- replace
+    - 112249c  mov r15, qword ptr [rbp + 0xb20] []
+    + 11a8e0c  mov r8, qword ptr [rbp + 0xb18] []
+  --- insert
+    + 11a8f97  mov rax, qword ptr [rbp + 0xb18] []
+  --- replace
+    - 1122861  nop word ptr cs:[rax + rax] []
+    + 11a91d8  nop dword ptr [rax + rax] []
+  --- insert
+    + 11a99e1  mov qword ptr [rbp + 0xa88], rcx []
+  --- replace
+    - 1123087  mov qword ptr [rbp + 0xa88], rcx []
+    - 112308e  jbe 0x14112309c []
+    - 1123090  mov r9, qword ptr [rbp + 0xb20] []
+    - 1123097  jmp 0x1411231af []
+    + 11a99fe  ja 0x1411a9b17 []
+  --- replace
+    - 112319e  mov r9, qword ptr [rbp + 0xb20] []
+    + 11a9b06  mov rcx, qword ptr [rbp + 0xb18] []
+  --- insert
+    + 11a9b2e  mov r9, qword ptr [rbp + 0xb18] []
+  --- delete
+    - 1123725  mov qword ptr [rbp + 0xae8], r13 []
+  --- delete
+    - 11237ad  mov r13, qword ptr [rbp + 0xb20] []
+  --- delete
+    - 112383e  mov r13, qword ptr [rbp + 0xb20] []
+  --- delete
+    - 1123b0f  mov qword ptr [rbp + 0xa10], 0 [('i', 0)]
+    - 1123b1a  mov r13, qword ptr [rbp + 0xb20] []
+    - 1123b21  jmp 0x141123bee []
+  --- insert
+    + 11aa532  mov qword ptr [rbp + 0xae8], r13 []
+    + 11aa539  mov rax, qword ptr [rbp + 0xb18] []
+  --- replace
+    - 1123c12  jbe 0x141123c20 []
+    - 1123c14  mov r9, qword ptr [rbp + 0xb20] []
+    - 1123c1b  jmp 0x141123d22 []
+    + 11aa564  ja 0x1411aa66c []
+  --- replace
+    - 1123d11  mov r9, qword ptr [rbp + 0xb20] []
+    + 11aa65b  mov rcx, qword ptr [rbp + 0xb18] []
+  --- insert
+    + 11aa683  mov r9, qword ptr [rbp + 0xb18] []
+  --- delete
+    - 112401c  mov rax, qword ptr [rbp + 0x588] []
+  --- replace
+    - 1124043  nop word ptr cs:[rax + rax] []
+    + 11aa98d  nop dword ptr [rax] []
+  --- replace
+    - 112406e  xor ebx, ebx []
+    + 11aa9ae  mov qword ptr [rbp + 0xb20], 0 [('i', 0)]
+  --- replace
+    - 11240c3  nop word ptr cs:[rax + rax] []
+    + 11aaa0f  nop  []
+  --- delete
+    - 11240de  mov r13, qword ptr [rbp + 0xb20] []
+  --- insert
+    + 11aab57  jbe 0x1411aab70 []
+  --- replace
+    - 112422e  mov rbx, qword ptr [rbp + 0xb08] []
+    - 1124235  ja 0x1411240ec []
+    + 11aab60  jmp 0x1411aaa25 []
+    + 11aab65  nop word ptr cs:[rax + rax] []
+  --- insert
+    + 11aab7d  mov rcx, qword ptr [rbp + 0xb20] []
+  --- delete
+    - 1124254  xor r14d, r14d []
+  --- insert
+    + 11aab92  mov qword ptr [rbp + 0xb20], 0 [('i', 0)]
+  --- replace
+    - 112428d  xor ebx, ebx []
+    + 11aabd1  xor r10d, r10d []
+  --- replace
+    - 1124297  nop word ptr [rax + rax] []
+    + 11aabd9  nop dword ptr [rax] []
+  --- insert
+    + 11aac23  mov qword ptr [rbp + 0xb20], rcx []
+  --- insert
+    + 11aac3a  mov qword ptr [rbp + 0xb20], r10 []
+  --- replace
+    - 112436e  shl r11, 5 [('i', 5)]
+    + 11aacb9  shl r9, 5 [('i', 5)]
+  --- replace
+    - 1124395  mov r8, qword ptr [rdi + 0x678] []
+    + 11aace0  mov r13, qword ptr [rdi + 0x678] []
+  --- replace
+    - 11243a0  imul rax, r8 []
+    + 11aaceb  imul rax, r13 []
+  --- insert
+    + 11aad15  cmove rdx, r13 []
+    + 11aad19  mov qword ptr [rbp + 0xae0], r11 []
+  --- delete
+    - 11243d1  cmove rdx, r8 []
+    - 11243d5  mov qword ptr [rbp + 0xaf0], r10 []
+    - 11243dc  mov qword ptr [rbp + 0xb38], r11 []
+  --- delete
+    - 112440c  nop dword ptr [rax] []
+  --- delete
+    - 1124675  mov r14, qword ptr [rbp + 0xab8] []
+  --- replace
+    - 11246a6  cmove r9, qword ptr [rbp + 0xaf8] []
+    + 11aafdf  cmove r9, r13 []
+  --- insert
+    + 11aafef  mov rsi, qword ptr [rbp + 0xb18] []
+  --- delete
+    - 11246db  mov qword ptr [rbp + 0xb08], rbx []
+  --- delete
+    - 11246fb  mov rax, qword ptr [rbp + 0xaf0] []
+  --- insert
+    + 11ab036  nop word ptr cs:[rax + rax] []
+  --- replace
+    - 1124708  div r8d []
+    + 11ab045  div r8 []
+  --- insert
+    + 11ab060  je 0x1411ab140 []
+  --- delete
+    - 112472a  je 0x141124800 []
+  --- replace
+    - 11247e1  je 0x141124704 []
+    + 11ab121  jne 0x1411ab040 []
+  --- replace
+    - 11247ec  div r8 []
+    + 11ab12b  div r8d []
+  --- insert
+    + 11ab159  mov qword ptr [rbp + 0xb20], rax []
+    + 11ab160  mov rsi, qword ptr [rbp + 0xb18] []
+  --- insert
+    + 11ab175  mov rcx, qword ptr [rbp + 0xb20] []
+  --- insert
+    + 11ab188  mov rsi, qword ptr [rbp + 0xb18] []
+  --- insert
+    + 11ab1b7  mov qword ptr [rbp + 0xb20], rax []
+  --- replace
+    - 1124913  jne 0x141124f0e []
+    - 1124919  mov edx, 0xffffffff [('i', 4294967295)]
+    + 11ab272  je 0x1411ab884 []
+    + 11ab278  mov byte ptr [rbp + 0xb35], 0 [('i', 0)]
+    + 11ab27f  call 0x14365f2c0 [('fn', 363, 'adc13492bf', 0)]
+    + 11ab284  nop  []
+    + 11ab285  mov qword ptr [rbp - 0x30], 0x73 [('i', 115)]
+    + 11ab28d  mov qword ptr [rbp + 0x1f8], rax []
+    + 11ab294  mov qword ptr [rbp - 0x28], rax []
+    + 11ab298  mov rsi, qword ptr [rbp + 0xb18] []
+  --- delete
+    - 1124923  mov qword ptr [rbp + 0xb08], rbx []
+  --- replace
+    - 1124952  cmove r15, qword ptr [rbp + 0xaf8] []
+    + 11ab2cc  cmove r15, r13 []
+  --- replace
+    - 112497c  nop dword ptr [rax] []
+    + 11ab2f2  nop word ptr cs:[rax + rax] []
+  --- insert
+    + 11ab637  mov qword ptr [rbp + 0xa98], r13 []
+  --- replace
+    - 1124cbf  nop  []
+    + 11ab646  nop word ptr cs:[rax + rax] []
+  --- insert
+    + 11ab867  add r14, 0x18 [('i', 24)]
+    + 11ab86b  mov rsi, qword ptr [rbp + 0xb18] []
+    + 11ab872  cmp r14, 0xb8 [('i', 184)]
+    + 11ab879  jne 0x1411ab311 []
+  --- replace
+    - 1124edc  mov rbx, qword ptr [rbp + 0xb08] []
+    - 1124ee3  movzx eax, byte ptr [r13 + 0xecb] []
+    - 1124eeb  mov qword ptr [rbp + 0xae8], rax []
+    - 1124ef2  cmp dword ptr [rbp + 0xad8], -1 [('i', -1)]
+    - 1124ef9  jne 0x1411248a1 []
+    - 1124eff  movzx eax, byte ptr [rip + 0x46f28ba] [('m', 'rip', ('GLB',))]
+    - 1124f06  test al, al []
+    - 1124f08  je 0x141124919 []
+    - 1124f0e  mov byte ptr [rbp + 0xb45], 0 [('i', 0)]
+    - 1124f15  call 0x1436688c0 [('fn', 363, 'adc13492bf', 0)]
+    - 1124f1a  nop  []
+    - 1124f1b  mov qword ptr [rbp - 0x30], 0x73 [('i', 115)]
+    - 1124f23  mov qword ptr [rbp + 0x1f8], rax []
+    - 1124f2a  mov qword ptr [rbp - 0x28], rax []
+    - 1124f2e  mov r13, qword ptr [rbp + 0xb20] []
+    + 11ab884  mov edx, 0xffffffff [('i', 4294967295)]
+  --- delete
+    - 1124f3b  mov qword ptr [rbp + 0xb08], rbx []
+  --- delete
+    - 1124fcd  mov rbx, qword ptr [rbp + 0x8e0] []
+  --- delete
+    - 112502c  mov r13, qword ptr [rbp + 0xb20] []
+  --- delete
+    - 112507f  mov r13, qword ptr [rbp + 0xb20] []
+  --- replace
+    - 11251e8  cmove rax, qword ptr [rbp + 0xaf8] []
+    + 11abb1f  cmove rax, r13 []
+  --- replace
+    - 112522e  nop  []
+    + 11abb61  nop word ptr cs:[rax + rax] []
+  --- delete
+    - 1126768  mov rbx, qword ptr [rbp + 0x8e0] []
+  --- delete
+    - 1126797  mov rbx, qword ptr [rbp + 0x8e0] []
+  --- replace
+    - 1126987  add rax, rbx []
+    + 11ad2b7  add rax, qword ptr [rbp + 0x818] []
+  --- replace
+    - 1126b3a  nop word ptr [rax + rax] []
+    + 11ad46e  nop  []
+  --- replace
+    - 1126e20  cmp qword ptr [rax + 0x1e208], 0 [('i', 0)]
+    + 11ad750  cmp qword ptr [rax + 0x1e400], 0 [('i', 0)]
+  --- replace
+    - 1126e35  lea rsi, [rax + 0x1e208] []
+    + 11ad765  lea rsi, [rax + 0x1e400] []
+  --- insert
+    + 11ad869  mov qword ptr [rbp + 0xad0], rax []
+  --- insert
+    + 11ad8e4  mov byte ptr [rbp + 0xb00], bl []
+  --- insert
+    + 11ad92d  mov r12, qword ptr [rbp + 0x650] []
+    + 11ad934  test r12, r12 []
+    + 11ad937  mov rbx, qword ptr [rbp + 0xbc0] []
+  --- delete
+    - 1126ff6  mov r8, qword ptr [rbp + 0x650] []
+    - 1126ffd  test r8, r8 []
+    - 1127000  mov r14, qword ptr [rbp + 0xbd0] []
+    - 1127007  mov byte ptr [rbp + 0xae0], bl []
+    - 112700d  mov qword ptr [rbp + 0xb10], rsi []
+  --- replace
+    - 1127028  shl r8, 5 [('i', 5)]
+    - 112702c  add r8, rdi []
+    - 112702f  movsxd r10, dword ptr [r14 + 0x468] []
+    + 11ad958  shl r12, 5 [('i', 5)]
+    + 11ad95c  add r12, rdi []
+    + 11ad95f  movsxd r9, dword ptr [rbx + 0x468] []
+  --- replace
+    - 112705a  mov qword ptr [rbp + 0xa40], r10 []
+    - 1127061  test r10, r10 []
+    + 11ad98a  mov qword ptr [rbp + 0xa38], r9 []
+    + 11ad991  test r9, r9 []
+  --- replace
+    - 112708e  mov qword ptr [rbp + 0xb30], r8 []
+    + 11ad9bb  mov qword ptr [rbp + 0xae0], r12 []
+  --- replace
+    - 1127178  mov ebx, 0x80 [('i', 128)]
+    + 11adaa8  mov r12d, 0x80 [('i', 128)]
+  --- replace
+    - 11271cf  mov ebx, 0x98 [('i', 152)]
+    + 11adb00  mov r12d, 0x98 [('i', 152)]
+  --- replace
+    - 11271fc  mov r9, qword ptr [r14 + r9] []
+    + 11adb2e  mov rbx, qword ptr [rcx + rbx] []
+  --- replace
+    - 1127213  mov rcx, qword ptr [r14 + r8] []
+    + 11adb45  mov r8, qword ptr [rcx + r9] []
+  --- replace
+    - 1127220  cmp r10, rcx []
+    - 1127223  mov r14, qword ptr [rbp + 0xbd0] []
+    + 11adb52  cmp r10, r8 []
+  --- replace
+    - 1127237  cmp r10, r9 []
+    + 11adb62  cmp r10, rbx []
+  --- replace
+    - 112725c  nop dword ptr [rax] []
+    + 11adb83  nop word ptr cs:[rax + rax] []
+  --- replace
+    - 1127269  cmp r10, r9 []
+    + 11adb99  cmp r10, rbx []
+  --- replace
+    - 1127273  mov rbx, qword ptr [rbp + 0xb30] []
+    - 112727a  ja 0x141127320 []
+    - 1127283  shr rcx, 0x3f [('i', 63)]
+    - 1127287  add rcx, rax []
+    - 112728a  sar rcx, 1 [('i', 1)]
+    + 11adba3  jbe 0x1411adc1d []
+    + 11adba5  nop word ptr cs:[rax + rax] []
+    + 11adbb0  cmp r13, 2 [('i', 2)]
+    + 11adbb4  jne 0x1411ada5a []
+  --- replace
+    - 11272a6  mov ebx, 0xb0 [('i', 176)]
+    + 11adbd0  mov r12d, 0xb0 [('i', 176)]
+  --- replace
+    - 11272d2  cmp r10, rcx []
+    + 11adbfd  cmp r10, r8 []
+  --- replace
+    - 11272e5  mov rcx, qword ptr [rbp + 0xaf0] []
+    + 11adc10  mov r8, qword ptr [rbp + 0xb28] []
+  --- delete
+    - 1127302  mov r14, qword ptr [rbp + 0xbd0] []
+  --- delete
+    - 112730b  mov r14, qword ptr [rbp + 0xbd0] []
+  --- replace
+    - 1127336  jne 0x141127940 []
+    + 11adc53  je 0x1411ae27e []
+  --- replace
+    - 1127343  mov rcx, qword ptr [rbp + 0x670] []
+    - 112734a  mov qword ptr [rbp + 0xa30], rcx []
+    - 1127351  shl rcx, 5 [('i', 5)]
+    - 1127355  mov qword ptr [rbp + 0xac8], rax []
+    - 112735c  add rcx, rax []
+    - 112735f  mov qword ptr [rbp + 0xb38], rcx []
+    - 1127366  mov rax, qword ptr [rbp + 0xb20] []
+    - 112736d  add rax, 0xc30 [('i', 3120)]
+    - 1127373  mov qword ptr [rbp + 0xa70], rax []
+    - 112737a  cmp dword ptr [rbp + 0xa40], 0 [('i', 0)]
+    - 1127381  mov rax, qword ptr [rbp + 0xb00] []
+    - 1127388  cmove rax, qword ptr [rbp + 0xac0] []
+    - 1127390  add rax, 0x6d60 [('i', 28000)]
+    - 1127396  mov qword ptr [rbp + 0xb00], rax []
+    - 112739d  mov qword ptr [rbp + 0xac0], 0 [('i', 0)]
+    - 11273a8  mov r9, qword ptr [rbp + 0xaa0] []
+    - 11273b2  jmp 0x1411273cc []
+    - 11273b4  nop word ptr cs:[rax + rax] []
+    - 11273c3  cmp r9, rbx []
+    - 11273c6  je 0x1411282f4 []
+    - 11273cc  mov rsi, qword ptr [r13 + 8] []
+    - 11273d0  mov r15d, dword ptr [rsi + 0x8b0] []
+    - 11273d7  mov rax, qword ptr [rbp + 0xb20] []
+    - 11273de  movzx r14d, byte ptr [rax + r15 + 0x14e0] []
+    - 11273e7  cmp r14b, 0xff [('i', 255)]
+    - 11273eb  je 0x141127480 []
+    - 11273f1  lea r9, [r13 + 0x20] []
+    - 11273f5  dec r14b []
+    - 11273f8  cmp r14b, 2 [('i', 2)]
+    - 11273fc  jae 0x1411273c0 []
+    + 11adc60  mov edx, dword ptr [rbp + 0xb10] []
+  --- replace
+    - 112793a  je 0x141128312 []
+    - 1127940  mov r8, qword ptr [rbp + 0xb20] []
+    - 1127947  mov rdi, qword ptr [rbp + 0x9d8] []
+    - 112794e  mov rax, qword ptr [rbp + 0x670] []
+    - 1127955  mov rsi, qword ptr [rbp + 0xaa8] []
+    - 112795c  test rax, rax []
+    - 112795f  je 0x141128340 []
+    - 1127965  mov rdx, qword ptr [rbp + 0x658] []
+    - 112796c  shl rax, 5 [('i', 5)]
+    - 1127970  add rax, -0x20 [('i', -32)]
+    - 1127977  shr r9, 5 [('i', 5)]
+    - 112797b  inc r9 []
+    - 1127981  and r8d, 3 [('i', 3)]
+    - 1127985  cmp rax, 0x60 [('i', 96)]
+    - 1127989  jae 0x141127991 []
+    + 11adc72  jne 0x1411ae808 []
+  --- delete
+    - 112798d  xor ecx, ecx []
+    - 112798f  jmp 0x1411279f7 []
+    - 1127994  and r10, 0xfffffffffffffffc [('i', -4)]
+    - 1127998  xor eax, eax []
+    - 112799a  xor ecx, ecx []
+    - 112799c  nop dword ptr [rax] []
+    - 11279a0  mov r11, qword ptr [rdx + 0x10] []
+    - 11279a4  mov rsi, qword ptr [rdx + 0x30] []
+    - 11279a8  add rax, qword ptr [r11 + 0x658] []
+    - 11279af  add rcx, qword ptr [r11 + 0x660] []
+    - 11279b6  add rax, qword ptr [rsi + 0x658] []
+    - 11279bd  add rcx, qword ptr [rsi + 0x660] []
+    - 11279c4  mov r11, qword ptr [rdx + 0x50] []
+    - 11279c8  add rax, qword ptr [r11 + 0x658] []
+    - 11279cf  add rcx, qword ptr [r11 + 0x660] []
+    - 11279d6  mov r11, qword ptr [rdx + 0x70] []
+    - 11279da  add rax, qword ptr [r11 + 0x658] []
+    - 11279e1  sub rdx, -0x80 [('i', -128)]
+    - 11279e5  add rcx, qword ptr [r11 + 0x660] []
+    - 11279ec  add r10, -4 [('i', -4)]
+    - 11279f0  jne 0x1411279a0 []
+    - 11279f2  test r8, r8 []
+    - 11279f5  je 0x141127a1c []
+    - 11279f7  shl r8d, 5 [('i', 5)]
+    - 11279fb  xor r10d, r10d []
+    - 11279fe  nop  []
+    - 1127a00  mov r11, qword ptr [rdx + r10 + 0x10] []
+    - 1127a05  add rax, qword ptr [r11 + 0x658] []
+    - 1127a0c  add rcx, qword ptr [r11 + 0x660] []
+    - 1127a13  add r10, 0x20 [('i', 32)]
+  --- insert
+    + 11ae27e  mov rax, qword ptr [rbp + 0x658] []
+    + 11ae285  mov rcx, qword ptr [rbp + 0x670] []
+    + 11ae28c  mov qword ptr [rbp + 0xa28], rcx []
+    + 11ae293  shl rcx, 5 [('i', 5)]
+    + 11ae297  mov qword ptr [rbp + 0xaa8], rax []
+    + 11ae29e  add rcx, rax []
+    + 11ae2a1  mov qword ptr [rbp + 0xb08], rcx []
+    + 11ae2a8  mov rax, qword ptr [rbp + 0xb18] []
+    + 11ae2b2  add rcx, 0xc30 [('i', 3120)]
+    + 11ae2b9  mov qword ptr [rbp + 0xa98], rcx []
+    + 11ae2c0  cmp dword ptr [rbp + 0xa38], 0 [('i', 0)]
+    + 11ae2c7  mov rcx, qword ptr [rbp + 0xad8] []
+    + 11ae2ce  cmove rcx, qword ptr [rbp + 0xac0] []
+    + 11ae2d6  add rcx, 0x6d60 [('i', 28000)]
+    + 11ae2dd  mov qword ptr [rbp + 0xad8], rcx []
+    + 11ae2e4  mov qword ptr [rbp + 0xac0], 0 [('i', 0)]
+    + 11ae2ef  mov r10, qword ptr [rbp + 0xaf8] []
+    + 11ae2f9  jmp 0x1411ae313 []
+    + 11ae2fb  nop dword ptr [rax + rax] []
+    + 11ae303  cmp r10, r12 []
+    + 11ae306  mov rax, qword ptr [rbp + 0xb18] []
+    + 11ae30d  je 0x1411ae7ed []
+    + 11ae313  mov rbx, qword ptr [r14 + 8] []
+    + 11ae317  mov r15d, dword ptr [rbx + 0x8b0] []
+    + 11ae31e  movzx esi, byte ptr [rax + r15 + 0x14e0] []
+    + 11ae327  cmp sil, 0xff [('i', 255)]
+    + 11ae32b  je 0x1411ae3c0 []
+    + 11ae331  lea r10, [r14 + 0x20] []
+    + 11ae335  dec sil []
+    + 11ae338  cmp sil, 2 [('i', 2)]
+  --- replace
+    - 1128107  nop word ptr [rax + rax] []
+    + 11ae9be  nop  []
+  --- replace
+    - 11282d8  mov r8, qword ptr [rbp + 0xb20] []
+    - 11282df  mov rdi, qword ptr [rbp + 0x9d8] []
+    - 11282e6  cmp dword ptr [rbp + 0xb18], -1 [('i', -1)]
+    - 11282ed  jne 0x141128349 []
+    - 11282ef  jmp 0x1411283b9 []
+    - 11282f4  mov r8, qword ptr [rbp + 0xb20] []
+    - 11282fb  mov rdi, qword ptr [rbp + 0x9d8] []
+    - 1128302  mov r14, qword ptr [rbp + 0xbd0] []
+    - 1128309  mov rax, qword ptr [rbp + 0xac0] []
+    - 1128310  jmp 0x141128322 []
+    - 1128312  xor eax, eax []
+    - 1128314  mov r8, qword ptr [rbp + 0xb20] []
+    - 112831b  mov rdi, qword ptr [rbp + 0x9d8] []
+    - 1128322  add qword ptr [rbp + 0xa50], rax []
+    - 1128329  mov rax, qword ptr [rbp + 0x670] []
+    - 1128330  mov rsi, qword ptr [rbp + 0xaa8] []
+    - 1128337  test rax, rax []
+    - 112833a  jne 0x141127965 []
+    - 1128340  cmp dword ptr [rbp + 0xb18], -1 [('i', -1)]
+    + 11aeb88  mov edx, dword ptr [rbp + 0xb10] []
+    + 11aeb8e  cmp edx, -1 [('i', -1)]
+  --- delete
+    - 11283ab  mov r8, qword ptr [rbp + 0xb20] []
+    - 11283b2  mov rdi, qword ptr [rbp + 0x9d8] []
+  --- replace
+    - 11284a2  je 0x14112856f []
+    + 11aecde  jne 0x1411aeceb []
+    + 11aece0  shl rax, 5 [('i', 5)]
+    + 11aece4  add rcx, rax []
+    + 11aece7  mov qword ptr [rdx + 0x20], rcx []
+  --- insert
+    + 11aecf5  mov r8, qword ptr [rbp + 0xb18] []
+  --- insert
+    + 11aed55  mov r9, qword ptr [rbp + 0x940] []
+  --- replace
+    - 112855b  add rsp, 0xbe8 [('i', 3048)]
+    + 11aedad  add rsp, 0xbd8 [('i', 3032)]
+  --- delete
+    - 112857a  mov rax, qword ptr [rbp + 0x668] []
+    - 1128581  test rax, rax []
+    - 1128584  mov r9d, dword ptr [rbp + 0x9ec] []
+    - 112858b  jne 0x1411284bb []
+    - 1128591  jmp 0x1411284d7 []
+    - 1128596  shl rax, 5 [('i', 5)]
+    - 112859a  add rcx, rax []
+    - 112859d  mov qword ptr [rdx + 0x20], rcx []
+  --- delete
+    - 11285ab  jmp 0x141128543 []
+    - 11285ad  cmp ebx, 4 [('i', 4)]
+    - 11285b0  ja 0x1411286a4 []
+    - 11285b8  lea r8, [rip + 0x302a97d] [('m', 'rip', ('JT', 10, (41192, 41412, 41398, 41374, 41405, 37107, 37235, 37219, 37173, 37227)))]
+    - 11285bf  movsxd rdx, dword ptr [r8 + rdx*4] []
+    - 11285c3  add rdx, r8 []
+    - 11285c6  jmp rdx []
+    - 11285c8  lea rcx, [rbp + 0x210] []
+    - 11285d2  call qword ptr [r13 + 0x30] []
+    - 11285d6  nop  []
+    - 11285d7  cmp qword ptr [rbp + 0x220], 0x4b0 [('i', 1200)]
+    - 11285e2  setb bl []
+  --- replace
+    - 112865e  mov r10d, dword ptr [rbp + 0xae8] []
+    - 1128665  cmp dword ptr [rbp + 0xb30], -1 [('i', -1)]
+    - 112866c  mov r8, qword ptr [rbp + 0xbd0] []
+    - 1128673  jne 0x14111fe82 []
+    + 11aee4c  cmp ebx, 4 [('i', 4)]
+    + 11aee4f  ja 0x1411aeeab []
+    + 11aee53  lea r8, [rip + 0x2fa9572] [('m', 'rip', ('JT', 10, (41043, 41115, 41101, 41077, 41108, 38676, 38755, 38739, 38712, 38747)))]
+    + 11aee5a  movsxd rdx, dword ptr [r8 + rdx*4] []
+    + 11aee5e  add rdx, r8 []
+    + 11aee61  jmp rdx []
+    + 11aee63  lea rcx, [rbp + 0x210] []
+    + 11aee6d  call qword ptr [r13 + 0x30] []
+    + 11aee71  nop  []
+    + 11aee72  cmp qword ptr [rbp + 0x220], 0x4b0 [('i', 1200)]
+    + 11aee7d  setb bl []
+  --- insert
+    + 11aee94  mov bl, 3 [('i', 3)]
+  --- delete
+    - 112868f  mov bl, 3 [('i', 3)]
+  --- insert
+    + 11aeead  jmp 0x1411a6675 []
+    + 11aeeb2  mov byte ptr [rbp + 0xb36], 1 [('i', 1)]
+    + 11aeeb9  lea rcx, [rip + 0x2fa5c28] [('m', 'rip', ('LOC', 'position_eval.rs', 1167, 32))]
+    + 11aeec0  call 0x143f5cb10 [('fn', 32, 'b4ee9dd752', 0)]
+    + 11aeec5  nop  []
+  --- delete
+    - 11286be  jmp 0x14111fd25 []
+    - 11286c3  mov byte ptr [rbp + 0xb46], 1 [('i', 1)]
+    - 11286ca  lea rcx, [rip + 0x3026f87] [('m', 'rip', ('LOC', 'position_eval.rs', 1167, 32))]
+    - 11286d1  call 0x143f66320 [('fn', 32, 'b4ee9dd752', 0)]
+    - 11286d6  nop  []

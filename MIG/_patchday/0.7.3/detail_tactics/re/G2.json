@@ -1,0 +1,117 @@
+{"tactics": {
+"lane_retreat_final": {
+  "grade": "B",
+  "spec": "NONE",
+  "spec_note": "라인 후퇴 점수 합산과 50점 문턱(single_line·passive_line)은 0.7.2 와 같다. 진영 위치 비교만 더 넓은 정수 계산으로 바뀌었고 정상 좌표에서는 결과가 같다.",
+  "proposal": {"action": "PORT", "why": "두 창 바이트·소비 동일. single 은 추적기 제안 그대로(LOGIC_CHANGED 는 창 뒤 블록 배치 탓). passive 는 team_chk 슬롯이 0x180→0x1b8 로 옮겨갔다(신 0x180 은 팀 블랙보드 포인터 · 1140f20).", "user_text": ""},
+  "windows": {
+    "lane_retreat_final_50@0x10b949f": {"verdict": "EQUIV", "fix": {}},
+    "lane_retreat_final_50@0x10bbc62": {"verdict": "EQUIV_FIX", "fix": {"team_chk": "mem:rbp:0x1b8"}}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"front_ally_risk_scale": {
+  "grade": "A",
+  "spec": "MINOR",
+  "spec_note": "튼튼한 아군보다 앞설 때의 점수·두 상한 계산은 그대로다. 같은 위치 평가 안의 다른 아군 항목에서 특정 종류(번호 5)의 아군을 빼도록 바뀌어 위험 합계 분포가 조금 달라질 수 있다(추정).",
+  "proposal": {"action": "PORT", "why": "3창 명령 단위 동일 · src mem:rbp:0xa30(flow A3) 제안이 맞다. 0x11aeb74 의 LOGIC_CHANGED 는 뒤따르는 계측 블록이 창 뒤로 끌려온 배치 차이.", "user_text": ""},
+  "windows": {
+    "extra_c039@0x1128240": {"verdict": "EQUIV", "fix": {}},
+    "extra_c039@0x1128251": {"verdict": "EQUIV", "fix": {}},
+    "extra_c039@0x11282c4": {"verdict": "EQUIV", "fix": {}}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"position_isolation_risk_percent": {
+  "grade": "A",
+  "spec": "MINOR",
+  "spec_note": "고립 가산 계산식은 그대로다. 같은 위치 평가 안의 다른 아군 항목이 일부 대상에서 바뀌어 전체 위험에서의 비중은 조금 달라질 수 있다(추정).",
+  "proposal": {"action": "PORT", "why": "고립 블록 동일(곱 레지스터 r14→rbx 만 · calc 는 rax=5X 를 읽어 무관). src mem:rbp:0xa30 제안이 맞다.", "user_text": ""},
+  "windows": {
+    "extra_c038@0x11268e4": {"verdict": "EQUIV", "fix": {}}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"push_start_base": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "푸시 개시 문턱(130+능력항)은 그대로다. 아군 진영 위치 판정이 별도 함수·넓은 정수 계산으로 바뀌었지만 상수가 같아 결과도 같다.",
+  "proposal": {"action": "PORT", "why": "창·능력항 바이트 동일 · src reg:r8=A3(flow 구·신). 정렬 rva 0x1053100 이 맞고 repin 0x105320b 는 owner 밖 오답.", "user_text": ""},
+  "windows": {
+    "extra_c022@0x1045e4b": {"verdict": "EQUIV", "fix": {}}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"tower_tank_hits": {
+  "grade": "B",
+  "spec": "NONE",
+  "spec_note": "타워 피해를 견딜 체력 조건(최대 체력 >= 3 x 타워 피해)은 그대로다.",
+  "proposal": {"action": "PORT", "why": "창·피호출 동일. Caller 8경우 중 위치평가 경로(ret 0x11a7e97)만 호출자 프레임이 0x10 줄어 A3 슬롯이 0xa38→0xa30(11a7e88 mov r8,[rbp+0xa30]).", "user_text": ""},
+  "windows": {
+    "extra_c011@0x102c3bd": {"verdict": "EQUIV_FIX", "fix": {
+      "src": {"kind": "caller", "return_off": "0x1b8", "cases": [
+        {"ret_rva": "0xf2e28b", "src": {"kind": "caller", "return_off": "0x208", "cases": [
+          {"ret_rva": "0xed7d71", "src": "stack:0x1f0"},
+          {"ret_rva": "0xf439ba", "src": "stackmem:0x1b0:0x710"},
+          {"ret_rva": "0x1148426", "src": "stack:0x1f0"}
+        ]}},
+        {"ret_rva": "0xf46b3a", "src": "stackmem:0x1b0:0x710"},
+        {"ret_rva": "0x11a7e97", "src": "stackmem:0x1b0:0xa30"},
+        {"ret_rva": "0x103da8e", "src": "stack:0x200"},
+        {"ret_rva": "0x103dcde", "src": "stack:0x240"}
+      ]}
+    }}
+  },
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"wave_position_risk_divisor": {
+  "grade": "AUTO",
+  "spec": "NONE",
+  "spec_note": "웨이브 안전 조건과 나눗셈은 그대로다.",
+  "proposal": {"action": "PORT", "why": "래퍼 0x11b15e0 fdiff 차이 0 · src [rbp+0x398]=A3 · calc 입력 r13 그대로(11b2beb lea rax,[r13+3]).", "user_text": ""},
+  "windows": {},
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"unseen_self_risk_divisor": {
+  "grade": "AUTO",
+  "spec": "NONE",
+  "spec_note": "시야 밖 위험 나눗셈은 그대로다.",
+  "proposal": {"action": "PORT", "why": "src [rbp+0x250]=A3 · calc 입력 rdi 그대로(11dcf88 mov rdi,rax · 피호출 0xf08410 IDENT).", "user_text": ""},
+  "windows": {},
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"forward_damage_credit_percent": {
+  "grade": "AUTO",
+  "spec": "NONE",
+  "spec_note": "전진 후 피해 상쇄 계산은 그대로다.",
+  "proposal": {"action": "PORT", "why": "src [rbp+0x250]=A3 · calc 입력 rdi 그대로(11dd9f1 mov rdi,rax · 피호출 0x11b65c0 IDENT).", "user_text": ""},
+  "windows": {},
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+},
+"battle_move_candidate_penalty": {
+  "grade": "AUTO",
+  "spec": "NONE",
+  "spec_note": "두 판단 함수가 0.7.2 와 명령 단위로 같다.",
+  "proposal": {"action": "PORT", "why": "owner 둘 다 IDENT · src [rbp+0x210]/[rbp+0xf0]=A5 · calc move_penalty_result 입력 r12 그대로(101deb6 lea r13,[r12-6]).", "user_text": ""},
+  "windows": {},
+  "calc_fix": [],
+  "new_paths": [],
+  "new_candidates": []
+}
+}}

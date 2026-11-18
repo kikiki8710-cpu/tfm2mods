@@ -1,0 +1,263 @@
+#### SHAPE(1280) position_eval.rs old 111e4e0 new 11a4e10  featdiff 16
+   ('call', 1004, '9f03910aa7')                                 1 -> 0
+   ('call', 1021, 'e9b6acf684')                                 0 -> 1
+   ('imm', '', 0)                                               119 -> 121
+   ('imm', '', 1)                                               210 -> 209
+   ('imm', '', 63)                                              25 -> 24
+   ('imm', 'cmp', -1)                                           86 -> 83
+   ('imm', 'cmp', 184)                                          1 -> 2
+   ('imm', 'cmp', 2)                                            67 -> 68
+   ('imm', 'cmp', 5)                                            8 -> 10
+   ('off', 123400)                                              2 -> 0
+   ('off', 123904)                                              0 -> 2
+   ('off', 23144)                                               1 -> 0
+   ('off', 23160)                                               1 -> 0
+   ('off', 23200)                                               0 -> 1
+   ('off', 23216)                                               0 -> 1
+   ('off', 3787)                                                2 -> 1
+#### SHAPE(1268) epic.rs old fd0950 new fddb90  featdiff 21
+   ('imm', '', -1)                                              8 -> 13
+   ('imm', '', 0)                                               9 -> 24
+   ('imm', '', 14400000000)                                     4 -> 9
+   ('imm', '', 184)                                             1 -> 0
+   ('imm', '', 528)                                             0 -> 1
+   ('imm', '', 63)                                              4 -> 9
+   ('imm', '', 63999)                                           0 -> 5
+   ('imm', 'cmp', 63999)                                        5 -> 0
+   ('off', 16)                                                  8 -> 7
+   ('off', 1640)                                                29 -> 25
+   ('off', 24)                                                  7 -> 6
+   ('off', 32)                                                  8 -> 7
+   ('off', 528)                                                 1 -> 2
+   ('off', 536)                                                 1 -> 2
+   ('off', 544)                                                 0 -> 1
+   ('off', 552)                                                 0 -> 1
+   ('off', 560)                                                 0 -> 1
+   ('off', 8)                                                   12 -> 15
+   ('off', 896)                                                 0 -> 1
+   ('off', 904)                                                 0 -> 1
+   ('off', 912)                                                 0 -> 2
+#### SHAPE(824) opportunities.rs old 1044cf0 new 10520b0  featdiff 16
+   ('call', 1151, 'b5189d4788')                                 0 -> 10
+   ('call', 164, 'b600c1231a')                                  0 -> 5
+   ('call', 606, '2e3028c8b9')                                  10 -> 0
+   ('imm', '', -192000)                                         5 -> 0
+   ('imm', '', 0)                                               4 -> 23
+   ('imm', '', 1)                                               19 -> 18
+   ('imm', 'cmp', 0)                                            2 -> 4
+   ('imm', 'cmp', 192001)                                       5 -> 0
+   ('imm', 'cmp', 64000)                                        5 -> 0
+   ('off', 16)                                                  4 -> 5
+   ('off', 24)                                                  2 -> 3
+   ('off', 32)                                                  3 -> 7
+   ('off', 4792)                                                5 -> 0
+   ('off', 4800)                                                13 -> 10
+   ('off', 528)                                                 2 -> 4
+   ('off', 8)                                                   17 -> 15
+#### SHAPE(657) serpen.rs old ecb7b0 new ed8510  featdiff 10
+   ('imm', '', -1)                                              8 -> 13
+   ('imm', '', 0)                                               10 -> 31
+   ('imm', '', 14400000000)                                     3 -> 4
+   ('imm', '', 63)                                              0 -> 5
+   ('imm', '', 63999)                                           0 -> 5
+   ('imm', 'cmp', 63999)                                        5 -> 0
+   ('off', 1640)                                                25 -> 30
+   ('off', 248)                                                 4 -> 1
+   ('off', 40)                                                  3 -> 0
+   ('off', 8)                                                   14 -> 13
+#### SHAPE(404) assign.rs old e5b6a0 new e683d0  featdiff 10
+   ('call', 1151, 'b5189d4788')                                 0 -> 7
+   ('call', 236, 'd6ed5ab1ff')                                  2 -> 0
+   ('call', 340, '1cc73d4010')                                  0 -> 2
+   ('call', 606, '2e3028c8b9')                                  7 -> 0
+   ('imm', '', -1)                                              1 -> 2
+   ('imm', '', 0)                                               81 -> 90
+   ('imm', '', 3)                                               20 -> 21
+   ('imm', '', 4600)                                            1 -> 0
+   ('imm', '', 4616)                                            0 -> 1
+   ('imm', '', 63)                                              0 -> 1
+#### SHAPE(517) hide.rs old 11cc0b0 new 11302c0  featdiff 5
+   ('imm', '', -16000)                                          2 -> 0
+   ('imm', '', -32000)                                          2 -> 0
+   ('imm', '', 0)                                               10 -> 22
+   ('imm', '', 16000)                                           12 -> 14
+   ('imm', '', 32000)                                           10 -> 12
+#### SHAPE(291) passive_line.rs old 10ba500 new 1140be0  featdiff 3
+   ('call', 1069, '5df823ec2a')                                 1 -> 0
+   ('call', 1069, 'f25ffc8aa6')                                 0 -> 1
+   ('imm', '', 0)                                               15 -> 20
+#### SHAPE(202) objective_discipline.rs old 11c13b0 new edf6f0  featdiff 14
+   ('imm', '', -1)                                              0 -> 2
+   ('imm', '', 0)                                               0 -> 12
+   ('imm', '', 100)                                             1 -> 2
+   ('imm', '', 3)                                               0 -> 1
+   ('imm', '', 32)                                              1 -> 2
+   ('imm', '', 63)                                              0 -> 2
+   ('imm', 'cmp', 0)                                            0 -> 1
+   ('imm', 'cmp', 39)                                           2 -> 0
+   ('imm', 'cmp', 50)                                           0 -> 4
+   ('off', 1568)                                                1 -> 3
+   ('off', 16)                                                  0 -> 1
+   ('off', 1640)                                                1 -> 2
+   ('off', 24)                                                  0 -> 1
+   ('off', 8)                                                   4 -> 2
+#### SHAPE(182) objective_discipline.rs old ed2720 new 1177f50  featdiff 14
+   ('imm', '', -1)                                              0 -> 2
+   ('imm', '', 0)                                               0 -> 8
+   ('imm', '', 100)                                             2 -> 1
+   ('imm', '', 3)                                               1 -> 0
+   ('imm', '', 32)                                              2 -> 1
+   ('imm', '', 63)                                              0 -> 2
+   ('imm', 'cmp', 0)                                            1 -> 0
+   ('imm', 'cmp', 39)                                           0 -> 2
+   ('imm', 'cmp', 50)                                           4 -> 0
+   ('off', 1568)                                                3 -> 1
+   ('off', 16)                                                  1 -> 0
+   ('off', 1640)                                                2 -> 1
+   ('off', 24)                                                  1 -> 0
+   ('off', 8)                                                   2 -> 4
+#### SHAPE(168) single_line.rs old 10b7ff0 new 113e6a0  featdiff 6
+   ('call', 1069, '5df823ec2a')                                 1 -> 0
+   ('call', 1069, 'f25ffc8aa6')                                 0 -> 1
+   ('imm', '', 0)                                               9 -> 13
+   ('imm', '', 4112)                                            3 -> 4
+   ('imm', 'cmp', 0)                                            21 -> 20
+   ('imm', 'cmp', 1)                                            16 -> 18
+#### SHAPE(42) passive_jungle.rs old f6d4d0 new f7a650  featdiff 7
+   ('call', 1198, 'a2306a4ccf')                                 1 -> 0
+   ('call', 1270, '015587be52')                                 0 -> 1
+   ('call', 2010, '17f30a925c')                                 1 -> 0
+   ('call', 2013, 'ec92f6eb4e')                                 0 -> 1
+   ('call', 595, 'b9041c79d6')                                  1 -> 0
+   ('call', 604, 'cd40d173b6')                                  0 -> 1
+   ('imm', '', 0)                                               13 -> 15
+#### SHAPE(120) ganker.rs old f75de0 new f82f70  featdiff 11
+   ('call', 1151, 'b5189d4788')                                 0 -> 15
+   ('call', 595, 'b9041c79d6')                                  2 -> 0
+   ('call', 604, 'cd40d173b6')                                  0 -> 2
+   ('call', 606, '2e3028c8b9')                                  15 -> 0
+   ('imm', '', -1)                                              4 -> 7
+   ('imm', '', -704000)                                         0 -> 2
+   ('imm', '', 0)                                               19 -> 33
+   ('imm', '', 63)                                              0 -> 5
+   ('imm', '', 95999)                                           0 -> 1
+   ('imm', 'cmp', 95999)                                        1 -> 0
+   ('off', -704000)                                             2 -> 0
+#### SHAPE(68) fight_model.rs old 10c2650 new 1148db0  featdiff 3
+   ('imm', '', 528)                                             0 -> 1
+   ('imm', 'cmp', 5)                                            1 -> 2
+   ('off', 528)                                                 2 -> 1
+#### SHAPE(92) ganker.rs old f86ac0 new f93d30  featdiff 2
+   ('imm', '', 0)                                               4 -> 10
+   ('off', 16000)                                               1 -> 0
+#### SHAPE(68) around.rs old ff8b70 new 1005e90  featdiff 10
+   ('imm', '', -16000)                                          1 -> 0
+   ('imm', '', -32000)                                          2 -> 0
+   ('imm', '', 0)                                               1 -> 4
+   ('imm', '', 14520)                                           1 -> 0
+   ('imm', '', 16000)                                           2 -> 4
+   ('imm', '', 32000)                                           2 -> 4
+   ('off', 14520)                                               1 -> 2
+   ('off', 32)                                                  1 -> 0
+   ('off', 4800)                                                1 -> 0
+   ('off', 8)                                                   2 -> 1
+#### SHAPE(62) fight_check.rs old 1101c40 new 10c4ee0  featdiff 0
+#### SHAPE(62) fight_check.rs old 1160ed0 new 1188570  featdiff 0
+#### SHAPE(37) handler.rs old e3c350 new e49040  featdiff 14
+   ('call', 1151, 'b5189d4788')                                 0 -> 8
+   ('call', 14986, 'd2c1fdd439')                                6 -> 0
+   ('call', 15150, '507efeb380')                                0 -> 6
+   ('call', 17709, 'cf5a57af47')                                0 -> 1
+   ('call', 17738, '8bca6971ee')                                1 -> 0
+   ('call', 2306, '93883e7add')                                 1 -> 0
+   ('call', 2341, '73a1b3dda7')                                 0 -> 1
+   ('call', 558, 'e6070e8af8')                                  1 -> 0
+   ('call', 567, 'ece21d5ec4')                                  0 -> 1
+   ('call', 606, '2e3028c8b9')                                  8 -> 0
+   ('imm', '', -1)                                              32 -> 33
+   ('imm', '', 0)                                               280 -> 285
+   ('off', 23168)                                               6 -> 0
+   ('off', 23192)                                               0 -> 6
+#### SHAPE(48) opportunities.rs old 10463e0 new 1053690  featdiff 5
+   ('call', 1151, 'b5189d4788')                                 0 -> 9
+   ('call', 606, '2e3028c8b9')                                  9 -> 0
+   ('imm', '', -1)                                              4 -> 5
+   ('imm', '', 0)                                               11 -> 24
+   ('imm', '', 63)                                              0 -> 1
+#### SHAPE(54) opportunities.rs old 10488e0 new 1055d60  featdiff 5
+   ('call', 1151, 'b5189d4788')                                 0 -> 1
+   ('call', 606, '2e3028c8b9')                                  1 -> 0
+   ('imm', '', -1)                                              0 -> 1
+   ('imm', '', 0)                                               0 -> 13
+   ('imm', '', 63)                                              0 -> 1
+#### SHAPE(51) objective_handlers.rs old ed2c20 new edfc80  featdiff 5
+   ('call', 1151, 'b5189d4788')                                 0 -> 2
+   ('call', 606, '2e3028c8b9')                                  2 -> 0
+   ('imm', '', -1)                                              0 -> 1
+   ('imm', '', 0)                                               0 -> 13
+   ('imm', '', 63)                                              0 -> 1
+#### SHAPE(38) serpen.rs old ed2140 new edf0e0  featdiff 6
+   ('imm', '', -1)                                              0 -> 1
+   ('imm', '', 0)                                               0 -> 5
+   ('imm', '', 63)                                              0 -> 1
+   ('imm', '', 63999)                                           0 -> 1
+   ('imm', 'cmp', 1)                                            2 -> 1
+   ('imm', 'cmp', 64000)                                        1 -> 0
+#### SHAPE(33) passive_jungle.rs old f6f070 new f7c1f0  featdiff 2
+   ('const', 'lea')                                             7 -> 8
+   ('imm', '', 0)                                               2 -> 3
+#### SHAPE(28) defense_nexus.rs old fcae60 new fd8080  featdiff 3
+   ('call', 1151, 'b5189d4788')                                 0 -> 1
+   ('call', 606, '2e3028c8b9')                                  1 -> 0
+   ('imm', '', 0)                                               1 -> 4
+#### SHAPE(18) assign.rs old eee830 new efb9b0  featdiff 2
+   ('call', 1151, 'b5189d4788')                                 0 -> 6
+   ('call', 606, '2e3028c8b9')                                  6 -> 0
+#### SHAPE(19) item_purchase.rs old 1074b50 new 1082060  featdiff 2
+   ('jt', 5)                                                    1 -> 0
+   ('jt', 6)                                                    0 -> 1
+#### SHAPE(19) ganker.rs old f86860 new f93ad0  featdiff 1
+   ('imm', '', 0)                                               0 -> 1
+#### SHAPE(4) observe.rs old 1176960 new 10da970  featdiff 6
+   ('call', 1069, '5df823ec2a')                                 3 -> 0
+   ('call', 1069, 'f25ffc8aa6')                                 0 -> 3
+   ('off', 131784)                                              2 -> 0
+   ('off', 23168)                                               4 -> 0
+   ('off', 23192)                                               0 -> 4
+   ('off', 41864)                                               0 -> 2
+#### SHAPE(10) death_battle.rs old ec5540 new ed2280  featdiff 1
+   ('imm', '', 0)                                               99 -> 101
+#### SHAPE(1) jungle.rs old 118c7f0 new 10f0d80  featdiff 2
+   ('call', 1151, 'b5189d4788')                                 0 -> 9
+   ('call', 606, '2e3028c8b9')                                  9 -> 0
+#### SHAPE(7) passive_jungle.rs old f85070 new f922d0  featdiff 1
+   ('imm', '', 0)                                               0 -> 1
+#### SHAPE(2) opportunities.rs old 1044610 new 10519d0  featdiff 2
+   ('call', 1151, 'b5189d4788')                                 0 -> 5
+   ('call', 606, '2e3028c8b9')                                  5 -> 0
+#### SHAPE(5) decision_trace.rs old 1162100 new 10c6110  featdiff 0
+#### SHAPE(1) lib.rs old 1170c60 new 10d4c70  featdiff 2
+   ('off', 131784)                                              4 -> 0
+   ('off', 41864)                                               0 -> 4
+#### SHAPE(4) lane_ops.rs old e5f530 new e6c300  featdiff 0
+#### SHAPE(2) defense_nexus.rs old fc6f80 new fd41a0  featdiff 2
+   ('off', 23160)                                               1 -> 0
+   ('off', 23216)                                               0 -> 1
+#### SHAPE(3) lane_ops.rs old 10c57a0 new 114bf20  featdiff 0
+#### SHAPE(3) lane_ops.rs old 10c63d0 new 114cb50  featdiff 0
+#### SHAPE(2) hunt_and_poke.rs old 1106390 new 118ccc0  featdiff 2
+   ('call', 3201, 'f260b266ca')                                 0 -> 1
+   ('call', 3323, '197a13fa5c')                                 1 -> 0
+#### SHAPE(1) lib.rs old 1173a50 new 10d7a60  featdiff 2
+   ('off', 23168)                                               2 -> 0
+   ('off', 23192)                                               0 -> 2
+#### SHAPE(2) lane_ops.rs old e3a7b0 new e474a0  featdiff 0
+#### SHAPE(2) handler.rs old e84640 new e91410  featdiff 0
+#### SHAPE(2) handler.rs old e84d90 new e91b60  featdiff 0
+#### SHAPE(1) objective_discipline.rs old ea8eb0 new eb5c10  featdiff 2
+   ('call', 509, '79dcc96b99')                                  1 -> 0
+   ('call', 653, 'dd2f12cc06')                                  0 -> 1
+#### SHAPE(1) assign.rs old e604f0 new e6d2c0  featdiff 0
+#### SHAPE(1) engage.rs old f1ffc0 new f2d140  featdiff 0
+#### SHAPE(1) gank_gates.rs old f8cc80 new f99f40  featdiff 0
+#### SHAPE(1) rl.rs old fddfe0 new feb300  featdiff 0
