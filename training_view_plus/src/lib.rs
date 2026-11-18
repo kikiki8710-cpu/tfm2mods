@@ -34,8 +34,9 @@ const BTN: &str = "tvp_open";
 const PANEL: &str = "tvp_panel";
 const I18N: &str = "#asset/base/text/ui?training_view_plus.";
 const POS_KEYS: [&str; 5] = ["line_top", "line_jungle", "line_mid", "line_bottom", "line_support"];
-const ROLE_KEYS: [&str; 7] = ["role_keep", "role_team", "role_melee", "role_range", "role_magician", "role_util", "role_assassin"];
-const ROLE_IDS: [&str; 7] = ["r_keep", "r_team", "r_melee", "r_range", "r_magician", "r_util", "r_assassin"];
+/// 역할 인덱스 r(≥2) ↔ ChampionCategoryV1 코드 r-2. ★0.7.3(ABI 11): `role_tank`(r=7 ↔ 코드 5 Tank) 추가 — 끝에 붙여 저장된 cfg 인덱스 0~6 은 그대로.
+const ROLE_KEYS: [&str; 8] = ["role_keep", "role_team", "role_melee", "role_range", "role_magician", "role_util", "role_assassin", "role_tank"];
+const ROLE_IDS: [&str; 8] = ["r_keep", "r_team", "r_melee", "r_range", "r_magician", "r_util", "r_assassin", "r_tank"];
 const PANEL_X: i32 = 400; const PANEL_Y: i32 = 110; const PANEL_W: i32 = 640; const PANEL_H: i32 = 570;
 const AUTO_ON_COLOR: &str = "#37d5b3ff"; const AUTO_OFF_COLOR: &str = "#e8e8e8ff";
 /// 적용 버튼을 다시 눌러도 결과 문구가 같으면 반응이 없어 보인다 → 「적용 중…」을 최소 이만큼 보인 뒤 결과로 바꾼다.
@@ -81,14 +82,14 @@ fn cfg_load() {
     for line in t.lines() {
         let Some((k, v)) = line.split_once('=') else { continue };
         let (k, v) = (k.trim(), v.trim());
-        if let Some(i) = k.strip_prefix("pos").and_then(|x| x.parse::<usize>().ok()) { if i < 5 { r[i] = v.parse::<usize>().unwrap_or(0).min(6); } }
+        if let Some(i) = k.strip_prefix("pos").and_then(|x| x.parse::<usize>().ok()) { if i < 5 { r[i] = v.parse::<usize>().unwrap_or(0).min(ROLE_IDS.len() - 1); } }
         if k == "auto" { AUTO.store(v == "1", Ordering::Relaxed); }
     }
 }
 fn cfg_save() {
     let Some(d) = mod_dir() else { return };
     let r = *ROLES.lock().unwrap_or_else(|e| e.into_inner());
-    let mut s = String::from("# training_view_plus — 포지션별 역할군(0=변경 안 함 1=팀 훈련 따름 2=전사 3=원거리 4=마법사 5=전투보조 6=암살자) · auto=매일 자동 재적용\n");
+    let mut s = String::from("# training_view_plus — 포지션별 역할군(0=변경 안 함 1=팀 훈련 따름 2=전사 3=원거리 4=마법사 5=전투보조 6=암살자 7=탱커) · auto=매일 자동 재적용\n");
     for i in 0..5 { s.push_str(&format!("pos{}={}\n", i, r[i])); }
     s.push_str(&format!("auto={}\n", if AUTO.load(Ordering::Relaxed) { 1 } else { 0 }));
     let _ = std::fs::create_dir_all(&d);
@@ -292,7 +293,7 @@ fn tick(ctx: &mut StableClient<'_>) {
             "apply" => { cfg_save(); APPLY_REQ.store(true, Ordering::Relaxed); }
             "auto_b" => { AUTO.fetch_xor(true, Ordering::Relaxed); cfg_save(); }
             s if s.starts_with("dd") => { if let Ok(i) = s[2..].parse::<usize>() { if i < 5 { let was = DD_OPEN[i].load(Ordering::Relaxed); for d in &DD_OPEN { d.store(false, Ordering::Relaxed); } DD_OPEN[i].store(!was, Ordering::Relaxed); } } }
-            s if s.starts_with("sel") => { if let Some((a, b)) = s[3..].split_once('_') { if let (Ok(i), Ok(j)) = (a.parse::<usize>(), b.parse::<usize>()) { if i < 5 && j < 7 { ROLES.lock().unwrap_or_else(|e| e.into_inner())[i] = j; DD_OPEN[i].store(false, Ordering::Relaxed); cfg_save(); } } } }
+            s if s.starts_with("sel") => { if let Some((a, b)) = s[3..].split_once('_') { if let (Ok(i), Ok(j)) = (a.parse::<usize>(), b.parse::<usize>()) { if i < 5 && j < ROLE_IDS.len() { ROLES.lock().unwrap_or_else(|e| e.into_inner())[i] = j; DD_OPEN[i].store(false, Ordering::Relaxed); cfg_save(); } } } }
             _ => {}
         }
         log(&format!("클릭 {}", c));
@@ -360,8 +361,8 @@ fn apply_server(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> Strin
     let tiers: HashMap<String, usize> = ctx.team_get_json(team, "champion_tiers").and_then(|s| serde_json::from_str::<Value>(&s).ok()).and_then(|v| v.as_object().cloned())
         .map(|m| m.iter().filter_map(|(k, v)| v.as_str().map(|t| (k.clone(), tier_rank(t)))).collect()).unwrap_or_default();
     // 역할군별 상위 4
-    let mut per_role: [Option<String>; 7] = Default::default();
-    for r in 2..7usize {
+    let mut per_role: [Option<String>; 8] = Default::default();
+    for r in 2..per_role.len() {
         let cat = (r - 2) as i64;
         let mut cand: Vec<(usize, String)> = cats.iter().filter(|(_, c)| **c == cat).map(|(n, _)| (tiers.get(n).copied().unwrap_or(5), n.clone())).collect();
         cand.sort();
@@ -417,7 +418,7 @@ fn apply_server(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> Strin
         match roles[pos] {
             0 => {}
             1 => clear.push(id as u64),
-            r => { if let Some(v) = &per_role[r] { set.push((id as u64, v.clone())); } }
+            r => { if let Some(v) = per_role.get(r).and_then(|x| x.as_ref()) { set.push((id as u64, v.clone())); } }
         }
     }
     log(&format!("[server] team={} roles={:?} set={} clear={} nopos={} src(선발/필드/통계/적성)={:?} last_starting={:?} tiers={} cats={}", team, roles, set.len(), clear.len(), nopos, src, starting, tiers.len(), cats.len()));

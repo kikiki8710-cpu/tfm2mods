@@ -12,7 +12,7 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-mod-api-stable = { path = "../sdk_060_stable/mod-api-stable" }
+mod-api-stable = { path = "../sdk_073_stable/mod-api-stable" }
 banpick_view_plus = { path = "../banpick_view_plus", features = ["embedded"] }
 training_view_plus = { path = "../training_view_plus", features = ["embedded"] }
 facility_view_plus = { path = "../facility_view_plus", features = ["embedded"] }

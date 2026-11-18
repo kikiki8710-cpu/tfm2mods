@@ -14,10 +14,11 @@ const ROW_UI: &str = include_str!("../assets/pos_lock_row.ui");
 const POPUP_UI: &str = include_str!("../assets/pos_lock_popup.ui");
 pub const NCELLS: usize = 300; // ★2026-10-01: ~~120~~ — 챔피언(모드 포함) 120명 초과 시 뒤쪽이 안 보이던 상한 상향. .ui 의 cell0~cell299 와 개수 일치 필수
 const TAB_IDS: [&str; 5] = ["tab_top", "tab_jungle", "tab_mid", "tab_bottom", "tab_support"];
-const CLASS_IDS: [&str; 6] = ["class_all", "class_melee", "class_range", "class_magician", "class_util", "class_assassin"];
-/// 클래스 전체 선택 버튼 cb0~cb4 ↔ 로스터 cats 코드(0 전사 1 원거리 2 마법사 3 전투보조 4 암살자). 유저 지정 순서.
-const CLASS_BTNS: [u8; 5] = [0, 1, 2, 4, 3];
-const CLASS_BTN_KEYS: [&str; 5] = ["class_melee", "class_range", "class_magician", "class_assassin", "class_util"];
+/// 인덱스 k(≥1) ↔ ChampionCategoryV1 코드 k-1. ★0.7.3(ABI 11): `class_tank` = 코드 5(Tank) 추가.
+const CLASS_IDS: [&str; 7] = ["class_all", "class_melee", "class_range", "class_magician", "class_util", "class_assassin", "class_tank"];
+/// 클래스 전체 선택 버튼 cb0~cb5 ↔ 로스터 cats 코드(0 전사 1 원거리 2 마법사 3 전투보조 4 암살자 5 탱커). 유저 지정 순서 + 탱커는 빈 6번째 칸(0.7.3).
+const CLASS_BTNS: [u8; 6] = [0, 1, 2, 4, 3, 5];
+const CLASS_BTN_KEYS: [&str; 6] = ["class_melee", "class_range", "class_magician", "class_assassin", "class_util", "class_tank"];
 const GAMEPLAY_ROW: &str = "difficulty"; // ★0.6.0: 게임플레이 탭에서 always_delegate_to_staff 행이 사라짐(09-17 실측) → 같은 탭의 난이도 행을 가시성 앵커로
 
 static POPUP_OPEN: AtomicBool = AtomicBool::new(false);

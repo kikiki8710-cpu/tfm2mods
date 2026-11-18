@@ -285,7 +285,7 @@ fn percentile_ranks(values: &[f32]) -> Vec<f32> {
 struct Row { name: String, cat: usize, stats: [f32; 8] }
 fn cat_index(c: Option<mod_api_stable::ChampionCategoryV1>) -> usize {
     use mod_api_stable::ChampionCategoryV1 as C;
-    match c { Some(C::Melee) => 0, Some(C::Magician) => 1, Some(C::Assassin) => 2, Some(C::Util) => 3, Some(C::Range) => 4, None => 0 }
+    match c { Some(C::Melee) => 0, Some(C::Magician) => 1, Some(C::Assassin) => 2, Some(C::Util) => 3, Some(C::Range) => 4, Some(C::Tank) => 5, None => 0 } // ★0.7.3(ABI 11): Tank = 자기 버킷(직업별 티어) — 구 SDK 에선 None→0(전사)
 }
 /// (name, cat, stat_norm) — 원작 compute_tiers 의 stat_norm 까지. 성적 혼합·컷오프는 서버.
 fn stat_scores(ctx: &StableClient<'_>, c: &Config) -> Vec<(String, usize, f32)> {
@@ -569,7 +569,7 @@ fn apply(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
     let mut lines = p.lines();
     let c = Config::decode(lines.next().unwrap_or(""));
     let mut rows: Vec<(String, usize, f32)> = Vec::new();
-    for l in lines { let parts: Vec<&str> = l.split('\t').collect(); if parts.len() == 3 { if let (Ok(cat), Ok(s)) = (parts[1].parse::<usize>(), parts[2].parse::<f32>()) { rows.push((parts[0].to_string(), cat.min(4), s)); } } }
+    for l in lines { let parts: Vec<&str> = l.split('\t').collect(); if parts.len() == 3 { if let (Ok(cat), Ok(s)) = (parts[1].parse::<usize>(), parts[2].parse::<f32>()) { rows.push((parts[0].to_string(), cat.min(5), s)); } } }
     // ★0.7.2 i18n: 결과 토스트 문구 = 클라가 판정해 둔 언어(ko()) — 한국어는 구 리터럴 그대로(t() 표 · 아래 분기).
     let n = rows.len(); if n == 0 { return t("err_no_champ").into(); }
     let Some(team) = cmd.sender_team_id else { return t("err_no_team").into() };
@@ -595,7 +595,7 @@ fn apply(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
         let gr = percentile_ranks(&scores);
         for i in 0..n { tiers.push((rows[i].0.clone(), cut(&c, 1.0 - gr[i]))); }
     } else {
-        let mut buckets: [Vec<(usize, f32)>; 5] = Default::default();
+        let mut buckets: [Vec<(usize, f32)>; 6] = Default::default();
         for i in 0..n { buckets[rows[i].1].push((i, scores[i])); }
         for b in buckets.iter_mut() {
             b.sort_by(|x, y| y.1.partial_cmp(&x.1).unwrap_or(std::cmp::Ordering::Equal));

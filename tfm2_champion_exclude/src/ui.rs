@@ -12,7 +12,8 @@ use std::sync::Mutex;
 const ROW_UI: &str = include_str!("../assets/champ_excl_row.ui");
 const POPUP_UI: &str = include_str!("../assets/champ_excl_popup.ui");
 pub const NCELLS: usize = 300; // ★2026-10-01: ~~120~~ — 챔피언(모드 포함) 120명 초과 시 뒤쪽이 안 보이던 상한 상향. .ui 의 cell0~cell299 와 개수 일치 필수
-const CLASS_IDS: [&str; 6] = ["class_all", "class_melee", "class_range", "class_magician", "class_util", "class_assassin"];
+/// 인덱스 k(≥1) ↔ ChampionCategoryV1 코드 k-1. ★0.7.3(ABI 11): `class_tank` = 코드 5(Tank) 추가 — 구 SDK 에선 탱커 8종이 「전체」에만 보였다.
+const CLASS_IDS: [&str; 7] = ["class_all", "class_melee", "class_range", "class_magician", "class_util", "class_assassin", "class_tank"];
 const GAMEPLAY_ROW: &str = "difficulty";
 
 static OPT_PATH: Mutex<Option<String>> = Mutex::new(None);

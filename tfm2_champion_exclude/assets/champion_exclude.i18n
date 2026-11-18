@@ -22,6 +22,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -48,6 +49,7 @@
       "class_magician": "마법사",
       "class_util": "전투보조",
       "class_assassin": "암살자",
+      "class_tank": "탱커",
       "src_avail_unknown": "출시 목록을 읽지 못함 — 패치데이 관측분만 표시"
     }
   },
@@ -74,6 +76,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -100,6 +103,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -126,6 +130,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -152,6 +157,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -178,6 +184,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -204,6 +211,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -230,6 +238,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -256,6 +265,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -282,6 +292,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -308,6 +319,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -334,6 +346,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -360,6 +373,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -386,6 +400,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -412,6 +427,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   },
@@ -438,6 +454,7 @@
       "class_magician": "Mage",
       "class_util": "Support",
       "class_assassin": "Assassin",
+      "class_tank": "Tank",
       "src_avail_unknown": "Released list could not be read - showing patch-day observations only"
     }
   }

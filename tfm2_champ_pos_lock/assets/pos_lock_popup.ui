@@ -1643,6 +1643,7 @@ pos_lock_popup:color {
       #cb2:color_icon_button { @"asset/base/style/main#tertiary_button"; x: 290px; y: 0px; width: 139px; height: 36px; text: { text: ""; font: "asset/base/font/set/bold"; size: 14; align_x: Center; align_y: Center; } }
       #cb3:color_icon_button { @"asset/base/style/main#tertiary_button"; x: 0px; y: 42px; width: 139px; height: 36px; text: { text: ""; font: "asset/base/font/set/bold"; size: 14; align_x: Center; align_y: Center; } }
       #cb4:color_icon_button { @"asset/base/style/main#tertiary_button"; x: 145px; y: 42px; width: 139px; height: 36px; text: { text: ""; font: "asset/base/font/set/bold"; size: 14; align_x: Center; align_y: Center; } }
+      #cb5:color_icon_button { @"asset/base/style/main#tertiary_button"; x: 290px; y: 42px; width: 139px; height: 36px; text: { text: ""; font: "asset/base/font/set/bold"; size: 14; align_x: Center; align_y: Center; } }
     }
     #clear_pos:color_icon_button { @"asset/base/style/main#tertiary_button"; x: 24px; y: 684px; width: 429px; height: 40px; text: { text: "#asset/base/text/ui?pos_lock.clear_pos"; font: "asset/base/font/set/bold"; size: 17; align_x: Center; align_y: Center; } }
     #select_all_pos:color_icon_button { @"asset/base/style/main#tertiary_button"; x: 24px; y: 734px; width: 429px; height: 40px; text: { text: "#asset/base/text/ui?pos_lock.select_all_pos"; font: "asset/base/font/set/bold"; size: 17; align_x: Center; align_y: Center; } }
