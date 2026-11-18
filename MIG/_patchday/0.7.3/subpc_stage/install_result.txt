@@ -1,0 +1,20 @@
+mods.json.bak 6D46E28D3364
+exe 629609B59BA96A918FBAD40BA7BC5694A31A28F8E9FCCF3EC3E7156DF4CFD846
+bundle 3C5EE40806118706D8CDD85F9647D9E1158AD81108DB750768B31875AF5F26BE
+uploader 457828C718850E22
+base 0.7.3
+tfm2_level_cap 202752 3730F62E443C info_first=7b
+tfm2_champion_exclude 604672 F862130A495E info_first=7b
+banpick_view_plus 823296 364DDE308D3D info_first=7b
+tfm2_comptest_unlock 352256 86857C400F2C info_first=7b
+tfm2_elemental_serpen 509952 AC94D124C63C info_first=7b
+tfm2_champ_pos_lock 1169408 8F12DD8737D1 info_first=7b
+training_view_plus 455680 B062C7CAA262 info_first=7b
+facility_view_plus 385024 1E1BEF39B237 info_first=7b
+custom_tier_assignment 543232 14766064BCD4 info_first=7b
+tfm2_transfer_fix 258560 9825ABEB296B info_first=7b
+tfm2_champion_exclude\text\champion_exclude.i18n 22595 F4DEABE71A02
+tfm2_champ_pos_lock\text\poslock.i18n 102260 78AD6DDCECF4
+training_view_plus\text\tvp.i18n 28046 0310862D418F
+enabled tfm2_mod_order,Spectator_Chat,tfm2_comptest_unlock,tfm2_elemental_serpen,tfm2_level_cap,tfm2_champ_pos_lock,tfm2_champion_exclude,roster_view_plus,recruitment_view_plus,training_view_plus,coaching_staff_view_plus,custom_tier_assignment,facility_view_plus,tfm2_detail_tactics,touhou_project,leefs_variety,leefs_variety2,leefs_variety3,leefs_variety4,leefs_variety5,banpick_view_plus
+detail_tactics info: { "name": "?곸꽭?꾩닠", "mod_id": "tfm2_detail_tactics", "author": "tfm2mods", "version": "0.2.4", "mod_type": "native", "contains_code": true, "description": "??꾩닠 李쎌뿉???????59媛??곸꽭?꾩닠???ㅼ젙?⑸땲?? 8媛?醫낅쪟蹂???낵 ?ㅽ겕濡? ?ъ??섎퀎쨌? 怨듯넻 ??ㅼ슫??吏?먰빀?덈떎. ?④퀎蹂?媛믪? detail_tactics_values.cfg?먯꽌 諛붽? ???덉뒿?덈떎.", "dependencies": [ { "mod_id": "base", "version": ">=0.7.1, <0.7.2" } ] } 

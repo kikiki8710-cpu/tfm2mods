@@ -1,0 +1,10 @@
+﻿tfm2_level_cap 202752 3730F62E443C
+tfm2_champion_exclude 604672 F862130A495E
+banpick_view_plus 823296 364DDE308D3D
+tfm2_comptest_unlock 352256 86857C400F2C
+tfm2_elemental_serpen 509952 AC94D124C63C
+tfm2_champ_pos_lock 1169408 8F12DD8737D1
+training_view_plus 455680 B062C7CAA262
+facility_view_plus 385024 1E1BEF39B237
+custom_tier_assignment 543232 14766064BCD4
+tfm2_transfer_fix 258560 9825ABEB296B
