@@ -1,7 +1,7 @@
-//! daram2_view_plus — daram2 「뷰 플러스」 7종 통합판 v1.0.0 (게임 0.7.4 재빌드 2026-11-25 · 최초 0.7.2 2026-11-11 · stable ABI).
-//! 왜: 스팀 창작마당 공식 업로더(TFM2ModUploader)는 모드 폴더 하나 = 항목 하나라서 7개를 한 폴더·dll 1개·mod.mod_info 1개로 묶는다.
+//! daram2_view_plus — daram2 「뷰 플러스」 6종 통합판(밴픽뷰 제외 · 2026-11-25 유저 지시 · 밴픽뷰는 단독판만) v1.0.0 (게임 0.7.4 재빌드 2026-11-25 · 최초 0.7.2 2026-11-11 · stable ABI).
+//! 왜: 스팀 창작마당 공식 업로더(TFM2ModUploader)는 모드 폴더 하나 = 항목 하나라서 6개를 한 폴더·dll 1개·mod.mod_info 1개로 묶는다.
 //! 모듈(= 원본 크레이트 · 각자 단독판으로도 그대로 빌드·배포된다):
-//!   banpick_view_plus · training_view_plus · facility_view_plus · custom_tier_assignment · roster_view_plus · coaching_staff_view_plus · recruitment_view_plus
+//!   training_view_plus · facility_view_plus · custom_tier_assignment · roster_view_plus · coaching_staff_view_plus · recruitment_view_plus
 //! 구조:
 //!   · 원본을 rlib + feature "embedded" 로 경로 의존 → 원본의 진입점 export(`declare_stable_mod!`)는 꺼지고
 //!     `<원본>::embedded::init(host, 통합판 폴더)` 가 (클라 확장, 서버 확장) 을 돌려준다.
@@ -13,7 +13,7 @@
 //!     1차 = init 때 이미 로드된 것(그 모듈은 init 부수효과도 안 한다) · 확정 = 첫 프레임 훅 때(늦게 로드된 것까지) · 이후 프로세스 동안 고정.
 //! 파일(통합판 dll 폴더 = 로컬 `mods\daram2_view_plus\` 또는 워크숍 폴더):
 //!   · `daram2_view_plus.log` — 실행마다 새로 씀(시작·설정 이관·모듈 on/off·서버 이벤트 분배·모듈 패닉). `mods\_log_root.txt` 가 있으면 그 아래.
-//!   · 모듈 파일 = 원본 이름 그대로(roster_view_plus.cfg·splash.cfg 등). 겹치는 debug.log 만 `<원본>_debug.log`(진단 빌드·flag 때만 생김).
+//!   · 모듈 파일 = 원본 이름 그대로(roster_view_plus.cfg 등). 겹치는 debug.log 만 `<원본>_debug.log`(진단 빌드·flag 때만 생김).
 //!   · 통합판 폴더에 없는 설정 파일은 시작 때 `<게임>\mods\<원본>\` 의 단독판 것을 복사해 온다(덮어쓰기 없음 · 원본 파일은 그대로).
 //! 메모리 안전(CLAUDE.md §3): 모듈 호출은 전부 catch_unwind · 이 크레이트는 게임 메모리를 직접 건드리지 않는다(원본 모듈 안의 것은 원본 규약 그대로).
 use mod_api_stable::{
@@ -40,8 +40,7 @@ struct Spec {
     /// 서버 이벤트를 쓰는 모듈만
     feed: Option<fn(&[StableModEvent])>,
 }
-const SPECS: [Spec; 7] = [
-    Spec { id: "banpick_view_plus", init: banpick_view_plus::embedded::init, feed: None },
+const SPECS: [Spec; 6] = [
     Spec { id: "training_view_plus", init: training_view_plus::embedded::init, feed: Some(training_view_plus::embedded::feed_events) },
     Spec { id: "facility_view_plus", init: facility_view_plus::embedded::init, feed: Some(facility_view_plus::embedded::feed_events) },
     Spec { id: "custom_tier_assignment", init: custom_tier_assignment::embedded::init, feed: Some(custom_tier_assignment::embedded::feed_events) },
@@ -50,8 +49,7 @@ const SPECS: [Spec; 7] = [
     Spec { id: "recruitment_view_plus", init: recruitment_view_plus::embedded::init, feed: None },
 ];
 /// 단독판 → 통합판 설정 이관 대상(단독판 폴더 `<게임>\mods\<id>\` 안 파일 · 통합판에서도 같은 이름). coaching 은 설정 파일 없음.
-const LEGACY_CFG: [(&str, &str); 6] = [
-    ("banpick_view_plus", "splash.cfg"),
+const LEGACY_CFG: [(&str, &str); 5] = [
     ("training_view_plus", "training_view_plus.cfg"),
     ("facility_view_plus", "facility_view_plus.cfg"),
     ("custom_tier_assignment", "custom_tier_assignment.cfg"),
@@ -117,7 +115,7 @@ fn module_file(h: usize) -> Option<String> {
     Some(String::from_utf16_lossy(&buf[..n]))
 }
 fn parent(p: &str) -> Option<String> { p.rfind(|c| c == '\\' || c == '/').map(|i| p[..i].to_string()) }
-/// 이 dll 이 있는 폴더(로컬 `mods\daram2_view_plus` 또는 워크숍 폴더 — exe 기준으로 잡지 않는다 · banpick 원본과 같은 방식).
+/// 이 dll 이 있는 폴더(로컬 `mods\daram2_view_plus` 또는 워크숍 폴더 — exe 기준으로 잡지 않는다).
 fn dll_dir() -> Option<String> {
     let mut h = 0usize;
     // 0x4 = GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS · 0x2 = UNCHANGED_REFCOUNT
@@ -162,12 +160,12 @@ fn migrate_legacy(dir: &str) {
     }
 }
 
-// ───────── 클라 확장(7개 모듈 순서대로) ─────────
+// ───────── 클라 확장(모듈 순서대로) ─────────
 struct Hub;
 impl StableExtension for Hub {
     fn on_init(&self, ctx: &mut StableClient<'_>) {
         // on_init 시점엔 모든 모드가 로드됐다는 보장이 없어 확정(on())하지 않는다 — 지금 단독판이 안 보이는 모듈에만 전달
-        //   (원본 7개는 on_init 을 쓰지 않는다 · 2026-11-11 기준).
+        //   (원본 모듈은 on_init 을 쓰지 않는다 · 2026-11-11 기준).
         for (i, s) in slots().iter().enumerate() {
             let Some(e) = &s.ext else { continue };
             let ok = match ON.get() { Some(v) => is_on(v, i), None => !standalone_loaded(s.id) };
@@ -275,7 +273,7 @@ fn init(host: &StableHost) -> StableMod {
     for sp in SPECS.iter() {
         let mut slot = Slot { id: sp.id, ext: None, srv: None, feed: sp.feed, skip: None, panics: AtomicU32::new(0) };
         if standalone_loaded(sp.id) {
-            // 단독판이 먼저 로드돼 있다 → 이 모듈은 init 부수효과(설정 읽기·일러 팩 복사 등)부터 하지 않는다
+            // 단독판이 먼저 로드돼 있다 → 이 모듈은 init 부수효과(설정 읽기 등)부터 하지 않는다
             slot.skip = Some("off(standalone loaded at init)");
             log(&format!("  {} : 끔 — 단독판 {}.dll 이 이미 로드됨", sp.id, sp.id));
             host.log(LogLevel::Info, &format!("{}: module {} off (standalone {}.dll loaded)", MOD_ID, sp.id, sp.id));

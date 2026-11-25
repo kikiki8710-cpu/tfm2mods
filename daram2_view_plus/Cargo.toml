@@ -3,8 +3,9 @@ name = "daram2_view_plus"
 version = "1.0.0"
 edition = "2021"
 
-# View Plus (Integrated) - daram2 View Plus 7 mods in one mod folder / one dll / one mod.mod_info (Steam Workshop = 1 item per folder).
-# The 7 original crates stay buildable/deployable on their own; here they are linked by path as rlib with feature "embedded".
+# View Plus (Integrated) - daram2 View Plus 6 mods in one mod folder / one dll / one mod.mod_info (Steam Workshop = 1 item per folder).
+# banpick_view_plus is NOT included (2026-11-25, standalone only).
+# The 6 original crates stay buildable/deployable on their own; here they are linked by path as rlib with feature "embedded".
 # build: cargo build --release  -> target\release\daram2_view_plus.dll
 # package: python pack.py      -> ..\workshop\daram2_view_plus\package\daram2_view_plus\
 
@@ -13,7 +14,6 @@ crate-type = ["cdylib"]
 
 [dependencies]
 mod-api-stable = { path = "../sdk_073_stable/mod-api-stable" }
-banpick_view_plus = { path = "../banpick_view_plus", features = ["embedded"] }
 training_view_plus = { path = "../training_view_plus", features = ["embedded"] }
 facility_view_plus = { path = "../facility_view_plus", features = ["embedded"] }
 custom_tier_assignment = { path = "../custom_tier_assignment", features = ["embedded"] }

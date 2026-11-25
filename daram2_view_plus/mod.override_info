@@ -1,16 +1,4 @@
 {
-  "asset/base/ui/layout/banpick/layout": {
-    "remapping": "asset/daram2_view_plus/ui/layout/banpick/layout",
-    "type": "override"
-  },
-  "asset/base/ui/layout/banpick/blue_pick_slot": {
-    "remapping": "asset/daram2_view_plus/ui/layout/banpick/blue_pick_slot",
-    "type": "override"
-  },
-  "asset/base/ui/layout/banpick/red_pick_slot": {
-    "remapping": "asset/daram2_view_plus/ui/layout/banpick/red_pick_slot",
-    "type": "override"
-  },
   "asset/base/text/ui": {
     "remapping": "asset/daram2_view_plus/text/view_plus",
     "type": "merge"

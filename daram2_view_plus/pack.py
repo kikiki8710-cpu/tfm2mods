@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""pack.py — daram2_view_plus(뷰 플러스 7종 통합판) 업로드용 폴더 한 벌을 만든다(2026-11-11).
+"""pack.py — daram2_view_plus(뷰 플러스 6종 통합판 · 밴픽뷰 제외 2026-11-25) 업로드용 폴더 한 벌을 만든다(2026-11-11).
   python pack.py [--out <폴더>]
     기본 출력 = <tfm2mods>\\workshop\\daram2_view_plus\\package\\daram2_view_plus  (게임 mods\\daram2_view_plus\\ 에 그대로 놓는 구성)
 재료(정본 = 원본 크레이트 · 여기엔 사본을 두지 않는다):
   dll            = 이 크레이트 target\\release\\daram2_view_plus.dll (먼저 cargo build --release)
   mod_info/override_info = 이 크레이트
-  ui\\layout\\banpick\\*.ui, asset\\*.png = banpick_view_plus (ui 의 `asset/banpick_view_plus/` → `asset/daram2_view_plus/`)
-  text\\view_plus.i18n = banpick_view_plus\\text\\bvp.i18n + training_view_plus\\text\\tvp.i18n 병합
-    (asset/base/text/ui merge 는 override_info 키가 하나뿐이라 파일 하나로 · 네임스페이스 banpick_view_plus.* / training_view_plus.* 는 그대로)
+  text\\view_plus.i18n = training_view_plus\\text\\tvp.i18n (네임스페이스 training_view_plus.* 그대로)
 하는 일: ①출력 폴더 비우기(일반 파일만 · 링크/정션이 있으면 중단) ②dll 복사+export 검사 ③mod_info·override_info 검사·복사
-        ④i18n 병합 ⑤ui 치환 복사 ⑥png 복사 ⑦검사(허용 목록 밖 파일·개인 파일·PII 문자열·remapping 대상 존재) ⑧목록·크기·SHA256 출력
+        ④i18n ⑤검사(허용 목록 밖 파일·개인 파일·PII 문자열·remapping 대상 존재) ⑥목록·크기·SHA256 출력
 종료 코드: 0 = 완료 · 1 = 검사 실패(출력 폴더는 남는다 — 메시지 확인)
 """
 import argparse, hashlib, json, os, stat, struct, sys
@@ -19,20 +17,15 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODS = os.path.dirname(HERE)
 MOD_ID = 'daram2_view_plus'
-BVP = os.path.join(MODS, 'banpick_view_plus')
 TVP = os.path.join(MODS, 'training_view_plus')
 I18N_NAME = 'view_plus.i18n'
-UI_FILES = ['layout.ui', 'blue_pick_slot.ui', 'red_pick_slot.ui']
-PNG_FILES = ['hover_ph.png', 'question_blue.png', 'question_red.png']
-UI_FROM = b'asset/banpick_view_plus/'
-UI_TO = b'asset/daram2_view_plus/'
-UI_EXPECT_REPL = 5  # 2026-11-11 기준(layout 1 · blue 2 · red 2) — 바뀌면 원본 .ui 가 바뀐 것: 확인 후 갱신
 LANGS17 = ['ko', 'en', 'ja', 'de', 'vi', 'pt-BR', 'tr', 'nl', 'ru', 'es-ES', 'fr', 'it', 'zh-hans', 'zh-hant', 'pl', 'th', 'haw']
-NAMESPACES = ['banpick_view_plus', 'training_view_plus']
+NAMESPACES = ['training_view_plus']
 # 개인 경로·계정(dll 포함 전 파일 바이트 스캔 · ASCII 와 UTF-16LE 둘 다) — 소문자 비교
 PII = ['c:\\users', 'jungs', 'kikiki8710', 'f:\\claude', 'c:\\tfm2mods']
-ALLOWED = sorted([MOD_ID + '.dll', 'mod.mod_info', 'mod.override_info', 'text/' + I18N_NAME]
-                 + ['ui/layout/banpick/' + f for f in UI_FILES] + ['asset/' + f for f in PNG_FILES])
+ALLOWED = sorted([MOD_ID + '.dll', 'mod.mod_info', 'mod.override_info', 'text/' + I18N_NAME])
+# 밴픽뷰 것이 다시 섞이면 실패(dll 문자열)
+BANNED = [b'banpick_view_plus']
 
 errors = []
 
@@ -98,8 +91,8 @@ def exports(p):
 
 
 def merge_i18n():
-    """bvp + tvp → 언어 블록 합집합(언어 순서 = bvp 먼저, tvp 에만 있는 언어는 뒤에). 같은 언어·같은 네임스페이스가 양쪽에 있으면 중단."""
-    srcs = [os.path.join(BVP, 'text', 'bvp.i18n'), os.path.join(TVP, 'text', 'tvp.i18n')]
+    """i18n 원본들을 언어 블록 합집합으로(지금은 tvp 하나). 같은 언어·같은 네임스페이스가 겹치면 중단."""
+    srcs = [os.path.join(TVP, 'text', 'tvp.i18n')]
     merged = {}
     for p in srcs:
         _, d = read_json_nobom(p)
@@ -161,25 +154,7 @@ def main():
     write_bytes(out, 'text/' + I18N_NAME, data)
     print('  i18n 언어 블록 %d개 (17개 기본 + 별칭) · 네임스페이스 %s' % (len(merged), NAMESPACES))
 
-    # ⑤ ui
-    total = 0
-    for f in UI_FILES:
-        b = open(os.path.join(BVP, 'ui', 'layout', 'banpick', f), 'rb').read()
-        n = b.count(UI_FROM)
-        b2 = b.replace(UI_FROM, UI_TO)
-        if UI_FROM in b2:
-            fail('ui 치환 잔존: %s' % f)
-        total += n
-        write_bytes(out, 'ui/layout/banpick/' + f, b2)
-        print('  ui %-20s 치환 %d건' % (f, n))
-    if total != UI_EXPECT_REPL:
-        fail('ui 치환 건수 %d ≠ 예상 %d (원본 .ui 가 바뀌었나 확인)' % (total, UI_EXPECT_REPL))
-
-    # ⑥ png
-    for f in PNG_FILES:
-        write_bytes(out, 'asset/' + f, open(os.path.join(BVP, 'asset', f), 'rb').read())
-
-    # ⑦ 검사
+    # ⑤ 검사
     files = []
     for dp, dns, fns in os.walk(out):
         for n in fns:
@@ -193,6 +168,9 @@ def main():
         fail('빠진 파일: %s' % missing)
     for f in files:
         low = open(os.path.join(out, *f.split('/')), 'rb').read().lower()
+        for t in BANNED:
+            if t in low:
+                fail('밴픽뷰 문자열 %r 잔존: %s' % (t, f))
         for t in PII:
             c = low.count(t.encode('ascii')) + low.count(t.encode('utf-16-le'))
             if c:
@@ -207,7 +185,7 @@ def main():
         if not any(f.rsplit('.', 1)[0] == rel for f in files):
             fail('override remapping 대상 파일 없음: %s' % rm)
 
-    # ⑧ 목록
+    # ⑥ 목록
     print('\n파일 %d개:' % len(files))
     tot = 0
     for f in files:
