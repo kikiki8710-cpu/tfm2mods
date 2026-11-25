@@ -1,0 +1,12 @@
+enabled tfm2_mod_order,Spectator_Chat,tfm2_comptest_unlock,tfm2_elemental_serpen,tfm2_level_cap,tfm2_champ_pos_lock,tfm2_champion_exclude,tfm2_detail_tactics,touhou_project,leefs_variety,leefs_variety2,leefs_variety3,leefs_variety4,leefs_variety5,daram2_view_plus
+daram2_view_plus.dll 1620992
+mod.mod_info 478
+mod.override_info 559
+asset\hover_ph.png 119
+asset\question_blue.png 116349
+asset\question_red.png 110732
+text\view_plus.i18n 40583
+ui\layout\banpick\blue_pick_slot.ui 13520
+ui\layout\banpick\layout.ui 86823
+ui\layout\banpick\red_pick_slot.ui 13525
+first 7b
