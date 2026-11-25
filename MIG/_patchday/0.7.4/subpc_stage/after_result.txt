@@ -1,0 +1,25 @@
+mods.json 6D46E28D3364 bak 6D46E28D3364
+first 7b
+transfer_fix enabled=False
+base.json same=True
+training_view_plus cfg changed=True
+training_view_plus cfg same=True
+custom_tier_assignment cfg changed=True
+custom_tier_assignment cfg same=True
+champ_pos_lock_log_tail.txt 442289
+champ_pos_lock_save.txt 444
+log.log 4547
+log_run1.log 4472
+serpen_probe.txt 50621
+tfm2_level_cap_tail.txt 60428
+tfm2_transfer_fix.txt 42242
+tvp_log.txt 4973
+crash 검사 끝
+data log.log 4547 11/25/2026 19:44:16
+data save_20261104_190000.data 30618009 11/25/2026 18:37:57
+data save_20261118_203556.data 38403738 11/25/2026 19:43:54
+data save_20261118_203556.data.bak 38403738 11/25/2026 19:43:20
+adb 7976
+python 4056
+python 5716
+python 10372

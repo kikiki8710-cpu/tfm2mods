@@ -72,7 +72,6 @@ pick_slot:color_icon_button {
     }
 
     #proficiency_top:empty {
-      @"asset/base/style/main#bold_label";
       z: 310;
       x: 158px;
       y: 122px;
@@ -100,6 +99,7 @@ pick_slot:color_icon_button {
       }
 
       #label:label {
+        @"asset/base/style/main#bold_label";
         width: 78px;
         height: 18px;
         size: 12;
@@ -156,7 +156,6 @@ pick_slot:color_icon_button {
     }
 
     #proficiency_top:empty {
-      @"asset/base/style/main#bold_label";
       z: 310;
       x: 158px;
       y: 122px;
@@ -184,6 +183,7 @@ pick_slot:color_icon_button {
       }
 
       #label:label {
+        @"asset/base/style/main#bold_label";
         width: 78px;
         height: 18px;
         size: 12;
@@ -316,7 +316,6 @@ pick_slot:color_icon_button {
     }
 
     #proficiency_badge:empty {
-      @"asset/base/style/main#bold_label";
       x: 109px;
       y: 148px;
       z: 310;
@@ -344,6 +343,7 @@ pick_slot:color_icon_button {
       }
 
       #label:label {
+        @"asset/base/style/main#bold_label";
         width: 78px;
         height: 18px;
         size: 12;
@@ -504,7 +504,6 @@ pick_slot:color_icon_button {
     }
 
     #position_row:empty {
-      @"asset/base/style/main#label";
       width: 100%;
       height: 22px;
       y: 4px;
@@ -520,6 +519,7 @@ pick_slot:color_icon_button {
       }
 
       #text:label {
+        @"asset/base/style/main#label";
         x: 30px;
         width: 780px;
         height: 100%;
@@ -531,13 +531,13 @@ pick_slot:color_icon_button {
     }
 
     #proficiency_header:empty {
-      @"asset/base/style/main#bold_label";
       width: 100%;
       height: 26px;
       y: 26px;
       visible: false;
 
       #text:label {
+        @"asset/base/style/main#bold_label";
         x: 12px;
         width: 780px;
         height: 100%;
@@ -551,7 +551,6 @@ pick_slot:color_icon_button {
     }
 
     #most_row:empty {
-      @"asset/base/style/main#label";
       width: 100%;
       height: 34px;
       y: 26px;
@@ -607,6 +606,7 @@ pick_slot:color_icon_button {
       }
 
       #text:label {
+        @"asset/base/style/main#label";
         x: 164px;
         width: 780px;
         height: 100%;
@@ -689,7 +689,6 @@ pick_slot:color_icon_button {
     }
 
     #row1:empty {
-      @"asset/base/style/main#label";
       width: 100%;
       height: 22px;
       y: 24px;
@@ -706,6 +705,7 @@ pick_slot:color_icon_button {
       }
 
       #text:label {
+        @"asset/base/style/main#label";
         width: 80px;
         height: 100%;
         x: 30px;
@@ -717,7 +717,6 @@ pick_slot:color_icon_button {
     }
 
     #row2:empty {
-      @"asset/base/style/main#label";
       width: 100%;
       height: 22px;
       y: 46px;
@@ -734,6 +733,7 @@ pick_slot:color_icon_button {
       }
 
       #text:label {
+        @"asset/base/style/main#label";
         width: 80px;
         height: 100%;
         x: 30px;
