@@ -1,0 +1,83 @@
+내용 바뀜  구 f2d140 (327명령 1265B) → 신 f289a0 (328명령 1265B)  game-ai/src/plan/handler/engage.rs
+짝 근거 SLOT(4/4) · 레지스터 28 · 스택 29 · 프레임 []
+구역 01_플랜처리기 · 우리 본진 방어에 필요한 인원(순위) 수
+* jmp | -   f2d3f7  jne 0x140f2d416 | +   f28c57  jne 0x140f28c72 | 내부 분기 대상 다름
+--- insert 구[18:18] 신[18:20]
+        f2d173  mov rcx, r15
+        f2d176  mov rdx, r9
+        f2d179  call 0x140fdb500
+  +     f289de  mov ecx, eax
+  +     f289e0  mov eax, 5
+--- replace 구[19:22] 신[21:22]
+        f2d176  mov rdx, r9
+        f2d179  call 0x140fdb500
+        f2d17e  test al, al
+  -     f2d180  je 0x140f2d18c
+  -     f2d182  mov eax, 5
+  -     f2d187  jmp 0x140f2d5d8
+  +     f289e7  jne 0x140f28e38
+--- replace 구[35:36] 신[35:36]
+        f2d1ad  call 0x140fd5360
+        f2d1b2  cmp byte ptr [rbp - 0x20], 0
+        f2d1b6  je 0x140f2d1be
+  -     f2d1b8  mov rbx, qword ptr [rbp - 0x18]
+  +     f28a19  mov rbx, qword ptr [rbp]
+--- replace 구[135:136] 신[135:136]
+        f2d33c  add rax, -8
+        f2d340  xor r9d, r9d
+        f2d343  movabs r10, 0x53d1ac101
+  -     f2d34d  nop dword ptr [rax]
+  +     f28bae  nop 
+--- replace 구[167:168] 신[167:168]
+        f2d3b4  lea rdi, [rcx + rax*8]
+        f2d3b8  add rdi, 0x210
+        f2d3bf  mov qword ptr [rbp - 0x20], 8
+  -     f2d3c7  mov qword ptr [rbp - 0x18], r14
+  +     f28c27  mov qword ptr [rbp], r14
+--- delete 구[170:171] 신[170:170]
+        f2d3c7  mov qword ptr [rbp - 0x18], r14
+        f2d3cb  xorps xmm0, xmm0
+        f2d3ce  movups xmmword ptr [rbp - 0x10], xmm0
+  -     f2d3d2  mov eax, 8
+--- insert 구[174:174] 신[173:174]
+        f2d3d7  xor r14d, r14d
+        f2d3da  lea r15, [rbp - 0x20]
+        f2d3de  xor esi, esi
+  +     f28c3b  nop dword ptr [rax + rax]
+--- insert 구[191:191] 신[191:192]
+        f2d40e  mov rax, qword ptr [rbp - 0x20]
+        f2d412  mov r14, qword ptr [rbp - 8]
+        f2d416  mov qword ptr [rax + r14*8], rbx
+  +     f28c7a  mov r14, qword ptr [rbp + 0x10]
+--- replace 구[195:196] 신[196:197]
+        f2d41d  mov qword ptr [rbp - 8], r14
+        f2d421  jmp 0x140f2d3e0
+        f2d423  mov r11, qword ptr [rbp - 0x20]
+  -     f2d427  mov rcx, qword ptr [rbp - 0x18]
+  +     f28c8b  mov rcx, qword ptr [rbp]
+--- replace 구[210:211] 신[211:212]
+        f2d462  xor r15d, r15d
+        f2d465  mov qword ptr [rbp + 0x18], r11
+        f2d469  jmp 0x140f2d47d
+  -     f2d46b  nop dword ptr [rax + rax]
+  +     f28ccf  nop 
+--- insert 구[282:282] 신[283:284]
+        f2d57a  mov r8, qword ptr [r9 + 0x380]
+        f2d581  mov r9, qword ptr [r9 + 0x388]
+        f2d588  mov qword ptr [rbp - 0x20], 1
+  +     f28df0  mov qword ptr [rbp], rax
+--- delete 구[285:286] 신[287:287]
+        f2d590  mov qword ptr [rbp - 0x18], rax
+        f2d594  mov qword ptr [rbp - 0x10], rcx
+        f2d598  mov qword ptr [rbp - 8], rdx
+  -     f2d59c  mov qword ptr [rbp], r10
+--- insert 구[291:291] 신[292:293]
+        f2d5a8  lea rcx, [rbp - 0x20]
+        f2d5ac  xor edx, edx
+        f2d5ae  call 0x1411c35e0
+  +     f28e13  mov rcx, rax
+--- delete 구[301:302] 신[303:303]
+        f2d5ca  mov rax, qword ptr [rbp - 0x48]
+        f2d5ce  cmp rax, rcx
+        f2d5d1  cmova rcx, rax
+  -     f2d5d5  mov rax, rcx

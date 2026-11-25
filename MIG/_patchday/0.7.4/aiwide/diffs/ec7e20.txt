@@ -1,0 +1,98 @@
+내용 바뀜  구 ec7e20 (3973명령 18830B) → 신 ec3730 (3964명령 18763B)  game-ai/src/plan/team_plan.rs
+짝 근거 SLOT(2/2) · 레지스터 0 · 스택 667 · 프레임 []
+구역 02_팀플랜 · 팀 플랜 코어 갱신: 목표 유효성 + 신호 큐 정리 + 캠프·에픽 타이머 + 적 실종 경보 (앞에 저체력·정체 감사 로그)
+--- replace 구[8:9] 신[8:9]
+        ec7e29  push rsi
+        ec7e2a  push rdi
+        ec7e2b  push rbx
+  -     ec7e2c  sub rsp, 0x3b8
+  +     ec373c  sub rsp, 0x3c8
+--- replace 구[2786:2787] 신[2786:2787]
+        ecb045  mov byte ptr [rdx + 0x99], cl
+        ecb04b  mov byte ptr [rdx + 0x9a], al
+        ecb051  movaps xmm6, xmmword ptr [rbp + 0x320]
+  -     ecb058  add rsp, 0x3b8
+  +     ec6968  add rsp, 0x3c8
+--- insert 구[3066:3066] 신[3066:3068]
+        ecb523  nop 
+        ecb524  mov qword ptr [rbp + 0x2e0], r13
+        ecb52b  lea rax, [r15 + 0x668]
+  +     ec6e45  mov qword ptr [rbp + 8], rax
+  +     ec6e49  lea rax, [r15 + 0x620]
+--- delete 구[3067:3069] 신[3069:3069]
+        ecb524  mov qword ptr [rbp + 0x2e0], r13
+        ecb52b  lea rax, [r15 + 0x668]
+        ecb532  mov qword ptr [rbp], rax
+  -     ecb536  lea rax, [r15 + 0x620]
+  -     ecb53d  mov qword ptr [rbp - 8], rax
+--- replace 구[3104:3106] 신[3104:3105]
+        ecb5e6  mov rdx, qword ptr [rbp + 0xd8]
+        ecb5ed  mov rax, qword ptr [rbp + 0xc0]
+        ecb5f4  mov qword ptr [rax + rdx*8], rsi
+  -     ecb5f8  inc rdx
+  -     ecb5fb  mov qword ptr [rbp + 0xd8], rdx
+  +     ec6f08  inc qword ptr [rbp + 0xb8]
+--- replace 구[3108:3112] 신[3107:3109]
+        ecb5fb  mov qword ptr [rbp + 0xd8], rdx
+        ecb602  movups xmm0, xmmword ptr [rbp + 0xc0]
+        ecb609  movaps xmmword ptr [rbp + 0x220], xmm0
+  -     ecb610  mov rax, qword ptr [rbp + 0xd0]
+  -     ecb617  mov qword ptr [rbp + 0x230], rax
+  -     ecb61e  mov rax, qword ptr [rbp + 0xd8]
+  -     ecb625  mov qword ptr [rbp + 0x238], rax
+  +     ec6f1d  movups xmm0, xmmword ptr [rbp + 0xb0]
+  +     ec6f24  movaps xmmword ptr [rbp + 0x240], xmm0
+--- replace 구[3155:3157] 신[3152:3153]
+        ecb700  mov rdx, qword ptr [rbp + 0xd8]
+        ecb707  mov rax, qword ptr [rbp + 0xc0]
+        ecb70e  mov qword ptr [rax + rdx*8], rsi
+  -     ecb712  inc rdx
+  -     ecb715  mov qword ptr [rbp + 0xd8], rdx
+  +     ec7011  inc qword ptr [rbp + 0xb8]
+--- replace 구[3159:3163] 신[3155:3157]
+        ecb715  mov qword ptr [rbp + 0xd8], rdx
+        ecb71c  movups xmm0, xmmword ptr [rbp + 0xc0]
+        ecb723  movaps xmmword ptr [rbp + 0x270], xmm0
+  -     ecb72a  mov rax, qword ptr [rbp + 0xd0]
+  -     ecb731  mov qword ptr [rbp + 0x280], rax
+  -     ecb738  mov rax, qword ptr [rbp + 0xd8]
+  -     ecb73f  mov qword ptr [rbp + 0x288], rax
+  +     ec7026  movups xmm0, xmmword ptr [rbp + 0xb0]
+  +     ec702d  movaps xmmword ptr [rbp + 0x290], xmm0
+--- replace 구[3208:3209] 신[3202:3203]
+        ecb831  lea rdi, [rbp + 0xc0]
+        ecb838  mov rsi, qword ptr [rbp + 0x268]
+        ecb83f  jmp 0x140ecb869
+  -     ecb841  nop word ptr cs:[rax + rax]
+  +     ec712f  nop 
+--- replace 구[3212:3214] 신[3206:3207]
+        ecb850  add rsi, 8
+        ecb854  mov rax, qword ptr [rbp + 0xc0]
+        ecb85b  mov qword ptr [rax + rdx*8], rbx
+  -     ecb85f  inc rdx
+  -     ecb862  mov qword ptr [rbp + 0xd8], rdx
+  +     ec713f  inc qword ptr [rbp + 0xb8]
+--- delete 구[3266:3267] 신[3259:3259]
+        ecb973  lea rdi, [rbp + 0xc0]
+        ecb97a  mov rsi, qword ptr [rbp + 0x268]
+        ecb981  jmp 0x140ecb9a9
+  -     ecb983  nop word ptr cs:[rax + rax]
+--- replace 구[3270:3272] 신[3262:3263]
+        ecb990  add rsi, 8
+        ecb994  mov rax, qword ptr [rbp + 0xc0]
+        ecb99b  mov qword ptr [rax + rdx*8], r15
+  -     ecb99f  inc rdx
+  -     ecb9a2  mov qword ptr [rbp + 0xd8], rdx
+  +     ec726f  inc qword ptr [rbp + 0xb8]
+--- replace 구[3392:3393] 신[3383:3384]
+        ecbbed  mov qword ptr [rbp + 0xd0], rdx
+        ecbbf4  lea rdx, [rip + 0x16eb5]
+        ecbbfb  mov qword ptr [rbp + 0xd8], rdx
+  -     ecbc02  mov rdx, qword ptr [rbp]
+  +     ec74cf  mov rdx, qword ptr [rbp + 8]
+--- replace 구[3395:3396] 신[3386:3387]
+        ecbc02  mov rdx, qword ptr [rbp]
+        ecbc06  mov qword ptr [rbp + 0xe0], rdx
+        ecbc0d  mov qword ptr [rbp + 0xe8], rax
+  -     ecbc14  mov rdx, qword ptr [rbp - 8]
+  +     ec74e1  mov rdx, qword ptr [rbp]

@@ -1,0 +1,28 @@
+내용 바뀜  구 f2abd0 (1856명령 8761B) → 신 f26450 (1853명령 8729B)  game-ai/src/plan/handler/engage.rs
+짝 근거 SLOT(2/2) · 레지스터 0 · 스택 0 · 프레임 []
+구역 01_플랜처리기 · 지금 싸움을 걸면 잡을 만한 적 고르기(처치 시간 대 사망 시간 · 도망 시간)
+--- replace 구[320:322] 신[320:321]
+        f2b260  add r12, 8
+        f2b264  mov rax, qword ptr [rbp + 0xb8]
+        f2b26b  mov qword ptr [rax + rdx*8], rdi
+  -     f2b26f  inc rdx
+  -     f2b272  mov qword ptr [rbp + 0xd0], rdx
+  +     f26aef  inc qword ptr [rbp + 0xd0]
+--- replace 구[355:356] 신[354:355]
+        f2b305  lea rbx, [rdi + rsi*8]
+        f2b309  lea rsi, [rbp + 0x170]
+        f2b310  jmp 0x140f2b340
+  -     f2b312  nop word ptr cs:[rax + rax]
+  +     f26b8f  nop 
+--- replace 구[360:362] 신[359:360]
+        f2b327  add rdi, 8
+        f2b32b  mov rax, qword ptr [rbp + 0x170]
+        f2b332  mov qword ptr [rax + rdx*8], r14
+  -     f2b336  inc rdx
+  -     f2b339  mov qword ptr [rbp + 0x188], rdx
+  +     f26ba6  inc qword ptr [rbp + 0x188]
+--- delete 구[407:408] 신[405:405]
+        f2b414  mov qword ptr [rbp + 8], rax
+        f2b418  pcmpeqd xmm6, xmm6
+        f2b41c  movaps xmm7, xmmword ptr [rip + 0x30d293d]
+  -     f2b423  nop word ptr cs:[rax + rax]

@@ -1,0 +1,13 @@
+FAIL f2abd0 cases=3000 branches=45 mism=0 mutants=42/42 av=0.00%
+OK f2d140 cases=8000 branches=43/43 av=0 mutants=13/13 mism=0
+OK ea6d20 cases=5000 branches=6/6 mism=0
+OK 1098be0 cases=12000 av=0 panic=715 branches=50/50 mutants=26/26 mism=0
+OK fd9950 cases=6000 branches=19 mism=0 mutants=15/15 av=0.00%
+OK fdc920 cases=6000 branches=8 mism=0 mutants=12/12 av=0.00%
+OK fd41a0 cases=5000 branches=9/9 av=0 mutants=9/9 mism=0
+OK 100a350 cases=10000 branches=12/12 mism=0
+OK 100bd00 cases=5000 branches=69 mism=0 mutants=21/21 av=0.00%
+OK 100adf0 cases=3000 branches=47/47 av=0 mutants=20/20 mism=0
+OK fc91f0 cases=5000 av=0 panic=0 branches=20/20 mutants=18/18 mism=0
+OK 10b6330 cases=5000 av=0 panic=0 branches=10/10 mutants=11/11 mism=0
+(f2abd0 의 FAIL 표시 = 갈래 수 부족 표시 · mism=0 · 같은 시험을 0.7.3 exe 로 돌려도 FAIL·mism=0 로 같다)

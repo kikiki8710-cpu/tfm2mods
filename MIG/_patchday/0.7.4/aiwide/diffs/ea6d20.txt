@@ -1,0 +1,36 @@
+내용 바뀜  구 ea6d20 (135명령 493B) → 신 ea2950 (135명령 493B)  game-ai/src/plan/team_plan/opportunities.rs
+짝 근거 SLOT(1/1) · 레지스터 2 · 스택 2 · 프레임 []
+구역 02_팀플랜 · 점 (x,y) 근처에 아군이 있나 — 우리 챔피언 300000, 없으면 우리 팀 개체 목록 200000
+* jmp | -   ea6db8  jne 0x140ea6dd7 | +   ea29d8  jne 0x140ea29f3 | 내부 분기 대상 다름
+--- delete 구[27:28] 신[27:27]
+        ea6d7b  mov qword ptr [rbp - 0x18], rcx
+        ea6d7f  xorps xmm0, xmm0
+        ea6d82  movups xmmword ptr [rbp - 0x10], xmm0
+  -     ea6d86  mov eax, 8
+--- replace 구[31:32] 신[30:31]
+        ea6d8b  xor edx, edx
+        ea6d8d  lea rcx, [rbp - 0x20]
+        ea6d91  xor r12d, r12d
+  -     ea6d94  nop word ptr cs:[rax + rax]
+  +     ea29bf  nop 
+--- insert 구[46:46] 신[45:46]
+        ea6dc6  call 0x1416487e0
+        ea6dcb  nop 
+        ea6dcc  mov rax, qword ptr [rbp - 0x20]
+  +     ea29f0  mov rcx, r15
+--- delete 구[47:48] 신[47:47]
+        ea6dcb  nop 
+        ea6dcc  mov rax, qword ptr [rbp - 0x20]
+        ea6dd0  mov rdx, qword ptr [rbp - 8]
+  -     ea6dd4  mov rcx, r15
+--- insert 구[49:49] 신[48:49]
+        ea6dd0  mov rdx, qword ptr [rbp - 8]
+        ea6dd4  mov rcx, r15
+        ea6dd7  mov qword ptr [rax + rdx*8], r14
+  +     ea29fb  mov rdx, qword ptr [rbp - 8]
+--- replace 구[58:59] 신[58:59]
+        ea6ded  shl rdx, 3
+        ea6df1  xor ecx, ecx
+        ea6df3  movabs r8, 0x14f46b0401
+  -     ea6dfd  nop dword ptr [rax]
+  +     ea2a21  nop word ptr cs:[rax + rax]

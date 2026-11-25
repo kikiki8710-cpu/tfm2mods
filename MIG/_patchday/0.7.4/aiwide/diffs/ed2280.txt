@@ -1,0 +1,20 @@
+내용 바뀜  구 ed2280 (3454명령 17290B) → 신 ecdb10 (3451명령 17274B)  game-ai/src/plan/big_plan/death_battle.rs
+짝 근거 SLOT(1/1) · 레지스터 0 · 스택 0 · 프레임 []
+구역 03_전투모델 · 데스매치 전투(DeathMatchBattle, 큰 플랜 6) 매 평가 본체 — 적 우물 보류·팀 목표 이탈·대상 선택·다이브 판정·세부 행동(sub_goal) 결정
+--- replace 구[1542:1544] 신[1542:1543]
+        ed3f96  mov rdx, qword ptr [rbp + 0x278]
+        ed3f9d  mov rax, qword ptr [rbp + 0x260]
+        ed3fa4  mov qword ptr [rax + rdx*8], r13
+  -     ed3fa8  inc rdx
+  -     ed3fab  mov qword ptr [rbp + 0x278], rdx
+  +     ecf838  inc qword ptr [rbp + 0x278]
+--- replace 구[1546:1550] 신[1545:1547]
+        ed3fab  mov qword ptr [rbp + 0x278], rdx
+        ed3fb2  mov rax, qword ptr [rbp + 0x260]
+        ed3fb9  mov rcx, qword ptr [rbp + 0x268]
+  -     ed3fc0  mov rdx, qword ptr [rbp + 0x270]
+  -     ed3fc7  mov qword ptr [rbp + 0x130], rdx
+  -     ed3fce  mov rdx, qword ptr [rbp + 0x278]
+  -     ed3fd5  mov qword ptr [rbp + 0x138], rdx
+  +     ecf84d  movdqu xmm0, xmmword ptr [rbp + 0x270]
+  +     ecf855  movdqa xmmword ptr [rbp + 0x130], xmm0

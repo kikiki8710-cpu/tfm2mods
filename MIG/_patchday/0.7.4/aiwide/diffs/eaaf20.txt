@@ -1,0 +1,10 @@
+내용 바뀜  구 eaaf20 (471명령 2034B) → 신 ea6b50 (470명령 2031B)  game-ai/src/plan/team_plan/obj_contest.rs
+짝 근거 SLOT(3/3) · 레지스터 0 · 스택 0 · 프레임 []
+구역 02_팀플랜 · 오브젝트 경합 참가자 모으기 — 쓸 아군 챔피언 목록과 마감 안에 올 수 있는 상대 챔피언 목록
+--- replace 구[123:125] 신[123:124]
+        eab117  mov r15, qword ptr [rbp + 0x88]
+        eab11e  mov rax, qword ptr [rbp + 0x58]
+        eab122  mov qword ptr [rax + rdx*8], r13
+  -     eab126  inc rdx
+  -     eab129  mov qword ptr [rbp + 0x70], rdx
+  +     ea6d56  inc qword ptr [rbp + 0x70]

@@ -1,0 +1,152 @@
+내용 바뀜  구 fd41a0 (570명령 2468B) → 신 fcfb40 (579명령 2486B)  game-ai/src/plan/big_plan/defense_nexus.rs
+짝 근거 SLOT(8/8) · 레지스터 41 · 스택 62 · 프레임 []
+구역 04_큰플랜 · 본진 방어 4신호 묶음(늦음·라인 적 근접·넥서스 노리는 미니언·라인 적 수) + 팀별 캐시
+* jmp | -   fd42d8  je 0x140fd4af9 | +   fcfc74  je 0x140fd04b9 | 내부 분기 대상 다름
+* jmp | -   fd4497  jne 0x140fd44b7 | +   fcfe37  jne 0x140fcfe53 | 내부 분기 대상 다름
+* jmp | -   fd46ae  je 0x140fd4b07 | +   fd0052  je 0x140fd04c7 | 내부 분기 대상 다름
+* jmp | -   fd478f  je 0x140fd4b15 | +   fd012f  je 0x140fd04d5 | 내부 분기 대상 다름
+* jmp | -   fd47b0  je 0x140fd4a90 | +   fd0150  je 0x140fd0204 | 내부 분기 대상 다름
+* jmp | -   fd480e  ja 0x140fd4a90 | +   fd01ae  ja 0x140fd0204 | 내부 분기 대상 다름
+* jmp | -   fd483d  jb 0x140fd4864 | +   fd01d9  jb 0x140fd0228 | 내부 분기 대상 다름
+* jmp | -   fd4a9c  jne 0x140fd4b23 | +   fd0460  jne 0x140fd021a | 내부 분기 대상 다름
+* data | -   fd4af9  lea rcx, [rip + 0x31586c0] | +   fd04ab  lea rcx, [rip + 0x316602e] | 412d1c0→41364e0 LOC ('game-ai\\src\\plan\\big_plan\\defense_nexus.rs', 788, 50) ('game-ai\\src\\plan\\big_plan\\defense_nexus.rs', 773, 45)
+* callee | -   fd4b00  call 0x143f5cb10 | +   fd04b2  call 0x143f54bb0 | 3f5cb10→3f54bb0 (짝 3f54c30)
+* data | -   fd4b07  lea rcx, [rip + 0x3158682] | +   fd04b9  lea rcx, [rip + 0x3155fd0] | 412d190→4126490 LOC ('game-ai\\src\\plan\\big_plan\\defense_nexus.rs', 807, 50) ('game-ai\\src\\plan\\big_plan\\defense_nexus.rs', 788, 50)
+* data | -   fd4b15  lea rcx, [rip + 0x31585b4] | +   fd04c7  lea rcx, [rip + 0x3155f92] | 412d0d0→4126460 LOC ('game-ai\\src\\plan\\big_plan\\defense_nexus.rs', 814, 50) ('game-ai\\src\\plan\\big_plan\\defense_nexus.rs', 807, 50)
+* data | -   fd4b23  lea rcx, [rip + 0x31686fe] | +   fd04d5  lea rcx, [rip + 0x3155ec4] | 413d228→41263a0 LOC ('game-ai\\src\\plan\\big_plan\\defense_nexus.rs', 777, 28) ('game-ai\\src\\plan\\big_plan\\defense_nexus.rs', 814, 50)
+* callee | -   fd4b2a  call 0x143f5ca50 | +   fd04dc  call 0x143f54c30 | 3f5ca50→3f54c30 (짝 3f54b70)
+--- delete 구[40:41] 신[40:40]
+        fd4252  add rsi, 8
+        fd4256  test byte ptr [r11 + r8*8 + 8], 1
+        fd425c  mov qword ptr [rbp - 0x10], r10
+  -     fd4260  mov qword ptr [rbp - 8], rsi
+--- replace 구[55:56] 신[54:55]
+        fd428d  je 0x140fd4aca
+        fd4293  jmp 0x140fd4298
+        fd4295  mov qword ptr [r11], rax
+  -     fd4298  mov qword ptr [rbp], r11
+  +     fcfc34  mov qword ptr [rbp - 8], r11
+--- insert 구[75:75] 신[74:75]
+        fd42ea  lea rcx, [rip + 0x31594cb]
+        fd42f1  movsxd rax, dword ptr [rcx + rax*4]
+        fd42f5  add rax, rcx
+  +     fcfc94  mov qword ptr [rbp + 0x78], rsi
+--- delete 구[94:95] 신[94:94]
+        fd4346  mov rcx, qword ptr [rbp + 0x80]
+        fd434d  mov rdx, qword ptr [rbp + 0x88]
+        fd4354  lea rax, [rdx + rcx*8]
+  -     fd4358  mov qword ptr [rbp - 0x48], rax
+--- replace 구[102:103] 신[101:102]
+        fd4370  cmove r11, r10
+        fd4374  mov qword ptr [rbp + 0x10], r11
+        fd4378  cmove r10, rax
+  -     fd437c  mov qword ptr [rbp + 8], r10
+  +     fcfd17  mov qword ptr [rbp], r11
+--- insert 구[127:127] 신[126:127]
+        fd43e0  add r14, 0x210
+        fd43e7  xorps xmm6, xmm6
+        fd43ea  mov qword ptr [rbp - 0x28], r8
+  +     fcfd88  mov qword ptr [rbp - 0x28], r10
+--- insert 구[128:128] 신[128:129]
+        fd43e7  xorps xmm6, xmm6
+        fd43ea  mov qword ptr [rbp - 0x28], r8
+        fd43ee  jmp 0x140fd43fc
+  +     fcfd8e  nop 
+--- delete 구[134:135] 신[135:135]
+        fd43fc  movzx eax, byte ptr [r9]
+        fd4400  mov ecx, eax
+        fd4402  shl ecx, 5
+  -     fd4405  mov r10, qword ptr [rbp - 0x48]
+--- replace 구[151:152] 신[151:152]
+        fd443f  mov qword ptr [rbp + 0x38], rcx
+        fd4443  cmp eax, 2
+        fd4446  jne 0x140fd4458
+  -     fd4448  mov rax, qword ptr [rbp + 8]
+  +     fcfde4  mov rax, qword ptr [rbp]
+--- delete 구[161:162] 신[161:161]
+        fd4467  mov qword ptr [rbp + 0x58], rax
+        fd446b  lea rax, [rbp + 0x60]
+        fd446f  movups xmmword ptr [rax], xmm6
+  -     fd4472  mov eax, 8
+--- replace 구[164:165] 신[163:164]
+        fd4472  mov eax, 8
+        fd4477  xor r15d, r15d
+        fd447a  xor esi, esi
+  -     fd447c  nop dword ptr [rax]
+  +     fcfe13  nop word ptr cs:[rax + rax]
+--- insert 구[182:182] 신[181:182]
+        fd44af  mov rax, qword ptr [rbp + 0x50]
+        fd44b3  mov r15, qword ptr [rbp + 0x68]
+        fd44b7  mov qword ptr [rax + r15*8], rdi
+  +     fcfe5b  mov r15, qword ptr [rbp + 0x60]
+--- replace 구[185:186] 신[185:186]
+        fd44bb  inc r15
+        fd44be  mov qword ptr [rbp + 0x68], r15
+        fd44c2  jmp 0x140fd4480
+  -     fd44c4  nop word ptr cs:[rax + rax]
+  +     fcfe68  nop dword ptr [rax + rax]
+--- insert 구[269:269] 신[269:270]
+        fd4611  jmp 0x140fd45a1
+        fd4613  nop word ptr cs:[rax + rax]
+        fd4620  cmp qword ptr [rbp + 0x70], 0
+  +     fcffc5  mov r8, qword ptr [rbp - 0x30]
+--- insert 구[392:392] 신[393:394]
+        fd483d  jb 0x140fd4864
+        fd483f  mov r10d, 0xa
+        fd4845  bt r10d, r9d
+  +     fd01e5  mov rsi, qword ptr [rbp + 0x78]
+--- insert 구[398:398] 신[400:408]
+        fd4859  jb 0x140fd4910
+        fd485f  jmp 0x140fd4a90
+        fd4864  mov rsi, qword ptr [rbp + 0x88]
+  +     fd0208  mov rax, qword ptr [rbp - 8]
+  +     fd020c  cmp qword ptr [rax], 0
+  +     fd0210  mov rax, qword ptr [rbp - 0x10]
+  +     fd0214  je 0x140fd0466
+  +     fd021a  lea rcx, [rip + 0x31662d7]
+  +     fd0221  call 0x143f54b70
+  +     fd0226  ud2 
+  +     fd0228  mov rsi, qword ptr [rbp + 0x88]
+--- insert 구[400:400] 신[410:411]
+        fd4864  mov rsi, qword ptr [rbp + 0x88]
+        fd486b  mov r10, qword ptr [rsi + r11*8 + 0x1b0]
+        fd4873  or r10, qword ptr [rsi + r11*8 + 0x1c0]
+  +     fd023f  mov rsi, qword ptr [rbp + 0x78]
+--- delete 구[409:410] 신[420:420]
+        fd4891  mov r11, qword ptr [r11]
+        fd4894  xor esi, esi
+        fd4896  xor edi, edi
+  -     fd4898  nop dword ptr [rax + rax]
+--- insert 구[432:432] 신[442:443]
+        fd48e7  cmp r10, rsi
+        fd48ea  jne 0x140fd48a0
+        fd48ec  cmp rdi, 6
+  +     fd02b0  mov rsi, qword ptr [rbp + 0x78]
+--- insert 구[475:475] 신[486:487]
+        fd49a7  cmp r10, rsi
+        fd49aa  jne 0x140fd4960
+        fd49ac  cmp rdi, 5
+  +     fd0370  mov rsi, qword ptr [rbp + 0x78]
+--- insert 구[522:522] 신[534:535]
+        fd4a77  cmp r8, r10
+        fd4a7a  jne 0x140fd4a30
+        fd4a7c  cmp r11, 5
+  +     fd0440  mov rsi, qword ptr [rbp + 0x78]
+--- replace 구[526:527] 신[539:540]
+        fd4a82  mov eax, dword ptr [rbp + 0x94]
+        fd4a88  or al, 8
+        fd4a8a  mov dword ptr [rbp + 0x94], eax
+  -     fd4a90  mov rax, qword ptr [rbp]
+  +     fd0454  mov rax, qword ptr [rbp - 8]
+--- delete 구[530:531] 신[543:543]
+        fd4a94  cmp qword ptr [rax], 0
+        fd4a98  mov rax, qword ptr [rbp - 0x10]
+        fd4a9c  jne 0x140fd4b23
+  -     fd4aa2  mov rcx, qword ptr [rbp - 8]
+--- delete 구[551:554] 신[563:563]
+        fd4ae7  pop r15
+        fd4ae9  pop rbp
+        fd4aea  ret 
+  -     fd4aeb  lea rcx, [rip + 0x316871e]
+  -     fd4af2  call 0x143f5ca90
+  -     fd4af7  ud2 

@@ -1,0 +1,37 @@
+내용 바뀜  구 f1bdb0 (140명령 543B) → 신 f17640 (134명령 521B)  (공용 헬퍼) game-ai/src/fight_check.rs
+짝 근거 SLOT(8/8) · 레지스터 0 · 스택 0 · 프레임 []
+구역 14_공용헬퍼 · 적 한 명이 대상을 1초 안에 죽일 수 있나
+--- replace 구[43:45] 신[43:44]
+        f1be41  mov rcx, qword ptr [rbp + 0xf0]
+        f1be48  mov rax, qword ptr [rbp + 0x48]
+        f1be4c  mov qword ptr [rax + rdx*8], rcx
+  -     f1be50  inc rdx
+  -     f1be53  mov qword ptr [rbp + 0x60], rdx
+  +     f176e0  inc qword ptr [rbp + 0x60]
+--- replace 구[47:51] 신[46:48]
+        f1be53  mov qword ptr [rbp + 0x60], rdx
+        f1be57  movups xmm0, xmmword ptr [rbp + 0x48]
+        f1be5b  movaps xmmword ptr [rbp], xmm0
+  -     f1be5f  mov rax, qword ptr [rbp + 0x58]
+  -     f1be63  mov qword ptr [rbp + 0x10], rax
+  -     f1be67  mov rax, qword ptr [rbp + 0x60]
+  -     f1be6b  mov qword ptr [rbp + 0x18], rax
+  +     f176ec  movups xmm0, xmmword ptr [rbp + 0x58]
+  +     f176f0  movaps xmmword ptr [rbp + 0x10], xmm0
+--- replace 구[99:101] 신[96:97]
+        f1bf27  mov rax, qword ptr [rbp + 0x48]
+        f1bf2b  mov rcx, qword ptr [rbp + 0xf0]
+        f1bf32  mov qword ptr [rax + rdx*8], rcx
+  -     f1bf36  inc rdx
+  -     f1bf39  mov qword ptr [rbp + 0x60], rdx
+  +     f177bb  inc qword ptr [rbp + 0x60]
+--- replace 구[103:107] 신[99:101]
+        f1bf39  mov qword ptr [rbp + 0x60], rdx
+        f1bf3d  movups xmm0, xmmword ptr [rbp + 0x48]
+        f1bf41  movaps xmmword ptr [rbp - 0x20], xmm0
+  -     f1bf45  mov rax, qword ptr [rbp + 0x58]
+  -     f1bf49  mov qword ptr [rbp - 0x10], rax
+  -     f1bf4d  mov rax, qword ptr [rbp + 0x60]
+  -     f1bf51  mov qword ptr [rbp - 8], rax
+  +     f177c7  movups xmm0, xmmword ptr [rbp + 0x58]
+  +     f177cb  movaps xmmword ptr [rbp - 0x10], xmm0

@@ -1,0 +1,36 @@
+내용 바뀜  구 100bd00 (4092명령 19918B) → 신 10076c0 (4089명령 19902B)  game-ai/src/plan/sub_plan/death_battle.rs
+짝 근거 SLOT(1/1) · 레지스터 9 · 스택 2 · 프레임 []
+구역 05_서브플랜 · 데스매치 전투(DeathMatchBattle) — 이번에 쓸 수 있는 평타·스킬1·스킬2·궁 후보 레코드 모으기
+--- delete 구[2927:2928] 신[2927:2927]
+       100f43e  mov qword ptr [rbp + 0x88], rax
+       100f445  pxor xmm0, xmm0
+       100f449  movdqu xmmword ptr [rbp + 0x90], xmm0
+  -    100f451  mov eax, 8
+--- replace 구[2937:2938] 신[2936:2937]
+       100f476  add rcx, -0x28
+       100f47a  mov rsi, rcx
+       100f47d  jmp 0x14100f486
+  -    100f47f  nop 
+  +    100ae3a  nop word ptr [rax + rax]
+--- insert 구[2954:2954] 신[2953:2954]
+       100f4b6  call 0x1416487e0
+       100f4bb  nop 
+       100f4bc  mov rax, qword ptr [rbp + 0x80]
+  +    100ae83  lea rax, [rsi + 0x30]
+--- delete 구[2955:2956] 신[2955:2955]
+       100f4bb  nop 
+       100f4bc  mov rax, qword ptr [rbp + 0x80]
+       100f4c3  mov rdx, qword ptr [rbp + 0x98]
+  -    100f4ca  lea rcx, [rsi + 0x30]
+--- replace 구[2995:2997] 신[2994:2995]
+       100f590  add rbx, 8
+       100f594  mov rax, qword ptr [rbp + 0x80]
+       100f59b  mov qword ptr [rax + rdx*8], r14
+  -    100f59f  inc rdx
+  -    100f5a2  mov qword ptr [rbp + 0x98], rdx
+  +    100af5f  inc qword ptr [rbp + 0x98]
+--- delete 구[3041:3042] 신[3039:3039]
+       100f684  call 0x143f59393
+       100f689  inc rdi
+       100f68c  mov qword ptr [rbp + 0x298], rdi
+  -    100f693  nop word ptr cs:[rax + rax]

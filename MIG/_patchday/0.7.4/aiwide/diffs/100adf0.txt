@@ -1,0 +1,20 @@
+내용 바뀜  구 100adf0 (760명령 3451B) → 신 10067b0 (760명령 3451B)  game-ai/src/plan/sub_plan/death_battle.rs
+짝 근거 SLOT(1/1) · 레지스터 2 · 스택 2 · 프레임 []
+구역 05_서브플랜 · 16방향 도주 시뮬레이션: 어느 쪽으로 달아나야 가장 오래 버티는가
+* jmp | -  100aea7  jne 0x14100aec3 | +  1006867  jne 0x14100687f | 내부 분기 대상 다름
+--- delete 구[32:33] 신[32:32]
+       100ae76  mov qword ptr [rbp - 0x50], rdx
+       100ae7a  xorps xmm0, xmm0
+       100ae7d  movups xmmword ptr [rbp - 0x48], xmm0
+  -    100ae81  mov eax, 8
+--- replace 구[36:37] 신[35:36]
+       100ae86  xor edx, edx
+       100ae88  lea rbx, [rbp - 0x58]
+       100ae8c  xor edi, edi
+  -    100ae8e  nop 
+  +    1006849  nop dword ptr [rax]
+--- insert 구[53:53] 신[52:53]
+       100aebb  mov rax, qword ptr [rbp - 0x58]
+       100aebf  mov rdx, qword ptr [rbp - 0x40]
+       100aec3  mov qword ptr [rax + rdx*8], r14
+  +    1006887  mov rdx, qword ptr [rbp - 0x40]

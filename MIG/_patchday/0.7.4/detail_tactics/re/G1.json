@@ -1,0 +1,74 @@
+{
+ "ver": "0.7.4",
+ "by": "메인(서브세션)",
+ "tactics": {
+  "base_defense_min_enemies": {
+   "spec": "NONE",
+   "windows": {
+    "base_defense_min_enemies_6@0xfd48ec": {
+     "verdict": "EQUIV",
+     "why": "명세 fd41a0 bit3 L0(≥6) — 신 0xfd02ac cmp rdi,6 · 0xfd02b4 jae 0xfd0446(or al,8). 사이에 mov rsi,[rbp+0x78](sret 포인터 재적재)만 끼었다"
+    },
+    "base_defense_min_enemies_6@0xfd49ac": {
+     "verdict": "EQUIV",
+     "why": "명세 bit3 L1(>5) — 신 0xfd036c cmp rdi,5 · 0xfd0374 ja 0xfd0446"
+    },
+    "base_defense_min_enemies_6@0xfd4a7c": {
+     "verdict": "EQUIV",
+     "why": "명세 bit3 L2(>5) — 신 0xfd043c cmp r11,5 · 0xfd0444 jbe 0xfd0454"
+    }
+   }
+  },
+  "lane_superiority_profile": {
+   "spec": "NONE",
+   "windows": {
+    "extra_c057@0xebf138": {
+     "verdict": "EQUIV",
+     "why": "cmp rax,0x19 ; jb 0xebacbe(포기 사유 0x28) — 구와 같은 소비. 앞뒤 블록 배치만 다름"
+    },
+    "extra_c057@0xebf2bc": {
+     "verdict": "EQUIV",
+     "why": "div r9d 갈래 사본 · jae 0xebad62"
+    },
+    "extra_c057@0xebf578": {
+     "verdict": "EQUIV",
+     "why": "cmp rbx,2 ; jb 0xebb011"
+    }
+   }
+  },
+  "objective_power_allowance": {
+   "spec": "NONE",
+   "windows": {
+    "extra_c007@0xeaa702": {
+     "verdict": "EQUIV",
+     "why": "owner eaa610→ea6240 명령·레지스터까지 같음(명세 A=200+ΣHP%) · 호출자 6 그대로 · 호출 인자 r9=Player 그대로"
+    },
+    "extra_c007@0xeaa800": {
+     "verdict": "EQUIV",
+     "why": "owner eaa610→ea6240 명령·레지스터까지 같음(명세 A=200+ΣHP%) · 호출자 6 그대로 · 호출 인자 r9=Player 그대로"
+    }
+   }
+  },
+  "mia_notice_caution_profile": {
+   "spec": "NONE",
+   "windows": {
+    "extra_c060@0xecae00": {
+     "verdict": "EQUIV",
+     "why": "창 명령 동일 · 프레임 0x3b8→0x3c8 로 Player 슬롯 [rbp+0x2d0]→[rbp+0x2e0](flow A4) · r13=[A4+0x820] 그대로"
+    },
+    "extra_c060@0xecae2c": {
+     "verdict": "EQUIV",
+     "why": "창 명령 동일 · 프레임 0x3b8→0x3c8 로 Player 슬롯 [rbp+0x2d0]→[rbp+0x2e0](flow A4) · r13=[A4+0x820] 그대로"
+    },
+    "extra_c060@0xecae40": {
+     "verdict": "EQUIV",
+     "why": "창 명령 동일 · 프레임 0x3b8→0x3c8 로 Player 슬롯 [rbp+0x2d0]→[rbp+0x2e0](flow A4) · r13=[A4+0x820] 그대로"
+    },
+    "extra_c060@0xecae62": {
+     "verdict": "EQUIV",
+     "why": "창 명령 동일 · 프레임 0x3b8→0x3c8 로 Player 슬롯 [rbp+0x2d0]→[rbp+0x2e0](flow A4) · r13=[A4+0x820] 그대로"
+    }
+   }
+  }
+ }
+}

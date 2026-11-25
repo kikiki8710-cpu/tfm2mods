@@ -1,0 +1,25 @@
+내용 바뀜  구 fdc920 (209명령 796B) → 신 fd82d0 (208명령 796B)  game-ai/src/plan/big_plan/defense_nexus.rs
+짝 근거 SLOT(7/7) · 레지스터 17 · 스택 2 · 프레임 []
+구역 04_큰플랜 · 우리 넥서스 위협: 아는 적 챔피언이 240000 안 ∨ 적 미니언이 넥서스를 노림
+* jmp | -   fdc9d7  jne 0x140fdc9f6 | +   fd8387  jne 0x140fd83a2 | 내부 분기 대상 다름
+--- delete 구[33:34] 신[33:33]
+        fdc99f  mov qword ptr [rbp - 0x18], r8
+        fdc9a3  xorps xmm0, xmm0
+        fdc9a6  movups xmmword ptr [rbp - 0x10], xmm0
+  -     fdc9aa  mov eax, 8
+--- replace 구[37:38] 신[36:37]
+        fdc9af  xor r15d, r15d
+        fdc9b2  lea r13, [rbp - 0x20]
+        fdc9b6  xor edi, edi
+  -     fdc9b8  nop dword ptr [rax + rax]
+  +     fd8362  nop word ptr cs:[rax + rax]
+--- insert 구[55:55] 신[54:55]
+        fdc9ee  mov rax, qword ptr [rbp - 0x20]
+        fdc9f2  mov r15, qword ptr [rbp - 8]
+        fdc9f6  mov qword ptr [rax + r15*8], rbx
+  +     fd83aa  mov r15, qword ptr [rbp - 8]
+--- delete 구[78:79] 신[78:78]
+        fdca52  mov rdi, qword ptr [rax + 0xf8]
+        fdca59  xor ebx, ebx
+        fdca5b  jmp 0x140fdcac1
+  -     fdca5d  nop dword ptr [rax]

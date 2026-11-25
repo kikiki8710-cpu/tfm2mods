@@ -1,0 +1,10 @@
+내용 바뀜  구 ea72b0 (21명령 64B) → 신 ea2ee0 (20명령 61B)  game-ai/src/plan/team_plan/obj_contest.rs
+짝 근거 MANUAL · 레지스터 0 · 스택 0 · 프레임 []
+구역 02_팀플랜 · 포인터 벡터에 한 개 덧붙이기(Vec::push)
+--- replace 구[15:17] 신[15:16]
+        ea72d7  mov rdx, qword ptr [rsi + 0x18]
+        ea72db  mov rax, qword ptr [rsi]
+        ea72de  mov qword ptr [rax + rdx*8], rdi
+  -     ea72e2  inc rdx
+  -     ea72e5  mov qword ptr [rsi + 0x18], rdx
+  +     ea2f12  inc qword ptr [rsi + 0x18]

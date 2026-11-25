@@ -1,0 +1,18 @@
+내용 바뀜  구 edb080 (166명령 670B) → 신 ed6900 (167명령 681B)  game-ai/src/plan/big_plan/serpen.rs
+짝 근거 SLOT(2/2) · 레지스터 9 · 스택 1 · 프레임 []
+구역 04_큰플랜 · 세르펜 위협 적 목록 vs HP 40% 넘는 아군 교전 시뮬 — 이기면 참
+--- insert 구[58:58] 신[58:59]
+        edb160  add rdi, 8
+        edb164  mov rax, qword ptr [rbp + 0x70]
+        edb168  mov qword ptr [rax + rdx*8], rsi
+  +     ed69ec  mov rdx, qword ptr [rbp + 0x88]
+--- delete 구[74:75] 신[75:75]
+        edb1a0  jmp 0x140edb160
+        edb1a2  test rdx, rdx
+        edb1a5  je 0x140edb2cf
+  -     edb1ab  mov rdi, rdx
+--- insert 구[100:100] 신[100:101]
+        edb214  cmovb rax, rdx
+        edb218  lea rax, [rax + rax*8]
+        edb21c  add rax, 0x64
+  +     ed6aa4  mov rcx, qword ptr [rbp + 0x70]

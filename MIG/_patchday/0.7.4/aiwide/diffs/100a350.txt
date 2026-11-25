@@ -1,0 +1,26 @@
+내용 바뀜  구 100a350 (221명령 819B) → 신 1005d00 (221명령 835B)  game-ai/src/plan/sub_plan/death_battle.rs
+짝 근거 SLOT(3/3) · 레지스터 12 · 스택 2 · 프레임 []
+구역 05_서브플랜 · 대상에게 쓰는 기술의 가치(%) — 범위 합산·판단력 보간
+* jmp | -  100a4a7  jne 0x14100a4c6 | +  1005e57  jne 0x141005e72 | 내부 분기 대상 다름
+--- delete 구[79:80] 신[79:79]
+       100a476  mov qword ptr [rbp + 0x10], rdx
+       100a47a  xorps xmm0, xmm0
+       100a47d  movups xmmword ptr [rbp + 0x18], xmm0
+  -    100a481  mov eax, 8
+--- replace 구[83:84] 신[82:83]
+       100a486  xor r14d, r14d
+       100a489  lea r15, [rbp + 8]
+       100a48d  xor esi, esi
+  -    100a48f  nop 
+  +    1005e3a  nop word ptr [rax + rax]
+--- insert 구[101:101] 신[100:101]
+       100a4be  mov rax, qword ptr [rbp + 8]
+       100a4c2  mov r14, qword ptr [rbp + 0x20]
+       100a4c6  mov qword ptr [rax + r14*8], rdi
+  +    1005e7a  mov r14, qword ptr [rbp + 0x20]
+--- replace 구[125:126] 신[125:126]
+       100a527  xor esi, esi
+       100a529  xor r15d, r15d
+       100a52c  jmp 0x14100a53f
+  -    100a52e  nop 
+  +    1005ee2  nop word ptr cs:[rax + rax]

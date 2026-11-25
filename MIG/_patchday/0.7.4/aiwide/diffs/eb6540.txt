@@ -1,0 +1,161 @@
+내용 바뀜  구 eb6540 (4717명령 22241B) → 신 eb2160 (4699명령 22193B)  game-ai/src/plan/team_plan/cascade.rs
+짝 근거 SLOT(1/1) · 레지스터 0 · 스택 790 · 프레임 []
+구역 02_팀플랜 · 오브젝트 장면(세르펜 sel0·모르가드 sel1) 한 틱 진행 — 모임 판정·확정·유지·포기 사유 1~5·출발 표시
+--- replace 구[8:9] 신[8:9]
+        eb6549  push rsi
+        eb654a  push rdi
+        eb654b  push rbx
+  -     eb654c  sub rsp, 0x878
+  +     eb216c  sub rsp, 0x868
+--- replace 구[554:556] 신[554:557]
+        eb6fe0  mov rdx, qword ptr [rbp + 0x40]
+        eb6fe4  mov rax, qword ptr [rbp + 0x28]
+        eb6fe8  mov qword ptr [rax + rdx*8], r14
+  -     eb6fec  inc rdx
+  -     eb6fef  mov qword ptr [rbp + 0x40], rdx
+  +     eb2c0c  inc qword ptr [rbp + 0x40]
+  +     eb2c10  movups xmm0, xmmword ptr [rbp + 0x28]
+  +     eb2c14  movaps xmmword ptr [rbp + 0x620], xmm0
+--- delete 구[558:562] 신[559:559]
+        eb6fef  mov qword ptr [rbp + 0x40], rdx
+        eb6ff3  movdqu xmm0, xmmword ptr [rbp + 0x28]
+        eb6ff8  movdqa xmmword ptr [rbp + 0x650], xmm0
+  -     eb7000  mov rax, qword ptr [rbp + 0x38]
+  -     eb7004  mov qword ptr [rbp + 0x660], rax
+  -     eb700b  mov rax, qword ptr [rbp + 0x40]
+  -     eb700f  mov qword ptr [rbp + 0x668], rax
+--- insert 구[645:645] 신[642:643]
+        eb71b8  mov r8b, 0xff
+        eb71bb  xor ecx, ecx
+        eb71bd  xor r9d, r9d
+  +     eb2dd2  nop word ptr cs:[rax + rax]
+--- replace 구[701:703] 신[699:702]
+        eb7290  mov rdx, qword ptr [rbp + 0x40]
+        eb7294  mov rax, qword ptr [rbp + 0x28]
+        eb7298  mov qword ptr [rax + rdx*8], r14
+  -     eb729c  inc rdx
+  -     eb729f  mov qword ptr [rbp + 0x40], rdx
+  +     eb2ebc  inc qword ptr [rbp + 0x40]
+  +     eb2ec0  movups xmm0, xmmword ptr [rbp + 0x28]
+  +     eb2ec4  movaps xmmword ptr [rbp + 0x620], xmm0
+--- delete 구[705:709] 신[704:704]
+        eb729f  mov qword ptr [rbp + 0x40], rdx
+        eb72a3  movdqu xmm0, xmmword ptr [rbp + 0x28]
+        eb72a8  movdqa xmmword ptr [rbp + 0x650], xmm0
+  -     eb72b0  mov rax, qword ptr [rbp + 0x38]
+  -     eb72b4  mov qword ptr [rbp + 0x660], rax
+  -     eb72bb  mov rax, qword ptr [rbp + 0x40]
+  -     eb72bf  mov qword ptr [rbp + 0x668], rax
+--- insert 구[792:792] 신[787:788]
+        eb7468  mov r8b, 0xff
+        eb746b  xor ecx, ecx
+        eb746d  xor r9d, r9d
+  +     eb3082  nop word ptr cs:[rax + rax]
+--- replace 구[848:850] 신[844:847]
+        eb7540  mov rdx, qword ptr [rbp + 0x40]
+        eb7544  mov rax, qword ptr [rbp + 0x28]
+        eb7548  mov qword ptr [rax + rdx*8], r14
+  -     eb754c  inc rdx
+  -     eb754f  mov qword ptr [rbp + 0x40], rdx
+  +     eb316c  inc qword ptr [rbp + 0x40]
+  +     eb3170  movups xmm0, xmmword ptr [rbp + 0x28]
+  +     eb3174  movaps xmmword ptr [rbp + 0x620], xmm0
+--- delete 구[852:856] 신[849:849]
+        eb754f  mov qword ptr [rbp + 0x40], rdx
+        eb7553  movdqu xmm0, xmmword ptr [rbp + 0x28]
+        eb7558  movdqa xmmword ptr [rbp + 0x650], xmm0
+  -     eb7560  mov rax, qword ptr [rbp + 0x38]
+  -     eb7564  mov qword ptr [rbp + 0x660], rax
+  -     eb756b  mov rax, qword ptr [rbp + 0x40]
+  -     eb756f  mov qword ptr [rbp + 0x668], rax
+--- insert 구[939:939] 신[932:933]
+        eb7718  mov r8b, 0xff
+        eb771b  xor ecx, ecx
+        eb771d  xor r9d, r9d
+  +     eb3332  nop word ptr cs:[rax + rax]
+--- replace 구[995:997] 신[989:992]
+        eb77f0  mov rdx, qword ptr [rbp + 0x40]
+        eb77f4  mov rax, qword ptr [rbp + 0x28]
+        eb77f8  mov qword ptr [rax + rdx*8], r14
+  -     eb77fc  inc rdx
+  -     eb77ff  mov qword ptr [rbp + 0x40], rdx
+  +     eb341c  inc qword ptr [rbp + 0x40]
+  +     eb3420  movups xmm0, xmmword ptr [rbp + 0x28]
+  +     eb3424  movaps xmmword ptr [rbp + 0x620], xmm0
+--- delete 구[999:1003] 신[994:994]
+        eb77ff  mov qword ptr [rbp + 0x40], rdx
+        eb7803  movdqu xmm0, xmmword ptr [rbp + 0x28]
+        eb7808  movdqa xmmword ptr [rbp + 0x650], xmm0
+  -     eb7810  mov rax, qword ptr [rbp + 0x38]
+  -     eb7814  mov qword ptr [rbp + 0x660], rax
+  -     eb781b  mov rax, qword ptr [rbp + 0x40]
+  -     eb781f  mov qword ptr [rbp + 0x668], rax
+--- replace 구[1086:1087] 신[1077:1078]
+        eb79c4  mov r8b, 0xff
+        eb79c7  xor ecx, ecx
+        eb79c9  xor r9d, r9d
+  -     eb79cc  nop dword ptr [rax]
+  +     eb35de  nop 
+--- replace 구[1146:1148] 신[1137:1140]
+        eb7aab  mov rdx, qword ptr [rbp + 0x40]
+        eb7aaf  mov rax, qword ptr [rbp + 0x28]
+        eb7ab3  mov qword ptr [rax + rdx*8], r15
+  -     eb7ab7  inc rdx
+  -     eb7aba  mov qword ptr [rbp + 0x40], rdx
+  +     eb36c7  inc qword ptr [rbp + 0x40]
+  +     eb36cb  movups xmm0, xmmword ptr [rbp + 0x28]
+  +     eb36cf  movaps xmmword ptr [rbp + 0x620], xmm0
+--- delete 구[1150:1154] 신[1142:1142]
+        eb7aba  mov qword ptr [rbp + 0x40], rdx
+        eb7abe  movdqu xmm0, xmmword ptr [rbp + 0x28]
+        eb7ac3  movdqa xmmword ptr [rbp + 0x650], xmm0
+  -     eb7acb  mov rax, qword ptr [rbp + 0x38]
+  -     eb7acf  mov qword ptr [rbp + 0x660], rax
+  -     eb7ad6  mov rax, qword ptr [rbp + 0x40]
+  -     eb7ada  mov qword ptr [rbp + 0x668], rax
+--- replace 구[2029:2031] 신[2017:2020]
+        eb8afc  mov rdx, qword ptr [rbp + 0x40]
+        eb8b00  mov rax, qword ptr [rbp + 0x28]
+        eb8b04  mov qword ptr [rax + rdx*8], rsi
+  -     eb8b08  inc rdx
+  -     eb8b0b  mov qword ptr [rbp + 0x40], rdx
+  +     eb4708  inc qword ptr [rbp + 0x40]
+  +     eb470c  movups xmm0, xmmword ptr [rbp + 0x28]
+  +     eb4710  movaps xmmword ptr [rbp + 0x530], xmm0
+--- delete 구[2033:2037] 신[2022:2022]
+        eb8b0b  mov qword ptr [rbp + 0x40], rdx
+        eb8b0f  movdqu xmm0, xmmword ptr [rbp + 0x28]
+        eb8b14  movdqa xmmword ptr [rbp + 0x530], xmm0
+  -     eb8b1c  mov rax, qword ptr [rbp + 0x38]
+  -     eb8b20  mov qword ptr [rbp + 0x540], rax
+  -     eb8b27  mov rax, qword ptr [rbp + 0x40]
+  -     eb8b2b  mov qword ptr [rbp + 0x548], rax
+--- replace 구[2083:2085] 신[2068:2071]
+        eb8c0c  mov rdx, qword ptr [rbp + 0x40]
+        eb8c10  mov rax, qword ptr [rbp + 0x28]
+        eb8c14  mov qword ptr [rax + rdx*8], rsi
+  -     eb8c18  inc rdx
+  -     eb8c1b  mov qword ptr [rbp + 0x40], rdx
+  +     eb480a  inc qword ptr [rbp + 0x40]
+  +     eb480e  movups xmm0, xmmword ptr [rbp + 0x28]
+  +     eb4812  movaps xmmword ptr [rbp + 0x620], xmm0
+--- delete 구[2087:2091] 신[2073:2073]
+        eb8c1b  mov qword ptr [rbp + 0x40], rdx
+        eb8c1f  movdqu xmm0, xmmword ptr [rbp + 0x28]
+        eb8c24  movdqa xmmword ptr [rbp + 0x650], xmm0
+  -     eb8c2c  mov rax, qword ptr [rbp + 0x38]
+  -     eb8c30  mov qword ptr [rbp + 0x660], rax
+  -     eb8c37  mov rax, qword ptr [rbp + 0x40]
+  -     eb8c3b  mov qword ptr [rbp + 0x668], rax
+--- replace 구[2410:2411] 신[2392:2393]
+        eb928d  cmp cl, 2
+        eb9290  setne al
+        eb9293  movaps xmm6, xmmword ptr [rbp + 0x7e0]
+  -     eb929a  add rsp, 0x878
+  +     eb4e7e  add rsp, 0x868
+--- replace 구[2803:2804] 신[2785:2786]
+        eb9931  xor r14d, r14d
+        eb9934  mov qword ptr [rbp + 0x788], r13
+        eb993b  jmp 0x140eb9960
+  -     eb993d  nop dword ptr [rax]
+  +     eb5521  nop word ptr cs:[rax + rax]

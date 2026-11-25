@@ -1,0 +1,47 @@
+내용 바뀜  구 10b6330 (309명령 1183B) → 신 10b1d30 (309명령 1183B)  game-ai/src/game_finish.rs
+짝 근거 SLOT(1/1) · 레지스터 4 · 스택 4 · 프레임 []
+구역 09_마무리경주 · 상대 수·HP 50%/55% 이상 아군 수·초반 구조물 플래그 캐시(팀×포지션 10칸)
+* jmp | -  10b64c7  jne 0x1410b64e9 | +  10b1ec7  jne 0x1410b1ee5 | 내부 분기 대상 다름
+* jmp | -  10b6587  jne 0x1410b65a6 | +  10b1f87  jne 0x1410b1fa2 | 내부 분기 대상 다름
+--- delete 구[82:83] 신[82:82]
+       10b648e  mov qword ptr [rbp - 8], rdx
+       10b6492  xorps xmm0, xmm0
+       10b6495  movups xmmword ptr [rbp], xmm0
+  -    10b6499  mov eax, 8
+--- insert 구[102:102] 신[101:102]
+       10b64d8  call 0x1416487e0
+       10b64dd  nop 
+       10b64de  mov rax, qword ptr [rbp - 0x10]
+  +    10b1ee2  mov rcx, r12
+--- delete 구[103:104] 신[103:103]
+       10b64dd  nop 
+       10b64de  mov rax, qword ptr [rbp - 0x10]
+       10b64e2  mov rbx, qword ptr [rbp + 8]
+  -    10b64e6  mov rcx, r12
+--- insert 구[105:105] 신[104:105]
+       10b64e2  mov rbx, qword ptr [rbp + 8]
+       10b64e6  mov rcx, r12
+       10b64e9  mov qword ptr [rax + rbx*8], rdi
+  +    10b1eed  mov rbx, qword ptr [rbp + 8]
+--- delete 구[133:134] 신[133:133]
+       10b654f  mov qword ptr [rbp - 8], rax
+       10b6553  xorps xmm0, xmm0
+       10b6556  movups xmmword ptr [rbp], xmm0
+  -    10b655a  mov eax, 8
+--- replace 구[137:138] 신[136:137]
+       10b655f  xor r9d, r9d
+       10b6562  lea r12, [rbp - 0x10]
+       10b6566  xor r13d, r13d
+  -    10b6569  nop dword ptr [rax]
+  +    10b1f68  nop dword ptr [rax + rax]
+--- insert 구[155:155] 신[154:155]
+       10b659e  mov rax, qword ptr [rbp - 0x10]
+       10b65a2  mov r9, qword ptr [rbp + 8]
+       10b65a6  mov qword ptr [rax + r9*8], rdi
+  +    10b1faa  mov r9, qword ptr [rbp + 8]
+--- replace 구[169:170] 신[169:170]
+       10b65d1  xor r10d, r10d
+       10b65d4  mov rdi, qword ptr [rbp - 0x40]
+       10b65d8  jmp 0x1410b65f5
+  -    10b65da  nop word ptr [rax + rax]
+  +    10b1fde  nop 

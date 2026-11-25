@@ -1,0 +1,4 @@
+내용 바뀜  구 1e92fe0 (270명령 1148B) → 신 1bd6e00 (270명령 1148B)  (공용 헬퍼) game-core/simulation/entity.rs
+짝 근거 SKEL · 레지스터 0 · 스택 0 · 프레임 []
+구역 14_공용헬퍼 · 개체 최종 능력치(stat_cached) 다시 계산 — stat_dirty 일 때
+* disp | -  1e9334c  mov r14, qword ptr [rax + 0x21440] | +  1bd716c  mov r14, qword ptr [rax + 0x21410] | 21440→21410

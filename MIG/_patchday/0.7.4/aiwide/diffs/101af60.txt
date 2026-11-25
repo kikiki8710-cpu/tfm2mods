@@ -1,0 +1,163 @@
+내용 바뀜  구 101af60 (2312명령 10864B) → 신 1016910 (2318명령 10912B)  game-ai/src/plan/sub_plan/death_battle.rs
+짝 근거 SLOT(1/1) · 레지스터 101 · 스택 85 · 프레임 []
+구역 05_서브플랜 · DeathMatchBattle 서브플랜(DeathBattleSubPlan) 소행동 후보 만들기 — 회피·흩어지기·간격 유지(16방향 위치평가)·물러나기·추격·스킬
+* jmp | -  101b087  jne 0x14101b0a3 | +  1016a27  jne 0x141016a3f | 내부 분기 대상 다름
+* jmp | -  101b47e  jne 0x14101b49a | +  1016e1e  jne 0x141016e36 | 내부 분기 대상 다름
+* jmp | -  101c0ae  jne 0x14101c0ca | +  1017a6e  jne 0x141017a86 | 내부 분기 대상 다름
+* jmp | -  101c342  jne 0x14101c041 | +  1017d11  jne 0x1410179eb | 내부 분기 대상 다름
+* jmp | -  101c34d  je 0x14101c3b6 | +  1017d1c  je 0x141017d8c | 내부 분기 대상 다름
+* jmp | -  101c46b  jne 0x14101c041 | +  1017e56  jne 0x1410179eb | 내부 분기 대상 다름
+--- delete 구[47:48] 신[47:47]
+       101b044  mov qword ptr [rbp + 0x60], 8
+       101b04c  mov qword ptr [rbp + 0x68], rax
+       101b050  movups xmmword ptr [rbp + 0x70], xmm0
+  -    101b054  mov eax, 8
+--- replace 구[51:52] 신[50:51]
+       101b059  xor edx, edx
+       101b05b  lea rbx, [rbp + 0x60]
+       101b05f  xor r14d, r14d
+  -    101b062  nop word ptr cs:[rax + rax]
+  +    1016a0d  nop dword ptr [rax]
+--- insert 구[68:68] 신[67:68]
+       101b09b  mov rax, qword ptr [rbp + 0x60]
+       101b09f  mov rdx, qword ptr [rbp + 0x78]
+       101b0a3  mov qword ptr [rax + rdx*8], r15
+  +    1016a47  mov rdx, qword ptr [rbp + 0x78]
+--- replace 구[108:109] 신[108:109]
+       101b148  movabs rdx, 0x1fffffffffffffff
+       101b152  and rdx, rcx
+       101b155  mov rcx, r10
+  -    101b158  nop dword ptr [rax + rax]
+  +    1016afc  nop dword ptr [rax]
+--- replace 구[224:225] 신[224:225]
+       101b38f  sub r12, rdx
+       101b392  mov r13d, 0x1e
+       101b398  jmp 0x14101b3b6
+  -    101b39a  nop word ptr [rax + rax]
+  +    1016d38  nop dword ptr [rax + rax]
+--- delete 구[267:268] 신[267:267]
+       101b445  mov qword ptr [rbp + 0x68], rax
+       101b449  xorps xmm0, xmm0
+       101b44c  movups xmmword ptr [rbp + 0x70], xmm0
+  -    101b450  mov eax, 8
+--- replace 구[271:272] 신[270:271]
+       101b455  xor edx, edx
+       101b457  lea r13, [rbp + 0x60]
+       101b45b  xor edi, edi
+  -    101b45d  nop dword ptr [rax]
+  +    1016df7  nop word ptr [rax + rax]
+--- insert 구[289:289] 신[288:289]
+       101b492  mov rax, qword ptr [rbp + 0x60]
+       101b496  mov rdx, qword ptr [rbp + 0x78]
+       101b49a  mov qword ptr [rax + rdx*8], r14
+  +    1016e3e  mov rdx, qword ptr [rbp + 0x78]
+--- replace 구[321:322] 신[321:322]
+       101b539  mov qword ptr [rbp + 0x1a0], r12
+       101b540  mov qword ptr [rbp + 0x190], 0
+       101b54b  jmp 0x14101b554
+  -    101b54d  nop dword ptr [rax]
+  +    1016ef1  nop word ptr cs:[rax + rax]
+--- insert 구[608:608] 신[608:609]
+       101ba05  call qword ptr [r8 + 0x228]
+       101ba0c  nop 
+       101ba0d  mov rbx, rax
+  +    10173bf  mov rbx, rax
+--- replace 구[674:675] 신[675:676]
+       101bb4b  xor r13d, r13d
+       101bb4e  xor ebx, ebx
+       101bb50  mov rdi, qword ptr [rbp + 0x1f0]
+  -    101bb57  nop word ptr [rax + rax]
+  +    1017509  nop dword ptr [rax]
+--- delete 구[916:917] 신[917:917]
+       101bf9e  cmp dword ptr [rdx + 0x4b8], -1
+       101bfa5  jne 0x14101c1e4
+       101bfab  mov eax, 0x4e20
+  -    101bfb0  mov r11, qword ptr [rbp + 0x1f0]
+--- delete 구[921:922] 신[921:921]
+       101bfba  ja 0x14101c329
+       101bfc0  movsxd rax, dword ptr [r11 + 0x468]
+       101bfc7  test rax, rax
+  -    101bfca  mov r8, qword ptr [rbp + 0x218]
+--- insert 구[930:930] 신[929:930]
+       101bff1  mul rcx
+       101bff4  mov rcx, rdx
+       101bff7  shr rcx, 2
+  +    101799e  mov r9, qword ptr [rbp + 0x1a8]
+--- insert 구[943:943] 신[943:944]
+       101c030  add r13, 0x1f40
+       101c037  cmp r15b, 1
+       101c03b  je 0x14101c348
+  +    10179eb  mov rax, qword ptr [rbp + 0x218]
+--- insert 구[946:946] 신[947:948]
+       101c041  mov rax, qword ptr [r8 + 0x658]
+       101c048  mov qword ptr [rbp + 0x170], rax
+       101c04f  mov r12, qword ptr [r8 + 0x660]
+  +    1017a07  mov rax, qword ptr [rbp + 0x210]
+--- delete 구[954:955] 신[956:956]
+       101c076  mov qword ptr [rbp + 0x68], rax
+       101c07a  xorps xmm0, xmm0
+       101c07d  movups xmmword ptr [rbp + 0x70], xmm0
+  -    101c081  mov eax, 8
+--- replace 구[958:959] 신[959:960]
+       101c086  xor edx, edx
+       101c088  lea rsi, [rbp + 0x60]
+       101c08c  xor edi, edi
+  -    101c08e  nop 
+  +    1017a41  nop word ptr cs:[rax + rax]
+--- insert 구[976:976] 신[977:978]
+       101c0c2  mov rax, qword ptr [rbp + 0x60]
+       101c0c6  mov rdx, qword ptr [rbp + 0x78]
+       101c0ca  mov qword ptr [rax + rdx*8], r14
+  +    1017a8e  mov rdx, qword ptr [rbp + 0x78]
+--- replace 구[989:990] 신[991:992]
+       101c0f8  mov rdi, r8
+       101c0fb  xor ecx, ecx
+       101c0fd  xor eax, eax
+  -    101c0ff  nop 
+  +    1017ac3  nop word ptr cs:[rax + rax]
+--- insert 구[1055:1055] 신[1057:1058]
+       101c215  and rcx, 0xfffffffffffffff0
+       101c219  add rcx, rax
+       101c21c  add rcx, 0x10
+  +    1017bf1  mov rdx, r10
+--- replace 구[1057:1058] 신[1060:1061]
+       101c21c  add rcx, 0x10
+       101c220  call qword ptr [r8 + 0x228]
+       101c227  nop 
+  -    101c228  mov r8, qword ptr [rbp + 0x1f0]
+  +    1017bfc  mov r8, rbx
+--- insert 구[1127:1127] 신[1130:1131]
+       101c367  shr r8, 0x3f
+       101c36b  sar rdx, 7
+       101c36f  add r8, rdx
+  +    1017d41  mov r11, qword ptr [rbp + 0x210]
+--- insert 구[1143:1143] 신[1147:1148]
+       101c3ab  call 0x141e6f6e0
+       101c3b0  nop 
+       101c3b1  jmp 0x14101cb11
+  +    1017d8c  mov rax, qword ptr [rbp + 0x218]
+--- insert 구[1145:1145] 신[1150:1151]
+       101c3b1  jmp 0x14101cb11
+       101c3b6  mov r14, qword ptr [r8 + 0x658]
+       101c3bd  mov rdi, qword ptr [r8 + 0x660]
+  +    1017da1  mov rcx, qword ptr [rbp + 0x210]
+--- insert 구[1178:1178] 신[1184:1185]
+       101c436  mov r8, rax
+       101c439  jmp 0x14101cad7
+       101c43e  mov rcx, qword ptr [r11 + 0x678]
+  +    1017e29  mov r9, qword ptr [rbp + 0x1a8]
+--- delete 구[1314:1315] 신[1321:1321]
+       101c6a3  lea r14, [r8 + 0x110]
+       101c6aa  mov rax, qword ptr [r8 + 0x100]
+       101c6b1  jmp 0x14101c6e5
+  -    101c6b3  nop word ptr cs:[rax + rax]
+--- insert 구[1612:1612] 신[1618:1619]
+       101cc3c  call 0x143f59393
+       101cc41  inc rsi
+       101cc44  mov qword ptr [rbp + 0x210], rsi
+  +    101862b  add rbx, 0x5b8
+--- delete 구[1613:1614] 신[1620:1620]
+       101cc41  inc rsi
+       101cc44  mov qword ptr [rbp + 0x210], rsi
+       101cc4b  mov rcx, qword ptr [rbp + 0x218]
+  -    101cc52  add rcx, 0x5b8

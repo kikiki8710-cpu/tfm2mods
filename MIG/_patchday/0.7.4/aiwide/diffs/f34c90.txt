@@ -1,0 +1,28 @@
+내용 바뀜  구 f34c90 (162명령 667B) → 신 f304f0 (159명령 657B)  game-ai/src/simulation/entity.rs
+짝 근거 SLOT(1/1) · 레지스터 0 · 스택 4 · 프레임 []
+구역 13_그밖 · 나 혼자서 1초 안에 잡을 수 있는, 150000 밖~250000 안의 보이는 적(거르기 술어)
+--- replace 구[123:125] 신[123:124]
+        f34e73  mov rdx, qword ptr [rbp + 0x40]
+        f34e77  mov rax, qword ptr [rbp + 0x28]
+        f34e7b  mov qword ptr [rax + rdx*8], r15
+  -     f34e7f  inc rdx
+  -     f34e82  mov qword ptr [rbp + 0x40], rdx
+  +     f306df  inc qword ptr [rbp + 0x40]
+--- replace 구[126:131] 신[125:128]
+        f34e7f  inc rdx
+        f34e82  mov qword ptr [rbp + 0x40], rdx
+        f34e86  movups xmm0, xmmword ptr [rbp + 0x28]
+  -     f34e8a  movaps xmmword ptr [rbp], xmm0
+  -     f34e8e  mov rax, qword ptr [rbp + 0x38]
+  -     f34e92  mov qword ptr [rbp + 0x10], rax
+  -     f34e96  mov rax, qword ptr [rbp + 0x40]
+  -     f34e9a  mov qword ptr [rbp + 0x18], rax
+  +     f306e7  movaps xmmword ptr [rbp - 0x20], xmm0
+  +     f306eb  movups xmm0, xmmword ptr [rbp + 0x38]
+  +     f306ef  movaps xmmword ptr [rbp - 0x10], xmm0
+--- replace 구[142:143] 신[139:140]
+        f34ec4  mov qword ptr [rsp + 0x48], r14
+        f34ec9  lea rax, [rbp - 0x20]
+        f34ecd  mov qword ptr [rsp + 0x28], rax
+  -     f34ed2  mov rax, rbp
+  +     f30727  lea rax, [rbp - 0x20]

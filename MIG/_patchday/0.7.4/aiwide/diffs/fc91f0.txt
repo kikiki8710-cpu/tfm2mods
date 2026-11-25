@@ -1,0 +1,36 @@
+내용 바뀜  구 fc91f0 (300명령 1180B) → 신 fc4b80 (300명령 1196B)  game-ai/src/game_finish.rs
+짝 근거 SLOT(4/4) · 레지스터 0 · 스택 0 · 프레임 []
+구역 09_마무리경주 · 넥서스 공격 판정용 관측 묶음 F(상대 수·건강 아군 수·라인 진행 강/약·초반 포탑)
+* jmp | -   fc94c7  jne 0x140fc94e9 | +   fc4e57  jne 0x140fc4e75 | 내부 분기 대상 다름
+--- delete 구[162:163] 신[162:162]
+        fc9495  mov qword ptr [rbp + 8], r15
+        fc9499  xorps xmm0, xmm0
+        fc949c  movups xmmword ptr [rbp + 0x10], xmm0
+  -     fc94a0  mov eax, 8
+--- replace 구[166:167] 신[165:166]
+        fc94a5  xor r14d, r14d
+        fc94a8  mov rcx, rbp
+        fc94ab  xor r15d, r15d
+  -     fc94ae  nop 
+  +     fc4e39  nop dword ptr [rax]
+--- delete 구[181:182] 신[180:180]
+        fc94d5  mov r9b, 1
+        fc94d8  call 0x1416487e0
+        fc94dd  nop 
+  -     fc94de  mov rax, qword ptr [rbp]
+--- insert 구[184:184] 신[182:183]
+        fc94de  mov rax, qword ptr [rbp]
+        fc94e2  mov r14, qword ptr [rbp + 0x18]
+        fc94e6  mov rcx, r12
+  +     fc4e75  mov rax, qword ptr [rbp]
+--- insert 구[185:185] 신[184:185]
+        fc94e2  mov r14, qword ptr [rbp + 0x18]
+        fc94e6  mov rcx, r12
+        fc94e9  mov qword ptr [rax + r14*8], r13
+  +     fc4e7d  mov r14, qword ptr [rbp + 0x18]
+--- replace 구[199:200] 신[199:200]
+        fc9517  xor esi, esi
+        fc9519  xor r15d, r15d
+        fc951c  jmp 0x140fc9531
+  -     fc951e  nop 
+  +     fc4eb2  nop word ptr cs:[rax + rax]

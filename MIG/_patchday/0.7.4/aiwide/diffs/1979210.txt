@@ -1,0 +1,19 @@
+내용 바뀜  구 1979210 (172명령 639B) → 신 1befab0 (171명령 638B)  (공용 헬퍼) debug/stats.rs
+짝 근거 SLOT(4/4) · 레지스터 1 · 스택 1 · 프레임 []
+구역 14_공용헬퍼 · 디버그 전역 계수기 표에 값 더하기(문자열+번호 열쇠)
+* jmp | -  1979457  jmp 0x1419793e0 | +  1befcf3  jmp 0x141befc57 | 내부 분기 대상 다름
+--- delete 구[144:148] 신[144:144]
+       1979420  pop r15
+       1979422  pop rbp
+       1979423  ret 
+  -    1979424  mov rax, qword ptr [rbp - 8]
+  -    1979428  mov qword ptr [rbp - 0x30], rax
+  -    197942c  mov qword ptr [rbp - 0x28], 0
+  -    1979434  mov qword ptr [rbp - 0x20], r13
+--- insert 구[155:155] 신[151:154]
+       1979448  lea rax, [rip + 0x3e8fbf9]
+       197944f  mov qword ptr [rbp - 0x38], rax
+       1979453  mov rsi, qword ptr [rbp - 0x18]
+  +    1befce3  mov qword ptr [rbp - 0x30], rax
+  +    1befce7  mov qword ptr [rbp - 0x28], 0
+  +    1befcef  mov qword ptr [rbp - 0x20], r13

@@ -1,0 +1,25 @@
+내용 바뀜  구 fd9950 (329명령 1321B) → 신 fd5300 (328명령 1321B)  game-ai/src/plan/big_plan/defense_nexus.rs
+짝 근거 SLOT(3/3) · 레지스터 2 · 스택 2 · 프레임 []
+구역 04_큰플랜 · 라인 방어 필요 판정: 불리한 라인의 우리 포탑 근처 적 챔피언 수 (5v5 모드만)
+* jmp | -   fd9bb7  jne 0x140fd9bd6 | +   fd5557  jne 0x140fd5572 | 내부 분기 대상 다름
+--- delete 구[136:137] 신[136:136]
+        fd9b7c  mov qword ptr [rbp - 0x18], rax
+        fd9b80  xorps xmm0, xmm0
+        fd9b83  movups xmmword ptr [rbp - 0x10], xmm0
+  -     fd9b87  mov eax, 8
+--- delete 구[140:141] 신[139:139]
+        fd9b8c  xor r15d, r15d
+        fd9b8f  lea r12, [rbp - 0x20]
+        fd9b93  xor edi, edi
+  -     fd9b95  nop word ptr cs:[rax + rax]
+--- insert 구[158:158] 신[156:157]
+        fd9bce  mov rax, qword ptr [rbp - 0x20]
+        fd9bd2  mov r15, qword ptr [rbp - 8]
+        fd9bd6  mov qword ptr [rax + r15*8], r13
+  +     fd557a  mov r15, qword ptr [rbp - 8]
+--- replace 구[191:192] 신[190:191]
+        fd9c46  xor r14d, r14d
+        fd9c49  xor esi, esi
+        fd9c4b  jmp 0x140fd9cb6
+  -     fd9c4d  nop dword ptr [rax]
+  +     fd55f1  nop word ptr cs:[rax + rax]

@@ -1,0 +1,143 @@
+﻿종류,rva_0.7.3,rva_0.7.4,대조표 칸,전술,이름
+owner,e49040,e44c70,같음,liner_roam_call_chance liner_roam_self_hp roam_retry_extra_seconds same_lane_gank_retry_seconds,플랜 중재 본체 ① 입구(데스매치·단일 라인·일반) · 재평가 플래그 · 기지 방어 표지 · 팀 라인 배정 · 서폿 짝 · 전투 전 플랜 저장
+owner,e70890,e6c4c0,같음,shared_battle_role_markers,팀이 이미 모인 교전의 집중 대상으로 바꾸기
+owner,e72460,e6e090,같음,base_battle_call_range enemy_approach_engage_range pre_gank_enemy_check_range pre_gank_engage_profile,교전 제안 본체(귀환 결심·다이브 기록·추격 명단 + 합류/응전/다이브/주변/방어/솔로킬 제안)
+owner,e7b370,e76fa0,같음,relay_undying_limit_centiseconds,다른 포지션의 수리(태그 7) 신호 받아 팀 목표 Repair 로 바꾸고 ForcePassive 로 전환(사유 22)
+owner,e7d360,e78f90,같음,battle_call_response_seconds,팀 신호(전투·도움·다이브 콜) 처리: 대상 반영·교전 플랜 제안·아군 전역 궁극기 예약
+owner,e7e380,e79fb0,같음,gank_call_accept_hp gank_call_rng lane_call_travel_seconds,팀 채팅 명령 11칸 분기: 실종·전투/다이브/도움 콜·전투 중단·라인 갱 콜·갱 취소
+owner,e8b3f0,e87020,같음,support_roam_adc_min_hp,"라인을 잠깐 비워도 되나(라인 상태 판정, 결과 3바이트)"
+owner,e8c260,e87e90,같음,liner_roam_lane_healthy_hp,라인 구역 안 아는 적 수 ≤ 그 라인에 Line 계획인 HP 41% 이상 아군 수
+owner,eaa610,ea6240,같음,objective_power_allowance,오브젝트 경합 HP% 비교(아군 HP%합+200 ≥ 적 HP%합+보너스?)
+owner,eae5d0,eaa1f0,같음,nexus_finish_start_range,넥서스 공성 근접 판정 — siege_kind Focus(2) ∧ 팀 목표 Nexus 이고 적 넥서스·적 넥서스 포탑 하나에서 25만 안
+owner,ebc0e0,eb7cd0,내용 바뀜,lane_superiority_profile,"팀 오브젝트 목표 처리기 본체(세르펜·모르가드 슬롯 닫기, 적 계획 이력·피해율 기억, window_intent Idle/Prep/Trade/Play, 갱킹→Dive, 귀환 교체, 초반 세르펜, 재평가·디스패치)"
+owner,ec0c40,ebc550,같음,push_sustain_margin push_sustain_min_healthy,"팀 목표(TeamPlan.objective +0xEE6)별 유지·포기 판정과, 목표가 없을 때 새 팀 목표·귀환 고르기"
+owner,ec7e20,ec3730,내용 바뀜,mia_notice_caution_profile,팀 플랜 코어 갱신: 목표 유효성 + 신호 큐 정리 + 캠프·에픽 타이머 + 적 실종 경보 (앞에 저체력·정체 감사 로그)
+owner,ed2280,ecdb10,내용 바뀜,chase_speed_ratio,"데스매치 전투(DeathMatchBattle, 큰 플랜 6) 매 평가 본체 — 적 우물 보류·팀 목표 이탈·대상 선택·다이브 판정·세부 행동(sub_goal) 결정"
+owner,edd0d0,ed8960,같음,objective_lane_pressure_profile,후보 라인 중 점수가 가장 낮은 라인 고르기
+owner,eeea10,eea2a0,같음,ambush_engage_radius,숨기 계획: 지정 칸 250000 안의 아는 적 챔피언 중 내 챔피언에 가장 가까운 대상(접기 나머지)
+owner,ef1300,eecb90,같음,early_gank_target_min_hp,"아는 적 중 A 250000 안·HP% 40 이상·구역 밖의, B 에 가장 가까운 적(갱 대상)"
+owner,efa9c0,ef6250,같음,same_lane_partner_radius,같은 라인을 맡은 다른 아군이 나와 가깝거나 라인 앞 지점에 있나
+owner,f03f20,eff7b0,같음,line_defense_approval_profile,라인 방어 공격·스킬 후보 제거 술어(비챔피언 대상): 포탑 위험·서 있을 자리 위험·2초 안 사망 위험이면 1(제거)
+owner,f11fc0,f0d850,같음,candidate_move_budget_margin,적 챔피언 평타·스킬1·스킬2 후보 + 아군·자기 스킬 후보 모으기(battle_action)
+owner,f432e0,f3eb40,같음,lane_attack_move_allowance,라인 방어 서브플랜 본체 — 도주 관문·공격 후보 수집·네 번 거르기(판단력 T)·무작위 하나(실수)·추격/도주/자리잡기 후보·포탑 표적 후퇴·최종 후보 목록
+owner,f4ab00,f46360,같음,movement_skill_period_margin,경로 따라가기 입력(경유점 진행 + 이동 기술 후보 점수 최대) — 귀환 판단 없는 판
+owner,f620c0,f5d920,같음,movement_skill_period_margin,경로 따라가기 입력(PathFinder::get_input) — 귀환 판단 + 경유점 진행 + 걷기/이동 스킬(스킬1·2·궁·이속 버프) 후보 중 실효 속도 최대
+owner,f7a650,f75eb0,같음,gank_candidate_margin gank_reevaluate_seconds gank_travel_deadline jg_gank_hp_floor jg_gank_hp_start,"정글러 라인 갱(LineGank 10) 결정 — 최근 적 목격 노드·우리 포탑 상태·인원·이동시간, 실패 시 f7cca0 로 넘김"
+owner,f7bbb0,f77410,같음,gank_lane_tower_wave_profile,라인 a6 갱 안전 관문: 가장 가까운 아는 적·라인 아군 수·적 구조물 근접·라인 미니언 상태(L676)
+owner,f7d4c0,f78d20,같음,camp_time_margin_profile,PassiveJungle 출력: 캠프 위험·매복 유지 판정 후 tag 3/7/0(L246)
+owner,f82c40,f7e4a0,같음,gank_abort_hp gank_abort_tower,갱커 진행 점검: HP 41% 미만·떠나온 라인(roam_from) 우리 포탑과 미니언 교전·기한·갱 지점 도착(L86)
+owner,f87090,f828f0,같음,structure_retreat_keep_hp,"SmallActionTrace 한 걸음 — 목표 점(가로채기·마지막 목격), key 별 경로 재사용/재생성, 포탑 후퇴·avoid_unnecessary_tower 전환, 따라가기 입력"
+owner,f8ff50,f8b7a0,같음,camp_deadline_arrival_seconds,캠프가 다시 생기기(리젠) 전에 도착하나 — 참이면 가도 아직 비어 있음(L1635)
+owner,f92510,f8dd60,같음,jungle_safe_radius,한 점 반경 150000 안에 상대 비정글러(포지션 0·2·3·4)가 있나(L1276)
+owner,f93710,f8ef60,같음,jungle_stop_hp,체력%와 회복 수단 유무로 80/70/0 귀환 점수(L1106)
+owner,f93980,f8f1d0,같음,bot_duo_partner lane_call_travel_seconds,"라인 갱 진입 허용(이미 그 라인 구역 아님·10초 안 도착·원딜/서폿 짝 확인, L493)"
+owner,fb6810,fb21a0,같음,boss_poke_damage_factor,"세르펜 견제 서브플랜 소행동 후보 생성: 피해야 하면 빈 목록, 세르펜 두 방 위험이면 대상 없는 기술만, 아니면 전투 후보"
+owner,fb8110,fb3aa0,같음,boss_poke_damage_factor,세르펜 견제 이동 후보 만들기(serpen_poke L33): 도망·세르펜 주변 맴돌기·세르펜 구역 대기
+owner,fc8fe0,fc4970,같음,enemy_base_allies_radius,존재하는 아군 전원이 상대 넥서스 600000 안에 있는가
+owner,fcfc90,fcb630,같음,hazard_avoid_padding,이동 목표 보정 - 적 우물 L자 구역 탈출 투영 + 적 투사체·장판 밀어내기 벡터
+owner,fd41a0,fcfb40,내용 바뀜,base_defense_min_enemies,본진 방어 4신호 묶음(늦음·라인 적 근접·넥서스 노리는 미니언·라인 적 수) + 팀별 캐시
+owner,fd8a10,fd43c0,같음,defense_leave_hp,넥서스 방어 중 그 챔피언이 회복(귀환)해야 할 만큼 HP 가 낮은가
+owner,fddb90,fd9540,같음,epic_final_allies_min,모르가드(에픽) 출동 최종 판정 — 대기 지점·에픽 근처 아군/적 수와 기량 지터
+owner,1012280,100dc30,같음,boss_reposition_improvement,에픽(모르가드)·세르펜 사냥 서브 플랜 본체 — 위험 Recall·일반 후보 P·진입점 분산·사거리 안 재배치·위협 RunAway·P 재배치
+owner,101af60,1016910,내용 바뀜,ally_spacing_radius,DeathMatchBattle 서브플랜(DeathBattleSubPlan) 소행동 후보 만들기 — 회피·흩어지기·간격 유지(16방향 위치평가)·물러나기·추격·스킬
+owner,101dd60,1019740,같음,battle_move_candidate_penalty,DeathBattleSubPlan(데스매치 큰 플랜 6) 소행동 후보 점수: 공통 점수 + 행동 종류별 보정
+owner,1028780,1024160,같음,weak_team_finish_caution,집중 공성(Focus) 시작 판정: 판단력으로 늘린 넥서스 파괴 시각 + 여유 < 우리 공격대 전멸 시각
+owner,1038a00,10343e0,같음,line_chase_retreat_hp line_chase_target_guard_hp,"이 경로로 가면 적 포탑에 맞을 자리인가(포탑 탈출 필요, path_needs_tower_escape)"
+owner,10391a0,1034b80,같음,tower_tank_hits,포탑 공략 때 포탑을 맞아 줄 아군(탱 담당) 고르기 → Option<아군 id>
+owner,103dc40,1039620,같음,basic_trade_hp_divisor,적 구조물을 기본 공격해도 되나(탱 담당·미니언 방패·맞교환)
+owner,103e1e0,1039bc0,같음,purchase_recall_threat_memory purchase_recall_threat_radius purchase_recall_walk_ticks,"귀환 관문(home_gate) — 기지 안이면 참, 밖이면 최근 메모·invisible_tick·귀환 거리·주변 상대 위협으로 판정"
+owner,1046910,10422f0,같음,skill_arrival_prediction_margin,"스킬 쏘기 직전 거리 판정 — 투사체 방향/지점 스킬이 빗나갈 거리면 거짓(더 다가감), 쏴도 되면 참"
+owner,104a040,1045a20,같음,lowhp_ult_bonus_low,"도주 방어 CC 가산점 (로그 이름 battle: runaway_defensive_cc_bonus, 0 또는 53~160)"
+owner,10519d0,104d3b0,같음,other_lane_collapse_profile,"라인 푸시 제동(다른 라인 붕괴 · 건강 인원 열세 · 구역 교전 불리) — 1이면 제동, dl=사유"
+owner,10520b0,104da90,같음,push_start_base,후반 푸시 라인 고르기(라인 0~2 / 0xFF)
+owner,1053180,104eb60,같음,lane_opportunity_own_min,라인 기회 관문(이 라인 푸시를 열 수 있나)
+owner,1053690,104f070,같음,pickoff_hp_bands,상대가 한 명만 있는 고립 라인을 찾아 노릴 라인 고르기(점수 최대)
+owner,105c3e0,1057dc0,같음,near_ally_link_margin,넥서스 콜 중 추격 대상 허용 판정(뒤로 쫓기 막기)
+owner,105f3d0,105adb0,같음,chase_speed_ratio,1:1 교전 큰 플랜(SinglePlanBattle) 본체: 우물·기한·도움 콜 → 끝낼지 → 대상 고르기 → 다이브 검사 → 말단 도우미
+owner,1062d10,105e6f0,같음,boss_respawn_wait_seconds,에픽(모르가드) 견제 플랜 끝내기/시작 불가 판정(epic hunt_and_poke L235)
+owner,10ce320,10c9d20,같음,battle_reposition_distance_scale battle_risk_retreat_threshold combat_avoid_count_margin combat_avoid_hp,Battle 서브플랜 소행동 후보 만들기(적 시전 위협 후퇴·재배치·추적·카이팅·포탑 끼고 퇴각·포탑 공격·전면 후퇴)
+owner,10ead20,10e6720,같음,lane_defense_support_margin,적 위협 평가(포지셔닝 기반 난수 흔들림): 적 추격(Trace) 후보 만들기 + 「적이 나를 칠 거리」 두 표지
+owner,110e1c0,1109bc0,같음,battle_move_candidate_penalty champion_ultimate_waste_penalty tracked_target_chase_bonus,교전(Battle) 서브플랜의 소행동 후보 점수(battle.rs L741)
+owner,111b4d0,1117330,같음,boss_poke_damage_factor,에픽 견제 후보 목록(L178): L110 관문 → 에픽 위험 판정 → (보이면) 위험별 후보 + 80000 안 적 소환물 후보
+owner,111ce10,1118c70,같음,lane_attack_move_allowance,라인 대기(line_wait L162) 후보 목록: 기지 쪽 도주 1개 + battle_action·라인 미니언·근처 적 소환물 후보 + 가까운 적 구조물 평타 + battle_ally_action
+owner,1121b50,111d9b0,같음,boss_poke_damage_factor,에픽(모르가드) 견제 이동 후보 만들기(epic_poke L101): 도망·에픽 주변 맴돌기·에픽 구역(7) 대기
+owner,112d740,11295a0,같음,structure_skill_bonus,넥서스 공격(attack_nexus L179) 후보 점수: 상호작용 점수 + Attack/Skill/Skill2 행동 점수(+스킬이 포탑 대상이면 3)
+owner,112da30,1129890,같음,base_defense_hold_dmg_ratio base_defense_hold_nexus_hp base_defense_hold_retreat_hp,넥서스 방어(defense_nexus L30) 후보 목록: 요청 대상 Trace → 도주 판정 2단 → 방어 지점 Around·battle_action·근처 적·구조물 평타 후보
+owner,11302c0,112c120,같음,ambush_engage_radius ambush_wait_accept_radius,숨기(hide) 서브 플랜 본체 — 숨을 칸으로 이동·건너가기 지점 경유·AroundBush·정글 몹 처치 기회 공격 후보
+owner,11324c0,112e320,같음,lane_wait_front_minion_distance,"라인 대기(LineWaitSubPlan) 서브 플랜 본체 — 미니언 상태 개체가 앵커보다 넥서스 쪽이거나 앵커 180000 안이거나 at_tower 면 앵커 Around 후보, 아니면 그 미니언 경로에서 180000 뒤 지점을 AroundPosition 후보로 만들어 line_wait L162 에 넘김"
+owner,113ba50,11379b0,같음,lane_assign_hp,라인 후보 한 명 승인(제외 아님 · 포지션 0/2/3 · 모드 허용 · 라인 첫 포탑 하나 없음 · 귀환 중 아님 · HP 30% 이상)
+owner,113e6a0,113a600,같음,lane_retreat_final,single_line 후퇴 여부 판정(out+0x18 바이트)
+owner,1140be0,113cb40,같음,lane_retreat_final,passive_line 후퇴(귀환) 판정 — 이유 코드 1~11 + 점수(≥50) 후퇴 0xC/0xD
+owner,1148ad0,1144a30,같음,active_recall_slack_profile,ActiveRecall 큰 플랜 끝났나(마무리 경주 비교·넥서스 목표 예외)
+owner,114bf20,1147e80,같음,lane_exchange_advantage_ticks,라인 대상 슬롯 고르기(Strategy.object_buildup 갈래 · 기본 라인 · 1:1 생존시간 비교 · 114fa40 후보)
+owner,1174ab0,1170a10,같음,tower_chase_own_hp,타워 밑 추격 위험 판정(아군 수·HP%·처치 가능으로 후보 거부)
+owner,118caa0,1188a00,같음,boss_respawn_wait_seconds,SerpenHuntAndPoke 큰 플랜 끝났나(세르펜 근처 적·몬스터·리젠 시간)
+owner,11a4e10,11a0d70,같음,front_ally_risk_scale position_isolation_risk_percent,"위치 평가 본체 - 점(x,y)에 서는 위험·이득 점수 계산(position_eval_at_uncached)"
+owner,11b15e0,11ad540,같음,wave_position_risk_divisor,"위치 평가 래퍼 — 점(x,y)·목적(position_eval_purpose)별 위험/이득 56B 결과(두 겹 캐시 + 미니언 위험 + 지원 합산 + 목적 보정 + 결정적 흔들림)"
+owner,11b2fb0,11aef10,같음,battle_skill_safety_margin,"후보 칸 주변 위험 전무 판정(position_risk_all_zero_near) — 1=안전, 0=위험원 있음"
+owner,11b7270,11b31d0,같음,minion_damage_ratio,주변 적 미니언 위험을 HP 비율로 걸러 내기
+owner,11b9e40,11b5da0,같음,support_minion_block,라인 미니언 위치 소행동(8) 후보 240B 레코드 만들기 — 점수 최고 적 미니언·지금 쓸 수 있는 칸이 이미 닿으면 거부·때릴 자리
+owner,11ba1d0,11b6130,같음,lane_attack_move_allowance,라인 미니언 기본공격·스킬1·스킬2 후보 240B 레코드 수집(태그 0xC/0xD/0xE)
+owner,11cd9c0,11c9920,같음,self_risk_ignore_hp,Trace 간이 거부 판정 — 닿기 전에 죽음 / 귀환 중이라 못 잡음이면 감점값을 돌려줌
+owner,11cf0c0,11cb020,같음,combat_retreat_hp crowd_retreat_weight,소행동 하나의 상호작용 점수(interaction_score): 도망·주변·추격·평타/스킬
+owner,11d1b20,11cda80,같음,support_cap_multiplier support_zero_net_penalty,자기 대상(내가 나에게 쓰는) 기술 가치: 버프+회복·보호막+구조 아군+표식+광역 회복+부가 − 비용
+owner,11d2fb0,11cef10,같음,kill_bonus_cap,적 대상 기술 가치(딜 가치·킬 보너스 3단·CC 후속/방어/도발·CC+누킹·효과 가치·광역 합)
+owner,11d78f0,11d3850,같음,combat_retreat_hp,라인 수비 소행동 후보의 사전 거부(action_score L1285)
+owner,11dc780,11d86e0,같음,buff_arrival_value_seconds forward_damage_credit_percent self_risk_ignore_hp support_cap_multiplier support_zero_net_penalty unseen_self_risk_divisor,기술(효과+대상) 점수 합성 — 거절·위험 벌점·적/아군/자기 가치
+호출자,e473b0,e42fe0,같음,jungle_stop_hp,라인 배정 거부 판정(참 = 이 라인으로 가지 말라)
+호출자,e49040,e44c70,같음,active_recall_slack_profile base_defense_min_enemies boss_respawn_wait_seconds jungle_stop_hp lane_exchange_advantage_ticks relay_undying_limit_centiseconds same_lane_partner_radius support_roam_adc_min_hp,플랜 중재 본체 ① 입구(데스매치·단일 라인·일반) · 재평가 플래그 · 기지 방어 표지 · 팀 라인 배정 · 서폿 짝 · 전투 전 플랜 저장
+호출자,e65bf0,e61820,같음,base_defense_min_enemies,플랜 처리 한 번 실행 + 목표 전환 프로브 로그(DLPROBE·OBJPROBE) + 후처리(e48480)
+호출자,e683d0,e64000,같음,same_lane_partner_radius,팀 목표·포지션으로 선수의 큰 플랜을 정하는 배정기(assign)
+호출자,e6bff0,e67c20,같음,boss_respawn_wait_seconds,기억한 에픽/세르펜 견제 플랜을 다시 켜도 되나 (내 사망 예측 차단 포함)
+호출자,e72460,e6e090,같음,nexus_finish_start_range,교전 제안 본체(귀환 결심·다이브 기록·추격 명단 + 합류/응전/다이브/주변/방어/솔로킬 제안)
+호출자,e7b370,e76fa0,같음,base_defense_min_enemies,다른 포지션의 수리(태그 7) 신호 받아 팀 목표 Repair 로 바꾸고 ForcePassive 로 전환(사유 22)
+호출자,e7bc00,e77830,같음,battle_call_response_seconds,교전 콜(BattleCall) 전달 — 그대로 듣기 / 대상 잘못 듣기 / 못 듣기
+호출자,e7c980,e785b0,같음,base_defense_min_enemies,"팀 신호 태그 4(컴백픽 라인) 받아 팀 목표 ComebackPick·플랜 바꾸기 — 라이너는 ForcePassive, 정글은 LineGank"
+호출자,eaaeb0,,명세에 없음,objective_power_allowance,
+호출자,eacf80,ea8ba0,같음,objective_power_allowance,오브젝트 확정(commit) 판정 — sel 0=세르펜(점 5) · sel 1=에픽(점 4)
+호출자,eb2e60,eaea80,같음,weak_team_finish_caution,넥서스 공격 시작 관문(포기 기록 해제 → 방어 필요 검사 → 라인 고르기)
+호출자,eb36e0,eaf300,같음,base_defense_min_enemies,"팀 목표 Serpen(1) 진행 처리기 — 모드·넥서스·기지 방어 전환, 세르펜 없음 대기, 단계 3→1 되돌림, 단계 1→3 확정"
+호출자,eb3ea0,eafac0,같음,base_defense_min_enemies epic_final_allies_min,팀 목표 Morgard(0) 진행 처리기 — eb36e0 의 에픽 판(모르가드 없음 검사가 넥서스보다 앞)
+호출자,eb4f80,eb0ba0,같음,objective_lane_pressure_profile,큰 플랜 사냥·견제(hunt_and_poke) 갈래 허용 문지기 — 세르펜(태그5)/에픽(태그4)
+호출자,eb5c10,eb1830,같음,objective_lane_pressure_profile,오브젝트 사건(4 에픽·5 세르펜) 시작 관문 — 슬롯/목표 상태·적 피해율·지점 칸·위협 적·근처/전체 건강 인원·영역 인원·라인
+호출자,eb6390,eb1fb0,같음,objective_lane_pressure_profile,오브젝트 견제 끝내도 되나 — 장면 phase/팀 목표 관문 + 지점 근처 건강한 적 없음 + (시야 또는 약한 라인)
+호출자,eb6540,eb2160,내용 바뀜,objective_power_allowance,오브젝트 장면(세르펜 sel0·모르가드 sel1) 한 틱 진행 — 모임 판정·확정·유지·포기 사유 1~5·출발 표시
+호출자,ebc0e0,eb7cd0,내용 바뀜,objective_power_allowance,"팀 오브젝트 목표 처리기 본체(세르펜·모르가드 슬롯 닫기, 적 계획 이력·피해율 기억, window_intent Idle/Prep/Trade/Play, 갱킹→Dive, 귀환 교체, 초반 세르펜, 재평가·디스패치)"
+호출자,ec0c40,ebc550,같음,base_defense_min_enemies weak_team_finish_caution,"팀 목표(TeamPlan.objective +0xEE6)별 유지·포기 판정과, 목표가 없을 때 새 팀 목표·귀환 고르기"
+호출자,ec7830,,명세에 없음,base_defense_min_enemies,
+호출자,ed7c90,ed3510,같음,tower_tank_hits,다이브·공성에 쓸 라인 고르기(모르가드 버프 중이면 모르가드 활용 전술 라인 → 아니면 그 라인 적 포탑 관문)
+호출자,eda020,ed58a0,같음,boss_respawn_wait_seconds,세르펜 배정 핸들러 — 오브젝트 단계(Setup/Assemble/Hunt)별로 SerpenHuntAndPoke(12) 또는 ActiveRecall(8) 또는 없음
+호출자,f2e1e0,f29a40,같음,tower_tank_hits,라인 방어: 그 라인의 적 포탑을 다이브 공략 대상으로 돌려줌
+호출자,f432e0,f3eb40,같음,lane_defense_support_margin tower_tank_hits,라인 방어 서브플랜 본체 — 도주 관문·공격 후보 수집·네 번 거르기(판단력 T)·무작위 하나(실수)·추격/도주/자리잡기 후보·포탑 표적 후퇴·최종 후보 목록
+호출자,f7a650,f75eb0,같음,jungle_stop_hp,"정글러 라인 갱(LineGank 10) 결정 — 최근 적 목격 노드·우리 포탑 상태·인원·이동시간, 실패 시 f7cca0 로 넘김"
+호출자,f7c1f0,f77a50,같음,jungle_safe_radius,"상대 정글러가 자기 캠프로 갈 때 그 캠프 근처 매복 지점 잡기(카운터 정글, L1007)"
+호출자,f7d4c0,f78d20,같음,jungle_stop_hp,PassiveJungle 출력: 캠프 위험·매복 유지 판정 후 tag 3/7/0(L246)
+호출자,f7e650,f79eb0,같음,camp_deadline_arrival_seconds jungle_safe_radius jungle_stop_hp,정글 큰 플랜(PassiveJungle) 판단 본체 — 상대 정글러 매복(cj_ambush) 유지·침투 정리·매복 탐색·적 정글 쪽 위협 후퇴/교전·갱·귀환 구매 주사위
+호출자,f87090,f828f0,같음,movement_skill_period_margin,"SmallActionTrace 한 걸음 — 목표 점(가로채기·마지막 목격), key 별 경로 재사용/재생성, 포탑 후퇴·avoid_unnecessary_tower 전환, 따라가기 입력"
+호출자,f92df0,f8e640,같음,jungle_stop_hp,회복이 필요한가(우리 기지 사각형 안 상처 또는 저체력 정책 점수 ≥ 50)
+호출자,f99f40,f95790,같음,gank_lane_tower_wave_profile,갱 후보 라인을 태그·포지션 존재·두 관문으로 걸러 모으기
+호출자,fc8360,fc3cf0,같음,defense_leave_hp,넥서스 방어 큰 플랜의 하위 플랜 고르기 — 태그 3(회복·귀환 추정) 또는 태그 15
+호출자,fc9740,fc50e0,같음,enemy_base_allies_radius,라인별 넥서스 공격(끝내기) 허용 판정: 마무리 경주 → Strategy.game_finish 성향별 인원·진행 조건
+호출자,fdfb70,fdb520,같음,boss_respawn_wait_seconds,에픽(모르가드) 플랜 이벤트 핸들러 — 귀환(태그 8)·에픽 견제(태그 11)·없음(-1) 결정
+호출자,fe3220,fdebd0,같음,weak_team_finish_caution,넥서스 공격 라인 고르기(집중 공성·경주 판정 → 허용 라인 마스크 → 라인 하나)
+호출자,fe38c0,fdf270,같음,base_defense_min_enemies,기지 방어 관문(선수·틱 메모)
+호출자,fe9720,fe50d0,같음,movement_skill_period_margin,Around 처리기 본체(around.rs L219): 지름길 재사용·escape_mode 고정점 후퇴·목표 칸 재선택·경로 정책 2종·타워 탈출
+호출자,ff0cf0,fec6a0,같음,movement_skill_period_margin,"지점 주변 자리잡기(AroundPosition) — 30틱 hold 경로 유지, 아니면 7x7 칸 재평가 + 경로 요청(dodge_tower_cell / cross_only)"
+호출자,ff2090,feda40,같음,movement_skill_period_margin,"AroundPositionBush 이동 입력(0.5.8 IR 이름): 목적지 16000 안이면 입력 없음 · 경로 없으면 생성(이름표 ""dodge_tower_cell"") · 경로 갱신 뒤 입력"
+호출자,ff2ac0,fee470,같음,movement_skill_period_margin,"AroundBush 이동 입력(get_input): 경로 없으면 생성(이름표 ""around_bush"")·경로 갱신 뒤 입력, 디버그 기록"
+호출자,ff3160,feeb10,같음,movement_skill_period_margin,AroundRegion 이동 입력(around.rs L520): target_region 과 같은 구역의 7×7 칸 평가·선택·유지와 dodge_danger_cell/cross_only 경로
+호출자,103d6c0,10390a0,같음,tower_tank_hits,"그 점에 서면 적 포탑이 나를 때릴 위험이 있나(탱 담당·미니언 방패 고려, v47_tower_focus_position_dangerous)"
+호출자,103dc40,1039620,같음,tower_tank_hits,적 구조물을 기본 공격해도 되나(탱 담당·미니언 방패·맞교환)
+호출자,1078da0,1074780,같음,nexus_finish_start_range,전투 빅플랜(Battle) 갱신 — 앞단 종료·우물·오브젝트 콜·추격중단 검사 + 본체(1067b50) 호출 + 뒤 보정
+호출자,1081f20,107d900,같음,purchase_recall_threat_memory purchase_recall_threat_radius purchase_recall_walk_ticks,귀환-구매 허가: 에픽·세르펜 타이머가 넉넉하고 귀환 관문·살 것 있음
+호출자,10cbb60,10c7560,같음,active_recall_slack_profile boss_respawn_wait_seconds,큰 플랜 끝났나(is_finished) — 종류별 종료 판정
+호출자,10cca00,10c8400,같음,nexus_finish_start_range,넥서스 공격 큰 플랜 입구 판정(attack_nexus)
+호출자,11211c0,111d020,같음,lane_assign_hp,후보 포지션 목록 만들기(113ba50 승인 ∧ 사용 표시 없음 ∧ (플래그면 big_goal 이 Epic~Recall 인 포지션 제외))
+호출자,11426c0,113e620,같음,lane_retreat_final,빈 PassiveLinePlan 으로 passive_line 후퇴 판정(1140be0) 시험 — 이 라인에 가면 곧 후퇴하나
+호출자,1144820,1140780,같음,lane_retreat_final,PassiveLine 상태 갱신(회복 후퇴 유지·도주 추적·저체력 신호·갱 라인 변경 신호)
+호출자,1147b50,1143ab0,같음,tower_tank_hits,passive_line 하위 플랜 고르기(LineDefense/LineSafe/LineWait/Recall)
+호출자,114cb50,1148ab0,같음,lane_assign_hp,세 라인(탑·미드·바텀) 담당 포지션 배정과 라인별 실패 사유
+호출자,118c370,11882d0,같음,movement_skill_period_margin,라인 미니언 위치 행동(소행동 8) 입력 — 때릴 자리 선택·12000 이력·경로 재사용/재생성·포탑 위험 시 우리 기지 쪽 탈출
+호출자,118f4c0,118b420,같음,movement_skill_period_margin,안전 칸 이동 본체(SmallActionRunAway 입력) — 저장 경로 재사용 판정 + 목표 유지/후퇴 덮어쓰기/7x7 재선택 + 경로 생성·갱신 + 따라가기 입력
+호출자,1195b60,1191ac0,같음,movement_skill_period_margin,귀환(Recall) 소행동 입력: 기지 안 −1 · 이동 유지 · 귀환 시전 · 안전한 복귀 칸 이동
+호출자,11a4e10,11a0d70,같음,tower_tank_hits,"위치 평가 본체 - 점(x,y)에 서는 위험·이득 점수 계산(position_eval_at_uncached)"

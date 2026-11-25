@@ -1,0 +1,16 @@
+sites 0.7.4 · 창 227 · 전술표 104
+일치 212 · 불일치(값·출구·메모리) 14 · 플래그만 다름 0 · 표본 부족 0 · 제외 1
+✗ extra_c005@0xf76daa gank_travel_deadline gank_deadline v=12 12/12 ['r15 0xc0600≠0xccd80'] val 0xccd80
+✗ extra_c025@0xf75f09 gank_reevaluate_seconds gank_recheck v=3 12/12 ['r8 0x3a90e≠0x2fd2a'] val 0x2fd2a
+✗ extra_c037@0x1144ba2 active_recall_slack_profile finish_seconds3 v=3 12/12 ['r15 0x2c6dc≠0x45612'] val 0x45612
+✗ extra_c037@0x1144b9d active_recall_slack_profile finish_increment2 v=3 12/12 ['r15 0x139c4≠0x1e8e5'] val 0x14c03
+✗ extra_c041@0x11aeb4b wave_position_risk_divisor wave_risk_divisor v=4 12/12 ['rax 0x327a≠0x20ff'] val 0x20ff
+✗ extra_c045@0xf792b2 camp_time_margin_profile camp_survival_margin v=100 12/12 ['rax 0xca79≠0x1e551'] val 0x15318
+✗ extra_c045@0xf797f9 camp_time_margin_profile camp_survival_margin v=100 12/12 ['rax 0xaeda≠0x1c9b2'] val 0x15318
+✗ extra_c048@0x10ca59f battle_risk_retreat_threshold risk_retreat_pressure v=10 12/12 ['rdx 0x800c0≠0x719a8'] val 0x719a8
+✗ extra_c049@0x11d8f1f unseen_self_risk_divisor unseen_risk_divisor v=3 12/12 ['rax 0x1c2b≠0x360a'] val 0x360a
+✗ extra_c052@0x11d9981 forward_damage_credit_percent forward_credit_percent v=50 12/12 ['rax 0xffffffffffffd97f≠0xffffffffffffe1af', 'rdi 0x7ee8≠0x76b8'] val 0x76b8
+✗ extra_c053@0x1019896 battle_move_candidate_penalty move_penalty_result v=6 12/12 ['r13 0x13dba≠0xa62c'] val 0xa62c
+✗ extra_c054@0xf3f63f lane_attack_move_allowance lane_range_b v=30 12/12 ['rbx 0x15bcc4≠0x17a5c4'] val 0x1918c0
+✗ extra_c054@0x1119201 lane_attack_move_allowance lane_range_c v=30 12/12 ['r14 0x10eb04≠0x2657c4'] val 0x277880
+✗ extra_n009@0x110aac8 tracked_target_chase_bonus combat_rsi_add v=10 12/12 ['rcx 0x2c76≠0x99f3'] val 0x99f3

@@ -1,0 +1,36 @@
+내용 바뀜  구 f8f580 (190명령 733B) → 신 f8ade0 (190명령 717B)  game-ai/src/path_finder.rs
+짝 근거 SLOT(1/1) · 레지스터 2 · 스택 2 · 프레임 []
+구역 11_경로 · 보이거나 최근 본 적 챔피언 위치 목록(최대 5개, 타워 회피용)
+* jmp | -   f8f677  jne 0x140f8f699 | +   f8aec7  jne 0x140f8aee5 | 내부 분기 대상 다름
+--- delete 구[48:49] 신[48:48]
+        f8f633  mov qword ptr [rbp + 0x48], 8
+        f8f63b  mov qword ptr [rbp + 0x50], rax
+        f8f63f  movups xmmword ptr [rbp + 0x58], xmm0
+  -     f8f643  mov eax, 8
+--- replace 구[52:53] 신[51:52]
+        f8f648  xor r15d, r15d
+        f8f64b  lea rcx, [rbp + 0x48]
+        f8f64f  xor ebx, ebx
+  -     f8f651  nop word ptr cs:[rax + rax]
+  +     f8aeac  nop dword ptr [rax]
+--- insert 구[68:68] 신[67:68]
+        f8f688  call 0x1416487e0
+        f8f68d  nop 
+        f8f68e  mov rax, qword ptr [rbp + 0x48]
+  +     f8aee2  mov rcx, r12
+--- delete 구[69:70] 신[69:69]
+        f8f68d  nop 
+        f8f68e  mov rax, qword ptr [rbp + 0x48]
+        f8f692  mov r15, qword ptr [rbp + 0x60]
+  -     f8f696  mov rcx, r12
+--- insert 구[71:71] 신[70:71]
+        f8f692  mov r15, qword ptr [rbp + 0x60]
+        f8f696  mov rcx, r12
+        f8f699  mov qword ptr [rax + r15*8], r14
+  +     f8aeed  mov r15, qword ptr [rbp + 0x60]
+--- replace 구[90:91] 신[90:91]
+        f8f6de  xor r13d, r13d
+        f8f6e1  xor esi, esi
+        f8f6e3  jmp 0x140f8f717
+  -     f8f6e5  nop word ptr cs:[rax + rax]
+  +     f8af39  nop dword ptr [rax]

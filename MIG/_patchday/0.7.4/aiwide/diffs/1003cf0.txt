@@ -1,0 +1,5 @@
+내용 바뀜  구 1003cf0 (1627명령 7973B) → 신 fff6a0 (1627명령 7973B)  game-ai/src/rl.rs
+짝 근거 SKEL · 레지스터 0 · 스택 0 · 프레임 []
+구역 12_RL · RL 한 프레임 입력(특징 5072B + 대상 id 160B = 5232B) 만들기
+* disp | -  1003e6f  lea rsi, [rax + 0x21970] | +   fff81f  lea rsi, [rax + 0x21978] | 21970→21978
+* disp | -  1003e78  cmp byte ptr [rax + 0x21980], 0 | +   fff828  cmp byte ptr [rax + 0x21988], 0 | 21980→21988
