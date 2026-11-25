@@ -1,0 +1,17 @@
+
+FullName                                                                                                          Lengt
+                                                                                                                      h
+--------                                                                                                          -----
+C:\Program Files (x86)\Steam\steamapps\common\Teamfight Manager2\mods\tfm2_detail_tactics\tfm2_detail_tactics.dll ...52
+
+
+\detail_tactics.log 7055765 A1C9BC663C63
+\detail_tactics_values.cfg 33803 8DD92218A71C
+\detail_tactics_values.cfg.before_20261118_214717689.bak 32190 CC5AFFF94A69
+\mod.mod_info 1381 4110F0A2F3D9
+\README.md 15112 B76F6736C723
+\tfm2_detail_tactics.dll 586752 6E860D7EF508
+first 7b
+cfg sections 104
+cfg same as bak True
+log offset 7055765
