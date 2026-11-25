@@ -1,4 +1,4 @@
-지점 227 · 미지원 전술 1 · 지원 전술 103 → F:\claude\tfm2mods\tfm2_detail_tactics\src\sites.rs
+[창] combat_retreat_hp_35 0x11cc7ba len=6 cmp rax, 0x23 ; jbe 0x1411cc822 | 함수 0x11cb020 | 주체 reg:r13
 [창] combat_retreat_hp_35 0x11cb31c len=7 imul rcx, rcx, 0x23 ; cmp rax, rcx | 함수 0x11cb020 | 주체 reg:r13
 [창] combat_retreat_hp_35 0x11d3aa7 len=6 cmp rax, 0x24 ; jb 0x1411d3ad2 | 함수 0x11d3850 | 주체 reg:r14
 [창] line_chase_retreat_hp_45 0x1034476 len=6 cmp rax, 0x2d ; ja 0x141034497 | 함수 0x10343e0 | 주체 reg:rsi

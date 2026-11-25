@@ -1,0 +1,12 @@
+명세 밖 직접 피호출 290 {'같음': 279, '다름': 11}
+0.695 15b38b0→16304a0 명령 104→106 쓰는 명세함수 1 ['item.rs:453:15'] | -mov rbx, rcx ; +mov rdi, rcx ; -lea rcx, [rbp - 0x20] ; -mov rdx, rbx ; +lea rcx, [rbp - 0x28] ; +mov rdx, rdi ; -mov rdi, 0xffffffffffffffff ; -cmp dword ptr [rbp - 0x20], 1 ; +mov rbx, 0xffffffffffffffff ; +cmp dword ptr [rbp - 0x28], 1
+0.833 3ff0940→3fe8a70 명령 6→6 쓰는 명세함수 8 [] | -cmp qword ptr [rax + 0x21960], 0 ; +cmp qword ptr [rax + 0x21968], 0
+0.962 3673e80→366bcf0 명령 52→52 쓰는 명세함수 3 [] | -cmp qword ptr [rax + 0x219b0], 0 ; +cmp qword ptr [rax + 0x219b8], 0 ; -lea rcx, [rax + 0x219b0] ; +lea rcx, [rax + 0x219b8]
+0.967 1652570→19bab60 명령 60→60 쓰는 명세함수 1 ['simulation.rs:2037:7'] | -mov eax, 8 ; +mov rdx, qword ptr [rbp - 8] ; +mov qword ptr [rax + rdx*8], r15 ; -mov qword ptr [rax + rdx*8], r15
+0.973 1651f80→19ba570 명령 166→165 쓰는 명세함수 3 ['simulation.rs:1975:70'] | -cmp r8, 1 ; -ja A ; +cmp r8, 2 ; +jae A ; +mov qword ptr [rbp + 0x58], r15 ; -mov qword ptr [rbp + 0x58], r15 ; -inc rdx ; -mov qword ptr [rbp + 0x60], rdx ; +inc qword ptr [rbp + 0x60]
+0.978 3f89c90→3f81db0 명령 89→89 쓰는 명세함수 1 ['lazy.rs:98:36'] | -lea rdi, [rax + 0x21970] ; -cmp byte ptr [rax + 0x21980], 0 ; +lea rdi, [rax + 0x21978] ; +cmp byte ptr [rax + 0x21988], 0
+0.979 1eafa20→1bf0090 명령 96→96 쓰는 명세함수 1 ['entity.rs:336:35'] | -lea rbx, [rax + 0x21970] ; -cmp byte ptr [rax + 0x21980], 0 ; +lea rbx, [rax + 0x21978] ; +cmp byte ptr [rax + 0x21988], 0
+0.981 367a7f0→3672660 명령 103→103 쓰는 명세함수 4 ['reentrant_lock.rs:291:45'] | -mov r14, qword ptr [rax + 0x219a8] ; +mov r14, qword ptr [rax + 0x219b0] ; -lea rcx, [rax + 0x219a8] ; +lea rcx, [rax + 0x219b0]
+0.984 366ea50→36668c0 명령 127→127 쓰는 명세함수 4 ['mod.rs:631:17'] | -lea rsi, [rax + 0x21940] ; -movzx eax, byte ptr [rax + 0x21948] ; +lea rsi, [rax + 0x21948] ; +movzx eax, byte ptr [rax + 0x21950]
+0.987 1652360→19ba950 명령 116→115 쓰는 명세함수 9 ['simulation.rs:1981:5'] | -inc rdx ; -mov qword ptr [rbp - 8], rdx ; +inc qword ptr [rbp - 8]
+0.990 3f87ef0→3f80010 명령 208→208 쓰는 명세함수 2 ['lazy.rs:98:36'] | -lea rsi, [rax + 0x21970] ; -cmp byte ptr [rax + 0x21980], 1 ; +lea rsi, [rax + 0x21978] ; +cmp byte ptr [rax + 0x21988], 1
