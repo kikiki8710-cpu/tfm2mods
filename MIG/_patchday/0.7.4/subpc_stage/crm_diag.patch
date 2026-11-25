@@ -1,0 +1,66 @@
+diff -ru /f/claude/tfm2mods/community_reaction_mod/src/export.rs /f/claude/tfm2mods/_tmp_crm_diag/src/export.rs
+--- /f/claude/tfm2mods/community_reaction_mod/src/export.rs	2026-09-20 06:12:29.892990400 +0900
++++ /f/claude/tfm2mods/_tmp_crm_diag/src/export.rs	2026-11-25 22:54:36.977704300 +0900
+@@ -345,6 +345,33 @@
+     sorted.last().map(|c| c.win_rate).unwrap_or(0.5)
+ }
+ 
++/// [진단] 우리 팀 최근 매치들: 저장해 둔 기록(cache) ↔ 게임의 지금 기록(live) 대조 — 바뀔 때만 로그
++static DIAG_LAST: Mutex<String> = Mutex::new(String::new());
++fn diag(ctx: &StableServerCtx<'_>, our: usize, matches: &HashMap<usize, MatchRec>) {
++    let mut v: Vec<&MatchRec> = matches.values().filter(|m| (slot_team(&m.team1) == Some(our) || slot_team(&m.team2) == Some(our)) && (!m.replays.is_empty() || enum_of(&m.state).0 != "Wait")).collect();
++    v.sort_by_key(|m| (m.replays.iter().max().copied().unwrap_or(usize::MAX), m.id));
++    let mut out = String::new();
++    for m in v.iter().rev().take(4).rev() {
++        let mut live = String::from("live=없음");
++        for k in [RecordKindV1::Match, RecordKindV1::MatchNormal, RecordKindV1::MatchPractice] {
++            if let Some(j) = ctx.record_get_json(k, m.id, "") { if let Ok(x) = serde_json::from_str::<Value>(&j) {
++                let r = jids(&x, "replays");
++                live = format!("live({:?}) st={} rep={:?} reads={:?}", k, x.get("running_state").map(|s| s.to_string()).unwrap_or_default(), r, r.iter().map(|i| ctx.record_get_json(RecordKindV1::MatchReplay, *i, "").map(|j| j.len()).unwrap_or(0)).collect::<Vec<_>>());
++                let stale = r != m.replays || (x.get("running_state") != Some(&m.state));
++                if stale { live.push_str(" ★캐시와 다름"); }
++                break;
++            } }
++        }
++        out.push_str(&format!("
++    match {} {} kind={:?} need={} prac={} ended={} cache st={} rep={:?} | {}", m.id, day_of(&m.date), m.kind, m.need_win, m.is_practice, m.ended, m.state, m.replays, live));
++    }
++    let all = ctx.record_ids(RecordKindV1::MatchReplay);
++    out.push_str(&format!("
++    MatchReplay 총 {} 최대 id {:?}", all.len(), all.iter().max()));
++    let mut g = DIAG_LAST.lock().unwrap_or_else(|e| e.into_inner());
++    if *g != out { crate::log(&format!("[diag]{}", out)); *g = out; }
++}
++
+ pub struct Req { pub our_team: usize, pub today: String, pub opp: Option<(usize, usize, usize)> }
+ 
+ /// export 본체. Ok((opponent id, 요약 메모)) / Err(사유). 파일은 `<mod_dir>\latest_match.js`.
+@@ -359,6 +386,7 @@
+     let mut watch: HashSet<usize> = HashSet::new();
+     for c in comps.iter().filter(|c| !c.finalized) { for l in [&c.playoffs, &c.promotion, &c.tournament_matches, &c.group_matches] { watch.extend(l.iter().copied()); } }
+     let matches = refresh_matches(ctx, our, &watch);
++    diag(ctx, our, &matches);
+ 
+     // 우리 팀 최신 리플레이: 우리 팀이 슬롯에 있는 매치의 리플레이들 중 max id (팀 대조 재확인)
+     let mut cand: Vec<usize> = Vec::new();
+diff -ru /f/claude/tfm2mods/community_reaction_mod/src/lib.rs /f/claude/tfm2mods/_tmp_crm_diag/src/lib.rs
+--- /f/claude/tfm2mods/community_reaction_mod/src/lib.rs	2026-09-20 07:45:51.732569400 +0900
++++ /f/claude/tfm2mods/_tmp_crm_diag/src/lib.rs	2026-11-25 22:54:36.976640000 +0900
+@@ -17,7 +17,7 @@
+ mod names;
+ 
+ const MOD_ID: &str = "community_reaction_mod";
+-const DBG: bool = false; // 09-20 하이라이트 검증 후 OFF(진단 시 true)
++const DBG: bool = true; // 09-20 하이라이트 검증 후 OFF(진단 시 true)
+ const CMD: &str = "crm_export";
+ const EVT: &str = "crm_result";
+ const EXPORT_INTERVAL_US: u64 = 4_000_000;
+@@ -44,7 +44,7 @@
+ }
+ pub fn log(s: &str) {
+     if !DBG { return; }
+-    if let Some(d) = mod_dir() { use std::io::Write; if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\debug.log", d)) { let _ = writeln!(f, "[f{}] {}", FRAME.load(Ordering::Relaxed), s); } }
++    if let Some(d) = mod_dir() { use std::io::Write; if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\debug.log", d)) { let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0); let _ = writeln!(f, "[{} f{}] {}", t, FRAME.load(Ordering::Relaxed), s); } }
+ }
+ 
+ /// 갤러리 HTML 을 게임 프로세스 트리 밖(explorer 핸드오프)에서 오픈 — 원작 그대로.
