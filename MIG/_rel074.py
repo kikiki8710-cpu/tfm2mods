@@ -3,7 +3,7 @@
 #     재빌드 모드의 dll·mod.mod_info = 게임 배포본(deploy-verify FAIL 0 · 1호기 인게임 확인 35/미확인 0 · 11-25)
 #     tfm2_transfer_fix·tfm2_level_cap 은 README.txt 도 소스로 교체(대상 게임 버전 문구 0.7.4)
 #     ★banpick_view_plus ui/ 의 *_pick_slot.ui 2개 = 소스(0.7.4 글꼴 회귀 수정 f8b9ad5 · 게임 배포본과 같아야 함). 나머지 ui/·text/·asset/ 은 소스와 대조만.
-#   deps 상한 없는 3종(Spectator_Chat·community_reaction_mod·tfm2_mod_order)은 바이트 그대로 복사.
+#   deps 상한 없는 2종(Spectator_Chat·tfm2_mod_order)은 바이트 그대로 복사. community_reaction_mod 는 v0.6.1(11-26)부터 MIG/_rel074_crm.py 가 만든다(여기서 다시 만들면 구판으로 되돌아가므로 뺐다).
 #   제외 = tfm2_detail_tactics(별도 세션이 release\0.7.4 에 이미 생성 · v0.2.9) · tfm2_lane_tactics(영구) · pos_lock_rework(0.7.0 미마이그) · tfm2_vr_bridge(시험).
 #   ★serpen.cfg·serpen_probe.cfg 는 원천 zip 의 배포 기본값을 잇되 값을 단언한다([[tfm2-release-zip-location]] §공통 규칙).
 #   사용: python MIG\_rel074.py [--dry] [zip 이름 ...]   (이름을 주면 그 zip 만 다시 만든다)
@@ -28,7 +28,6 @@ PLAN = {
     'daram2_viewplus': {'training_view_plus', 'facility_view_plus', 'custom_tier_assignment'},
     'tfm2_transfer_fix': {'tfm2_transfer_fix'},
     'Spectator_Chat': None,
-    'community_reaction_mod': None,
     'tfm2_mod_order': None,
 }
 I18N = {'tfm2_champion_exclude/text/champion_exclude.i18n', 'tfm2_champ_pos_lock/text/poslock.i18n', 'training_view_plus/text/tvp.i18n'}
