@@ -1,4 +1,4 @@
-//! daram2_view_plus — daram2 「뷰 플러스」 7종 통합판 v1.0.0 (게임 0.7.2 · stable ABI · 2026-11-11).
+//! daram2_view_plus — daram2 「뷰 플러스」 7종 통합판 v1.0.0 (게임 0.7.4 재빌드 2026-11-25 · 최초 0.7.2 2026-11-11 · stable ABI).
 //! 왜: 스팀 창작마당 공식 업로더(TFM2ModUploader)는 모드 폴더 하나 = 항목 하나라서 7개를 한 폴더·dll 1개·mod.mod_info 1개로 묶는다.
 //! 모듈(= 원본 크레이트 · 각자 단독판으로도 그대로 빌드·배포된다):
 //!   banpick_view_plus · training_view_plus · facility_view_plus · custom_tier_assignment · roster_view_plus · coaching_staff_view_plus · recruitment_view_plus

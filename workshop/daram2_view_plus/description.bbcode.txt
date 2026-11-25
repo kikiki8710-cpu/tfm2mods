@@ -55,7 +55,7 @@ Seven screens get more information and handy bulk actions: Ban/Pick, Roster, Coa
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. Parts of the mod (Ban/Pick, Training, Facilities, Custom Tiers) hook the game's code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. Parts of the mod (Ban/Pick, Training, Facilities, Custom Tiers) hook the game's code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Language: the mod's own text is Korean when the game is set to Korean and English for every other game language. Roster, Coaching Staff and Recruitment reuse the game's own column names.
 [*]Roster, Coaching Staff, Recruitment and Ban/Pick go back to normal when the mod is turned off. Training plans, tiers and merchandise made with the mod are ordinary game data and stay in your save.
@@ -66,7 +66,7 @@ Seven screens get more information and handy bulk actions: Ban/Pick, Roster, Coa
 [*]Finance View Plus and Statistics View Plus from the original set are not included: the game now has similar features built in.
 [*]Facility production costs are taken from your balance but do not show up as a separate expense line in Finance.
 [*]Sorting by the added columns is not supported. The game's own sorting still works and the values move with their rows.
-[*]Mainly checked with the Classic UI style. The new Light / Dark styles are supported, but not every screen was re-checked in them on 0.7.2.
+[*]Mainly checked with the Classic UI style. The new Light / Dark styles are supported, but not every screen was re-checked in them on 0.7.4.
 [/list]
 
 [h2]Credits[/h2]
