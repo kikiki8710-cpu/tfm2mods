@@ -1,84 +1,84 @@
 {
  "tactics": {
   "combat_retreat_hp": {
-   "name": "Combat Retreat HP (%)",
-   "desc": "Retreats during a fight when HP is below this value. Higher = retreats earlier."
+   "name": "Retreat HP Under Base Threat (%)",
+   "desc": "While the base is threatened, leaves a fight only at or below this HP. Higher = retreats earlier. No effect without a base threat."
   },
   "line_chase_retreat_hp": {
-   "name": "Lane/Chase Instant Retreat HP (%)",
-   "desc": "Retreats immediately during laning or a chase when HP is at or below this value."
+   "name": "Tower Danger Avoidance HP (%)",
+   "desc": "At or below this HP, always checks whether a move or chase enters enemy tower danger and avoids it. Higher = more cautious."
   },
   "line_chase_target_guard_hp": {
-   "name": "Chase Target Hold HP (%)",
-   "desc": "Drops the chased target when HP is at or below this value."
+   "name": "Tower Danger HP After Tower Hit (%)",
+   "desc": "If just hit by an enemy tower and at or below this HP, avoids enemy tower danger. Higher = more cautious."
   },
   "lane_retreat_final": {
    "name": "Lane Retreat Score Threshold",
-   "desc": "Retreats when the final lane retreat score exceeds this value. Lower = retreats more easily."
+   "desc": "Retreats when the lane retreat score is at or above this. Lower = retreats more easily. Instant reasons such as low HP are separate."
   },
   "crowd_retreat_weight": {
    "name": "Outnumbered Retreat Weight",
    "desc": "Weight given toward retreating when enemies outnumber allies by 2 or more."
   },
   "combat_avoid_hp": {
-   "name": "Fight Avoidance HP (%)",
-   "desc": "Avoids fights when HP is below this value."
+   "name": "Escape Ultimate HP (%)",
+   "desc": "While already fleeing, also uses an escape-capable Ultimate when HP is below this. Higher = uses it more readily."
   },
   "combat_avoid_count_margin": {
-   "name": "Fight Avoidance Margin (players)",
-   "desc": "Avoids a fight when enemies outnumber allies by this many. Lower = more cautious."
+   "name": "Escape Ultimate Margin (players)",
+   "desc": "While already fleeing, also uses an escape-capable Ultimate when enemies outnumber allies by this. Lower = more readily."
   },
   "self_risk_ignore_hp": {
-   "name": "Ignore Danger HP (%)",
-   "desc": "At or above this HP, acts while ignoring nearby danger."
+   "name": "Ignore Danger HP Under Base Threat (%)",
+   "desc": "While the base is threatened, fights ignoring danger above this HP. No effect without a base threat."
   },
   "jg_gank_hp_start": {
-   "name": "Gank Start HP (%)",
-   "desc": "The jungler starts a gank when at or above this HP."
+   "name": "Direct Gank Start HP (%)",
+   "desc": "At or above this HP the jungler also looks for direct ganks on spotted enemies. Below it, scheduled ganks are still possible."
   },
   "jg_gank_hp_floor": {
-   "name": "Gank Minimum HP (%)",
-   "desc": "Stops ganking when HP drops below this value mid-gank."
+   "name": "Gank Departure Min HP (%)",
+   "desc": "The jungler does not pick a new gank at or below this HP. Quitting mid-gank is set by Gank Abort HP."
   },
   "gank_abort_hp": {
    "name": "Gank Abort HP (%)",
    "desc": "Abandons an ongoing gank when HP is below this value."
   },
   "gank_abort_tower": {
-   "name": "Abort Gank Under Enemy Tower",
-   "desc": "When off, keeps ganking even near an enemy tower."
+   "name": "Stop Roam When Own Tower Is Hit",
+   "desc": "Stops a roam gank when the tower of the lane left behind fights minions. Off = keeps going. Lane-intervention trait roams only."
   },
   "gank_call_accept_hp": {
    "name": "Gank Call Accept Min HP (%)",
    "desc": "HP needed to accept a gank call while on a lane plan. Also applies to the jungler when on a lane plan."
   },
   "jungle_safe_radius": {
-   "name": "Jungle Camp Safety Radius",
-   "desc": "Enemy laners and supports within this distance of a camp are treated as a threat."
+   "name": "Enemy Jungle Ambush Safety Radius",
+   "desc": "Skips an enemy jungle camp ambush if an enemy laner or support is within this distance. Higher = more cautious."
   },
   "jungle_stop_hp": {
    "name": "Stop Jungling HP (%)",
-   "desc": "The jungler stops jungling when HP is below this value."
+   "desc": "The jungler stops jungling below this HP (20 lower with self-healing). Also used when deciding to start a gank."
   },
   "minion_damage_ratio": {
-   "name": "Minion Damage Sensitivity (%)",
-   "desc": "Treats it as danger when the expected minion damage rate exceeds this value. Lower = more cautious."
+   "name": "Minion Damage Limit vs Champions (%)",
+   "desc": "After laning, a spot to hit a champion is danger if expected minion damage exceeds this. Lower = more cautious."
   },
   "lane_assign_hp": {
    "name": "Lane Assignment HP (%)",
-   "desc": "HP threshold for Top, Mid and Bottom candidates. Jungle and Support are excluded by the game default rules."
+   "desc": "HP a Top, Mid or Bottom player needs to be assigned a lane after its first tower falls. Jungle and Support are excluded."
   },
   "lane_opportunity_own_min": {
    "name": "Lane Opportunity Min Allies (players)",
-   "desc": "Needs at least this many healthy allies in the lane area to treat it as an opportunity."
+   "desc": "Needs this many allies at 50%+ HP in the lane area to open a push. A team-wide headcount rule still applies."
   },
   "support_minion_block": {
    "name": "No Lane Minions for Support",
-   "desc": "When off, the Support also clears lane minions."
+   "desc": "When off, the Support also moves to hit lane minions. Minions already in range are hit either way."
   },
   "bot_duo_partner": {
    "name": "Bottom-Support Duo Check",
-   "desc": "When off, Bottom and Support move alone without their partner."
+   "desc": "When off, Bottom and Support join ganks in other lanes without checking their partner."
   },
   "liner_roam_self_hp": {
    "name": "Roam Min Own HP (%)",
@@ -86,7 +86,7 @@
   },
   "liner_roam_lane_healthy_hp": {
    "name": "Roam Target Lane: Healthy Ally HP (%)",
-   "desc": "When choosing a lane to roam to, allies at or above this HP count as healthy."
+   "desc": "For lane-intervention trait players choosing a roam lane: counts only allies there at or above this HP. Higher = roams less."
   },
   "liner_roam_call_chance": {
    "name": "Roam Team Call Chance (/1000)",
@@ -94,39 +94,39 @@
   },
   "hazard_avoid_padding": {
    "name": "Danger Zone Walk-Around Margin",
-   "desc": "Walks around danger zones with this much extra clearance."
+   "desc": "Walks around enemy projectiles and areas with this extra clearance. Smaller effect for players with low avoidance."
   },
   "push_sustain_min_healthy": {
-   "name": "Push Sustain Min Allies (players)",
-   "desc": "An ongoing push continues only with at least this many healthy allies."
+   "name": "Post-Fight Push Min Allies (players)",
+   "desc": "Healthy allies needed to start a new push within 8s after a fight. Another rule needs 4, so values up to 4 barely differ."
   },
   "push_sustain_margin": {
-   "name": "Push Sustain Margin (players)",
-   "desc": "Keeps pushing only when allies outnumber enemies by this many."
+   "name": "Post-Fight Push Margin (players)",
+   "desc": "To start a new push within 8s after a fight, healthy allies must exceed enemies by this. 1 is already required elsewhere."
   },
   "tower_chase_own_hp": {
    "name": "Under-Tower Chase Own HP (%)",
    "desc": "Own HP needed to chase under an enemy tower (moves the 25/35/45 steps together)."
   },
   "base_defense_min_enemies": {
-   "name": "Base Defense Trigger Enemy Count",
-   "desc": "Goes to defend when this many or more enemies (minions likely included) are near the base."
+   "name": "Base Defense Trigger Enemy Minions",
+   "desc": "Goes to defend when this many enemy minions near the Relic come from lanes with no towers left."
   },
   "base_defense_hold_retreat_hp": {
    "name": "Base Defense Retreat HP (%)",
-   "desc": "Backs off while defending the base when HP is below this value."
+   "desc": "While defending the base, backs off at or below this HP when the spot would take heavy minion damage."
   },
   "base_defense_hold_nexus_hp": {
    "name": "Relic Danger HP (%)",
-   "desc": "When Relic HP is at or below this value, stands ground unless facing lethal damage."
+   "desc": "If the Relic is threatened at or below this HP, defenders hold despite minion damage. Other checks such as recall keep 50."
   },
   "base_defense_hold_dmg_ratio": {
-   "name": "Base Defense Damage Rate Threshold (%)",
-   "desc": "When the damage rate taken exceeds this value, treats it as danger regardless of HP."
+   "name": "Base Defense Minion Damage Threshold (%)",
+   "desc": "While defending, minion damage over 2s above this is danger. The next step catches 29+, so values of 29 and up act the same."
   },
   "lowhp_ult_bonus_low": {
-   "name": "Low HP Ultimate Bonus",
-   "desc": "Added to the Ultimate usage score when HP is below 45%."
+   "name": "Low HP Escape CC Bonus",
+   "desc": "Added to CC skill scores (skills and Ultimate) while fleeing below 45% HP. Higher = uses CC rather than just running."
   },
   "gank_call_rng": {
    "name": "Gank Call Accept Roll",
@@ -137,8 +137,8 @@
    "desc": "Adjusts the lower HP threshold and the one 20 above it together. Higher = also prioritizes healthier enemies."
   },
   "structure_retreat_keep_hp": {
-   "name": "Structure Attack Retreat Hold HP (%)",
-   "desc": "When hitting an enemy structure during a chase with a retreat already requested, keeps that request at or below this HP."
+   "name": "Chase Retreat HP After Tower Hit (%)",
+   "desc": "When hit by an enemy tower in a chase whose path crosses tower range, briefly backs off at or below this HP."
   },
   "pre_gank_engage_profile": {
    "name": "Lane Engage Before Gank Arrives",
@@ -162,11 +162,11 @@
   },
   "chase_speed_ratio": {
    "name": "Chase Speed Ratio (tenths)",
-   "desc": "Compares enemy move speed x10 with own speed x this value. Lower = stops chasing more easily over speed gaps."
+   "desc": "Compares enemy speed x10 with own speed x this value. Lower = stops chasing more easily. Not used in normal 5v5 games."
   },
   "tower_tank_hits": {
    "name": "Tower Tanking HP (hits)",
-   "desc": "Picks allies with enough HP to take this many tower hits as tank candidates. Team-wide. Lower = takes more risk."
+   "desc": "HP (in tower hits) an ally needs to tank an enemy tower. Team-wide, lower = riskier. Applies to the first candidate only."
   },
   "kill_bonus_cap": {
    "name": "Kill Bonus Cap",
@@ -174,23 +174,23 @@
   },
   "ally_spacing_radius": {
    "name": "Ally Spacing Radius",
-   "desc": "Radius nearby allies keep between each other. Higher = stand farther apart."
+   "desc": "Radius at which nearby allies spread out. Higher = stands farther apart. Deathmatch only; not used in normal 5v5 games."
   },
   "near_ally_link_margin": {
    "name": "Nearby Ally Combo Range Margin",
    "desc": "Extra distance beyond an ally's attack range still counted as able to combo. Higher = coordinates over a wider area."
   },
   "line_defense_approval_profile": {
-   "name": "Lane Defense Approval Caution",
-   "desc": "100 = risk 35, long-term score 25, short-term score 10. Higher = stricter approval."
+   "name": "Lane Attack Risk Tolerance (%)",
+   "desc": "How risky hitting minions/towers may be before it is dropped (100 = spot risk 25/10, damage 35%). Higher = takes more risk."
   },
   "base_battle_call_range": {
    "name": "Base Fight Call Allowance",
    "desc": "Allowed band of a random roll out of 1000. Separate from approval of the base assist plan itself."
   },
   "shared_battle_role_markers": {
-   "name": "Fight Reference Role Markers",
-   "desc": "Threshold for the total of arrival role markers on both teams. Not a count of same-team votes."
+   "name": "Focus Target Follow Min Allies (players)",
+   "desc": "Follows a fight's focus target if this many allies can join within 6s. Higher = follows less. Used for fight offers and calls."
   },
   "basic_trade_hp_divisor": {
    "name": "Basic Attack Trade HP Margin (divisor)",
@@ -198,7 +198,7 @@
   },
   "support_cap_multiplier": {
    "name": "Heal/Shield Value Multiplier",
-   "desc": "Heals count up to lost HP + damage estimate x this value; shields up to damage estimate x (this value+1). Actual amounts unchanged."
+   "desc": "Heals count up to lost HP + damage estimate x this; shields up to estimate x (this+1). Nearby allies' share of area shields excluded."
   },
   "buff_arrival_value_seconds": {
    "name": "Support Skill Arrival Window (s)",
@@ -213,8 +213,8 @@
    "desc": "Adjusts other-lane metrics and stage thresholds together. Higher = gives up pushes earlier."
   },
   "gank_reevaluate_seconds": {
-   "name": "Jungle Gank Re-evaluation Interval",
-   "desc": "Re-evaluations sooner than this many seconds are put on hold, as in the game default."
+   "name": "Pause After Gank/Ambush Decision (s)",
+   "desc": "After deciding on a gank or ambush, the jungler considers no new gank for this many seconds. Higher = less often."
   },
   "gank_candidate_margin": {
    "name": "Gank Candidate Count Margin",
@@ -262,7 +262,7 @@
   },
   "position_isolation_risk_percent": {
    "name": "Isolated Position Risk Bonus (%)",
-   "desc": "Position risk added with no allies nearby and 2+ enemies. Higher = avoids going in alone."
+   "desc": "With no allies nearby and 2+ enemies, adds this % of champion risk per enemy (up to 4). Higher = avoids going in alone."
   },
   "front_ally_risk_scale": {
    "name": "Stay Behind Tanky Allies (%)",
@@ -270,15 +270,15 @@
   },
   "battle_skill_safety_margin": {
    "name": "Fight Skill Safety Margin",
-   "desc": "Safety margin added to skill range in chases and fights. Higher = safe spots are farther away. Out-of-vision cap keeps default rules."
+   "desc": "Safety margin added to enemy range. Higher = only farther spots count as safe. Not used in normal 5v5 games."
   },
   "wave_position_risk_divisor": {
    "name": "Wave Position Risk Discount (divisor)",
    "desc": "Divides position risk by this value when the default wave safety condition is met. Higher = sees areas near the wave as safer."
   },
   "movement_skill_period_margin": {
-   "name": "Mobility Skill Saving Margin (updates)",
-   "desc": "Margin added when comparing walk time with skill cycle in mobility-saving mode. Not in seconds. Higher = saves mobility skills more."
+   "name": "Mobility Skill Saving Margin (ticks)",
+   "desc": "Margin added when comparing walk time with skill cycle in saving mode. Higher = saves mobility more. Some moves are excluded."
   },
   "early_gank_target_min_hp": {
    "name": "Early Gank Target Min HP",
@@ -290,7 +290,7 @@
   },
   "battle_risk_retreat_threshold": {
    "name": "Fight Risk Retreat Threshold",
-   "desc": "Adjusts position risk K/2.4K and direct damage estimate ratio 2K together. Lower = retreats at smaller risks."
+   "desc": "If targeted by a skill, projectile or dash and position risk is at least this, adds a retreat option. Lower = retreats more."
   },
   "unseen_self_risk_divisor": {
    "name": "Unseen Self-Risk Discount (divisor)",
@@ -298,23 +298,23 @@
   },
   "battle_reposition_distance_scale": {
    "name": "Fight Reposition Distance Range (%)",
-   "desc": "Scales the 5 reposition candidate distances around enemies and self. Higher = searches a wider distance band."
+   "desc": "Scales reposition and kiting distances plus the tower basic attack margin. Higher = steps closer first, then searches farther."
   },
   "candidate_move_budget_margin": {
-   "name": "Attack/Skill Search Move Margin",
-   "desc": "Adds move budget x this value when gathering basic attack and first two skill candidates. Real range/effect caps kept. Not seconds."
+   "name": "Champion Attack Move Margin (ticks)",
+   "desc": "Move margin added to range when targeting enemy champions outside fights (lane, jungle, boss). Higher = farther targets."
   },
   "forward_damage_credit_percent": {
    "name": "Advance Damage Offset (%)",
    "desc": "Subtracts this share of current-position damage from post-move risk, floored at 0. Higher = sees advancing as less risky."
   },
   "battle_move_candidate_penalty": {
-   "name": "Fight Move Candidate Penalty",
-   "desc": "Penalty only for move candidates that meet the default conditions. Higher = picks moves less often vs attacks and skills."
+   "name": "Pressure Hold Retreat Penalty",
+   "desc": "Subtracted from flee/recall options when safe and an enemy is near the target being helped. Higher = holds ground more."
   },
   "lane_attack_move_allowance": {
-   "name": "Lane Attack Approach Margin",
-   "desc": "Approach margin multiplied into own move budget. Higher = also considers farther attack candidates."
+   "name": "Lane Attack Approach Margin (ticks)",
+   "desc": "Move margin added to range when hitting lane minions or structures. Higher = considers farther targets."
   },
   "lane_defense_support_margin": {
    "name": "Lane Defense Assist Margin",
@@ -334,7 +334,7 @@
   },
   "mia_notice_caution_profile": {
    "name": "MIA Alert Caution",
-   "desc": "100 = wait 1/4s, remembered HP 60, distance 170000. Higher = waits longer and filters more strictly."
+   "desc": "Only changes when MIA alerts are sent (100 = wait 1/4s, HP 60, distance 170000). Higher = stricter. Teammates do not act on it."
   },
   "relay_undying_limit_centiseconds": {
    "name": "Ops Signal Undying Time Left",
@@ -346,19 +346,19 @@
   },
   "lane_wait_front_minion_distance": {
    "name": "Lead Ally Minion Wait Distance",
-   "desc": "Uses the same distance for the approach check against the lead allied minion and for the back-off distance."
+   "desc": "Waits by our tower if the lead allied minion is within this distance of it; otherwise waits this far behind that minion."
   },
   "support_roam_adc_min_hp": {
    "name": "Support Roam Bottom Min HP",
    "desc": "Threshold for checking the allied Bottom's HP on the three known Support roam paths."
   },
   "purchase_recall_walk_ticks": {
-   "name": "Shopping Recall Walk Time",
-   "desc": "Walk-time threshold for recalling to buy items. Higher = allows longer walks back. Not in seconds."
+   "name": "Shopping Recall Min Walk Time (ticks)",
+   "desc": "No shopping recall if walking to base takes less than this. Higher = recalls only from farther away."
   },
   "purchase_recall_threat_radius": {
    "name": "Shopping Recall Threat Radius",
-   "desc": "Radius in which enemies count as threats for a shopping recall. Higher = watches farther enemies. Default distance/activity rules kept."
+   "desc": "No shopping recall if any enemy champion, minion or tower is within this radius. Higher = recalls less."
   },
   "purchase_recall_threat_memory": {
    "name": "Shopping Recall Threat Memory",
@@ -366,23 +366,23 @@
   },
   "same_lane_partner_radius": {
    "name": "Same Lane Partner Radius",
-   "desc": "Radius in which a same-lane teammate counts as nearby. Higher = counts farther teammates. Separate out-of-range approval is kept."
+   "desc": "Does not hold the wave and wait if a same-lane teammate is this close. Higher = waits less. Separate out-of-range rule kept."
   },
   "support_zero_net_penalty": {
-   "name": "Assist Zero Net Score Penalty",
-   "desc": "Penalty when the assist score, after meeting eligibility and subtracting travel cost, is exactly 0. Higher = picks that assist less."
+   "name": "Zero-Value Support Skill Penalty",
+   "desc": "Penalty when a heal, shield or buff skill is worth exactly 0 after its cost. Higher = uses it less."
   },
   "camp_deadline_arrival_seconds": {
-   "name": "Normal Camp Deadline Arrival Margin",
-   "desc": "Extra time (s) added when comparing a normal camp's deadline with arrival time. Higher = stricter about arriving in time."
+   "name": "Pre-Respawn Gank/Recall Margin (s)",
+   "desc": "Considers a gank or shopping recall only if reaching the next camp more than this before its respawn. Higher = less often."
   },
   "enemy_base_allies_radius": {
-   "name": "All Allies Near Enemy Base Radius",
-   "desc": "Radius for judging whether all present allies are near the enemy base. Uses the deciding player's setting. Higher = counts more widely."
+   "name": "Relic Finish Gathering Radius",
+   "desc": "All living allies must be this close to the enemy Relic to allow a finish. Higher = easier. Not used by the aggressive finish tactic."
   },
   "ambush_wait_accept_radius": {
-   "name": "Ambush Wait Radius",
-   "desc": "Radius, within the default position rules for ambush start/recheck, where waiting counts. Higher = wider. Enemy detection radius kept."
+   "name": "Cross-River Ambush Waypoint Range",
+   "desc": "For an ambush bush across the river, heads to it once this close to the Epic/Serpen waypoint. Higher = cuts over earlier."
   },
   "tracked_target_chase_bonus": {
    "name": "Tracked Target Out-of-Range Chase Bonus",
@@ -397,24 +397,24 @@
    "desc": "Max enemies allowed when checking a lane opportunity. Higher = considers opportunities even with more enemies."
   },
   "skill_arrival_prediction_margin": {
-   "name": "Skill Arrival Prediction Margin",
-   "desc": "Time margin added when predicting when a skill lands. Higher = larger margin. Not in seconds; skill speed and cooldown unchanged."
+   "name": "Projectile Arrival Discount (ticks)",
+   "desc": "Ticks subtracted from predicted flight time. Higher = fires earlier from farther. Rarely applies to shots at enemy champions."
   },
   "nexus_finish_start_range": {
-   "name": "Relic Finish Start Range (%)",
-   "desc": "Pushes to end only if the enemy Relic or last buildings are in this range (100 = game default, about 250000). Higher = goes from farther."
+   "name": "Relic Rush Range (%)",
+   "desc": "In a focused siege, skips fights and goes for the Relic if it or its towers are in range (100 = 250000). Higher = from farther."
   },
   "weak_team_finish_caution": {
-   "name": "Weak Team Finish Caution (%)",
-   "desc": "Weaker team = more careful finishing the Relic (100 = game default, up to 1.95x stricter). 0 = tries regardless of ability (0.7.1 style)."
+   "name": "Low Judgement Finish Caution (%)",
+   "desc": "Lower team judgement = more careful to start a Relic finish (100 = game default, up to 1.9x). 0 = ignores judgement."
   },
   "enemy_approach_engage_range": {
    "name": "Enemy Approach Fight Request Range (%)",
-   "desc": "HP>60%, requests a fight if a seen enemy champion is in range (100 = game default 250000; Epic/Serpen: within 230000). Higher = farther."
+   "desc": "At 60%+ HP, considers a fight if a seen enemy is in range (100 = 250000). Lower = fights less. Above 100 a later check cancels it."
   },
   "pre_gank_enemy_check_range": {
-   "name": "Gank Enemy Check Range (%)",
-   "desc": "Before the gank arrives, engaging is only considered with a seen enemy champion in range (100 = game default 250000). Higher = farther."
+   "name": "Solo Kill Enemy Check Range (%)",
+   "desc": "Outside fights, a solo kill is considered only with a seen enemy in range (100 = 250000). Lower = tries less. Above 100 no effect."
   }
  },
  "note": "게임 UI 영어 용어를 따른다(넥서스 = Relic · 0.7.2 i18n en 실측 Nexus 0회/Relic 8회). 생성 = tools/gen_lang_en.py → src/lang_en.rs"
