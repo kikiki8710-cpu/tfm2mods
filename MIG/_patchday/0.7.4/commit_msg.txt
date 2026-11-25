@@ -1,0 +1,13 @@
+0.7.4 마이그: 재핀 8모드 150곳 + 구조체 상수(comptest DRIVE · ui_kit 서버루프 4종) + deps 0.7.4
+
+- 런북 ⑧(0.7.3 몫): run_patchday BASE 0.7.2→0.7.3 · 상세전술 기준선 baseline_0.7.3.json(전술 104 · 창 227)
+- run_patchday --skip addrbook 1404s · 오류 0 · AI EDITED 0 · stable ABI 11 그대로 · 번들 ui 변경 0
+- 판정 4갈래(JUDGE_BRIEF · check PASS 재판정 포함) → _mkfinal074 → final 134 · 엔진 오답 6 교정
+  (serpen MOBATICK·LAUNCHER_RET_A/B · comptest INLINE:147/:137 · transfer_fix 0.95 상수)
+- RVA 외: comptest DRIVE 프레임 0x18008→0x17ff8(3줄) · ui_kit OFF_SERVER 0xce0·SENDER 0x490·ADDR 0x2c0·STATE 0xa8 · transfer_fix GAME_VER
+- check 대상 전 PASS · coverage 클린 · offsets snap 0.7.4(상세전술 제외) · bump_deps 24곳 >=0.7.4, <0.7.5
+- 빌드·배포 10모드 SHA256 10/10 (build_074.console.log) · deploy-verify FAIL 0 · cargo test 통과
+- run.py 종료 1 = 클래식 sdk_058 8곳(해당없음) + 상세전술(별도 세션)
+- 상세전술은 별도 세션(BRIEF_detail_tactics.md) — 이 커밋에 기준선만 · 인게임 미검증
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

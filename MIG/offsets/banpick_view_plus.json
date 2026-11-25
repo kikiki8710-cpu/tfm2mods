@@ -1,6 +1,6 @@
 {
  "mod": "banpick_view_plus",
- "game_ver": "0.7.3",
+ "game_ver": "0.7.4",
  "fns": {
   "0x158fa0": {
    "name": "RVA_ASSET_GET",
@@ -151,7 +151,7 @@
     "0xbc": 2
    }
   },
-  "0x2f85b60": {
+  "0x2a67970": {
    "name": "RVA_IMG_COLOR",
    "size": 2107,
    "offs": {
@@ -190,7 +190,7 @@
     "0xbc": 2
    }
   },
-  "0x262360": {
+  "0x2622f0": {
    "name": "RVA_ANIM_GET",
    "size": 441,
    "offs": {
@@ -201,7 +201,7 @@
     "0x18": 1
    }
   },
-  "0x20d6150": {
+  "0x20d0200": {
    "name": "RVA_FX_SET",
    "size": 1460,
    "offs": {
@@ -225,7 +225,7 @@
     "0x3bc": 1
    }
   },
-  "0x20eb590": {
+  "0x20e5640": {
    "name": "RVA_CARD_DRAW",
    "size": 2997,
    "offs": {
@@ -234,14 +234,14 @@
     "0x48": 1
    }
   },
-  "0x214a640": {
+  "0x2145b90": {
    "name": "RVA_NAME_GET",
    "size": 331,
    "offs": {
     "0x10": 2
    }
   },
-  "0x214fb10": {
+  "0x214b060": {
    "name": "RVA_SPRITE_CALC",
    "size": 1405,
    "offs": {
@@ -253,7 +253,7 @@
     "0x20": 1
    }
   },
-  "0x26f5cc0": {
+  "0x2125460": {
    "name": "RVA_ILLUST_GET",
    "size": 617,
    "offs": {
@@ -266,7 +266,7 @@
     "0x24": 1
    }
   },
-  "0x3673310": {
+  "0x366b180": {
    "name": "RVA_GAME_ALLOC",
    "size": 60,
    "offs": {}

@@ -1,8 +1,8 @@
 {
  "mod": "tfm2_champ_pos_lock",
- "game_ver": "0.7.3",
+ "game_ver": "0.7.4",
  "fns": {
-  "0x1b52a20": {
+  "0x18f3e20": {
    "name": "RVA_POS_MASK",
    "size": 2569,
    "offs": {
@@ -43,7 +43,7 @@
     "0x1c": 1
    }
   },
-  "0x20be690": {
+  "0x20b8740": {
    "name": "RVA_SELECT_SWAP",
    "size": 423,
    "offs": {
@@ -64,9 +64,9 @@
     "0x1b8": 1
    }
   },
-  "0x29c9cf0": {
+  "0x2d35d80": {
    "name": "RVA_PICK_CLICK",
-   "size": 1821,
+   "size": 1816,
    "offs": {
     "0x18": 6,
     "0x28": 2,
@@ -97,7 +97,7 @@
     "0x410": 1
    }
   },
-  "0x29ca5b0": {
+  "0x2d36640": {
    "name": "RVA_SWAP_CONFIRM",
    "size": 1197,
    "offs": {

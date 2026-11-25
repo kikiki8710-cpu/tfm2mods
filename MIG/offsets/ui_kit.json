@@ -1,8 +1,8 @@
 {
  "mod": "ui_kit",
- "game_ver": "0.7.3",
+ "game_ver": "0.7.4",
  "fns": {
-  "0x2170f0": {
+  "0x217080": {
    "name": "DD_SETOPT_RVA",
    "size": 315,
    "offs": {
@@ -16,7 +16,7 @@
     "0x10": 2
    }
   },
-  "0x352690": {
+  "0x352620": {
    "name": "RVA_DROP_MAP",
    "size": 281,
    "offs": {
@@ -24,7 +24,7 @@
     "0x10": 1
    }
   },
-  "0x3648f0": {
+  "0x364880": {
    "name": "RVA_DROP_PLAN",
    "size": 631,
    "offs": {
@@ -48,7 +48,7 @@
     "0x168": 1
    }
   },
-  "0xc2dda0": {
+  "0xbafe90": {
    "name": "RVA_INSERT",
    "size": 475,
    "offs": {
@@ -56,7 +56,7 @@
     "0x10": 7
    }
   },
-  "0x21e3730": {
+  "0x21e78a0": {
    "name": "RVA_CLONE",
    "size": 2755,
    "offs": {
@@ -109,12 +109,12 @@
     "0x10": 1
    }
   },
-  "0x22742a0": {
+  "0x2277890": {
    "name": "RVA_SEND",
    "size": 310,
    "offs": {}
   },
-  "0x2cf16a0": {
+  "0x27d07f0": {
    "name": "RVA_BUILD",
    "size": 657,
    "offs": {
@@ -125,7 +125,7 @@
     "0x10": 1
    }
   },
-  "0x2d0c800": {
+  "0x27eb9c0": {
    "name": "RVA_SANITIZE",
    "size": 911,
    "offs": {
@@ -135,7 +135,7 @@
     "0x20": 1
    }
   },
-  "0x2199380": {
+  "0x219a6f0": {
    "name": "RVA_UPDATE",
    "size": 140887,
    "offs": {
@@ -372,7 +372,7 @@
     "0xf428": 1
    }
   },
-  "0x2c52500": {
+  "0x2728a40": {
    "name": "RVA_RESPONSE",
    "size": 110,
    "offs": {}

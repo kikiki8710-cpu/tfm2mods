@@ -7,80 +7,80 @@
  "entries": [
   {
    "name": "RIP_SITES",
-   "value": "0x17965de",
-   "ver": "0.7.3",
+   "value": "0x1d4ef1e",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:58"
    ],
    "sect": ".text",
-   "bytes": "f20f1005ca11a002660f1106",
+   "bytes": "f20f1005ca564302660f1106",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RIP_SITES",
-   "value": "0x1796606",
-   "ver": "0.7.3",
+   "value": "0x1d4ef46",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:60"
    ],
    "sect": ".text",
-   "bytes": "f20f1005a211a002660f1106",
+   "bytes": "f20f1005a2564302660f1106",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RIP_SITES",
-   "value": "0x179666d",
-   "ver": "0.7.3",
+   "value": "0x1d4efad",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:54"
    ],
    "sect": ".text",
-   "bytes": "f20f10353b11a002f20f5fc6",
+   "bytes": "f20f10353b564302f20f5fc6",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RVA_S_MAX",
-   "value": "0x1796675",
-   "ver": "0.7.3",
+   "value": "0x1d4efb5",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:46"
    ],
    "sect": ".text",
-   "bytes": "f20f5fc6f20f5805aff9a102",
+   "bytes": "f20f5fc6f20f58059f8f4602",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RIP_SITES",
-   "value": "0x1796679",
-   "ver": "0.7.3",
+   "value": "0x1d4efb9",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:56"
    ],
    "sect": ".text",
-   "bytes": "f20f5805aff9a102f20f5ec6",
+   "bytes": "f20f58059f8f4602f20f5ec6",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "INLINE@src/lib.rs:62",
-   "value": "0x17967cc",
-   "ver": "0.7.3",
+   "value": "0x1d4f10c",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:62"
    ],
    "sect": ".text",
-   "bytes": "660f28056cf8a102488b7d18",
+   "bytes": "660f2805ecbd4d02488b7d18",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RVA_P_FN",
-   "value": "0x1b293c0",
-   "ver": "0.7.3",
+   "value": "0x18ca7c0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:66"
@@ -91,8 +91,8 @@
   },
   {
    "name": "RIP_SITES",
-   "value": "0x41977b0",
-   "ver": "0.7.3",
+   "value": "0x41845f0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:54",
@@ -100,25 +100,25 @@
     "src/lib.rs:60"
    ],
    "sect": ".rdata",
-   "bytes": "666666666666ee3f00000000",
+   "bytes": "666666666666ee3f52b81e85",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RIP_SITES",
-   "value": "0x41b6030",
-   "ver": "0.7.3",
+   "value": "0x41b7f60",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:56"
    ],
    "sect": ".rdata",
-   "bytes": "666666666666eebf00000000",
+   "bytes": "666666666666eebfe90b21e7",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "INLINE@src/lib.rs:62",
-   "value": "0x41b6040",
-   "ver": "0.7.3",
+   "value": "0x422af00",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:62"

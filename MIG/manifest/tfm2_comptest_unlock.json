@@ -42,7 +42,7 @@
   {
    "name": "RPLY_RVA",
    "value": "0xe7269",
-   "ver": "0.7.3",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1500"
@@ -56,7 +56,7 @@
   {
    "name": "RPLY_RESUME_RVA",
    "value": "0xe7274",
-   "ver": "0.7.3",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1504"
@@ -70,7 +70,7 @@
   {
    "name": "ATH_ID_HI",
    "value": "0x100000",
-   "ver": "0.7.3",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:465",
@@ -86,7 +86,7 @@
   {
    "name": "PARSER_RVA",
    "value": "0x1fedb0",
-   "ver": "0.7.3",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/ui_inject.rs:37"
@@ -97,8 +97,8 @@
   },
   {
    "name": "FN_DD_SETOPT_RVA",
-   "value": "0x229c60",
-   "ver": "0.7.3",
+   "value": "0x229bf0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3423"
@@ -110,7 +110,7 @@
   {
    "name": "CD_RC_OFF",
    "value": "0x202070",
-   "ver": "0.7.3",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1322"
@@ -123,8 +123,8 @@
   },
   {
    "name": "LOADER_RVA",
-   "value": "0x3b4300",
-   "ver": "0.7.3",
+   "value": "0x3b4100",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/ui_inject.rs:36"
@@ -135,8 +135,8 @@
   },
   {
    "name": "ATH_GET_RVA",
-   "value": "0x4ccaf0",
-   "ver": "0.7.3",
+   "value": "0x4cc8f0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:4058"
@@ -147,8 +147,8 @@
   },
   {
    "name": "ATH_GET_JE_TARGET_RVA",
-   "value": "0x4ccbab",
-   "ver": "0.7.3",
+   "value": "0x4cc9ab",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:4059"
@@ -159,8 +159,8 @@
   },
   {
    "name": "A15E20_RVA",
-   "value": "0x855000",
-   "ver": "0.7.3",
+   "value": "0x854cc0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2892"
@@ -172,57 +172,57 @@
   },
   {
    "name": "DRIVE_RVA",
-   "value": "0xb821ea",
-   "ver": "0.7.3",
+   "value": "0x9f2eda",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2887"
    ],
    "sect": ".text",
-   "bytes": "48c785606c0100ffffffff48",
+   "bytes": "48c785506c0100ffffffff48",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "DRIVE_RESUME_RVA",
-   "value": "0xb821fd",
-   "ver": "0.7.3",
+   "value": "0x9f2eed",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2891"
    ],
    "sect": ".text",
-   "bytes": "48c78528220000ffffffff48",
+   "bytes": "48c78558370000ffffffff48",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "DRIVE_RESUME = DRIVE+0x13 (ghidra-re 09-17)"
   },
   {
    "name": "DEDUP_INS_RVA",
-   "value": "0xf09f20",
-   "ver": "0.7.3",
+   "value": "0xf057b0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3220"
    ],
    "sect": ".text",
-   "bytes": "4889c14d89c74989f0e85217",
+   "bytes": "4889c14d89c74989f0e8e2df",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "FORGE_CALLERS",
-   "value": "0x11778d2",
-   "ver": "0.7.3",
+   "value": "0x1173832",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:480"
    ],
    "sect": ".text",
-   "bytes": "b7eefe48897c2420488d1536",
+   "bytes": "f7eefe48897c2420488d15a6",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "ENQ_RVA",
-   "value": "0xef6820",
-   "ver": "0.7.3",
+   "value": "0xef20b0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:565"
@@ -235,7 +235,7 @@
   {
    "name": "INLINE@src/_release_backup.rs:2762",
    "value": "0x1000000",
-   "ver": "0.7.3",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2779",
@@ -243,7 +243,7 @@
     "src/tfm2_comptest_unlock.rs:2820"
    ],
    "sect": ".text",
-   "bytes": "21c148898d702b00004d8b9f",
+   "bytes": "004983fe0174be488b433848",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "ignore": true,
    "curated": true,
@@ -251,20 +251,20 @@
   },
   {
    "name": "INSERT_RVA",
-   "value": "0x11792c0",
-   "ver": "0.7.3",
+   "value": "0x1175220",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:451"
    ],
    "sect": ".text",
-   "bytes": "89442420488d1521a8fd0241",
+   "bytes": "89442420488d15917bfd0241",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "HPUSH_RVA",
-   "value": "0x1ccd390",
-   "ver": "0.7.3",
+   "value": "0x1b67d10",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1288"
@@ -275,8 +275,8 @@
   },
   {
    "name": "PUSH_RVA",
-   "value": "0x1410368",
-   "ver": "0.7.3",
+   "value": "0x140cc18",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3281"
@@ -288,8 +288,8 @@
   },
   {
    "name": "ATH_GET_SC_RVA",
-   "value": "0x1625910",
-   "ver": "0.7.3",
+   "value": "0x198cbf0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3676"
@@ -300,8 +300,8 @@
   },
   {
    "name": "SRV_RVA",
-   "value": "0x19dd485",
-   "ver": "0.7.3",
+   "value": "0x1dba2c5",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:619"
@@ -315,8 +315,8 @@
   },
   {
    "name": "SPAWN_CP_RVA",
-   "value": "0x1785f5d",
-   "ver": "0.7.3",
+   "value": "0x1d3e89d",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3273"
@@ -331,8 +331,8 @@
   },
   {
    "name": "POLLER_RVA",
-   "value": "0x172a650",
-   "ver": "0.7.3",
+   "value": "0x1ce8190",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:821"
@@ -345,8 +345,8 @@
   },
   {
    "name": "CT_ARM_LO",
-   "value": "0x1a28b90",
-   "ver": "0.7.3",
+   "value": "0x1e08f00",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:4191"
@@ -360,8 +360,8 @@
   },
   {
    "name": "DROP_CHAMP_RVA",
-   "value": "0x18b5d00",
-   "ver": "0.7.3",
+   "value": "0x174bd10",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1512"
@@ -372,8 +372,8 @@
   },
   {
    "name": "ORACLE_RVA",
-   "value": "0x16349a0",
-   "ver": "0.7.3",
+   "value": "0x199bb30",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3738"
@@ -384,14 +384,14 @@
   },
   {
    "name": "CT_ARM_HI",
-   "value": "0x1e24b30",
-   "ver": "0.7.3",
+   "value": "0x15c3b00",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:4192"
    ],
    "sect": ".text",
-   "bytes": "584889442428488d05e38624",
+   "bytes": "584889442428488d051397aa",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "curated": true,
    "note": "★0.5.8 재핀 실패(2026-09-02) — 자동 3단(바이트 유일검색/skeleton/owner+콜그래프)·지역창 축소·사이트 문맥 대조 전부 동형 클론에 막힘. ghidra-re 로 개별 재규명 필요. ⚠rebase 로 bytes 는 새 exe 기준이라 check 는 PASS 로 보인다 — 이 표식이 유일한 단서. | 0.6.0: 구값이 0.5.7 기준(0.5.8 재핀실패)이라 자동 재핀값 무의미 — inert(HYBRID 비활성) 라 방치",
@@ -399,8 +399,8 @@
   },
   {
    "name": "SLOT_RVA",
-   "value": "0x17e9740",
-   "ver": "0.7.3",
+   "value": "0x167f750",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3929"
@@ -412,8 +412,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:192",
-   "value": "0x1b5060e",
-   "ver": "0.7.3",
+   "value": "0x18f1a0e",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:192"
@@ -425,8 +425,8 @@
   },
   {
    "name": "CTX_DROP_RVA",
-   "value": "0x204a520",
-   "ver": "0.7.3",
+   "value": "0x20452e0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1771"
@@ -438,8 +438,8 @@
   },
   {
    "name": "WARN_RVA",
-   "value": "0x206a050",
-   "ver": "0.7.3",
+   "value": "0x2064140",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2340"
@@ -450,8 +450,8 @@
   },
   {
    "name": "REFRESH_RVA",
-   "value": "0x2079af0",
-   "ver": "0.7.3",
+   "value": "0x2073be0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2477"
@@ -462,8 +462,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:98",
-   "value": "0x2079c4e",
-   "ver": "0.7.3",
+   "value": "0x2073d3e",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:98"
@@ -474,8 +474,8 @@
   },
   {
    "name": "CSEND_RVA",
-   "value": "0x20807f0",
-   "ver": "0.7.3",
+   "value": "0x207a8e0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1287"
@@ -486,8 +486,8 @@
   },
   {
    "name": "PAGE_IMM_RVA",
-   "value": "0x208101c",
-   "ver": "0.7.3",
+   "value": "0x207b10c",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2384"
@@ -498,8 +498,8 @@
   },
   {
    "name": "CGATE_RVA",
-   "value": "0x20845a0",
-   "ver": "0.7.3",
+   "value": "0x207e690",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1186"
@@ -510,8 +510,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:103",
-   "value": "0x2084796",
-   "ver": "0.7.3",
+   "value": "0x207e886",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:103"
@@ -522,8 +522,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:176",
-   "value": "0x2084c41",
-   "ver": "0.7.3",
+   "value": "0x207ed31",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:176"
@@ -534,8 +534,8 @@
   },
   {
    "name": "TAKE_RVA",
-   "value": "0x2085a03",
-   "ver": "0.7.3",
+   "value": "0x207faf3",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2382"
@@ -546,8 +546,8 @@
   },
   {
    "name": "RUN_RVA",
-   "value": "0x20951b0",
-   "ver": "0.7.3",
+   "value": "0x208f2a0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:622"
@@ -558,8 +558,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:277",
-   "value": "0x2095483",
-   "ver": "0.7.3",
+   "value": "0x208f573",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:277"
@@ -571,8 +571,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:272",
-   "value": "0x20954ad",
-   "ver": "0.7.3",
+   "value": "0x208f59d",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:272"
@@ -583,8 +583,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:265",
-   "value": "0x20954b9",
-   "ver": "0.7.3",
+   "value": "0x208f5a9",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:265"
@@ -595,8 +595,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:284",
-   "value": "0x2095bf5",
-   "ver": "0.7.3",
+   "value": "0x208fce5",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:284"
@@ -608,8 +608,8 @@
   },
   {
    "name": "COLLECT_RVA",
-   "value": "0x2096d20",
-   "ver": "0.7.3",
+   "value": "0x2090e10",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3585"
@@ -620,8 +620,8 @@
   },
   {
    "name": "RPLY3_RVA",
-   "value": "0x209af60",
-   "ver": "0.7.3",
+   "value": "0x2095050",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1748"
@@ -632,8 +632,8 @@
   },
   {
    "name": "RPLY2_RVA",
-   "value": "0x20abd10",
-   "ver": "0.7.3",
+   "value": "0x20a5e00",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1682"
@@ -644,8 +644,8 @@
   },
   {
    "name": "ARRIVE_RVA",
-   "value": "0x20ac580",
-   "ver": "0.7.3",
+   "value": "0x20a6670",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2168",
@@ -657,8 +657,8 @@
   },
   {
    "name": "DELAY_RVA",
-   "value": "0x20ac594",
-   "ver": "0.7.3",
+   "value": "0x20a6684",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2879"
@@ -669,8 +669,8 @@
   },
   {
    "name": "DELAY_RESUME_RVA",
-   "value": "0x20ac5a3",
-   "ver": "0.7.3",
+   "value": "0x20a6693",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2882"
@@ -681,8 +681,8 @@
   },
   {
    "name": "EPILOG_RVA",
-   "value": "0x20acdf8",
-   "ver": "0.7.3",
+   "value": "0x20a6e94",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2883"
@@ -693,8 +693,8 @@
   },
   {
    "name": "RESULT_RVA",
-   "value": "0x2282d00",
-   "ver": "0.7.3",
+   "value": "0x22862f0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1263"
@@ -705,8 +705,8 @@
   },
   {
    "name": "LIVEB_RVA",
-   "value": "0x22844f0",
-   "ver": "0.7.3",
+   "value": "0x2287ae0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1749"
@@ -717,8 +717,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:110",
-   "value": "0x2189af7",
-   "ver": "0.7.3",
+   "value": "0x218aca7",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:110"
@@ -729,8 +729,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:221",
-   "value": "0x2189b37",
-   "ver": "0.7.3",
+   "value": "0x218ace7",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:221"
@@ -741,8 +741,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:123",
-   "value": "0x2189ed1",
-   "ver": "0.7.3",
+   "value": "0x218b081",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:123"
@@ -753,8 +753,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:212",
-   "value": "0x2189ed3",
-   "ver": "0.7.3",
+   "value": "0x218b083",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:212"
@@ -765,8 +765,8 @@
   },
   {
    "name": "CT_CLIENT_HI",
-   "value": "0x2194630",
-   "ver": "0.7.3",
+   "value": "0x21957e0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:463"
@@ -777,8 +777,8 @@
   },
   {
    "name": "CLONE_CHAMP_RVA",
-   "value": "0x21c9a10",
-   "ver": "0.7.3",
+   "value": "0x21cd830",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1511"
@@ -789,8 +789,8 @@
   },
   {
    "name": "CT_REGION_LO",
-   "value": "0x2c9c4d0",
-   "ver": "0.7.3",
+   "value": "0x27741e0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:460"
@@ -801,34 +801,34 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:147",
-   "value": "0x2cae5a2",
-   "ver": "0.7.3",
+   "value": "0x2786405",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:147"
    ],
    "sect": ".text",
-   "bytes": "040f86803c0000c644242001",
+   "bytes": "040f86083d0000c644242001",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "server_pregate 0.6.0 (ghidra-re 09-17)"
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:137",
-   "value": "0x2cb22b8",
-   "ver": "0.7.3",
+   "value": "0x278a1a3",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:137"
    ],
    "sect": ".text",
-   "bytes": "040f865d3e0000c685b42805",
+   "bytes": "040f868e410000c685a42805",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "daily_inc_gate 0.6.0 (ghidra-re 09-17)"
   },
   {
    "name": "PATCHES",
-   "value": "0x2cb626c",
-   "ver": "0.7.3",
+   "value": "0x278e488",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:78"
@@ -839,21 +839,21 @@
   },
   {
    "name": "CT_REGION_HI",
-   "value": "0x2cca879",
-   "ver": "0.7.3",
+   "value": "0x27a277c",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:461"
    ],
    "sect": ".text",
-   "bytes": "0f1f80000000004889542410",
+   "bytes": "0f1f40004889542410554157",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "CT_REGION_HI 0.6.0 pdata 끝 (ghidra-re 09-17)"
   },
   {
    "name": "SREG_RVA",
-   "value": "0x2cf5240",
-   "ver": "0.7.3",
+   "value": "0x27d4390",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1187"
@@ -864,8 +864,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:251",
-   "value": "0x2cf5607",
-   "ver": "0.7.3",
+   "value": "0x27d4757",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:251"
@@ -876,8 +876,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:171",
-   "value": "0x2cf56a5",
-   "ver": "0.7.3",
+   "value": "0x27d47f5",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:171"
@@ -889,8 +889,8 @@
   },
   {
    "name": "ITEMCONV_RVA",
-   "value": "0x2d04400",
-   "ver": "0.7.3",
+   "value": "0x27e35c0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3488"
@@ -902,32 +902,32 @@
   },
   {
    "name": "SIMBODY_RVA",
-   "value": "0x2d40320",
-   "ver": "0.7.3",
+   "value": "0x281f050",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:789"
    ],
    "sect": ".text",
-   "bytes": "08488b4008488d15144d2c01",
+   "bytes": "08488b4008488d15e4ef7d01",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "MFORGE_RVA",
-   "value": "0x31119c0",
-   "ver": "0.7.3",
+   "value": "0x2e17150",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1234"
    ],
    "sect": ".text",
-   "bytes": "4728488d8d30020000e84204",
+   "bytes": "4728488d8d30020000e8b2ac",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "CTX_CLONE_RVA",
-   "value": "0x250e8f0",
-   "ver": "0.7.3",
+   "value": "0x2fa8c10",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1770"
@@ -938,20 +938,20 @@
   },
   {
    "name": "CT_CLIENT_LO",
-   "value": "0x2c2d866",
-   "ver": "0.7.3",
+   "value": "0x2703b84",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:462"
    ],
    "sect": ".text",
-   "bytes": "c74889bd601100004883bd40",
+   "bytes": "c64c89b5281100004883bd10",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RUST_ALLOC_RVA",
-   "value": "0x35ad720",
-   "ver": "0.7.3",
+   "value": "0x35a5590",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3945"
@@ -962,8 +962,8 @@
   },
   {
    "name": "ALLOC_RVA",
-   "value": "0x3673310",
-   "ver": "0.7.3",
+   "value": "0x366b180",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/ui_inject.rs:40"
@@ -974,8 +974,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:2354",
-   "value": "0x41ee2f2",
-   "ver": "0.7.3",
+   "value": "0x423d244",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2354"
@@ -986,8 +986,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:2355",
-   "value": "0x41ee32a",
-   "ver": "0.7.3",
+   "value": "0x423d27c",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2355"
@@ -998,14 +998,14 @@
   },
   {
    "name": "RUNNER_VT_RVA",
-   "value": "0x4291b70",
-   "ver": "0.7.3",
+   "value": "0x42895f0",
+   "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2165"
    ],
    "sect": ".rdata",
-   "bytes": "e0ab20420100000080210000",
+   "bytes": "90e220420100000080210000",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "curated": true,
    "note": "[0.5.8 포인터 사영 6/6 + size 0x2410·자기참조 +0x28=base-0x48 일치]"

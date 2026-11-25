@@ -1,0 +1,177 @@
+{
+ "tfm2_level_cap": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "tfm2_champion_exclude": {
+  "status": "match",
+  "baseline_ver": "0.7.3",
+  "rows": []
+ },
+ "banpick_view_plus": {
+  "status": "match",
+  "baseline_ver": "0.7.3",
+  "rows": []
+ },
+ "tfm2_comptest_unlock": {
+  "status": "shift",
+  "baseline_ver": "0.7.3",
+  "rows": [
+   {
+    "fn": "ARRIVE_RVA",
+    "old": "0x20ac580",
+    "new": "0x20a6670",
+    "how": "FN_HEAD_UNIQUE",
+    "delta": -32,
+    "npairs": 9,
+    "pairs": [
+     [
+      "0x76",
+      "0x56"
+     ],
+     [
+      "0x77",
+      "0x57"
+     ],
+     [
+      "0x79",
+      "0x59"
+     ],
+     [
+      "0x7a",
+      "0x5a"
+     ],
+     [
+      "0x7b",
+      "0x5b"
+     ],
+     [
+      "0x7c",
+      "0x5c"
+     ],
+     [
+      "0x7d",
+      "0x5d"
+     ],
+     [
+      "0x7e",
+      "0x5e"
+     ],
+     [
+      "0x7f",
+      "0x5f"
+     ]
+    ],
+    "lost": [
+     "0x76",
+     "0x77",
+     "0x79",
+     "0x7a",
+     "0x7b",
+     "0x7c",
+     "0x7d",
+     "0x7e",
+     "0x7f",
+     "0xb8",
+     "0xc0",
+     "0xd0"
+    ],
+    "born": [
+     "0x56",
+     "0x57",
+     "0x59",
+     "0x5a",
+     "0x5b",
+     "0x5c",
+     "0x5d",
+     "0x5e",
+     "0x5f",
+     "0x68",
+     "0x70",
+     "0xf0"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "tfm2_elemental_serpen": {
+  "status": "shift",
+  "baseline_ver": "0.7.3",
+  "rows": [
+   {
+    "fn": "RENDER_STEP_RVA",
+    "old": "0xbeb2d0",
+    "new": "0xd24e80",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": null,
+    "npairs": 0,
+    "pairs": [],
+    "lost": [
+     "0x148",
+     "0x158"
+    ],
+    "born": [],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "MOBATICK_RVA",
+    "old": "0x1edc4a0",
+    "new": "0x1c3b130",
+    "how": "FN_HEAD_UNIQUE",
+    "delta": null,
+    "npairs": 0,
+    "pairs": [],
+    "lost": [
+     "0x19",
+     "0x1c",
+     "0x1e",
+     "0x80",
+     "0x98",
+     "0xc8",
+     "0xd8",
+     "0xfc",
+     "0x100",
+     "0x108",
+     "0x110",
+     "0x132"
+    ],
+    "born": [],
+    "cand": "WEAK",
+    "note": "⚠재핀 후보가 WEAK — 이 행은 엉뚱한 함수를 본 것일 수 있다(재핀 판정 후 다시)"
+   }
+  ]
+ },
+ "tfm2_champ_pos_lock": {
+  "status": "match",
+  "baseline_ver": "0.7.3",
+  "rows": []
+ },
+ "training_view_plus": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "facility_view_plus": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "custom_tier_assignment": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "tfm2_detail_tactics": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "tfm2_transfer_fix": {
+  "status": "match",
+  "baseline_ver": "0.7.3",
+  "rows": []
+ },
+ "ui_kit": {
+  "status": "match",
+  "baseline_ver": "0.7.3",
+  "rows": []
+ }
+}

@@ -10,14 +10,14 @@
 use mod_api_stable::StableServerCtx;
 
 pub const GAME_VER: &str = "0.6.2";
-const RVA_CLONE: usize = 0x21e3730;
-const RVA_DROP_PLAN: usize = 0x3648f0;
-const RVA_DROP_MAP: usize = 0x352690;
-const RVA_INSERT: usize = 0xc2dda0;
-const RVA_SANITIZE: usize = 0x2d0c800;
-const RVA_RESPONSE: usize = 0x2c52500;
-const RVA_SEND: usize = 0x22742a0;
-const RVA_DROP_RES: usize = 0x2beed00;
+const RVA_CLONE: usize = 0x21e78a0;
+const RVA_DROP_PLAN: usize = 0x364880;
+const RVA_DROP_MAP: usize = 0x352620;
+const RVA_INSERT: usize = 0xbafe90;
+const RVA_SANITIZE: usize = 0x27eb9c0;
+const RVA_RESPONSE: usize = 0x2728a40;
+const RVA_SEND: usize = 0x2277890;
+const RVA_DROP_RES: usize = 0x26ac240;
 const OFF_TRAINING_PLANS: usize = 0x17938; // ★0.7.0(0.6.5=0x16f08) SANITIZE 직후 `lea rbx,[rsi+0x17938]`
 const OFF_MAP_SENTINEL: usize = 0x20; // ★0.7.0(0.6.5=0x30) SipHash 키 16B 제거(ZST 해셔) · 헤드 [db+0x17958]
 const NODE_NEXT: usize = 0x1f8;
@@ -26,10 +26,10 @@ const NODE_KEY: usize = 0x208;
 const PLAN_SIZE: usize = 0x1f8;
 const OFF_CHAMP_MAP: usize = 0x198;
 const OFF_DELEGATED: usize = 0x1ea;
-const OFF_SERVER_IN_LOOP: usize = 0xc60;  // ★0.7.2 대핸들러 콜사이트 3곳 `lea rdx,[rbx+0xc60]` (구0.7.1=0x1060)  // ★0.7.1 대핸들러 콜사이트 0x205d4de·0x205d559 `lea rdx,[rbx+0x1060]` // ★0.7.0 대핸들러 콜사이트 0x283591e·0x2835999 `lea rdx,[rbx+0x1070]`(owner 0x282ee40 · call 0x284eed0) // ★0.6.5 대핸들러 콜사이트 0x1df64a6 `lea rdx,[rbx+0xa20]`(owner 0x1df14b0 · call 0x289fbd0 · RE 2026-10-21_0.6.5-재핀판정-serpen_ui_kit_view_plus) // ★0.6.4 0x9f0 대핸들러 콜사이트 0x274144f `lea rdx,[rbx+0x9f0]`(owner 0x273c600 · call 0x29baa40) // ★0.6.3 0xa28 대핸들러 콜사이트 0x1db2bbb `lea rdx,[rbx+0xa28]` // 0.6.2 재핀(0.6.1=0x6c0 · 0.6.0=0x9d8) — 콜 루프 직전 lea r13,[rbx+0xa08] → rdx=r13 — 서버 루프 콜사이트 lea rdx,[rbx+..]
-const OFF_SENDER_IN_LOOP: usize = 0x450;  // ★0.7.3 `lea r9,[rbx+0x450]` 신 서버루프 0x2c80a70 콜사이트 3곳(구0.7.2=0x440 · RE 2026-11-18_0.7.3-재핀판정-view_plus_ui_kit) // ★0.7.2 `lea r9,[rbx+0x440]` (구0.7.1=0x530)  // ★0.7.1 `lea r9,[rbx+0x530]` // ★0.7.0 `lea r9,[rbx+0x640]` // ★0.6.5 `lea r9,[rbx+0x430]` 0x1df64b4 // ★0.6.4 0x410 `lea r9,[rbx+0x410]` 0x274145d // ★0.6.3 0x430 `lea r9,[rbx+0x430]` // 0.6.2(0.6.1=0x290 · 0.6.0=0x3f0) lea r9
-const OFF_ADDR_IN_LOOP: usize = 0x290;  // ★0.7.3 수신 패킷 `movaps [rbx+0x290/0x2a0]` @0x2c8717e(구0.7.2=0x280) // ★0.7.2 수신 패킷 `movaps [rbx+0x280/0x290]` (구0.7.1=0x230)  // ★0.7.1 `movdqa [rbx+0x230]` · 경로② [rsp+0x28]=lea [rbx+0x230] // ★0.7.0 `movdqa [rbx+0x430]` · 경로② [rsp+0x28]=lea [rbx+0x430] // ★0.6.5 `lea rax,[rbx+0x1a0]` 0x1df648b // ★0.6.4 0x180 `lea rax,[rbx+0x180]` 0x274143b // ★0.6.3 0x1b0 `[rsp+0x28]=lea [rbx+0x1b0]` // 0.6.2(0.6.1=0x1c0 · 0.6.0=0x1a0) [rsp+0x28]
-const OFF_STATE_IN_LOOP: usize = 0x68;  // ★0.7.2 `mov rcx,[rbx+0x68]` (구0.7.1=0x70)  // ★0.7.1 `mov rcx,[rbx+0x70]` 직후 call 대핸들러 // ★0.7.0 `mov rcx,[rbx+0x68]` 직후 call 대핸들러 // ★0.6.5 `mov r12,[rbx+0x90]` 0x1df6411 // ★0.6.4 0x78 `mov r12,[rbx+0x78]` 0x2741478 // ★0.6.3 0xa0 `mov r12,[rbx+0xa0]` // 0.6.2(0.6.1=0x60 · 0.6.0=0x50) mov r12,[rbx+..] 콜 직전
+const OFF_SERVER_IN_LOOP: usize = 0xce0;  // ★0.7.4 서버 루프 재배치: 신 루프 0x27584d0 대핸들러 콜사이트 3곳(0x275eccc·0x275ee27·0x275f047) `lea rdx,[rbx+0xce0]` (구0.7.3=0xc60 · RE 2026-11-25_0.7.4-재핀판정-view_plus_ui_kit) // ★0.7.2 대핸들러 콜사이트 3곳 `lea rdx,[rbx+0xc60]` (구0.7.1=0x1060)  // ★0.7.1 대핸들러 콜사이트 0x205d4de·0x205d559 `lea rdx,[rbx+0x1060]` // ★0.7.0 대핸들러 콜사이트 0x283591e·0x2835999 `lea rdx,[rbx+0x1070]`(owner 0x282ee40 · call 0x284eed0) // ★0.6.5 대핸들러 콜사이트 0x1df64a6 `lea rdx,[rbx+0xa20]`(owner 0x1df14b0 · call 0x289fbd0 · RE 2026-10-21_0.6.5-재핀판정-serpen_ui_kit_view_plus) // ★0.6.4 0x9f0 대핸들러 콜사이트 0x274144f `lea rdx,[rbx+0x9f0]`(owner 0x273c600 · call 0x29baa40) // ★0.6.3 0xa28 대핸들러 콜사이트 0x1db2bbb `lea rdx,[rbx+0xa28]` // 0.6.2 재핀(0.6.1=0x6c0 · 0.6.0=0x9d8) — 콜 루프 직전 lea r13,[rbx+0xa08] → rdx=r13 — 서버 루프 콜사이트 lea rdx,[rbx+..]
+const OFF_SENDER_IN_LOOP: usize = 0x490;  // ★0.7.4 같은 3곳 `lea r9,[rbx+0x490]` · 초기화 `mov qword [rbx+0x490],1` @0x275ad31 (구0.7.3=0x450) // ★0.7.3 `lea r9,[rbx+0x450]` 신 서버루프 0x2c80a70 콜사이트 3곳(구0.7.2=0x440 · RE 2026-11-18_0.7.3-재핀판정-view_plus_ui_kit) // ★0.7.2 `lea r9,[rbx+0x440]` (구0.7.1=0x530)  // ★0.7.1 `lea r9,[rbx+0x530]` // ★0.7.0 `lea r9,[rbx+0x640]` // ★0.6.5 `lea r9,[rbx+0x430]` 0x1df64b4 // ★0.6.4 0x410 `lea r9,[rbx+0x410]` 0x274145d // ★0.6.3 0x430 `lea r9,[rbx+0x430]` // 0.6.2(0.6.1=0x290 · 0.6.0=0x3f0) lea r9
+const OFF_ADDR_IN_LOOP: usize = 0x2c0;  // ★0.7.4 수신 패킷 `movaps [rbx+0x2c0/0x2d0]` @0x275ebe9~0x275ebf0 (구0.7.3=0x290) // ★0.7.3 수신 패킷 `movaps [rbx+0x290/0x2a0]` @0x2c8717e(구0.7.2=0x280) // ★0.7.2 수신 패킷 `movaps [rbx+0x280/0x290]` (구0.7.1=0x230)  // ★0.7.1 `movdqa [rbx+0x230]` · 경로② [rsp+0x28]=lea [rbx+0x230] // ★0.7.0 `movdqa [rbx+0x430]` · 경로② [rsp+0x28]=lea [rbx+0x430] // ★0.6.5 `lea rax,[rbx+0x1a0]` 0x1df648b // ★0.6.4 0x180 `lea rax,[rbx+0x180]` 0x274143b // ★0.6.3 0x1b0 `[rsp+0x28]=lea [rbx+0x1b0]` // 0.6.2(0.6.1=0x1c0 · 0.6.0=0x1a0) [rsp+0x28]
+const OFF_STATE_IN_LOOP: usize = 0xa8;  // ★0.7.4 콜사이트 `mov rcx,[rbx+0xa8]` · 진입부 `mov [rbx+0xa8],r9` @0x2758595 (구0.7.3=0x68) // ★0.7.2 `mov rcx,[rbx+0x68]` (구0.7.1=0x70)  // ★0.7.1 `mov rcx,[rbx+0x70]` 직후 call 대핸들러 // ★0.7.0 `mov rcx,[rbx+0x68]` 직후 call 대핸들러 // ★0.6.5 `mov r12,[rbx+0x90]` 0x1df6411 // ★0.6.4 0x78 `mov r12,[rbx+0x78]` 0x2741478 // ★0.6.3 0xa0 `mov r12,[rbx+0xa0]` // 0.6.2(0.6.1=0x60 · 0.6.0=0x50) mov r12,[rbx+..] 콜 직전
 const PKT_SIZE: usize = 0x740;
 const ADDR_SIZE: usize = 0x20;
 const UNICAST: u64 = 0x5d; // ★0.7.3 OutMsg 니치 +1(구0.7.2=0x5c · BUILD 0x2c9fc44 `mov qword [rbp+0x37c50],0x5d` · DROP `sub 0x5b`→`0x5c`) // ★0.7.2 OutMsg 니치 +1(구0.7.1=0x5b · 대핸들러 `mov qword [rbp+0x37c50],0x5c` · DROP `sub 0x5a`→`0x5b`) // ★0.7.1 OutMsg 니치 +1(0.7.0=0x5a) // ★0.7.0 OutMsg 니치 +3(0.6.5=0x57)

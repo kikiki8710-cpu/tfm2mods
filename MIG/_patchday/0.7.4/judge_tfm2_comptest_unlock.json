@@ -1,0 +1,312 @@
+{
+ "tfm2_comptest_unlock": {
+  "0x229c60": [
+   "0x229bf0",
+   "MED(죽은 상수 — dd_addr_valid 호출처 0) · 엔진 BYTES_UNIQUE 20B·STRONG(콜러 1/1·callee 1.0·size 1.0)·GM·cand 1위(4표) 2428B. ※이 함수는 드롭다운 set_options 가 아니다(0.7.2 판정 유지) — 소스 기대 프롤로그와 신값도 불일치 → 무해"
+  ],
+  "0x3b4300": [
+   "0x3b4100",
+   "HIGH(실사용 ASSETS 캡처) · 엔진 CLONE 후보 확정: 콜슬롯 계보 투표 524 대 0(28클론), 콜러 280=280 최다, 441B·ratio 1.0, HOOK12 12B MATCH. ※serpen UILOADER 같은 값"
+  ],
+  "0x4ccaf0": [
+   "0x4cc8f0",
+   "MED(죽은 상수 — HYBRID 프롤로그 검증 Err로 inert) · 엔진 BYTES_UNIQUE 64B AGREE, owner 0x4ccad0→0x4cc8d0(GM·7577B) +0x20 동일(명령 중간). 신값 바이트 ≠ ATH_GET_PROLOGUE"
+  ],
+  "0x4ccbab": [
+   "0x4cc9ab",
+   "MED(죽은 상수) · 엔진 BYTES_UNIQUE 12B AGREE, owner +0xdb `cmp r8d,0x5b; je` 동일"
+  ],
+  "0x855000": [
+   "0x854cc0",
+   "MED(죽은 상수 — 소스 정의만) · FAIL_OWNER → 엔진값 확정: EH 펑클릿 마스크 패턴 신 27히트 중 콜 타깃 0x7fc510(구 0x7fc850 의 cand 1위 96표·335B·콜러 429=429)인 것 9 = 구 9, 서수 3(0부터) 동일(구 0x854ff0 ↔ 신 0x854cb0), 직전 함수 48B/672B/45B 배치 동일 → +0x10"
+  ],
+  "0xb821ea": [
+   "0x9f2eda",
+   "HIGH(실사용 병렬 드라이버) · owner 0xb82180→0x9f2e70(GM·cand 99표 2위 29·콜러 1/1·ratio 0.958, 87714→83378B) +0x6a 동일, 앞 `mov [rbp+..],r9/r8/rdx; mov r12,rcx` 동형. ★바이트 변경: 프레임 0x18008→0x17ff8(−0x10) ⟹ 19B 가 `48 c7 85 50 6c 01 00 ff ff ff ff 48 c7 45 10 ff ff ff ff`([rbp+0x16c50]) — DRIVE_ORIG·par_drive_shim 수정 필수(안 하면 install_mid byte mismatch → [par] drive 미설치)"
+  ],
+  "0xb821fd": [
+   "0x9f2eed",
+   "HIGH · DRIVE+0x13 규칙 유지, 신 `mov qword [rbp+0x3758],-1`(구 [rbp+0x2228]) 11B = 게임이 재실행하는 명령이라 무해"
+  ],
+  "0xf09f20": [
+   "0xf057b0",
+   "MED(죽은 상수·inert) · 엔진 MID_OWNER_UNIQUE AGREE owner 0xf09d80→0xf05610(GM·541B) +0x1a0 동일 · 신값 DEDUP_INS_PROLOGUE 불일치 확인"
+  ],
+  "0x11778d2": [
+   "0x1173832",
+   "MED(inert — insert_detour 미발화) · 엔진 MID_OWNER_UNIQUE AGREE owner 0x11775c0→0x1173520(GM·1062B) +0x312 동일(`call 0x140063020` rel32 중간 = 원래부터 진짜 복귀주소 아님). call 타깃 0x63020 구/신 같은 주소"
+  ],
+  "0xef6820": [
+   "0xef20b0",
+   "MED(죽은 상수) · 엔진 MID_OWNER_UNIQUE AGREE owner 0xef6560→0xef1df0(GM·1251B) +0x2c0 동일 · 신값 ENQ_PROLOGUE 불일치"
+  ],
+  "0x11792c0": [
+   "0x1175220",
+   "MED(죽은 상수) · 엔진 MID_OWNER_UNIQUE AGREE owner 0x1179250→0x11751b0(GM·269B) +0x70 동일 · 신값 INSERT_PROLOGUE 불일치"
+  ],
+  "0x1ccd390": [
+   "0x1b67d10",
+   "HIGH(실사용 승패 채집·저장 스냅샷) · 엔진 BYTES_UNIQUE 32B·STRONG(콜러 1/1)·GM·ratio 1.0(153B). 유일 콜러 서버 핸들러 명령 정렬로도 0x2cb418c→0x278c076 의 call 타깃이 이 함수. HPUSH_PROLOGUE 12B MATCH(소스 변경 불필요) · 본문 Vec<0xe0>::push + len>=0x1e 면 앞 29개 drain 동일"
+  ],
+  "0x1410368": [
+   "0x140cc18",
+   "MED(죽은 상수 — INT3 프로브 비활성) · 엔진 MID_OWNER_CG_MULTI_caller AGREE owner 0x140fab0→0x140c360(CLONE_CHAMP 클론 5↔5 중 콜러 11=11) +0x8b8 동일(명령 중간)"
+  ],
+  "0x1625910": [
+   "0x198cbf0",
+   "MED(죽은 상수 — SIM_PROBE_ON=false) · 엔진 BYTES_UNIQUE 20B AGREE owner 0x1625900→0x198cbe0(GM·295B) +0x10 동일"
+  ],
+  "0x19dd485": [
+   "0x1dba2c5",
+   "MED(죽은 상수 — srv 훅 비활성) · 엔진 BYTES_UNIQUE 12B AGREE owner 0x19dcb00→0x1db9940(GM·3404B) +0x985 동일"
+  ],
+  "0x1a28b90": [
+   "0x1e08f00",
+   "LOW(죽은 상수 — HYBRID 비활성) · 엔진 BYTES_UNIQUE 12B: 67B 소함수 0x1a28b40→0x1e08eb0 +0x50, 앞뒤 44B 바이트 동일. ⚠신 LO 0x1e08f00 > HI 0x15c3b00 = 범위 다시 역전(소비처 ath_get 훅 미설치라 inert)"
+  ],
+  "0x18b5d00": [
+   "0x174bd10",
+   "LOW(죽은 상수 — SNAP_ON=false) · 엔진 BYTES_UNIQUE 12B: owner 0x18b5c00→0x174bc10(GM·207B) +0x100 동일, 문맥 44B 동일. 구값부터 drop 함수가 아니다"
+  ],
+  "0x16349a0": [
+   "0x199bb30",
+   "HIGH(실사용 tickmap = 킬스코어 현황판 데이터) · 엔진 BYTES_UNIQUE 32B·STRONG(콜러 16/16·callee 1.0·size 1.0)·HOOK12 MATCH·25157B ratio 1.0·[+0x1b40]/[+0x1b48] 79/79 동일(G_OFF 0x1b40 유지)"
+  ],
+  "0x1e24b30": [
+   "0x15c3b00",
+   "LOW(죽은 상수) · 엔진 MID_OWNER_UNIQUE AGREE owner 0x1e24a10→0x15c39e0(GM·406B) +0x120 동일"
+  ],
+  "0x17e9740": [
+   "0x167f750",
+   "LOW(죽은 상수 — SIM_PROBE_ON=false) · 엔진 BYTES_UNIQUE 32B AGREE owner 0x17e7c20→0x167dc30(GM·12508B) +0x1b20 동일(명령 중간 → HOOK12 Err)"
+  ],
+  "0x1b5060e": [
+   "0x18f1a0e",
+   "LOW(기록용 no-op · orig==fixed 75 10) · 엔진 MID_OWNER_UNIQUE AGREE owner 0x1b4cbb0→0x18edfb0(GM·15826B) +0x3a5e 동일(`movaps xmm10,[rsp+0x400]` = 실측 44 0f ≠ orig → apply_one Err = 쓰기 없음)"
+  ],
+  "0x204a520": [
+   "0x20452e0",
+   "HIGH(실사용 ctx_take drop) · 엔진 CLONE 후보 확정: 콜슬롯 계보 투표 29 대 1(6클론→5클론), 콜러 32=32, GM(구 콜러) 19/32 포함(다른 클론 0), 신 ARRIVE 0x20a6670 의 +0x3a7·+0x5c8 두 호출이 그대로 이 함수, 886B·ratio 1.0"
+  ],
+  "0x206a050": [
+   "0x2064140",
+   "HIGH(진단 — CONC_PROBE_ON=false) · 엔진 FN_UNIQUE·STRONG(콜러 4/4)·ratio 1.0·WARN_PROLOGUE 13B MATCH"
+  ],
+  "0x2079af0": [
+   "0x2073be0",
+   "HIGH · 엔진 BYTES_UNIQUE 32B·STRONG(콜러 27/27)·8741B ratio 1.0·HOOK12 MATCH"
+  ],
+  "0x2079c4e": [
+   "0x2073d3e",
+   "HIGH · 엔진 AGREE·dr_inline_a orig 4c0f44e2 MATCH(문맥 `cmp eax,[r8+0xf45c]; cmove r12,rdx` 동일, owner +0x15e)"
+  ],
+  "0x20807f0": [
+   "0x207a8e0",
+   "HIGH · 엔진 FN_UNIQUE·STRONG(콜러 1/1)·2677B ratio 1.0·필드 변위 이동 0·HOOK12 MATCH"
+  ],
+  "0x208101c": [
+   "0x207b10c",
+   "HIGH · 엔진 AGREE·PAGE_SIG `41 c6 86 7f 21 00 00` +imm 05 MATCH(owner CSEND +0x82c)"
+  ],
+  "0x20845a0": [
+   "0x207e690",
+   "HIGH · 엔진 BYTES_UNIQUE 48B·STRONG(콜러 5/5)·ratio 1.0(차이 = TLS 변위 0x21970→0x21978 뿐)·HOOK12 MATCH"
+  ],
+  "0x2084796": [
+   "0x207e886",
+   "HIGH · 엔진 AGREE·dr_inline_b orig 4120c5 MATCH(owner CGATE +0x1f6)"
+  ],
+  "0x2084c41": [
+   "0x207ed31",
+   "HIGH · 엔진 AGREE·allow_dup_players orig 7547 MATCH, jne 타깃 +0x49 동일"
+  ],
+  "0x2085a03": [
+   "0x207faf3",
+   "HIGH · 엔진 AGREE·TAKE_SIG `c7 85 78 02 00 00` imm 0x14 MATCH(owner 0x20858e0→0x207f9d0 7367B ratio 1.0 +0x123)"
+  ],
+  "0x20951b0": [
+   "0x208f2a0",
+   "HIGH · 엔진 FN_UNIQUE·STRONG(콜러 1/1)·3726B ratio 1.0·즉값(0x1e·0x8000000000000014·imul 0x1e90) 동일·HOOK12 MATCH"
+  ],
+  "0x2095483": [
+   "0x208f573",
+   "HIGH · 엔진 AGREE·collect_err_gate orig 745f MATCH(je +0x61 동일)"
+  ],
+  "0x20954ad": [
+   "0x208f59d",
+   "HIGH · 엔진 AGREE·collected_gate orig 7510 MATCH(jne +0x12 동일)"
+  ],
+  "0x20954b9": [
+   "0x208f5a9",
+   "HIGH · 엔진 AGREE·roster_count_gate orig 0f8369010000 MATCH(jae 타깃 site+0x16f 동일 → fixed e96a01000090 유효)"
+  ],
+  "0x2095bf5": [
+   "0x208fce5",
+   "HIGH · 엔진 AGREE·run_push_gate orig 0f84c1f9ffff MATCH(je −0x639 동일)"
+  ],
+  "0x2096d20": [
+   "0x2090e10",
+   "HIGH · 엔진 BYTES_UNIQUE 48B·STRONG(콜러 3/3)·682B ratio 1.0·HOOK12 MATCH"
+  ],
+  "0x209af60": [
+   "0x2095050",
+   "HIGH · 엔진 FN_UNIQUE·STRONG(콜러 2/2)·29166B ratio 1.0·필드 이동 0·HOOK12 MATCH"
+  ],
+  "0x20abd10": [
+   "0x20a5e00",
+   "HIGH · 엔진 FN_UNIQUE·STRONG(콜러 1/1)·1345B ratio 1.0·HOOK12 MATCH"
+  ],
+  "0x20ac580": [
+   "0x20a6670",
+   "HIGH(실사용 DELAY 훅의 owner) · 엔진 FN_HEAD_UNIQUE·STRONG(콜러 1/1 = 0xb5ef00→0x9cfd80 GM·3854B·같은 +0xe8c·인자 4개 동형)·ARRIVE_PROLOGUE 15B(`b8 40 3d 00 00`) MATCH. 2270→2193B 변경 = rbx(=정렬된 rsp) 지역변수 재배치 + std::thread spawn 인자 전달 방식 + Sender drop 아웃라인뿐 — 러너(r15) 필드 0x50/0x1e70/0x1f10/0x1ff0/0x2174/0x217a/0x217f 사용 수 전부 동일. 오프셋 예보 Δ−0x20 은 구조체가 아니라 스택 프레임"
+  ],
+  "0x20ac594": [
+   "0x20a6684",
+   "HIGH · 엔진 AGREE·ARRIVE+0x14·DELAY_ORIG 15B MATCH(`sub rsp,rax; lea rbp,[rsp+0x80]; and rsp,-0x80`)"
+  ],
+  "0x20ac5a3": [
+   "0x20a6693",
+   "HIGH · 엔진 AGREE·ARRIVE+0x23 `mov rbx,rsp` 동일(다음 `mov [rbx+0x3d30],rbp` 도 동일)"
+  ],
+  "0x20acdf8": [
+   "0x20a6e94",
+   "HIGH · 엔진 AGREE·ARRIVE+0x824(구 +0x878) `xor eax,eax; lea rsp,[rbp+0x3cc0]; pop…` 동일(shim lea rbp,[rsp-0x3cc0] 유효)"
+  ],
+  "0x2282d00": [
+   "0x22862f0",
+   "HIGH · 엔진 BYTES_UNIQUE 48B·STRONG(콜러 1/1)·540B ratio 1.0·HOOK12 MATCH"
+  ],
+  "0x22844f0": [
+   "0x2287ae0",
+   "HIGH · 엔진 FN_UNIQUE·STRONG(콜러 1/1)·4312B ratio 1.0·LIVE_SEED_OFF 0x258 즉값 동일·HOOK12 MATCH"
+  ],
+  "0x2189af7": [
+   "0x218aca7",
+   "HIGH · 엔진 AGREE·dr_inline_d orig 4c0f44f8 MATCH(owner 패널 0x2188430→0x21895e0 38377B ratio 1.0 +0x16c7)"
+  ],
+  "0x2189b37": [
+   "0x218ace7",
+   "HIGH · 엔진 AGREE·btn5v5_warn_text orig 4883ff0ab8380000 MATCH(+0x1707)"
+  ],
+  "0x2189ed1": [
+   "0x218b081",
+   "HIGH · 엔진 AGREE·panel_btn_daily_gate orig 20c1 MATCH(+0x1aa1)"
+  ],
+  "0x2189ed3": [
+   "0x218b083",
+   "HIGH · 엔진 AGREE·btn5v5_roster_min_a orig 4883fb0a0fb6f9b8 MATCH(+0x1aa3)"
+  ],
+  "0x2194630": [
+   "0x21957e0",
+   "MED(inert — insert_detour 미발화) · 엔진 MID_OWNER_UNIQUE AGREE owner 0x2194620→0x21957d0(GM·224B) +0x10 `push rbx` 동일. ⚠신 CT_CLIENT_LO 0x2703b84 > HI 0x21957e0 역전 유지(소비처 inert)"
+  ],
+  "0x21c9a10": [
+   "0x21cd830",
+   "HIGH(소비처 SNAP_ON=false) · 엔진 CLONE 후보 확정: 콜슬롯 계보 투표 39 단독, 5클론=5클론, 콜러 25=25, 60198B·ratio 1.0"
+  ],
+  "0x2c9c4d0": [
+   "0x27741e0",
+   "HIGH(inert 범위 하한) · 엔진 MID_OWNER_CG_NONE·STRONG(콜러 1/1·cand 372표 2위 54·size 1.003)·.pdata 시작. 서버 메시지 2단 점프표 171=171, comp_test 아암(idx 28) 슬라이스 47=47 블록(차이 = 에필로그 xmm 저장 1블록), 패치 3곳 모두 도달"
+  ],
+  "0x2cae5a2": [
+   "0x2786405",
+   "HIGH · ★엔진 0x27862b2 오답(`call 0x27df610` rel32 중간)·정렬값 정답: `48 83 b8 d0 01 00 00 04 0f 86` 전역 1히트 0x27863fe +7, 뒤 `jbe; mov byte [rsp+0x20],1; mov rcx,[rbp+0x528e0]` 동형, orig 04 MATCH. owner 오프셋 +0x120d2→+0x12225"
+  ],
+  "0x2cb22b8": [
+   "0x278a1a3",
+   "HIGH · ★엔진 0x2789fc8 오답(`lea rax,[r13+0x1a8]` 중간)·정렬값 정답: `48 8b 83 d0 01 00 00 48 83 f8 04` 전역 1히트 0x278a199 +10, 핸들러 안 `cmp rax,4` 12개 중 서수 2(구 2/12), 뒤 `jbe; mov byte [rbp+0x528a4],1; mov ecx,1; mov edx,1` 동형, orig 04 MATCH"
+  ],
+  "0x2cb626c": [
+   "0x278e488",
+   "HIGH · 엔진 BYTES_UNIQUE 12B AGREE: `48 8b 82 68 07 00 00 48 83 e8 05` 전역 1히트 0x278e47e +10(`sub rax,5` imm), orig 05 MATCH. owner 오프셋 +0x19d9c→+0x1a2a8"
+  ],
+  "0x2cca879": [
+   "0x27a277c",
+   "HIGH(inert 범위 상한) · FAIL → 확정: 신 핸들러 .pdata (0x27741e0, 0x27a277c) 끝 = LO+189852, 다음 함수 0x27a2780. 배타 상한"
+  ],
+  "0x2cf5240": [
+   "0x27d4390",
+   "HIGH · 엔진 BYTES_UNIQUE 64B·STRONG(콜러 1/1)·1395B ratio 1.0·HOOK12 MATCH"
+  ],
+  "0x2cf5607": [
+   "0x27d4757",
+   "HIGH · 엔진 AGREE·server_roster_min orig 4801db MATCH(owner SREG +0x3c7)"
+  ],
+  "0x2cf56a5": [
+   "0x27d47f5",
+   "HIGH · 엔진 AGREE·server_dedup_real orig 0f85d4000000 MATCH(jne 타깃 +0xda 동일)"
+  ],
+  "0x2d04400": [
+   "0x27e35c0",
+   "HIGH · 엔진 BYTES_UNIQUE 32B·STRONG(콜러 1/1·size 1.0)·1001B ratio 1.0·HOOK12_ALT MATCH"
+  ],
+  "0x2d40320": [
+   "0x281f050",
+   "LOW(죽은 상수 — CONC_PROBE_ON=false) · 엔진 MID_OWNER_UNIQUE AGREE owner 0x2d40240→0x281ef70(GM·276B) +0xe0 동일(명령 중간 → HOOK12 Err)"
+  ],
+  "0x31119c0": [
+   "0x2e17150",
+   "LOW(죽은 상수 — CONC_PROBE_ON=false) · 엔진 MID_OWNER_UNIQUE AGREE owner 0x31111f0→0x2e16980(GM·2457B) +0x7d0 동일(명령 중간 → HOOK12 Err)"
+  ],
+  "0x250e8f0": [
+   "0x2fa8c10",
+   "HIGH(실사용 ctx_take/ctx_give 딥클론) · 엔진 FN_UNIQUE·STRONG(콜러 4/4·callee 1.0)·4421B ratio 1.0·HOOK12 MATCH"
+  ],
+  "0x2c2d866": [
+   "0x2703b84",
+   "MED(죽은 상수·inert) · ★엔진 FAIL(owner skel/head 후보 0) · 정렬값 정답: owner 0x2c2ca70→0x2702ba0(cand 30표 2위 11·13399→14261B·콜러 0x2c66d10→0x273f3f0 cand 61표) 안 `shl rcx,4; movdqu/movupd [rax+rcx],xmm; inc` 유일 히트(구·신 1=1), 앞뒤 ±22명령 동형, 구 `inc rdi`(0x2c2d864)+2 규칙 → 신 `inc r14`(0x2703b82)+2. ⚠HI 보다 커서 범위 역전 유지"
+  ],
+  "0x35ad720": [
+   "0x35a5590",
+   "HIGH(소비처 slot/cosmetic OFF) · 엔진 BYTES_UNIQUE 32B·STRONG(콜러 2/2)·size 1.0"
+  ],
+  "0x3673310": [
+   "0x366b180",
+   "HIGH · 엔진 FN_UNIQUE·STRONG(콜러 13257→13247·size 60=60) HeapAlloc 래퍼"
+  ],
+  "0x41ee2f2": [
+   "0x423d244",
+   "LOW(진단 라벨 — warn_detour match 키, CONC_PROBE_ON=false) · 엔진 BYTES_UNIQUE 32B: .rdata `ShieldBearerSkill2Action(v..)::cooltime` 문자열 조각 = 원래부터 엉뚱한 곳(실제 `training.comp_test.champion_required` 는 신 0x42763ae/0x4292072 두 벌). 같은 바이트 추적만 유지"
+  ],
+  "0x41ee32a": [
+   "0x423d27c",
+   "LOW(진단 라벨) · 엔진 BYTES_UNIQUE 32B: .rdata `…damage_share_ratio` = 원래부터 엉뚱한 곳(실제 `duplicate_players` 는 신 0x42763e6/0x429203a). 같은 바이트 추적만 유지"
+  ],
+  "0x4291b70": [
+   "0x42895f0",
+   "HIGH(실사용 runner_of 타입 판정) · FAIL → .rdata 확정: ctor 0x221caa0→0x221fed0(GM·894B·ratio 1.0, 차이 = TLS 변위뿐) 같은 +0x313 `lea rdx,[rip+0x2069406]` → 0x42895f0, 신 exe 에서 이 vt 참조 유일(0x22201e3). [1]=0x2180·[2]=0x10, 자기참조 [5]=0x42895a8(vt−0x48)·[8]=0x42895c8(vt−0x28), slot0 0x220abe0→0x220e290(GM·852B·ratio 1.0), slot4 0x2166510→0x216ad40(GM·3061B·ratio 1.0), [7] 98B skel 동일"
+  ],
+  "0xe7269": [
+   "0xe7269",
+   "HIGH(미사용·RPLY_ON=false) · PASS 진짜(주소 그대로): owner 0xe7200 같은 주소·496B·skel 동일·ratio 1.0, 12클론이지만 콜러 2개(0xe6960 d91a…·0xe6c10 5f50…)도 같은 주소·skel·677B 이고 둘 다 콜 순번 3 이 0xe7200, 사이트 앞뒤 48B 동일"
+  ],
+  "0xe7274": [
+   "0xe7274",
+   "HIGH(미사용) · PASS 진짜: 같은 owner +0x74, 12B 동일"
+  ],
+  "0x1fedb0": [
+   "0x1fedb0",
+   "HIGH · PASS 진짜: GM 자기 자신(클론 1)·3084B·콜러 5/5 사영·콜슬롯 계보 투표 5/5·callee 사영 7/7·ratio 1.0(차이 = TLS 변위 0x21970→0x21978 뿐)"
+  ],
+  "0x100000": [
+   "0x100000",
+   "HIGH(RVA 아님 — 그대로) · ATH_ID_HI = 선수 id 상한(:531, :571). 매니페스트 ignore 정당"
+  ],
+  "0x202070": [
+   "0x202070",
+   "HIGH(RVA 아님 — 그대로) · fnv1a 길이 상한 리터럴(:1384). 매니페스트 이름 CD_RC_OFF 는 오표기. 재핀 금지"
+  ],
+  "0x1000000": [
+   "0x1000000",
+   "HIGH(RVA 아님 — 그대로) · 크래시 로거의 모드 dll 범위 16MB(:2801·:2823·:2842). exe 범위 0x8000000 도 신 SizeOfImage 0x5a31000 < 0x8000000 이라 유효"
+  ],
+  "0x1785f5d": [
+   "0x1d3e89d",
+   "LOW(죽은 상수·inert — 프롤로그 검증 Err) · ⚠구 주소의 신 함수는 다른 함수(0x1785f50 32B). 구 클론 3(0x1785aa0·0x1785f40·0x2899600, 콜러 0x16f9cf0/0x16fa440/0x26c38f0) ↔ 신 3(0x1d3e3e0·0x1d3e880·0x2645220, 콜러 0x1cb5fb0/0x1cb6700/0x30333d0): 3번째는 콜러 GM(0x26c38f0→0x30333d0)로 확정, 나머지는 콜러 간격 0x750 = 0x750 으로 2번째 → 0x1d3e880 +0x1d, 바이트 `48 89 4d f8 48 89 55 f0 48 83 fa 02` 동일. 신 바이트도 SPAWN_CP_PROLOGUE 불일치"
+  ],
+  "0x172a650": [
+   "0x1ce8190",
+   "MED(죽은 상수·CONC_PROBE_ON=false) · ⚠구 주소의 신 함수는 다른 함수(0x172a250 2359B). 구 owner 0x1728f00(9888B)→GM 0x1ce6a40(9888B, cand 18표 2위 5), 유일 콜러 0x2246f70→GM 0x224a3a0 = 신 콜러, owner 정렬 ratio 1.0 → +0x1750 `add rdx,8` → 0x1ce8190. 함수 중간이라 HOOK12 Err = inert"
+  ]
+ }
+}

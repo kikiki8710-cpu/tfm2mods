@@ -70,9 +70,9 @@ except Exception:
     pass
 
 # ───────────────────────────────────────────────────────────── 기준(현행) — 회차가 끝나면 여기만 갱신
-BASE_VER = '0.7.2'
-BASE_SHA = '4B324F3127953A67EE1972F0D8CEB0673BB4FACCAAB530F0538DA64DD70319FB'
-BASE_SIZE = 94603776
+BASE_VER = '0.7.3'
+BASE_SHA = '629609B59BA96A918FBAD40BA7BC5694A31A28F8E9FCCF3EC3E7156DF4CFD846'
+BASE_SIZE = 94547968
 
 ROOT = r'F:\claude\tfm2mods'
 MIGD = os.path.join(ROOT, 'MIG')

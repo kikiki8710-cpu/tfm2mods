@@ -1,0 +1,174 @@
+{
+ "label": "0.7.4",
+ "tok": "074",
+ "rehearse": false,
+ "hotfix": false,
+ "base_ver": "0.7.3",
+ "base_sha": "629609B59BA96A918FBAD40BA7BC5694A31A28F8E9FCCF3EC3E7156DF4CFD846",
+ "new_sha": "C74955E11F4845F93DCB73F90C5CDD442615AC72F40ED642A1FDEB5F41DEF01E",
+ "new_size": 94511104,
+ "new_exe": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Teamfight Manager2\\TeamfightManager2.exe",
+ "new_exe_used": "F:\\claude\\tfm2\\tfm2_0.7.4\\TeamfightManager2.exe",
+ "new_pkl": "F:\\claude\\tfm2mods\\_fnidx_074.pkl",
+ "new_cg": "F:\\claude\\tfm2mods\\_cg_074.pkl",
+ "mods": [
+  "tfm2_level_cap",
+  "tfm2_champion_exclude",
+  "banpick_view_plus",
+  "tfm2_comptest_unlock",
+  "tfm2_elemental_serpen",
+  "tfm2_champ_pos_lock",
+  "training_view_plus",
+  "facility_view_plus",
+  "custom_tier_assignment",
+  "tfm2_detail_tactics",
+  "tfm2_transfer_fix",
+  "ui_kit"
+ ],
+ "mods_added_outside_MODS": [],
+ "stages": [
+  {
+   "stage": "detect",
+   "no": 0,
+   "status": "OK",
+   "rc": 0,
+   "sec": 0.3,
+   "note": "0.7.3 → 0.7.4 · sha C74955E11F4845F9 · 94511104 B",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\logs\\00_detect.log",
+   "outputs": [],
+   "at": "2026-11-25 13:20:57"
+  },
+  {
+   "stage": "backup",
+   "no": 1,
+   "status": "OK",
+   "rc": 0,
+   "sec": 4.4,
+   "note": "TeamfightManager2.exe: 복사 완료 94511104 B · sha C74955E11F4845F9 / bundle.game_data: 복사 완료 1156780327 B · sha 36017BBFD3C80B2D",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\logs\\01_backup.log",
+   "outputs": [
+    "F:\\claude\\tfm2\\tfm2_0.7.4\\TeamfightManager2.exe",
+    "F:\\claude\\tfm2\\tfm2_0.7.4\\bundle.game_data"
+   ],
+   "at": "2026-11-25 13:21:02"
+  },
+  {
+   "stage": "fnindex",
+   "no": 2,
+   "status": "OK",
+   "rc": 0,
+   "sec": 77.3,
+   "note": "기준 _fnidx_073.pkl: 검증 통과 — 메타 경로 sha 일치 · 경계 166983/166983 일치 · skel 표본 48 일치 / 생성 후 검증: 메타 경로 sha 일치 · 경계 166867/166867 일치 · skel 표본 48 일치",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\logs\\02_fnindex.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\_fnidx_074.pkl"
+   ],
+   "at": "2026-11-25 13:22:19"
+  },
+  {
+   "stage": "callgraph",
+   "no": 3,
+   "status": "OK",
+   "rc": 0,
+   "sec": 108.1,
+   "note": "기준 _cg_073.pkl: 검증 통과 — callee 147467개 · 표본 40 일치 / 생성 후 검증: callee 147410개 · 표본 40 일치",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\logs\\03_callgraph.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\_cg_074.pkl"
+   ],
+   "at": "2026-11-25 13:24:07"
+  },
+  {
+   "stage": "aidiff",
+   "no": 4,
+   "status": "OK",
+   "rc": 0,
+   "sec": 654.8,
+   "note": "EDITED 0 · MERGED 0 · 사라짐 0 · 새로 생김 0",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\logs\\04_aidiff.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\aidiff.md"
+   ],
+   "at": "2026-11-25 13:35:02"
+  },
+  {
+   "stage": "check",
+   "no": 5,
+   "status": "REVIEW",
+   "rc": 1,
+   "sec": 0.3,
+   "note": "STALE·INVALID 490 (모드 12개 중 9개)",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\logs\\05_check.log",
+   "outputs": [],
+   "at": "2026-11-25 13:35:03"
+  },
+  {
+   "stage": "repin",
+   "no": 6,
+   "status": "REVIEW",
+   "rc": 0,
+   "sec": 314.8,
+   "note": "대상 490 · 엔진 해결 484 · 실패 6 · 사람 판정 필요 24(apply 대상 12 + 생성물 모드 12) · 동형 클론 주의 10",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\logs\\06_repin.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\repin_map.json",
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\repin_map.aligned.json",
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\repin_fncheck.json"
+   ],
+   "at": "2026-11-25 13:40:18"
+  },
+  {
+   "stage": "offsets",
+   "no": 7,
+   "status": "REVIEW",
+   "rc": 1,
+   "sec": 1.7,
+   "note": "변화 2개 모드 · 3개 함수 (기준 = repin_map.aligned.json)",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\logs\\07_offsets.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\offsets_shifts.json"
+   ],
+   "at": "2026-11-25 13:40:19"
+  },
+  {
+   "stage": "detail_tactics",
+   "no": 8,
+   "status": "REVIEW",
+   "rc": 1,
+   "sec": 241.3,
+   "note": "검토 필요 항목 있음(정상) · 전술 AUTO 100 · REVIEW 4 · 창 227(자동 215) · 기본값 변경 전술 0",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\logs\\08_detail_tactics.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\detail_tactics"
+   ],
+   "at": "2026-11-25 13:44:21"
+  },
+  {
+   "stage": "addrbook",
+   "no": 9,
+   "status": "SKIP",
+   "rc": null,
+   "sec": 0.0,
+   "note": "--skip",
+   "log": null,
+   "outputs": [],
+   "at": "2026-11-25 13:44:21"
+  },
+  {
+   "stage": "summary",
+   "no": 10,
+   "status": "OK",
+   "rc": 0,
+   "sec": 0.1,
+   "note": "SUMMARY.md",
+   "log": null,
+   "outputs": [
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.7.4\\SUMMARY.md"
+   ],
+   "at": "2026-11-25 13:44:21"
+  }
+ ],
+ "nondestructive_warnings": [],
+ "total_sec": 1404.0,
+ "finished": "2026-11-25 13:44:21"
+}

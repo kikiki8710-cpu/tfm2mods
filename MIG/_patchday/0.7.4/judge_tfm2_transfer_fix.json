@@ -1,0 +1,44 @@
+{
+ "tfm2_transfer_fix": {
+  "0x17965de": [
+   "0x1d4ef1e",
+   "HIGH · 엔진값 그대로(AGREE) · owner 0x1796150→0x1d4ea90(skel 유일 일치·size 2096=2096·513/513 명령 오프셋·레지스터·즉치 동일·콜러 1/1(메모 캐시 0x1745fb0→0x1cfe8f0)·callee 8/8(사영 6+skel 일치 2)) +0x48e · movsd xmm0,[0x41845f0]=0.95 · prefix f20f1005 불변"
+  ],
+  "0x1796606": [
+   "0x1d4ef46",
+   "HIGH · 엔진값 그대로 · owner 0x1796150→0x1d4ea90(skel 유일 일치·size 2096=2096·513/513 명령 오프셋·레지스터·즉치 동일·콜러 1/1(메모 캐시 0x1745fb0→0x1cfe8f0)·callee 8/8(사영 6+skel 일치 2)) +0x4b6 · movsd xmm0,[0x41845f0]=0.95 · prefix f20f1005 불변"
+  ],
+  "0x179666d": [
+   "0x1d4efad",
+   "HIGH · 엔진값 그대로 · owner 0x1796150→0x1d4ea90(skel 유일 일치·size 2096=2096·513/513 명령 오프셋·레지스터·즉치 동일·콜러 1/1(메모 캐시 0x1745fb0→0x1cfe8f0)·callee 8/8(사영 6+skel 일치 2)) +0x51d · movsd xmm6,[0x41845f0]=0.95 · prefix f20f1035 불변(c 레지스터 xmm6 유지)"
+  ],
+  "0x1796675": [
+   "0x1d4efb5",
+   "HIGH · 엔진값 그대로(EXACT) · owner 0x1796150→0x1d4ea90(skel 유일 일치·size 2096=2096·513/513 명령 오프셋·레지스터·즉치 동일·콜러 1/1(메모 캐시 0x1745fb0→0x1cfe8f0)·callee 8/8(사영 6+skel 일치 2)) +0x525 · maxsd xmm0,xmm6 = f20f5fc6 = ORIG_S_MAX 불변"
+  ],
+  "0x1796679": [
+   "0x1d4efb9",
+   "HIGH · 엔진값 그대로 · owner 0x1796150→0x1d4ea90(skel 유일 일치·size 2096=2096·513/513 명령 오프셋·레지스터·즉치 동일·콜러 1/1(메모 캐시 0x1745fb0→0x1cfe8f0)·callee 8/8(사영 6+skel 일치 2)) +0x529 · addsd xmm0,[0x41b7f60]=-0.95 · prefix f20f5805 불변"
+  ],
+  "0x17967cc": [
+   "0x1d4f10c",
+   "HIGH · 엔진값 그대로 · owner 0x1796150→0x1d4ea90(skel 유일 일치·size 2096=2096·513/513 명령 오프셋·레지스터·즉치 동일·콜러 1/1(메모 캐시 0x1745fb0→0x1cfe8f0)·callee 8/8(사영 6+skel 일치 2)) +0x67c · movapd xmm0,[0x422af00]={0.95,0} · prefix 660f2805 불변"
+  ],
+  "0x1b293c0": [
+   "0x18ca7c0",
+   "HIGH · 엔진값 그대로(BYTES_UNIQUE 32B·fncheck STRONG) · skel 유일 일치·size 1056=1056·243/243 diff 0 · 콜러 15/15 사영·콜사이트 18=18 전부 call · 입구 9B 41565657534883ec48 불변"
+  ],
+  "0x41977b0": [
+   "0x41845f0",
+   "HIGH · ★엔진 오답(0x422af00 = {0.95,0} 16B 상수) · 신 s.c 0x1d4efad·s.def1 0x1d4ef1e·s.def2 0x1d4ef46 세 곳의 rip 대상 모두 0x41845f0 · 값 0.95(666666666666ee3f) · 이웃 8B 가 0 → 1.02 로 바뀌어 12B 지문이 def3 용 상수에 걸림"
+  ],
+  "0x41b6030": [
+   "0x41b7f60",
+   "HIGH · 엔진 FAIL→코드 rip 역추적 확정 · 신 s.-c 0x1d4efb9 대상 · 값 -0.95(666666666666eebf) · 이웃 8B 가 0 → -0.999999 라 12B 지문 실패"
+  ],
+  "0x41b6040": [
+   "0x422af00",
+   "HIGH · 엔진값 그대로 = 신 s.def3 0x1d4f10c rip 대상과 일치 · 값 {0.95,0.0} · %16==0(movapd 정렬)"
+  ]
+ }
+}
