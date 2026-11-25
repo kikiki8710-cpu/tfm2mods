@@ -109,6 +109,11 @@ impl StableExtension for Ext {
 
 struct Srv;
 impl StableServerExtension for Srv {
+    /// 세이브 로드·새 게임마다 서버가 새로 선다 → 앞 세이브에서 모은 기록을 비운다(export::reset 주석).
+    fn on_server_start(&self, _ctx: &mut StableServerCtx<'_>) {
+        let _ = std::panic::catch_unwind(|| export::reset("서버 시작"));
+        LAST_OPP.store(-1, Ordering::Relaxed);
+    }
     fn handle_command(&self, ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> CommandResultV1 {
         if cmd.command != CMD { return CommandResultV1::Pass; }
         let reply = cmd.reply_target();
@@ -140,7 +145,7 @@ impl StableServerExtension for Srv {
 }
 
 fn init(host: &StableHost) -> StableMod {
-    host.log(LogLevel::Info, "community_reaction_mod (stable 0.6.0)");
+    host.log(LogLevel::Info, "community_reaction_mod (stable 0.6.1)");
     let v = host.game_version();
     log(&format!("INIT game {}.{}.{} host_abi={}", v.major, v.minor, v.patch, host.abi_level()));
     let mut d = StableMod::new(MOD_ID);

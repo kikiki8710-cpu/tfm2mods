@@ -177,3 +177,4 @@ var latestMatchData = {"summary": "<텍스트 전체>", "series_id": N, "is_seri
 - 원작 섹션의 `대회 형태:` 라인(원작 문법)은 그대로 유지되므로 기존 파서는 깨지지 않음. 신규 파서는 `경기 구분:` 라인을 쓰는 것을 권장(더 정확).
 - 형식 라벨의 `[raw l,c,g]`는 이후 버전에서 제거될 수 있음 — 의존 금지.
 - ⚠ **`is_series_finished` 산출 함정 (2026-07-15 수정)**: 시리즈 승수는 **blue/red 슬롯이 아니라 실제 팀 id 기준**으로 집계해야 한다. TFM2는 세트마다 패자가 진영을 고르므로(고정 스왑 아님) 한 팀의 승리가 blue/red 슬롯에 흩어진다. 슬롯 기준으로 세면 2-0 스윕이 1-1로 오판돼 `is_series_finished`가 영영 `false`가 되고, 소비측(갤러리)의 시리즈 종료 자동 반응생성(`is_series_finished && !generatedSeriesIds.has(sid)`)이 누락된다(간헐적 — 패자 진영선택이 우연히 한 슬롯에 몰리면 맞음). dll은 `winner_team_id = blue_team_win ? blue_team_id : red_team_id`로 팀별 귀속 집계하도록 고쳤다.
+- ★ **`is_series_finished` = 매치 기록 End (2026-11-26 · v0.6.1)**: 게임은 세트 결과를 관전 시작 때 넣으므로 승수로 판정하면 마지막 세트 하이라이트(8~14초 뒤)보다 먼저 true 가 된다. 위 팀 id 승수 집계는 매치 기록을 못 찾을 때만 쓴다.

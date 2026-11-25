@@ -1,6 +1,6 @@
 [package]
 name = "community_reaction_mod"
-version = "0.6.0"
+version = "0.6.1"
 edition = "2021"
 
 # 0.6.0+: stable ABI port (mod-api-stable). classic source = C:\tfm2mods\community_reaction_mod_classic_058 (rustc direct build, no Cargo).

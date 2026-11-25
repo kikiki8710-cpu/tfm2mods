@@ -186,6 +186,12 @@ impl StableMatchHook for Hook {
     }
 }
 
+/// 세이브가 바뀔 때: 모은 하이라이트를 버린다(매치 id·세트 번호가 같은 옛 경기 블록이 남으면 새 경기 것이 「기존 유지」로 버려진다).
+pub fn reset() {
+    *RAW.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    BLOCKS.lock().unwrap_or_else(|e| e.into_inner()).clear();
+}
+
 /// export 직전 호출: 5초 이상 tick 이 멈춘 미완성 수집이 있으면 부분 블록으로 확정(원본은 유지 — 세트가 이어지면 다시 갱신).
 pub fn flush_idle() {
     let snapshot = {
