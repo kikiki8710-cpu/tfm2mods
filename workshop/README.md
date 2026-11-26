@@ -1,20 +1,21 @@
-# 스팀 창작마당 소개문구 (게임 0.7.2 · 영어 · 2026-11-11)
+# 스팀 창작마당 소개문구 (게임 ~~0.7.2 · 2026-11-11~~ → **0.7.4 · 2026-11-27 갱신** · 영어)
 
 - 항목 폴더마다 `title.txt`(제목) + `description.bbcode.txt`(설명 · Steam BBCode · 이미지 태그 없음).
 - 글자 수 = `description.bbcode.txt` 의 문자 수(창작마당 상한 8000). 전부 BOM 없는 UTF-8 · LF · 제어문자 0 · 태그 짝 검사 통과.
+- ★0.7.4 갱신(2026-11-27) 경위·올리기 전 주의 = `F:\claude\tfm2\mods_report\_0.7.4_창작마당_준비.md`(문서 워크트리 브랜치 `claude/untitled-session-ff1861`). 아래 표의 출처 칸은 0.7.2 때 것이 섞여 있다.
 - 사실 출처 = 아래 표의 파일(경로 약어: `MODS\` = `F:\claude\tfm2mods\` · `REPORT\` = `F:\claude\tfm2\mods_report\` · `GAME\` = 게임 설치 폴더 · `REL\` = `MODS\release\0.7.2\`). 영어 화면 용어는 게임 `ui.i18n`(`F:\claude\tfm2\bundle_unpacked_0826\text\`)·모드 `.i18n`·영어 화면 캡처(`workshop\_tools\raw\`)에서 땄다.
 
 | 항목 | 제목 | 글자 수 | 출처 파일 |
 |---|---|---|---|
 | `tfm2_level_cap` | Champion Level Cap 18 | 2958 | `MODS\tfm2_level_cap\README.txt` · `REPORT\tfm2_level_cap\01_구조.md` · `REL\tfm2_level_cap.zip`(cfg) |
-| `tfm2_champion_exclude` | Champion Additions Control | 2458 | `REPORT\tfm2_champion_exclude\01_구조.md`·`02_구현정보.md` · `MODS\tfm2_champion_exclude\assets\champion_exclude.i18n`(en) · `src\ui.rs`(검색) · `mod.mod_info` |
+| `tfm2_champion_exclude` | Champion Additions Control | ~~2458~~ → 2465(0.7.4 · 클래스 필터 Tank) | `REPORT\tfm2_champion_exclude\01_구조.md`·`02_구현정보.md` · `MODS\tfm2_champion_exclude\assets\champion_exclude.i18n`(en) · `src\ui.rs`(검색) · `mod.mod_info` |
 | `tfm2_comptest_unlock` | Composition Test Unlocked | 2425 | `REPORT\tfm2_comptest_unlock\01_구조.md`·`02_구현정보.md` · `src\tfm2_comptest_unlock.rs`(영어 문구 표) · `REL\tfm2_comptest_unlock.zip`(comptest_items.cfg) · `REPORT\_검증_체크리스트_0.7.2.md` |
 | `tfm2_elemental_serpen` | Elemental & Elder Serpen | 3670 | `REPORT\tfm2_elemental_serpen\01_구조.md`·`02_구현정보.md`·`03_시행착오.md`(60틱=1초) · `REL\tfm2_elemental_serpen.zip`(README_en.md·config\*.cfg) · `GAME\mods\tfm2_elemental_serpen\text\serpen.i18n`(en) · `src\lib.rs`(툴팁 % 표기) |
 | `tfm2_champ_pos_lock` | Champion Position Lock | 3849 | `REPORT\tfm2_champ_pos_lock\01_구조.md` · `MODS\tfm2_champ_pos_lock\assets\text\poslock.i18n`(en) · `REL\tfm2_champ_pos_lock.zip`(mod_info·cfg) · `REPORT\_검증_체크리스트_0.7.2.md` §5 |
 | `tfm2_transfer_fix` | Transfer & Salary Fix | 3467 | `MODS\tfm2_transfer_fix\README.txt` · `src\lib.rs`(cfg 템플릿) |
 | `Spectator_Chat` | Crowd Chat (Spectator Chat) | 2234 | `REPORT\Spectator_Chat\01_구조.md`·`02_구현정보.md`(2026-11-11 영어 지원 절) · `MODS\MIG\_patchday\0.7.2\i18n\spectator_chat_ko_en.md` · `MODS\Spectator_Chat\src\lib.rs`(cfg) |
 | `tfm2_mod_order` | Mod List Reorder | 1643 | `MODS\tfm2_mod_order\README_설치안내.txt` · `REPORT\tfm2_mod_order\01_구조.md` |
-| `tfm2_detail_tactics` | Detail Tactics | 5860 | `MODS\tfm2_detail_tactics\README.md` · `src\lang.rs`·`lang_en.rs`·`presentation.rs`(탭별 63개)·`values.rs` · `REPORT\tfm2_detail_tactics\24_0.7.2_마이그.md` · `REL\tfm2_detail_tactics.zip`(values cfg) |
+| `tfm2_detail_tactics` | Detail Tactics | ~~5860~~ → 6305(0.7.4 · v0.2.9 새 전술 이름 63개) | `MODS\tfm2_detail_tactics\README.md` · `src\lang.rs`·`lang_en.rs`·`presentation.rs`(탭별 63개)·`values.rs` · `REPORT\tfm2_detail_tactics\24_0.7.2_마이그.md` · `REL\tfm2_detail_tactics.zip`(values cfg) |
 | `tfm2_inhibitor` | Inhibitors & Super Minions | 3815(2026-11-27 · 게임 0.7.4 · 모드 v0.1.7) | `REPORT\tfm2_inhibitor\01_구조.md`·`02_구현정보.md` · `MODS\tfm2_inhibitor\src\lib.rs`(CFG_DEFAULT 영·한) · `mod.mod_info` · `MODS\release\0.7.4\tfm2_inhibitor.zip` |
 | `daram2_view_plus` | View Plus (Integrated) | ~~5659~~ → 4505(2026-11-25 밴픽뷰 제외 · 6종 · 0.7.4) | `REPORT\daram2_view_plus\01_구조.md`·`02_구현정보.md` · `MODS\banpick_view_plus\text\bvp.i18n`·`src\lib.rs`(illust 경로·embedded) · `MODS\training_view_plus\text\tvp.i18n` · `REPORT\_0.7.2_i18n_영어지원.md` §3 · `REL\daram2_viewplus.zip`(mod_info) |
 
@@ -27,10 +28,13 @@
 - ⛔`Spectator_Chat` 은 **창작마당에 올리지 않는다**(유저 2026-11-12). 폴더는 참고용으로만 남긴다.
 - `tfm2_inhibitor`(2026-11-27): 모드 자체에 게임 안 글자가 없어 새 영어 화면을 찍지 않고, 1호기 검증 3·5·6차 캡처(한국어 게임)에서 **맵 부분만** 잘라 썼다(관전 채팅·알림 문구·하단 버튼 제외 → 한국어 글자 0). 원본 = `_tools\raw\inh01~04_*.png`. 04 재생성 띠는 부활 20초 시험판이라 설명 띠에 그렇게 적었다. 「억제기 다 살아나면 쌍둥이 다시 잠김」은 코드 동작(화면 미확인).
 - 세르펜 툴팁(`tfm2_elemental_serpen\images\02`)은 영어 「(x3)」 덮어쓰기가 들어간 1호기 화면 `raw\v31` — 올릴 세르펜 패키지에 `mod.override_info` · `text\serpen_object.i18n`(소스 = `F:\claude\tfm2mods\tfm2_elemental_serpen\`)이 있어야 화면과 같다.
+- ★2026-11-27 재촬영(1호기 0.7.4 영어 화면 · 원본 `raw\x01~x06`): 상세전술 4장(v0.2.9 새 이름 · `03_team_wide_072` → `03_team_wide`) · 포지션 고정 01·미리보기(Tank 버튼) · 모드 순서 3장(창작마당과 같은 영어 모드 이름 — 촬영 동안만 소스 mod_info 를 넣었다). 조합테스트 03 은 강조 상자 위치만 고쳤다. 촬영·원복 스크립트 = `MIG\_patchday\0.7.4\subpc_stage\ws1127.ps1`.
 
 ## mod_info (2026-11-13)
-- 올릴 9개 모두 `mod.mod_info` 의 `name` = 위 표의 제목(`title.txt`), `description` = 영어 평문(ASCII · BBCode 없음 — 게임 모드 메뉴에 그대로 나오기 때문).
+- 올릴 9개 모두 **소스의** `mod.mod_info` 의 `name` = 위 표의 제목(`title.txt`), `description` = 영어 평문(ASCII · BBCode 없음 — 게임 모드 메뉴에 그대로 나오기 때문).
 - 업로더는 mod_info 의 name·description 을 창작마당 제목·설명으로 쓴다(SDK `docs\workshop-upload.md`). `description.bbcode.txt` 는 **올린 뒤 스팀 항목 페이지에서 설명을 이것으로 바꿔 붙여 넣는다**. 업데이트할 때 업로더가 설명을 평문으로 되돌리는지는 미확인(추정: 되돌린다)이라, 업데이트 뒤에 확인하고 필요하면 다시 붙여 넣는다.
 - 소스(`F:\claude\tfm2mods\<MOD_ID>\mod.mod_info`)만 바꿨다. 게임 폴더·릴리스 zip 사본은 영어판 배포 때 맞춘다(build_inj 는 mod_info 를 복사하지 않는다).
+  - ⚠0.7.4 실측(11-27): 게임 폴더·0.7.4 zip 사본은 아직 옛 이름 5개(`tfm2_champion_exclude`·`tfm2_comptest_unlock`·`Elemental Serpen`·`Transfer & Salary Fix (0.7.4)`·`모드 목록 순서 변경 (Mod List Reorder)`) + level_cap 설명 한국어 ⟹ **업로드 패키지에는 소스 mod_info 를 넣을 것.**
+  - 2026-11-27 `tfm2_champ_pos_lock` 소스 description 을 창작마당용 영어 평문으로 새로 씀(옛 클래스 이름 Fighter/Marksman·v0.7.4 변경 이력 제거 · 1178자).
 
 - 경위·올리기 전 결정 사항 = `F:\claude\tfm2\mods_report\_0.7.2_창작마당_준비.md`(작업 워크트리 브랜치 `claude/0-7-2-migration-prep-2f74ee`).
