@@ -39,7 +39,7 @@ If a value can't be read, the mod falls back to the defaults and writes the reas
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically and the cap goes back to 12.
+[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically and the cap goes back to 12.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Can be added to an existing save. Matches are simulated, so results will differ from vanilla, including a match that was in progress.
 [*]To remove it, disable it in the Mod Manager or delete the mod folder.

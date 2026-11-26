@@ -2,16 +2,79 @@
   "item": "tfm2_detail_tactics",
   "title": "Detail Tactics",
   "tagline": "Fine-tune your team's AI decisions per position - 63 tactics in 8 tabs",
-  "preview": {"src": "F:/claude/tfm2mods/workshop/_tools/raw/w19_dt_dropdown.png", "crop": [560, 140, 1220, 800]},
+  "preview": {
+    "src": "F:/claude/tfm2mods/workshop/_tools/raw/x04_dt_dropdown.png",
+    "crop": [
+      780,
+      200,
+      1440,
+      860
+    ]
+  },
   "shots": [
-    {"name": "01_tabs", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w18_dt_combat.png", "crop": [91, 62, 1829, 1024],
-     "caption": "63 tactics in 8 tabs, each with a short description - OK applies them to your team and Reset All returns everything to the game default.",
-     "boxes": [[119, 188, 1790, 226], [1310, 916, 1770, 1005]]},
-    {"name": "02_default_low_high", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w19_dt_dropdown.png", "crop": [100, 230, 1010, 700], "scale": 1.4,
-     "caption": "Set every tactic per position from a dropdown: Default (the game's own logic), Low or High.",
-     "boxes": [[779, 295, 970, 450]]},
-    {"name": "03_team_wide_072", "src": "F:/claude/tfm2mods/workshop/_tools/raw/w20_dt_push.png", "crop": [91, 62, 1829, 1024],
-     "caption": "Some tactics apply team-wide, and the decisions the game added in 0.7.2 (like Relic Finish Start Range) are covered too.",
-     "boxes": [[114, 590, 1774, 737]]}
+    {
+      "name": "01_tabs",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/x03_dt_combat.png",
+      "crop": [
+        91,
+        62,
+        1829,
+        1024
+      ],
+      "caption": "63 tactics in 8 tabs, each with a short description - OK applies them to your team and Reset All returns everything to the game default.",
+      "boxes": [
+        [
+          119,
+          188,
+          1790,
+          226
+        ],
+        [
+          1310,
+          916,
+          1770,
+          1005
+        ]
+      ]
+    },
+    {
+      "name": "02_default_low_high",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/x04_dt_dropdown.png",
+      "crop": [
+        100,
+        230,
+        1400,
+        640
+      ],
+      "scale": 1.2,
+      "caption": "Set every tactic per position from a dropdown: Default (the game's own logic), Low or High.",
+      "boxes": [
+        [
+          1178,
+          294,
+          1374,
+          452
+        ]
+      ]
+    },
+    {
+      "name": "03_team_wide",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/x05_dt_push.png",
+      "crop": [
+        91,
+        62,
+        1829,
+        1024
+      ],
+      "caption": "Some tactics are set once for the whole team (one wide dropdown), the rest per position. Every tactic says what a higher or lower value does.",
+      "boxes": [
+        [
+          114,
+          282,
+          1774,
+          428
+        ]
+      ]
+    }
   ]
 }

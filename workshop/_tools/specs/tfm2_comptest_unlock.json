@@ -12,6 +12,6 @@
      "boxes": [[796, 232, 1124, 460]]},
     {"name": "03_results", "src": "F:/claude/tfm2mods/MIG/_patchday/0.7.2/i18n/e16_hist.png", "crop": [320, 190, 1600, 1000],
      "caption": "When they finish, every result is saved to History with a Blue : Red summary - and today's test count does not go up.",
-     "boxes": [[1016, 262, 1430, 300]]}
+     "boxes": [[825, 258, 1095, 302], [660, 222, 772, 252]]}
   ]
 }

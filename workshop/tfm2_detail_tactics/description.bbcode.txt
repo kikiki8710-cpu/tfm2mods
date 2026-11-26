@@ -9,19 +9,20 @@ Adds a [b]Detail Tactics[/b] window to the Team Tactics screen: 63 decision thre
 [*]Only your team is affected. Opponents are never changed (the mod checks each deciding player against your roster).
 [*]Default means the game's own logic runs untouched.
 [*]Safe fallback: if a decision point in the game does not match what the mod expects, that tactic keeps the game default and the window shows "Install failed (game default)".
-[*]New for game 0.7.2: [i]Relic Finish Start Range (%)[/i], [i]Weak Team Finish Caution (%)[/i], [i]Enemy Approach Fight Request Range (%)[/i] and [i]Gank Enemy Check Range (%)[/i] cover decisions the game added in 0.7.2 (100 = game default).
+[*]Mod v0.2.9 renamed 32 tactics and rewrote their descriptions to match what each decision actually does. Only the text changed: values, behavior and saved settings carry over.
+[*][i]Relic Rush Range (%)[/i], [i]Low Judgement Finish Caution (%)[/i], [i]Enemy Approach Fight Request Range (%)[/i] and [i]Solo Kill Enemy Check Range (%)[/i] cover decisions the game added in 0.7.2 (100 = game default).
 [/list]
 
 [h2]Tactics[/h2]
 [list]
-[*][b]Combat & Survival (14):[/b] Combat Retreat HP (%), Lane/Chase Instant Retreat HP (%), Chase Target Hold HP (%), Outnumbered Retreat Weight, Fight Avoidance HP (%), Fight Avoidance Margin (players), Ignore Danger HP (%), Low HP Ultimate Bonus, Kill Bonus Cap, Fight Risk Retreat Threshold, Fight Move Candidate Penalty, Tracked Target Out-of-Range Chase Bonus, Champion Ultimate Waste Penalty, Enemy Approach Fight Request Range (%)
-[*][b]Lane & Movement (17):[/b] Lane Retreat Score Threshold, Minion Damage Sensitivity (%), Lane Assignment HP (%), Lane Opportunity Min Allies (players), No Lane Minions for Support, Bottom-Support Duo Check, Danger Zone Walk-Around Margin, Lane Defense Approval Caution, Lane Attack Approach Margin, MIA Alert Caution, Lead Ally Minion Wait Distance, Shopping Recall Walk Time, Shopping Recall Threat Radius, Shopping Recall Threat Memory, Same Lane Partner Radius, Assist Zero Net Score Penalty, Lane Opportunity Enemy Limit
-[*][b]Jungle (5):[/b] Gank Start HP (%), Gank Minimum HP (%), Jungle Camp Safety Radius, Stop Jungling HP (%), Normal Camp Deadline Arrival Margin
-[*][b]Gank & Roam (9):[/b] Gank Abort HP (%), Abort Gank Under Enemy Tower, Gank Call Accept Min HP (%), Roam Target Lane: Healthy Ally HP (%), Fight Reference Role Markers, Jungle Gank Re-evaluation Interval, All Allies Near Enemy Base Radius, Ambush Wait Radius, Gank Enemy Check Range (%)
-[*][b]Push & Tower (6):[/b] Push Sustain Min Allies (players), Push Sustain Margin (players), Under-Tower Chase Own HP (%), Tower Tanking HP (hits), Relic Finish Start Range (%), Weak Team Finish Caution (%)
-[*][b]Base Defense (4):[/b] Base Defense Trigger Enemy Count, Base Defense Retreat HP (%), Relic Danger HP (%), Base Defense Damage Rate Threshold (%)
+[*][b]Combat & Survival (14):[/b] Retreat HP Under Base Threat (%), Tower Danger Avoidance HP (%), Tower Danger HP After Tower Hit (%), Outnumbered Retreat Weight, Escape Ultimate HP (%), Escape Ultimate Margin (players), Ignore Danger HP Under Base Threat (%), Low HP Escape CC Bonus, Kill Bonus Cap, Fight Risk Retreat Threshold, Pressure Hold Retreat Penalty, Tracked Target Out-of-Range Chase Bonus, Champion Ultimate Waste Penalty, Enemy Approach Fight Request Range (%)
+[*][b]Lane & Movement (17):[/b] Lane Retreat Score Threshold, Minion Damage Limit vs Champions (%), Lane Assignment HP (%), Lane Opportunity Min Allies (players), No Lane Minions for Support, Bottom-Support Duo Check, Danger Zone Walk-Around Margin, Lane Attack Risk Tolerance (%), Lane Attack Approach Margin (ticks), MIA Alert Caution, Lead Ally Minion Wait Distance, Shopping Recall Min Walk Time (ticks), Shopping Recall Threat Radius, Shopping Recall Threat Memory, Same Lane Partner Radius, Zero-Value Support Skill Penalty, Lane Opportunity Enemy Limit
+[*][b]Jungle (5):[/b] Direct Gank Start HP (%), Gank Departure Min HP (%), Enemy Jungle Ambush Safety Radius, Stop Jungling HP (%), Pre-Respawn Gank/Recall Margin (s)
+[*][b]Gank & Roam (9):[/b] Gank Abort HP (%), Stop Roam When Own Tower Is Hit, Gank Call Accept Min HP (%), Roam Target Lane: Healthy Ally HP (%), Focus Target Follow Min Allies (players), Pause After Gank/Ambush Decision (s), Relic Finish Gathering Radius, Cross-River Ambush Waypoint Range, Solo Kill Enemy Check Range (%)
+[*][b]Push & Tower (6):[/b] Post-Fight Push Min Allies (players), Post-Fight Push Margin (players), Under-Tower Chase Own HP (%), Tower Tanking HP (hits), Relic Rush Range (%), Low Judgement Finish Caution (%)
+[*][b]Base Defense (4):[/b] Base Defense Trigger Enemy Minions, Base Defense Retreat HP (%), Relic Danger HP (%), Base Defense Minion Damage Threshold (%)
 [*][b]Objectives (1):[/b] Boss Hunt Reposition Gain
-[*][b]Position & Skill (7):[/b] Heal/Shield Value Multiplier, Isolated Position Risk Bonus (%), Stay Behind Tanky Allies (%), Mobility Skill Saving Margin (updates), Fight Reposition Distance Range (%), Attack/Skill Search Move Margin, Skill Arrival Prediction Margin
+[*][b]Position & Skill (7):[/b] Heal/Shield Value Multiplier, Isolated Position Risk Bonus (%), Stay Behind Tanky Allies (%), Mobility Skill Saving Margin (ticks), Fight Reposition Distance Range (%), Champion Attack Move Margin (ticks), Projectile Arrival Discount (ticks)
 [/list]
 
 [h2]How to use[/h2]
@@ -44,7 +45,7 @@ The generated file uses Korean labels: [b]낮게[/b] = Low, [b]높게[/b] = High
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. The mod hooks the game's AI code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's AI code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Language: the window is in Korean when the game is set to Korean and in English for every other game language.
 [*]Settings live in each save. Reset All followed by OK returns your team to the original tactics.
@@ -54,6 +55,6 @@ The generated file uses Korean labels: [b]낮게[/b] = Low, [b]높게[/b] = High
 [list]
 [*][i]Lane Opportunity Enemy Limit[/i] shows "Not supported in this version": the game no longer has that decision.
 [*]Tactics shift AI thresholds. They are not a guaranteed win-rate gain, and the effect of every tactic on results has not been measured.
-[*]In 0.7.2 the game reworked when it blocks retreating near the Relic, so retreat-related tactics can trigger in slightly different situations than before, even with the same value.
-[*]For 0.7.2, every hooked decision point was checked to behave exactly like the game at Default, and the window was checked on screen. The in-match effect of Low/High has not been re-measured on 0.7.2 yet.
+[*]In 0.7.2 the game reworked when it blocks retreating near the Relic, so retreat-related tactics can trigger in slightly different situations than on older game versions, even with the same value.
+[*]Game 0.7.4 did not change the decisions these tactics adjust; the mod only reconnects decision points that moved. For 0.7.4, the hooked decision points were checked to behave exactly like the game at Default, and the window was checked on screen in Korean and English. The in-match effect of Low/High has not been re-measured on 0.7.4 yet.
 [/list]

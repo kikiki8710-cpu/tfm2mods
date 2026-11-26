@@ -6,7 +6,7 @@ Pick them in a window under Options. Everything else about patches (balance chan
 [*]Lists every champion that has not been released yet in your save, base game and modded champions alike.
 [*]Click a champion to exclude it (red border). Excluded champions are taken out of the pool that patches draw new champions from, so they are never released.
 [*][b]Exclude all (block additions)[/b] = no new champions are ever added, exactly as if every champion had already been released. [b]Clear all (allow additions)[/b] = vanilla behavior.
-[*]Class filter (All / Melee / Ranged / Mage / Support / Assassin) and champion name search.
+[*]Class filter (All / Melee / Ranged / Mage / Support / Assassin / Tank) and champion name search.
 [*]Champions that are already released are never touched.
 [*]Settings are stored per save, so every career can have its own list.
 [/list]
@@ -24,7 +24,7 @@ No config file. The list is kept in each save (as mod data inside the save file)
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. The mod hooks the game's patch-day code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's patch-day code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Language: Korean when the game is set to Korean, English for every other game language.
 [/list]

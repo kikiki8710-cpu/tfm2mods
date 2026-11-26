@@ -45,7 +45,7 @@ It goes up when champions in this position can also be taken for other positions
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.2[/b]. The mod hooks the game's draft code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's draft code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Language: Korean when the game is set to Korean, English for every other game language. The champion list is sorted and searched by names in the current game language.
 [/list]
