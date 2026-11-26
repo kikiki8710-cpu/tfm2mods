@@ -1,0 +1,25 @@
+You are generating game art for a Teamfight Manager 2 mod: a League-of-Legends-style SUPER MINION (one extra, much stronger melee minion per wave once an inhibitor is down). Work only inside the current folder (F:\claude\tfm2mods\tfm2_inhibitor\art_minion). Write your final summary in Korean.
+
+## Attached reference
+Image 1 = the game's own minion sprite sheet, native pixels upscaled x8 on grass green. Rows: blue melee, blue melee "morgard" (buffed variant, pink outline), blue ranged, red melee, red melee morgard, red ranged. Columns per row: idle, run x4, attack x4, dead x3. Native frame rects for every animation are in refs\minion_anims.json; native single frames are refs\melee_*_idle_native.png (normal melee = 19x17 px, morgard = 23x25 px).
+Style to match exactly: tiny chibi knight with a big round helmet (team colour blue or red, grey visor with two slits), small body, short sword; 1px near-black outline, flat colours, 2-3 shade steps, no anti-aliasing, small palette, side view facing right, same lighting.
+
+## What to make
+A SUPER MINION in exactly that style for both teams (same design, only team colour differs): clearly bigger and heavier than the normal melee minion — e.g. bulkier armour, shoulder plates, a bigger weapon (great sword / hammer) or a tower shield, maybe a small crest or glowing eyes in the visor. It must still read as "a minion of the same army", not a champion. Native size about 26-30 px wide and 26-30 px tall (normal melee 19x17, morgard 23x25).
+
+## How (paid OpenAI Images API)
+- API key file: F:\claude\tfm2mods\sylas\.openai_key (read it in code; NEVER print, log or copy the key anywhere).
+- Python: use ONLY ..\art\py310\python.exe -X utf8 (has Pillow; plain `python` is blocked in the sandbox). Use urllib, no pip installs.
+- Endpoint https://api.openai.com/v1/images/edits, reference image(s) as image[] (multipart), model "gpt-image-2" (if that errors, "gpt-image-1"), size 1024x1024 or 1536x1024, background transparent if supported, n=1. A working multipart example is F:\claude\tfm2mods\sylas\gen_sprite.py (gen_openai) — read it, don't run it.
+- Budget: at most 10 API calls total.
+  Step 1 (<=4 calls): 3 design candidates, each image showing the BLUE and RED super minion idle pose side by side, big, centred, plain transparent background.
+  Step 2 (remaining calls): for the candidate you judge best, an animation strip per team matching the vanilla columns: idle, run x4, attack x4, dead x3 (12 poses in one row, same scale, evenly spaced, facing right; poses should follow the vanilla minion's motion in the reference). If one call cannot hold 12 poses cleanly, split into run / attack / dead strips.
+- Save raw results to raw\<name>_vN.png and each prompt to prompts\<name>.txt; short log raw\gen_log.txt (no key!).
+
+## Post-process (Pillow, deterministic)
+- Cut frames apart, clean 1-bit alpha, downscale with NEAREST (majority/box step first if needed) to the native target size, <= 24 colours, keep the 1px dark outline. All frames of one animation must share one canvas size and the same foot (bottom-centre) anchor so the sprite does not jitter.
+- Save out\candN_blue_idle.png / out\candN_red_idle.png (native), and for the animated candidate out\super_<team>_<anim>_<i>.png (native) plus out\super_<team>_strip.png (all 12 native frames in a row).
+- out\preview.png = x8 upscale on grass green (70,110,60): per team, vanilla melee idle, vanilla morgard idle, then each candidate idle, bottoms aligned — to judge style and scale. out\anim_preview.png = x8 of the animated strips under the vanilla melee row for comparison.
+- out\README.md (Korean): per candidate size/colour count/strengths/weaknesses, which you recommend, and how consistent the animation frames are.
+
+Do not touch anything outside this folder except reading the files named above and running ..\art\py310\python.exe. Do not run git. When finished, reply with the Korean summary.

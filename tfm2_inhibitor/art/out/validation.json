@@ -1,0 +1,116 @@
+[
+  {
+    "candidate": 1,
+    "source": "cand1_v1.png",
+    "size": [
+      44,
+      44
+    ],
+    "blue_colors": 12,
+    "red_colors": 12,
+    "blue_bbox": [
+      0,
+      3,
+      44,
+      44
+    ],
+    "red_bbox": [
+      0,
+      3,
+      44,
+      44
+    ],
+    "alpha_values": [
+      0,
+      255
+    ],
+    "cut_sizes": [
+      [
+        363,
+        338
+      ],
+      [
+        362,
+        338
+      ]
+    ],
+    "palette": "vanilla nexus exact colors",
+    "team_geometry_identical": true
+  },
+  {
+    "candidate": 2,
+    "source": "cand2_v1.png",
+    "size": [
+      44,
+      42
+    ],
+    "blue_colors": 12,
+    "red_colors": 12,
+    "blue_bbox": [
+      0,
+      2,
+      44,
+      42
+    ],
+    "red_bbox": [
+      0,
+      2,
+      44,
+      42
+    ],
+    "alpha_values": [
+      0,
+      255
+    ],
+    "cut_sizes": [
+      [
+        410,
+        353
+      ],
+      [
+        410,
+        353
+      ]
+    ],
+    "palette": "vanilla nexus exact colors",
+    "team_geometry_identical": true
+  },
+  {
+    "candidate": 3,
+    "source": "cand3_v1.png",
+    "size": [
+      42,
+      44
+    ],
+    "blue_colors": 12,
+    "red_colors": 12,
+    "blue_bbox": [
+      0,
+      4,
+      42,
+      44
+    ],
+    "red_bbox": [
+      0,
+      4,
+      42,
+      44
+    ],
+    "alpha_values": [
+      0,
+      255
+    ],
+    "cut_sizes": [
+      [
+        367,
+        321
+      ],
+      [
+        366,
+        321
+      ]
+    ],
+    "palette": "vanilla nexus exact colors",
+    "team_geometry_identical": true
+  }
+]

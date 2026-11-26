@@ -1,0 +1,11 @@
+"""억제기 그림 — codex exec 1회(유료 OpenAI Images API 사용은 codex 가 py310 으로 직접). 로그 = raw/codex_run.jsonl · 마지막 글 = out/codex_last.md"""
+import glob, os, subprocess
+D = os.path.dirname(os.path.abspath(__file__))
+CX = sorted(glob.glob(os.environ['LOCALAPPDATA'] + '/OpenAI/Codex/bin/*/codex.exe'), key=os.path.getmtime)[-1]
+msg = open(os.path.join(D, 'prompts', 'codex_brief.txt'), encoding='utf-8').read()
+cmd = [CX, 'exec', '--skip-git-repo-check', '-s', 'workspace-write', '-c', 'sandbox_workspace_write.network_access=true',
+       '--json', '-C', D, '-i', os.path.join(D, 'refs', 'ref_structures_x6.png'),
+       '-o', os.path.join(D, 'out', 'codex_last.md'), '-']
+with open(os.path.join(D, 'raw', 'codex_run.jsonl'), 'wb') as fo:
+    r = subprocess.run(cmd, input=msg.encode('utf-8'), stdout=fo, stderr=subprocess.STDOUT, timeout=3 * 3600)
+print('codex rc', r.returncode)

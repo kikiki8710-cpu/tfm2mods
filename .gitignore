@@ -226,3 +226,26 @@ sylas/.gemini_key
 
 # AI 함수 원본 비교 검증 모드 (2026-10-18)
 !/tfm2_ai_analysis_verify/
+
+# 억제기 모드 (2026-11-26 신설) — 소스·도구·게임 에셋(s/)·그림 최종본·생성 지시문만.
+#   빌드 산출물(target/)·Codex 샌드박스용 파이썬 사본(art/py310 46MB)·생성 원본(raw/)은 뺀다.
+!/tfm2_inhibitor/
+/tfm2_inhibitor/*
+!/tfm2_inhibitor/Cargo.toml
+!/tfm2_inhibitor/Cargo.lock
+!/tfm2_inhibitor/mod.mod_info
+!/tfm2_inhibitor/src/
+!/tfm2_inhibitor/tools/
+!/tfm2_inhibitor/s/
+!/tfm2_inhibitor/art/
+/tfm2_inhibitor/art/*
+!/tfm2_inhibitor/art/run_codex.py
+!/tfm2_inhibitor/art/prompts/
+!/tfm2_inhibitor/art/refs/
+!/tfm2_inhibitor/art/out/
+!/tfm2_inhibitor/art_minion/
+/tfm2_inhibitor/art_minion/*
+!/tfm2_inhibitor/art_minion/run_codex.py
+!/tfm2_inhibitor/art_minion/prompts/
+!/tfm2_inhibitor/art_minion/refs/
+!/tfm2_inhibitor/art_minion/out/

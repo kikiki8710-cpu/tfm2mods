@@ -1,0 +1,53 @@
+{
+  "native_frames": 24,
+  "candidate_frames": 6,
+  "teams_identical_except_palette": true,
+  "strip_matches_frames": true,
+  "checks": [
+    "30x30 native RGBA canvases",
+    "alpha only 0 or 255",
+    "at most 24 colors per frame and per team",
+    "all 12 strip cells equal standalone frames",
+    "identical two-team pixel geometry with exact vanilla team-color substitution",
+    "ground contact at y=29, horizontal contact center within half a pixel of x=15",
+    "vanilla animation counts 1+4+4+3",
+    "10 API calls, 10 raw PNGs, all succeeded"
+  ],
+  "api_calls": 10,
+  "all_calls_succeeded": true,
+  "global_colors_per_team": {
+    "blue": 10,
+    "red": 10
+  },
+  "contact_span_centers": {
+    "blue_idle_0": 14.5,
+    "blue_run_0": 14.5,
+    "blue_run_1": 14.5,
+    "blue_run_2": 15.0,
+    "blue_run_3": 14.0,
+    "blue_attack_0": 14.5,
+    "blue_attack_1": 14.5,
+    "blue_attack_2": 14.5,
+    "blue_attack_3": 14.5,
+    "blue_dead_0": 14.0,
+    "blue_dead_1": 15.0,
+    "blue_dead_2": 14.0,
+    "red_idle_0": 14.5,
+    "red_run_0": 14.5,
+    "red_run_1": 14.5,
+    "red_run_2": 15.0,
+    "red_run_3": 14.0,
+    "red_attack_0": 14.5,
+    "red_attack_1": 14.5,
+    "red_attack_2": 14.5,
+    "red_attack_3": 14.5,
+    "red_dead_0": 14.0,
+    "red_dead_1": 15.0,
+    "red_dead_2": 14.0
+  },
+  "ground_edge_y": 29,
+  "anchor": [
+    15,
+    29
+  ]
+}

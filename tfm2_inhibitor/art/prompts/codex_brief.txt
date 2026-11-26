@@ -1,0 +1,22 @@
+You are generating game art for a Teamfight Manager 2 mod that adds League-of-Legends-style INHIBITORS (one per lane, behind the second tower). Work only inside the current folder (F:\claude\tfm2mods\tfm2_inhibitor\art). Write your final summary in Korean.
+
+## Attached reference
+Image 1 = the game's own structures, native pixels upscaled x6 on grass green: blue tower, red tower, blue nexus, red nexus. Native files are in refs\ (blue_tower_idle0_native.png 31x63, blue_nexus_idle0_native.png 57x65, red_*). Study them closely: chunky 1px dark outline (near-black), flat grey stone with 2-3 shade steps, simple pixel highlights, a glowing crystal (blue = cyan/light blue, red team = pink/magenta) and a team-colour band (blue #2a5fc4-ish / red #c42a2a-ish) on the stone. Top-down 3/4 view, no anti-aliasing, no gradients, small palette.
+
+## What to make
+An INHIBITOR sprite in exactly that style, for both teams (blue + red, same shape, only team colours differ). Concept: a low round/octagonal stone pedestal or ring (shorter and wider than the tower, smaller than the nexus) with a team-coloured crystal/orb core hovering or set in the middle — it must read as "important structure, not a turret" (no turret head, no cannon). Target native size about 40-46 px wide and 40-50 px tall (tower is 31x63, nexus 57x65).
+
+## How (paid OpenAI Images API)
+- API key file: F:\claude\tfm2mods\sylas\.openai_key (read it in code; NEVER print, log or copy the key anywhere).
+- Python: use ONLY .\py310\python.exe -X utf8 (has Pillow; plain `python` is blocked in the sandbox). Use urllib (no pip installs).
+- Endpoint https://api.openai.com/v1/images/edits with the reference image(s) as image[] (multipart), model "gpt-image-2" (if that model errors, use "gpt-image-1"), size 1024x1024, background transparent if supported, n=1. A working multipart example is in F:\claude\tfm2mods\sylas\gen_sprite.py (gen_openai) — read it, don't run it.
+- Budget: at most 8 API calls total. Make 3 different design candidates (cand1..cand3); ask for each image to show the BLUE and RED versions side by side on a plain transparent background, big and centred, pixel-art style matching the reference.
+- Save raw results to raw\candN_vM.png and the exact prompt used to prompts\candN.txt. Keep a short log in raw\gen_log.txt (no key!).
+
+## Post-process (Pillow, deterministic)
+For each candidate: cut the blue and red sprites apart, remove background to clean 1-bit alpha, downscale with NEAREST (after a box/majority step if needed) to the native target size above so it becomes true pixel art on the game's pixel grid, reduce to <= 24 colours, keep the dark 1px outline. Save:
+- out\candN_blue.png, out\candN_red.png (native size, transparent)
+- out\candN_preview.png = x6 upscale (NEAREST) on the same grass green (70,110,60) with, left to right: vanilla blue tower, candN blue inhibitor, vanilla blue nexus, vanilla red tower, candN red inhibitor, vanilla red nexus, all bottoms aligned — so a reviewer can judge style and scale fit.
+Then write out\README.md (Korean): per candidate the native size, colour count, what you think works/doesn't, and which one you recommend.
+
+Do not touch anything outside this folder except reading the two files named above. Do not run git. When finished, reply with the Korean summary.

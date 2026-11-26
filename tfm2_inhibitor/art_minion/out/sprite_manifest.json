@@ -1,0 +1,620 @@
+{
+  "canvas": [
+    30,
+    30
+  ],
+  "anchor": [
+    15,
+    29
+  ],
+  "source_animation_rects": {
+    "melee_red_dead": [
+      {
+        "x": 916.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 17.0
+      },
+      {
+        "x": 936.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 19.0
+      },
+      {
+        "x": 956.0,
+        "y": 0.0,
+        "w": 21.0,
+        "h": 19.0
+      }
+    ],
+    "melee_blue_dead": [
+      {
+        "x": 388.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 17.0
+      },
+      {
+        "x": 408.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 19.0
+      },
+      {
+        "x": 428.0,
+        "y": 0.0,
+        "w": 21.0,
+        "h": 19.0
+      }
+    ],
+    "melee_red_idle": [
+      {
+        "x": 524.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 17.0
+      }
+    ],
+    "melee_blue_idle": [
+      {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 17.0
+      }
+    ],
+    "melee_red_attack": [
+      {
+        "x": 740.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 17.0
+      },
+      {
+        "x": 760.0,
+        "y": 0.0,
+        "w": 21.0,
+        "h": 21.0
+      },
+      {
+        "x": 782.0,
+        "y": 0.0,
+        "w": 21.0,
+        "h": 19.0
+      },
+      {
+        "x": 804.0,
+        "y": 0.0,
+        "w": 21.0,
+        "h": 19.0
+      }
+    ],
+    "melee_red_run": [
+      {
+        "x": 568.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 17.0
+      },
+      {
+        "x": 588.0,
+        "y": 0.0,
+        "w": 17.0,
+        "h": 17.0
+      },
+      {
+        "x": 606.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 17.0
+      },
+      {
+        "x": 626.0,
+        "y": 0.0,
+        "w": 23.0,
+        "h": 17.0
+      }
+    ],
+    "melee_blue_run": [
+      {
+        "x": 44.0,
+        "y": 0.0,
+        "w": 17.0,
+        "h": 17.0
+      },
+      {
+        "x": 62.0,
+        "y": 0.0,
+        "w": 21.0,
+        "h": 17.0
+      },
+      {
+        "x": 84.0,
+        "y": 0.0,
+        "w": 17.0,
+        "h": 17.0
+      },
+      {
+        "x": 102.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 17.0
+      }
+    ],
+    "melee_blue_attack": [
+      {
+        "x": 212.0,
+        "y": 0.0,
+        "w": 19.0,
+        "h": 17.0
+      },
+      {
+        "x": 232.0,
+        "y": 0.0,
+        "w": 21.0,
+        "h": 21.0
+      },
+      {
+        "x": 254.0,
+        "y": 0.0,
+        "w": 21.0,
+        "h": 19.0
+      },
+      {
+        "x": 276.0,
+        "y": 0.0,
+        "w": 21.0,
+        "h": 19.0
+      }
+    ]
+  },
+  "order": [
+    "idle_0",
+    "run_0",
+    "run_1",
+    "run_2",
+    "run_3",
+    "attack_0",
+    "attack_1",
+    "attack_2",
+    "attack_3",
+    "dead_0",
+    "dead_1",
+    "dead_2"
+  ],
+  "frames": [
+    {
+      "file": "super_blue_attack_0.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        4,
+        1,
+        24,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_attack_1.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        4,
+        1,
+        24,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_attack_2.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        6,
+        7,
+        30,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_attack_3.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        6,
+        7,
+        29,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_dead_0.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        2,
+        3,
+        28,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_dead_1.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        2,
+        6,
+        28,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_dead_2.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        0,
+        12,
+        21,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_idle_0.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        3,
+        1,
+        30,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_run_0.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        4,
+        2,
+        28,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_run_1.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        3,
+        1,
+        28,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_run_2.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        5,
+        3,
+        30,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_blue_run_3.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        4,
+        1,
+        28,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_attack_0.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        4,
+        1,
+        24,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_attack_1.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        4,
+        1,
+        24,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_attack_2.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        6,
+        7,
+        30,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_attack_3.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        6,
+        7,
+        29,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_dead_0.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        2,
+        3,
+        28,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_dead_1.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        2,
+        6,
+        28,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_dead_2.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        0,
+        12,
+        21,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_idle_0.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        3,
+        1,
+        30,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_run_0.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        4,
+        2,
+        28,
+        29
+      ],
+      "colors": 9,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_run_1.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        3,
+        1,
+        28,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_run_2.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        5,
+        3,
+        30,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "super_red_run_3.png",
+      "canvas": [
+        30,
+        30
+      ],
+      "bbox": [
+        4,
+        1,
+        28,
+        29
+      ],
+      "colors": 8,
+      "alpha_values": [
+        0,
+        255
+      ]
+    }
+  ]
+}
