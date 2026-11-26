@@ -23,10 +23,10 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.1.3";
+pub const VERSION: &str = "0.1.5";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
 pub const LOG_ENABLED: bool = true;
-const LOG_LINE_CAP: u64 = 2000;
+const LOG_LINE_CAP: u64 = 20000; // v0.1.5: 파괴·재생성 줄이 늘어 2000 → 20000 (~2MB)
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -63,32 +63,56 @@ pub fn log(msg: &str) {
 }
 
 // ── 설정 파일 ─────────────────────────────────────────────────────────────
-const CFG_DEFAULT: &str = "# tfm2_inhibitor 설정 (게임 재시작 후 적용)\n\
+const CFG_DEFAULT: &str = "# tfm2_inhibitor 설정 / settings — 게임을 다시 켜야 적용 (restart the game after editing)\n\
 enabled = 1\n\
-# 억제기 재생성 시간(초). 0 = 재생성 안 함\n\
+\n\
+# ── 억제기 / Inhibitors ──\n\
+# 억제기를 둘 라인 / lanes that get an inhibitor: all | top,mid,bot 중 고르기 (예: lanes = mid)\n\
+#   억제기가 없는 라인은 바닐라처럼 1·2차 포탑이 다 깨지면 쌍둥이 포탑이 열린다\n\
+lanes = all\n\
+# 부활(재생성) 시간, 초 / respawn time in seconds. 0 = 부활 안 함 (never)\n\
 respawn_sec = 300\n\
-# 억제기 위치: 그 라인 2차 포탑(0) ~ 미니언 출발점(100) 사이 %\n\
-position_pct = 50\n\
-# 억제기 체력(쌍둥이 포탑 체력 대비 %)\n\
+# 체력: 쌍둥이 포탑 체력 대비 % / health as % of a nexus tower (100 = 같음, 200 = 2배)\n\
 hp_pct = 100\n\
-# 쌍둥이 포탑을 억제기가 하나라도 깨질 때까지 잠글지 (1 = 롤 규칙)\n\
+# 위치: 그 라인 2차 포탑(0) ~ 미니언 출발점(100) 사이 % / position between inner tower (0) and minion spawn (100)\n\
+position_pct = 50\n\
+# 쌍둥이 포탑은 억제기가 하나라도 깨져야 공격 가능 (1 = 롤 규칙)\n\
 lock_twin = 1\n\
 # 쌍둥이 포탑 둘만 깨지면 넥서스 공격 가능 (1 = 롤 규칙)\n\
 lol_nexus = 1\n\
-# 슈퍼미니언: 억제기가 깨진 라인에서 상대 팀 웨이브마다 강한 미니언 1마리 추가\n\
+\n\
+# ── 슈퍼미니언 / Super minion ── 억제기가 깨진 라인에서 상대 웨이브마다 1마리 추가 (1 extra per enemy wave)\n\
 super_minion = 1\n\
-# 일반 근접 미니언 대비 % (공격·체력·크기) / 방어·마법저항은 더하는 값\n\
+# 근접 미니언보다 몇 % 더 (150 = 2.5배) / percent bonus over a melee minion\n\
 super_attack_pct = 150\n\
 super_hp_pct = 300\n\
+# 방어·마법저항은 더하는 값 / flat bonus\n\
 super_defence = 40\n\
 super_magic_resist = 40\n\
+# 충돌 크기 % (그림 크기와 무관) / collision size bonus (does not change the sprite)\n\
 super_size_pct = 30\n\
-# 같은 라인에서 슈퍼미니언 사이 최소 간격(초) — 웨이브 1마리 판정용\n\
+# 같은 라인 슈퍼미니언 사이 최소 간격(초) — 웨이브 1마리 판정용\n\
 super_gap_sec = 10\n\
-# 최적화 경로(1 = 기본). 0 = v0.1.2 방식 — 부하 비교용\n\
+\n\
+# ── 진단 / Diagnostics ──\n\
 fast_path = 1\n\
-# 처리 시간 계측을 로그에 남김(진단용)\n\
 perf_log = 0\n";
+
+/// `lanes = all | top,mid,bot` → 비트(1 탑·2 미드·4 봇). 못 읽으면 None(기본값 유지).
+fn parse_lanes(v: &str) -> Option<u8> {
+    let mut m = 0u8;
+    for tok in v.split(|ch: char| ch == ',' || ch == ' ' || ch == '/' || ch == '+').map(|s| s.trim().to_ascii_lowercase()).filter(|s| !s.is_empty()) {
+        m |= match tok.as_str() {
+            "all" | "전부" | "모두" | "3" => 7,
+            "top" | "탑" => 1,
+            "mid" | "미드" => 2,
+            "bot" | "bottom" | "봇" | "바텀" => 4,
+            "none" | "0" => 0,
+            _ => return None,
+        };
+    }
+    Some(m)
+}
 
 fn load_cfg() -> inhib::Cfg {
     let mut c = inhib::Cfg::default();
@@ -99,10 +123,20 @@ fn load_cfg() -> inhib::Cfg {
         Ok(t) => t,
         Err(_) => { let _ = std::fs::create_dir_all(&dir); let _ = std::fs::write(&p, CFG_DEFAULT); CFG_DEFAULT.to_string() }
     };
+    // 옛 판(v0.1.3 이전)이 만든 cfg 에는 lanes 줄이 없다 — 보이게 덧붙인다(값은 기본 all · 다른 줄은 건드리지 않음)
+    if !text.lines().any(|l| l.trim_start().starts_with("lanes")) {
+        if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
+            let _ = f.write_all("\n# 억제기를 둘 라인 / lanes that get an inhibitor: all | top,mid,bot 중 고르기 (예: lanes = mid)\nlanes = all\n".as_bytes());
+        }
+    }
     for line in text.trim_start_matches('\u{feff}').lines() {
         let line = line.split('#').next().unwrap_or("").trim();
         let Some((k, v)) = line.split_once('=') else { continue };
         let (k, v) = (k.trim(), v.trim());
+        if k == "lanes" {
+            match parse_lanes(v) { Some(m) => c.lanes = m, None => log(&format!("cfg: lanes = '{}' 를 못 읽음 — 기본(all) 유지", v)) }
+            continue;
+        }
         let n: i64 = match v.parse() { Ok(n) => n, Err(_) => continue };
         match k {
             "enabled" => c.enabled = n != 0,
@@ -276,3 +310,39 @@ fn init(host: &StableHost) -> StableMod {
 }
 declare_stable_mod!(init);
 fn cfg_fast() -> bool { inhib::cfg().fast_path }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn lanes_parse() {
+        assert_eq!(parse_lanes("all"), Some(7));
+        assert_eq!(parse_lanes("mid"), Some(2));
+        assert_eq!(parse_lanes("top,bot"), Some(5));
+        assert_eq!(parse_lanes("Top, Mid"), Some(3));
+        assert_eq!(parse_lanes("미드"), Some(2));
+        assert_eq!(parse_lanes("none"), Some(0));
+        assert_eq!(parse_lanes("middle"), None);
+    }
+    #[test]
+    fn default_cfg_text_parses_to_defaults() {
+        // CFG_DEFAULT 의 모든 키=값이 기본 Cfg 와 같은 값으로 읽히는지(문서와 코드 기본값 어긋남 방지)
+        let mut c = inhib::Cfg { lanes: 0, respawn_ticks: 1, hp_pct: 1, super_attack_mult: 0, super_hp_mult: 0, ..inhib::Cfg::default() };
+        for line in CFG_DEFAULT.lines() {
+            let line = line.split('#').next().unwrap_or("").trim();
+            let Some((k, v)) = line.split_once('=') else { continue };
+            let (k, v) = (k.trim(), v.trim());
+            match k {
+                "lanes" => c.lanes = parse_lanes(v).unwrap(),
+                "respawn_sec" => c.respawn_ticks = v.parse::<u64>().unwrap() * 60,
+                "hp_pct" => c.hp_pct = v.parse().unwrap(),
+                "super_attack_pct" => c.super_attack_mult = v.parse().unwrap(),
+                "super_hp_pct" => c.super_hp_mult = v.parse().unwrap(),
+                _ => {}
+            }
+        }
+        let d = inhib::Cfg::default();
+        assert_eq!((c.lanes, c.respawn_ticks, c.hp_pct, c.super_attack_mult, c.super_hp_mult),
+                   (d.lanes, d.respawn_ticks, d.hp_pct, d.super_attack_mult, d.super_hp_mult));
+    }
+}

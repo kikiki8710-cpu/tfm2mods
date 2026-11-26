@@ -31,6 +31,7 @@ pub struct Cfg {
     pub super_mr: i32,
     pub super_radius_mult: i32, // %
     pub super_gap_ticks: u64,   // 같은 라인·팀 슈퍼미니언 최소 간격(= 웨이브 1마리 판정)
+    pub lanes: u8,              // 억제기를 둘 라인 비트(1 탑·2 미드·4 봇) — 기본 7 = 세 라인
     pub fast_path: bool,        // v0.1.3 최적화 경로(좌표 캐시·포탑 목록 스캔·변경 시에만 잠금). 0 = v0.1.2 경로(전후 비교용)
     pub perf_log: bool,         // 처리 시간 계측(rdtsc) — 진단용
 }
@@ -38,7 +39,7 @@ impl Default for Cfg {
     fn default() -> Self {
         Cfg { enabled: true, respawn_ticks: 300 * 60, pos_pct: 50, hp_pct: 100, lock_twin: true, lol_nexus: true,
               super_minion: true, super_attack_mult: 150, super_hp_mult: 300, super_defence: 40, super_mr: 40, super_radius_mult: 30,
-              super_gap_ticks: 10 * 60, fast_path: true, perf_log: false }
+              super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false }
     }
 }
 /// 설정은 init 에서 한 번 정한다(매 틱·포탑마다 읽으므로 잠금 없이).
@@ -383,24 +384,19 @@ unsafe fn post_tick_fast(w: usize, ctx: usize) {
     if !run { N_POST_SKIP.fetch_add(1, Ordering::Relaxed); return; }
     N_POST_RUN.fetch_add(1, Ordering::Relaxed);
     let Some(sc) = scan_fast(w, &pos) else { N_ERR.fetch_add(1, Ordering::Relaxed); return };
-    let mut dead = [[false; 3]; 2];
-    for t in 0..2 {
-        let mut any_dead = false;
-        for l in 0..3 {
-            let e = sc.inhib[t][l];
-            if e == 0 { any_dead = true; dead[t][l] = true; continue; }
-            set_ct(e, (!sc.outer[t][l] && !sc.inner[t][l]) as u8);
-        }
-        if c.lock_twin { for &e in sc.twins[t].iter() { set_ct(e, any_dead as u8); } }
-        if c.lol_nexus && sc.twins[t].is_empty() && sc.nexus[t] != 0 { set_ct(sc.nexus[t], 1); }
-    }
+    let dead = apply_locks(&c, &sc);
+    let mut newly = [[false; 3]; 2];
     with_state(w, |s| {
         s.inhib_dead = dead;
         for t in 0..2 { for l in 0..3 {
             if !dead[t][l] { s.dead_since[t][l] = u64::MAX; }
-            else if s.dead_since[t][l] == u64::MAX { s.dead_since[t][l] = tick; }
+            else if s.dead_since[t][l] == u64::MAX { s.dead_since[t][l] = tick; newly[t][l] = true; }
         } }
     });
+    // 파괴 틱 기록(재생성 간격을 로그로 검증 — respawn 줄의 틱과 빼면 = respawn_sec×60). 잠금 밖에서 쓴다.
+    for t in 0..2 { for l in 0..3 {
+        if newly[t][l] { crate::log(&format!("world {:#x} tick {}: inhibitor down team{} lane{} (respawn at tick {})", w, tick, t, l, tick + c.respawn_ticks)); }
+    } }
 }
 
 /// MOBATICK 원본 **전**(틱 사이). 생성·재생성(삽입)은 여기서만 한다:
@@ -439,13 +435,15 @@ unsafe fn pre_tick_slow(w: usize, ctx: usize) {
                 match make_template(tw, true, c.hp_pct) { Some(tp) => st.template[t] = tp, None => { ok = false; break } }
             }
             if ok {
-                let mut n = 0;
+                let (mut n, mut want) = (0, 0);
                 for t in 0..2 { for l in 0..3 {
+                    if !lane_on(&c, l) { continue; }
+                    want += 1;
                     if spawn_from(w, st.template[t], pos[t][l]).is_some() { n += 1; N_CREATED.fetch_add(1, Ordering::Relaxed); }
                     else { N_ERR.fetch_add(1, Ordering::Relaxed); }
                 } }
                 st.managed = true;
-                crate::log(&format!("world {:#x} tick {}: inhibitors created {}/6 pos={:?}", w, tick, n, pos));
+                crate::log(&format!("world {:#x} tick {}: inhibitors created {}/{} lanes={:03b} pos={:?}", w, tick, n, want, c.lanes, pos));
             } else {
                 N_ERR.fetch_add(1, Ordering::Relaxed);
                 crate::log(&format!("world {:#x} tick {}: create FAILED (twins {}/{})", w, tick, sc.twins[0].len(), sc.twins[1].len()));
@@ -459,6 +457,7 @@ unsafe fn pre_tick_slow(w: usize, ctx: usize) {
 
     // ② 파괴 감지·재생성
     for t in 0..2 { for l in 0..3 {
+        if !lane_on(&c, l) { continue; }
         if sc.inhib[t][l] != 0 { st.dead_since[t][l] = u64::MAX; continue; }
         if st.dead_since[t][l] == u64::MAX { st.dead_since[t][l] = tick; }
         if c.respawn_ticks == 0 || tick.saturating_sub(st.dead_since[t][l]) < c.respawn_ticks { continue; }
@@ -524,19 +523,32 @@ unsafe fn post_tick_slow(w: usize, ctx: usize) {
     let managed = with_state(w, |s| s.managed);
     if !managed { return; }
     let Some(sc) = scan(w, &pos) else { N_ERR.fetch_add(1, Ordering::Relaxed); return };
+    let dead = apply_locks(&c, &sc);
+    with_state(w, |s| s.inhib_dead = dead);
+}
+
+/// 라인 l(0 탑·1 미드·2 봇)에 억제기를 두는가(cfg `lanes`)
+pub fn lane_on(c: &Cfg, l: usize) -> bool { c.lanes & (1 << l) != 0 }
+
+/// 잠금 재기록(정확히 1 을 쓴다 — AI 는 == 1 로 비교). 반환 = 억제기가 깨진 라인(슈퍼미니언·재생성용 · 억제기 없는 라인은 false).
+///   억제기 = 그 라인 1·2차 전멸 뒤 공격 가능.
+///   쌍둥이 = 「열린 라인」이 하나라도 있으면 공격 가능 — 억제기 라인은 억제기 파괴, 억제기 없는 라인(cfg lanes 밖)은 바닐라처럼 1·2차 전멸.
+///   넥서스 = 진짜 쌍둥이 둘 파괴(lol_nexus).
+unsafe fn apply_locks(c: &Cfg, sc: &Scan) -> [[bool; 3]; 2] {
     let mut dead = [[false; 3]; 2];
     for t in 0..2 {
-        let mut any_dead = false;
+        let mut any_open = false;
         for l in 0..3 {
+            let cleared = !sc.outer[t][l] && !sc.inner[t][l];
+            if !lane_on(c, l) { if cleared { any_open = true; } continue; }
             let e = sc.inhib[t][l];
-            if e == 0 { any_dead = true; dead[t][l] = true; continue; }
-            // 정확히 1 을 쓴다(AI 는 == 1 로 비교)
-            set_ct(e, (!sc.outer[t][l] && !sc.inner[t][l]) as u8);
+            if e == 0 { any_open = true; dead[t][l] = true; continue; }
+            set_ct(e, cleared as u8);
         }
-        if c.lock_twin { for &e in sc.twins[t].iter() { set_ct(e, any_dead as u8); } }
+        if c.lock_twin { for &e in sc.twins[t].iter() { set_ct(e, any_open as u8); } }
         if c.lol_nexus && sc.twins[t].is_empty() && sc.nexus[t] != 0 { set_ct(sc.nexus[t], 1); }
     }
-    with_state(w, |s| s.inhib_dead = dead);
+    dead
 }
 
 unsafe fn set_ct(e: usize, v: u8) {
