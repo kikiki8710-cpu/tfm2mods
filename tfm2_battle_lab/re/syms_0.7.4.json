@@ -1,0 +1,1728 @@
+{
+ "game_version": "0.7.4",
+ "exe_sha256_prefix": "C74955E11F4845F9",
+ "image_base": "0x140000000",
+ "note": "rva = 이미지 기준 상대주소(abs = 0x140000000 + rva). 확신도 high = 디스어셈 근거, medium = 위치·호출관계 근거. / 0.7.4 값은 _tmp/mig074 의 명령 정렬 대응표에서 옮김(함수 본문 대조) · rva null = 못 옮김",
+ "symbols": [
+  {
+   "rva": "0x1a4800",
+   "name": "asset_loader_thread",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "engine-core assets.rs · [u32 typelen][type][u32 pathlen][path][u32 datalen][data] 레코드",
+   "rva_0.7.3": "0x1a4800"
+  },
+  {
+   "rva": "0x1ea770",
+   "name": "codec__read_u64",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "(out, ptr, len, &pos) · out[0]=-1 Ok · 값 out[1]",
+   "rva_0.7.3": "0x1ea770"
+  },
+  {
+   "rva": "0x34d830",
+   "name": "GameSetting__clone",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "0x1538 clone · Arc 포장 전",
+   "rva_0.7.3": "0x34d8a0"
+  },
+  {
+   "rva": "0x3cce50",
+   "name": "PatchSetting__from_json",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "serde_json · Box 0x90",
+   "rva_0.7.3": "0x3cd050"
+  },
+  {
+   "rva": "0x3cd060",
+   "name": "GameSetting__from_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "serde_json parser(out, &SliceRead{ptr,len,0}) · Box 0x1538",
+   "rva_0.7.3": "0x3cd260"
+  },
+  {
+   "rva": "0x3ce250",
+   "name": "ItemSetting__from_json",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "serde_json · Box 0x3040",
+   "rva_0.7.3": "0x3ce450"
+  },
+  {
+   "rva": "0x3ce410",
+   "name": "ChampionInfoSheet__from_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "serde_json · Box 0x7a98",
+   "rva_0.7.3": "0x3ce610"
+  },
+  {
+   "rva": "0x3ce990",
+   "name": "DataChampion__from_json",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "serde_json · Box 0x9f0",
+   "rva_0.7.3": "0x3ceb90"
+  },
+  {
+   "rva": "0x6a2b30",
+   "name": "Database__visit_seq_packet",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "패킷 enum 안 Database 변형 serde visit_seq",
+   "rva_0.7.3": "0x6a2f80"
+  },
+  {
+   "rva": "0x6e6c30",
+   "name": "MapSetting__from_json",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "deserialize_struct(\"MapSetting\", 2필드) · Box 0x58",
+   "rva_0.7.3": "0x6e7080"
+  },
+  {
+   "rva": "0x6ea2b0",
+   "name": "MatchReplayData__visit_seq_packet",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "\"struct MatchReplayData with 18 elements\" 를 11곳에서 lea(invalid_length) · 유일 참조 · ~~세이브 로드~~ → 네트워크 패킷 enum 역직렬화 사슬(0xd478e0 ← 0x9fdc30 host-room / 0xc098b0 steam 수신) 정정 2026-11-23",
+   "rva_0.7.3": "0x6ea700"
+  },
+  {
+   "rva": "0xbed860",
+   "name": "asset_type_registry__register",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "타입 → 로더 vtable 레지스트리 +0x3c8",
+   "rva_0.7.3": "0xae6d00"
+  },
+  {
+   "rva": "0xc7b640",
+   "name": "rust_main",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "C main 0xcbaa60 → lang_start · 0x3c7ef0 앱 init → AI 팩토리 등록 → 0x9231a0 앱 본체 jmp (호출 금지)",
+   "rva_0.7.3": "0xcb74d0"
+  },
+  {
+   "rva": "0xb2c6f0",
+   "name": "net_packet_enum__deserialize",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "패킷 enum 역직렬화 · 호출 0x9fdc30(host-room 복제 state.rs) / 0xc098b0(steam 수신 steam.rs)",
+   "rva_0.7.3": "0xd478e0"
+  },
+  {
+   "rva": "0xca6860",
+   "name": "MatchReplayData__deserialize_packet",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "\"MatchReplayData\" 이름 조각 + FIELDS 표를 참조하는 유일 함수(serde deserialize_struct) · ~~세이브~~ → 패킷 경로 정정 2026-11-23",
+   "rva_0.7.3": "0xd66740"
+  },
+  {
+   "rva": "0xe89d40",
+   "name": "stable_eview_level",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x18 슬롯 대상",
+   "rva_0.7.3": "0xe8e110"
+  },
+  {
+   "rva": "0x110d490",
+   "name": "game_ai__agent_factory",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "AI 팩토리 · main 0xcb74d0 이 [0x571e738] 에 저장 · 0x10df2d0 으로 0x3ab0B AI 생성 · vt 0x413fcd8",
+   "rva_0.7.3": "0x1111a90"
+  },
+  {
+   "rva": "0x1319120",
+   "name": "server__load_save_from_path",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "fs::read → decode(\"save file\") → 실패 시 백업 \"save backup\" → Database__decode → 후처리",
+   "rva_0.7.3": "0x131d0e0"
+  },
+  {
+   "rva": "0x137b580",
+   "name": "save_container__decode",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "(out 0x20, data, len, 라벨 ptr, 라벨 len) · \"TFM2\" 헤더·crc32·gzip → out[0]=0 Ok Vec<u8>",
+   "rva_0.7.3": "0x137f3b0"
+  },
+  {
+   "rva": "0x137ce90",
+   "name": "save_multi_TMM1__load",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "멀티 \"TMM1\" crc/gzip 후 Database__decode",
+   "rva_0.7.3": "0x1380cc0"
+  },
+  {
+   "rva": "0x137ed70",
+   "name": "load_save_any_path",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "임의 경로 로드 · out 0x180d8 · \"TFM2DBE1\" 커스텀 DB 분기 · 호출자 0xa8ade0(UI)",
+   "rva_0.7.3": "0x1382ab0"
+  },
+  {
+   "rva": "0x1380490",
+   "name": "Database__decode_from_bytes",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "(out 0x180d0, ptr, len, &pos=0) · out[0]==-1 Err(String@+8) · 게임 자체 코덱 · v≤0x20 추정",
+   "rva_0.7.3": "0x13841d0"
+  },
+  {
+   "rva": "0x13afcb0",
+   "name": "legacy_save_preview",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "decode → Database__read_fields 직접",
+   "rva_0.7.3": "0x13b3940"
+  },
+  {
+   "rva": "0x13e2e70",
+   "name": "Database__read_fields",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "실제 필드 리더 0xc6c9B · pos0 u64 = Database 버전 → TLS",
+   "rva_0.7.3": "0x13e65c0"
+  },
+  {
+   "rva": "0x1678c40",
+   "name": "StdRng__seed_from_u64",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "PCG32 mul 0x5851f42d4c957f2d inc 0xa17654e46fbe17f3 · ctrl+0x1be0",
+   "rva_0.7.3": "0x15fdc20"
+  },
+  {
+   "rva": "0x199bb30",
+   "name": "oracle_run_one_tick",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "(out Frame 0x128, ctrl, &ctx, r9b, byte) · out[0]==-1 = 경기 종료 · 구성테스트 ORACLE_RVA",
+   "rva_0.7.3": "0x16349a0"
+  },
+  {
+   "rva": "0x19a3370",
+   "name": "game_launcher__make_ctrl",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "(out ctrl 0x1e10, dl=game_mode, r8=seed, r9b=flag, Arc setting/blob58/blob3040/champ) · 세르펜 LAUNCHER_RVA (0.5.4 0x13b53d0)",
+   "rva_0.7.3": "0x163c1e0"
+  },
+  {
+   "rva": "0x19a5b30",
+   "name": "ctrl__inject_extensions",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "(ctrl, CD+0xe580 Vec<Box<dyn _>>) · 0x1278bb0 clone_box + 0x163f070",
+   "rva_0.7.3": "0x163ebc0"
+  },
+  {
+   "rva": "0x19a5b60",
+   "name": "ctrl__add_participant_with_ai_headless",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "헤드리스 경로의 추가 함수 (ctrl, &p, ai, vt)",
+   "rva_0.7.3": "0x163ebf0"
+  },
+  {
+   "rva": "0x19a5ed0",
+   "name": "ctrl__add_participant",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "(ctrl, &participant) · AI 팩토리 OnceLock 0x571e738 검사·패닉 → 0x163f5d0 (0.5.4 0x13b3040)",
+   "rva_0.7.3": "0x163ef60"
+  },
+  {
+   "rva": "0x19a6540",
+   "name": "ctrl__add_participant_with_ai",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "(ctrl, &p, ai, ai_vt)",
+   "rva_0.7.3": "0x163f5d0"
+  },
+  {
+   "rva": "0x19b2bf0",
+   "name": "World__ctor_base",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "seed→World+0x142f8 · tick +0x14300=0",
+   "rva_0.7.3": "0x164b380"
+  },
+  {
+   "rva": "0x19bad50",
+   "name": "Engine__ctor",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "Box<Engine 0x105b8> · vt 0x41a2700",
+   "rva_0.7.3": "0x1652760"
+  },
+  {
+   "rva": "0x19f8ae0",
+   "name": "World__seed",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "mov rax,[rcx+0x142f8] · World vt +0x20",
+   "rva_0.7.3": "0x1690170"
+  },
+  {
+   "rva": "0x19f8af0",
+   "name": "World__tick",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "[rcx+0x14300] · World vt +0x28",
+   "rva_0.7.3": "0x1690180"
+  },
+  {
+   "rva": null,
+   "name": "Engine__step",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "Engine vt 0x41a2700 +0x20",
+   "rva_0.7.3": "0x1692660"
+  },
+  {
+   "rva": "0x1dc1a30",
+   "name": "ChampionInfo__lookup_by_name",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "(rcx=&ChampionInfo, name ptr, len) → Arc<dyn Champion> (rax,rdx)",
+   "rva_0.7.3": "0x19e20f0"
+  },
+  {
+   "rva": "0x1bb7920",
+   "name": "World_moba__ctor",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "game_mode 0 · 내부 base 0x164b380 · 크기 0x14ac0",
+   "rva_0.7.3": "0x1e71cf0"
+  },
+  {
+   "rva": "0x21cd830",
+   "name": "ChampionInfo__clone",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "0x7a98 clone · 구성테스트 매니페스트 CLONE_CHAMP_RVA",
+   "rva_0.7.3": "0x21c9a10"
+  },
+  {
+   "rva": "0x2045060",
+   "name": "Frame__drop",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "오라클 out 0x128 drop (헤드리스 224f32f)",
+   "rva_0.7.3": "0x2210cc0"
+  },
+  {
+   "rva": "0x22518e0",
+   "name": "headless_sync_sim__legacy",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "game_view::logic::system::legacy · 런처(r9b=1)→참가자→오라클 루프 ≤0x927bf 틱 · 독립 실행 원형",
+   "rva_0.7.3": "0x224e4b0"
+  },
+  {
+   "rva": "0x2273050",
+   "name": "version_string_build_from_idx",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "버전 미스 시 idx→문자열 조립 추정 (0.5.4 0x23394b0)",
+   "rva_0.7.3": "0x226fc20"
+  },
+  {
+   "rva": "0x2273ed0",
+   "name": "gamedata_champion_info_by_version",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "같은 인자 → 버킷-0x7ae0 ChampionInfo 0x7a98 · 미스=라이브 CD+0x2500 (0.5.4 0x2339f50)",
+   "rva_0.7.3": "0x22708e0"
+  },
+  {
+   "rva": "0x2275b80",
+   "name": "gamedata_setting_by_version",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "(CD, ver_ptr, ver_len, ver_idx) → 버킷-0x9018 GameSetting 0x1538 · 미스=라이브 CD+0x9f98 (0.5.4 0x233f980)",
+   "rva_0.7.3": "0x2272590"
+  },
+  {
+   "rva": "0x235b790",
+   "name": "ClientData__default",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "ClientData T 0xf470 기본 생성자(외부 인자 없음)",
+   "rva_0.7.3": "0x2358580"
+  },
+  {
+   "rva": "0x2c26bf0",
+   "name": "participant__assemble",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "(out 0x8b8, &MatchReplayAthlete 0x270, name ptr/len, team, Arc<dyn Champion>) · core 0x1654750 (0.5.4 0x13cf550)",
+   "rva_0.7.3": "0x23c24c0"
+  },
+  {
+   "rva": null,
+   "name": "roster__sort_by_position",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "비교자 0x9a8fb0 cmp [rdi+0x268]",
+   "rva_0.7.3": "0x28f77a0"
+  },
+  {
+   "rva": "0x2ccae90",
+   "name": "ctrl__drop",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "핸들러 unwind 경로 2a05010",
+   "rva_0.7.3": "0x295fc90"
+  },
+  {
+   "rva": null,
+   "name": "db_matches_lookup_version_idx",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "CD+0xefd0 맵 · 결과+0x90 u32 = 버전 idx (0.5.4 0x1c8c8e0)",
+   "rva_0.7.3": "0x2968ad0"
+  },
+  {
+   "rva": "0x2d70330",
+   "name": "replay_play_handler",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "세르펜 LAUNCHER_RET_C 0x2a04b33 소유 함수 · clone→is_brief→버전자산→런처→로스터→전략 (0.5.4 0x1d13e60)",
+   "rva_0.7.3": "0x2a041b0"
+  },
+  {
+   "rva": "0x2da9000",
+   "name": "scene_cmd_push",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "Vec<SceneCmd 0x1e90>::push (0.5.4 0x1d39160)",
+   "rva_0.7.3": "0x2a42c40"
+  },
+  {
+   "rva": "0x2dd4330",
+   "name": "Blob3040__clone",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "CD+0xb528 0x3040 clone (0.5.4 db+0xa9a0)",
+   "rva_0.7.3": "0x2a6cf70"
+  },
+  {
+   "rva": null,
+   "name": "Blob58__clone",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "CD+0xb4d0 0x58 clone (0.5.4 db+0xa948)",
+   "rva_0.7.3": "0x2a74c00"
+  },
+  {
+   "rva": null,
+   "name": "MatchReplayData__clone",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "핸들러 rcx=&dst rdx=&src 0x328 (0.5.4 0x1d504e0)",
+   "rva_0.7.3": "0x2a80400"
+  },
+  {
+   "rva": "0x33439e0",
+   "name": "serde_json_value_MapDeserializer__next_key_seed_SoloRankMatch",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "BTreeMap IntoIter dying_next(0x34f4550) 후 키를 필드 방문자로",
+   "rva_0.7.3": "0x334bda0"
+  },
+  {
+   "rva": "0x33c0b80",
+   "name": "SoloRankMatch__visit_map_value",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "serde_json::Value 맵(BTreeMap 노드: 값 0x20·키 0x18@+0x168) 소모 순회 · 필드 방문자 0x350b8c0 호출 · 사슬 → record_set_json(종류 11 SoloRankMatch)",
+   "rva_0.7.3": "0x33c8e80"
+  },
+  {
+   "rva": "0x349b590",
+   "name": "stable_data_team_ids",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x10 슬롯 대상",
+   "rva_0.7.3": "0x34a3890"
+  },
+  {
+   "rva": "0x349beb0",
+   "name": "stable_data_game_time",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x48 슬롯 대상",
+   "rva_0.7.3": "0x34a41b0"
+  },
+  {
+   "rva": "0x349c030",
+   "name": "stable_data_team_name",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x18 슬롯 대상",
+   "rva_0.7.3": "0x34a4330"
+  },
+  {
+   "rva": "0x349c560",
+   "name": "stable_data_record_ids",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x38 슬롯 대상",
+   "rva_0.7.3": "0x34a4860"
+  },
+  {
+   "rva": "0x349cbe0",
+   "name": "stable_data_athlete_ids",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x20 슬롯 대상",
+   "rva_0.7.3": "0x34a4ee0"
+  },
+  {
+   "rva": "0x349d670",
+   "name": "stable_data_athlete_name",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x28 슬롯 대상",
+   "rva_0.7.3": "0x34a5970"
+  },
+  {
+   "rva": "0x349d720",
+   "name": "stable_data_head_to_head",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x50 슬롯 대상",
+   "rva_0.7.3": "0x34a5a20"
+  },
+  {
+   "rva": "0x349e110",
+   "name": "stable_data_champion_brief",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x78 슬롯 대상",
+   "rva_0.7.3": "0x34a6410"
+  },
+  {
+   "rva": "0x349e790",
+   "name": "stable_data_champion_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x68 슬롯 대상",
+   "rva_0.7.3": "0x34a6a90"
+  },
+  {
+   "rva": "0x349e880",
+   "name": "stable_data_player_team_id",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x8 슬롯 대상",
+   "rva_0.7.3": "0x34a6b80"
+  },
+  {
+   "rva": "0x34a2200",
+   "name": "stable_data_record_get_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x40 슬롯 대상",
+   "rva_0.7.3": "0x34aa500"
+  },
+  {
+   "rva": "0x34a2950",
+   "name": "stable_data_champion_name_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x70 슬롯 대상",
+   "rva_0.7.3": "0x34aac50"
+  },
+  {
+   "rva": "0x34a2ad0",
+   "name": "stable_data_setting_get_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x30 슬롯 대상",
+   "rva_0.7.3": "0x34aadd0"
+  },
+  {
+   "rva": "0x34a2d00",
+   "name": "stable_data_client_scene_kind",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x80 슬롯 대상",
+   "rva_0.7.3": "0x34ab000"
+  },
+  {
+   "rva": "0x34a2da0",
+   "name": "stable_data_schedule_get_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x60 슬롯 대상",
+   "rva_0.7.3": "0x34ab0a0"
+  },
+  {
+   "rva": "0x34a36b0",
+   "name": "stable_data_competition_result",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x58 슬롯 대상",
+   "rva_0.7.3": "0x34ab9b0"
+  },
+  {
+   "rva": "0x34a3840",
+   "name": "stable_data_native_effect_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x90 슬롯 대상",
+   "rva_0.7.3": "0x34abb40"
+  },
+  {
+   "rva": "0x34a3910",
+   "name": "stable_data_client_main_tab_name",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x88 슬롯 대상",
+   "rva_0.7.3": "0x34abc10"
+  },
+  {
+   "rva": "0x34a42d0",
+   "name": "stable_data_native_effect_name_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "DataVtableV1_host+0x98 슬롯 대상",
+   "rva_0.7.3": "0x34ac5d0"
+  },
+  {
+   "rva": "0x3503730",
+   "name": "SoloRankMatch__field_visit_str",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "즉치 비교 \"red_team\"·\"is_brief\" 등 필드명 매칭 leaf · 호출 0x334bda0",
+   "rva_0.7.3": "0x350b8c0"
+  },
+  {
+   "rva": "0x350b280",
+   "name": "stable_eview_buff_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x50 슬롯 대상",
+   "rva_0.7.3": "0x3513410"
+  },
+  {
+   "rva": "0x350b820",
+   "name": "stable_eview_cc_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x58 슬롯 대상",
+   "rva_0.7.3": "0x35139b0"
+  },
+  {
+   "rva": "0x350b830",
+   "name": "stable_sim_add_buff",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x140 슬롯 대상",
+   "rva_0.7.3": "0x35139c0"
+  },
+  {
+   "rva": "0x350ba50",
+   "name": "stable_sim_apply_cc",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x148 슬롯 대상",
+   "rva_0.7.3": "0x3513be0"
+  },
+  {
+   "rva": "0x350bbc0",
+   "name": "stable_sim_play_sfx",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x270 슬롯 대상",
+   "rva_0.7.3": "0x3513d50"
+  },
+  {
+   "rva": "0x350bde0",
+   "name": "stable_sim_entity_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x30 슬롯 대상",
+   "rva_0.7.3": "0x3513f70"
+  },
+  {
+   "rva": "0x350be80",
+   "name": "stable_sim_entity_hp",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x50 슬롯 대상",
+   "rva_0.7.3": "0x3514010"
+  },
+  {
+   "rva": "0x350bf20",
+   "name": "stable_sim_force_end",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1d8 슬롯 대상",
+   "rva_0.7.3": "0x35140b0"
+  },
+  {
+   "rva": "0x350bf80",
+   "name": "stable_sim_player_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xc8 슬롯 대상",
+   "rva_0.7.3": "0x3514110"
+  },
+  {
+   "rva": "0x350c010",
+   "name": "stable_sim_player_cs",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x128 슬롯 대상",
+   "rva_0.7.3": "0x35141a0"
+  },
+  {
+   "rva": "0x350c0a0",
+   "name": "stable_eview_buff_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x48 슬롯 대상",
+   "rva_0.7.3": "0x3514230"
+  },
+  {
+   "rva": "0x350c0c0",
+   "name": "stable_sim_entity_pos",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x48 슬롯 대상",
+   "rva_0.7.3": "0x3514250"
+  },
+  {
+   "rva": "0x350c160",
+   "name": "stable_sim_is_visible",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x158 슬롯 대상",
+   "rva_0.7.3": "0x35142f0"
+  },
+  {
+   "rva": "0x350c1d0",
+   "name": "stable_sim_score_diff",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x18 슬롯 대상",
+   "rva_0.7.3": "0x3514360"
+  },
+  {
+   "rva": "0x350c240",
+   "name": "stable_sim_sim_origin",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x290 슬롯 대상",
+   "rva_0.7.3": "0x35143d0"
+  },
+  {
+   "rva": "0x350c330",
+   "name": "stable_sim_spawn_unit",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x208 슬롯 대상",
+   "rva_0.7.3": "0x35144c0"
+  },
+  {
+   "rva": "0x350cea0",
+   "name": "stable_sim_deal_damage",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x130 슬롯 대상",
+   "rva_0.7.3": "0x3515030"
+  },
+  {
+   "rva": "0x350cee0",
+   "name": "stable_sim_distance_sq",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x150 슬롯 대상",
+   "rva_0.7.3": "0x3515070"
+  },
+  {
+   "rva": "0x350cfb0",
+   "name": "stable_sim_entity_grab",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x2a0 슬롯 대상",
+   "rva_0.7.3": "0x3515140"
+  },
+  {
+   "rva": "0x350d100",
+   "name": "stable_sim_entity_kind",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x2b8 슬롯 대상",
+   "rva_0.7.3": "0x3515290"
+  },
+  {
+   "rva": "0x350d1a0",
+   "name": "stable_sim_entity_name",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1f8 슬롯 대상",
+   "rva_0.7.3": "0x3515330"
+  },
+  {
+   "rva": "0x350d270",
+   "name": "stable_sim_entity_pull",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x2a8 슬롯 대상",
+   "rva_0.7.3": "0x3515400"
+  },
+  {
+   "rva": "0x350d3b0",
+   "name": "stable_sim_entity_stat",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x40 슬롯 대상",
+   "rva_0.7.3": "0x3515540"
+  },
+  {
+   "rva": "0x350d470",
+   "name": "stable_sim_entity_team",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x58 슬롯 대상",
+   "rva_0.7.3": "0x3515600"
+  },
+  {
+   "rva": "0x350d510",
+   "name": "stable_sim_kill_log_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x188 슬롯 대상",
+   "rva_0.7.3": "0x35156a0"
+  },
+  {
+   "rva": "0x350d640",
+   "name": "stable_sim_player_gold",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xe8 슬롯 대상",
+   "rva_0.7.3": "0x35157d0"
+  },
+  {
+   "rva": "0x350d6d0",
+   "name": "stable_sim_player_lane",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xf0 슬롯 대상",
+   "rva_0.7.3": "0x3515860"
+  },
+  {
+   "rva": "0x350d760",
+   "name": "stable_sim_player_team",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xf8 슬롯 대상",
+   "rva_0.7.3": "0x35158f0"
+  },
+  {
+   "rva": "0x350d7f0",
+   "name": "stable_sim_tower_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x170 슬롯 대상",
+   "rva_0.7.3": "0x3515980"
+  },
+  {
+   "rva": "0x350d860",
+   "name": "stable_sim_tower_id_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x178 슬롯 대상",
+   "rva_0.7.3": "0x35159f0"
+  },
+  {
+   "rva": "0x350d8f0",
+   "name": "stable_sim_entity_cc_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xb8 슬롯 대상",
+   "rva_0.7.3": "0x3515a80"
+  },
+  {
+   "rva": "0x350d9f0",
+   "name": "stable_sim_entity_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x28 슬롯 대상",
+   "rva_0.7.3": "0x3515b80"
+  },
+  {
+   "rva": "0x350da80",
+   "name": "stable_sim_entity_level",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x60 슬롯 대상",
+   "rva_0.7.3": "0x3515c10"
+  },
+  {
+   "rva": "0x350db10",
+   "name": "stable_sim_player_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xc0 슬롯 대상",
+   "rva_0.7.3": "0x3515ca0"
+  },
+  {
+   "rva": "0x350dba0",
+   "name": "stable_sim_player_kills",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x110 슬롯 대상",
+   "rva_0.7.3": "0x3515d30"
+  },
+  {
+   "rva": "0x350dc30",
+   "name": "stable_sim_player_level",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xe0 슬롯 대상",
+   "rva_0.7.3": "0x3515dc0"
+  },
+  {
+   "rva": "0x350dcc0",
+   "name": "stable_sim_queue_effect",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x200 슬롯 대상",
+   "rva_0.7.3": "0x3515e50"
+  },
+  {
+   "rva": "0x350de10",
+   "name": "stable_sim_entity_banish",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x280 슬롯 대상",
+   "rva_0.7.3": "0x3515fa0"
+  },
+  {
+   "rva": "0x350e1c0",
+   "name": "stable_sim_entity_radius",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x90 슬롯 대상",
+   "rva_0.7.3": "0x3516350"
+  },
+  {
+   "rva": "0x350e250",
+   "name": "stable_sim_entity_set_hp",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1b0 슬롯 대상",
+   "rva_0.7.3": "0x35163e0"
+  },
+  {
+   "rva": "0x350e2e0",
+   "name": "stable_sim_entity_shield",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x88 슬롯 대상",
+   "rva_0.7.3": "0x3516470"
+  },
+  {
+   "rva": "0x350e3f0",
+   "name": "stable_sim_player_deaths",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x118 슬롯 대상",
+   "rva_0.7.3": "0x3516580"
+  },
+  {
+   "rva": "0x350e480",
+   "name": "stable_sim_projectile_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x198 슬롯 대상",
+   "rva_0.7.3": "0x3516610"
+  },
+  {
+   "rva": "0x350e580",
+   "name": "stable_sim_champion_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x160 슬롯 대상",
+   "rva_0.7.3": "0x3516710"
+  },
+  {
+   "rva": "0x350e5f0",
+   "name": "stable_sim_champion_id_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x168 슬롯 대상",
+   "rva_0.7.3": "0x3516780"
+  },
+  {
+   "rva": "0x350e680",
+   "name": "stable_sim_entity_buff_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xa8 슬롯 대상",
+   "rva_0.7.3": "0x3516810"
+  },
+  {
+   "rva": "0x350e750",
+   "name": "stable_sim_entity_set_pos",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1b8 슬롯 대상",
+   "rva_0.7.3": "0x35168e0"
+  },
+  {
+   "rva": "0x350e7e0",
+   "name": "stable_sim_kill_log_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x180 슬롯 대상",
+   "rva_0.7.3": "0x3516970"
+  },
+  {
+   "rva": "0x350e850",
+   "name": "stable_sim_player_assists",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x120 슬롯 대상",
+   "rva_0.7.3": "0x35169e0"
+  },
+  {
+   "rva": "0x350e9c0",
+   "name": "stable_sim_deal_damage_raw",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x260 슬롯 대상",
+   "rva_0.7.3": "0x3516b50"
+  },
+  {
+   "rva": "0x350eb90",
+   "name": "stable_sim_entity_cc_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xb0 슬롯 대상",
+   "rva_0.7.3": "0x3516d20"
+  },
+  {
+   "rva": "0x350ec20",
+   "name": "stable_sim_entity_clear_cc",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x238 슬롯 대상",
+   "rva_0.7.3": "0x3516db0"
+  },
+  {
+   "rva": "0x350ed10",
+   "name": "stable_sim_entity_cooldown",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x2c0 슬롯 대상",
+   "rva_0.7.3": "0x3516ea0"
+  },
+  {
+   "rva": "0x350ee10",
+   "name": "stable_sim_entity_is_alive",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x68 슬롯 대상",
+   "rva_0.7.3": "0x3516fa0"
+  },
+  {
+   "rva": "0x350eea0",
+   "name": "stable_sim_entity_is_tower",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x78 슬롯 대상",
+   "rva_0.7.3": "0x3517030"
+  },
+  {
+   "rva": "0x350ef30",
+   "name": "stable_sim_entity_is_valid",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x38 슬롯 대상",
+   "rva_0.7.3": "0x35170c0"
+  },
+  {
+   "rva": "0x350efb0",
+   "name": "stable_sim_player_add_gold",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1d0 슬롯 대상",
+   "rva_0.7.3": "0x3517140"
+  },
+  {
+   "rva": "0x350f160",
+   "name": "stable_sim_player_champion",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xd8 슬롯 대상",
+   "rva_0.7.3": "0x35172f0"
+  },
+  {
+   "rva": "0x350f230",
+   "name": "stable_sim_player_is_alive",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x100 슬롯 대상",
+   "rva_0.7.3": "0x35173c0"
+  },
+  {
+   "rva": "0x350f2c0",
+   "name": "stable_sim_player_is_valid",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xd0 슬롯 대상",
+   "rva_0.7.3": "0x3517450"
+  },
+  {
+   "rva": "0x350f340",
+   "name": "stable_sim_player_set_gold",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1c8 슬롯 대상",
+   "rva_0.7.3": "0x35174d0"
+  },
+  {
+   "rva": "0x350f4c0",
+   "name": "stable_sim_projectile_info",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1a8 슬롯 대상",
+   "rva_0.7.3": "0x3517650"
+  },
+  {
+   "rva": "0x350f670",
+   "name": "stable_sim_entity_is_minion",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x80 슬롯 대상",
+   "rva_0.7.3": "0x3517800"
+  },
+  {
+   "rva": "0x350f700",
+   "name": "stable_sim_entity_knockback",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x298 슬롯 대상",
+   "rva_0.7.3": "0x3517890"
+  },
+  {
+   "rva": "0x350f840",
+   "name": "stable_sim_play_view_effect",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x268 슬롯 대상",
+   "rva_0.7.3": "0x35179d0"
+  },
+  {
+   "rva": "0x350fa80",
+   "name": "stable_sim_player_cooldowns",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1e0 슬롯 대상",
+   "rva_0.7.3": "0x3517c10"
+  },
+  {
+   "rva": "0x350fb50",
+   "name": "stable_sim_projectile_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x190 슬롯 대상",
+   "rva_0.7.3": "0x3517ce0"
+  },
+  {
+   "rva": "0x350fc40",
+   "name": "stable_sim_spawn_projectile",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x210 슬롯 대상",
+   "rva_0.7.3": "0x3517dd0"
+  },
+  {
+   "rva": "0x350ff90",
+   "name": "stable_sim_deal_damage_typed",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x288 슬롯 대상",
+   "rva_0.7.3": "0x3518120"
+  },
+  {
+   "rva": "0x3510100",
+   "name": "stable_sim_entity_add_shield",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x240 슬롯 대상",
+   "rva_0.7.3": "0x3518290"
+  },
+  {
+   "rva": "0x3510280",
+   "name": "stable_sim_entity_buff_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0xa0 슬롯 대상",
+   "rva_0.7.3": "0x3518410"
+  },
+  {
+   "rva": "0x3510310",
+   "name": "stable_sim_entity_stack_buff",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x2b0 슬롯 대상",
+   "rva_0.7.3": "0x35184a0"
+  },
+  {
+   "rva": "0x3510880",
+   "name": "stable_sim_player_item_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1e8 슬롯 대상",
+   "rva_0.7.3": "0x3518a10"
+  },
+  {
+   "rva": "0x3510910",
+   "name": "stable_sim_strategy_get_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x218 슬롯 대상",
+   "rva_0.7.3": "0x3518aa0"
+  },
+  {
+   "rva": "0x3510a30",
+   "name": "stable_sim_strategy_set_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x220 슬롯 대상",
+   "rva_0.7.3": "0x3518bc0"
+  },
+  {
+   "rva": "0x3510ba0",
+   "name": "stable_sim_entity_is_champion",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x70 슬롯 대상",
+   "rva_0.7.3": "0x3518d30"
+  },
+  {
+   "rva": "0x3510c30",
+   "name": "stable_sim_entity_remove_buff",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x230 슬롯 대상",
+   "rva_0.7.3": "0x3518dc0"
+  },
+  {
+   "rva": "0x3510dc0",
+   "name": "stable_sim_player_item_key_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1f0 슬롯 대상",
+   "rva_0.7.3": "0x3518f50"
+  },
+  {
+   "rva": "0x3510eb0",
+   "name": "stable_sim_entity_clear_shield",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x248 슬롯 대상",
+   "rva_0.7.3": "0x3519040"
+  },
+  {
+   "rva": "0x3511110",
+   "name": "stable_sim_player_respawn_time",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x108 슬롯 대상",
+   "rva_0.7.3": "0x35192a0"
+  },
+  {
+   "rva": "0x35111a0",
+   "name": "stable_sim_projectile_is_valid",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1a0 슬롯 대상",
+   "rva_0.7.3": "0x3519330"
+  },
+  {
+   "rva": "0x35112b0",
+   "name": "stable_sim_entity_is_targetable",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x98 슬롯 대상",
+   "rva_0.7.3": "0x3519440"
+  },
+  {
+   "rva": "0x3511350",
+   "name": "stable_sim_entity_set_base_stat",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x1c0 슬롯 대상",
+   "rva_0.7.3": "0x35194e0"
+  },
+  {
+   "rva": "0x3511410",
+   "name": "stable_sim_entity_set_invisible",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x278 슬롯 대상",
+   "rva_0.7.3": "0x35195a0"
+  },
+  {
+   "rva": "0x35114b0",
+   "name": "stable_sim_entity_attack_interval",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x250 슬롯 대상",
+   "rva_0.7.3": "0x3519640"
+  },
+  {
+   "rva": "0x3511570",
+   "name": "stable_sim_entity_reduce_cooldown",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x2c8 슬롯 대상",
+   "rva_0.7.3": "0x3519700"
+  },
+  {
+   "rva": "0x3511630",
+   "name": "stable_sim_player_statistics_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x228 슬롯 대상",
+   "rva_0.7.3": "0x35197c0"
+  },
+  {
+   "rva": "0x3511780",
+   "name": "stable_sim_entity_attack_speed_mult",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x258 슬롯 대상",
+   "rva_0.7.3": "0x3519910"
+  },
+  {
+   "rva": "0x3511800",
+   "name": "stable_eview_hp",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x28 슬롯 대상",
+   "rva_0.7.3": "0x3519990"
+  },
+  {
+   "rva": "0x3511820",
+   "name": "stable_eview_id",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x8 슬롯 대상",
+   "rva_0.7.3": "0x35199b0"
+  },
+  {
+   "rva": "0x3511830",
+   "name": "stable_eview_pos",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x38 슬롯 대상",
+   "rva_0.7.3": "0x35199c0"
+  },
+  {
+   "rva": "0x3511850",
+   "name": "stable_eview_kind",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x20 슬롯 대상",
+   "rva_0.7.3": "0x35199e0"
+  },
+  {
+   "rva": "0x3511870",
+   "name": "stable_eview_stat",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x30 슬롯 대상",
+   "rva_0.7.3": "0x3519a00"
+  },
+  {
+   "rva": "0x35118b0",
+   "name": "stable_eview_team",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x10 슬롯 대상",
+   "rva_0.7.3": "0x3519a40"
+  },
+  {
+   "rva": "0x35118d0",
+   "name": "stable_sim_heal",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x138 슬롯 대상",
+   "rva_0.7.3": "0x3519a60"
+  },
+  {
+   "rva": "0x3511980",
+   "name": "stable_sim_seed",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x10 슬롯 대상",
+   "rva_0.7.3": "0x3519b10"
+  },
+  {
+   "rva": "0x35119f0",
+   "name": "stable_sim_tick",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x8 슬롯 대상",
+   "rva_0.7.3": "0x3519b80"
+  },
+  {
+   "rva": "0x3511c10",
+   "name": "stable_eview_cc_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x60 슬롯 대상",
+   "rva_0.7.3": "0x3519da0"
+  },
+  {
+   "rva": "0x3511e70",
+   "name": "stable_eview_shield",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "EntityViewVtableV1_host+0x40 슬롯 대상",
+   "rva_0.7.3": "0x351a000"
+  },
+  {
+   "rva": "0x3511f00",
+   "name": "stable_sim_is_end",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "SimVtableV1_host+0x20 슬롯 대상",
+   "rva_0.7.3": "0x351a090"
+  },
+  {
+   "rva": "0x35229b0",
+   "name": "MatchReplayData__serialize_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "필드 17개를 serialize_field(이름,&self+off) 로 순서대로 넘김 · 호출 0x355ae70 ← stable_data_record_get_json / stable_server_record_get_json",
+   "rva_0.7.3": "0x352ab40"
+  },
+  {
+   "rva": "0x353aec0",
+   "name": "SoloRankMatch__from_value",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "Value 태그 검사: 4=Array→visit_seq 0x331bbb0 / 5=Object→visit_map 0x33c8e80 / 그 외 invalid_type · 주변에 SoloRankMatch 필드표 lea",
+   "rva_0.7.3": "0x3543050"
+  },
+  {
+   "rva": "0x3549d60",
+   "name": "stable_server_save_get",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x20 슬롯 대상",
+   "rva_0.7.3": "0x3551ef0"
+  },
+  {
+   "rva": "0x3549e70",
+   "name": "stable_server_save_set",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x28 슬롯 대상",
+   "rva_0.7.3": "0x3552000"
+  },
+  {
+   "rva": "0x3549fb0",
+   "name": "stable_server_news_push",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0xa0 슬롯 대상",
+   "rva_0.7.3": "0x3552140"
+  },
+  {
+   "rva": "0x354a5a0",
+   "name": "stable_server_emit_event",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x48 슬롯 대상",
+   "rva_0.7.3": "0x3552730"
+  },
+  {
+   "rva": "0x354a780",
+   "name": "stable_server_record_ids",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x88 슬롯 대상",
+   "rva_0.7.3": "0x3552910"
+  },
+  {
+   "rva": "0x354b530",
+   "name": "stable_server_save_key_at",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x40 슬롯 대상",
+   "rva_0.7.3": "0x35536c0"
+  },
+  {
+   "rva": "0x354b6b0",
+   "name": "stable_server_save_remove",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x30 슬롯 대상",
+   "rva_0.7.3": "0x3553840"
+  },
+  {
+   "rva": "0x354b750",
+   "name": "stable_server_save_version",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x8 슬롯 대상",
+   "rva_0.7.3": "0x35538e0"
+  },
+  {
+   "rva": "0x354b990",
+   "name": "stable_server_team_get_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x68 슬롯 대상",
+   "rva_0.7.3": "0x3553b20"
+  },
+  {
+   "rva": "0x354bb50",
+   "name": "stable_server_team_set_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x70 슬롯 대상",
+   "rva_0.7.3": "0x3553ce0"
+  },
+  {
+   "rva": "0x354beb0",
+   "name": "stable_server_force_transfer",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0xb0 슬롯 대상",
+   "rva_0.7.3": "0x3554040"
+  },
+  {
+   "rva": "0x354bf00",
+   "name": "stable_server_player_team_id",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x50 슬롯 대상",
+   "rva_0.7.3": "0x3554090"
+  },
+  {
+   "rva": "0x354c020",
+   "name": "stable_server_save_key_count",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x38 슬롯 대상",
+   "rva_0.7.3": "0x35541b0"
+  },
+  {
+   "rva": "0x354c100",
+   "name": "stable_server_record_get_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x90 슬롯 대상",
+   "rva_0.7.3": "0x3554290"
+  },
+  {
+   "rva": "0x354ccc0",
+   "name": "stable_server_record_set_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x98 슬롯 대상",
+   "rva_0.7.3": "0x3554e50"
+  },
+  {
+   "rva": "0x354e120",
+   "name": "stable_server_athlete_get_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x78 슬롯 대상",
+   "rva_0.7.3": "0x35562b0"
+  },
+  {
+   "rva": "0x354e2e0",
+   "name": "stable_server_athlete_set_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x80 슬롯 대상",
+   "rva_0.7.3": "0x3556470"
+  },
+  {
+   "rva": "0x354e650",
+   "name": "stable_server_save_set_version",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x10 슬롯 대상",
+   "rva_0.7.3": "0x35567e0"
+  },
+  {
+   "rva": "0x354e6c0",
+   "name": "stable_server_setting_get_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x58 슬롯 대상",
+   "rva_0.7.3": "0x3556850"
+  },
+  {
+   "rva": "0x354e7c0",
+   "name": "stable_server_setting_set_json",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x60 슬롯 대상",
+   "rva_0.7.3": "0x3556950"
+  },
+  {
+   "rva": "0x354e890",
+   "name": "stable_server_save_contains_key",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0x18 슬롯 대상",
+   "rva_0.7.3": "0x3556a20"
+  },
+  {
+   "rva": "0x354e930",
+   "name": "stable_server_management_event_next",
+   "kind": "func",
+   "confidence": "high",
+   "evidence": "ServerVtableV1_host+0xa8 슬롯 대상",
+   "rva_0.7.3": "0x3556ac0"
+  },
+  {
+   "rva": "0x3552ce0",
+   "name": "record_get_json__MatchReplay_arm",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "MatchReplayData__serialize_json 의 유일 호출자 · 호출자 = 두 record_get_json 슬롯",
+   "rva_0.7.3": "0x355ae70"
+  },
+  {
+   "rva": "0x3556500",
+   "name": "record_set_json__SoloRankMatch_arm",
+   "kind": "func",
+   "confidence": "medium",
+   "evidence": "SoloRankMatch__from_value 호출 · record_set_json(0x3554ee3 부근 분기)에서 호출",
+   "rva_0.7.3": "0x355e690"
+  },
+  {
+   "rva": "0x41cd208",
+   "name": "World_deathmatch_vtable",
+   "kind": "data",
+   "confidence": "medium",
+   "evidence": "game_mode 2 · size 0x146c8",
+   "rva_0.7.3": "0x4197c28"
+  },
+  {
+   "rva": "0x41cd560",
+   "name": "World_mode1_vtable",
+   "kind": "data",
+   "confidence": "medium",
+   "evidence": "game_mode 1 · size 0x146c8",
+   "rva_0.7.3": "0x4197f80"
+  },
+  {
+   "rva": "0x41cd8b8",
+   "name": "World_moba_vtable",
+   "kind": "data",
+   "confidence": "high",
+   "evidence": "AbstractGame dyn vtable (MOBA) · size 0x14ac0 · SimVtableV1 state 팻포인터의 vtable",
+   "rva_0.7.3": "0x41982d8"
+  },
+  {
+   "rva": "0x41d7c18",
+   "name": "Engine_vtable",
+   "kind": "data",
+   "confidence": "medium",
+   "evidence": "+0x20 = Engine__step",
+   "rva_0.7.3": "0x41a2700"
+  },
+  {
+   "rva": "0x4373600",
+   "name": "DataVtableV1_host",
+   "kind": "data",
+   "confidence": "high",
+   "evidence": "vtscan: size=160 + 19/19 · 유일 히트 · 슬롯 본문이 [ctx+0x68] 클라 DB(tag 6) 검사",
+   "rva_0.7.3": "0x437a4e8"
+  },
+  {
+   "rva": "0x4385b28",
+   "name": "EntityViewVtableV1_host",
+   "kind": "data",
+   "confidence": "high",
+   "evidence": "vtscan: size=104 + 12/12 슬롯 · 유일 히트 · SimVtable 바로 앞",
+   "rva_0.7.3": "0x438c9f8"
+  },
+  {
+   "rva": "0x4385b90",
+   "name": "SimVtableV1_host",
+   "kind": "data",
+   "confidence": "high",
+   "evidence": "vtscan: size=720 + 89/89 슬롯 .text · 유일 히트 · 슬롯 본문 = AbstractGame dyn 메서드 위임(tick=vt+0x28·seed=vt+0x20)",
+   "rva_0.7.3": "0x438ca60"
+  },
+  {
+   "rva": "0x438c190",
+   "name": "ServerVtableV1_host",
+   "kind": "data",
+   "confidence": "high",
+   "evidence": "vtscan: size=184 후보 2개 중 이쪽 · record_set_json 슬롯 = 종류별 점프표(17칸)·save_version 슬롯 본문이 세이브 접근",
+   "rva_0.7.3": "0x4393060"
+  },
+  {
+   "rva": "0x438c4ac",
+   "name": "record_set_json__kind_jumptable",
+   "kind": "data",
+   "confidence": "high",
+   "evidence": "i32 상대 오프셋 17칸 · 인덱스 = kind+1 · MatchReplay(15)·Match* 클라 전용 4종 → 거부(0x3554f35)",
+   "rva_0.7.3": "0x439337c"
+  },
+  {
+   "rva": "0x5716008",
+   "name": "oracle_ctx_sentinel",
+   "kind": "data",
+   "confidence": "medium",
+   "evidence": "오라클 ctx+0x10 에 넣는 정적 센티넬",
+   "rva_0.7.3": "0x571e008"
+  },
+  {
+   "rva": "0x57166e0",
+   "name": "AI_AGENT_FACTORY_fn",
+   "kind": "data",
+   "confidence": "high",
+   "evidence": "OnceLock 값 슬롯 (fn ptr)",
+   "rva_0.7.3": "0x571e738"
+  },
+  {
+   "rva": "0x57166e8",
+   "name": "AI_AGENT_FACTORY_state",
+   "kind": "data",
+   "confidence": "high",
+   "evidence": "OnceLock 상태 · 초기 3=미완료 · 0=완료",
+   "rva_0.7.3": "0x571e740"
+  },
+  {
+   "rva": "0x58010e0",
+   "name": "observer_registered_flag",
+   "kind": "data",
+   "confidence": "medium",
+   "evidence": "0x1976540 이 1 로 · 1 이면 오라클이 매 틱 RNG u64 추가 소비(결정론 위험)",
+   "rva_0.7.3": "0x5809108"
+  }
+ ]
+}

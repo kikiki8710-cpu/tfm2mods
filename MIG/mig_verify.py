@@ -22,6 +22,9 @@ MIGD = os.path.join(ROOT, 'MIG')
 MAND = os.path.join(MIGD, 'manifest')
 GAME_EXE = r'C:\Program Files (x86)\Steam\steamapps\common\Teamfight Manager2\TeamfightManager2.exe'
 RVA_LO, RVA_HI = 0x80000, 0x4800000   # .text + RVA vtable(.rdata ~0x34e6a20) 포함
+# 모드별 상한 확장 — 전투 실험실은 .data 전역(AI 팩토리 슬롯·오라클 표식·관전 플래그 0x57xxxxx~0x58xxxxx)을 직접 읽고 쓴다(0.7.4 .data = 0x5716000~0x5809b98).
+#   전역 상한을 올리면 다른 모드의 비주소 상수가 잡히므로 모드 한정. 0x5900000 미만 = SizeOfImage 상수(GAME_IMAGE_SIZE)는 안 잡는다.
+RVA_HI_MOD = {'tfm2_battle_lab': 0x5900000}
 GAME_VER = '0.7.4'   # gen 이 새 엔트리에 박는 버전 라벨(패치마다 갱신) — 2026-11-25 0.7.4
 
 NBYTES = 12                            # 엔트리당 채록 바이트
@@ -39,6 +42,9 @@ MODS = [
   # ~~'tfm2_lane_tactics'~~ → 2026-10-29 유저 지시로 영구 제외(0.7.0 상수만 고친 것이 마지막)
   'tfm2_transfer_fix',  # 2026-11-01 편입(유저 지시) — 0.7.0 이적·연봉 산식 오류 수정 · RVA 8곳(바이트 패치·rip disp 재지향·입구 훅) · 문서 REPORT\tfm2_transfer_fix\02
   'ui_kit',   # 공유모듈(dll 없음) — 0.5.7 사고 1·2 의 근원
+  'tfm2_battle_lab',  # 2026-11-26 편입(유저 지시) — 전투 실험실(독립 실행 앱, 게임 mods 에 dll 없음). 계산기 lab_worker.exe 가 게임 exe 를 라이브러리로 올려 RVA 직접 호출
+                      #   소스 = app/src·lab/src 만(SRC_SUBDIRS) · 값 정본 = tfm2_battle_lab/re/syms_<버전>.json · 재핀 절차 = re/tools/mig_map.py(REPORT\tfm2_battle_lab\02 §9)
+                      #   게임 크기 게이트 2곳(app/src/setup.rs EXE_SIZE·lab/src/main.rs EXPECT_SIZE)은 env.py 버전 게이트가 잡는다
 ]
 # 제외 모드 매니페스트는 manifest\ 에 보존(값 = 마지막 마이그 버전). 재개 시 여기 다시 넣고 check.
 EXCLUDED_MODS = ['tfm2_ai_adjust', 'tfm2_item_tactics', 'tfm2_banpick_order', 'tfm2_banpick_illust', 'tfm2_draft_overlay',
@@ -48,12 +54,17 @@ EXCLUDED_MODS = ['tfm2_ai_adjust', 'tfm2_item_tactics', 'tfm2_banpick_order', 't
 SKIP_DIRS = {'target', '_archive', 'backup_0.2.26', 'release', '_classic_058', '_bak', '_art_src'}  # _classic_058 = 0.6.0 stable 전환 때 남긴 클래식 소스(죽은 RVA) — 매니페스트 오염 방지(2026-09-22)
 
 
+# 빌드에 들어가는 하위 폴더만 보는 모드. 그 밖(_tmp 의 옛 버전 사본·host 시제품·실험 크레이트)은 구버전 RVA 라 매니페스트 오염원.
+SRC_SUBDIRS = {'tfm2_battle_lab': ['app/src', 'lab/src']}
+
+
 def sources(mod):
     base = os.path.join(ROOT, mod)
     out = []
-    for r, ds, fs in os.walk(base):
-        ds[:] = [d for d in ds if d not in SKIP_DIRS]
-        out += [os.path.join(r, f) for f in fs if f.endswith('.rs')]
+    for sub in SRC_SUBDIRS.get(mod, ['']):
+        for r, ds, fs in os.walk(os.path.join(base, sub)):
+            ds[:] = [d for d in ds if d not in SKIP_DIRS]
+            out += [os.path.join(r, f) for f in fs if f.endswith('.rs')]
     return sorted(out)
 
 
@@ -152,7 +163,7 @@ def extract(mod, exclude=None):
                 cur_const, const_line = m.group(1), i
             for h in HEXP.finditer(line):
                 v = int(h.group(1), 16)
-                if not (RVA_LO <= v < RVA_HI):
+                if not (RVA_LO <= v < RVA_HI_MOD.get(mod, RVA_HI)):
                     continue
                 e = found.setdefault(v, {'locs': [], 'name': None})
                 e['locs'].append(rel + ':' + str(i + 1))

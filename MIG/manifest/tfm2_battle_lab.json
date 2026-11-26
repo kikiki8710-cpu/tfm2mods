@@ -1,0 +1,503 @@
+{
+ "mod": "tfm2_battle_lab",
+ "game_ver": "0.7.4",
+ "build": "cargo(앱 app/·계산기 lab/) — REPORT\tfm2_battle_lab\u0002 §9·§10. 배포 = re/tools/mkdist.py <버전> (평문 zip + _pw(tfm2).zip)",
+ "notes": [
+  "2026-11-26 편입(유저 지시). 게임 mods 에 dll 이 없는 독립 실행 앱 — 계산기 lab_worker.exe 가 게임 exe 를 LoadLibrary 로 올려 RVA 를 직접 부른다. env.py 의 stale dll 검사 대상 아님(배포물 = release\\<버전>\tfm2_battle_lab.zip).",
+  "★주소 정본 = tfm2_battle_lab/re/syms_<버전>.json(215개 심볼) · 재핀 = re/tools/mig_map.py <구exe> <구pkl> <신exe> <신pkl> <출력>(짝 함수 명령 나란히 놓고 rip·분기 대상 투표) → _tmp/mig074/apply.py 류로 치환. 0.7.4 때 41곳 치환(이 매니페스트 = 그중 소스 리터럴 38개).",
+  "★버전 게이트 3곳(같이 바꿀 것): app/src/setup.rs GAME_VER·EXE_SIZE / lab/src/main.rs EXPECT_SIZE(env.py 가 잡음) / lab/src/main.rs GAME_IMAGE_SIZE(=SizeOfImage, 0.7.4 0x5a31000 — 창 밖이라 어느 검사도 못 잡음, 손으로) / lab/src/lab.rs 의 모드에 알리는 게임 버전 문자열 gv.",
+  "★구조체 오프셋 다수(Entity+0x488 사거리 칸·+0x5c0 레벨·Database 0x180d0 등) = offsets 미등록. 패치 후 바닐라 세이브 리플레이 대조(REPORT 02 §9 V18 표)로 검증 — check PASS ≠ 경기 결과 일치.",
+  "소스 = app/src·lab/src 만(mig_verify.SRC_SUBDIRS) · .data 전역 때문에 이 모드만 주소 창 0x5900000(RVA_HI_MOD)."
+ ],
+ "offsets": [],
+ "entries": [
+  {
+   "name": "INLINE@lab/src/lab.rs:530",
+   "value": "0x927bf",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:530",
+    "lab/src/sim.rs:347"
+   ],
+   "sect": ".text",
+   "bytes": "08468d04ed00000000e8f8ec",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "ignore": true,
+   "note": "주소 아님 — 경기 최대 틱 수(599,999) 상한. 재핀 대상 아님",
+   "curated": true
+  },
+  {
+   "name": "INLINE@lab/src/main.rs:111",
+   "value": "0x100003",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/main.rs:111"
+   ],
+   "sect": ".text",
+   "bytes": "b424c0000000488d8de00100",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "ignore": true,
+   "note": "주소 아님 — Win32 CONTEXT_CONTROL|CONTEXT_INTEGER 플래그",
+   "curated": true
+  },
+  {
+   "name": "INLINE@lab/src/main.rs:686",
+   "value": "0x100010",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/main.rs:686"
+   ],
+   "sect": ".text",
+   "bytes": "e82b09ffff0f28b424c00000",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "ignore": true,
+   "note": "주소 아님 — Win32 CONTEXT_DEBUG_REGISTERS 플래그",
+   "curated": true
+  },
+  {
+   "name": "INLINE@lab/src/lab.rs:405",
+   "value": "0x3cd060",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:405",
+    "lab/src/lab.rs:422"
+   ],
+   "sect": ".text",
+   "bytes": "555657b8d0150000e89320b8",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/lab.rs:405",
+   "value": "0x3ce250",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:405",
+    "lab/src/lab.rs:422"
+   ],
+   "sect": ".text",
+   "bytes": "555657b8d0300000e8a30eb8",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/lab.rs:405",
+   "value": "0x3ce410",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:405",
+    "lab/src/lab.rs:422"
+   ],
+   "sect": ".text",
+   "bytes": "555657b8207b0000e8e30cb8",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "PARSE_DC",
+   "value": "0x3ce990",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:25",
+    "lab/src/main.rs:416"
+   ],
+   "sect": ".text",
+   "bytes": "5556574881ec800a0000488d",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/ai.rs:47",
+   "value": "0x10ea500",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/ai.rs:47"
+   ],
+   "sect": ".text",
+   "bytes": "e96bbefeffcccccccccccccc",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "AI_FACTORY",
+   "value": "0x110d490",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:13"
+   ],
+   "sect": ".text",
+   "bytes": "5556b8e83a0000e8641ce402",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "SAVE_DECODE",
+   "value": "0x137b580",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/main.rs:212"
+   ],
+   "sect": ".text",
+   "bytes": "5541565657534881ec800100",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "DB_DECODE",
+   "value": "0x1380490",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/main.rs:213"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "PAST_DC",
+   "value": "0x13b5280",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:29",
+    "lab/src/main.rs:445"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "PATCH_VER",
+   "value": "0x13dbf30",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:31",
+    "lab/src/main.rs:456"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "ORACLE",
+   "value": "0x199bb30",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:18"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "LAUNCHER",
+   "value": "0x19a3370",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:14"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "ADD_PART",
+   "value": "0x19a5ed0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:17"
+   ],
+   "sect": ".text",
+   "bytes": "5541565657534881ecf00800",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/lab.rs:231",
+   "value": "0x19e6980",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:231"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "CHAMP_LOOKUP",
+   "value": "0x1dc1a30",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:24",
+    "lab/src/main.rs:441",
+    "lab/src/main.rs:471",
+    "lab/src/sim.rs:15"
+   ],
+   "sect": ".text",
+   "bytes": "55415741565657534881ec48",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "PATCH_ONE",
+   "value": "0x1dd57b0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:30",
+    "lab/src/main.rs:455"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "CONV_DC",
+   "value": "0x1dd65d0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:26",
+    "lab/src/main.rs:429"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "FILL_DC",
+   "value": "0x1dd7720",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:27",
+    "lab/src/main.rs:430"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "FRAME_DROP",
+   "value": "0x2045060",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:19"
+   ],
+   "sect": ".text",
+   "bytes": "555657534883ec48488d6c24",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "PART_ASSEMBLE",
+   "value": "0x2c26bf0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:16"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/lab.rs:349",
+   "value": "0x34a6080",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:349"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "FIELD_VISIT_LEAF",
+   "value": "0x3503580",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/main.rs:211"
+   ],
+   "sect": ".text",
+   "bytes": "4889c84983c0fe4983f8080f",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/lab.rs:368",
+   "value": "0x3508780",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:368"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/main.rs:272",
+   "value": "0x35119f0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/main.rs:272"
+   ],
+   "sect": ".text",
+   "bytes": "554883ec30488d6c243048c7",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/lab.rs:378",
+   "value": "0x3513c90",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:378"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "GROW_DC",
+   "value": "0x3fb4a20",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:28",
+    "lab/src/main.rs:431"
+   ],
+   "sect": ".text",
+   "bytes": "56574883ec484889ce488b11",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/lab.rs:347",
+   "value": "0x3fdca8d",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:347"
+   ],
+   "sect": ".text",
+   "bytes": "4883ec588b0519cf730185c0",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "VT_AI",
+   "value": "0x4138fa8",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/ai.rs:6"
+   ],
+   "sect": ".rdata",
+   "bytes": "b0cc0b4101000000b03a0000",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/lab.rs:445",
+   "value": "0x41cd8b8",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:445"
+   ],
+   "sect": ".rdata",
+   "bytes": "70c1974101000000c04a0100",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "VT_DC",
+   "value": "0x42440d0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:32",
+    "lab/src/main.rs:428"
+   ],
+   "sect": ".rdata",
+   "bytes": "b009da4101000000f0090000",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "SIMVT",
+   "value": "0x4385b90",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/lab.rs:33",
+    "lab/src/main.rs:210",
+    "lab/src/sim.rs:179",
+    "lab/src/sim.rs:358"
+   ],
+   "sect": ".rdata",
+   "bytes": "d002000000000000f0195143",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "ORACLE_SENTINEL",
+   "value": "0x5716008",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:20"
+   ],
+   "sect": ".data",
+   "bytes": "086071450100000008000000",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "AI_FACTORY_FN_SLOT",
+   "value": "0x57166e0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:11"
+   ],
+   "sect": ".data",
+   "bytes": "000000000000000003000000",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "⚠시그니처 약함(채록 12B 대부분 00) — PASS 를 믿지 말고 mig_map.py rip 참조 투표로 재확인. AI 팩토리 함수 슬롯",
+   "curated": true
+  },
+  {
+   "name": "AI_FACTORY_STATE",
+   "value": "0x57166e8",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:12"
+   ],
+   "sect": ".data",
+   "bytes": "030000000000000000000000",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "OBSERVER_FLAG",
+   "value": "0x58010e0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/sim.rs:21"
+   ],
+   "sect": ".data",
+   "bytes": null,
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "ignore": true,
+   "note": ".data BSS(파일에 바이트 없음) = check 로 못 본다. 재핀 = re/tools/mig_map.py(rip 참조 투표) 결과로 확인. 관전(observer) 플래그",
+   "curated": true
+  }
+ ]
+}

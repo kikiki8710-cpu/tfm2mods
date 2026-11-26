@@ -73,6 +73,30 @@
 !/sylas/icons/
 !/sylas/text/
 
+# 전투 실험실(2026-11-26 추가 · 독립 실행 앱 · MIG 대상) — 소스·도구·사용법 원고만.
+#   게임에서 뽑은 그림(assets/ 대부분)·세이브·실행 기록(runs/)·modgame·_tmp·빌드 exe 는 뺀다(폴더 대부분이 그것).
+!/tfm2_battle_lab/
+/tfm2_battle_lab/*
+!/tfm2_battle_lab/app/
+!/tfm2_battle_lab/lab/
+/tfm2_battle_lab/lab/*
+!/tfm2_battle_lab/lab/Cargo.toml
+!/tfm2_battle_lab/lab/src/
+!/tfm2_battle_lab/lab/labrun.py
+!/tfm2_battle_lab/re/
+/tfm2_battle_lab/re/*
+!/tfm2_battle_lab/re/tools/
+/tfm2_battle_lab/re/tools/*.npz
+!/tfm2_battle_lab/re/syms_*.json
+!/tfm2_battle_lab/assets/
+/tfm2_battle_lab/assets/*
+!/tfm2_battle_lab/assets/art.json
+!/tfm2_battle_lab/assets/names.json
+!/tfm2_battle_lab/assets/champion_names_ko.json
+!/tfm2_battle_lab/dist/
+/tfm2_battle_lab/dist/*
+!/tfm2_battle_lab/dist/README.txt
+
 # 4) ?꾪뻾 鍮뚮뱶쨌由대━?ㅒ룸쭏?닿렇 ?꾧뎄
 !/build_inj.ps1
 !/build_full.ps1
