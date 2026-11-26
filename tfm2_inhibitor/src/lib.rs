@@ -23,9 +23,10 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.1.5";
+pub const VERSION: &str = "0.1.6";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
-pub const LOG_ENABLED: bool = true;
+/// v0.1.6(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
+pub const LOG_ENABLED: bool = false;
 const LOG_LINE_CAP: u64 = 20000; // v0.1.5: 파괴·재생성 줄이 늘어 2000 → 20000 (~2MB)
 
 #[link(name = "kernel32")]

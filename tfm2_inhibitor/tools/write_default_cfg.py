@@ -3,6 +3,7 @@
 """
 import io, os, sys
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # 콘솔이 cp949 면 '—' 출력에서 죽던 것 방지(파일 쓰기는 그 전에 끝남)
 BS = chr(92)
 src = io.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "lib.rs"), encoding="utf-8").read()
 a = src.index('const CFG_DEFAULT: &str = "') + len('const CFG_DEFAULT: &str = "')
