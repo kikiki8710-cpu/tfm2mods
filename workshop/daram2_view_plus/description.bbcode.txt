@@ -63,6 +63,6 @@ Six screens get more information and handy bulk actions: Roster, Coaching Staff,
 [h2]Credits[/h2]
 [list]
 [*]Original View Plus mods by [b]daram2[/b] (다람이).
-[*]Ported to the game's stable mod API, maintained for current game versions and combined into one mod by tfm2mods.
+[*]Ported to the game's stable mod API, maintained for current game versions and combined into one mod by SUB.
 [*][b]Separate (standalone) View Plus mods must be disabled when using this integrated version.[/b]
 [/list]

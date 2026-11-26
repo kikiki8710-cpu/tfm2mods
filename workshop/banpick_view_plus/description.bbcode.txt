@@ -1,0 +1,38 @@
+[b]A wider, cleaner Ban/Pick screen with more information at a glance.[/b]
+Part of daram2's View Plus set. The other View Plus screens (Roster, Coaching Staff, Recruitment, Training, Facilities, Custom Tiers) are in the separate [b]View Plus (Integrated)[/b] item.
+
+[h2]Features[/h2]
+[list]
+[*]Rearranged ban/pick screen with a larger champion grid. Every card shows the champion's tier, position icons and a patch buff (green) / nerf (red) name color.
+[*]Hover a champion to see an 8-axis stat radar and its main positions.
+[*]Bottom stat panel: every stat at Lv.1, per level and Lv.12 with patch buffs and nerfs marked, and the skill cards laid out side by side.
+[*]Pick slots become large splash cards ("?" until a champion is picked). During the swap phase the opponent's cards stay "?" until you confirm your own order.
+[*]Settings panel (gear icon, top right): Bottom stat panel, Buff/nerf name color, Don't mirror red side, Show background, Hover champ background, Default background, Apply art pack in bulk, Zoomed art (-1).
+[/list]
+
+[h2]How to use[/h2]
+[olist]
+[*]Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game.
+[*]Start a match as usual. The new layout appears on the Ban/Pick screen; use the gear icon (top right) to turn each display option on or off. Your choices are remembered.
+[/olist]
+
+[h2]Splash art[/h2]
+[list]
+[*][b]Splash art is not bundled.[/b] The pick-slot cards and background art use art you add: art pack mods that ship a [i]BanPickIllust[/i] folder (enable them as usual), or your own PNG files in [i]ModData\illust\blue[/i] in the game folder, one file per champion. Optional [i]red[/i] / [i]red_noflip[/i] folders hold red-side versions.
+[*]Without any art the cards show the champion's in-game sprite.
+[*]Art found in packs is copied once when the game starts, so new art shows up from the next launch.
+[/list]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's ban/pick code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]Language: the mod's own text is Korean when the game is set to Korean and English for every other game language.
+[*]The Ban/Pick screen goes back to normal when the mod is turned off.
+[/list]
+
+[h2]Credits[/h2]
+[list]
+[*]Original View Plus mods by [b]daram2[/b] (다람이).
+[*]Ported to the game's stable mod API and maintained for current game versions by SUB.
+[/list]

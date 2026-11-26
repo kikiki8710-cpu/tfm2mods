@@ -1,0 +1,94 @@
+{
+  "item": "banpick_view_plus",
+  "title": "Ban/Pick View Plus",
+  "tagline": "A wider, cleaner Ban/Pick screen - tiers, buffs/nerfs, stat radar and splash cards",
+  "preview": {
+    "src": "F:/claude/tfm2mods/workshop/_tools/raw/v21_bp_q_fresh.png",
+    "crop": [
+      0,
+      40,
+      960,
+      1000
+    ]
+  },
+  "shots": [
+    {
+      "name": "01_banpick",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v21_bp_q_fresh.png",
+      "crop": null,
+      "caption": "Ban/Pick: a larger champion grid shows each tier and the buff/nerf name color (green = patch buff), and the bottom panel lists every stat at Lv.1, per level and Lv.12.",
+      "boxes": [
+        [
+          958,
+          266,
+          1086,
+          394
+        ],
+        [
+          338,
+          750,
+          1586,
+          984
+        ]
+      ]
+    },
+    {
+      "name": "02_radar",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v22_bp_radar_fresh.png",
+      "crop": [
+        780,
+        60,
+        1480,
+        560
+      ],
+      "caption": "Hover a champion to see an 8-axis stat radar and its main positions.",
+      "boxes": [
+        [
+          1098,
+          104,
+          1256,
+          262
+        ],
+        [
+          956,
+          262,
+          1086,
+          330
+        ]
+      ]
+    },
+    {
+      "name": "03_settings",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v13_bp_settings.png",
+      "crop": [
+        1180,
+        40,
+        1915,
+        480
+      ],
+      "caption": "Settings panel (gear icon, top right): turn each display option on or off.",
+      "boxes": [
+        [
+          1592,
+          62,
+          1904,
+          462
+        ]
+      ]
+    },
+    {
+      "name": "04_swap_phase",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/v25_swap_fresh.png",
+      "crop": null,
+      "caption": "Pick slots become large cards that stay \"?\" until a champion is picked - in the swap phase the opponent's cards stay hidden until you confirm your order.",
+      "boxes": [
+        [
+          10,
+          60,
+          300,
+          990
+        ]
+      ]
+    }
+  ]
+}
