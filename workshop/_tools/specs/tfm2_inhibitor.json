@@ -1,0 +1,68 @@
+{
+  "item": "tfm2_inhibitor",
+  "title": "Inhibitors & Super Minions",
+  "tagline": "LoL-style inhibitors behind every lane, super minions while they are down, respawn after 5 minutes",
+  "preview": {
+    "src": "F:/claude/tfm2mods/workshop/_tools/raw/inh02_super_push.png",
+    "crop": [1100, 60, 1500, 460]
+  },
+  "shots": [
+    {
+      "name": "01_six_inhibitors",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/inh01_start_6inhib.png",
+      "crop": [385, 70, 1555, 1030],
+      "caption": "Every lane gets an inhibitor behind its second tower - three per team, with their own crystal-pedestal sprite. Inhibitors never attack.",
+      "boxes": [
+        [1122, 101, 1186, 165],
+        [1218, 233, 1282, 297],
+        [1344, 326, 1408, 390],
+        [515, 713, 579, 777],
+        [642, 808, 706, 872],
+        [737, 935, 801, 999]
+      ]
+    },
+    {
+      "name": "02_super_minions_push",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/inh02_super_push.png",
+      "crop": [385, 70, 1555, 1030],
+      "caption": "With an inhibitor down, every enemy wave in that lane brings one extra super minion. Here blue super knights push into the red base.",
+      "boxes": [
+        [1180, 100, 1460, 330]
+      ]
+    },
+    {
+      "name": "03_super_minion_closeup",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/inh03_mid_super.png",
+      "crop": [560, 60, 840, 260],
+      "scale": 3,
+      "resample": "nearest",
+      "caption": "A super minion next to a normal minion: a big armored knight with 2.5x attack, 4x health and +40 defense / magic resist."
+    },
+    {
+      "name": "04_respawn",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/inh04_respawn_strip.png",
+      "crop": [0, 40, 944, 300],
+      "scale": 2,
+      "resample": "nearest",
+      "caption": "Destroyed inhibitors come back after 5 minutes (shortened to 20 seconds for this capture). Once it is back, that lane stops spawning super minions."
+    },
+    {
+      "name": "05_settings",
+      "card": {
+        "kicker": "CONFIG/INHIBITOR.CFG",
+        "heading": "Everything is a plain text setting",
+        "sub": "Comments in English and Korean. Restart the game after editing.",
+        "code": [
+          "lanes = all            # or mid, top,bot ...",
+          "respawn_sec = 300      # 0 = never respawn",
+          "hp_pct = 100           # % of a nexus tower",
+          "lock_twin = 1          # nexus towers need an inhibitor down",
+          "lol_nexus = 1          # both nexus towers down = nexus open",
+          "super_minion = 1",
+          "super_attack_pct = 150 / super_hp_pct = 300",
+          "super_defence = 40 / super_magic_resist = 40"
+        ]
+      }
+    }
+  ]
+}

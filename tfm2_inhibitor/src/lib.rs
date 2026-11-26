@@ -23,9 +23,9 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.1.6";
+pub const VERSION: &str = "0.1.7";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
-/// v0.1.6(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
+/// v0.1.6~(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
 pub const LOG_ENABLED: bool = false;
 const LOG_LINE_CAP: u64 = 20000; // v0.1.5: 파괴·재생성 줄이 늘어 2000 → 20000 (~2MB)
 
@@ -64,39 +64,65 @@ pub fn log(msg: &str) {
 }
 
 // ── 설정 파일 ─────────────────────────────────────────────────────────────
-const CFG_DEFAULT: &str = "# tfm2_inhibitor 설정 / settings — 게임을 다시 켜야 적용 (restart the game after editing)\n\
+const CFG_DEFAULT: &str = "# tfm2_inhibitor settings (key = value). Restart the game after editing.\n\
+# tfm2_inhibitor 설정 (키 = 값). 고친 뒤 게임을 다시 켜야 적용된다.\n\
+# Delete this file to get the defaults back (the mod writes a new one on the next start).\n\
+# 이 파일을 지우면 다음 실행 때 기본값으로 다시 만들어진다.\n\
+\n\
+# Whole mod on/off. 0 = vanilla matches.\n\
+# 모드 전체 켜기/끄기. 0 = 원래 게임과 같음.\n\
 enabled = 1\n\
 \n\
-# ── 억제기 / Inhibitors ──\n\
-# 억제기를 둘 라인 / lanes that get an inhibitor: all | top,mid,bot 중 고르기 (예: lanes = mid)\n\
-#   억제기가 없는 라인은 바닐라처럼 1·2차 포탑이 다 깨지면 쌍둥이 포탑이 열린다\n\
+# ── Inhibitors / 억제기 ──\n\
+# Lanes that get an inhibitor: all, or any of top,mid,bot (e.g. lanes = mid  /  lanes = top,bot).\n\
+#   A lane without an inhibitor works like vanilla: once its two towers fall, the nexus towers open.\n\
+# 억제기를 둘 라인: all 또는 top,mid,bot 중 골라서 (예: lanes = mid  /  lanes = top,bot).\n\
+#   억제기가 없는 라인은 원래 게임처럼 1·2차 포탑이 다 깨지면 쌍둥이 포탑이 열린다.\n\
 lanes = all\n\
-# 부활(재생성) 시간, 초 / respawn time in seconds. 0 = 부활 안 함 (never)\n\
+# Respawn time in seconds. 0 = destroyed inhibitors never come back.\n\
+# 부활 시간(초). 0 = 깨진 억제기가 다시 생기지 않음.\n\
 respawn_sec = 300\n\
-# 체력: 쌍둥이 포탑 체력 대비 % / health as % of a nexus tower (100 = 같음, 200 = 2배)\n\
+# Health as a percent of a nexus tower's health (100 = same, 200 = double).\n\
+# 체력: 쌍둥이 포탑 체력 대비 % (100 = 같음, 200 = 2배).\n\
 hp_pct = 100\n\
-# 위치: 그 라인 2차 포탑(0) ~ 미니언 출발점(100) 사이 % / position between inner tower (0) and minion spawn (100)\n\
+# Position on the lane, in percent: 0 = at the lane's second tower, 100 = at the minion spawn point.\n\
+# 위치(%): 0 = 그 라인 2차 포탑 자리, 100 = 미니언 출발점.\n\
 position_pct = 50\n\
-# 쌍둥이 포탑은 억제기가 하나라도 깨져야 공격 가능 (1 = 롤 규칙)\n\
+# 1 = the nexus towers can only be attacked while at least one of their team's inhibitors is down (LoL rule).\n\
+#   0 = vanilla rule.\n\
+# 1 = 쌍둥이 포탑은 자기 팀 억제기가 하나라도 깨져 있어야 공격할 수 있다(롤 규칙). 0 = 원래 게임 규칙.\n\
 lock_twin = 1\n\
-# 쌍둥이 포탑 둘만 깨지면 넥서스 공격 가능 (1 = 롤 규칙)\n\
+# 1 = once both nexus towers are destroyed, the nexus can be attacked even if inhibitors are alive (LoL rule).\n\
+#   0 = vanilla rule.\n\
+# 1 = 쌍둥이 포탑 둘이 깨지면 억제기가 살아 있어도 넥서스를 공격할 수 있다(롤 규칙). 0 = 원래 게임 규칙.\n\
 lol_nexus = 1\n\
 \n\
-# ── 슈퍼미니언 / Super minion ── 억제기가 깨진 라인에서 상대 웨이브마다 1마리 추가 (1 extra per enemy wave)\n\
+# ── Super minions / 슈퍼미니언 ──\n\
+# 1 = while an inhibitor is down, every enemy minion wave in that lane brings 1 extra super minion. 0 = off.\n\
+# 1 = 억제기가 깨진 라인은 상대 미니언 웨이브마다 슈퍼미니언이 1마리 더 나온다. 0 = 끔.\n\
 super_minion = 1\n\
-# 근접 미니언보다 몇 % 더 (150 = 2.5배) / percent bonus over a melee minion\n\
+# Attack / health bonus over a melee minion, in percent (150 = 2.5x, 300 = 4x).\n\
+# 근접 미니언보다 공격력·체력을 몇 % 더 (150 = 2.5배, 300 = 4배).\n\
 super_attack_pct = 150\n\
 super_hp_pct = 300\n\
-# 방어·마법저항은 더하는 값 / flat bonus\n\
+# Defense / magic resist added on top of a melee minion's (flat values).\n\
+# 근접 미니언 방어·마법저항에 더하는 값.\n\
 super_defence = 40\n\
 super_magic_resist = 40\n\
-# 충돌 크기 % (그림 크기와 무관) / collision size bonus (does not change the sprite)\n\
+# Collision size bonus in percent (does not change the sprite size).\n\
+# 충돌 크기를 몇 % 더 (그림 크기는 그대로).\n\
 super_size_pct = 30\n\
-# 같은 라인 슈퍼미니언 사이 최소 간격(초) — 웨이브 1마리 판정용\n\
+# Minimum seconds between two super minions in the same lane (keeps it at one per wave).\n\
+# 같은 라인 슈퍼미니언 사이 최소 간격(초) — 웨이브마다 1마리로 맞추는 용도.\n\
 super_gap_sec = 10\n\
 \n\
-# ── 진단 / Diagnostics ──\n\
+# ── Diagnostics (leave as is) / 진단 (그대로 둘 것) ──\n\
+# fast_path = 1 uses the optimized code path (cached positions, updates only when something changes).\n\
+#   0 = the older, slower path with the same result.\n\
+# fast_path = 1 이면 최적화 경로(좌표 캐시, 바뀔 때만 갱신). 0 = 예전 경로(더 느리고 결과는 같음).\n\
 fast_path = 1\n\
+# perf_log = 1 writes timing to the mod log. Release builds have the log turned off, so it does nothing.\n\
+# perf_log = 1 이면 시간 측정을 로그에 쓴다. 배포판은 로그가 꺼져 있어 아무것도 안 나온다.\n\
 perf_log = 0\n";
 
 /// `lanes = all | top,mid,bot` → 비트(1 탑·2 미드·4 봇). 못 읽으면 None(기본값 유지).
@@ -127,7 +153,7 @@ fn load_cfg() -> inhib::Cfg {
     // 옛 판(v0.1.3 이전)이 만든 cfg 에는 lanes 줄이 없다 — 보이게 덧붙인다(값은 기본 all · 다른 줄은 건드리지 않음)
     if !text.lines().any(|l| l.trim_start().starts_with("lanes")) {
         if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
-            let _ = f.write_all("\n# 억제기를 둘 라인 / lanes that get an inhibitor: all | top,mid,bot 중 고르기 (예: lanes = mid)\nlanes = all\n".as_bytes());
+            let _ = f.write_all("\n# Lanes that get an inhibitor: all, or any of top,mid,bot (e.g. lanes = mid).\n# 억제기를 둘 라인: all 또는 top,mid,bot 중 골라서 (예: lanes = mid).\nlanes = all\n".as_bytes());
         }
     }
     for line in text.trim_start_matches('\u{feff}').lines() {

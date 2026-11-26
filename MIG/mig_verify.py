@@ -45,6 +45,8 @@ MODS = [
   'tfm2_battle_lab',  # 2026-11-26 편입(유저 지시) — 전투 실험실(독립 실행 앱, 게임 mods 에 dll 없음). 계산기 lab_worker.exe 가 게임 exe 를 라이브러리로 올려 RVA 직접 호출
                       #   소스 = app/src·lab/src 만(SRC_SUBDIRS) · 값 정본 = tfm2_battle_lab/re/syms_<버전>.json · 재핀 절차 = re/tools/mig_map.py(REPORT\tfm2_battle_lab\02 §9)
                       #   게임 크기 게이트 2곳(app/src/setup.rs EXE_SIZE·lab/src/main.rs EXPECT_SIZE)은 env.py 버전 게이트가 잡는다
+  'tfm2_inhibitor',   # 2026-11-27 편입 — 롤식 억제기(stable 껍데기 + exe RE 진입 훅 5·헬퍼 직접 호출 4·.rdata vtable 1) · 구조체 오프셋 다수 = 매니페스트 offsets
+                      #   ⚠헬퍼 4개(CLONE·ADD_ENTITY·ADD_BUFF·RECALC)는 모드가 프롤로그 검증 없이 호출 → 핫픽스면 끄고 시작 · 문서 REPORT\tfm2_inhibitor\02
 ]
 # 제외 모드 매니페스트는 manifest\ 에 보존(값 = 마지막 마이그 버전). 재개 시 여기 다시 넣고 check.
 EXCLUDED_MODS = ['tfm2_ai_adjust', 'tfm2_item_tactics', 'tfm2_banpick_order', 'tfm2_banpick_illust', 'tfm2_draft_overlay',

@@ -1,0 +1,470 @@
+{
+ "mod": "tfm2_inhibitor",
+ "game_ver": "0.7.4",
+ "build": "cargo build --release (sdk_073_stable · opt-level 1 · Cargo.toml) → python F:\\claude\\tfm2mods\\deploy_stable.py tfm2_inhibitor --dll …\\target\\release\\tfm2_inhibitor.dll + mod.mod_info · s\\ 에셋 6개 (REPORT\\tfm2_inhibitor\\02 §4)",
+ "notes": [
+  "0.7.4(2026-11-27 편입): 진입 훅 5(MOBATICK·TOWER_UPDATE·SPAWN_MINION·AI_BUILDER·KEYRES) + 직접 호출 헬퍼 4(ENTITY_CLONE·ADD_ENTITY·ADD_BUFF·RECALC) + .rdata vtable 1(VT_MOBA_A). 근거 = REPORT\\tfm2_inhibitor\\RE\\2026-11-26_*.md · 02 §1·§2.",
+  "★핫픽스 노출: 훅 5개는 진입 16B 대조 뒤 설치(불일치 = SKIP·기능만 죽음)지만 헬퍼 4개는 검증 없이 호출한다. 부분 이동 핫픽스에서 MOBATICK 이 그대로면 옛 헬퍼 주소를 불러 크래시 → 핫픽스면 이 모드도 끄고 시작(banpick_view_plus 와 같은 「중간」 등급). deps 는 >=0.7.4,<0.7.5 라 정식 패치는 게임이 자동 비활성.",
+  "★check PASS ≠ 기능 정상: 훅 엔트리 채록 12B 는 push×8 공통 프롤로그(exe 8만여 곳)라 「주소에 같은 바이트」만 보고 「같은 함수」는 못 본다. 재핀 뒤 확정은 ①skeleton/콜그래프 ②VT_MOBA_A 슬롯 불변식(+0x1A8=ADD_ENTITY·+0x1C0=MOBATICK) ③모드 로그 HOOK … OK 5줄(LOG_ENABLED=true 시험 빌드) ④인게임 억제기 6개 생성.",
+  "연동(dups): MOBATICK 0x1c1ca30·KEYRES 0x238b840 = tfm2_elemental_serpen 과 같은 값 — 둘 다 serpen 이 먼저 설치하고 이 모드가 체인한다. 재핀은 두 모드 동시에.",
+  "소스 상수 중 바이트 서명(rva 아님): PRO_PUSH8 + 꼬리 4B(PRO_MOBATICK_TAIL b8d81b00 · PRO_TOWER_TAIL 4881ec78 · PRO_SPAWN_TAIL b8781000 · ai.rs PRO_BUILDER_TAIL 4881ecc8) · view.rs PRO_KEYRES 16B — 함수가 재컴파일돼 꼬리(스택 크기)가 바뀌면 RVA 와 함께 갱신해야 훅이 설치된다(안 하면 조용히 SKIP).",
+  "버전 민감 데이터(오프셋 축 밖): MINION_SPAWN 좌표 6쌍(game.rs:91-94 · 게임 하드코딩 스폰점) · enum 값 KIND 3/4/5·TowerType 0~7(쌍둥이 3/4)·TutorialType 0/8 · 에셋 키 문자열 blue_tower/red_tower/UI_aseprite/minion(view.rs:17-19) — 패치 때 RE 로 재확인.",
+  "offsets.py 지문 = 함수시작 엔트리 9개(0.7.4 snap 2026-11-27). World 5자리 오프셋(0x10630·0x14300·0x146AC 등)은 지문 정규식(2~4자리) 밖이라 offsets 항목 verify 대로 수동 대조."
+ ],
+ "offsets": [
+  {
+   "name": "World.dense ptr/len",
+   "value": "0x730/0x738",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "offsets.py 지문(MOBATICK)에 포함 — check 가 이동을 잡는다 · get_entity(0x1c157e0)도 같은 식",
+   "src": "src/game.rs:22-23"
+  },
+  {
+   "name": "World.slots ptr/len (u32, MAX=빈칸)",
+   "value": "0x748/0x750",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "offsets.py 지문(MOBATICK)에 포함 — check 가 이동을 잡는다 · get_entity 대조",
+   "src": "src/game.rs:24-25"
+  },
+  {
+   "name": "World.tick",
+   "value": "0x14300",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "⚠5자리라 offsets.py 지문(disp 2~4자리)이 못 본다 → MOBATICK 디스어셈에서 `+ 0x…]` 출현 대조(0.7.4 실측 횟수 괄호) · VT_MOBA_A+0x8(World 크기)이 바뀌었으면 필수(MOBATICK 16회·add_entity 1회) · add_entity 가 Entity+0x670 에 이 값을 쓴다",
+   "src": "src/game.rs:26"
+  },
+  {
+   "name": "World.towers id Vec ptr/len",
+   "value": "0x10630/0x10638",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "⚠5자리라 offsets.py 지문(disp 2~4자리)이 못 본다 → MOBATICK 디스어셈에서 `+ 0x…]` 출현 대조(0.7.4 실측 횟수 괄호) · VT_MOBA_A+0x8(World 크기)이 바뀌었으면 필수(10·11회) · 어긋나면 모드가 전체 스캔 폴백(list_fallback 카운터) = soft-fail",
+   "src": "src/game.rs:28-29"
+  },
+  {
+   "name": "World.nexus id Vec ptr/len",
+   "value": "0x10678/0x10680",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "⚠5자리라 offsets.py 지문(disp 2~4자리)이 못 본다 → MOBATICK 디스어셈에서 `+ 0x…]` 출현 대조(0.7.4 실측 횟수 괄호) · VT_MOBA_A+0x8(World 크기)이 바뀌었으면 필수(2·7회) · 폴백 동일",
+   "src": "src/game.rs:30-31"
+  },
+  {
+   "name": "World.init_done u8",
+   "value": "0x146AC",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "⚠5자리라 offsets.py 지문(disp 2~4자리)이 못 본다 → MOBATICK 디스어셈에서 `+ 0x…]` 출현 대조(0.7.4 실측 횟수 괄호) · VT_MOBA_A+0x8(World 크기)이 바뀌었으면 필수(5회) · L2053(init_tower 0x1baf150) 뒤 1 기록",
+   "src": "src/game.rs:32"
+  },
+  {
+   "name": "Entity stride/size",
+   "value": "0x6B8",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "clone·add_entity·get_entity 의 `imul/memcpy 0x6b8` (MOBATICK 60회) · 모드 Box 버퍼 크기도 이것",
+   "src": "src/game.rs:33"
+  },
+  {
+   "name": "GameContext.setting / mapdef",
+   "value": "0x8/0x20",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "RE-C §1(MOBATICK 호출부) — spawn_minion rdx = ctx+0x8",
+   "src": "src/game.rs:36-37"
+  },
+  {
+   "name": "GameContext.mode u8(TutorialType 0/8=5v5)",
+   "value": "0x38",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "offsets.py 지문(MOBATICK)에 포함 — check 가 이동을 잡는다 · spawn_minion r8b = ctx+0x38",
+   "src": "src/game.rs:38"
+  },
+  {
+   "name": "GameContext.no_minion u8(추정)",
+   "value": "0x3A",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "offsets.py 지문(MOBATICK)에 포함 — check 가 이동을 잡는다 · RE-C: 0 이 아니면 L376·MinionRunner 건너뜀",
+   "src": "src/game.rs:39"
+  },
+  {
+   "name": "MapDef.towers Vec ptr/len",
+   "value": "0x50/0x58",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "⚠지문 대상 함수 밖 — init_tower(0.7.4 0x1baf150) 디컴으로 확인(RE-B)",
+   "src": "src/game.rs:41-42"
+  },
+  {
+   "name": "TowerDef size / ty / pos[team]",
+   "value": "0x28 / 0x20 / team*16",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "init_tower 디컴(RE-B) — pos=[(u64,u64);2]",
+   "src": "src/game.rs:43-44 · src/game.rs:133-134(inline +team*16, +8)"
+  },
+  {
+   "name": "Entity.faction u8(0=Team) / team",
+   "value": "0x0/0x8",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "offsets.py 지문(MOBATICK)에 포함 — check 가 이동을 잡는다",
+   "src": "src/game.rs:47-48"
+  },
+  {
+   "name": "Entity.last_attacker tag",
+   "value": "0x28",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "clone 지문 · RE-C §4",
+   "src": "src/game.rs:49"
+  },
+  {
+   "name": "Entity.kind u32(3 Minion 4 Tower 5 Nexus)",
+   "value": "0x68",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "offsets.py 지문(MOBATICK)에 포함 — check 가 이동을 잡는다 · enum 값(3/4/5)은 별도 RE",
+   "src": "src/game.rs:50"
+  },
+  {
+   "name": "Tower.state / nearest tag / last_hit tag(−1)",
+   "value": "0x70/0x88/0xA8",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "TOWER_UPDATE 지문(0x70·0x88) · 0xA8 = clone 지문",
+   "src": "src/game.rs:51-53"
+  },
+  {
+   "name": "Tower.stat 사본 hp",
+   "value": "0xD8",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "clone 지문 · RE-C §4(+0xC8 stat 사본)",
+   "src": "src/game.rs:54"
+  },
+  {
+   "name": "Tower.attack_cooldown",
+   "value": "0x110",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "TOWER_UPDATE 지문",
+   "src": "src/game.rs:55"
+  },
+  {
+   "name": "Tower.TowerType u8",
+   "value": "0x128",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "MOBATICK·clone 지문 · ty 값(0~2 외곽·3/4 쌍둥이·5~7 내곽)은 별도 RE",
+   "src": "src/game.rs:56"
+  },
+  {
+   "name": "Minion.is_range / line u8",
+   "value": "0x118/0x11A",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "clone 지문(0x118·0x11a) · AI_BUILDER 지문 0x11a",
+   "src": "src/game.rs:57-58"
+  },
+  {
+   "name": "Entity.id",
+   "value": "0x5B8",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "RECALC·TOWER_UPDATE·MOBATICK 지문 · insert 가 씀(RE-C §3)",
+   "src": "src/game.rs:59"
+  },
+  {
+   "name": "Entity.base_hp / max_hp(계산)",
+   "value": "0x5D8/0x620",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "RECALC 지문(0x5d8·0x620) · ADD_BUFF 지문 0x620",
+   "src": "src/game.rs:60-61"
+  },
+  {
+   "name": "Entity.pos x/y",
+   "value": "0x658/0x660",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "TOWER_UPDATE·MOBATICK·AI_BUILDER 지문",
+   "src": "src/game.rs:62-63"
+  },
+  {
+   "name": "Entity.hp",
+   "value": "0x668",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "ADD_BUFF·MOBATICK 지문",
+   "src": "src/game.rs:64"
+  },
+  {
+   "name": "Entity.spawn_tick",
+   "value": "0x670",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "ADD_ENTITY 지문(3오프셋 중 하나) · = World.tick",
+   "src": "src/game.rs:65"
+  },
+  {
+   "name": "Entity.dmg window [team] + block",
+   "value": "0x680/0x688/0x690/0x698",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "MOBATICK 지문 0x680/0x690 · TOWER_UPDATE 0x698",
+   "src": "src/game.rs:66 · src/inhib.rs:203(inline +8/+0x10/+0x18)"
+  },
+  {
+   "name": "Entity.attack_type(4B)",
+   "value": "0x6A8",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "MOBATICK·clone 지문",
+   "src": "src/game.rs:67"
+  },
+  {
+   "name": "Entity.dirty / can_target u8",
+   "value": "0x6B0/0x6B1",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "RECALC·ADD_BUFF 지문 0x6b0 · TOWER_UPDATE·MOBATICK 0x6b1 · 게임은 can_target 에 1 만 씀(AI 는 ==1 비교)",
+   "src": "src/game.rs:68-69"
+  },
+  {
+   "name": "BuffState size",
+   "value": "0x120",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "add_buff 인자 POD 크기 — RE-C §5 · ⚠지문으로 못 봄(인자 구조체)",
+   "src": "src/game.rs:78"
+  },
+  {
+   "name": "BuffState name_len u32 / name[]",
+   "value": "0x0/0x4",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "RE-C §5",
+   "src": "src/game.rs:79-80"
+  },
+  {
+   "name": "BuffState duration(0=Permanent)",
+   "value": "0x48",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "RE-C §5",
+   "src": "src/game.rs:81"
+  },
+  {
+   "name": "BuffState attack / attack_mult",
+   "value": "0x58/0x5C",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "RE-C §5 · Entity 버프 합계 +0x3C0.. 와 같은 레이아웃(RECALC 지문 0x3c0~)",
+   "src": "src/game.rs:82-83"
+  },
+  {
+   "name": "BuffState defence / hp / mr / hp_mult",
+   "value": "0x68/0x70/0x78/0x84",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "RE-C §5",
+   "src": "src/game.rs:84-87"
+  },
+  {
+   "name": "BuffState radius_mult",
+   "value": "0x100",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "RE-C §5",
+   "src": "src/game.rs:88"
+  },
+  {
+   "name": "AI od.twins Vec ptr/len (+0x20*side)",
+   "value": "0x140/0x158",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "AI_BUILDER 지문(0x140·0x158) · RE-D §3",
+   "src": "src/ai.rs:16-17 · src/ai.rs:45-46(inline +0x20*side)"
+  },
+  {
+   "name": "AI od.slot2 Top2/Mid2/Bot2 (+8*team)",
+   "value": "0x1C0/0x1E0/0x200",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "AI_BUILDER 지문(0x1c0·0x1e0·0x200) · RE-D §3",
+   "src": "src/ai.rs:18 · src/ai.rs:69(inline +8*team)"
+  },
+  {
+   "name": "VE.pos x/y f32(=sim×0.001)",
+   "value": "0x17C/0x180",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "⚠KEYRES 지문에 없음(호출자 쪽 구조) — RE 외형교체경로-KEYRES 로 확인",
+   "src": "src/view.rs:25-26"
+  },
+  {
+   "name": "VE.buff Vec ptr/len · 원소 stride / 이름 ptr,len",
+   "value": "0xB8/0xC0 · 0x28 / +0x8,+0x10",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "⚠KEYRES 지문에 없음 — RE 외형교체경로-KEYRES",
+   "src": "src/view.rs:27-29 · src/view.rs:82(inline +8/+0x10)"
+  },
+  {
+   "name": "KEYRES out String cap/ptr/len",
+   "value": "0x0/0x8/0x10",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-11-26)",
+   "verify": "Rust String 레이아웃(cap,ptr,len) — 툴체인 바뀌면 확인",
+   "src": "src/view.rs:47(inline)·67"
+  }
+ ],
+ "entries": [
+  {
+   "name": "RVA_SPAWN_MINION",
+   "value": "0x19ae550",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/game.rs:9"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "repin plan(skeleton·콜그래프 사영) → 후보의 진입 16B 를 소스 PRO_PUSH8+꼬리 4B 와 대조 → 꼬리(sub rsp/mov eax imm) 가 바뀌었으면 소스 꼬리 상수도 함께 갱신 · 그래도 MULTI 면 ghidra-re",
+   "note": "채록 12B = push rbp,r15,r14,r13,r12,rsi,rdi,rbx 공통 프롤로그라 exe 전체 83,567곳과 같다(0.7.4) → bytes 유일검색으로는 못 찾는다. 진입 16B = push×8 + b8 78 10 00(mov eax,0x1078) · 16B 는 exe 9곳(0.7.4 · 24B 부터 유일). post 훅(원본 뒤 out 복제). 계약 fn(out,&GameSetting,tut u8,tick,[rsp+28] team,+30 line,+38 buffed,+40 is_melee) · src/game.rs:9·19",
+   "curated": true
+  },
+  {
+   "name": "RVA_AI_BUILDER",
+   "value": "0x19b5420",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/ai.rs:14"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "repin plan(skeleton·콜그래프 사영) → 후보의 진입 16B 를 소스 PRO_PUSH8+꼬리 4B 와 대조 → 꼬리(sub rsp/mov eax imm) 가 바뀌었으면 소스 꼬리 상수도 함께 갱신 · 그래도 MULTI 면 ghidra-re",
+   "note": "채록 12B = push rbp,r15,r14,r13,r12,rsi,rdi,rbx 공통 프롤로그라 exe 전체 83,567곳과 같다(0.7.4) → bytes 유일검색으로는 못 찾는다. 진입 16B = push×8 + 48 81 ec c8(sub rsp,0xcc8) · ⚠이 16B 는 exe 7,074곳과 같다(32B 부터 유일) → 자기점검 약함. AI 월드뷰 빌더(simulation.rs L1556 · mode.rs L601 0x19faf80 안) post 훅 · 계약 fn(sret od,…7인자)→od · cfg lol_nexus=0 이면 미설치 · src/ai.rs:14·15",
+   "curated": true
+  },
+  {
+   "name": "RVA_RECALC",
+   "value": "0x1bd6e00",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/game.rs:13"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "repin plan(skeleton·콜그래프 사영) · 함수시작 재검증 필수(*_FN 규칙) — 모드가 프롤로그 검증 없이 transmute 호출하므로 오핀 = 즉시 크래시 · ⚠32B 로도 385곳 → 바이트 연장 불가, skeleton/콜그래프만",
+   "note": "채록 12B = push rbp,r15,r14,r13,r12,rsi,rdi,rbx 공통 프롤로그라 exe 전체 83,567곳과 같다(0.7.4) → bytes 유일검색으로는 못 찾는다. 계산 스탯 재계산 fn(&mut Entity) — +0x6B0 dirty 일 때만 · add_buff 내부 호출 대상(0x1bd43d0/0x1bd6e00 중 후자) · 모드가 직접 호출(억제기 템플릿) · ★핫픽스 위험: 검증 없이 호출 · src/game.rs:13",
+   "curated": true
+  },
+  {
+   "name": "RVA_ADD_BUFF",
+   "value": "0x1be25a0",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/game.rs:12"
+   ],
+   "sect": ".text",
+   "bytes": "41565657534883ec284889ce",
+   "method": "repin plan(skeleton·콜그래프 사영) · 함수시작 재검증 필수(*_FN 규칙) — 모드가 프롤로그 검증 없이 transmute 호출하므로 오핀 = 즉시 크래시 · 16B 로 연장하면 유일(0.7.4)",
+   "note": "Entity::add_buff(&mut Entity,&BuffState 0x120 POD) = push + 재계산 + HP 비례 · 지문 6오프셋(0x2d0/0x2d8/0x2e0/0x620/0x668/0x6b0) · 모드가 직접 호출(슈퍼미니언) · ★핫픽스 위험: 검증 없이 호출 · src/game.rs:12",
+   "curated": true
+  },
+  {
+   "name": "RVA_TOWER_UPDATE",
+   "value": "0x1be3ea0",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/game.rs:8"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "repin plan(skeleton·콜그래프 사영) → 후보의 진입 16B 를 소스 PRO_PUSH8+꼬리 4B 와 대조 → 꼬리(sub rsp/mov eax imm) 가 바뀌었으면 소스 꼬리 상수도 함께 갱신 · 그래도 MULTI 면 ghidra-re",
+   "note": "채록 12B = push rbp,r15,r14,r13,r12,rsi,rdi,rbx 공통 프롤로그라 exe 전체 83,567곳과 같다(0.7.4) → bytes 유일검색으로는 못 찾는다. 진입 16B = push×8 + 48 81 ec 78(sub rsp,0x178) · ⚠이 16B 는 exe 553곳과 같다 → 모드 자기점검(16B 일치)은 「같은 함수」 증거가 못 된다. 계약 fn(World,&vt,&mut Rng,&GameContext,[rsp+28] id,[rsp+30] events) · vt == base+RVA_VT_MOBA_A 일 때만 처리 · src/game.rs:8·18",
+   "curated": true
+  },
+  {
+   "name": "RVA_ADD_ENTITY",
+   "value": "0x1c12a20",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/game.rs:11"
+   ],
+   "sect": ".text",
+   "bytes": "555657534881ecf806000048",
+   "method": "repin plan(skeleton·콜그래프 사영) · 함수시작 재검증 필수(*_FN 규칙) — 모드가 프롤로그 검증 없이 transmute 호출하므로 오핀 = 즉시 크래시 · 교차검증 = RVA_VT_MOBA_A+0x1A8 슬롯 값 · 12B 자체도 exe 유일(0.7.4)",
+   "note": "World::add_entity(World,&mut Entity /*move*/)→id · +0x670=틱 → 효과 캐시 → insert L72 · 모드가 직접 호출 · ★핫픽스 위험: 검증 없이 호출 · src/game.rs:11",
+   "curated": true
+  },
+  {
+   "name": "RVA_MOBATICK",
+   "value": "0x1c1ca30",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/game.rs:7"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "repin plan(skeleton·콜그래프 사영) → 후보의 진입 16B 를 소스 PRO_PUSH8+꼬리 4B 와 대조 → 꼬리(sub rsp/mov eax imm) 가 바뀌었으면 소스 꼬리 상수도 함께 갱신 · 그래도 MULTI 면 ghidra-re · 교차검증 = RVA_VT_MOBA_A+0x1C0 슬롯 값",
+   "note": "채록 12B = push rbp,r15,r14,r13,r12,rsi,rdi,rbx 공통 프롤로그라 exe 전체 83,567곳과 같다(0.7.4) → bytes 유일검색으로는 못 찾는다. 진입 16B = push×8 + b8 d8 1b 00(mov eax,0x1bd8 — __chkstk) · 16B 는 exe 유일(0.7.4). 진입 훅(serpen 이 먼저 체인 비인식 설치 → 우리는 post_update 늦게·외부훅 대기 뒤 1회 체인). ★serpen MOBATICK_RVA 와 같은 값(dups 연동 그룹 — 한쪽만 고치면 사고). 계약 fn(&mut World,&GameContext,&mut Rng,&mut Option<&mut Vec<Event>>) · src/game.rs:7·17",
+   "curated": true
+  },
+  {
+   "name": "RVA_ENTITY_CLONE",
+   "value": "0x1c75a10",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/game.rs:10"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "repin plan(skeleton·콜그래프 사영) · 함수시작 재검증 필수(*_FN 규칙) — 모드가 프롤로그 검증 없이 transmute 호출하므로 오핀 = 즉시 크래시",
+   "note": "채록 12B = push rbp,r15,r14,r13,r12,rsi,rdi,rbx 공통 프롤로그라 exe 전체 83,567곳과 같다(0.7.4) → bytes 유일검색으로는 못 찾는다. <Entity as Clone>::clone(out 0x6B8 버퍼, &src) · 깊은 복사·Arc +1 · 모드가 직접 호출(억제기 템플릿·슈퍼미니언) · ★핫픽스 위험: 검증 없이 호출 · src/game.rs:10",
+   "curated": true
+  },
+  {
+   "name": "RVA_KEYRES",
+   "value": "0x238b840",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/view.rs:14"
+   ],
+   "sect": ".text",
+   "bytes": "5556574883ec70488d6c2470",
+   "method": "bytes 12B 는 exe 144곳 → 32B 로 연장하면 유일(0.7.4) · repin plan → 진입 16B 를 소스 PRO_KEYRES 와 대조 · ★serpen KEYRES_RVA 와 동시 갱신",
+   "note": "뷰 그림 키 리졸버 fn(rcx=out String sret, rdx=뷰 개체 VE)→out · post 훅(키 제자리 치환). 진입 16B = 55 56 57 48 83 ec 70 48 8d 6c 24 70 48 c7 45 f8 (12B 재배치 · 16B 는 exe 137곳 = 자기점검 약함). ★serpen KEYRES_RVA 와 같은 값(dups). 에셋 없으면 훅 미설치 · src/view.rs:14·15",
+   "curated": true
+  },
+  {
+   "name": "RVA_VT_MOBA_A",
+   "value": "0x42213f0",
+   "ver": "0.7.4",
+   "kind": "RDATA_TABLE",
+   "locs": [
+    "src/game.rs:14"
+   ],
+   "sect": ".rdata",
+   "bytes": "5082b84101000000c04a0100",
+   "method": "repin.py rdata(.rdata 포인터 표) → ★구조 불변식으로 확정: +0x8 = World 크기(0.7.4 0x14AC0) · +0x1A8 = RVA_ADD_ENTITY · +0x1C0 = RVA_MOBATICK · +0x208 = get_entity(0.7.4 0x1c157e0) · +0x210 = get_mut(0.7.4 0x1c16190)",
+   "note": "Moba World 내부 &dyn vtable — tower update 의 rdx 와 대조(불일치 = 억제기 공격 차단만 죽고 크래시는 없음). ⚠같은 슬롯 쌍(MOBATICK·ADD_ENTITY)을 가진 표가 하나 더 있다(0.7.4 0x41cd8b8 · +0x0 drop = 0x197c170 ↔ 우리 표 0x1b88250 · 크기 +0x8 은 둘 다 0x14AC0) — 「타워 update 디스패처가 rdx 로 넘기는 쪽」이 정답(RE-A/C). +0x8(크기)이 바뀌면 World 오프셋(offsets W_*) 전부 재확인 · src/game.rs:14",
+   "curated": true
+  }
+ ]
+}

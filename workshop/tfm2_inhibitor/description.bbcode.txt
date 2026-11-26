@@ -1,0 +1,49 @@
+[b]League of Legends-style inhibitors for 5v5 matches.[/b]
+Every lane gets an inhibitor behind its second tower. Break one and that lane starts sending super minions at the enemy base until the inhibitor comes back.
+
+[h2]Features[/h2]
+[list]
+[*][b]Inhibitors[/b] - one per lane behind the second tower, six in total, with their own crystal-pedestal sprite. They never attack.
+[*]An inhibitor can only be damaged after both towers of its lane are destroyed. Its health equals a nexus tower's.
+[*][b]Nexus towers[/b] (the two towers in front of the nexus) can only be damaged while at least one of their team's inhibitors is down.
+[*]Once both nexus towers are destroyed, the nexus can be attacked, even if inhibitors are alive again.
+[*][b]Super minions[/b] - while an inhibitor is down, every enemy minion wave in that lane brings one extra super minion: a big armored knight with its own sprite, 2.5x attack, 4x health and +40 defense / magic resist over a melee minion. Normal minions still spawn as usual.
+[*][b]Respawn[/b] - destroyed inhibitors come back after 5 minutes. That lane then stops spawning super minions, and once all of a team's inhibitors are back, its nexus towers are locked again.
+[*]The AI understands the new rules: it sieges inhibitors after the second tower and goes for the nexus once both nexus towers are down.
+[*]Applies to every 5v5 match, including other teams' matches simulated in the background.
+[/list]
+
+[h2]How to use[/h2]
+Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game. Then just play matches.
+
+[h2]Settings[/h2]
+All settings are in [b]config/inhibitor.cfg[/b] in the mod folder (plain text, comments in English and Korean). Restart the game after editing. Delete the file to get the defaults back.
+[table]
+[tr][th]Setting[/th][th]Default[/th][th]Meaning[/th][/tr]
+[tr][td]enabled[/td][td]1[/td][td]0 = whole mod off (vanilla matches)[/td][/tr]
+[tr][td]lanes[/td][td]all[/td][td]Lanes that get an inhibitor: all, or any of top, mid, bot (e.g. lanes = mid). A lane without an inhibitor works like vanilla.[/td][/tr]
+[tr][td]respawn_sec[/td][td]300[/td][td]Inhibitor respawn time in seconds. 0 = never respawn.[/td][/tr]
+[tr][td]hp_pct[/td][td]100[/td][td]Inhibitor health as % of a nexus tower[/td][/tr]
+[tr][td]position_pct[/td][td]50[/td][td]Where it stands: 0 = at the second tower, 100 = at the minion spawn point[/td][/tr]
+[tr][td]lock_twin[/td][td]1[/td][td]Nexus towers need an inhibitor down (0 = vanilla rule)[/td][/tr]
+[tr][td]lol_nexus[/td][td]1[/td][td]Both nexus towers down = nexus open (0 = vanilla rule)[/td][/tr]
+[tr][td]super_minion[/td][td]1[/td][td]0 = no super minions[/td][/tr]
+[tr][td]super_attack_pct / super_hp_pct[/td][td]150 / 300[/td][td]Attack / health bonus over a melee minion, in %[/td][/tr]
+[tr][td]super_defence / super_magic_resist[/td][td]40 / 40[/td][td]Flat bonus over a melee minion[/td][/tr]
+[tr][td]super_size_pct[/td][td]30[/td][td]Collision size bonus in % (the sprite stays the same)[/td][/tr]
+[/table]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's match code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Only 5v5 matches change. 2v2, 3v3 and the tutorial stay vanilla.
+[*]Works together with [b]Elemental & Elder Serpen[/b].
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
+[*]No in-game text, so it works with any game language.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]With more buildings on the map, matches play out differently from matches without the mod.
+[*]Replays are re-simulated by the game, so watch replays of matches played with the mod while the mod is still enabled.
+[/list]

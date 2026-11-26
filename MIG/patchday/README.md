@@ -26,6 +26,8 @@
   **0.6.5 주소로 바이트 패치·훅을 거는 모드가 그대로 로드된다** → 엉뚱한 명령 한복판 패치 = 크래시·세이브 오염 위험.
   어느 모드가 그런지는 `hotfix_exposure_0.6.5.json`(사람용 `.md` · SUMMARY 8절)이 말한다 — 2026-10-27 판 결론: 핫픽스면
   **comptest_unlock·elemental_serpen 은 끄고(필수)** banpick_view_plus 는 권장, 나머지는 안전하게 꺼지거나 기능만 죽음(그 파일 conclusion).
+  ★그 표 뒤에 생긴 모드(0.6.5 표에 없음): **`tfm2_inhibitor`(2026-11-27 MODS 편입) = 핫픽스면 끌 것** — 훅 5개는 진입 16B 대조 뒤 설치하지만
+  헬퍼 4개(clone·add_entity·add_buff·recalc)를 검증 없이 직접 호출한다(근거 `manifest\tfm2_inhibitor.json` notes).
   상세전술(`tfm2_detail_tactics`)은 설치 시 exe 전체 sha256 을 `sites::EXE_SHA256` 와 대조해 다르면 **한 곳도 패치하지 않고 전 전술 「원본 유지」**(`src\micro.rs:218`) — 그래도 다른 모드 때문에 켜기 전에 노출 표를 볼 것.
 - 게임 실행은 유저가 직접(CLAUDE.md §6 — computer-use 구동은 유저 명시 요청 때만). 지금 단계에선 **exe 만 있으면 된다.**
 - ⚠메인 PC 의 LDPlayer 는 켜지 말 것(전역 규칙 — 서브 PC 카톡 세션이 끊김).

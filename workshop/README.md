@@ -15,6 +15,7 @@
 | `Spectator_Chat` | Crowd Chat (Spectator Chat) | 2234 | `REPORT\Spectator_Chat\01_구조.md`·`02_구현정보.md`(2026-11-11 영어 지원 절) · `MODS\MIG\_patchday\0.7.2\i18n\spectator_chat_ko_en.md` · `MODS\Spectator_Chat\src\lib.rs`(cfg) |
 | `tfm2_mod_order` | Mod List Reorder | 1643 | `MODS\tfm2_mod_order\README_설치안내.txt` · `REPORT\tfm2_mod_order\01_구조.md` |
 | `tfm2_detail_tactics` | Detail Tactics | 5860 | `MODS\tfm2_detail_tactics\README.md` · `src\lang.rs`·`lang_en.rs`·`presentation.rs`(탭별 63개)·`values.rs` · `REPORT\tfm2_detail_tactics\24_0.7.2_마이그.md` · `REL\tfm2_detail_tactics.zip`(values cfg) |
+| `tfm2_inhibitor` | Inhibitors & Super Minions | 3815(2026-11-27 · 게임 0.7.4 · 모드 v0.1.7) | `REPORT\tfm2_inhibitor\01_구조.md`·`02_구현정보.md` · `MODS\tfm2_inhibitor\src\lib.rs`(CFG_DEFAULT 영·한) · `mod.mod_info` · `MODS\release\0.7.4\tfm2_inhibitor.zip` |
 | `daram2_view_plus` | View Plus (Integrated) | ~~5659~~ → 4505(2026-11-25 밴픽뷰 제외 · 6종 · 0.7.4) | `REPORT\daram2_view_plus\01_구조.md`·`02_구현정보.md` · `MODS\banpick_view_plus\text\bvp.i18n`·`src\lib.rs`(illust 경로·embedded) · `MODS\training_view_plus\text\tvp.i18n` · `REPORT\_0.7.2_i18n_영어지원.md` §3 · `REL\daram2_viewplus.zip`(mod_info) |
 
 - `daram2_view_plus\package\` 는 통합판 제작 쪽 산출물이라 이 표와 무관(건드리지 않았다).
@@ -24,6 +25,7 @@
 - 다시 만들기: `python -X utf8 _tools\compose.py _tools\specs\<항목>.json` (원본 캡처 `_tools\raw\` 는 git 제외 — 메인 PC 에만 있다).
 - ~~통합판 밴픽 화면~~(2026-11-25 밴픽뷰 제외 — 밴픽 그림 4장 삭제 · 미리보기 = 선수단 화면) 은 **새 구독자 상태**(사용자 그림 없음 · `_tools\vp_install.ps1 fresh`)로 찍은 v21~v25 를 쓴다.
 - ⛔`Spectator_Chat` 은 **창작마당에 올리지 않는다**(유저 2026-11-12). 폴더는 참고용으로만 남긴다.
+- `tfm2_inhibitor`(2026-11-27): 모드 자체에 게임 안 글자가 없어 새 영어 화면을 찍지 않고, 1호기 검증 3·5·6차 캡처(한국어 게임)에서 **맵 부분만** 잘라 썼다(관전 채팅·알림 문구·하단 버튼 제외 → 한국어 글자 0). 원본 = `_tools\raw\inh01~04_*.png`. 04 재생성 띠는 부활 20초 시험판이라 설명 띠에 그렇게 적었다. 「억제기 다 살아나면 쌍둥이 다시 잠김」은 코드 동작(화면 미확인).
 - 세르펜 툴팁(`tfm2_elemental_serpen\images\02`)은 영어 「(x3)」 덮어쓰기가 들어간 1호기 화면 `raw\v31` — 올릴 세르펜 패키지에 `mod.override_info` · `text\serpen_object.i18n`(소스 = `F:\claude\tfm2mods\tfm2_elemental_serpen\`)이 있어야 화면과 같다.
 
 ## mod_info (2026-11-13)
