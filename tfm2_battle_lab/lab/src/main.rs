@@ -317,6 +317,9 @@ fn run(save: Option<String>, exe: String) -> bool {
         Err(e) => { println!("FAIL ⑤ 세이브 읽기 {save}: {e}"); return false; }
     };
     println!("    세이브 = {save} ({} B)", bytes.len());
+    // 큰 세이브(여러 해 진행)는 해독에 세이브 크기의 약 14배 메모리를 쓴다(2년·44MB → 약 620MB 실측) — 실패 원인 판독용
+    let (avail, total, commit) = mem_mb();
+    println!("LAB 메모리 / Memory: 세이브 {} MB · 남은 실메모리 {avail} / {total} MB · 남은 커밋 {commit} MB", bytes.len() >> 20);
     let dec: SaveDecode = unsafe { std::mem::transmute(base + SAVE_DECODE) };
     let label = b"save file";
     let mut o = [0u64; 4];
@@ -385,6 +388,47 @@ fn run(save: Option<String>, exe: String) -> bool {
             }
         }
         n = unsafe { rd(n + NODE_PREV) };
+    }
+    // LAB_PROBE="0x17900,0x17890,…" → Database 의 DataTable 후보(+0x18 개수 · +0x20 헤드)마다 노드 링크 칸 S 를 찾는다(개발용)
+    if let Ok(list) = std::env::var("LAB_PROBE") {
+        for t in list.split(',').filter_map(|x| usize::from_str_radix(x.trim().trim_start_matches("0x"), 16).ok()) {
+            let (len, hd) = (read_word(db + t + 0x18).unwrap_or(0), read_word(db + t + 0x20).unwrap_or(0));
+            let mut found = vec![];
+            if hd > 0x10000 && len < 2_000_000 {
+                for s in (8..0x2000).step_by(8) {
+                    let mut n = read_word(hd + s).unwrap_or(0); let mut k = 0usize;
+                    while n != hd && n > 0x10000 && k <= len { n = read_word(n + s).unwrap_or(0); k += 1; }
+                    if n == hd && k == len && len > 0 { found.push(s); }
+                }
+            }
+            println!("PROBE +0x{t:x} len={len} head=0x{hd:x} link={:x?}", found);
+        }
+    }
+    // LAB_DUMP="표:링크:개수,…" → 앞 노드들의 8바이트 칸 전부(문자열로 보이면 글자도)
+    if let Ok(list) = std::env::var("LAB_DUMP") {
+        for spec in list.split(',') {
+            let v: Vec<usize> = spec.split(':').filter_map(|x| usize::from_str_radix(x.trim(), 16).ok()).collect();
+            if v.len() < 3 { continue; }
+            let (t, s, cnt) = (v[0], v[1], v[2]);
+            let hd = read_word(db + t + 0x20).unwrap_or(0);
+            let mut n = read_word(hd + s).unwrap_or(0);
+            for i in 0..cnt {
+                if n == hd || n < 0x10000 { break; }
+                let mut line = format!("DUMP +0x{t:x}[{i}]");
+                for o in (0..s).step_by(8) {
+                    let w = read_word(n + o).unwrap_or(0);
+                    let (p, l) = (read_word(n + o + 8).unwrap_or(0), read_word(n + o + 16).unwrap_or(0));
+                    let mut txt = String::new();
+                    if o + 24 <= s && l > 0 && l < 80 && w >= l && w < 1 << 20 && p > 0x10000 {
+                        let b: Vec<u8> = (0..l).map(|k| { let q = read_word((p + k) & !7).unwrap_or(0); (q >> (((p + k) & 7) * 8)) as u8 }).collect();
+                        if let Ok(x) = String::from_utf8(b) { if x.chars().all(|c| !c.is_control()) { txt = format!("\"{x}\""); } }
+                    }
+                    line += &format!(" {o:x}={w:x}{txt}");
+                }
+                println!("{line}");
+                n = read_word(n + s).unwrap_or(0);
+            }
+        }
     }
     if let Ok(path) = std::env::var("LAB_INSPECT") {
         return unsafe { view::inspect(db, head, &path, &save) };
@@ -607,6 +651,16 @@ fn run(save: Option<String>, exe: String) -> bool {
 #[link(name = "kernel32")]
 extern "system" {
     fn AddVectoredExceptionHandler(first: u32, h: unsafe extern "system" fn(*mut [usize; 2]) -> i32) -> usize;
+    fn SetErrorMode(mode: u32) -> u32;
+    fn GlobalMemoryStatusEx(p: *mut MemStat) -> i32;
+}
+#[repr(C)]
+struct MemStat { len: u32, load: u32, total: u64, avail: u64, page_total: u64, page_avail: u64, virt_total: u64, virt_avail: u64, ext: u64 }
+/// (실메모리 여유, 전체, 커밋 여유) MB
+fn mem_mb() -> (u64, u64, u64) {
+    let mut m = MemStat { len: std::mem::size_of::<MemStat>() as u32, load: 0, total: 0, avail: 0, page_total: 0, page_avail: 0, virt_total: 0, virt_avail: 0, ext: 0 };
+    if unsafe { GlobalMemoryStatusEx(&mut m) } == 0 { return (0, 0, 0); }
+    (m.avail >> 20, m.total >> 20, m.page_avail >> 20)
 }
 /// 진단용 VEH: 치명 예외(C0000005 등)의 코드·위치(게임 RVA)·스택의 게임 복귀주소를 한 번 찍는다. 처리는 하지 않는다(0 = 계속 검색).
 unsafe extern "system" fn veh(info: *mut [usize; 2]) -> i32 {
@@ -763,6 +817,8 @@ unsafe fn redirect_gmh(h: usize) -> usize {
 }
 
 fn main() {
+    // 죽어도 윈도우 「작동이 중지되었습니다」 창을 띄우지 않는다 — 앱이 종료 코드를 받아 화면에 이유를 쓴다
+    unsafe { SetErrorMode(0x0001 | 0x0002 | 0x8000) };
     unsafe { AddVectoredExceptionHandler(1, veh) };
     unsafe { AddVectoredExceptionHandler(1, veh_bp) };
     let save = std::env::args().nth(1);

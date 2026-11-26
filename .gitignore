@@ -94,6 +94,7 @@
 !/tfm2_battle_lab/assets/names.json
 !/tfm2_battle_lab/assets/champion_names_ko.json
 !/tfm2_battle_lab/assets/champion_names_en.json
+!/tfm2_battle_lab/assets/league_names.json
 !/tfm2_battle_lab/dist/
 /tfm2_battle_lab/dist/*
 !/tfm2_battle_lab/dist/README.txt

@@ -14,7 +14,7 @@ assert re.search(r'EXPECT_SIZE: u64 = ([0-9_]+)', lab).group(1) == SZ, '앱과 �
 # 1) 소스 사본
 for d in ('app/src', 'app/ui', 'assets'):
     os.makedirs(W + d, exist_ok=True)
-for n in ('app/Cargo.toml', 'app/Cargo.lock', 'app/src/main.rs', 'app/src/setup.rs', 'app/ui/index.html', 'app/ui/app.js', 'app/ui/style.css', 'assets/art.json', 'assets/names.json', 'assets/champion_names_ko.json', 'assets/champion_names_en.json'):
+for n in ('app/Cargo.toml', 'app/Cargo.lock', 'app/src/main.rs', 'app/src/setup.rs', 'app/ui/index.html', 'app/ui/app.js', 'app/ui/style.css', 'assets/art.json', 'assets/names.json', 'assets/champion_names_ko.json', 'assets/champion_names_en.json', 'assets/league_names.json'):
     shutil.copyfile(R + n, W + n)
 t = open(W + 'app/Cargo.toml', encoding='utf-8').read()
 open(W + 'app/Cargo.toml', 'w', encoding='utf-8').write(re.sub(r'version = "[^"]+"', 'version = "%s"' % VER, t, count=1))

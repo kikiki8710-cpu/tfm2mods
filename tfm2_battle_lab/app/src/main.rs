@@ -41,7 +41,7 @@ fn main() {
 }
 
 /// 우리가 만든 이름표·그림 표(게임 파일 아님)
-const TABLES: [(&str, &[u8]); 4] = [("champion_names_en.json", include_bytes!("../../assets/champion_names_en.json")), ("art.json", include_bytes!("../../assets/art.json")), ("names.json", include_bytes!("../../assets/names.json")), ("champion_names_ko.json", include_bytes!("../../assets/champion_names_ko.json"))];
+const TABLES: [(&str, &[u8]); 5] = [("league_names.json", include_bytes!("../../assets/league_names.json")), ("champion_names_en.json", include_bytes!("../../assets/champion_names_en.json")),("art.json", include_bytes!("../../assets/art.json")), ("names.json", include_bytes!("../../assets/names.json")), ("champion_names_ko.json", include_bytes!("../../assets/champion_names_ko.json"))];
 struct Req { method: String, path: String, query: HashMap<String, String>, headers: HashMap<String, String>, body: Vec<u8> }
 
 fn read_req(s: &mut TcpStream) -> Option<Req> {
@@ -307,12 +307,30 @@ fn inspect(s: &mut TcpStream, cfg: &Cfg, save: &str) {
     let Some(p) = find_save(cfg, save) else { txt(s, 400, "세이브를 찾을 수 없음"); return };
     let m = std::fs::metadata(&p).ok();
     let key = format!("{:x}_{:x}", m.as_ref().map(|m| m.len()).unwrap_or(0), m.and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0));
-    let out = cfg.root.join("cache").join(format!("{key}.json"));
+    // _2 = 리그(lg)·팀 이름(teams)이 든 형식(0.1.2~) — 옛 캐시는 다시 읽는다
+    let out = cfg.root.join("cache").join(format!("{key}_2.json"));
     if !out.exists() {
         let r = std::process::Command::new(&cfg.worker).arg(&p).arg(cfg.game.join("TeamfightManager2.exe")).env("LAB_INSPECT", &out).output();
-        match r { Ok(o) if o.status.success() && out.exists() => {} Ok(o) => { txt(s, 500, &format!("세이브 읽기 실패: {}", String::from_utf8_lossy(&o.stdout).lines().rev().take(3).collect::<Vec<_>>().join(" / "))); return; } Err(e) => { txt(s, 500, &format!("계산기 실행 실패: {e}")); return; } }
+        match r { Ok(o) if o.status.success() && out.exists() => {} Ok(o) => { let mut l: Vec<String> = String::from_utf8_lossy(&o.stdout).lines().rev().take(3).map(String::from).collect(); if let Some(w) = exit_why(&o) { l.insert(0, w); } txt(s, 500, &format!("세이브 읽기 실패: {}", l.join(" / "))); return; } Err(e) => { txt(s, 500, &format!("계산기 실행 실패: {e}")); return; } }
     }
     match std::fs::read(&out) { Ok(b) => send(s, 200, "application/json; charset=utf-8", &b), Err(e) => txt(s, 500, &e.to_string()) }
+}
+/// 계산기(lab_worker)가 비정상으로 끝났을 때의 이유 한 줄(정상 실패 = 종료 코드 1 은 None)
+fn exit_why(o: &std::process::Output) -> Option<String> {
+    if o.status.success() { return None; }
+    let Some(c) = o.status.code() else { return Some("LAB 계산기가 강제로 끝남 / simulator was killed".into()) };
+    let c = c as u32;
+    if c == 1 { return None; }
+    let oom = String::from_utf8_lossy(&o.stderr).contains("memory allocation");
+    let why = match c {
+        3 => "1200초 안에 끝나지 않아 멈춤 / did not finish in 1200 s",
+        _ if oom || c == 0xC000_0017 || c == 0xC000_012D => "메모리 부족 — 게임·브라우저 탭 등 다른 프로그램을 닫고 다시 해 보세요 / out of memory — close the game and other programs, then retry",
+        0xC000_0005 => "게임 코드가 읽을 수 없는 데이터를 만남 / access violation in game code",
+        0xC000_00FD => "스택 넘침 / stack overflow",
+        0xC000_0409 => "게임 코드가 스스로 중단(메모리 부족이거나 내부 오류) / game code aborted (out of memory or internal error)",
+        _ => "",
+    };
+    Some(format!("LAB 계산기 비정상 종료 / simulator crashed 0x{c:08X} {why}"))
 }
 const OK_WORDS: [&str; 14] = ["setting", "setting_full", "fileblob", "key", "seed", "swap", "stat", "items", "only", "mode", "until", "sample", "at", "file"];
 fn run(s: &mut TcpStream, cfg: &Cfg, jobs: &Jobs, body: &str) {
@@ -373,10 +391,10 @@ fn run(s: &mut TcpStream, cfg: &Cfg, jobs: &Jobs, body: &str) {
         let r = c.output();
         let _ = std::fs::remove_file(&pg);
         let (st, log) = match r {
-            Ok(o) => { let t = String::from_utf8_lossy(&o.stdout).into_owned() + &String::from_utf8_lossy(&o.stderr); (if o.status.success() && t.contains("LAB OK") { "done" } else { "fail" }, t) }
+            Ok(o) => { let mut t = String::from_utf8_lossy(&o.stdout).into_owned() + &String::from_utf8_lossy(&o.stderr); if let Some(w) = exit_why(&o) { t.push('\n'); t.push_str(&w); } (if o.status.success() && t.contains("LAB OK") { "done" } else { "fail" }, t) }
             Err(e) => ("fail", e.to_string()),
         };
-        let keep: String = log.lines().filter(|l| l.contains("LAB") || l.contains("VEH") || l.contains("panick")).collect::<Vec<_>>().join("\n");
+        let keep: String = log.lines().filter(|l| l.contains("LAB") || l.contains("VEH") || l.contains("panick") || l.contains("memory allocation")).collect::<Vec<_>>().join("\n");
         if let Some(j) = jobs2.lock().unwrap().get_mut(&id2) { j.state = st.into(); j.log = keep.lines().filter(|l| !l.starts_with("LAB 변경")).collect::<Vec<_>>().join("
 ").chars().take(6000).collect(); }
     });

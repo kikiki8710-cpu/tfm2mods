@@ -57,6 +57,8 @@ Right   Players (click to select), decision reasons, events  (hidden on narrow w
 4. Tabs
 --------------------------------------------------
 [Replay]
+  Pick a "Year" and "League" at the top; the list shows the newest matches 500 at a time ("Show more" below).
+  Solo Rank matches are not in the list (the game does not keep them as replays).
   Click a match in the list to re-simulate and show it (usually a few seconds, with a progress bar).
   Check "Record decisions" before clicking to see the chosen goal, action and scores
   under "Decision reasons" on the right (makes bigger files).
@@ -124,6 +126,8 @@ Testing a champion you are making:
 - "This save has no playable replays" -> pick another save at the top, or play a match in the game and save.
 - "Failed: ..." -> turn off all mods and try again. If it still fails without mods, send the
                    scenario.txt from the latest folder under runs.
+- "simulator crashed 0x..." -> the simulator stopped midway. If it says "out of memory", close the game
+                   and other programs and retry. If it keeps happening, send the whole message and your save size.
 
 
 8. What it does on your PC

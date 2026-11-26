@@ -6,10 +6,69 @@ use std::io::Write as _;
 
 fn esc(s: &str) -> String { s.chars().map(|c| if c == '"' { '\'' } else if c == char::from(92) { '/' } else if c.is_control() { ' ' } else { c }).collect() }
 
+/// Database 의 DataTable(+0x18 개수 · +0x20 헤드 센티넬) 노드 전부 → (노드, 키). link = 노드 안 링크 칸(= 값 크기), 키 = link+0x10.
+/// 0.7.4 실측(2026-11-26 LAB_PROBE): 리플레이 0x328 · 경기 0xa0 · 팀 0x5d8 · 리그 0x80 · 대회 0x70 · 리그 대회 0xd8 · 국제 대회 차수 0xb8 · 솔랭 0xb0
+unsafe fn table(db: usize, off: usize, link: usize) -> Vec<(usize, usize)> {
+    let (len, hd): (usize, usize) = (rd(db + off + 0x18), rd(db + off + 0x20));
+    let mut v = vec![];
+    if hd < 0x10000 || len > 5_000_000 { return v; }
+    let mut n: usize = rd(hd + link);
+    while n != hd && n > 0x10000 && v.len() < len { v.push((n, rd::<usize>(n + link + 0x10))); n = rd(n + link); }
+    v
+}
+/// Vec<usize> {cap, ptr, len} 의 값들
+unsafe fn ids(vec: usize) -> Vec<usize> {
+    let (p, l): (usize, usize) = (rd(vec + 8), rd(vec + 16));
+    if p < 0x10000 || l > 1_000_000 { return vec![]; }
+    (0..l).map(|i| rd::<usize>(p + i * 8)).collect()
+}
+const T_MATCHES: usize = 0x17af8;
+const T_TEAMS: usize = 0x17900;
+const T_LEAGUES: usize = 0x17890;
+const T_TOURNAMENTS: usize = 0x178c8;
+const T_LEAGUE_COMP: usize = 0x17b68;
+const T_TOURN_COMP: usize = 0x17ba0;
+const T_SOLO: usize = 0x17c48;
+
+/// 리플레이 key → 경기 종류 이름(리그·국제 대회 이름 / "솔랭" / "연습" / ""), 팀 id → 이름
+unsafe fn leagues(db: usize, replays: &[(usize, usize, usize)]) -> (HashMap<usize, String>, Vec<(usize, String)>) {
+    // 대회 차수 → 리그·대회 이름(긴 이름 +0x18)
+    let mut comp_name: HashMap<(u8, usize), String> = HashMap::new();
+    for (n, _) in table(db, T_LEAGUES, 0x80) { let nm = rstr(n + 0x18); for c in ids(n + 0x30) { comp_name.insert((0, c), nm.clone()); } }
+    for (n, _) in table(db, T_TOURNAMENTS, 0x70) { let nm = rstr(n + 0x18); for c in ids(n + 0x30) { comp_name.insert((1, c), nm.clone()); } }
+    // 경기 id → 이름
+    let mut match_name: HashMap<usize, String> = HashMap::new();
+    for (n, k) in table(db, T_LEAGUE_COMP, 0xd8) { if let Some(nm) = comp_name.get(&(0, k)) { for o in [0usize, 0x18, 0x30] { for m in ids(n + o) { match_name.insert(m, nm.clone()); } } } }
+    for (n, k) in table(db, T_TOURN_COMP, 0xb8) { if let Some(nm) = comp_name.get(&(1, k)) { for o in [0usize, 0x18] { for m in ids(n + o) { match_name.insert(m, nm.clone()); } } } }
+    // 리플레이 id → 경기
+    let mut rep: HashMap<usize, String> = HashMap::new();
+    let (mut practice, mut named) = (0usize, 0usize);
+    for (n, k) in table(db, T_MATCHES, 0xa0) {
+        let nm = match match_name.get(&k) { Some(x) => { named += 1; x.clone() } None => if rd::<u8>(n + 0x9c) != 0 || rd::<u8>(n + 0x9d) != 0 { practice += 1; "연습".to_string() } else { String::new() } };
+        for r in ids(n + 0x68) { rep.insert(r, nm.clone()); }
+    }
+    let solo: std::collections::HashSet<usize> = table(db, T_SOLO, 0xb0).iter().map(|(_, k)| *k).collect();
+    let mut out = HashMap::new();
+    let (mut by_key, mut by_id, mut by_solo, mut none) = (0, 0, 0, 0);
+    for &(key, id, _) in replays {
+        let v = if let Some(x) = rep.get(&key) { by_key += 1; x.clone() } else if let Some(x) = rep.get(&id) { by_id += 1; x.clone() } else if solo.contains(&id) || solo.contains(&key) { by_solo += 1; "솔랭".into() } else { none += 1; String::new() };
+        out.insert(key, v);
+    }
+    println!("INSPECT 경기 종류: 대회 경기 {named} · 연습 {practice} · 리플레이 연결 key {by_key} / id {by_id} / 솔랭 {by_solo} / 모름 {none} (솔랭 표 {})", solo.len());
+    let teams = table(db, T_TEAMS, 0x5d8).iter().map(|&(n, k)| (k, rstr(n + 0xf8))).collect();
+    (out, teams)
+}
+
 /// 세이브 검사: 리플레이 목록·선수단·챔피언 목록·패치 버전 → JSON 한 개
 pub unsafe fn inspect(db: usize, head: usize, out: &str, save: &str) -> bool {
     let mut s = String::new();
-    let _ = write!(s, "{{\"save\":\"{}\",\"versions\":[", esc(save));
+    // 리플레이 (key, id, 노드) — 경기 종류를 먼저 이어 둔다
+    let mut reps = vec![];
+    { let mut m: usize = rd(head + 0x330); while m != head && m > 0x10000 { reps.push((rd::<usize>(m + 0x338), rd::<usize>(m + 0x2f8), m)); m = rd(m + 0x330); } }
+    let (lg, teams) = leagues(db, &reps);
+    let _ = write!(s, "{{\"save\":\"{}\",\"teams\":{{", esc(save));
+    for (i, (k, n)) in teams.iter().enumerate() { let _ = write!(s, "{}\"{k}\":\"{}\"", if i > 0 { "," } else { "" }, esc(n)); }
+    let _ = write!(s, "}},\"versions\":[");
     let (ctrl, mask): (usize, usize) = (rd(db + 0x17cb0), rd(db + 0x17cb8));
     let mut first = true;
     if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { let _ = write!(s, "{}\"{}\"", if first { "" } else { "," }, esc(&rstr(ctrl - (i + 1) * 0x9030))); first = false; } } }
@@ -22,8 +81,8 @@ pub unsafe fn inspect(db: usize, head: usize, out: &str, save: &str) -> bool {
     while m != head {
         if rd::<u8>(m + 0x321) == 0 {
             let k = |q: usize| (0..5).map(|i| rd::<u64>(q + 0x50 + i * 8)).sum::<u64>();
-            let _ = write!(s, "{}{{\"key\":{},\"tick\":{},\"blue_win\":{},\"k0\":{},\"k1\":{},\"t0\":{},\"t1\":{},\"seed\":\"{}\",\"ver\":\"{}\",\"roster\":[", if first { "" } else { "," },
-                rd::<usize>(m + 0x338), rd::<usize>(m + 0x318), rd::<u8>(m + 0x320), k(m + 0xa8), k(m + 0x1a0), rd::<usize>(m + 0x300), rd::<usize>(m + 0x308), rd::<u64>(m + 0x310), esc(&rstr(m + 0x60)));
+            let _ = write!(s, "{}{{\"key\":{},\"tick\":{},\"blue_win\":{},\"k0\":{},\"k1\":{},\"t0\":{},\"t1\":{},\"seed\":\"{}\",\"ver\":\"{}\",\"lg\":\"{}\",\"roster\":[", if first { "" } else { "," },
+                rd::<usize>(m + 0x338), rd::<usize>(m + 0x318), rd::<u8>(m + 0x320), k(m + 0xa8), k(m + 0x1a0), rd::<usize>(m + 0x300), rd::<usize>(m + 0x308), rd::<u64>(m + 0x310), esc(&rstr(m + 0x60)), esc(lg.get(&rd::<usize>(m + 0x338)).map(|x| x.as_str()).unwrap_or("")));
             first = false;
             let mut f2 = true;
             for (t, off) in [(0, 0x30usize), (1, 0x48)] {

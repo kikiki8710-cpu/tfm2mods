@@ -51,3 +51,4 @@ body.busy tr.pick.sel{opacity:1}
 #hud span:empty{display:none}
 #rngs{display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
 #rngs label{display:inline-flex;gap:3px;align-items:center}
+table.rlist { table-layout: fixed; width: 100%; font-size: 12px; } table.rlist td, table.rlist th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 3px; } table.rlist .ck { width: 42px; } table.rlist .cl { width: 58px; } table.rlist .cr { width: 38px; }
