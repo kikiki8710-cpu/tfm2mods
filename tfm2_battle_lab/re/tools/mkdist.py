@@ -14,7 +14,7 @@ assert re.search(r'EXPECT_SIZE: u64 = ([0-9_]+)', lab).group(1) == SZ, '앱과 �
 # 1) 소스 사본
 for d in ('app/src', 'app/ui', 'assets'):
     os.makedirs(W + d, exist_ok=True)
-for n in ('app/Cargo.toml', 'app/Cargo.lock', 'app/src/main.rs', 'app/src/setup.rs', 'app/ui/index.html', 'app/ui/app.js', 'app/ui/style.css', 'assets/art.json', 'assets/names.json', 'assets/champion_names_ko.json'):
+for n in ('app/Cargo.toml', 'app/Cargo.lock', 'app/src/main.rs', 'app/src/setup.rs', 'app/ui/index.html', 'app/ui/app.js', 'app/ui/style.css', 'assets/art.json', 'assets/names.json', 'assets/champion_names_ko.json', 'assets/champion_names_en.json'):
     shutil.copyfile(R + n, W + n)
 t = open(W + 'app/Cargo.toml', encoding='utf-8').read()
 open(W + 'app/Cargo.toml', 'w', encoding='utf-8').write(re.sub(r'version = "[^"]+"', 'version = "%s"' % VER, t, count=1))
@@ -60,8 +60,9 @@ for n in os.listdir(B):
         os.remove(B + n)
 shutil.copyfile('F:/cache/bl_dist_target/release/battle_lab.exe', B + 'battle_lab.exe')
 shutil.copyfile(R + 'lab_worker.exe', B + 'lab_worker.exe')
-doc = open(R + 'dist/README.txt', encoding='utf-8').read().replace('{VER}', VER).replace('{GV}', GV)
-open(B + 'README.txt', 'w', encoding='utf-8-sig', newline='\r\n').write(doc)
+for rd in ('README.txt', 'README_EN.txt'):
+    doc = open(R + 'dist/' + rd, encoding='utf-8').read().replace('{VER}', VER).replace('{GV}', GV)
+    open(B + rd, 'w', encoding='utf-8-sig', newline='\r\n').write(doc)
 for n in ('battle_lab.exe', 'lab_worker.exe'):
     b = open(B + n, 'rb').read()
     bad = [x for x in (b'jungs', b'F:/claude', b'F:\\claude', b'sylas', '사일러스'.encode()) if x in b]

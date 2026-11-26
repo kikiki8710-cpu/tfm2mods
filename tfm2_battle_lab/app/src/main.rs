@@ -25,23 +25,23 @@ fn main() {
     let want: u16 = std::env::var("BL_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(0);
     let mut bound = TcpListener::bind(("127.0.0.1", want));
     for _ in 0..40 { if bound.is_ok() || want == 0 { break; } std::thread::sleep(std::time::Duration::from_millis(150)); bound = TcpListener::bind(("127.0.0.1", want)); }
-    let l = match bound { Ok(l) => l, Err(e) => { eprintln!("포트를 열 수 없습니다: {e}"); return; } };
+    let l = match bound { Ok(l) => l, Err(e) => { eprintln!("포트를 열 수 없습니다 / Cannot open the port: {e}"); return; } };
     let port = l.local_addr().unwrap().port();
     let cfg = Arc::new(Cfg { root, game, saves, worker, port });
     for d in ["runs", "cache", "presets", "saves", "devmods"] { let _ = std::fs::create_dir_all(cfg.root.join(d)); }
-    println!("게임 폴더: {}", cfg.game.display());
-    match setup::prepare(&cfg.root, &cfg.game, &TABLES) { Ok(Some(n)) => println!("그림 {n}개 준비 완료"), Ok(None) => {} Err(e) => println!("⚠ {e}") }
+    println!("게임 폴더 / Game folder: {}", cfg.game.display());
+    match setup::prepare(&cfg.root, &cfg.game, &TABLES) { Ok(Some(n)) => println!("그림 {n}개 준비 완료 / {n} graphics prepared"), Ok(None) => {} Err(e) => println!("⚠ {e}") }
     setup::prune_runs(&cfg.root, 10);
     for e in setup::problems(&cfg.root, &cfg.game, &cfg.worker) { println!("⚠ {e}"); }
     let jobs: Jobs = Default::default();
-    println!("이 창을 닫으면 프로그램이 꺼집니다.");
-    println!("TFM2 전투 실험실: http://127.0.0.1:{port}/");
+    println!("이 창을 닫으면 프로그램이 꺼집니다. / Close this window to quit.");
+    println!("TFM2 전투 실험실 / Battle Lab: http://127.0.0.1:{port}/");
     if std::env::var_os("BL_NO_BROWSER").is_none() { let _ = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &format!("http://127.0.0.1:{port}/")]).spawn(); }
     for s in l.incoming().flatten() { let (c, j) = (cfg.clone(), jobs.clone()); std::thread::spawn(move || { let _ = handle(s, &c, &j); }); }
 }
 
 /// 우리가 만든 이름표·그림 표(게임 파일 아님)
-const TABLES: [(&str, &[u8]); 3] = [("art.json", include_bytes!("../../assets/art.json")), ("names.json", include_bytes!("../../assets/names.json")), ("champion_names_ko.json", include_bytes!("../../assets/champion_names_ko.json"))];
+const TABLES: [(&str, &[u8]); 4] = [("champion_names_en.json", include_bytes!("../../assets/champion_names_en.json")), ("art.json", include_bytes!("../../assets/art.json")), ("names.json", include_bytes!("../../assets/names.json")), ("champion_names_ko.json", include_bytes!("../../assets/champion_names_ko.json"))];
 struct Req { method: String, path: String, query: HashMap<String, String>, headers: HashMap<String, String>, body: Vec<u8> }
 
 fn read_req(s: &mut TcpStream) -> Option<Req> {
@@ -177,7 +177,8 @@ fn by_mod_id(cfg: &Cfg, rel: &str) -> Option<PathBuf> {
 fn asset(s: &mut TcpStream, cfg: &Cfg, rel: &str) {
     if !safe_rel(rel) || !(rel.ends_with(".png") || rel.ends_with(".fanim") || rel.ends_with(".json") || rel.ends_with(".aseprite")) { txt(s, 400, "bad path"); return; }
     let p = if let Some(x) = rel.strip_prefix("mods/") { mod_roots(cfg).iter().map(|r| r.join(x)).find(|p| p.is_file()).or_else(|| by_mod_id(cfg, x)).unwrap_or_else(|| cfg.game.join("mods").join(x)) } else { cfg.root.join("assets").join(rel) };
-    match std::fs::read(&p) { Ok(b) => send(s, 200, ctype(rel), &b), Err(_) => txt(s, 404, "없음") }
+    // 이름표(TABLES)는 자산 폴더에 없으면(옛 준비본) 내장본을 준다
+    match std::fs::read(&p) { Ok(b) => send(s, 200, ctype(rel), &b), Err(_) => match TABLES.iter().find(|(n, _)| *n == rel) { Some((_, b)) => send(s, 200, ctype(rel), b), None => txt(s, 404, "없음") } }
 }
 
 fn list_saves(cfg: &Cfg) -> Vec<(PathBuf, u64, u64)> {

@@ -121,7 +121,7 @@ pub fn prepare(root: &Path, game: &Path, tables: &[(&str, &[u8])]) -> Result<Opt
     let t = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
     let want = format!("{} {} {}", m.len(), t, env!("CARGO_PKG_VERSION"));
     if std::fs::read_to_string(&stamp).map_or(false, |s| s == want) { return Ok(None); }
-    println!("처음 준비 중: 설치된 게임에서 화면용 그림을 꺼냅니다…");
+    println!("처음 준비 중: 설치된 게임에서 화면용 그림을 꺼냅니다… / First run: extracting graphics from the installed game…");
     let e = |x: std::io::Error| format!("그림 준비 실패: {x}");
     let mut f = File::open(&bp).map_err(e)?;
     let n = u32le(&mut f).map_err(e)?;

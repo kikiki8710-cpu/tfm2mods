@@ -93,9 +93,11 @@
 !/tfm2_battle_lab/assets/art.json
 !/tfm2_battle_lab/assets/names.json
 !/tfm2_battle_lab/assets/champion_names_ko.json
+!/tfm2_battle_lab/assets/champion_names_en.json
 !/tfm2_battle_lab/dist/
 /tfm2_battle_lab/dist/*
 !/tfm2_battle_lab/dist/README.txt
+!/tfm2_battle_lab/dist/README_EN.txt
 
 # 4) ?꾪뻾 鍮뚮뱶쨌由대━?ㅒ룸쭏?닿렇 ?꾧뎄
 !/build_inj.ps1
