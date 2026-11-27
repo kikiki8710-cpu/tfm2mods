@@ -1,0 +1,56 @@
+{
+  "item": "tfm2_battle_lab",
+  "title": "TFM2 Battle Lab",
+  "tagline": "Replay, simulate and test matches outside the game - standalone program, runs in your browser",
+  "preview": {
+    "src": "F:/claude/tfm2mods/workshop/tfm2_battle_lab/raw/fight_0_90.png",
+    "crop": [600, 200, 1100, 700]
+  },
+  "shots": [
+    {
+      "name": "01_replay_fight",
+      "src": "F:/claude/tfm2mods/workshop/tfm2_battle_lab/raw/fight_0_90.png",
+      "crop": null,
+      "caption": "Replay: click a match from your save to re-simulate it. Step tick by tick, show range circles, and read each player's plan and action under Decision reasons.",
+      "boxes": [
+        [1316, 575, 1596, 830]
+      ]
+    },
+    {
+      "name": "02_replay_list",
+      "src": "F:/claude/tfm2mods/workshop/tfm2_battle_lab/raw/replay_18000.png",
+      "crop": null,
+      "caption": "Pick a save, a year and a league. Matches are listed newest first; the whole map plays out in the middle.",
+      "boxes": [
+        [6, 125, 322, 186]
+      ]
+    },
+    {
+      "name": "03_custom_match",
+      "src": "F:/claude/tfm2mods/workshop/tfm2_battle_lab/raw/custom.png",
+      "crop": null,
+      "caption": "Custom match: start from a real match, then change team tactics, champions, stats and items. Set a seed - same settings and seed always give the same result.",
+      "boxes": [
+        [6, 60, 328, 700]
+      ]
+    },
+    {
+      "name": "04_skill_lab",
+      "src": "F:/claude/tfm2mods/workshop/tfm2_battle_lab/raw/skill_run_400.png",
+      "crop": null,
+      "caption": "Skill lab: pick a caster, place dummies on the map and set the cast order. Every cast shows up in Events. Mod champions work too.",
+      "boxes": [
+        [6, 590, 328, 900]
+      ]
+    },
+    {
+      "name": "05_rules",
+      "src": "F:/claude/tfm2mods/workshop/tfm2_battle_lab/raw/rules.png",
+      "crop": null,
+      "caption": "Rules: edit champion stats, item numbers and game rules. The edits apply to runs in every tab.",
+      "boxes": [
+        [6, 60, 328, 900]
+      ]
+    }
+  ]
+}

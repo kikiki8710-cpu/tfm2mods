@@ -1,0 +1,54 @@
+[b]Run Teamfight Manager 2 matches outside the game.[/b]
+Battle Lab is a standalone program: it loads the battle code of the game installed on your PC and replays or simulates matches in your browser, without starting the game. Re-watch your replays tick by tick, see why the AI chose an action, set up custom matches and try skills on dummies.
+
+[h2]Features[/h2]
+[list]
+[*][b]Replay[/b] - pick a save, a year and a league, then click a match to re-simulate and watch it. Step tick by tick, show attack / skill / ult range circles, and turn on [i]Record decisions[/i] to see each player's goal, plan, action and scores.
+[*][b]Custom match[/b] - start from a real match and change champions, stats, the 4 target items, team tactics and the seed. Same settings + same seed = same result. Settings can be saved and loaded.
+[*][b]Skill lab[/b] - choose a caster and level, place dummies (enemy / ally, HP, level) on the map with the mouse and set the cast order. Works with mod champions too.
+[*][b]Rules[/b] - edit game rules, champion numbers and item numbers. The edits apply to every tab.
+[*][b]Mods[/b] - pick mods from the game's mods folder and the Workshop: champion files, setting overrides and dll mods made with the official mod API. Put a champion you are making in [i]devmods[/i] and test it right away.
+[*]English by default. Pick [b]한국어[/b] at the top right to switch to Korean.
+[/list]
+
+[h2]How to use[/h2]
+[olist]
+[*]Subscribe. This is [b]not an in-game mod[/b]: you don't need to enable it in the Mod Manager (enabling it does nothing).
+[*]Open the item's folder: Steam Library > right-click Teamfight Manager 2 > Manage > Browse local files, go up two folders, then [b]workshop\content\3009300\3846572460[/b].
+[*]Double-click [b]battle_lab.exe[/b]. If "Windows protected your PC" appears: More info > Run anyway (the program is not signed).
+[*]A black window opens, then your browser. Graphics are prepared from the installed game on the first run (a few seconds).
+[*]To quit, close the black window.
+[/olist]
+The game folder is found automatically. If it is not, type the game folder path into the box at the top. You can also copy the whole folder anywhere else and run it from there.
+
+[h2]Requirements[/h2]
+[list]
+[*]Windows 10/11 (64-bit) and Teamfight Manager 2 [b]0.7.4[/b] installed through Steam.
+[*]At least one save that contains replays.
+[*]About 1 GB of free space (a match record is 20-80 MB; only the latest 10 are kept).
+[*]A web browser such as Chrome or Edge.
+[/list]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Works only with game [b]0.7.4[/b]. When the game updates, this version stops working until it is updated.
+[*]Replays of matches played with mods or in an older game version may play out differently from the record.
+[*]No sound, and nothing outside matches (draft, seasons, training). Some graphics such as minions look a little different.
+[*]Mod dlls are not guaranteed to behave exactly as in the game. Mods that only change the screen make no difference to battles.
+[*]Some texts that come from the simulator itself (decision details, logs) stay in Korean.
+[/list]
+
+[h2]What it does on your PC[/h2]
+[list]
+[*]Saves and the game folder are only read. It writes only inside its own folder (graphics cache, match records, saved settings). These may be reset when this item updates.
+[*]It only listens inside your PC (127.0.0.1) and sends nothing over the internet.
+[*]Contains no game files: battles and graphics come from the game you installed.
+[*]To remove it, unsubscribe. Nothing is installed.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]Unofficial tool, not affiliated with the developer of Teamfight Manager 2.
+[*]If something fails, turn off all mods and try again. If it still fails, post the message (and the scenario.txt from the latest folder under [i]runs[/i]) in the comments.
+[*]Made with the help of AI (LLM) tools.
+[/list]
