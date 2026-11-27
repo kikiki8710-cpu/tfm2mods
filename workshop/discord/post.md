@@ -9,7 +9,7 @@
 ## 1. 포스트 제목
 
 ```
-[0.7.4] SUB's Mods - 12 Workshop mods
+[0.7.4] SUB's Mods - 13 Workshop items
 ```
 
 ## 2. 태그 (포럼은 최대 5개)
@@ -19,7 +19,7 @@
 ## 3. 첫 메시지 본문 (아래 그대로 붙여넣기)
 
 ```
-All 12 of my mods are now on the Steam Workshop, built for **0.7.4**. Each one is a separate item, so subscribe only to the ones you want. Details for every mod are in the attached notes.
+All 13 of my mods and tools are now on the Steam Workshop, built for **0.7.4**. Each one is a separate item, so subscribe only to the ones you want. Details for every mod are in the attached notes.
 
 **Match & Gameplay**
 - [Champion Level Cap 18](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846485458>)
@@ -37,6 +37,8 @@ All 12 of my mods are now on the Steam Workshop, built for **0.7.4**. Each one i
 - [Mod List Reorder](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486307>)
 **VR**
 - [TFM2 VR](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846488476>)
+**Tool**
+- [TFM2 Battle Lab](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846572460>) - standalone program: replay, simulate and test matches outside the game (not an in-game mod)
 
 *AI disclosure: these mods, their descriptions and this post were made with the help of AI (LLM) tools.*
 ```
