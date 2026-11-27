@@ -40,6 +40,8 @@ All 13 of my mods and tools are now on the Steam Workshop, built for **0.7.4**. 
 **Tool**
 - [TFM2 Battle Lab](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846572460>) - standalone program: replay, simulate and test matches outside the game (not an in-game mod)
 
+**Source code & release zips (GitHub):** <https://github.com/kikiki8710-cpu/tfm2-sub-mods>
+
 *AI disclosure: these mods, their descriptions and this post were made with the help of AI (LLM) tools.*
 ```
 
