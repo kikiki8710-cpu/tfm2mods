@@ -1,0 +1,81 @@
+# 디스코드 #mod-showcase 포스트 (창작마당 12개 묶음) — 2026-11-27
+
+참고한 글 = `Teamfight Manager2` 서버 #🧩mod-showcase 포럼의 「[0.7.4] toxicsnek's Game Manager」.
+그 글의 첫 메시지는 ①다운로드 링크 한 줄 ②스크린샷 4장 ③`RELEASE_NOTES.md` 첨부(디스코드가 펼쳐 보여 줌 · 제목 → 한 줄 소개 → Install → Highlights → 설정 → Known limitations)로 되어 있다.
+다른 글들도 제목 앞에 `[0.7.4]` 를 붙이고 태그를 단다. 같은 모양으로 만들었다.
+
+⚠ 링크는 창작마당 항목을 **공개로 바꾼 뒤** 올릴 것(지금은 전부 비공개라 남이 열면 안 보인다).
+
+## 1. 포스트 제목
+
+```
+[0.7.4] SUB's Mods - 12 Workshop mods
+```
+
+## 2. 태그 (포럼은 최대 5개)
+
+`Gameplay` · `Content Expansion` · `Transfers` · `UI` · `QoL`
+
+## 3. 첫 메시지 본문 (아래 그대로 붙여넣기)
+
+```
+All 12 of my mods are now on the Steam Workshop, built for **0.7.4**. Each one is a separate item, so subscribe only to the ones you want. Details for every mod are in the attached notes.
+
+**Match & Gameplay**
+- [Champion Level Cap 18](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846485458>)
+- [Elemental & Elder Serpen](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846485884>)
+- [Inhibitors & Super Minions](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486519>)
+- [Champion Position Lock](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486017>)
+- [Detail Tactics](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486412>)
+**Management**
+- [Transfer & Salary Fix](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486155>)
+- [Champion Additions Control](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846485634>)
+- [Composition Test Unlocked](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846485755>)
+**Screens & UI**
+- [Ban/Pick View Plus](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486638>)
+- [View Plus (Integrated)](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486746>)
+- [Mod List Reorder](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486307>)
+**VR**
+- [TFM2 VR](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846488476>)
+
+*AI disclosure: these mods, their descriptions and this post were made with the help of AI (LLM) tools.*
+```
+
+- 링크를 `<...>` 로 감싸 미리보기 카드 12개가 뜨지 않게 했다. 글자는 모드 이름이고 누르면 창작마당으로 간다.
+
+## 4. 같은 메시지에 첨부할 파일 (5개 · 그림 4장 + md 1개)
+
+| 순서 | 파일 | 내용 |
+|---|---|---|
+| 1 | `cover_1_all12.png` | 12개 preview 를 4×3 으로 모은 것 (포럼 목록 썸네일이 된다) |
+| 2 | `cover_2_inhibitor.png` | 억제기·슈퍼 미니언 |
+| 3 | `cover_3_banpick.png` | Ban/Pick View Plus |
+| 4 | `cover_4_vr.png` | VR 책상 위 경기 |
+| 5 | `SUB_MODS_0.7.4.md` | 모드별 소개 (Install · 모드마다 2~4줄 · Known limitations) |
+
+모두 `F:\claude\tfm2mods\workshop\discord\` 에 있다. 그림은 `make_cover.py` 로 다시 만들 수 있다.
+
+## 5. (선택) 한국어 서버용 첫 메시지
+
+```
+제 팀파매2 모드 12개를 창작마당에 올렸습니다 (**0.7.4** 기준). 모드마다 따로 올라가 있으니 원하는 것만 구독하시면 됩니다. 전부 코드 모드라 켤 때 확인 창이 뜨고, 게임을 완전히 다시 켜야 적용됩니다.
+
+**경기·게임플레이**
+- [Champion Level Cap 18](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846485458>) — 챔피언 레벨 상한 12 → 18
+- [Elemental & Elder Serpen](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846485884>) — 세르펜 속성 6종 + 장로 세르펜
+- [Inhibitors & Super Minions](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486519>) — 억제기 + 슈퍼 미니언
+- [Champion Position Lock](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486017>) — 포지션별 사용 챔피언 지정
+- [Detail Tactics](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486412>) — AI 판단 기준 63개 조절
+**운영**
+- [Transfer & Salary Fix](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486155>) — 이적료·연봉 폭등 수정
+- [Champion Additions Control](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846485634>) — 패치로 추가될 챔피언 막기
+- [Composition Test Unlocked](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846485755>) — 조합 테스트 제한 해제·최대 10판 동시
+**화면·UI**
+- [Ban/Pick View Plus](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486638>) — 밴픽 화면 확장
+- [View Plus (Integrated)](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486746>) — 다람이님 View Plus 통합판
+- [Mod List Reorder](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846486307>) — 모드 목록 순서 바꾸기
+**VR**
+- [TFM2 VR](<https://steamcommunity.com/sharedfiles/filedetails/?id=3846488476>) — PC VR 헤드셋으로 플레이
+
+*AI 사용 고지: 이 모드들과 설명, 이 글은 AI(LLM) 도구의 도움을 받아 만들었습니다.*
+```
