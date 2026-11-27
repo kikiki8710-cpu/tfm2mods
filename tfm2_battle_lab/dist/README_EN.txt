@@ -11,7 +11,7 @@ An unofficial tool that runs only the match (battle) part of the game, without s
 Battles are computed by loading the code of the game installed on your PC as it is.
 Graphics are also taken from the installed game. This package contains no game files.
 
-Language: pick 한국어 / English at the top right of the screen (remembered for next time).
+Language: English by default. Pick 한국어 (Korean) at the top right of the screen to switch (remembered for next time).
 
 
 1. Requirements
