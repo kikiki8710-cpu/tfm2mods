@@ -239,8 +239,15 @@ unsafe fn spawn_from(w: usize, tmpl: usize, pos: (u64, u64)) -> Option<u64> {
 
 /// 공통 가드 + 좌표. 반환 = (tick, 좌표)
 unsafe fn guard(w: usize, ctx: usize, c: &Cfg) -> Option<(u64, [[(u64, u64); 3]; 2])> {
-    if !c.enabled || !ptr_ok(w) || !ctx_ok(ctx) { return None; }
-    if rd_u8(w + W_INIT_DONE)? != 1 { return None; }
+    use crate::status::{guard_fail, mode_seen};
+    if !c.enabled { guard_fail(0); return None; }
+    if !ptr_ok(w) || !ptr_ok(ctx) { guard_fail(1); return None; }
+    // ctx_ok 와 같은 판정을 사유별로(v0.1.8 상태 파일용)
+    let Some(mode) = rd_u8(ctx + C_MODE) else { guard_fail(1); return None };
+    mode_seen(mode);
+    if mode != 0 && mode != 8 { guard_fail(2); return None; }
+    if rd_u8(ctx + C_NO_MINION) != Some(0) { guard_fail(3); return None; }
+    if rd_u8(w + W_INIT_DONE) != Some(1) { guard_fail(4); return None; }
     let tick = rd_u64(w + W_TICK)?;
     let pos = if c.fast_path {
         // 좌표는 MapDef 가 같으면 같다 — 스레드별로 (MapDef ptr → 좌표) 1칸 캐시
@@ -248,10 +255,13 @@ unsafe fn guard(w: usize, ctx: usize, c: &Cfg) -> Option<(u64, [[(u64, u64); 3];
         let hit = POS_TL.with(|v| { let (k, p) = v.get(); if k == m && m != 0 { Some(p) } else { None } });
         match hit {
             Some(p) => p,
-            None => { let p = inhib_positions(ctx, c.pos_pct)?; POS_TL.with(|v| v.set((m, p))); cache_store(&p); p }
+            None => {
+                let Some(p) = inhib_positions(ctx, c.pos_pct) else { guard_fail(5); return None };
+                POS_TL.with(|v| v.set((m, p))); cache_store(&p); p
+            }
         }
     } else {
-        let p = inhib_positions(ctx, c.pos_pct)?;
+        let Some(p) = inhib_positions(ctx, c.pos_pct) else { guard_fail(5); return None };
         cache_store(&p);
         p
     };
@@ -446,9 +456,15 @@ unsafe fn pre_tick_slow(w: usize, ctx: usize) {
                 crate::log(&format!("world {:#x} tick {}: inhibitors created {}/{} lanes={:03b} pos={:?}", w, tick, n, want, c.lanes, pos));
             } else {
                 N_ERR.fetch_add(1, Ordering::Relaxed);
+                crate::status::N_CREATE_FAIL.fetch_add(1, Ordering::Relaxed);
+                crate::status::LAST_TWINS.store((sc.twins[0].len() as u64) | ((sc.twins[1].len() as u64) << 32), Ordering::Relaxed);
                 crate::log(&format!("world {:#x} tick {}: create FAILED (twins {}/{})", w, tick, sc.twins[0].len(), sc.twins[1].len()));
             }
-        } // 그 밖(훅 설치 전에 시작한 경기) = 관리 안 함(바닐라)
+        } else {
+            // 그 밖(훅 설치 전에 시작한 경기) = 관리 안 함(바닐라)
+            crate::status::N_LATE.fetch_add(1, Ordering::Relaxed);
+            crate::status::LAST_LATE_TICK.store(st.first_tick, Ordering::Relaxed);
+        }
         let s2 = st;
         with_state(w, |s| *s = s2);
         return;

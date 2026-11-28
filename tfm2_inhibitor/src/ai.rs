@@ -73,17 +73,29 @@ unsafe fn fix_od(od: usize) {
 }
 
 pub unsafe fn install(c: Cfg) {
-    if !c.lol_nexus { crate::log("AI builder hook: off (lol_nexus=0)"); return; }
+    if !c.lol_nexus {
+        crate::log("AI builder hook: off (lol_nexus=0)");
+        crate::status::hook("AI_BUILDER", RVA_AI_BUILDER, 0, "OFF (lol_nexus = 0)".into());
+        return;
+    }
     let mut full = [0u8; 16];
     full[..12].copy_from_slice(&crate::game::PRO_PUSH8);
     full[12..].copy_from_slice(&PRO_BUILDER_TAIL);
     if let crate::hook::Entry::Mismatch(cur) = crate::hook::entry_state(RVA_AI_BUILDER, &full) {
         crate::log(&format!("HOOK AI_BUILDER SKIP: prologue mismatch found={:02x?}", cur));
+        let (d, owner) = crate::status::describe_entry(crate::hook::exe_base() + RVA_AI_BUILDER);
+        crate::status::hook("AI_BUILDER", RVA_AI_BUILDER, 0, format!("SKIP: entry already patched - {} | owner: {}", d, owner));
         return;
     }
-    match crate::hook::install(RVA_AI_BUILDER, &crate::game::PRO_PUSH8, builder_detour as *const () as usize) {
-        Ok((n, mode)) => { NEXT.store(n, Ordering::Release); ON.store(true, Ordering::Relaxed); crate::log(&format!("HOOK AI_BUILDER OK mode={}", mode)); }
-        Err(e) => crate::log(&format!("HOOK AI_BUILDER FAIL: {}", e)),
+    let det = builder_detour as *const () as usize;
+    match crate::hook::install(RVA_AI_BUILDER, &crate::game::PRO_PUSH8, det) {
+        Ok((n, mode)) => {
+            NEXT.store(n, Ordering::Release); ON.store(true, Ordering::Relaxed);
+            crate::log(&format!("HOOK AI_BUILDER OK mode={}", mode));
+            let how = if mode == "clean" { "OK clean".to_string() } else { format!("OK chained after {}", crate::status::owner_of_target(n)) };
+            crate::status::hook("AI_BUILDER", RVA_AI_BUILDER, det, how);
+        }
+        Err(e) => { crate::log(&format!("HOOK AI_BUILDER FAIL: {}", e)); crate::status::hook("AI_BUILDER", RVA_AI_BUILDER, 0, format!("FAIL: {}", e)); }
     }
 }
 pub fn stats() -> String {

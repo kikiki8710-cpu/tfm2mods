@@ -8,7 +8,7 @@ version = "0.1.0"
 
 [[package]]
 name = "tfm2_inhibitor"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "mod-api-stable",
 ]

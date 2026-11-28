@@ -17,13 +17,14 @@ mod inhib;
 mod mem;
 mod view;
 mod perf;
+mod status;
 #[path = "../../common/log_dir.rs"]
 mod log_dir;
 
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.1.7";
+pub const VERSION: &str = "0.1.8";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
 /// v0.1.6~(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
 pub const LOG_ENABLED: bool = false;
@@ -197,6 +198,7 @@ static NEXT_SPAWN: AtomicUsize = AtomicUsize::new(0);
 static PANICS: AtomicU64 = AtomicU64::new(0);
 
 extern "win64" fn mobatick_detour(w: usize, ctx: usize, rng: usize, ev: usize) {
+    status::MOBA_CALLS.fetch_add(1, Ordering::Relaxed);
     let next = NEXT_MOBATICK.load(Ordering::Acquire);
     if next == 0 { return; }
     let pf = perf::on();
@@ -218,6 +220,7 @@ extern "win64" fn mobatick_detour(w: usize, ctx: usize, rng: usize, ev: usize) {
     }
 }
 extern "win64" fn tower_detour(w: usize, vt: usize, rng: usize, ctx: usize, id: u64, ev: usize) {
+    status::TOWER_CALLS.fetch_add(1, Ordering::Relaxed);
     let pf = perf::on();
     let t0 = if pf { perf::now() } else { 0 };
     let skip = catch_unwind(AssertUnwindSafe(|| unsafe { inhib::tower_should_skip(w, vt, ctx, id) })).unwrap_or(false);
@@ -228,6 +231,7 @@ extern "win64" fn tower_detour(w: usize, vt: usize, rng: usize, ctx: usize, id: 
     unsafe { core::mem::transmute::<usize, FnTowerUpd>(next)(w, vt, rng, ctx, id, ev) }
 }
 extern "win64" fn spawn_detour(out: usize, setting: usize, tut: u64, tick: u64, team: u64, line: u64, buffed: u64, melee: u64) -> usize {
+    status::SPAWN_CALLS.fetch_add(1, Ordering::Relaxed);
     let next = NEXT_SPAWN.load(Ordering::Acquire);
     if next == 0 { return 0; }
     let r = unsafe { core::mem::transmute::<usize, FnSpawnMinion>(next)(out, setting, tut, tick, team, line, buffed, melee) };
@@ -242,17 +246,25 @@ fn prologue16(tail: &[u8; 4]) -> [u8; 16] {
     p
 }
 /// 진입부 16B 를 검증하고 앞 12B(push×8)만 옮긴다.
-unsafe fn install_one(name: &str, rva: usize, tail: &[u8; 4], detour: usize, next: &AtomicUsize) -> bool {
+unsafe fn install_one(name: &'static str, rva: usize, tail: &[u8; 4], detour: usize, next: &AtomicUsize) -> bool {
     let full = prologue16(tail);
     // 깨끗하면 16B 전부 일치해야(버전 검증) — 옮기는 건 12B
     let st = hook::entry_state(rva, &full);
     if let hook::Entry::Mismatch(cur) = st {
         log(&format!("HOOK {} SKIP: prologue mismatch rva={:#x} found={:02x?}", name, rva, cur));
+        let (d, owner) = status::describe_entry(hook::exe_base() + rva);
+        status::hook(name, rva, 0, format!("SKIP: entry already patched - {} | owner: {}", d, owner));
         return false;
     }
     match hook::install(rva, &PRO_PUSH8, detour) {
-        Ok((n, mode)) => { next.store(n, Ordering::Release); log(&format!("HOOK {} OK rva={:#x} mode={}", name, rva, mode)); true }
-        Err(e) => { log(&format!("HOOK {} FAIL: {}", name, e)); false }
+        Ok((n, mode)) => {
+            next.store(n, Ordering::Release);
+            log(&format!("HOOK {} OK rva={:#x} mode={}", name, rva, mode));
+            let how = if mode == "clean" { "OK clean".to_string() } else { format!("OK chained after {}", status::owner_of_target(n)) };
+            status::hook(name, rva, detour, how);
+            true
+        }
+        Err(e) => { log(&format!("HOOK {} FAIL: {}", name, e)); status::hook(name, rva, 0, format!("FAIL: {}", e)); false }
     }
 }
 
@@ -296,13 +308,15 @@ fn setup() {
     inhib::FN_ADD_BUFF.store(base + RVA_ADD_BUFF, Ordering::Relaxed);
     inhib::FN_RECALC.store(base + RVA_RECALC, Ordering::Relaxed);
     inhib::VT_MOBA_A.store(base + RVA_VT_MOBA_A, Ordering::Relaxed);
-    if !c.enabled { log("disabled by cfg"); MOBA_INSTALLED.store(true, Ordering::Relaxed); return; }
+    if !c.enabled { log("disabled by cfg"); MOBA_INSTALLED.store(true, Ordering::Relaxed); status::write_now(0); return; }
     unsafe {
         install_one("TOWER_UPDATE", RVA_TOWER_UPDATE, &PRO_TOWER_TAIL, tower_detour as *const () as usize, &NEXT_TOWER);
         install_one("SPAWN_MINION", RVA_SPAWN_MINION, &PRO_SPAWN_TAIL, spawn_detour as *const () as usize, &NEXT_SPAWN);
         ai::install(c);
     }
     if let Some(d) = mod_dir() { view::check_assets(&d); }
+    // v0.1.8: 로드되자마자 한 번(post_update 가 안 불려도 「dll 이 올라왔다」는 증거가 남게)
+    status::write_now(0);
 }
 
 struct Ext;
@@ -314,6 +328,7 @@ impl StableExtension for Ext {
             setup();
             let f = FRAME.fetch_add(1, Ordering::Relaxed) + 1;
             if f >= 5 { mobatick_install_tick(); view::install_tick(serpen_loaded()); }
+            status::tick(f);
             if LOG_ENABLED && f % 1800 == 0 {
                 use inhib::*;
                 let r = Ordering::Relaxed;
@@ -330,6 +345,8 @@ impl StableExtension for Ext {
 
 fn init(host: &StableHost) -> StableMod {
     host.log(LogLevel::Info, &format!("{} v{}", MOD_ID, VERSION));
+    // 게임 log.log 는 Info 줄을 남기지 않는다(메인 PC 실측: serpen·level_cap Info 줄 0) → 로드 증거용으로 Warn 한 줄
+    host.log(LogLevel::Warn, &format!("{} v{} loaded (status file: mods\\{}\\inhibitor_status.txt)", MOD_ID, VERSION, MOD_ID));
     let _ = catch_unwind(setup);
     let mut d = StableMod::new(MOD_ID);
     d.set_extension(Ext);

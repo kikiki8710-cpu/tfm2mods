@@ -95,23 +95,42 @@ pub fn check_assets(mod_dir: &str) {
     crate::log(&format!("view assets: inhibitor={} super_minion={}", INHIB_ART.load(Ordering::Relaxed), SUPER_ART.load(Ordering::Relaxed)));
 }
 
+pub fn art_inhib() -> bool { INHIB_ART.load(Ordering::Relaxed) }
+pub fn art_super() -> bool { SUPER_ART.load(Ordering::Relaxed) }
+
 static INSTALLED: AtomicBool = AtomicBool::new(false);
 static WAIT: AtomicU64 = AtomicU64::new(0);
 /// post_update 에서 매 프레임 호출 — 1회 설치 확정 뒤 no-op.
 pub fn install_tick(serpen_loaded: bool) {
     if INSTALLED.load(Ordering::Relaxed) { return; }
-    if !INHIB_ART.load(Ordering::Relaxed) && !SUPER_ART.load(Ordering::Relaxed) { INSTALLED.store(true, Ordering::Relaxed); return; }
+    if !INHIB_ART.load(Ordering::Relaxed) && !SUPER_ART.load(Ordering::Relaxed) {
+        INSTALLED.store(true, Ordering::Relaxed);
+        crate::status::hook("KEYRES", RVA_KEYRES, 0, "OFF (art files missing in s\\ - inhibitors look like nexus towers)".into());
+        return;
+    }
     let w = WAIT.fetch_add(1, Ordering::Relaxed);
     let st = unsafe { crate::hook::entry_state(RVA_KEYRES, &PRO_KEYRES) };
     let go = match st {
         crate::hook::Entry::Foreign(_) => true,
         crate::hook::Entry::Clean => !serpen_loaded || w >= 600,
-        crate::hook::Entry::Mismatch(cur) => { crate::log(&format!("HOOK KEYRES SKIP: prologue mismatch found={:02x?}", cur)); INSTALLED.store(true, Ordering::Relaxed); return; }
+        crate::hook::Entry::Mismatch(cur) => {
+            crate::log(&format!("HOOK KEYRES SKIP: prologue mismatch found={:02x?}", cur));
+            let (d, owner) = crate::status::describe_entry(crate::hook::exe_base() + RVA_KEYRES);
+            crate::status::hook("KEYRES", RVA_KEYRES, 0, format!("SKIP: entry already patched - {} | owner: {}", d, owner));
+            INSTALLED.store(true, Ordering::Relaxed);
+            return;
+        }
     };
     if !go { return; }
     INSTALLED.store(true, Ordering::Relaxed);
-    match unsafe { crate::hook::install(RVA_KEYRES, &PRO_KEYRES[..12], keyres_detour as *const () as usize) } {
-        Ok((n, mode)) => { NEXT.store(n, Ordering::Release); crate::log(&format!("HOOK KEYRES OK mode={} after {} frames", mode, w)); }
-        Err(e) => crate::log(&format!("HOOK KEYRES FAIL: {}", e)),
+    let det = keyres_detour as *const () as usize;
+    match unsafe { crate::hook::install(RVA_KEYRES, &PRO_KEYRES[..12], det) } {
+        Ok((n, mode)) => {
+            NEXT.store(n, Ordering::Release);
+            crate::log(&format!("HOOK KEYRES OK mode={} after {} frames", mode, w));
+            let how = if mode == "clean" { "OK clean".to_string() } else { format!("OK chained after {}", crate::status::owner_of_target(n)) };
+            crate::status::hook("KEYRES", RVA_KEYRES, det, how);
+        }
+        Err(e) => { crate::log(&format!("HOOK KEYRES FAIL: {}", e)); crate::status::hook("KEYRES", RVA_KEYRES, 0, format!("FAIL: {}", e)); }
     }
 }
