@@ -1,0 +1,202 @@
+//! loader — Summoner's Rift 맵 엔진(core-N.dll)을 「템플릿 공유 + 쓰기 시 복사(COW) 뷰」로 올리는 수동 로더 (2026-12-02).
+//!
+//! 배경(실측 · mods_report `_외부모드_summoners_rift_0.7.4.md` §3u·§3v): 엔진 = 코드 0.23MB + 전역 `.data` 22MB.
+//! 원작은 세계마다 dll 파일을 복사해 LoadLibrary 하므로 22MB 가 사본마다 따로 잡힌다(167개 = 3.7GB).
+//! 사본끼리 내용은 97.7% 가 처음 파일 그대로라, 한 번 만든 템플릿을 공유하고 쓴 페이지만 사본별로 갖게 하면 실제 메모리가 크게 준다.
+//!
+//! 전제(엔진 구조 확인 2026-12-02): 진입점 없음(Entry=0) · 가져오기 없음 · TLS 없음 · 재배치 187개 전부 `.rdata`(8쪽) ·
+//! `.data` 에 재배치 없음 → `.data` 는 어느 주소에 올려도 처음 내용이 같다 → 통째로 공유 가능.
+//! 한계: COW 뷰는 커밋(가상 할당 한도)을 뷰 크기만큼 미리 잡는다 → 「커밋」 은 그대로, 「실제 메모리(작업 집합)」 만 준다.
+#![allow(dead_code)]
+use std::collections::HashMap;
+
+#[link(name = "kernel32")]
+extern "system" {
+    fn CreateFileMappingW(file: isize, attr: *const u8, protect: u32, size_hi: u32, size_lo: u32, name: *const u16) -> isize;
+    fn MapViewOfFileEx(map: isize, access: u32, off_hi: u32, off_lo: u32, size: usize, base: *mut u8) -> *mut u8;
+    fn MapViewOfFile(map: isize, access: u32, off_hi: u32, off_lo: u32, size: usize) -> *mut u8;
+    fn UnmapViewOfFile(base: *const u8) -> i32;
+    fn VirtualProtect(addr: *mut u8, size: usize, new: u32, old: *mut u32) -> i32;
+    fn FlushInstructionCache(proc_: isize, addr: *const u8, size: usize) -> i32;
+    fn GetCurrentProcess() -> isize;
+    fn CloseHandle(h: isize) -> i32;
+    fn GetLastError() -> u32;
+}
+#[link(name = "ntdll")]
+extern "system" {
+    fn RtlAddFunctionTable(table: *const u8, count: u32, base: u64) -> u8;
+    fn RtlDeleteFunctionTable(table: *const u8) -> u8;
+}
+
+const PAGE_READONLY: u32 = 0x02;
+const PAGE_WRITECOPY: u32 = 0x08;
+const PAGE_EXECUTE_READ: u32 = 0x20;
+const PAGE_EXECUTE_READWRITE: u32 = 0x40;
+const FILE_MAP_COPY: u32 = 0x01;
+const FILE_MAP_WRITE: u32 = 0x02;
+const FILE_MAP_EXECUTE: u32 = 0x20;
+
+#[derive(Clone, Debug)]
+pub struct Sec { pub name: String, pub va: usize, pub vsize: usize, pub chars: u32 }
+
+/// 한 번 만드는 템플릿(페이지파일 공유 섹션에 엔진 이미지를 펼쳐 둔 것).
+pub struct Template {
+    pub map: isize,
+    pub image_size: usize,
+    pub image_base: u64,
+    pub header_size: usize,
+    pub secs: Vec<Sec>,
+    pub relocs: Vec<u32>,           // DIR64 재배치 RVA
+    pub exports: HashMap<String, u32>,
+    pub pdata: (u32, u32),          // (RVA, 항목 수)
+    pub file_hash: u64,
+    pub file_len: usize,
+}
+unsafe impl Send for Template {}
+unsafe impl Sync for Template {}
+
+pub fn fnv(b: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for c in b.chunks(8) {
+        let mut w = [0u8; 8]; w[..c.len()].copy_from_slice(c);
+        h = (h.rotate_left(5) ^ u64::from_le_bytes(w)).wrapping_mul(0x517cc1b727220a95);
+    }
+    h ^ b.len() as u64
+}
+fn u16at(b: &[u8], o: usize) -> Option<u16> { b.get(o..o + 2).map(|x| u16::from_le_bytes([x[0], x[1]])) }
+fn u32at(b: &[u8], o: usize) -> Option<u32> { b.get(o..o + 4).map(|x| u32::from_le_bytes([x[0], x[1], x[2], x[3]])) }
+fn u64at(b: &[u8], o: usize) -> Option<u64> { b.get(o..o + 8).map(|x| u64::from_le_bytes(x.try_into().unwrap_or([0; 8]))) }
+
+/// 파일(바이트)로 템플릿을 만든다. 엔진 구조가 전제(가져오기·TLS 없음, x64)와 다르면 Err → 호출자는 원래 LoadLibrary 로 돌아간다.
+pub fn build(file: &[u8]) -> Result<Template, String> {
+    let pe = u32at(file, 0x3c).ok_or("e_lfanew")? as usize;
+    if file.get(pe..pe + 4) != Some(b"PE\0\0") { return Err("PE 서명 아님".into()); }
+    if u16at(file, pe + 4) != Some(0x8664) { return Err("x64 아님".into()); }
+    let nsec = u16at(file, pe + 6).ok_or("nsec")? as usize;
+    let opt_size = u16at(file, pe + 20).ok_or("opt")? as usize;
+    let opt = pe + 24;
+    if u16at(file, opt) != Some(0x20b) { return Err("PE32+ 아님".into()); }
+    let entry = u32at(file, opt + 16).ok_or("entry")?;
+    let image_base = u64at(file, opt + 24).ok_or("base")?;
+    let image_size = u32at(file, opt + 56).ok_or("size")? as usize;
+    let header_size = u32at(file, opt + 60).ok_or("hdr")? as usize;
+    let dd = |i: usize| -> (u32, u32) { (u32at(file, opt + 112 + i * 8).unwrap_or(0), u32at(file, opt + 112 + i * 8 + 4).unwrap_or(0)) };
+    if entry != 0 { return Err(format!("진입점 있음 {:x}", entry)); }
+    if dd(1).1 != 0 { return Err("가져오기 있음".into()); }
+    if dd(9).1 != 0 { return Err("TLS 있음".into()); }
+    if dd(13).1 != 0 { return Err("지연 가져오기 있음".into()); }
+    let mut secs = Vec::new();
+    let mut raw: Vec<(usize, usize, usize)> = Vec::new(); // (va, file off, raw size)
+    for s in 0..nsec {
+        let o = opt + opt_size + s * 40;
+        let name = String::from_utf8_lossy(file.get(o..o + 8).ok_or("sec")?).trim_end_matches('\0').to_string();
+        let vsize = u32at(file, o + 8).ok_or("vs")? as usize; let va = u32at(file, o + 12).ok_or("va")? as usize;
+        let rsz = u32at(file, o + 16).ok_or("rs")? as usize; let rptr = u32at(file, o + 20).ok_or("rp")? as usize;
+        let chars = u32at(file, o + 36).ok_or("ch")?;
+        if va + vsize.max(rsz.min(vsize)) > image_size { return Err("섹션이 이미지 밖".into()); }
+        secs.push(Sec { name, va, vsize, chars });
+        raw.push((va, rptr, rsz.min(vsize.max(rsz))));
+    }
+    // 재배치(DIR64 만 허용)
+    let (rrva, rsize) = dd(5);
+    let rva_to_off = |rva: usize| -> Option<usize> {
+        raw.iter().find(|(va, _, rs)| rva >= *va && rva < *va + *rs).map(|(va, off, _)| off + rva - va)
+    };
+    let mut relocs = Vec::new();
+    if rsize != 0 {
+        let mut p = rva_to_off(rrva as usize).ok_or("reloc off")?;
+        let end = p + rsize as usize;
+        while p + 8 <= end {
+            let page = u32at(file, p).ok_or("rp")?; let bsz = u32at(file, p + 4).ok_or("rb")? as usize;
+            if bsz < 8 { break; }
+            for k in 0..(bsz - 8) / 2 {
+                let e = u16at(file, p + 8 + k * 2).ok_or("re")?;
+                match e >> 12 { 0 => {}, 10 => relocs.push(page + (e & 0xfff) as u32), t => return Err(format!("재배치 형식 {}", t)) }
+            }
+            p += bsz;
+        }
+    }
+    // 내보내기
+    let mut exports = HashMap::new();
+    let (erva, esize) = dd(0);
+    if esize != 0 {
+        let e = rva_to_off(erva as usize).ok_or("exp off")?;
+        let nnames = u32at(file, e + 24).ok_or("en")? as usize;
+        let funcs = rva_to_off(u32at(file, e + 28).ok_or("ef")? as usize).ok_or("ef off")?;
+        let names = rva_to_off(u32at(file, e + 32).ok_or("enm")? as usize).ok_or("enm off")?;
+        let ords = rva_to_off(u32at(file, e + 36).ok_or("eo")? as usize).ok_or("eo off")?;
+        for k in 0..nnames {
+            let nrva = u32at(file, names + k * 4).ok_or("nr")? as usize;
+            let noff = rva_to_off(nrva).ok_or("no")?;
+            let len = file[noff..].iter().position(|&c| c == 0).unwrap_or(0);
+            let name = String::from_utf8_lossy(&file[noff..noff + len]).to_string();
+            let ord = u16at(file, ords + k * 2).ok_or("or")? as usize;
+            let frva = u32at(file, funcs + ord * 4).ok_or("fr")?;
+            if frva as usize >= erva as usize && (frva as usize) < (erva + esize) as usize { return Err(format!("전달 내보내기 {}", name)); }
+            exports.insert(name, frva);
+        }
+    }
+    let (prva, psize) = dd(3);
+    // 페이지파일 공유 섹션에 이미지 펼치기
+    let map = unsafe { CreateFileMappingW(-1, std::ptr::null(), PAGE_EXECUTE_READWRITE, (image_size as u64 >> 32) as u32, image_size as u32, std::ptr::null()) };
+    if map == 0 { return Err(format!("CreateFileMapping 실패 {}", unsafe { GetLastError() })); }
+    let v = unsafe { MapViewOfFile(map, FILE_MAP_WRITE, 0, 0, image_size) };
+    if v.is_null() { unsafe { CloseHandle(map); } return Err(format!("템플릿 뷰 실패 {}", unsafe { GetLastError() })); }
+    unsafe {
+        std::ptr::copy_nonoverlapping(file.as_ptr(), v, header_size.min(file.len()));
+        for (va, off, rs) in &raw {
+            if *rs == 0 { continue; }
+            let n = (*rs).min(file.len().saturating_sub(*off));
+            std::ptr::copy_nonoverlapping(file.as_ptr().add(*off), v.add(*va), n);
+        }
+        UnmapViewOfFile(v);
+    }
+    Ok(Template { map, image_size, image_base, header_size, secs, relocs, exports, pdata: (prva, psize / 12), file_hash: fnv(file), file_len: file.len() })
+}
+
+/// 사본 하나 = 템플릿의 COW 뷰. 반환 = 기준 주소(가짜 HMODULE).
+pub fn map_view(t: &Template) -> Result<usize, String> {
+    unsafe {
+        let base = MapViewOfFileEx(t.map, FILE_MAP_COPY | FILE_MAP_EXECUTE, 0, 0, t.image_size, std::ptr::null_mut());
+        if base.is_null() { return Err(format!("MapViewOfFileEx 실패 {}", GetLastError())); }
+        let b = base as usize;
+        let delta = (b as u64).wrapping_sub(t.image_base);
+        // 재배치(.rdata 의 64비트 절대 주소) — 쓰는 순간 그 쪽만 사본 고유가 된다(8쪽)
+        if delta != 0 {
+            for &r in &t.relocs {
+                let p = (b + r as usize) as *mut u64;
+                let v = std::ptr::read_unaligned(p);
+                std::ptr::write_unaligned(p, v.wrapping_add(delta));
+            }
+        }
+        // 보호 속성: 헤더·읽기 전용 = R · 코드 = RX · 쓰기 섹션 = 쓰기 시 복사
+        let mut old = 0u32;
+        if VirtualProtect(base, t.header_size.max(1), PAGE_READONLY, &mut old) == 0 { let e = GetLastError(); UnmapViewOfFile(base); return Err(format!("헤더 보호 실패 {}", e)); }
+        for s in &t.secs {
+            let prot = if s.chars & 0x2000_0000 != 0 { PAGE_EXECUTE_READ } else if s.chars & 0x8000_0000 != 0 { PAGE_WRITECOPY } else { PAGE_READONLY };
+            if s.vsize == 0 { continue; }
+            if VirtualProtect(base.add(s.va), s.vsize, prot, &mut old) == 0 { let e = GetLastError(); UnmapViewOfFile(base); return Err(format!("{} 보호 실패 {}", s.name, e)); }
+        }
+        FlushInstructionCache(GetCurrentProcess(), base, t.image_size);
+        if t.pdata.1 != 0 && RtlAddFunctionTable(base.add(t.pdata.0 as usize), t.pdata.1, b as u64) == 0 {
+            UnmapViewOfFile(base); return Err("RtlAddFunctionTable 실패".into());
+        }
+        Ok(b)
+    }
+}
+
+pub fn unmap_view(t: &Template, base: usize) -> bool {
+    unsafe {
+        if t.pdata.1 != 0 { RtlDeleteFunctionTable((base + t.pdata.0 as usize) as *const u8); }
+        UnmapViewOfFile(base as *const u8) != 0
+    }
+}
+
+pub fn export(t: &Template, base: usize, name: &str) -> usize {
+    t.exports.get(name).map_or(0, |r| base + *r as usize)
+}
+
+/// 쓰기 가능 섹션(.data) 범위 (RVA, 크기)
+pub fn data_range(t: &Template) -> Option<(usize, usize)> {
+    t.secs.iter().filter(|s| s.chars & 0x8000_0000 != 0).max_by_key(|s| s.vsize).map(|s| (s.va, s.vsize))
+}
