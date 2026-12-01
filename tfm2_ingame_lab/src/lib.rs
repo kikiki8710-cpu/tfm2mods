@@ -137,28 +137,35 @@ fn open_log(dir: &std::path::Path) -> io::Result<File> {
     OpenOptions::new().create(true).append(true).open(dir.join("ingame_lab.log"))
 }
 
+// cfg = 첫 단어가 모드(`Arena` | `A` | `Lab` | `Skill`), 뒤에 `log` 가 있으면 기록을 켠다.
+// 배포 기본값 `Arena` 는 기록하지 않는다. 시험 모드(A·Lab·Skill)는 기록이 목적이라 항상 켠다.
+// 기록 파일을 못 열어도 기능 등록은 그대로 한다(v0.7.1 까지는 기록 실패 = 기능 전체 꺼짐).
 fn init(_host: &StableHost) -> StableMod {
     let mut module = StableMod::new(MOD_ID);
     let Some(dir) = module_dir() else { return module };
-    let settings = fs::read_to_string(dir.join("config").join("ingame_lab.cfg"));
-    let (show_controls, enable_skill, arena) = match settings.as_deref().map(str::trim) {
-        Ok("A") => (false, false, false),
-        Ok("Lab") => (true, false, false),
-        Ok("Skill") => (true, true, false),
-        Ok("Arena") => (false, false, true),
+    let settings = fs::read_to_string(dir.join("config").join("ingame_lab.cfg")).unwrap_or_default();
+    let mut words = settings.split_whitespace();
+    let (show_controls, enable_skill, arena) = match words.next() {
+        Some("A") => (false, false, false),
+        Some("Lab") => (true, false, false),
+        Some("Skill") => (true, true, false),
+        Some("Arena") => (false, false, true),
         _ => return module,
     };
-    if let Ok(file) = open_log(&dir) {
-        let _ = LOG.set(Mutex::new(file));
-        log(format_args!("A start pid={} mod={} controls={show_controls} skill={enable_skill} arena={arena}", std::process::id(), env!("CARGO_PKG_VERSION")));
-        module.set_extension(Ext { show_controls, enable_skill, arena });
-        if arena {
-            module.add_player_input_ai(arena::Input);
-            module.set_match_hook(arena::Match);
-        } else if enable_skill {
-            module.add_player_input_ai(skill::Input);
-            module.set_match_hook(skill::Match);
+    let want_log = !arena || words.any(|word| word.eq_ignore_ascii_case("log"));
+    if want_log {
+        if let Ok(file) = open_log(&dir) {
+            let _ = LOG.set(Mutex::new(file));
         }
+    }
+    log(format_args!("A start pid={} mod={} controls={show_controls} skill={enable_skill} arena={arena}", std::process::id(), env!("CARGO_PKG_VERSION")));
+    module.set_extension(Ext { show_controls, enable_skill, arena });
+    if arena {
+        module.add_player_input_ai(arena::Input);
+        module.set_match_hook(arena::Match);
+    } else if enable_skill {
+        module.add_player_input_ai(skill::Input);
+        module.set_match_hook(skill::Match);
     }
     module
 }

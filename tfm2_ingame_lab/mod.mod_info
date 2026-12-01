@@ -2,8 +2,8 @@
   "mod_id": "tfm2_ingame_lab",
   "name": "인게임 전투 실험실",
   "author": "tfm2mods",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "타이틀에서 스킬 시험, 게임 자체 리플레이, 저장 경기 분석, 임의 경기, 전투 규칙과 모드를 엽니다.",
-  "last_updated": "2026-12-01",
+  "last_updated": "2026-12-02",
   "dependencies": [{ "mod_id": "base", "version": ">=0.7.4, <0.7.5" }]
 }
