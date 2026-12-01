@@ -1075,6 +1075,10 @@ ${md ? '[실제 경기 데이터 - 세트별 밴카드·선수 픽 챔피언·�
         const angles = ['이번엔 이적시장과 FA 관련 이슈에 무게를 실어라','이번엔 신인/유망주와 세대교체 관련 이슈를 부각하라','이번엔 감독/코칭스태프와 프런트 관련 이슈를 부각하라','이번엔 선수 개인의 방송/예능/사생활 관련 이슈를 부각하라','이번엔 팀 간 라이벌 구도와 대회 판도 관련 이슈를 부각하라','이번엔 메타/패치/밴픽 트렌드 관련 분석 이슈를 부각하라','이번엔 하위권 팀의 반등이나 상위권 팀의 위기를 부각하라','이번엔 해외 리그(중국/유럽/북미)의 소식을 더 비중 있게 다뤄라'];
         const focusAngle = angles[Math.floor(Math.random() * angles.length)];
         const seedNote = '생성 시드: ' + (Date.now() % 100000) + '. 이전에 뽑은 이슈와 겹치지 않는 새로운 소재/각도로 작성하라.';
+        // v0.6.2(12-01 제보 「2:0 이 1:1 무승부로」): 이슈는 게시글보다 먼저 만들어지고 게시글이 이를 스크랩한다.
+        //   여기에 집계가 없으면 모델이 진영(블루/레드)으로 세트를 세어 2:0 을 1:1 로 쓰고, 그게 게시글로 번진다.
+        const issueSeries = activeGameData ? mainSeriesResultLines(activeGameData.summary, activeGameData.is_series_finished) : [];
+        const issueResultBlock = issueSeries.length ? `\n[최근 경기(메인 매치) 결과 공식 집계 - 이 경기의 승패·스코어를 다룰 때는 반드시 이 집계와 일치시켜라. 이 게임에 무승부는 없고, 진영(블루/레드)은 세트마다 바뀌므로 세트 승패는 팀 이름으로 센다]\n${issueSeries.map(l => '  ' + l).join('\n')}\n` : '';
 
         const prompt = `${GAME_IDENTITY}
 너는 e스포츠 전문 매체 기자 겸 디시 이슈 큐레이터다. '팀 파이트 아레나 2'의 전 세계 모든 리그(한국/중국/유럽/북미/국제대회 등)를 통틀어, 지금 가장 임팩트 있고 화제성 높은 이슈/뉴스 딱 6개만 엄선해서 생성하라.
@@ -1082,6 +1086,7 @@ ${md ? '[실제 경기 데이터 - 세트별 밴카드·선수 픽 챔피언·�
 [이번 취재 초점] ${focusAngle}
 [${seedNote}]
 
+${issueResultBlock}
 [최근 경기 데이터]
 ${activeGameData ? JSON.stringify(activeGameData) : '(데이터 없음 - 리그 일반 이슈로 생성)'}
 ${loreMemo ? `\n[리그 배경 서사 - 최우선 반영]\n${loreMemo}` : ''}
@@ -1969,7 +1974,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
             }
             // 매치 최종 결과 명시 블록 — 세트별 승자만 주면 모델이 직접 집계하다 승패를 뒤집는 사고가 남
             const seriesLines = mainSeriesResultLines(activeGameData?.summary, activeGameData?.is_series_finished);
-            const resultBlock = seriesLines.length ? `\n[이번 매치 결과 공식 집계 - 승패·스코어 서술은 반드시 이 집계와 일치시켜라]\n${seriesLines.map(l => '  ' + l).join('\n')}\n` : '';
+            const resultBlock = seriesLines.length ? `\n[이번 매치 결과 공식 집계 - 승패·스코어 서술은 반드시 이 집계와 일치시켜라. 이 게임에 무승부는 없다. 진영(블루/레드)은 세트마다 바뀌므로 세트 승패는 팀 이름으로 센다. 아래 이슈·최근 글 제목과 스코어가 다르면 이 집계가 맞다]\n${seriesLines.map(l => '  ' + l).join('\n')}\n` : '';
             // 승강전(0.5.2 신규)이면 별도 맥락 블록을 덧붙인다.
             // ★ 커스텀 프롬프트(localStorage)를 저장해둔 유저는 defaultPromptBase 수정이 반영되지 않으므로,
             //   승강전 지침은 반드시 이 동적 블록 쪽에 둘 것(여기는 매번 새로 조립됨).

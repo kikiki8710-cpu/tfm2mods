@@ -295,6 +295,22 @@ fn items_str(items: &[Value]) -> String {
     items.iter().map(|x| match x { Value::Number(n) => item_kr(n.as_i64().unwrap_or(0)), Value::String(s) => s.clone(), o => o.to_string() }).collect::<Vec<_>>().join(", ")
 }
 
+/// 우리 팀 기준 세트 승패 (승, 패). **팀 id 로 센다** — 진영(블루/레드)은 세트마다 바뀌어 진영으로 세면 2:0 이 1:1 이 된다(12-01 제보).
+fn series_wins(our: usize, series: &[Rep]) -> (i64, i64) {
+    let w = series.iter().filter(|r| (if r.blue_win { r.blue_team_id } else { r.red_team_id }) == our).count() as i64;
+    (w, series.len() as i64 - w)
+}
+
+/// 요약문 맨 앞 「메인 매치 결과」 블록.
+fn series_result_text(our: &str, opp: &str, w: i64, l: i64, finished: bool, need_win: i64, sets: usize) -> String {
+    let state = if !finished { format!("진행 중 ({}세트까지 결과 반영 · {}선승제)", sets, need_win) }
+        else if w > l { format!("시리즈 종료 · {} 승리", our) }
+        else if l > w { format!("시리즈 종료 · {} 승리", opp) }
+        else { "시리즈 종료".to_string() };
+    format!("==================================================\n메인 매치 결과 (공식 집계 — 승패·스코어 서술은 반드시 이 줄을 따른다)\n==================================================\n{} {} : {} {} — {}\n※ 이 게임의 시리즈에는 무승부가 없다. 블루/레드 진영은 세트마다 바뀔 수 있으니 세트 승패는 진영이 아니라 팀 이름으로 센다.\n\n",
+        our, w, l, opp, state)
+}
+
 // ───────── 세트 요약(원작 build_single_match_summary) ─────────
 fn set_summary(db: &Db<'_>, r: &Rep, is_main: bool, set_num: usize, attention: usize) -> String {
     let mut t = String::new();
@@ -323,8 +339,12 @@ fn set_summary(db: &Db<'_>, r: &Rep, is_main: bool, set_num: usize, attention: u
         t.push_str("\n");
     }
     let winner = if r.blue_win { &bn } else { &rn };
+    let loser = if r.blue_win { &rn } else { &bn };
     t.push_str("--- 세부 성적 및 밴픽 ---\n");
+    // ⚠ 이 줄은 갤러리가 `^승자\(Winner\):\s*(.+)$` 로 팀 이름을 뽑아 세트 승수를 센다 — 뒤에 아무것도 붙이지 말 것
     t.push_str(&format!("승자(Winner): {}\n", winner));
+    // v0.6.2(12-01 제보 「2:0 이 1:1 무승부로」): 진영은 세트마다 바뀐다 → 진영으로 세면 2:0 이 1:1 이 된다. 팀 이름 기준임을 세트마다 못박는다
+    t.push_str(&format!("세트 결과: {} 승리 / {} 패배 (이번 세트 {} 진영 승리 · 진영은 세트마다 바뀌므로 승패는 팀 이름으로 센다)\n", winner, loser, if r.blue_win { "블루" } else { "레드" }));
     let bb: Vec<String> = r.blue_ban.iter().map(|b| champ_kr(b)).collect();
     let rb: Vec<String> = r.red_ban.iter().map(|b| champ_kr(b)).collect();
     t.push_str(&format!("블루 밴카드: [{}]\n", bb.join(", ")));
@@ -752,6 +772,11 @@ pub fn run(ctx: &StableServerCtx<'_>, req: &Req) -> Result<(Option<usize>, Strin
     let (mut wa, mut wb) = (0i64, 0i64);
     for r in &our_series { let w = if r.blue_win { r.blue_team_id } else { r.red_team_id }; if w == team_a { wa += 1; } else { wb += 1; } }
     let finished = series_finished(our_match.as_ref(), wa.max(wb), need_win);
+    // v0.6.2: 시리즈 스코어를 요약문 맨 앞에 한 줄로 박는다(소비자가 각자 세게 두지 않는다 — 03_시행착오 12-01).
+    if !our_series.is_empty() {
+        let (w, l) = series_wins(our, &our_series);
+        text.insert_str(0, &series_result_text(&db.team_name(our), &db.team_name(opp_id), w, l, finished, need_win, our_series.len()));
+    }
     let js_out = format!(r#"var latestMatchData = {{"summary": "{}", "series_id": {}, "is_series_finished": {}, "date": "{}"}};"#, escape_json(&text), latest.id, finished, match_date);
     let dir = crate::mod_dir().ok_or("mod_dir 없음")?;
     let path = format!(r"{}\latest_match.js", dir);
@@ -800,6 +825,18 @@ mod tests {
         assert!(!series_finished(Some(&running), 2, 2));
         assert!(series_finished(Some(&end), 2, 2));
         assert!(series_finished(None, 2, 2) && !series_finished(None, 1, 2));
+    }
+    #[test]
+    fn series_wins_by_team_not_side() {
+        // 12-01 제보 재현: 우리 팀(4)이 1세트 블루·2세트 레드로 2:0 — 진영으로 세면 블루 1승·레드 1승(1:1)
+        let rep = |id: usize, b: usize, r: usize, bw: bool| parse_rep(&json!({"id": id, "blue_team_id": b, "red_team_id": r, "blue_team_win": bw}));
+        let s = vec![rep(1564, 4, 0, true), rep(1565, 0, 4, false)];
+        assert_eq!(series_wins(4, &s), (2, 0));
+        assert_eq!(series_wins(0, &s), (0, 2));
+        let t = series_result_text("Binary Tigers", "Rapid Storm", 2, 0, true, 2, 2);
+        assert!(t.contains("Binary Tigers 2 : 0 Rapid Storm — 시리즈 종료 · Binary Tigers 승리") && t.contains("무승부가 없다"));
+        assert!(series_result_text("A", "B", 1, 0, false, 2, 1).contains("A 1 : 0 B — 진행 중 (1세트까지 결과 반영 · 2선승제)"));
+        assert!(!t.contains("대진:") && !t.contains("승자(Winner)")); // 갤러리 파서가 세트 줄로 오인하지 않게
     }
     #[test]
     fn pick_match_prefers_our_team_and_save_change() {

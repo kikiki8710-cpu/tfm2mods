@@ -145,7 +145,7 @@ impl StableServerExtension for Srv {
 }
 
 fn init(host: &StableHost) -> StableMod {
-    host.log(LogLevel::Info, "community_reaction_mod (stable 0.6.1)");
+    host.log(LogLevel::Info, "community_reaction_mod (stable 0.6.2)");
     let v = host.game_version();
     log(&format!("INIT game {}.{}.{} host_abi={}", v.major, v.minor, v.patch, host.abi_level()));
     let mut d = StableMod::new(MOD_ID);
