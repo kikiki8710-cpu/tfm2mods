@@ -185,6 +185,136 @@ pub fn map_view(t: &Template) -> Result<usize, String> {
     }
 }
 
+// ───────── 예약 자리(placeholder) 방식 — 커밋 줄이기용 (2026-12-02) ─────────
+// COW 뷰는 올라가 있는 동안 뷰 크기만큼 커밋을 잡는다. 안 쓰는 뷰는 내리고(주소 자리만 예약해 둔 채) 필요할 때 같은 주소에 다시 올린다.
+// VirtualAlloc2/MapViewOfFile3/UnmapViewOfFile2 = Windows 10 1803+ (kernelbase) — 실행 중에 주소를 찾는다.
+#[link(name = "kernel32")]
+extern "system" {
+    fn GetModuleHandleW(name: *const u16) -> usize;
+    fn GetProcAddress(h: usize, name: *const u8) -> usize;
+    fn VirtualFree(addr: *mut u8, size: usize, kind: u32) -> i32;
+    fn VirtualQuery(addr: *const u8, buf: *mut u8, len: usize) -> usize;
+}
+type VirtualAlloc2Fn = unsafe extern "system" fn(isize, *mut u8, usize, u32, u32, *mut u8, u32) -> *mut u8;
+type MapViewOfFile3Fn = unsafe extern "system" fn(isize, isize, *mut u8, u64, usize, u32, u32, *mut u8, u32) -> *mut u8;
+type UnmapViewOfFile2Fn = unsafe extern "system" fn(isize, *mut u8, u32) -> i32;
+const MEM_RESERVE: u32 = 0x2000;
+const MEM_RELEASE: u32 = 0x8000;
+const MEM_RESERVE_PLACEHOLDER: u32 = 0x40000;
+const MEM_REPLACE_PLACEHOLDER: u32 = 0x4000;
+const MEM_PRESERVE_PLACEHOLDER: u32 = 0x2;
+const PAGE_NOACCESS: u32 = 0x01;
+const PAGE_EXECUTE_WRITECOPY: u32 = 0x80;
+const FILE_MAP_READ: u32 = 0x04;
+
+pub struct PhApi { va2: usize, mv3: usize, uv2: usize }
+pub fn ph_api() -> Option<PhApi> {
+    unsafe {
+        let name: Vec<u16> = "kernelbase.dll".encode_utf16().chain(Some(0)).collect();
+        let k = GetModuleHandleW(name.as_ptr());
+        if k == 0 { return None; }
+        let va2 = GetProcAddress(k, b"VirtualAlloc2\0".as_ptr());
+        let mv3 = GetProcAddress(k, b"MapViewOfFile3\0".as_ptr());
+        let uv2 = GetProcAddress(k, b"UnmapViewOfFile2\0".as_ptr());
+        if va2 == 0 || mv3 == 0 || uv2 == 0 { return None; }
+        Some(PhApi { va2, mv3, uv2 })
+    }
+}
+
+/// 비교 기준용 읽기 전용 템플릿 뷰(쓰기 불가 → 커밋을 잡지 않는다)
+pub fn map_readonly(t: &Template) -> usize {
+    unsafe { MapViewOfFileEx(t.map, FILE_MAP_READ, 0, 0, t.image_size, std::ptr::null_mut()) as usize }
+}
+
+/// 예약 자리에 올린 뷰 하나. pdata = 뷰마다 따로 둔 예외표 사본(뷰를 내렸다 올려도 등록을 유지하려고 · 해제 때 쓰는 식별자).
+pub struct PhView { pub base: usize, pub pdata: Box<[u8]> }
+
+/// 주소 자리 예약 → 뷰 올리기 → 예외표 등록. (커밋 = 올라가 있는 동안만)
+pub fn ph_create(t: &Template, api: &PhApi, file_pdata: &[u8]) -> Result<PhView, String> {
+    unsafe {
+        let va2: VirtualAlloc2Fn = std::mem::transmute(api.va2);
+        let base = va2(-1, std::ptr::null_mut(), t.image_size, MEM_RESERVE | MEM_RESERVE_PLACEHOLDER, PAGE_NOACCESS, std::ptr::null_mut(), 0);
+        if base.is_null() { return Err(format!("VirtualAlloc2 실패 {}", GetLastError())); }
+        let b = base as usize;
+        if !ph_attach(t, api, b) { let e = GetLastError(); VirtualFree(base, 0, MEM_RELEASE); return Err(format!("첫 올리기 실패 {}", e)); }
+        let pdata: Box<[u8]> = file_pdata.to_vec().into_boxed_slice();
+        if t.pdata.1 != 0 && RtlAddFunctionTable(pdata.as_ptr(), t.pdata.1, b as u64) == 0 {
+            ph_detach(api, b); VirtualFree(base, 0, MEM_RELEASE); return Err("RtlAddFunctionTable 실패".into());
+        }
+        Ok(PhView { base: b, pdata })
+    }
+}
+
+/// 예약 자리에 뷰를 (다시) 올린다. ⚠ 예외 처리기에서도 불린다 → 힙 할당·패닉·잠금 없음(커널 호출·메모리 복사만).
+pub fn ph_attach(t: &Template, api: &PhApi, b: usize) -> bool {
+    unsafe {
+        let mv3: MapViewOfFile3Fn = std::mem::transmute(api.mv3);
+        let v = mv3(t.map, -1, b as *mut u8, 0, t.image_size, MEM_REPLACE_PLACEHOLDER, PAGE_EXECUTE_WRITECOPY, std::ptr::null_mut(), 0);
+        if v as usize != b { return false; }
+        let delta = (b as u64).wrapping_sub(t.image_base);
+        if delta != 0 {
+            for &r in &t.relocs {
+                let p = (b + r as usize) as *mut u64;
+                std::ptr::write_unaligned(p, std::ptr::read_unaligned(p).wrapping_add(delta));
+            }
+        }
+        let mut old = 0u32;
+        VirtualProtect(b as *mut u8, t.header_size.max(1), PAGE_READONLY, &mut old);
+        for s in &t.secs {
+            if s.vsize == 0 { continue; }
+            let prot = if s.chars & 0x2000_0000 != 0 { PAGE_EXECUTE_READ } else if s.chars & 0x8000_0000 != 0 { PAGE_WRITECOPY } else { PAGE_READONLY };
+            VirtualProtect((b + s.va) as *mut u8, s.vsize, prot, &mut old);
+        }
+        FlushInstructionCache(GetCurrentProcess(), b as *const u8, t.image_size);
+        true
+    }
+}
+
+/// 뷰를 내리고 주소 자리는 남긴다(커밋 반환).
+pub fn ph_detach(api: &PhApi, b: usize) -> bool {
+    unsafe { let uv2: UnmapViewOfFile2Fn = std::mem::transmute(api.uv2); uv2(-1, b as *mut u8, MEM_PRESERVE_PLACEHOLDER) != 0 }
+}
+
+/// 완전 해제(FreeLibrary 때): 예외표 해제 → (올라가 있으면) 내리기 → 주소 자리 해제.
+pub fn ph_release(api: &PhApi, v: &PhView, attached: bool) {
+    unsafe {
+        RtlDeleteFunctionTable(v.pdata.as_ptr());
+        if attached { ph_detach(api, v.base); }
+        VirtualFree(v.base as *mut u8, 0, MEM_RELEASE);
+    }
+}
+
+/// 이 주소가 지금 그 접근(쓰기 여부)을 허용하나 — 예외 처리기에서 「이미 되살아난 뒤의 재시도」와 진짜 오류를 가른다.
+pub fn access_ok(addr: usize, write: bool) -> bool {
+    unsafe {
+        let mut mbi = [0u8; 48];
+        if VirtualQuery(addr as *const u8, mbi.as_mut_ptr(), 48) == 0 { return false; }
+        let state = u32::from_le_bytes([mbi[32], mbi[33], mbi[34], mbi[35]]);
+        let prot = u32::from_le_bytes([mbi[36], mbi[37], mbi[38], mbi[39]]);
+        if state != 0x1000 { return false; }
+        let p = prot & 0xff;
+        if write { matches!(p, 0x04 | 0x08 | 0x40 | 0x80) } else { p != 0x01 && p != 0 }
+    }
+}
+
+/// 파일의 예외표(.pdata) 원본 바이트 — 뷰마다 사본을 만들 원료
+pub fn pdata_bytes(t: &Template, file: &[u8]) -> Vec<u8> {
+    let (rva, n) = t.pdata;
+    // 파일 오프셋 = 섹션 테이블로 다시 계산
+    let pe = u32at(file, 0x3c).unwrap_or(0) as usize;
+    let nsec = u16at(file, pe + 6).unwrap_or(0) as usize;
+    let opt_size = u16at(file, pe + 20).unwrap_or(0) as usize;
+    for s in 0..nsec {
+        let o = pe + 24 + opt_size + s * 40;
+        let va = u32at(file, o + 12).unwrap_or(0) as usize; let rsz = u32at(file, o + 16).unwrap_or(0) as usize; let rptr = u32at(file, o + 20).unwrap_or(0) as usize;
+        if (rva as usize) >= va && (rva as usize) < va + rsz {
+            let off = rptr + rva as usize - va;
+            return file.get(off..off + n as usize * 12).map(|x| x.to_vec()).unwrap_or_default();
+        }
+    }
+    Vec::new()
+}
+
 pub fn unmap_view(t: &Template, base: usize) -> bool {
     unsafe {
         if t.pdata.1 != 0 { RtlDeleteFunctionTable((base + t.pdata.0 as usize) as *const u8); }

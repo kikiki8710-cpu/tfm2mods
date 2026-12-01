@@ -7,6 +7,7 @@
 //! 설정: 모드 폴더 `sr_core_share.cfg` 의 `share=0` 이면 가로채기·기록만(원래 동작). 기록 = `sr_core_share.log`.
 //! 안전: 가로채기 본문 catch_unwind · 잠금 poison 무시 · 원래 함수는 우리 잠금 밖에서 부른다.
 mod loader;
+mod park;
 use mod_api_stable::{declare_stable_mod, LogLevel, StableClient, StableExtension, StableHost, StableMod};
 use std::collections::HashMap;
 use std::io::Write;
@@ -47,11 +48,18 @@ static T0: AtomicU64 = AtomicU64::new(0);
 static LOG_PATH: Mutex<Option<String>> = Mutex::new(None);
 
 struct View { path: String, refs: u32, seq: u64 }
-static DIAG_ON: AtomicBool = AtomicBool::new(true);
+static DIAG_ON: AtomicBool = AtomicBool::new(false); // 진단(처음 뷰 3개 페이지 추적) — 접힌 뷰를 읽으면 되살아나므로 기본 끔
 const DIAG_N: u64 = 3;
+/// 접어 두기(커밋 줄이기): 이 시간(ms) 이상 되살린 적 없는 뷰를 접는다 · 접기 검사 간격
+static PARK_ON: AtomicBool = AtomicBool::new(true);
+static PARK_AGE_MS: AtomicU64 = AtomicU64::new(15_000);
+const PARK_EVERY_MS: u64 = 5_000;
 #[derive(Default)]
 struct St {
-    tmpl: Option<loader::Template>,
+    tmpl: Option<&'static loader::Template>,
+    api: Option<&'static loader::PhApi>,
+    pdata: Vec<u8>,
+    park: bool,
     tmpl_failed: bool,
     by_path: HashMap<String, usize>,
     views: HashMap<usize, View>,
@@ -136,8 +144,24 @@ fn try_view(path: &str) -> Option<usize> {
             if s.tmpl.is_none() && !s.tmpl_failed {
                 match loader::build(&file) {
                     Ok(t) => {
-                        let m = format!("템플릿 생성: {} ({}B · 재배치 {} · 내보내기 {})", short(path), file.len(), t.relocs.len(), t.exports.len());
-                        if DIAG_ON.load(Ordering::Relaxed) { s.diag_tmpl_view = loader::map_view(&t).unwrap_or(0); }
+                        let t: &'static loader::Template = Box::leak(Box::new(t));
+                        let tview = loader::map_readonly(t);
+                        s.diag_tmpl_view = tview;
+                        // 접어 두기: 예약 자리 API(Win10 1803+) + 비교 기준 뷰가 있으면 켠다
+                        let mut pm = String::from("접어 두기 끔(설정)");
+                        if PARK_ON.load(Ordering::Relaxed) {
+                            match (loader::ph_api(), tview) {
+                                (Some(a), tv) if tv != 0 => {
+                                    let a: &'static loader::PhApi = Box::leak(Box::new(a));
+                                    park::init(t, a, tv);
+                                    s.api = Some(a); s.pdata = loader::pdata_bytes(t, &file); s.park = !s.pdata.is_empty() || t.pdata.1 == 0;
+                                    pm = format!("접어 두기 켬(나이 {}ms · 예외표 {}B)", PARK_AGE_MS.load(Ordering::Relaxed), s.pdata.len());
+                                }
+                                (None, _) => pm = "접어 두기 불가: VirtualAlloc2/MapViewOfFile3 없음 → 쓰기 시 복사 뷰만".into(),
+                                _ => pm = "접어 두기 불가: 비교 기준 뷰 실패 → 쓰기 시 복사 뷰만".into(),
+                            }
+                        }
+                        let m = format!("템플릿 생성: {} ({}B · 재배치 {} · 내보내기 {}) · {}", short(path), file.len(), t.relocs.len(), t.exports.len(), pm);
                         s.tmpl = Some(t); Some(m)
                     }
                     Err(e) => { s.tmpl_failed = true; Some(format!("템플릿 실패 → 원래 방식: {}", e)) }
@@ -151,8 +175,16 @@ fn try_view(path: &str) -> Option<usize> {
     }
     let t0 = std::time::Instant::now();
     let r = st(|s| {
-        let t = s.tmpl.as_ref()?;
-        match loader::map_view(t) {
+        let t = s.tmpl?;
+        // 접어 두기 켜짐 → 예약 자리 뷰(park 에 등록) · 아니면/실패하면 쓰기 시 복사 뷰
+        let made: Result<usize, String> = match (s.park, s.api) {
+            (true, Some(a)) => match loader::ph_create(t, a, &s.pdata) {
+                Ok(v) => { let b = v.base; match park::add(v) { Some(_) => Ok(b), None => Err("park 칸 없음".into()) } }
+                Err(e) => Err(e),
+            },
+            _ => loader::map_view(t),
+        }.or_else(|_| loader::map_view(t));
+        match made {
             Ok(b) => { s.n_view += 1; s.views.insert(b, View { path: key.clone(), refs: 1, seq: s.n_view }); s.by_path.insert(key.clone(), b); s.max_views = s.max_views.max(s.views.len()); Some(Ok(b)) }
             Err(e) => Some(Err(e)),
         }
@@ -257,7 +289,7 @@ unsafe extern "system" fn hook_free(module: usize) -> i32 {
             let v = s.views.remove(&module)?;
             s.by_path.remove(&v.path);
             s.n_free += 1;
-            let ok = s.tmpl.as_ref().map_or(false, |t| loader::unmap_view(t, module));
+            let ok = if s.park && park::is_view(module) { park::remove(module) } else { s.tmpl.map_or(false, |t| loader::unmap_view(t, module)) };
             Some((ok as i32, Some((s.n_free, s.views.len(), v.path))))
         });
         if let Some((_, Some((n, live, p)))) = &out { if *n <= 10 || n % 50 == 0 { log(&format!("뷰 해제 #{} live={} {}", n, live, short(p))); } }
@@ -271,6 +303,7 @@ unsafe extern "system" fn hook_vp(addr: *mut u8, size: usize, prot: u32, old: *m
     let mut p = prot;
     let _ = catch_unwind(AssertUnwindSafe(|| {
         let a = addr as usize;
+        park::ensure_range(a, size); // 접힌 뷰면 먼저 되살린다(VirtualProtect 는 예외 없이 실패하므로)
         let inside = st(|s| { let sz = s.tmpl.as_ref().map_or(0, |t| t.image_size); s.views.keys().any(|&b| a >= b && a < b + sz) });
         if inside {
             let np = match prot { 0x04 => 0x08, 0x40 => 0x80, x => x };
@@ -360,7 +393,23 @@ unsafe extern "C" fn hook_memset(dst: *mut u8, c: i32, n: usize) -> *mut u8 {
     let f: MemsetFn = std::mem::transmute(ORIG_MEMSET.load(Ordering::Relaxed));
     f(dst, c, n)
 }
+// 접힌 뷰를 예외 없이 만지는 경로(실패만 돌려줌) — 먼저 되살린다
+type RpmFn = unsafe extern "system" fn(isize, *const u8, *mut u8, usize, *mut usize) -> i32;
+type VqFn = unsafe extern "system" fn(*const u8, *mut u8, usize) -> usize;
+static ORIG_RPM: AtomicUsize = AtomicUsize::new(0);
+static ORIG_VQ: AtomicUsize = AtomicUsize::new(0);
+unsafe extern "system" fn hook_rpm(proc_: isize, addr: *const u8, buf: *mut u8, n: usize, read: *mut usize) -> i32 {
+    if proc_ == -1 { let _ = catch_unwind(AssertUnwindSafe(|| park::ensure_range(addr as usize, n))); }
+    let f: RpmFn = std::mem::transmute(ORIG_RPM.load(Ordering::Relaxed));
+    f(proc_, addr, buf, n, read)
+}
+unsafe extern "system" fn hook_vq(addr: *const u8, mbi: *mut u8, len: usize) -> usize {
+    let _ = catch_unwind(AssertUnwindSafe(|| park::ensure_range(addr as usize, 1)));
+    let f: VqFn = std::mem::transmute(ORIG_VQ.load(Ordering::Relaxed));
+    f(addr, mbi, len)
+}
 unsafe extern "system" fn hook_wpm(proc_: isize, addr: *mut u8, buf: *const u8, n: usize, written: *mut usize) -> i32 {
+    if proc_ == -1 { let _ = catch_unwind(AssertUnwindSafe(|| park::ensure_range(addr as usize, n))); }
     // 자기 프로세스(-1)에 대한 큰 쓰기만 — 우리 뷰 .data 면 다른 쪽만 쓴다
     if proc_ == -1 && n >= BIG && SHARE.load(Ordering::Relaxed) && ORIG_MEMCPY.load(Ordering::Relaxed) != 0 {
         if let Ok(true) = catch_unwind(AssertUnwindSafe(|| in_view_data(addr as usize, n))) {
@@ -404,6 +453,8 @@ unsafe fn patch_iat(base: usize) -> Vec<(String, bool)> {
                         (true, "FreeLibrary") => Some((hook_free as usize, &ORIG_FREE)),
                         (true, "VirtualProtect") => Some((hook_vp as usize, &ORIG_VP)),
                         (true, "WriteProcessMemory") => Some((hook_wpm as usize, &ORIG_WPM)),
+                        (true, "ReadProcessMemory") => Some((hook_rpm as usize, &ORIG_RPM)),
+                        (true, "VirtualQuery") => Some((hook_vq as usize, &ORIG_VQ)),
                         (false, "memcpy") => Some((hook_memcpy as usize, &ORIG_MEMCPY)),
                         (false, "memmove") => Some((hook_memmove as usize, &ORIG_MEMMOVE)),
                         (false, "memset") => Some((hook_memset as usize, &ORIG_MEMSET)),
@@ -447,10 +498,31 @@ fn try_install() -> bool {
 
 // ───────── 주기 통계(실제 메모리) ─────────
 fn scanner() {
+    // 5초마다 접기 · 30초마다 통계
+    let mut since_scan = 0u64;
     loop {
-        std::thread::sleep(std::time::Duration::from_secs(SCAN_SECS));
-        let _ = catch_unwind(AssertUnwindSafe(scan_once));
+        std::thread::sleep(std::time::Duration::from_millis(PARK_EVERY_MS));
+        if PARK_ON.load(Ordering::Relaxed) && st(|s| s.park) {
+            let age = PARK_AGE_MS.load(Ordering::Relaxed);
+            let _ = catch_unwind(AssertUnwindSafe(|| {
+                let t0 = std::time::Instant::now();
+                let (n, bytes) = park::park_idle(age); // ⚠ St 잠금 밖에서
+                let k = PARK_LOGS.fetch_add(1, Ordering::Relaxed);
+                if n > 0 && (k < 20 || k % 50 == 0) { log(&format!("접기: {}개 · 남긴 {}KB · {}ms", n, bytes / 1024, t0.elapsed().as_millis())); }
+            }));
+        }
+        since_scan += PARK_EVERY_MS;
+        if since_scan >= SCAN_SECS * 1000 { since_scan = 0; let _ = catch_unwind(AssertUnwindSafe(scan_once)); }
     }
+}
+static PARK_LOGS: AtomicU64 = AtomicU64::new(0);
+fn commit_mb() -> f64 {
+    #[link(name = "psapi")]
+    extern "system" { fn GetProcessMemoryInfo(p: isize, c: *mut u8, cb: u32) -> i32; }
+    let mut b = [0u8; 80];
+    b[0..4].copy_from_slice(&80u32.to_le_bytes());
+    unsafe { GetProcessMemoryInfo(GetCurrentProcess(), b.as_mut_ptr(), 80); }
+    u64::from_le_bytes(b[72..80].try_into().unwrap_or([0; 8])) as f64 / 1048576.0
 }
 fn scan_once() {
     // 뷰 목록을 잡은 채로 조회(해제와 겹치지 않게) — QueryWorkingSetEx 는 빠르다
@@ -472,7 +544,11 @@ fn scan_once() {
             if s.n_view > 0 { s.load_us_view / s.n_view } else { 0 }, if s.n_view > 0 { s.check_us / s.n_view } else { 0 },
             if s.n_real > 0 { s.load_us_real / s.n_real } else { 0 }, s.n_vp_fix)
     });
-    log(&line);
+    let (a, p, o) = park::counts();
+    log(&format!("{} | 접어두기 사용중 {} · 접힘 {} · 이동중 {} | 접음 누적 {} · 되살림 {} (실패 {} · 스레드멈춤 {}) · 예외처리 {} (재시도 {}) · 저장분 {:.1}MB | 프로세스 커밋 {:.0}MB",
+        line, a, p, o, park::N_PARK.load(Ordering::Relaxed), park::N_RESTORE.load(Ordering::Relaxed), park::N_RESTORE_FAIL.load(Ordering::Relaxed),
+        park::N_STOP_WORLD.load(Ordering::Relaxed), park::N_VEH.load(Ordering::Relaxed), park::N_VEH_RETRY.load(Ordering::Relaxed),
+        park::N_STORE_BYTES.load(Ordering::Relaxed) as f64 / 1048576.0, commit_mb()));
 }
 
 // ───────── 모드 진입 ─────────
@@ -502,14 +578,21 @@ fn init(host: &StableHost) -> StableMod {
         if let Ok(c) = std::fs::read_to_string(format!(r"{}\sr_core_share.cfg", d)) {
             for l in c.lines() {
                 let l = l.trim();
-                if l.starts_with("share") && l.ends_with('0') { SHARE.store(false, Ordering::SeqCst); }
-                if l.starts_with("diag") && l.ends_with('0') { DIAG_ON.store(false, Ordering::SeqCst); }
+                let (k, val) = match l.split_once('=') { Some((a, b)) => (a.trim(), b.trim()), None => continue };
+                match k {
+                    "share" => SHARE.store(val != "0", Ordering::SeqCst),
+                    "diag" => DIAG_ON.store(val == "1", Ordering::SeqCst),
+                    "park" => PARK_ON.store(val != "0", Ordering::SeqCst),
+                    "park_age_ms" => if let Ok(n) = val.parse::<u64>() { PARK_AGE_MS.store(n.max(1000), Ordering::SeqCst); },
+                    _ => {}
+                }
             }
         }
     }
     let v = host.game_version();
-    log(&format!("INIT sr_core_share 0.1.0 · game {}.{}.{} abi={} · 공유={}", v.major, v.minor, v.patch, host.abi_level(), SHARE.load(Ordering::Relaxed)));
-    host.log(LogLevel::Info, "sr_core_share 0.1.0 (시험)");
+    log(&format!("INIT sr_core_share 0.2.0 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={}", v.major, v.minor, v.patch, host.abi_level(),
+        SHARE.load(Ordering::Relaxed), PARK_ON.load(Ordering::Relaxed), PARK_AGE_MS.load(Ordering::Relaxed), DIAG_ON.load(Ordering::Relaxed)));
+    host.log(LogLevel::Info, "sr_core_share 0.2.0 (시험)");
     let _ = catch_unwind(AssertUnwindSafe(try_install));
     let mut d = StableMod::new(MOD_ID);
     d.set_extension(Ext);

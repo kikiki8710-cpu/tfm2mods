@@ -1,12 +1,12 @@
 [package]
 name = "sr_core_share"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 
-# 시험용(개인 · 2026-12-02): Summoner's Rift(Rin) 의 맵 엔진 사본(core-N.dll)을 「템플릿 공유 + 쓰기 시 복사 뷰」로 대신 올려
-# 실제 메모리를 줄인다. 협곡 dll 의 IAT(LoadLibraryW/GetProcAddress/FreeLibrary)만 바꾼다.
-# 설계·결과 = F:\claude\tfm2\.claude\worktrees\salary-transfer-fee-analysis-1bf168\mods_report\_외부모드_summoners_rift_0.7.4.md §3w
-# build: cargo build --release   /  단독 시험: cargo run --release --bin share_test -- <core.dll> [N]
+# 시험용(개인 · 2026-12-02): Summoner's Rift(Rin) 의 맵 엔진 사본(core-N.dll)을 「템플릿 공유 + 쓰기 시 복사 뷰」로 대신 올리고,
+# 같은 내용 큰 복사는 건너뛰며(실제 RAM), 안 쓰는 엔진 뷰는 접어 둔다(커밋). 협곡 dll 의 IAT 만 바꾼다.
+# 설계·결과 = F:\claude\tfm2\.claude\worktrees\salary-transfer-fee-analysis-1bf168\mods_report\_외부모드_summoners_rift_0.7.4.md §3w~§3y
+# build: cargo build --release   /  단독 시험: share_test <core.dll> [N] · park_test <core.dll> [N] [반복]
 
 [lib]
 crate-type = ["cdylib"]
@@ -14,6 +14,10 @@ crate-type = ["cdylib"]
 [[bin]]
 name = "share_test"
 path = "src/bin/share_test.rs"
+
+[[bin]]
+name = "park_test"
+path = "src/bin/park_test.rs"
 
 [dependencies]
 mod-api-stable = { path = "../sdk_073_stable/mod-api-stable" }
