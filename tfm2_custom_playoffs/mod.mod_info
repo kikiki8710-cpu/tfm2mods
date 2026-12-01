@@ -1,0 +1,15 @@
+{
+  "name": "커스텀 리그 플레이오프",
+  "author": "tfm2mods",
+  "version": "0.2.2",
+  "mod_type": "native",
+  "contains_code": true,
+  "description": "환경 설정의 대회 탭에서 국내 플레이오프와 국제대회의 참가 시드, 대진, 진행 방식을 편집합니다.",
+  "last_updated": "2026-12-01",
+  "dependencies": [
+    {
+      "mod_id": "base",
+      "version": ">=0.7.4, <0.7.5"
+    }
+  ]
+}

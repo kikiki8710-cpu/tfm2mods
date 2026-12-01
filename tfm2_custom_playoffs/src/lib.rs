@@ -1,0 +1,294 @@
+mod format;
+mod native;
+mod season;
+mod tournament;
+mod ui;
+
+use mod_api_stable::{
+    declare_stable_mod, CommandResultV1, LogLevel, RecordKindV1 as Kind, StableCommand, StableHost,
+    StableMod, StableServerCtx, StableServerExtension,
+};
+use season::FixtureTiming;
+use serde_json::Value;
+use std::sync::{Arc, Mutex};
+
+const MOD_ID: &str = "tfm2_custom_playoffs";
+const COMMAND: &str = "apply_custom_playoffs";
+const LIST_COMMAND: &str = "list_custom_playoff_leagues";
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum Target {
+    League(usize),
+    Cup(usize),
+}
+
+#[derive(Clone)]
+struct SavedFormat {
+    format: format::Format,
+    qualifiers: Vec<tournament::CupSeed>,
+    play_in: Option<tournament::PlayIn>,
+    queued: bool,
+}
+
+#[derive(Clone)]
+struct Competition {
+    target: Target,
+    name: String,
+    capacity: u8,
+    saved: Option<SavedFormat>,
+    timing: Timing,
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum Timing {
+    Current,
+    Future,
+    Started,
+    Unscheduled,
+    Unknown,
+}
+
+fn catalog(ctx: &StableServerCtx<'_>, player_team: Option<usize>) -> Vec<Competition> {
+    let preferred = player_team
+        .and_then(|team| ctx.team_get_i64(team, "league_id"))
+        .and_then(|id| usize::try_from(id).ok());
+    let mut entries = vec![];
+    let today = native::Game::open(ctx)
+        .ok()
+        .and_then(|game| game.date())
+        .map(season::Day::native);
+    for kind in [Kind::League, Kind::Tournament] {
+        for id in ctx.record_ids(kind) {
+            let Ok(record) = season::get::<Value>(ctx, kind, id, "") else {
+                continue;
+            };
+            let latest = record
+                .get("competitions")
+                .and_then(Value::as_array)
+                .and_then(|competitions| competitions.last())
+                .and_then(Value::as_u64)
+                .map(|id| id as usize);
+            let name = record
+                .get("full_name")
+                .or_else(|| record.get("name"))
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+                .unwrap_or_else(|| format!("대회 {id}"));
+            let (target, capacity, saved, timing) = match kind {
+                Kind::League => {
+                    let Some(latest) = latest else {
+                        continue;
+                    };
+                    let count =
+                        season::get::<Value>(ctx, Kind::LeagueCompetition, latest, "standings")
+                            .ok()
+                            .and_then(|table| table.as_object().map(|teams| teams.len()))
+                            .unwrap_or(0);
+                    let count = if count >= 2 {
+                        count
+                    } else {
+                        season::regular_season(ctx, latest).map_or(0, |(_, count)| count)
+                    };
+                    let saved =
+                        season::saved_format(ctx, latest, false).map(|format| SavedFormat {
+                            format,
+                            qualifiers: vec![],
+                            play_in: None,
+                            queued: false,
+                        });
+                    let fixtures = today.and_then(|today| {
+                        season::fixture_timing(
+                            ctx,
+                            Kind::LeagueCompetition,
+                            latest,
+                            &["playoffs"],
+                            today,
+                        )
+                    });
+                    let timing = match fixtures {
+                        Some(FixtureTiming::Editable) => Timing::Current,
+                        Some(FixtureTiming::Started) => Timing::Started,
+                        Some(FixtureTiming::Unscheduled) => Timing::Unscheduled,
+                        None => Timing::Unknown,
+                    };
+                    (Target::League(id), count.min(16) as u8, saved, timing)
+                }
+                Kind::Tournament => {
+                    let saved = tournament::current_rule(ctx, id).map(|rule| SavedFormat {
+                        format: rule.format,
+                        qualifiers: rule.entrants,
+                        play_in: rule.play_in,
+                        queued: rule.applied.is_none(),
+                    });
+                    let timing = match (today, latest) {
+                        (Some(today), Some(competition)) => {
+                            let finalized = season::get::<bool>(
+                                ctx,
+                                Kind::TournamentCompetition,
+                                competition,
+                                "finalized",
+                            );
+                            match finalized {
+                                Ok(true) => Timing::Future,
+                                Ok(false) => match season::fixture_timing(
+                                    ctx,
+                                    Kind::TournamentCompetition,
+                                    competition,
+                                    &["group_matches", "tournament_matches"],
+                                    today,
+                                ) {
+                                    Some(FixtureTiming::Editable) => Timing::Current,
+                                    Some(FixtureTiming::Started | FixtureTiming::Unscheduled) => {
+                                        Timing::Future
+                                    }
+                                    None => Timing::Unknown,
+                                },
+                                Err(_) => Timing::Unknown,
+                            }
+                        }
+                        (_, None) => Timing::Future,
+                        _ => Timing::Unknown,
+                    };
+                    (Target::Cup(id), format::MAX_TEAMS, saved, timing)
+                }
+                _ => unreachable!(),
+            };
+            entries.push(Competition {
+                target,
+                name,
+                capacity,
+                saved,
+                timing,
+            });
+        }
+    }
+    entries.sort_by_key(|entry| match entry.target {
+        Target::League(id) => (0, Some(id) != preferred, id),
+        Target::Cup(id) => (
+            1,
+            false,
+            if id == 2 {
+                0
+            } else if id == 3 {
+                1
+            } else {
+                id + 2
+            },
+        ),
+    });
+    entries
+}
+
+struct Request {
+    nonce: u64,
+    target: Target,
+    format: format::Format,
+    qualifiers: Vec<tournament::CupSeed>,
+    play_in: Option<tournament::PlayIn>,
+}
+
+#[derive(Default)]
+struct Bridge {
+    serial: u64,
+    pending: Option<Request>,
+    reply: Option<(Target, Result<String, String>)>,
+    catalog: Option<Vec<Competition>>,
+    progression_error: Option<String>,
+}
+
+struct Server(Arc<Mutex<Bridge>>);
+
+impl Server {
+    fn progress(&self, ctx: &mut StableServerCtx<'_>) {
+        let result = tournament::refresh(ctx).and(season::refresh(ctx)).err();
+        self.0
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .progression_error = result;
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        native::unload_cups();
+    }
+}
+
+impl StableServerExtension for Server {
+    fn on_server_start(&self, ctx: &mut StableServerCtx<'_>) {
+        native::reset_cups();
+        *self.0.lock().unwrap_or_else(|error| error.into_inner()) = Bridge::default();
+        self.progress(ctx);
+    }
+
+    fn before_management_tick(&self, ctx: &mut StableServerCtx<'_>) {
+        self.progress(ctx);
+    }
+    fn after_management_tick(&self, ctx: &mut StableServerCtx<'_>) {
+        self.progress(ctx);
+    }
+
+    fn handle_command(
+        &self,
+        ctx: &mut StableServerCtx<'_>,
+        cmd: &StableCommand<'_>,
+    ) -> CommandResultV1 {
+        let player_team = || {
+            cmd.sender_team_id
+                .or_else(|| cmd.sender_player_id.and_then(|id| ctx.player_team_id(id)))
+        };
+        if cmd.command == LIST_COMMAND {
+            let roster = catalog(ctx, player_team());
+            self.0
+                .lock()
+                .unwrap_or_else(|error| error.into_inner())
+                .catalog = Some(roster);
+            return CommandResultV1::Handled;
+        }
+        if cmd.command != COMMAND {
+            return CommandResultV1::Pass;
+        }
+        let team = player_team();
+        let nonce: Option<u64> = std::str::from_utf8(cmd.payload)
+            .ok()
+            .and_then(|text| text.parse().ok());
+        let request = {
+            let mut bridge = self.0.lock().unwrap_or_else(|error| error.into_inner());
+            bridge
+                .pending
+                .take_if(|request| Some(request.nonce) == nonce)
+        };
+        if let Some(request) = request {
+            let result = match request.target {
+                Target::League(id) => season::apply(ctx, id, request.format),
+                Target::Cup(id) => {
+                    tournament::apply(ctx, id, request.format, request.qualifiers, request.play_in)
+                }
+            };
+            let refreshed = result.is_ok().then(|| catalog(ctx, team));
+            let mut bridge = self.0.lock().unwrap_or_else(|error| error.into_inner());
+            if refreshed.is_some() {
+                bridge.catalog = refreshed;
+            }
+            bridge.reply = Some((request.target, result));
+        }
+        CommandResultV1::Handled
+    }
+}
+
+fn init(host: &StableHost) -> StableMod {
+    let mut module = StableMod::new(MOD_ID);
+    let version = host.game_version();
+    if (version.major, version.minor, version.patch) == (0, 7, 4) {
+        let bridge = Arc::new(Mutex::new(Bridge::default()));
+        module.set_extension(ui::Editor::new(bridge.clone()));
+        module.set_server_extension(Server(bridge));
+        host.log(
+            LogLevel::Info,
+            concat!("tfm2_custom_playoffs ", env!("CARGO_PKG_VERSION")),
+        );
+    }
+    module
+}
+
+declare_stable_mod!(init);

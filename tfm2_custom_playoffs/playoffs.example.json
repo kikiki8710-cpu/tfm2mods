@@ -1,0 +1,16 @@
+{
+  "type": "knockout",
+  "bracket": {
+    "seeds": 6,
+    "matches": [
+      { "round": 1, "slots": [{ "seed": 3 }, { "seed": 5 }], "best_of": 3 },
+      { "round": 1, "slots": [{ "seed": 4 }, { "seed": 6 }], "best_of": 3 },
+      { "round": 2, "slots": [{ "seed": 1 }, { "winner": 2 }], "best_of": 5 },
+      { "round": 2, "slots": [{ "seed": 2 }, { "winner": 1 }], "best_of": 5 },
+      { "round": 3, "slots": [{ "winner": 3 }, { "winner": 4 }], "best_of": 5 },
+      { "round": 3, "slots": [{ "loser": 3 }, { "loser": 4 }], "best_of": 5 },
+      { "round": 4, "slots": [{ "loser": 5 }, { "winner": 6 }], "best_of": 5 },
+      { "round": 5, "slots": [{ "winner": 5 }, { "winner": 7 }], "best_of": 5 }
+    ]
+  }
+}

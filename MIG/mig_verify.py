@@ -22,6 +22,7 @@ MIGD = os.path.join(ROOT, 'MIG')
 MAND = os.path.join(MIGD, 'manifest')
 GAME_EXE = r'C:\Program Files (x86)\Steam\steamapps\common\Teamfight Manager2\TeamfightManager2.exe'
 RVA_LO, RVA_HI = 0x80000, 0x4800000   # .text + RVA vtable(.rdata ~0x34e6a20) 포함
+RVA_LO_MOD = {'tfm2_custom_playoffs': 0x50000}  # chrono ADD_DAYS starts at 0x54f20 in 0.7.4
 # 모드별 상한 확장 — 전투 실험실은 .data 전역(AI 팩토리 슬롯·오라클 표식·관전 플래그 0x57xxxxx~0x58xxxxx)을 직접 읽고 쓴다(0.7.4 .data = 0x5716000~0x5809b98).
 #   전역 상한을 올리면 다른 모드의 비주소 상수가 잡히므로 모드 한정. 0x5900000 미만 = SizeOfImage 상수(GAME_IMAGE_SIZE)는 안 잡는다.
 RVA_HI_MOD = {'tfm2_battle_lab': 0x5900000}
@@ -47,6 +48,7 @@ MODS = [
                       #   게임 크기 게이트 2곳(app/src/setup.rs EXE_SIZE·lab/src/main.rs EXPECT_SIZE)은 env.py 버전 게이트가 잡는다
   'tfm2_inhibitor',   # 2026-11-27 편입 — 롤식 억제기(stable 껍데기 + exe RE 진입 훅 5·헬퍼 직접 호출 4·.rdata vtable 1) · 구조체 오프셋 다수 = 매니페스트 offsets
                       #   ⚠헬퍼 4개(CLONE·ADD_ENTITY·ADD_BUFF·RECALC)는 모드가 프롤로그 검증 없이 호출 → 핫픽스면 끄고 시작 · 문서 REPORT\tfm2_inhibitor\02
+  'tfm2_custom_playoffs',  # 2026-12-01 편입. 경기 등록, 국제대회 대진 생성, 게임 드롭다운.
 ]
 # 제외 모드 매니페스트는 manifest\ 에 보존(값 = 마지막 마이그 버전). 재개 시 여기 다시 넣고 check.
 EXCLUDED_MODS = ['tfm2_ai_adjust', 'tfm2_item_tactics', 'tfm2_banpick_order', 'tfm2_banpick_illust', 'tfm2_draft_overlay',
@@ -57,7 +59,7 @@ SKIP_DIRS = {'target', '_archive', 'backup_0.2.26', 'release', '_classic_058', '
 
 
 # 빌드에 들어가는 하위 폴더만 보는 모드. 그 밖(_tmp 의 옛 버전 사본·host 시제품·실험 크레이트)은 구버전 RVA 라 매니페스트 오염원.
-SRC_SUBDIRS = {'tfm2_battle_lab': ['app/src', 'lab/src']}
+SRC_SUBDIRS = {'tfm2_battle_lab': ['app/src', 'lab/src'], 'tfm2_custom_playoffs': ['src']}
 
 
 def sources(mod):
@@ -165,7 +167,7 @@ def extract(mod, exclude=None):
                 cur_const, const_line = m.group(1), i
             for h in HEXP.finditer(line):
                 v = int(h.group(1), 16)
-                if not (RVA_LO <= v < RVA_HI_MOD.get(mod, RVA_HI)):
+                if not (RVA_LO_MOD.get(mod, RVA_LO) <= v < RVA_HI_MOD.get(mod, RVA_HI)):
                     continue
                 e = found.setdefault(v, {'locs': [], 'name': None})
                 e['locs'].append(rel + ':' + str(i + 1))

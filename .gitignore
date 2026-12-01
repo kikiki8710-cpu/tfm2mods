@@ -227,6 +227,18 @@ sylas/.gemini_key
 # AI 함수 원본 비교 검증 모드 (2026-10-18)
 !/tfm2_ai_analysis_verify/
 
+# 커스텀 대회 규칙
+!/tfm2_custom_playoffs/
+/tfm2_custom_playoffs/*
+!/tfm2_custom_playoffs/.gitignore
+!/tfm2_custom_playoffs/build.ps1
+!/tfm2_custom_playoffs/Cargo.toml
+!/tfm2_custom_playoffs/Cargo.lock
+!/tfm2_custom_playoffs/mod.mod_info
+!/tfm2_custom_playoffs/playoffs.example.json
+!/tfm2_custom_playoffs/README.md
+!/tfm2_custom_playoffs/src/
+
 # 억제기 모드 (2026-11-26 신설) — 소스·도구·게임 에셋(s/)·그림 최종본·생성 지시문만.
 #   빌드 산출물(target/)·Codex 샌드박스용 파이썬 사본(art/py310 46MB)·생성 원본(raw/)은 뺀다.
 !/tfm2_inhibitor/

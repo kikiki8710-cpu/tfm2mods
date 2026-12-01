@@ -23,6 +23,7 @@ CLAUDE.md §1 활성 + MIGRATION §7 표에 등재. 패치마다 migrate_rva.py 
 ★**2026-07-22 유저 지시: 패치 마이그 대상 = ~~아래 8종~~ 한정.** → ★**정정(2026-08-07): `tfm2_fog_damage_fix` 폐기(게임 공식 패치가 동일 문제 수정 — 유저 확인) = 마이그 대상 7종.** (종전 T1 ~~`tfm2_item_editor`·`tfm2_scrim`~~=마이그 대상 제외→T4 동결. `tfm2_mod_scroll_fix`·`tfm2_comptest_unlock` 등 그 외도 제외.)
 | MOD_ID | 역할 | 하드코딩 RVA 의존 / 비고 |
 |---|---|---|
+| `tfm2_custom_playoffs` | 국내 플레이오프와 국제대회 플레이인·본선 편집 | **v0.2.2 / 게임 0.7.4**. 경기 등록, 국제대회 대진 생성, 게임 드롭다운. 마이그레이션 정본은 `MIG/manifest/tfm2_custom_playoffs.json`. |
 | `tfm2_ai_adjust` | AI 판단 config 인게임 편집 모드(설정편집기.exe 동봉). 활성훅=retreat 진입캡처/condgate/movepri/fc59a0 | 有(judge RVA 다수 + disc19/oi_* byte-patch — MIGRATION §7 표) |
 | `tfm2_item_tactics` | 개인전술 모드템 주입(관전 팀 실주입·자연 빌드업) | 有(BUY_ITEM 0x1f01090 계열·로더 체인후킹). 정본=`MEM\tfm2-item-slot-count.md` §2c |
 | `community_reaction_mod` | 커뮤 반응 + 경기 하이라이트 수집·플옵/국제전 인식 | SDK+ClientDatabase raw 오프셋(패치마다 재도출). ⚠실 로드경로=워크샵 content\3009300\3738958482 dll(게임 mods\폴더=출력전용) |

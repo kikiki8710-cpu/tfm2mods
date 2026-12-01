@@ -1,0 +1,357 @@
+use crate::format::{Bracket, Format, Seed};
+use crate::native::Game;
+use crate::season::{self, get, load_match, CupSchedule, Day, Schedule};
+use mod_api_stable::{RecordKindV1 as Kind, StableServerCtx};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BTreeSet};
+
+const RULE_PREFIX: &str = "cup_rules.v1.";
+pub const MAX_CUP_ENTRANTS: Seed = 24;
+pub const MAX_PLAY_IN_TEAMS: Seed = 8;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum CupSeed {
+    Default(Seed),
+    League { id: usize, rank: Seed },
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Rule {
+    pub format: Format,
+    pub entrants: Vec<CupSeed>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub play_in: Option<PlayIn>,
+    pub applied: Option<usize>,
+    pub skip: Option<usize>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct PlayIn {
+    pub bracket: Bracket,
+    pub main_seed: Seed,
+}
+
+impl PlayIn {
+    pub fn validate(&self, main_teams: Seed) -> Result<(), String> {
+        self.bracket.validate()?;
+        if !(2..=MAX_PLAY_IN_TEAMS).contains(&self.bracket.seeds)
+            || !(1..=main_teams).contains(&self.main_seed)
+        {
+            return Err("플레이인 참가 팀 수 또는 본선 진출 자리를 확인하세요.".into());
+        }
+        Ok(())
+    }
+
+    pub fn direct_index(&self, seed: Seed) -> Option<usize> {
+        (seed != self.main_seed).then(|| usize::from(seed - 1) - usize::from(seed > self.main_seed))
+    }
+}
+
+pub fn entrant_count(format: &Format, play_in: Option<&PlayIn>) -> usize {
+    usize::from(format.entrants())
+        + play_in.map_or(0, |stage| {
+            usize::from(stage.bracket.seeds.saturating_sub(1))
+        })
+}
+
+impl Rule {
+    fn validate(&self) -> Result<(), String> {
+        self.format.validate()?;
+        if let Some(play_in) = &self.play_in {
+            play_in.validate(self.format.entrants())?;
+        }
+        let count = entrant_count(&self.format, self.play_in.as_ref());
+        if self.entrants.len() != count
+            || self.entrants.iter().collect::<BTreeSet<_>>().len() != count
+            || self.entrants.iter().any(|seed| match seed {
+                CupSeed::Default(index) => !(1..=MAX_CUP_ENTRANTS).contains(index),
+                CupSeed::League { rank, .. } => !(1..=16).contains(rank),
+            })
+        {
+            return Err("국제대회 참가 시드를 중복 없이 지정하세요.".into());
+        }
+        Ok(())
+    }
+}
+
+pub fn current_rule(ctx: &StableServerCtx<'_>, id: usize) -> Option<Rule> {
+    serde_json::from_str(&ctx.save_get_string(&format!("{RULE_PREFIX}{id}"))?).ok()
+}
+
+fn store_rule(ctx: &mut StableServerCtx<'_>, id: usize, rule: &Rule) -> Result<(), String> {
+    let key = format!("{RULE_PREFIX}{id}");
+    if serde_json::to_string(rule).is_ok_and(|json| ctx.save_set_string(&key, &json)) {
+        Ok(())
+    } else {
+        Err("국제대회 설정을 세이브에 기록하지 못했습니다.".into())
+    }
+}
+
+fn cup_type(ctx: &StableServerCtx<'_>, tournament: usize) -> Result<u8, String> {
+    match get::<String>(ctx, Kind::Tournament, tournament, "ty")?.as_str() {
+        "Masters" => Ok(0),
+        "Champions" => Ok(1),
+        "ChallengersEastern" => Ok(2),
+        "ChallengersWestern" => Ok(3),
+        _ => Err("이 국제대회 유형의 일정을 읽을 수 없습니다.".into()),
+    }
+}
+
+fn latest_competition(
+    ctx: &StableServerCtx<'_>,
+    tournament: usize,
+) -> Result<Option<usize>, String> {
+    let competitions: Vec<usize> = get(ctx, Kind::Tournament, tournament, "competitions")?;
+    Ok(competitions.last().copied())
+}
+
+fn regular_positions(ctx: &StableServerCtx<'_>, competition: usize) -> Result<Vec<usize>, String> {
+    let standings: BTreeMap<usize, BTreeMap<String, i64>> =
+        get(ctx, Kind::LeagueCompetition, competition, "standings")?;
+    let mut standings: Vec<_> = standings.into_iter().collect();
+    standings.sort_by_key(|(id, row)| {
+        let value = |field| row.get(field).copied().unwrap_or(0);
+        (
+            Reverse(value("win")),
+            Reverse(value("set_win") - value("set_lose")),
+            *id,
+        )
+    });
+    Ok(standings.into_iter().map(|(id, _)| id).collect())
+}
+
+fn additional_seed(ctx: &StableServerCtx<'_>, league: usize, rank: Seed) -> Result<usize, String> {
+    let ids: Vec<usize> = get(ctx, Kind::League, league, "competitions")?;
+    for competition in ids.into_iter().rev() {
+        if !get::<bool>(ctx, Kind::LeagueCompetition, competition, "finalized")? {
+            continue;
+        }
+        let regular = regular_positions(ctx, competition)?;
+        let ids: Vec<usize> = get(ctx, Kind::LeagueCompetition, competition, "playoffs")?;
+        let mut last_results = BTreeMap::new();
+        for id in ids {
+            let (game, _) = load_match(ctx, id)?;
+            let Some(end) = game.running_state.get("End") else {
+                continue;
+            };
+            for (field, won) in [("winner", true), ("loser", false)] {
+                if let Some(team) = end.get(field).and_then(Value::as_u64) {
+                    let key = (game.date.clone(), won);
+                    let slot = last_results
+                        .entry(team as usize)
+                        .or_insert_with(|| key.clone());
+                    if *slot < key {
+                        *slot = key;
+                    }
+                }
+            }
+        }
+        let mut positions: Vec<_> = regular.iter().enumerate().collect();
+        positions.sort_by(|(index_a, a), (index_b, b)| {
+            last_results
+                .get(b)
+                .cmp(&last_results.get(a))
+                .then_with(|| index_a.cmp(index_b))
+        });
+        if let Some((_, team)) = positions.get(usize::from(rank) - 1) {
+            return Ok(**team);
+        }
+    }
+    Err(format!(
+        "리그 {league}의 {rank}위 팀이 아직 확정되지 않았습니다."
+    ))
+}
+
+fn cup_roster(
+    ctx: &StableServerCtx<'_>,
+    team_seeds: &Value,
+) -> Result<Vec<(usize, Seed, usize)>, String> {
+    let mut roster = vec![];
+    let seeds = team_seeds
+        .as_object()
+        .ok_or("국제대회 참가 시드를 읽을 수 없습니다.")?;
+    for (team, seed) in seeds {
+        let team: usize = team
+            .parse()
+            .map_err(|_| "국제대회의 팀 ID를 읽을 수 없습니다.")?;
+        let rank = seed
+            .as_u64()
+            .and_then(|rank| Seed::try_from(rank).ok())
+            .ok_or("국제대회 시드를 읽을 수 없습니다.")?;
+        let league = ctx
+            .team_get_i64(team, "league_id")
+            .and_then(|id| usize::try_from(id).ok())
+            .unwrap_or(usize::MAX);
+        roster.push((team, rank, league));
+    }
+    roster.sort_by_key(|&(team, rank, league)| (rank, league, team));
+    Ok(roster)
+}
+
+fn resolve_entrants(
+    ctx: &StableServerCtx<'_>,
+    team_seeds: &Value,
+    selections: &[CupSeed],
+) -> Result<Vec<(usize, Seed)>, String> {
+    let stock = cup_roster(ctx, team_seeds)?;
+    let mut seen = BTreeSet::new();
+    let mut result = vec![];
+    // Explicit selections take priority over automatic stock berths.
+    for selection in selections {
+        let participant = match *selection {
+            CupSeed::League { id, rank } => {
+                let team = match stock
+                    .iter()
+                    .find(|&&(_, place, league)| league == id && place == rank)
+                {
+                    Some(&(team, _, _)) => team,
+                    None => additional_seed(ctx, id, rank)?,
+                };
+                if !seen.insert(team) {
+                    return Err("같은 팀을 국제대회에 두 번 배정했습니다.".into());
+                }
+                Some((team, rank))
+            }
+            CupSeed::Default(_) => None,
+        };
+        result.push(participant);
+    }
+    for (selection, participant) in selections.iter().zip(&mut result) {
+        if let CupSeed::Default(index) = selection {
+            let pick = stock
+                .get(usize::from(*index) - 1)
+                .filter(|&&(team, _, _)| !seen.contains(&team))
+                .or_else(|| stock.iter().find(|&&(team, _, _)| !seen.contains(&team)))
+                .ok_or(
+                    "게임 기본 진출팀이 부족합니다. 참가팀 탭에서 리그와 순위를 추가로 지정하세요.",
+                )?;
+            seen.insert(pick.0);
+            *participant = Some((pick.0, pick.1));
+        }
+    }
+    Ok(result.into_iter().flatten().collect())
+}
+
+fn try_schedule(
+    ctx: &mut StableServerCtx<'_>,
+    id: usize,
+    rule: &Rule,
+) -> Result<Option<(usize, String)>, String> {
+    let Some(competition) = latest_competition(ctx, id)? else {
+        return Ok(None);
+    };
+    if Some(competition) == rule.skip || Some(competition) == rule.applied {
+        return Ok(None);
+    }
+    let record: Value = get(ctx, Kind::TournamentCompetition, competition, "")?;
+    if record.get("finalized").and_then(Value::as_bool) != Some(false) {
+        return Ok(None);
+    }
+    let mut old = vec![];
+    for field in ["group_matches", "tournament_matches"] {
+        let ids = record
+            .get(field)
+            .and_then(Value::as_array)
+            .ok_or("국제대회 경기 목록을 읽을 수 없습니다.")?;
+        for id in ids {
+            let id = id.as_u64().ok_or("국제대회 경기 ID를 읽을 수 없습니다.")?;
+            old.push(load_match(ctx, id as usize)?);
+        }
+    }
+    if old.is_empty() {
+        return Ok(None);
+    }
+    let game = Game::open(ctx)?;
+    let today = Day::native(game.date().ok_or("현재 게임 날짜를 읽을 수 없습니다.")?);
+    if old
+        .iter()
+        .any(|(game, _)| !game.editable() || Day::read(&game.date).is_none_or(|date| date <= today))
+    {
+        return Ok(None);
+    }
+    let final_day = game
+        .cup_deadline(cup_type(ctx, id)?)
+        .map(Day::native)
+        .or_else(|| {
+            old.iter()
+                .filter_map(|(game, _)| Day::read(&game.date))
+                .max()
+        })
+        .ok_or("국제대회 결승일을 확인할 수 없습니다.")?;
+    let original = season::original_cup_seeds(ctx, competition);
+    let seeds = original
+        .as_ref()
+        .or_else(|| record.get("team_seeds"))
+        .ok_or("국제대회 참가 시드를 읽을 수 없습니다.")?;
+    let entrants = resolve_entrants(ctx, seeds, &rule.entrants)?;
+    let schedule = Schedule {
+        competition,
+        old,
+        earliest: today,
+        cup: Some(CupSchedule {
+            record,
+            final_day,
+            entrants,
+            play_in: rule.play_in.clone(),
+        }),
+    };
+    let message = season::apply_schedule(ctx, &game, schedule, rule.format.clone())?;
+    Ok(Some((competition, message)))
+}
+
+pub fn apply(
+    ctx: &mut StableServerCtx<'_>,
+    id: usize,
+    format: Format,
+    entrants: Vec<CupSeed>,
+    play_in: Option<PlayIn>,
+) -> Result<String, String> {
+    cup_type(ctx, id)?;
+    let mut rule = Rule {
+        format,
+        entrants,
+        play_in,
+        applied: None,
+        skip: None,
+    };
+    rule.validate()?;
+    let message = match try_schedule(ctx, id, &rule)? {
+        Some((competition, message)) => {
+            rule.applied = Some(competition);
+            message
+        }
+        None => {
+            // A competition that already started is left playable while the next edition is queued.
+            if let Some(comp) = latest_competition(ctx, id)? {
+                let finished: bool = get(ctx, Kind::TournamentCompetition, comp, "finalized")?;
+                if finished {
+                    rule.skip = Some(comp);
+                }
+            }
+            "국제대회 규칙을 저장했습니다. 새 대진이 생성되면 자동 적용됩니다.".into()
+        }
+    };
+    store_rule(ctx, id, &rule)?;
+    Ok(message)
+}
+
+pub fn refresh(ctx: &mut StableServerCtx<'_>) -> Result<(), String> {
+    let keys = ctx.save_keys();
+    for id in keys
+        .iter()
+        .filter_map(|key| key.strip_prefix(RULE_PREFIX)?.parse::<usize>().ok())
+    {
+        let Some(mut rule) = current_rule(ctx, id) else {
+            continue;
+        };
+        rule.validate()?;
+        if let Some((competition, _)) = try_schedule(ctx, id, &rule)? {
+            rule.applied = Some(competition);
+            rule.skip = None;
+            store_rule(ctx, id, &rule)?;
+        }
+    }
+    Ok(())
+}

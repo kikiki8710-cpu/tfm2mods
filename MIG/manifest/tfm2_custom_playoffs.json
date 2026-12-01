@@ -1,0 +1,230 @@
+{
+ "mod": "tfm2_custom_playoffs",
+ "game_ver": "0.7.4",
+ "build": "tfm2_custom_playoffs/build.ps1 -Test -GameDir <TFM2 설치 폴더> (stable SDK, 잠금된 Cargo 의존성)",
+ "notes": [
+  "v0.2.2 / 게임 0.7.4 최초 릴리스. 0.7.4 exe SHA256 C74955E11F4845F93DCB73F90C5CDD442615AC72F40ED642A1FDEB5F41DEF01E.",
+  "새 버전에서 native.rs의 IMAGE_STAMP·IMAGE_SIZE, SDK base_version 게이트, mod.mod_info의 base 의존성 범위를 함께 갱신한다. PE 타임스탬프와 SizeOfImage는 RVA가 아니다.",
+  "CUP_DRAW_CALL은 국제대회 기본 추첨의 단일 CALL이다. rel32 대상이 CUP_DRAW인지 확인하고 이동한 두 주소에 맞춰 STOCK_CUP_CALL의 5바이트를 갱신한다.",
+  "MATCH_GET·MATCH_SET과 UI_STATE_GET은 stable SDK 콜백 테이블 슬롯으로 확인한다. UI_FIND와 DROPDOWN_SET은 게임 기본 드롭다운의 경로 조회와 항목 주입이다. 원시 버퍼는 게임과 같은 프로세스 힙에서 할당한다.",
+  "DROPDOWN_SET은 ui_kit의 DD_SETOPT_RVA와 주소를 공유한다. 새 버전에서 두 모듈을 함께 대조한다.",
+  "런타임 검증은 이미 진행 중인 커리어의 국내 대진 적용, 국제 플레이인 우승팀의 본선 진출, 게임 드롭다운 선택·스크롤, 저장 후 재로드로 한다. 0.7.4의 결과는 tfm2 작업 저장소 mods_report/tfm2_custom_playoffs/02_구현정보.md 참조."
+ ],
+ "offsets": [
+  {
+   "name": "PE image identity",
+   "value": "stamp 0x6b065ac0 / SizeOfImage 0x5a31000",
+   "ver": "0.7.4",
+   "src": "src/native.rs:12",
+   "verify": "PE COFF TimeDateStamp 및 OptionalHeader SizeOfImage를 확인한다."
+  },
+  {
+   "name": "stable client host state의 UI root",
+   "value": "0x70",
+   "ver": "0.7.4",
+   "src": "src/native.rs:90",
+   "verify": "UI_STATE_GET의 root 로드와 UI_FIND 호출 인자를 확인한다."
+  },
+  {
+   "name": "UI Node runner",
+   "value": "0x230",
+   "ver": "0.7.4",
+   "src": "src/native.rs:102",
+   "verify": "UI_STATE_GET의 노드 runner 로드 및 타입 검사로 확인한다."
+  },
+  {
+   "name": "DropdownRunner 옵션 원소 ABI",
+   "value": "size 0xf8 / icon 0xd0 / String 0xe0",
+   "ver": "0.7.4",
+   "src": "src/native.rs:57",
+   "verify": "DROPDOWN_SET의 이전 원소 해제 루프 stride와 문자열 cap·ptr·len을 대조한다."
+  },
+  {
+   "name": "stable server host state의 Database",
+   "value": "0x10",
+   "ver": "0.7.4",
+   "src": "src/native.rs:227",
+   "verify": "MATCH_GET·MATCH_SET이 쓰는 stable 서버 state의 DB 포인터를 확인한다."
+  },
+  {
+   "name": "Database 경기 테이블",
+   "value": "0x17af8",
+   "ver": "0.7.4",
+   "src": "src/native.rs:9",
+   "verify": "MATCH_LOOKUP 호출 인자와 MATCH_INSERT의 테이블 참조를 대조한다."
+  },
+  {
+   "name": "Database 다음 경기 ID",
+   "value": "0x17b28",
+   "ver": "0.7.4",
+   "src": "src/native.rs:10",
+   "verify": "MATCH_INSERT에서 경기 ID 읽기와 증가를 대조한다."
+  },
+  {
+   "name": "Database 현재 날짜",
+   "value": "0x180c0",
+   "ver": "0.7.4",
+   "src": "src/native.rs:11",
+   "verify": "서버 일정 경로의 날짜 로드와 chrono 날짜 레이아웃을 대조한다."
+  },
+  {
+   "name": "Database 연도 일정 목록",
+   "value": "0x17bf8",
+   "ver": "0.7.4",
+   "src": "src/native.rs:14",
+   "verify": "cup_deadline이 읽는 연도 연결 목록, 연도·일정 벡터 오프셋과 32바이트 이벤트 엔트리의 태그를 확인한다."
+  },
+  {
+   "name": "MatchInfo 템플릿과 경기 필드",
+   "value": "size 0xa0 / teams 0x28, 0x48 / need_win 0x88 / date 0x90 / time 0x94",
+   "ver": "0.7.4",
+   "src": "src/native.rs:168",
+   "verify": "MATCH_INSERT가 받는 경기 구조체와 MATCH_LOOKUP이 반환하는 템플릿을 대조한다. TeamSource 태그 0~3도 확인한다."
+  }
+ ],
+ "entries": [
+  {
+   "name": "ADD_DAYS",
+   "value": "0x54f20",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:8"
+   ],
+   "sect": ".text",
+   "bytes": "565755534883ec284189ca41",
+   "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
+   "note": "chrono NaiveDate + Days. 일반 RVA 하한(0x80000)보다 낮아 모드별 하한에 포함한다."
+  },
+  {
+   "name": "UI_FIND",
+   "value": "0x1e42f0",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:18"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575348",
+   "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
+   "note": "state_get_json이 호출하는 노드 경로 조회 함수. 경로 요소는 ptr·len 쌍이다."
+  },
+  {
+   "name": "DROPDOWN_SET",
+   "value": "0x217080",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:19"
+   ],
+   "sect": ".text",
+   "bytes": "55415741565657534883ec58",
+   "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
+   "note": "실제 DropdownRunner 항목 교체 함수. 선택 인덱스 저장과 옵션 벡터 교체를 함께 확인한다."
+  },
+  {
+   "name": "MATCH_LOOKUP",
+   "value": "0x86ae90",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:6"
+   ],
+   "sect": ".text",
+   "bytes": "5648837918000f849f000000",
+   "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
+   "note": "경기 테이블과 경기 ID로 대기 경기 템플릿을 읽는 내부 함수."
+  },
+  {
+   "name": "CUP_DRAW_CALL",
+   "value": "0x131e571",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/native.rs:15"
+   ],
+   "sect": ".text",
+   "bytes": "e84a0a4a0090488b85480e00",
+   "method": "호출자 함수와 원래 대상 CUP_DRAW를 식별한 뒤 CALL rel32와 STOCK_CUP_CALL을 대조한다.",
+   "note": "국제대회 추첨 호출 한 곳. 처음 5바이트가 STOCK_CUP_CALL 런타임 가드다."
+  },
+  {
+   "name": "MATCH_INSERT",
+   "value": "0x13d9a20",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:7"
+   ],
+   "sect": ".text",
+   "bytes": "5657534881ec600100004889",
+   "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
+   "note": "경기 ID 할당, 테이블 삽입 및 다음 ID 증가를 수행한다."
+  },
+  {
+   "name": "CUP_DRAW",
+   "value": "0x17befc0",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:16"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
+   "note": "CUP_DRAW_CALL이 원래 호출하는 국제대회 추첨 함수."
+  },
+  {
+   "name": "UI_STATE_GET",
+   "value": "0x34a0490",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:21"
+   ],
+   "sect": ".text",
+   "bytes": "5541565657534881ecf00000",
+   "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
+   "note": "stable UiVtableV1.state_get_json 콜백. dropdown의 selected_item을 반환하는 분기를 확인한다."
+  },
+  {
+   "name": "MATCH_GET",
+   "value": "0x354c100",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:4"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
+   "note": "stable ServerVtableV1.record_get_json 콜백."
+  },
+  {
+   "name": "MATCH_SET",
+   "value": "0x354ccc0",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:5"
+   ],
+   "sect": ".text",
+   "bytes": "55415741564154565753b800",
+   "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
+   "note": "stable ServerVtableV1.record_set_json 콜백."
+  },
+  {
+   "name": "UI_VTABLE",
+   "value": "0x43734b8",
+   "ver": "0.7.4",
+   "kind": "RDATA_TABLE",
+   "locs": [
+    "src/native.rs:20"
+   ],
+   "sect": ".rdata",
+   "bytes": "b800000000000000b0d84943",
+   "method": "stable UI 초기화의 테이블 포인터와 state_get_json 슬롯 대상 대조.",
+   "note": "stable ClientCtxV1.ui가 가리키는 테이블. state_get_json 슬롯은 UI_STATE_GET이어야 한다."
+  }
+ ]
+}
