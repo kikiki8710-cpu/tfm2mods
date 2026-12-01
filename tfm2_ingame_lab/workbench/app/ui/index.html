@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFM2 전투 실험실</title>
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<header>
+  <button id="native" class="quiet" hidden>← 스킬 실험실</button>
+  <h1>전투 실험실</h1>
+  <nav aria-label="전투 실험실">
+    <button data-tab="replay" class="on" aria-current="page">리플레이</button>
+    <button data-tab="custom">임의 경기</button>
+    <button data-tab="rules">규칙 <b id="ruleN">0</b></button>
+    <button data-tab="skill">규칙 적용 스킬</button>
+  </nav>
+  <div class="header-tools">
+    <span id="activity" role="status" hidden>계산 중</span>
+    <button id="modsBtn">적용할 모드 <b id="modN">0</b></button>
+    <select id="lang" title="Language / 언어"><option value="ko">한국어</option><option value="en">English</option></select>
+  </div>
+</header>
+<div id="source">
+  <label for="save">세이브</label><select id="save"></select>
+  <button id="reload" class="quiet" title="세이브·모드 목록 다시 읽기">새로 고침</button>
+  <span id="sourceStatus" role="status"></span>
+</div>
+<main>
+  <section id="side">
+    <div id="tab-replay" class="tab"></div>
+    <div id="tab-custom" class="tab" hidden></div>
+    <div id="tab-skill" class="tab" hidden></div>
+    <div id="tab-rules" class="tab" hidden></div>
+  </section>
+  <section id="view">
+    <canvas id="cv" tabindex="0" aria-label="전투 지도"></canvas>
+    <div id="welcome"><h2></h2><p></p></div>
+    <div id="busy" hidden><div class="spin"></div><div id="busyT"></div><div id="busyBar" hidden><i></i></div><div id="busyS" class="dim"></div></div>
+    <div id="hud"><span id="score"></span><span id="recordedScore"></span><span id="clock"></span></div>
+    <div id="viewTools">
+      <button id="inspector" aria-expanded="false" aria-controls="info">경기 분석</button>
+      <button id="branch" hidden>이 경기 편집</button>
+    </div>
+    <div id="bar">
+      <div class="timeline">
+        <input id="seek" type="range" min="0" max="0" value="0" aria-label="재생 위치">
+        <label class="tk" title="틱 번호를 적고 Enter">틱 <input id="tickIn" type="number" min="0" value="0"><span id="tickMax" class="dim"></span></label>
+      </div>
+      <div class="transport">
+      <button class="step" data-n="-60" title="1초 뒤로 (Shift+←)">−60</button><button class="step" data-n="-1" title="1틱 뒤로 (←)">◀ 1틱</button>
+      <button id="play" title="재생/멈춤 (스페이스)">재생</button>
+      <button class="step" data-n="1" title="1틱 앞으로 (→)">1틱 ▶</button><button class="step" data-n="60" title="1초 앞으로 (Shift+→)">+60</button>
+      <select id="speed"><option value="1">1배</option><option value="2">2배</option><option value="4">4배</option><option value="8">8배</option><option value="0.25">1/4배</option><option value="0.1">1/10배</option></select>
+      <label><input type="checkbox" id="follow"> 선택 따라가기</label>
+      </div>
+      <span id="rngs" title="고른 선수(배치 화면에서는 시전자)의 사거리. 상대 챔피언의 중심이 원 안에 들어오면 닿습니다."><span class="dim">사거리</span><label style="color:#f2c14e"><input type="checkbox" class="rng" value="0">평타</label><label style="color:#7ed492"><input type="checkbox" class="rng" value="1">스킬1</label><label style="color:#7ab4ff"><input type="checkbox" class="rng" value="2">스킬2</label><label style="color:#ff8fe0"><input type="checkbox" class="rng" value="3">궁</label></span>
+      <span id="msg" role="status"></span>
+    </div>
+  </section>
+  <section id="info" hidden aria-label="경기 분석">
+    <div class="inspector-head"><h2>경기 분석</h2><button id="closeInfo" aria-label="경기 분석 닫기">×</button></div>
+    <label class="player-pick" for="players">선수</label>
+    <select id="players"></select>
+    <div id="playerHealth" class="dim"></div>
+    <div class="inspector-tabs"><button data-info="why" class="on">판단 이유</button><button data-info="events">사건</button></div>
+    <div id="why" class="dim">선수를 고르고 「판단 기록」을 켠 경기에서 볼 수 있습니다.</div><div id="events" hidden></div>
+  </section>
+</main>
+<dialog id="modsDlg">
+  <div id="modsHead"><h2>적용할 모드</h2><span><button id="modsOff">모두 끄기</button> <button id="modsClose">닫기</button></span></div>
+  <div id="modsBody">
+    <p class="dim">고른 모드는 리플레이, 임의 경기, 규칙 적용 스킬에 적용됩니다. 같은 챔피언 ID의 내용을 덮어쓰려면 「교체」를 고르세요.</p>
+    <div class="form-row"><input id="modSearch" class="grow" type="search" placeholder="모드 검색" aria-label="모드 검색"><button id="modsRefresh">새로 고침</button></div>
+    <div id="modsList"></div>
+  </div>
+</dialog>
+<script src="/ui/app.js"></script>
+</body>
+</html>

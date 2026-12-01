@@ -1,0 +1,112 @@
+tfm2_arena:color {
+  x: 970px; y: 72px; width: 890px; height: 936px;
+  visible: false;
+  color: #161721ff;
+  rounding: Uniform { rounding: 14; }
+
+  #title:label {
+    @"asset/base/style/main#bold_label";
+    x: 30px; y: 23px; width: 210px; height: 48px;
+    size: 28; align_y: Center; text: "전투 실험실";
+  }
+  #tabs:empty {
+    x: 230px; y: 24px; width: 630px; height: 48px;
+  }
+  #participants:label {
+    @"asset/base/style/main#label";
+    x: 30px; y: 87px; width: 825px; height: 26px;
+    size: 17; align_y: Center; color: #a7b8c5ff; text: "챔피언과 허수아비";
+  }
+  #caster:color_icon_button {
+    @"asset/base/style/main#secondary_button";
+    x: 30px; y: 122px; width: 405px; height: 56px;
+  }
+  #dummy:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 455px; y: 122px; width: 405px; height: 56px;
+  }
+  #search:text_edit {
+    @"asset/base/style/main#text_edit";
+    x: 30px; y: 194px; width: 830px; height: 46px;
+    size: 19; align_y: Center;
+    padding: { left: 14px; right: 14px; top: 6px; bottom: 6px; }
+    placeholder: "챔피언 검색"; max_length: 38;
+  }
+  #choices:empty {
+    x: 30px; y: 250px; width: 830px; height: 260px;
+  }
+  #prev:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 30px; y: 526px; width: 80px; height: 44px;
+    text: { text: "이전"; size: 16; align_x: Center; align_y: Center; }
+  }
+  #next:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 780px; y: 526px; width: 80px; height: 44px;
+    text: { text: "다음"; size: 16; align_x: Center; align_y: Center; }
+  }
+  #page:label {
+    @"asset/base/style/main#label";
+    x: 250px; y: 526px; width: 390px; height: 44px;
+    size: 17; align_x: Center; align_y: Center;
+  }
+  #action_label:label {
+    @"asset/base/style/main#bold_label";
+    x: 30px; y: 608px; width: 120px; height: 48px;
+    size: 19; align_y: Center; text: "시험할 스킬";
+  }
+  #attack:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 150px; y: 608px; width: 110px; height: 48px;
+  }
+  #skill:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 270px; y: 608px; width: 110px; height: 48px;
+  }
+  #skill2:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 390px; y: 608px; width: 110px; height: 48px;
+  }
+  #ult:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 510px; y: 608px; width: 120px; height: 48px;
+  }
+  #distance_label:label {
+    @"asset/base/style/main#label";
+    x: 665px; y: 608px; width: 80px; height: 48px;
+    size: 18; align_y: Center; text: "거리";
+  }
+  #distance:text_edit {
+    @"asset/base/style/main#text_edit";
+    x: 745px; y: 608px; width: 115px; height: 48px;
+    size: 19; align_y: Center; max_length: 4;
+    padding: { left: 14px; right: 14px; top: 6px; bottom: 6px; }
+    placeholder: "14";
+  }
+  #run:color_icon_button {
+    @"asset/base/style/main#secondary_button";
+    x: 30px; y: 693px; width: 830px; height: 57px;
+    text: { text: "선택한 스킬 실행"; font: "asset/base/font/set/bold"; size: 20; align_x: Center; align_y: Center; }
+  }
+  #status:label {
+    @"asset/base/style/main#label";
+    x: 30px; y: 770px; width: 830px; height: 52px;
+    size: 18; align_y: Center; color: #cfe9e6ff;
+    text: "지도에서 위치를 끌어 옮긴 뒤 실행하세요.";
+  }
+  #menu:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 30px; y: 848px; width: 193px; height: 43px;
+    text: { text: "실험실 닫기"; size: 16; align_x: Center; align_y: Center; }
+  }
+  #placement:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 238px; y: 848px; width: 200px; height: 43px;
+    text: { text: "위치 편집"; size: 16; align_x: Center; align_y: Center; }
+  }
+  #advanced:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 488px; y: 848px; width: 372px; height: 43px;
+    text: { text: "상세 설정 · 허수아비 / 시전 순서"; size: 16; align_x: Center; align_y: Center; }
+  }
+}

@@ -262,6 +262,13 @@ sylas/.gemini_key
 !/tfm2_inhibitor/art_minion/refs/
 !/tfm2_inhibitor/art_minion/out/
 
+# 인게임 전투 실험실 (2026-12-02 추가 · 11-30~12-01 Codex 작업분이 통째로 미추적이었음) — 모드 소스·보조 창(workbench) 소스·자료·빌드 스크립트.
+#   빌드 산출물(target*·.target)·cargo 캐시(.cargo-home)는 뺀다. dll·exe·zip 은 위 전역 규칙으로 빠진다.
+!/tfm2_ingame_lab/
+/tfm2_ingame_lab/**/.target/
+/tfm2_ingame_lab/**/.cargo-home/
+/tfm2_ingame_lab/**/target*/
+
 # TFM2 VR (2026-12-02 추가 · 그 전엔 통째로 미추적) — 소스·도구·배포 규격(dist)·문서만.
 #   빌드 산출물(target*)·캐시(_cache·_tmp·_up·node_modules)·게임 디컴(ref)·렌더 그림(release_images)은 뺀다.
 #   dll·exe·zip 은 위 전역 규칙으로 빠진다.

@@ -1,0 +1,502 @@
+{
+ "mod": "tfm2_ingame_lab",
+ "game_ver": "0.7.4",
+ "build": "python tfm2_ingame_lab/build_variants.py --out <release-dir> --runtime <Workbench·lab_worker·WebView2 binaries> --sylas-mod <game-version-matched Sylas folder>; sdk_073_stable; basic/Sylas ZIP 각 1개",
+ "notes": [
+  "게임 0.7.4 기준. 기본판과 사일러스판은 동일한 인게임 엔진 훅, RVA 및 구조체 레이아웃을 공유한다.",
+  "네이티브 리플레이는 인게임 세이브에서 경기 목록을 읽고 기본 Pause/Replay 메뉴의 재생 콜백을 사용한다. 타이틀 스킬 실험실 복귀까지 확인한다.",
+  "재핀 후 native_replay::valid_layout, arena_native::install, hook::install의 guard bytes, 분기 원래 목적지와 복귀 위치를 함께 대조한다.",
+  "0.7.4 리플레이 복제 지점은 핸들러 시작 +0x51e (0x2d7084e), 호출 목적지는 0x2de5c10이다. 두 값은 호출 바이트에서 다시 계산한다.",
+  "Workbench와 lab_worker의 EXE_SIZE / EXPECT_SIZE / 버전 라벨, stable SDK ABI 및 기본 게임 의존성 범위를 함께 갱신한다. worker RVA는 tfm2_battle_lab 매니페스트에서 관리한다.",
+  "사일러스판에는 0.7.4용 Sylas 개발 모드가 별도 포함된다. 새 게임 버전에서는 맞는 Sylas 개발 빌드로 교체하고 일반판과 사일러스판 각각을 점검한다."
+ ],
+ "offsets": [
+  {
+   "name": "Title demo draw/sim and enclosing scene",
+   "value": "draw=0x490 size=0x400; sim=0x2ad0 size=0x1e10; scene=0x4940; limit=0x4928; view=0x870 camera=0x30",
+   "ver": "0.7.4",
+   "prev": "0.7.4 초기 기준",
+   "verify": "TITLE_UPDATE, BUILD_DEMO, DRAW_UPDATE 디스어셈블리에서 렌더러/시뮬레이터 인수와 이동 크기 대조",
+   "src": "src/arena_native.rs"
+  },
+  {
+   "name": "SimController/world/setting",
+   "value": "world=0x1b40 vtable=0x1b48 setting=0x1dd0 Arc payload=0x10 size=0x1538; world seed=0x142f8 tick=0x14300",
+   "ver": "0.7.4",
+   "prev": "0.7.4 초기 기준",
+   "verify": "SIM_STEP과 MOBA_WORLD_VTABLE 슬롯 및 GameLaunch 설정 초기화 대조",
+   "src": "src/arena_native.rs"
+  },
+  {
+   "name": "Entity skill/range and player slots",
+   "value": "vtable=0x180/0x208; slots=0x890; skill base=0x488 stride=0x38; level=0x5c0; radius=0x678",
+   "ver": "0.7.4",
+   "prev": "0.7.4 초기 기준",
+   "verify": "스킬 범위, 시전 슬롯 초기화 및 World getter 호출 대조",
+   "src": "src/arena_native.rs"
+  },
+  {
+   "name": "SDK client scene / database owner",
+   "value": "ClientCtxV1.state=0x30; ClientState scene=0x68 tag=6; InGame owner=0x38; RcBox borrow=0x10",
+   "ver": "0.7.4",
+   "prev": "0.7.4 초기 기준",
+   "verify": "SDK ClientCtxV1 정의와 0.7.4 클라이언트 접근 함수(0x34a2d00), InGame 소유권을 대조",
+   "src": "src/native_replay.rs"
+  },
+  {
+   "name": "Match/replay hash maps and value layout",
+   "value": "MatchMap=0xefe8 ReplayMap=0xf018; hash len=0x18; MatchInfo stride=0xb0 ptr=0x80 len=0x88; Replay stride=0x330 value=0x8",
+   "ver": "0.7.4",
+   "prev": "0.7.4 초기 기준",
+   "verify": "실제 저장 경기 조회 및 replay_popup 목록 구성 시의 hash bucket 레이아웃과 세이브 목록을 대조",
+   "src": "src/native_replay.rs"
+  },
+  {
+   "name": "Replay pause stack",
+   "value": "vec=0x24d0 ptr=0x8 len=0x10; entry size=0x20; tag=7",
+   "ver": "0.7.4",
+   "prev": "0.7.4 초기 기준",
+   "verify": "GROW_PAUSE_STACK 및 기본 리플레이 팝업 열기/뒤로 가기 동작 대조",
+   "src": "src/native_replay.rs"
+  },
+  {
+   "name": "Replay and athlete clone",
+   "value": "Replay=0x328 seed=0x310; Athlete stride=0x270; clone call=REPLAY_PLAY_HANDLER_RVA+0x51e",
+   "ver": "0.7.4",
+   "prev": "0.7.4 초기 기준",
+   "verify": "리플레이 복제 호출 지점과 복제 전후 선수 로스터/시드 필드 대조",
+   "src": "src/replay.rs, src/symbols.rs"
+  }
+ ],
+ "entries": [
+  {
+   "name": "REMOVE_PICKED",
+   "value": "0x2907a0",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:23"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "BUILD_DEMO",
+   "value": "0x2d0850",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:8"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "GAME_LAUNCH_CALL",
+   "value": "0x2d0f06",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:127"
+   ],
+   "sect": ".text",
+   "bytes": "e865246d01904983c618c685",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "BASE_ROSTER_CALL",
+   "value": "0x2d1107",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:128"
+   ],
+   "sect": ".text",
+   "bytes": "e8f43faf0190488bb5d03a01",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "BLUE_LOOP_TARGET",
+   "value": "0x2d1783",
+   "ver": "0.7.4",
+   "kind": "BRANCH_TARGET",
+   "locs": [
+    "src/arena_native.rs:133"
+   ],
+   "sect": ".text",
+   "bytes": "488bb5e0c00100488bbde8c0",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "PICK_BLUE_CALL",
+   "value": "0x2d17be",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:129"
+   ],
+   "sect": ".text",
+   "bytes": "e85dad0c00904889c34885c0",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "REMOVE_BLUE_CALL",
+   "value": "0x2d18a7",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:131"
+   ],
+   "sect": ".text",
+   "bytes": "e8f4eefbff904b8d0464488d",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "BLUE_LOOP_BRANCH",
+   "value": "0x2d1ba2",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:133"
+   ],
+   "sect": ".text",
+   "bytes": "4983fc040f86d7fbffffeb48",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "SKIP_EMPTY_RED_BRANCH",
+   "value": "0x2d1bf6",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:82"
+   ],
+   "sect": ".text",
+   "bytes": "4531e44983fc040f87540400",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "RED_LOOP_TARGET",
+   "value": "0x2d1c03",
+   "ver": "0.7.4",
+   "kind": "BRANCH_TARGET",
+   "locs": [
+    "src/arena_native.rs:134"
+   ],
+   "sect": ".text",
+   "bytes": "488bb5e0c00100488bbde8c0",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "PICK_RED_CALL",
+   "value": "0x2d1c3e",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:130"
+   ],
+   "sect": ".text",
+   "bytes": "e8dda80c00904889c34885c0",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "REMOVE_RED_CALL",
+   "value": "0x2d1cfd",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:132"
+   ],
+   "sect": ".text",
+   "bytes": "e89eeafbff904b8d0464488d",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "RED_LOOP_BRANCH",
+   "value": "0x2d2003",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:134"
+   ],
+   "sect": ".text",
+   "bytes": "4983fc040f86f6fbffffeb48",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "SKIP_EMPTY_RED_TARGET",
+   "value": "0x2d2057",
+   "ver": "0.7.4",
+   "kind": "BRANCH_TARGET",
+   "locs": [
+    "src/arena_native.rs:87"
+   ],
+   "sect": ".text",
+   "bytes": "488d8d10c10100e89dfc6e01",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "CHOOSE_AT_RANDOM",
+   "value": "0x39c520",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:22"
+   ],
+   "sect": ".text",
+   "bytes": "41574156565755534883ec28",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "TITLE_UPDATE_CALL",
+   "value": "0x96e9f9",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:126"
+   ],
+   "sect": ".text",
+   "bytes": "e8a275480090488d8df00100",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "DROP_SIM",
+   "value": "0xa2e1b0",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:25"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641545657534883",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "DRAW_UPDATE",
+   "value": "0xd24e80",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:27"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "DROP_DRAW_STATE",
+   "value": "0xde0ad0",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:24"
+   ],
+   "sect": ".text",
+   "bytes": "55415741565657534883ec58",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "TITLE_UPDATE",
+   "value": "0xdf5fa0",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:7"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "SIM_STEP_CALL",
+   "value": "0xdf92f7",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:136"
+   ],
+   "sect": ".text",
+   "bytes": "e83428ba00904883bdd00103",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "DRAW_UPDATE_CALL",
+   "value": "0xdf9d90",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:137"
+   ],
+   "sect": ".text",
+   "bytes": "e8ebb0f2ff90488b85787305",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "KEEP_ARENA_VIEW_BRANCH",
+   "value": "0xdf9da1",
+   "ver": "0.7.4",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/arena_native.rs:94"
+   ],
+   "sect": ".text",
+   "bytes": "498b8628490000498b8e2007",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "KEEP_ARENA_VIEW_TARGET",
+   "value": "0xdfedc5",
+   "ver": "0.7.4",
+   "kind": "BRANCH_TARGET",
+   "locs": [
+    "src/arena_native.rs:102"
+   ],
+   "sect": ".text",
+   "bytes": "4180be90080000000f84fe02",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "SIM_STEP",
+   "value": "0x199bb30",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:26"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "GAME_LAUNCH",
+   "value": "0x19a3370",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:19"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "EXPERIENCE",
+   "value": "0x19e6980",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:28"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "BASE_ROSTER",
+   "value": "0x1dc5100",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:20"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "MODDED_ROSTER",
+   "value": "0x1dd4b80",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/arena_native.rs:21"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "REPLAY_PLAY_HANDLER_RVA",
+   "value": "0x2d70330",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/symbols.rs:2"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "GROW_PAUSE_STACK",
+   "value": "0x3f53360",
+   "ver": "0.7.4",
+   "kind": "ENTRY",
+   "locs": [
+    "src/native_replay.rs:15"
+   ],
+   "sect": ".text",
+   "bytes": "56574883ec484889ce488b11",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "MOBA_WORLD_VTABLE",
+   "value": "0x41cd8b8",
+   "ver": "0.7.4",
+   "kind": "VTABLE",
+   "locs": [
+    "src/arena_native.rs:29"
+   ],
+   "sect": ".rdata",
+   "bytes": "70c1974101000000c04a0100",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  },
+  {
+   "name": "TITLE_PREFETCH_WORLD_VTABLE",
+   "value": "0x42213f0",
+   "ver": "0.7.4",
+   "kind": "VTABLE",
+   "locs": [
+    "src/arena_native.rs:30"
+   ],
+   "sect": ".rdata",
+   "bytes": "5082b84101000000c04a0100",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "curated": true
+  }
+ ]
+}

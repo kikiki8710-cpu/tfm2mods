@@ -1,0 +1,22 @@
+tfm2_placement:empty {
+  x: 60px; y: 60px; width: 870px; height: 960px;
+  visible: false;
+
+  #hint:color {
+    x: 16px; y: 16px; width: 545px; height: 48px;
+    color: #161721ee; rounding: Uniform { rounding: 8; }
+    #text:label {
+      @"asset/base/style/main#label";
+      x: 15px; width: 520px; height: 48px;
+      size: 18; align_y: Center; text: "챔피언을 드래그해 시작 위치를 옮기세요.";
+    }
+  }
+  #marker0:color {
+    width: 16px; height: 16px;
+    color: #7de9dcff; rounding: Uniform { rounding: 8; }
+  }
+  #marker1:color {
+    width: 16px; height: 16px;
+    color: #ff9e9aff; rounding: Uniform { rounding: 8; }
+  }
+}

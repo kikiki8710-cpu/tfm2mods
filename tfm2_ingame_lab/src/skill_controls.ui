@@ -1,0 +1,62 @@
+tfm2_ingame_lab_skill:empty {
+  x: 24px;
+  y: 463px;
+  width: 995px;
+  height: 68px;
+
+  #title:label {
+    @"asset/base/style/main#bold_label";
+    width: 160px; height: 34px; size: 16; align_y: Center;
+    text: "스킬1 시험";
+  }
+  #caster_label:label {
+    @"asset/base/style/main#label";
+    x: 117px; width: 87px; height: 34px; size: 14; align_y: Center;
+    text: "블루 시전자";
+  }
+  #caster:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 206px; width: 84px; height: 34px;
+  }
+  #target_label:label {
+    @"asset/base/style/main#label";
+    x: 310px; width: 77px; height: 34px; size: 14; align_y: Center;
+    text: "레드 대상";
+  }
+  #target:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 390px; width: 84px; height: 34px;
+  }
+  #distance_label:label {
+    @"asset/base/style/main#label";
+    x: 497px; width: 50px; height: 34px; size: 14; align_y: Center;
+    text: "거리";
+  }
+  #distance:text_edit {
+    @"asset/base/style/main#text_edit";
+    x: 549px; width: 64px; height: 34px; size: 15; align_y: Center;
+    padding: { left: 10px; right: 10px; top: 3px; bottom: 3px; }
+    placeholder: "18"; max_length: 2;
+  }
+  #timing_label:label {
+    @"asset/base/style/main#label";
+    x: 632px; width: 90px; height: 34px; size: 14; align_y: Center;
+    text: "시전(초)";
+  }
+  #timing:text_edit {
+    @"asset/base/style/main#text_edit";
+    x: 721px; width: 64px; height: 34px; size: 15; align_y: Center;
+    padding: { left: 10px; right: 10px; top: 3px; bottom: 3px; }
+    placeholder: "2"; max_length: 1;
+  }
+  #run:color_icon_button {
+    @"asset/base/style/main#secondary_button";
+    x: 848px; width: 147px; height: 34px;
+    text: { text: "스킬 시험 설정"; font: "asset/base/font/set/bold"; size: 15; align_x: Center; align_y: Center; }
+  }
+  #hint:label {
+    @"asset/base/style/main#label";
+    y: 42px; width: 995px; height: 23px; size: 15; align_y: Center;
+    text: "맵 중앙에서 10초 동안 시험합니다.";
+  }
+}

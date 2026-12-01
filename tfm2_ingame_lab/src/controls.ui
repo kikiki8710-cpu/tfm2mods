@@ -1,0 +1,46 @@
+tfm2_ingame_lab:empty {
+  x: 310px;
+  y: 17px;
+  width: 675px;
+  height: 34px;
+
+  #heading:label {
+    @"asset/base/style/main#bold_label";
+    width: 96px;
+    height: 34px;
+    size: 16;
+    align_y: Center;
+    text: "경기 실험실";
+  }
+
+  #seed:text_edit {
+    @"asset/base/style/main#text_edit";
+    x: 100px;
+    width: 222px;
+    height: 34px;
+    size: 16;
+    align_y: Center;
+    padding: { left: 12px; right: 12px; top: 3px; bottom: 3px; }
+    placeholder: "시드 (비우면 원본)";
+    max_length: 20;
+  }
+
+  #apply:color_icon_button {
+    @"asset/base/style/main#secondary_button";
+    x: 334px;
+    width: 104px;
+    height: 34px;
+    text: { text: "시드 설정"; font: "asset/base/font/set/bold"; size: 15; align_x: Center; align_y: Center; }
+  }
+
+  #status:label {
+    @"asset/base/style/main#label";
+    x: 452px;
+    width: 115px;
+    height: 34px;
+    size: 15;
+    align_y: Center;
+    text: "원본 시드";
+  }
+
+}

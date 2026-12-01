@@ -46,6 +46,7 @@ MODS = [
   'tfm2_battle_lab',  # 2026-11-26 편입(유저 지시) — 전투 실험실(독립 실행 앱, 게임 mods 에 dll 없음). 계산기 lab_worker.exe 가 게임 exe 를 라이브러리로 올려 RVA 직접 호출
                       #   소스 = app/src·lab/src 만(SRC_SUBDIRS) · 값 정본 = tfm2_battle_lab/re/syms_<버전>.json · 재핀 절차 = re/tools/mig_map.py(REPORT\tfm2_battle_lab\02 §9)
                       #   게임 크기 게이트 2곳(app/src/setup.rs EXE_SIZE·lab/src/main.rs EXPECT_SIZE)은 env.py 버전 게이트가 잡는다
+  'tfm2_ingame_lab',  # 2026-12-01 편입 — 인게임 전투 실험실/리플레이. 공통 RVA, 기본판·사일러스판 두 빌드. 상세 절차 = manifest/tfm2_ingame_lab.json.
   'tfm2_inhibitor',   # 2026-11-27 편입 — 롤식 억제기(stable 껍데기 + exe RE 진입 훅 5·헬퍼 직접 호출 4·.rdata vtable 1) · 구조체 오프셋 다수 = 매니페스트 offsets
                       #   ⚠헬퍼 4개(CLONE·ADD_ENTITY·ADD_BUFF·RECALC)는 모드가 프롤로그 검증 없이 호출 → 핫픽스면 끄고 시작 · 문서 REPORT\tfm2_inhibitor\02
   'tfm2_custom_playoffs',  # 2026-12-01 편입. 경기 등록, 국제대회 대진 생성, 게임 드롭다운.
@@ -59,7 +60,7 @@ SKIP_DIRS = {'target', '_archive', 'backup_0.2.26', 'release', '_classic_058', '
 
 
 # 빌드에 들어가는 하위 폴더만 보는 모드. 그 밖(_tmp 의 옛 버전 사본·host 시제품·실험 크레이트)은 구버전 RVA 라 매니페스트 오염원.
-SRC_SUBDIRS = {'tfm2_battle_lab': ['app/src', 'lab/src'], 'tfm2_custom_playoffs': ['src']}
+SRC_SUBDIRS = {'tfm2_battle_lab': ['app/src', 'lab/src'], 'tfm2_ingame_lab': ['src', 'workbench/app/src'], 'tfm2_custom_playoffs': ['src']}
 
 
 def sources(mod):
