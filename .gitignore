@@ -261,3 +261,15 @@ sylas/.gemini_key
 !/tfm2_inhibitor/art_minion/prompts/
 !/tfm2_inhibitor/art_minion/refs/
 !/tfm2_inhibitor/art_minion/out/
+
+# TFM2 VR (2026-12-02 추가 · 그 전엔 통째로 미추적) — 소스·도구·배포 규격(dist)·문서만.
+#   빌드 산출물(target*)·캐시(_cache·_tmp·_up·node_modules)·게임 디컴(ref)·렌더 그림(release_images)은 뺀다.
+#   dll·exe·zip 은 위 전역 규칙으로 빠진다.
+!/tfm2_vr/
+/tfm2_vr/_cache/
+/tfm2_vr/_tmp/
+/tfm2_vr/_up/
+/tfm2_vr/node_modules/
+/tfm2_vr/ref/
+/tfm2_vr/release_images/
+/tfm2_vr/*/target*/

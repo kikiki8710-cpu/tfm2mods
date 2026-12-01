@@ -1,0 +1,89 @@
+{
+  "item": "tfm2_vr",
+  "title": "TFM2 VR",
+  "tagline": "Play Teamfight Manager 2 in a PC VR headset - matches on a 3D table, every other screen on a big curved screen",
+  "preview": {
+    "src": "F:/claude/tfm2mods/tfm2_vr/release_images/1_경기_가까이.png",
+    "crop": [400, 0, 1480, 1080]
+  },
+  "shots": [
+    {
+      "name": "01_match_on_table",
+      "src": "F:/claude/tfm2mods/tfm2_vr/release_images/en/1_match_table.png",
+      "crop": null,
+      "caption": "Matches stand on a table in 3D. Score, player panels, minimap and match buttons float behind the table and can be pressed with the laser."
+    },
+    {
+      "name": "02_up_close",
+      "src": "F:/claude/tfm2mods/tfm2_vr/release_images/1_경기_가까이.png",
+      "crop": null,
+      "caption": "Grab the table with both hands and pull apart to zoom in - walls, bushes and champions keep their depth."
+    },
+    {
+      "name": "03_objectives",
+      "src": "F:/claude/tfm2mods/tfm2_vr/release_images/3_경기_모르가드.png",
+      "crop": null,
+      "caption": "Big monsters, skills and effects are drawn from the game itself, so modded champions show up exactly as in the game."
+    },
+    {
+      "name": "04_ban_pick",
+      "src": "F:/claude/tfm2mods/tfm2_vr/release_images/en/4_banpick_curved.png",
+      "crop": null,
+      "caption": "Ban/pick opens on a big curved screen in front of you. Point the laser and pull the trigger to pick."
+    },
+    {
+      "name": "05_pick_card",
+      "src": "F:/claude/tfm2mods/tfm2_vr/release_images/en/5_pick_card.png",
+      "crop": null,
+      "caption": "Pick cards fly out toward you, then into the player's slot."
+    },
+    {
+      "name": "06_ban_card",
+      "src": "F:/claude/tfm2mods/tfm2_vr/release_images/en/6_ban_card.png",
+      "crop": null,
+      "caption": "Ban cards get slashed right in front of you."
+    },
+    {
+      "name": "07_management",
+      "src": "F:/claude/tfm2mods/tfm2_vr/release_images/en/7_management_roster.png",
+      "crop": null,
+      "caption": "Management screens wrap around you. Windows and buttons pop out slightly; the stick scrolls lists. Prefer a flat screen? One button switches."
+    },
+    {
+      "name": "08_title",
+      "src": "F:/claude/tfm2mods/tfm2_vr/release_images/en/9_title.png",
+      "crop": null,
+      "caption": "The title screen, with the game's own background match running on the table below."
+    },
+    {
+      "name": "09_controls",
+      "card": {
+        "kicker": "CONTROLS",
+        "heading": "Point the laser - it works like a mouse",
+        "sub": "Bindings for Quest Touch, Valve Index and Windows Mixed Reality controllers (tested on Quest 3).",
+        "bullets": [
+          "Trigger: click a window, or grab the table when pointing at nothing",
+          "Grip: grab the table - with both hands to resize and rotate",
+          "Stick: scroll a window / left = distance and height, right = turn and size",
+          "A / X: re-center, B / Y: on-screen keyboard",
+          "Bottom-left panel: curved or flat screen, re-center, keyboard"
+        ]
+      }
+    },
+    {
+      "name": "10_how_to_start",
+      "card": {
+        "kicker": "HOW TO START",
+        "heading": "Subscribe, enable, run TFM2_VR.bat",
+        "sub": "Tested with Quest 3 + Air Link. Needs a PC - standalone Quest does not work.",
+        "bullets": [
+          "Enable TFM2 VR in the Mods menu, confirm the Code Mod Warning, restart the game",
+          "Make the headset's PC app the default OpenXR runtime",
+          "Run TFM2_VR.bat in the mod folder (or the desktop shortcut it can make)",
+          "The game starts by itself - close the game or the black window to quit"
+        ],
+        "note": "VR text follows the game language (Korean / English). Built for game 0.7.4."
+      }
+    }
+  ]
+}

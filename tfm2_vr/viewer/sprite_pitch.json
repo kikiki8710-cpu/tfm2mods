@@ -1,0 +1,7 @@
+{
+  "sprite_pitch_factor": 0.45,
+  "sprite_pitch_max_deg": 30,
+  "sprite_pitch_smoothing_seconds": 0.1,
+  "sprite_yaw_zenith_hold_cos": 0.07,
+  "sprite_yaw_max_speed_deg": 360
+}

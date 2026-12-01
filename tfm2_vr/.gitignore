@@ -1,0 +1,4 @@
+_cache/
+_tmp/
+node_modules/
+host/target/

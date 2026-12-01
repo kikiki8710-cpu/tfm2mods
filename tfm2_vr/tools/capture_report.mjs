@@ -1,0 +1,3 @@
+import {chromium} from 'playwright-core';
+const context=await chromium.launchPersistentContext('_tmp/chrome-profile/research-report',{executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,chromiumSandbox:true,viewport:{width:1500,height:1200},env:{...process.env,TEMP:process.cwd()+'/_tmp',TMP:process.cwd()+'/_tmp'}});
+try{const page=context.pages()[0];await page.goto('http://127.0.0.1:8793/viewer/research.html');await page.waitForSelector('body[data-ready="true"]');await page.screenshot({path:'_tmp/shots/stage5.png',fullPage:true});console.log('5단계 정적 조사 보고 화면 캡처 완료');}finally{await context.close();}

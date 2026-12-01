@@ -1,0 +1,20 @@
+import * as THREE from 'three';
+import {createDiagnostics,FrameClock,XRFlow} from './xr-diagnostics.mjs';
+const diagnostics=createDiagnostics('xrtest'),clock=new FrameClock(),canvas=document.querySelector('#scene');
+const context=canvas.getContext('webgl2',{xrCompatible:true,alpha:false,antialias:true});
+if(!context)throw Error('WebGL2 초기화 실패');
+const renderer=new THREE.WebGLRenderer({canvas,context,alpha:false,antialias:true});renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9dcf0);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.01,50);camera.position.set(0,1.6,1);
+const rig=new THREE.Group();scene.add(rig);rig.add(camera);
+const plane=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({color:0xb6cbc9}));plane.rotation.x=-Math.PI/2;plane.position.y=-.015;scene.add(plane);scene.add(new THREE.GridHelper(40,80,0x2e627b,0x6b919e));
+const content=new THREE.Group();scene.add(content);
+for(const [index,color] of [0xef493e,0x25b975,0x337de5].entries()){const cube=new THREE.Mesh(new THREE.BoxGeometry(.28,.28,.28),new THREE.MeshBasicMaterial({color}));cube.position.set((index-1)*.48,1.35,-1.4);content.add(cube);const edges=new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry),new THREE.LineBasicMaterial({color:0xffffff}));cube.add(edges);}
+const label=document.createElement('canvas');label.width=1024;label.height=320;const ctx=label.getContext('2d');ctx.fillStyle='#173e58';ctx.fillRect(0,0,1024,320);ctx.fillStyle='#f2faff';ctx.textAlign='center';ctx.font='bold 66px Malgun Gothic';ctx.fillText('XR 최소 시험 화면',512,125);ctx.font='40px Malgun Gothic';ctx.fillText('색 큐브와 글자가 보이나요?',512,220);
+const labelTexture=new THREE.CanvasTexture(label);labelTexture.colorSpace=THREE.SRGBColorSpace;
+const board=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.438),new THREE.MeshBasicMaterial({map:labelTexture,side:THREE.DoubleSide}));board.position.set(0,1.94,-1.7);content.add(board);
+const error=e=>{const p=document.querySelector('#error');p.hidden=false;p.textContent=e.message;};
+const xr=new XRFlow({renderer,button:document.querySelector('#xr'),diagnostics,clock,isReady:()=>true,onStatus:s=>document.querySelector('#status').textContent=s,onError:error,onEnter:()=>{camera.position.set(0,0,0);camera.quaternion.identity();},onExit:()=>{content.position.set(0,0,0);content.rotation.y=0;camera.position.set(0,1.6,1);camera.quaternion.identity();camera.updateProjectionMatrix();},onPose:(pose,reason)=>{const q=new THREE.Quaternion(...pose.orientation),forward=new THREE.Vector3(0,0,-1).applyQuaternion(q);forward.y=0;if(forward.lengthSq()<.0001)forward.set(0,0,-1);forward.normalize();content.position.set(pose.position[0],0,pose.position[2]);content.rotation.y=Math.atan2(-forward.x,-forward.z);diagnostics.log('test_content_placed',{reason,position:content.position.toArray(),yaw:content.rotation.y});}});
+const resize=()=>{if(renderer.xr.isPresenting)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();};window.addEventListener('resize',resize);resize();
+renderer.setAnimationLoop((now,frame)=>{clock.step(now);if(xr.contextLost)return;try{xr.beforeFrame(now,frame);renderer.render(scene,camera);xr.afterFrame();}catch(e){error(e);diagnostics.log('render_error',{message:e.message});xr.end('render_error');}});
+window.__xrtest={xr,renderer,scene,camera,content,diagnostics,clock};window.__xrtestReady=true;xr.checkSupport();

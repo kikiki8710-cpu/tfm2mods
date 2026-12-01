@@ -1,0 +1,54 @@
+[b]Play Teamfight Manager 2 in a PC VR headset.[/b]
+Matches stand on a table in front of you in 3D, and every other screen - title, management, ban/pick - opens on a big curved screen. The viewer takes the game's own picture, so the game runs exactly as usual.
+
+[h2]Features[/h2]
+[list]
+[*][b]Matches on a table[/b] - the arena is built in 3D on a table. Grab it to move, turn and resize it; grab with both hands and pull apart to zoom in.
+[*]Score, player panels, minimap and match buttons float as windows behind the table, and you can press them with the laser.
+[*][b]Ban/pick[/b] - shown on the curved screen. Ban and pick cards fly out toward you and then into their slot.
+[*][b]Title and management screens[/b] - a large curved screen; windows and buttons pop out slightly. Point the laser and pull the trigger to click, use the stick to scroll.
+[*]On-screen keyboard (B / Y) for typing names and searching.
+[*]Don't like the curve? The small panel at the bottom left switches to a flat screen.
+[*]Other mods show up as they are, including modded champions.
+[/list]
+
+[h2]What you need[/h2]
+[list]
+[*]Teamfight Manager 2 [b]0.7.4[/b] on Windows 10/11 (64-bit).
+[*]A PC VR headset with an OpenXR runtime. Tested with [b]Quest 3 + Air Link[/b]. Quest Link (cable), Virtual Desktop and SteamVR headsets should work too but are not tested yet.
+[*]Standalone Quest (without a PC) does not work.
+[/list]
+
+[h2]How to use[/h2]
+[olist]
+[*]Subscribe, enable [b]TFM2 VR[/b] in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game.
+[*]Open the mod's folder: Steam Library > right-click Teamfight Manager 2 > Manage > Browse local files, go up two folders, then [b]workshop\content\3009300\3846488476[/b].
+[*](Optional) Run [b]Make_Desktop_Shortcut.bat[/b] to put a "TFM2 VR" shortcut on your desktop.
+[*]Connect the headset to the PC and make sure its PC app is the [b]default OpenXR runtime[/b] (Meta app: Settings > General > OpenXR Runtime; SteamVR: Settings > OpenXR).
+[*]Run [b]TFM2_VR.bat[/b] (or the shortcut). The game starts by itself; if it is already running, VR attaches to it. Close the game or the black window to quit.
+[/olist]
+
+[h2]Controls[/h2]
+[table]
+[tr][th]Button[/th][th]Pointing at a window[/th][th]Pointing at nothing[/th][/tr]
+[tr][td]Trigger[/td][td]Click[/td][td]Grab the table / screen[/td][/tr]
+[tr][td]Grip[/td][td]Grab the table[/td][td]Grab the table[/td][/tr]
+[tr][td]Stick[/td][td]Scroll[/td][td]Left: distance and height / Right: turn and size[/td][/tr]
+[tr][td]A / X[/td][td]Re-center[/td][td]Re-center[/td][/tr]
+[tr][td]B / Y[/td][td]Open / close the keyboard[/td][td]Open / close the keyboard[/td][/tr]
+[/table]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for game version [b]0.7.4[/b]. On any other version the game disables the mod automatically; a new build follows game updates.
+[*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it. The in-game part only copies the game's draw commands for the viewer - saves and match results are not touched.
+[*]VR text (status, buttons, keyboard) follows the game language: Korean or English. You can force it with [b]lang = en[/b] in viewer.toml.
+[*]If you installed the zip version before, delete [b]<game folder>\mods\tfm2_vr_bridge[/b] so the mod is not loaded twice.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]The package contains the viewer program (tfm2_vr_viewer.exe) next to the mod. openxr_loader.dat is the Khronos OpenXR loader (Apache 2.0), renamed so the game does not load it as a mod.
+[*]If something goes wrong, please post the newest file from [b]_tmp\logs[/b] in the mod folder.
+[*]Unofficial fan mod, not affiliated with the game's developer.
+[/list]

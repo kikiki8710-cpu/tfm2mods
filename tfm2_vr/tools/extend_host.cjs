@@ -1,0 +1,14 @@
+const fs=require('fs');
+if(fs.readFileSync('host/src/main.rs','utf8').includes('mod export;'))throw Error('이미 확장된 재생기입니다. 이 초기 변환 도구를 다시 실행하지 마세요.');
+const p='host/Cargo.toml';
+fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('[dependencies]','[dependencies]\nmod-api-stable = { path = "C:/Program Files (x86)/Steam/steamapps/common/Teamfight Manager2/mod-sdk-stable/mod-api-stable" }'));
+const s='host/src/sim.rs';let text=fs.readFileSync(s,'utf8');
+text=text.replace('pub ticks: usize,','pub ticks: usize,\n    pub blue_win: bool,');
+text=text.replace('let mut n = 0usize;\n    while n', 'let mut exporter = crate::export::Exporter::open(base, world, wvt, mrd)?;\n    if let Some(e) = exporter.as_mut() { e.frame()?; }\n    let mut n = 0usize;\n    while n');
+text=text.replace('fdrop(out);\n        n += 1;', 'fdrop(out);\n        n += 1;\n        if let Some(e) = exporter.as_mut() { e.frame()?; }');
+text=text.replace('let _ = is_end(world);','let winner = is_end(world);\n    if winner > 1 { return Err(format!("경기 종료값이 승패가 아님: {winner}")); }');
+text=text.replace('Ok(SimResult {\n        ticks: n,','if let Some(e) = exporter.as_mut() { e.finish(n, winner == 1, pkills)?; }\n    println!("    결과: blue_win={} tick={} 선수킬합={}:{}", winner == 1, n, pkills.0, pkills.1);\n    Ok(SimResult {\n        ticks: n,\n        blue_win: winner == 1,');
+fs.writeFileSync(s,text);
+const m='host/src/main.rs';text=fs.readFileSync(m,'utf8').replace('mod sim;', 'mod sim;\nmod export;');
+text=text.replace('let same_k = r.pkills == (bk, rk);', 'let same_k = r.pkills == (bk, rk);\n                            if r.blue_win != (rec_win != 0) || r.ticks != rec_tick { println!("FAIL 승패 또는 틱 불일치"); return false; }');
+fs.writeFileSync(m,text);

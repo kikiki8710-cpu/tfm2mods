@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TFM2 VR · 테이블 위의 경기</title>
+<link rel="stylesheet" href="/viewer/style.css"><script type="importmap">{"imports":{"three":"/vendor/build/three.module.js","three/addons/":"/vendor/examples/jsm/"}}</script></head>
+<body>
+<header><div class="brand"><span class="mark">◈</span><div><strong>테이블 위의 경기</strong><small>TFM2 VR · 리플레이 실험실</small></div></div><div class="header-right"><span class="badge">로컬 · 0.7.3</span><button id="xr" disabled>VR 지원 확인 중</button></div></header>
+<main><section id="stage" aria-label="경기 디오라마"><canvas id="scene"></canvas>
+<div class="stage-top"><span class="live-dot"></span> 저장된 경기 <span class="divider">/</span> <span id="xr-status">일반 화면 모드 · 자산 불러오는 중</span></div>
+<div class="scoreboard"><div class="blue">파랑 <strong id="blue-score">0</strong></div><div class="clock"><span id="clock">00:00</span><small>경기 시간</small></div><div class="red"><strong id="red-score">0</strong> 빨강</div></div>
+<div class="stage-bottom"><span>드래그로 둘러보기 · 휠로 확대</span><button id="reset">시점 초기화 ↗</button></div>
+<div id="loading">로컬 경기 데이터를 준비하고 있습니다.</div></section>
+<aside><div class="aside-heading"><span class="eyebrow">경기 살펴보기</span><h1>한 경기를,<br>다른 시선으로.</h1><p>맵은 테이블 위에, 도트는 그 위에.<br>저장된 경기를 입체 공간에서 감상하세요.</p></div>
+<div class="team-title"><h2><i class="blue-dot"></i> 파랑 팀</h2><span>체력</span></div><div id="blue-team" class="team"></div>
+<div class="team-title"><h2><i class="red-dot"></i> 빨강 팀</h2><span>체력</span></div><div id="red-team" class="team"></div>
+<div class="view-options"><label><input id="environment" type="checkbox" checked> 벽·부쉬 세우기</label><label><input id="health" type="checkbox" checked> 유닛 체력 표시</label></div>
+<div class="note"><span>시제품 안내</span><p id="animation-note">원본 도트를 사용합니다. 동작 선택은 상태에서 추정합니다.</p><p>VR 헤드셋·컨트롤러 확인은 미검증입니다.</p></div>
+</aside></main>
+<footer><div class="transport"><button id="back" aria-label="10초 뒤로">−10초</button><button id="play" class="primary">재생 ▶</button><button id="forward" aria-label="10초 앞으로">+10초</button></div><div class="timeline"><div><label for="seek">재생 위치</label><span id="position">00:30 / 11:23</span></div><input id="seek" type="range" min="0" max="40987" step="1" value="1800"></div><label class="speed">재생 속도 <select id="speed"><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="4">4배</option></select></label></footer>
+<div id="error" role="alert" hidden></div><script type="module" src="/viewer/main.mjs"></script></body></html>

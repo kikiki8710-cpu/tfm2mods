@@ -17,6 +17,7 @@
 | `tfm2_mod_order` | Mod List Reorder | 1643 | `MODS\tfm2_mod_order\README_설치안내.txt` · `REPORT\tfm2_mod_order\01_구조.md` |
 | `tfm2_detail_tactics` | Detail Tactics | ~~5860~~ → 6305(0.7.4 · v0.2.9 새 전술 이름 63개) | `MODS\tfm2_detail_tactics\README.md` · `src\lang.rs`·`lang_en.rs`·`presentation.rs`(탭별 63개)·`values.rs` · `REPORT\tfm2_detail_tactics\24_0.7.2_마이그.md` · `REL\tfm2_detail_tactics.zip`(values cfg) |
 | `tfm2_inhibitor` | Inhibitors & Super Minions | 3815(2026-11-27 · 게임 0.7.4 · 모드 v0.1.7) | `REPORT\tfm2_inhibitor\01_구조.md`·`02_구현정보.md` · `MODS\tfm2_inhibitor\src\lib.rs`(CFG_DEFAULT 영·한) · `mod.mod_info` · `MODS\release\0.7.4\tfm2_inhibitor.zip` |
+| `tfm2_vr` | TFM2 VR | 3728(2026-11-27 · 게임 0.7.4 · v0.1.1) | `F:/claude/tfm2mods/tfm2_vr/dist/TFM2_VR/README_en.txt` · `docs/02_구현정보.md` · `native/src/viewer/play/xr.rs`(컨트롤러 프로필) · `lang.rs` |
 | `daram2_view_plus` | View Plus (Integrated) | ~~5659~~ → 4505(2026-11-25 밴픽뷰 제외 · 6종 · 0.7.4) | `REPORT\daram2_view_plus\01_구조.md`·`02_구현정보.md` · `MODS\banpick_view_plus\text\bvp.i18n`·`src\lib.rs`(illust 경로·embedded) · `MODS\training_view_plus\text\tvp.i18n` · `REPORT\_0.7.2_i18n_영어지원.md` §3 · `REL\daram2_viewplus.zip`(mod_info) |
 
 - `daram2_view_plus\package\` 는 통합판 제작 쪽 산출물이라 이 표와 무관(건드리지 않았다).
@@ -38,3 +39,12 @@
   - 2026-11-27 `tfm2_champ_pos_lock` 소스 description 을 창작마당용 영어 평문으로 새로 씀(옛 클래스 이름 Fighter/Marksman·v0.7.4 변경 이력 제거 · 1178자).
 
 - 경위·올리기 전 결정 사항 = `F:\claude\tfm2\mods_report\_0.7.2_창작마당_준비.md`(작업 워크트리 브랜치 `claude/0-7-2-migration-prep-2f74ee`).
+
+## tfm2_vr (2026-11-27 · 게임 0.7.4 · v0.1.1)
+- **업로드 폴더 = `tfm2_vr\package\`** (다른 항목과 달리 올릴 파일을 여기 다 모아 뒀다 — 뷰어 exe 가 같이 가야 해서). 업로더에서 이 폴더를 고른다. 첫 업로드 뒤 생기는 `mod.workshop_id` 는 지우지 말 것.
+  - 들어 있는 것: `mod.mod_info`(name = TFM2 VR) · `tfm2_vr_bridge.dll` · `tfm2_vr_viewer.exe` · `openxr_loader.dat` · `viewer.toml` · `tfm2_vr.portable` · `TFM2_VR.bat` · `Make_Desktop_Shortcut.bat` · `README.txt`(영어) · `README_ko.txt` · `preview.png`.
+  - ⚠**`openxr_loader.dll` 을 이 폴더에 그대로 두면 안 된다**: 게임 로더가 모드 폴더의 모든 .dll 을 모드로 읽다 실패해 모드 전체를 끈다(html_overlay 실사고). 그래서 `.dat` 로 바꿔 넣었고 뷰어가 `.dat` 도 찾는다(전체 경로 LoadLibrary 라 확장자 무관 — 파이썬 ctypes 로 로드 확인).
+  - 업로더가 exe·bat·`.portable`(확장자 없는 형태)·`.dat` 까지 올리는지는 **미확인**. 구독 폴더 실측으로는 txt·md·toml·Zip·pdb·LICENSE 까지 올라가 있어 거의 다 올리는 것으로 보인다(추정). **올린 뒤 구독 폴더에 위 11개가 다 있는지 꼭 확인.**
+- 그림: `preview.png`(경기 근접 · 글자 없음) + `images\01~10`. **01·04~08 = 1호기 영어 재촬영(2026-11-27)** — 영어 게임 + 바닐라 + VR 브리지만 켠 상태에서 장면(그리기 명령)·텍스처를 받아 메인 PC 에서 `--lang en` 으로 1920×1080 렌더(원본 = `F:\claude\tfm2mods\tfm2_vr\release_images\en\`). 02·03 = 기존 경기 근접·모르가드(한국어 글자 없음). 09·10 = 글자 카드. 다시 만들기 = `python -X utf8 _tools\compose.py _tools\specs\tfm2_vr.json` 뒤 1MB 넘는 것만 0.94배씩 줄이기.
+- ~~⬜영어로 다시 찍을 것~~ → ✅2026-11-27 재촬영 완료(밴픽 휜 화면·픽 카드·밴 카드·선수단·타이틀·경기 테이블). 게이밍하우스 영어판도 `release_images\en\8_gaming_house.png` 에 있다(갤러리엔 안 넣음).
+- 업로드할 때 설명은 `description.bbcode.txt` 를 붙여 넣는다(업로더는 mod_info description 평문을 쓴다).

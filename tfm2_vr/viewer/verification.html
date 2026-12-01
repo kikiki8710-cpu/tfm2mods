@@ -1,0 +1,12 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>TFM2 VR · 추출 검증</title>
+<style>body{margin:0;background:#101c24;color:#dfebe9;font:16px system-ui;padding:40px}h1{color:#93dfc6}h2{margin-top:32px}.stats{display:flex;gap:18px}.stat{padding:20px 28px;background:#21343c;border-radius:14px;font-size:22px}.cards{display:flex;gap:16px;flex-wrap:wrap}.card{background:#21343c;padding:16px;border-radius:10px;width:145px}.sprite{height:96px;display:flex;align-items:end;justify-content:center}canvas{image-rendering:pixelated}small{color:#9cb8bc}</style>
+<h1>TFM2 VR · 로컬 데이터 검증</h1><p>게임 0.7.3 · 게임 프로그램을 켜지 않은 독립 재생</p><div class="stats" id="stats"></div>
+<h2>2단계 · 추출한 원본 도트</h2><p id="summary"></p><div class="cards" id="cards"></div><p><small>스프라이트 시트의 idle 첫 프레임 · 로컬 설치본에서 추출 · 외부 전송 없음</small></p>
+<script type="module">
+const [r,a,m]=await Promise.all([fetch('/logs/stage1_validation.json').then(x=>x.json()),fetch('/logs/stage2_validation.json').then(x=>x.json()),fetch('/cache/assets/manifest.json').then(x=>x.json())]);
+for(const s of [`${r.frames.toLocaleString()} 연속 프레임`,`${r.result.playerKills.join(' : ')} 선수 킬`,`파랑 승리 · ${r.result.ticks.toLocaleString()}틱`]){const d=document.createElement('div');d.className='stat';d.textContent=s;stats.append(d);}
+summary.textContent=`${a.extracted}개 파일 · 시트 ${a.spriteSets}종 · ${a.animationFrames.toLocaleString()}개 프레임 경계 검증 통과`;
+const keys=['champions/archer','champions/dual_blader','champions/knight','ingame/blue_tower','ingame/red_nexus','ingame/rhino','ingame/serpen','ingame/epic','UI_aseprite/minion'];
+for(const key of keys){const s=m.sprites[key],anim=s.anims.idle||s.anims.melee_blue_idle||Object.values(s.anims)[0],f=anim.frames[0].data;const img=new Image();img.src=s.sheet;await img.decode();const card=document.createElement('div');card.className='card';const slot=document.createElement('div');slot.className='sprite';const c=document.createElement('canvas');c.width=f.w;c.height=f.h;c.style.height=Math.min(96,f.h*2)+'px';c.getContext('2d').drawImage(img,f.x,f.y,f.w,f.h,0,0,f.w,f.h);slot.append(c);card.append(slot);const p=document.createElement('p');p.textContent=key.split('/').pop();card.append(p);cards.append(card);}
+document.body.dataset.ready='true';
+</script></html>
