@@ -9,7 +9,8 @@
   "연동(dups): MOBATICK 0x1c1ca30·KEYRES 0x238b840 = tfm2_elemental_serpen 과 같은 값 — 둘 다 serpen 이 먼저 설치하고 이 모드가 체인한다. 재핀은 두 모드 동시에.",
   "소스 상수 중 바이트 서명(rva 아님): PRO_PUSH8 + 꼬리 4B(PRO_MOBATICK_TAIL b8d81b00 · PRO_TOWER_TAIL 4881ec78 · PRO_SPAWN_TAIL b8781000 · ai.rs PRO_BUILDER_TAIL 4881ecc8) · view.rs PRO_KEYRES 16B — 함수가 재컴파일돼 꼬리(스택 크기)가 바뀌면 RVA 와 함께 갱신해야 훅이 설치된다(안 하면 조용히 SKIP).",
   "버전 민감 데이터(오프셋 축 밖): MINION_SPAWN 좌표 6쌍(game.rs:91-94 · 게임 하드코딩 스폰점) · enum 값 KIND 3/4/5·TowerType 0~7(쌍둥이 3/4)·TutorialType 0/8 · 에셋 키 문자열 blue_tower/red_tower/UI_aseprite/minion(view.rs:17-19) — 패치 때 RE 로 재확인.",
-  "offsets.py 지문 = 함수시작 엔트리 9개(0.7.4 snap 2026-11-27). World 5자리 오프셋(0x10630·0x14300·0x146AC 등)은 지문 정규식(2~4자리) 밖이라 offsets 항목 verify 대로 수동 대조."
+  "offsets.py 지문 = 함수시작 엔트리 9개(0.7.4 snap 2026-11-27). World 5자리 오프셋(0x10630·0x14300·0x146AC 등)은 지문 정규식(2~4자리) 밖이라 offsets 항목 verify 대로 수동 대조.",
+  "0.7.4(2026-12-02): v0.2.0 부활 타이머 — 훅 1개 추가(RVA_MINIMAP 0x23a18c0 · 뷰 스레드 · 읽기만) + GameView/뷰 옵션/VE/Assets 오프셋 6줄. 원점 상수 (1561,720)·(995|565,711)·+20·/3000 은 timer.rs 리터럴(패치 때 RE 재확인)."
  ],
  "offsets": [
   {
@@ -323,6 +324,54 @@
    "prev": "신규(0.7.4 RE 2026-11-26)",
    "verify": "Rust String 레이아웃(cap,ptr,len) — 툴체인 바뀌면 확인",
    "src": "src/view.rs:47(inline)·67"
+  },
+  {
+   "name": "GameView.no_minimap u8 / pos_set u32 / pos f32×2",
+   "value": "0x131/0x124/0x128",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-12-02)",
+   "verify": "23a18c0 디컴 L3210~3230·asm 23a4da8~23a4ea0 — 미니맵 원점 분기",
+   "src": "src/timer.rs:19-21"
+  },
+  {
+   "name": "GameView.played_tick u64",
+   "value": "0x290",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-12-02)",
+   "verify": "23a18c0 asm 23a6bd7 · serpen VIEW_TICK_REL 과 같은 값(dups 확인)",
+   "src": "src/timer.rs:22"
+  },
+  {
+   "name": "GameView.VE 표 hashbrown ctrl / bucket_mask",
+   "value": "0x138/0x140",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-12-02)",
+   "verify": "23a18c0 · sub_141F95E10(v5 - 0x1D0*idx - 0x1C8) · 버킷 0x1D0 = id u64 + VE",
+   "src": "src/timer.rs:23-25"
+  },
+  {
+   "name": "뷰 옵션.fullscreen / alt layout u8",
+   "value": "0x4D/0x4E",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-12-02)",
+   "verify": "23a18c0 asm 23a426a·23a42a3 — 원점 (1561,720) / (995|565, 711)",
+   "src": "src/timer.rs:27-28"
+  },
+  {
+   "name": "VE.name String ptr/len · action ptr/len · dead u8",
+   "value": "0x40/0x48 · 0x70/0x78 · 0x1BA",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-12-02)",
+   "verify": "23a18c0 포탑 판정 asm 23a53f3 · 23a14e0 L48·L69~76(\"dead\")",
+   "src": "src/timer.rs:30-34"
+  },
+  {
+   "name": "Assets.minimap 타이머 큰 글꼴 bit0",
+   "value": "0x4F0",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-12-02)",
+   "verify": "23a18c0 L4733~4888 (26 / 18) — 의미 미상",
+   "src": "src/timer.rs:38"
   }
  ],
  "entries": [
@@ -464,6 +513,20 @@
    "bytes": "5082b84101000000c04a0100",
    "method": "repin.py rdata(.rdata 포인터 표) → ★구조 불변식으로 확정: +0x8 = World 크기(0.7.4 0x14AC0) · +0x1A8 = RVA_ADD_ENTITY · +0x1C0 = RVA_MOBATICK · +0x208 = get_entity(0.7.4 0x1c157e0) · +0x210 = get_mut(0.7.4 0x1c16190)",
    "note": "Moba World 내부 &dyn vtable — tower update 의 rdx 와 대조(불일치 = 억제기 공격 차단만 죽고 크래시는 없음). ⚠같은 슬롯 쌍(MOBATICK·ADD_ENTITY)을 가진 표가 하나 더 있다(0.7.4 0x41cd8b8 · +0x0 drop = 0x197c170 ↔ 우리 표 0x1b88250 · 크기 +0x8 은 둘 다 0x14AC0) — 「타워 update 디스패처가 rdx 로 넘기는 쪽」이 정답(RE-A/C). +0x8(크기)이 바뀌면 World 오프셋(offsets W_*) 전부 재확인 · src/game.rs:14",
+   "curated": true
+  },
+  {
+   "name": "RVA_MINIMAP",
+   "value": "0x23a18c0",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/timer.rs:15"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "repin plan → 후보 진입 16B 를 소스 PRO_MINIMAP(push×8 + 48 81 ec 58) 과 대조 · 꼬리(sub rsp imm) 바뀌면 timer.rs PRO_MINIMAP·lib.rs install_one 꼬리 4B 함께 갱신 · 앵커 = 문자열 \"asset/base/aseprite_resources/ingame/minimap_icons\"·\"asset/base/setting/game_setting\" 를 쓰는 거대 함수(0x23a18c0~0x23a78fb)",
+   "note": "v0.2.0 부활 타이머: 바닐라 미니맵 렌더 덩어리 src_gv_view_game_L2210 진입 훅(읽기만). fn(rcx=sret Vec<0xE8>, rdx=GameView, r8=GV+0x320, r9=뷰 옵션 *(GV+0x3E0)+0x18, [rsp+28]=Assets, [rsp+30]/[rsp+38]=측정 ctx/vtbl, [rsp+40]=u8) → rcx. 12B 재배치·복귀 0x23a18cc. 콜사이트 11곳(9e8550 8곳·d86680·df30c0 2곳) = 진입부가 점유됐을 때의 대안. RE = REPORT\\tfm2_inhibitor\\RE\\2026-12-02_미니맵렌더-23a18c0-훅사양.md",
    "curated": true
   }
  ]

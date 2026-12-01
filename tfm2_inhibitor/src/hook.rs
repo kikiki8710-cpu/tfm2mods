@@ -30,10 +30,48 @@ pub unsafe fn entry_state(rva: usize, prologue: &[u8]) -> Entry {
     let mut cur = [0u8; 16];
     core::ptr::copy_nonoverlapping(addr as *const u8, cur.as_mut_ptr(), 16);
     if &cur[..prologue.len()] == prologue { return Entry::Clean; }
-    if cur[0] == 0x48 && cur[1] == 0xB8 && cur[10] == 0xFF && cur[11] == 0xE0 {
-        return Entry::Foreign(u64::from_le_bytes(cur[2..10].try_into().unwrap()) as usize);
+    match foreign_stub(&cur) { Some(t) => Entry::Foreign(t), None => Entry::Mismatch(cur) }
+}
+
+/// 진입부가 다른 모드의 **12바이트 이상 절대 점프**면 그 목적지. 이 형태만 우리 12B 스텁으로 덮어도 안전하다
+/// (그 모드의 트램폴린은 자기 스텁 길이 이상 뒤로 돌아오므로 앞 12B 는 다시 실행되지 않는다).
+///   · `48 b8 <imm64> ff e0` (movabs rax; jmp rax — serpen·우리) · `49 bb <imm64> 41 ff e3` (r11)
+///   · `ff 25 00 00 00 00 <abs64>` (jmp [rip+0] — v0.1.9 · Flover 실측 combat_core 3837226352)
+///   · `68 <lo32> c7 44 24 04 <hi32> c3` (push/mov/ret)
+/// `e9 rel32`·`eb rel8`·`ff 25 <disp≠0>` 같은 짧은 점프는 제외 — 그 모드 트램폴린이 진입부+5 등으로 돌아오면
+/// 우리 스텁 중간을 실행하게 된다(크래시).
+pub fn foreign_stub(cur: &[u8; 16]) -> Option<usize> {
+    let q = |i: usize| u64::from_le_bytes(cur[i..i + 8].try_into().unwrap()) as usize;
+    if cur[0] == 0x48 && cur[1] == 0xB8 && cur[10] == 0xFF && cur[11] == 0xE0 { return Some(q(2)); }
+    if cur[0] == 0x49 && cur[1] == 0xBB && cur[10] == 0x41 && cur[11] == 0xFF && cur[12] == 0xE3 { return Some(q(2)); }
+    if cur[0] == 0xFF && cur[1] == 0x25 && cur[2..6] == [0, 0, 0, 0] { return Some(q(6)); }
+    if cur[0] == 0x68 && cur[5] == 0xC7 && cur[6] == 0x44 && cur[7] == 0x24 && cur[8] == 0x04 && cur[13] == 0xC3 {
+        let lo = u32::from_le_bytes(cur[1..5].try_into().unwrap()) as usize;
+        let hi = u32::from_le_bytes(cur[9..13].try_into().unwrap()) as usize;
+        return Some(lo | (hi << 32));
     }
-    Entry::Mismatch(cur)
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn foreign_forms() {
+        // Flover 실측(2026-11-28): combat_core 가 MOBATICK 에 건 14B 절대 점프 + nop
+        let c: [u8; 16] = [0xff, 0x25, 0, 0, 0, 0, 0x00, 0x00, 0xe2, 0x19, 0x45, 0x02, 0x00, 0x00, 0x90, 0x90];
+        assert_eq!(foreign_stub(&c), Some(0x0000_0245_19e2_0000));
+        let mut m = [0u8; 16]; m[..12].copy_from_slice(&jmp_abs(0x7ff8_1234_0000));
+        assert_eq!(foreign_stub(&m), Some(0x7ff8_1234_0000));
+        // 짧은 점프·rip 상대 슬롯은 체인 금지
+        let mut e = [0x90u8; 16]; e[0] = 0xe9;
+        assert_eq!(foreign_stub(&e), None);
+        let s: [u8; 16] = [0xff, 0x25, 0x10, 0, 0, 0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90];
+        assert_eq!(foreign_stub(&s), None);
+        // 원래 머리말(push ×8)
+        let p: [u8; 16] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0xb8, 0xd8, 0x1b, 0x00];
+        assert_eq!(foreign_stub(&p), None);
+    }
 }
 
 /// 설치. 성공 시 next(호출할 원본/외부 훅 주소) 반환.

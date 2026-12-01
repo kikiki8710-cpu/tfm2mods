@@ -18,13 +18,14 @@ mod mem;
 mod view;
 mod perf;
 mod status;
+mod timer;
 #[path = "../../common/log_dir.rs"]
 mod log_dir;
 
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.1.8";
+pub const VERSION: &str = "0.2.0";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
 /// v0.1.6~(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
 pub const LOG_ENABLED: bool = false;
@@ -83,6 +84,9 @@ lanes = all\n\
 # Respawn time in seconds. 0 = destroyed inhibitors never come back.\n\
 # 부활 시간(초). 0 = 깨진 억제기가 다시 생기지 않음.\n\
 respawn_sec = 300\n\
+# 1 = show the respawn countdown of destroyed inhibitors on the minimap and under each team's scoreboard. 0 = hide.\n\
+# 1 = 깨진 억제기의 부활까지 남은 시간을 미니맵과 팀 점수판 아래에 표시. 0 = 표시 안 함.\n\
+respawn_timer = 1\n\
 # Health as a percent of a nexus tower's health (100 = same, 200 = double).\n\
 # 체력: 쌍둥이 포탑 체력 대비 % (100 = 같음, 200 = 2배).\n\
 hp_pct = 100\n\
@@ -182,6 +186,7 @@ fn load_cfg() -> inhib::Cfg {
             "super_gap_sec" => c.super_gap_ticks = (n.clamp(1, 600) as u64) * 60,
             "fast_path" => c.fast_path = n != 0,
             "perf_log" => c.perf_log = n != 0,
+            "respawn_timer" => c.respawn_timer = n != 0,
             _ => {}
         }
     }
@@ -313,6 +318,12 @@ fn setup() {
         install_one("TOWER_UPDATE", RVA_TOWER_UPDATE, &PRO_TOWER_TAIL, tower_detour as *const () as usize, &NEXT_TOWER);
         install_one("SPAWN_MINION", RVA_SPAWN_MINION, &PRO_SPAWN_TAIL, spawn_detour as *const () as usize, &NEXT_SPAWN);
         ai::install(c);
+        // v0.2.0 부활 타이머: 바닐라 미니맵 렌더 덩어리 진입 훅(뷰 스레드 · 읽기만) — 진입 16B = push×8 + sub rsp,0xC58
+        if c.respawn_timer {
+            install_one("MINIMAP", timer::RVA_MINIMAP, &[0x48, 0x81, 0xec, 0x58], timer::minimap_detour as *const () as usize, &timer::NEXT);
+        } else {
+            status::hook("MINIMAP", timer::RVA_MINIMAP, 0, "OFF (respawn_timer = 0)".into());
+        }
     }
     if let Some(d) = mod_dir() { view::check_assets(&d); }
     // v0.1.8: 로드되자마자 한 번(post_update 가 안 불려도 「dll 이 올라왔다」는 증거가 남게)
@@ -323,6 +334,10 @@ struct Ext;
 static FRAME: AtomicU64 = AtomicU64::new(0);
 impl StableExtension for Ext {
     fn on_init(&self, _ctx: &mut StableClient<'_>) { let _ = catch_unwind(setup); }
+    fn post_render(&self, ctx: &mut StableClient<'_>) {
+        if !inhib::cfg().respawn_timer || timer::NEXT.load(Ordering::Relaxed) == 0 { return; }
+        let _ = catch_unwind(AssertUnwindSafe(|| timer::post_render(ctx)));
+    }
     fn post_update(&self, _ctx: &mut StableClient<'_>, _dt: u64) {
         let _ = catch_unwind(AssertUnwindSafe(|| {
             setup();

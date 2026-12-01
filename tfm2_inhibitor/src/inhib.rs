@@ -34,12 +34,13 @@ pub struct Cfg {
     pub lanes: u8,              // 억제기를 둘 라인 비트(1 탑·2 미드·4 봇) — 기본 7 = 세 라인
     pub fast_path: bool,        // v0.1.3 최적화 경로(좌표 캐시·포탑 목록 스캔·변경 시에만 잠금). 0 = v0.1.2 경로(전후 비교용)
     pub perf_log: bool,         // 처리 시간 계측(rdtsc) — 진단용
+    pub respawn_timer: bool,    // v0.2.0 부활 타이머(미니맵·점수판 아래) 표시
 }
 impl Default for Cfg {
     fn default() -> Self {
         Cfg { enabled: true, respawn_ticks: 300 * 60, pos_pct: 50, hp_pct: 100, lock_twin: true, lol_nexus: true,
               super_minion: true, super_attack_mult: 150, super_hp_mult: 300, super_defence: 40, super_mr: 40, super_radius_mult: 30,
-              super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false }
+              super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false, respawn_timer: true }
     }
 }
 /// 설정은 init 에서 한 번 정한다(매 틱·포탑마다 읽으므로 잠금 없이).
@@ -126,6 +127,15 @@ fn cache_load() -> Option<[[(u64, u64); 3]; 2]> {
     } }
     Some(r)
 }
+/// 좌표가 어느 억제기 자리인가 → (팀, 라인) (전역 캐시 · 뷰 스레드에서 읽기 전용 · v0.2.0 타이머)
+pub fn inhib_slot_at(p: (u64, u64)) -> Option<(usize, usize)> {
+    let c = cache_load()?;
+    for t in 0..2 { for l in 0..3 { if near(p, c[t][l]) { return Some((t, l)); } } }
+    None
+}
+/// 억제기 자리 좌표(sim 단위) — 아직 경기를 못 봤으면 None
+pub fn inhib_positions_cached() -> Option<[[(u64, u64); 3]; 2]> { cache_load() }
+
 /// 좌표가 그 팀 억제기 자리인가(전역 캐시 · 뷰 스레드에서 읽기 전용)
 pub fn is_inhib_pos(team: usize, p: (u64, u64)) -> bool {
     if team > 1 { return false; }

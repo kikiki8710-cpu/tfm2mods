@@ -138,8 +138,20 @@ pub fn describe_entry(addr: usize) -> (String, String) {
     (d, owner)
 }
 
-/// 이미 다른 코드가 걸어 둔 진입부의 주인(체인 설치 때 기록용).
-pub fn owner_of_target(t: usize) -> String { owner_name(t) }
+/// 이미 다른 코드가 걸어 둔 진입부의 주인(체인 설치 때 기록용). 할당 메모리 중계 스텁이면 점프를 더 따라간다.
+pub fn owner_of_target(t: usize) -> String {
+    let exe = crate::hook::exe_base();
+    let rd = |a: usize| unsafe { crate::mem::rd_u64(a) };
+    let mut cur = t;
+    for _ in 0..5 {
+        let h = module_of(cur);
+        if h != 0 && h != exe { break; }
+        let mut b = [0u8; 16];
+        if !unsafe { crate::mem::rd_bytes(cur, &mut b) } { break; }
+        match decode_jump(cur, &b, &rd) { Some(n) => cur = n, None => break }
+    }
+    owner_name(cur)
+}
 
 // ── 로드된 코드 모드 ─────────────────────────────────────────────────────
 fn loaded_mod_dlls() -> Vec<String> {
@@ -195,7 +207,7 @@ pub fn render(frame: u64) -> String {
 
     // 판정(위에서부터 첫 번째)
     let moba_rec = hooks.iter().find(|h| h.name == "MOBATICK");
-    let bad = hooks.iter().find(|h| h.detour == 0 && (h.result.starts_with("SKIP") || h.result.starts_with("FAIL")) && h.name != "KEYRES" && h.name != "AI_BUILDER");
+    let bad = hooks.iter().find(|h| h.detour == 0 && (h.result.starts_with("SKIP") || h.result.starts_with("FAIL")) && !matches!(h.name, "KEYRES" | "AI_BUILDER" | "MINIMAP"));
     // 덮어쓰기: 진입부가 남을 가리키고, 그 뒤로 우리 훅 호출이 한 번도 늘지 않았다(제대로 체인했다면 계속 늘어난다)
     let over = hooks.iter().find(|h| matches!(h.name, "MOBATICK" | "TOWER_UPDATE" | "SPAWN_MINION")
         && h.overwritten.as_ref().map(|(_, at)| calls_of(h.name) == *at).unwrap_or(false));
@@ -260,6 +272,7 @@ pub fn render(frame: u64) -> String {
     s.push_str(&format!("config: enabled={} lanes={:03b} respawn_sec={} hp_pct={} lock_twin={} lol_nexus={} super_minion={}\n",
         c.enabled as u8, c.lanes, c.respawn_ticks / 60, c.hp_pct, c.lock_twin as u8, c.lol_nexus as u8, c.super_minion as u8));
     s.push_str(&format!("art: inhibitor={} super_minion={}\n", crate::view::art_inhib(), crate::view::art_super()));
+    s.push_str(&format!("respawn timer: {}\n", crate::timer::stats()));
     s.push_str("\n[loaded code mods]\n");
     for m in loaded_mod_dlls() { s.push_str(&m); s.push('\n'); }
     s
