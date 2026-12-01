@@ -1,0 +1,20 @@
+[package]
+name = "sr_core_probe"
+version = "0.0.1"
+edition = "2021"
+
+# 시험용(개인 · 2026-12-02): Summoner's Rift(Rin) 의 맵 엔진 사본(core-N.dll) 관리를 IAT 로 가로채 기록만 한다.
+# 설계·결과 = F:\claude\tfm2\.claude\worktrees\salary-transfer-fee-analysis-1bf168\mods_report\_외부모드_summoners_rift_0.7.4.md §3v
+# build: cargo build --release
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+mod-api-stable = { path = "../sdk_073_stable/mod-api-stable" }
+
+[workspace]
+
+[profile.release]
+opt-level = 1
+overflow-checks = false
