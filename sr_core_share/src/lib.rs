@@ -46,7 +46,9 @@ static FRAME: AtomicU64 = AtomicU64::new(0);
 static T0: AtomicU64 = AtomicU64::new(0);
 static LOG_PATH: Mutex<Option<String>> = Mutex::new(None);
 
-struct View { path: String, refs: u32 }
+struct View { path: String, refs: u32, seq: u64 }
+static DIAG_ON: AtomicBool = AtomicBool::new(true);
+const DIAG_N: u64 = 3;
 #[derive(Default)]
 struct St {
     tmpl: Option<loader::Template>,
@@ -57,6 +59,7 @@ struct St {
     real: HashMap<usize, String>,    // 원래 LoadLibrary 로 올린 core(되돌아간 것)
     n_view: u64, n_real: u64, n_free: u64, n_vp_fix: u64, max_views: usize,
     load_us_view: u64, load_us_real: u64, check_us: u64,
+    diag_tmpl_view: usize,           // 진단용: 아무도 안 쓰는 템플릿 뷰(내용 비교 기준)
     sample: Vec<(u64, Vec<u8>)>,     // 템플릿 파일의 표본 구간(오프셋, 바이트) + 길이는 tmpl.file_len
 }
 const SAMPLE_LEN: usize = 0x10000;
@@ -132,7 +135,11 @@ fn try_view(path: &str) -> Option<usize> {
         let made = st(|s| {
             if s.tmpl.is_none() && !s.tmpl_failed {
                 match loader::build(&file) {
-                    Ok(t) => { let m = format!("템플릿 생성: {} ({}B · 재배치 {} · 내보내기 {})", short(path), file.len(), t.relocs.len(), t.exports.len()); s.tmpl = Some(t); Some(m) }
+                    Ok(t) => {
+                        let m = format!("템플릿 생성: {} ({}B · 재배치 {} · 내보내기 {})", short(path), file.len(), t.relocs.len(), t.exports.len());
+                        if DIAG_ON.load(Ordering::Relaxed) { s.diag_tmpl_view = loader::map_view(&t).unwrap_or(0); }
+                        s.tmpl = Some(t); Some(m)
+                    }
                     Err(e) => { s.tmpl_failed = true; Some(format!("템플릿 실패 → 원래 방식: {}", e)) }
                 }
             } else { None }
@@ -146,7 +153,7 @@ fn try_view(path: &str) -> Option<usize> {
     let r = st(|s| {
         let t = s.tmpl.as_ref()?;
         match loader::map_view(t) {
-            Ok(b) => { s.views.insert(b, View { path: key.clone(), refs: 1 }); s.by_path.insert(key.clone(), b); s.n_view += 1; s.max_views = s.max_views.max(s.views.len()); Some(Ok(b)) }
+            Ok(b) => { s.n_view += 1; s.views.insert(b, View { path: key.clone(), refs: 1, seq: s.n_view }); s.by_path.insert(key.clone(), b); s.max_views = s.max_views.max(s.views.len()); Some(Ok(b)) }
             Err(e) => Some(Err(e)),
         }
     });
@@ -155,6 +162,21 @@ fn try_view(path: &str) -> Option<usize> {
         Some(Ok(b)) => {
             let (n, live) = st(|s| { s.load_us_view += us; (s.n_view, s.views.len()) });
             if n <= 10 || n % 50 == 0 { log(&format!("뷰 #{} live={} base={:x} {}µs tid={} {}", n, live, b, us, unsafe { GetCurrentThreadId() }, short(path))); }
+            if DIAG_ON.load(Ordering::Relaxed) && n <= DIAG_N {
+                // 진단: 만든 직후부터 5초 동안 50ms 마다 사본 고유 페이지 수 변화를 기록(언제 22MB 가 쓰이는지)
+                std::thread::spawn(move || {
+                    let _ = catch_unwind(AssertUnwindSafe(|| {
+                        let mut last = usize::MAX;
+                        for i in 0..100 {
+                            match private_pages(b) {
+                                Some((pr, same)) => { if pr != last { log(&format!("DIAG 뷰#{} +{}ms: 사본고유 {}쪽(템플릿과 내용 같음 {})", n, i * 50, pr, same)); last = pr; } }
+                                None => { log(&format!("DIAG 뷰#{} +{}ms: 뷰 해제됨", n, i * 50)); break; }
+                            }
+                            std::thread::sleep(std::time::Duration::from_millis(50));
+                        }
+                    }));
+                });
+            }
             Some(b)
         }
         Some(Err(e)) => { log(&format!("뷰 실패 → 원래 방식: {} ({})", e, short(path))); None }
@@ -178,13 +200,50 @@ unsafe extern "system" fn hook_llw(path: *const u16) -> usize {
     let orig: LoadLibraryWFn = std::mem::transmute(ORIG_LLW.load(Ordering::Relaxed));
     orig(path)
 }
+/// 진단: 뷰 `.data` 중 사본 고유(쓰기로 사적 복사가 된) 페이지 수와, 그중 내용이 템플릿과 같은 수
+fn private_pages(base: usize) -> Option<(usize, usize)> {
+    // 잠금을 쥔 채 계산(그동안 FreeLibrary 가 뷰를 못 내린다 → 내린 뷰를 읽는 일 없음)
+    st(|s| if s.views.contains_key(&base) { private_pages_in(s, base) } else { None })
+}
+fn private_pages_in(s: &St, base: usize) -> Option<(usize, usize)> {
+    let (dva, dsz, tview) = { let t = s.tmpl.as_ref()?; let (a, b) = loader::data_range(t)?; (a, b, s.diag_tmpl_view) };
+    let n = (dsz + 0xfff) / 0x1000;
+    let mut buf = vec![0u64; n * 2];
+    for k in 0..n { buf[k * 2] = (base + dva + k * 0x1000) as u64; }
+    unsafe { QueryWorkingSetEx(GetCurrentProcess(), buf.as_mut_ptr() as *mut u8, (buf.len() * 8) as u32); }
+    let (mut pr, mut same) = (0, 0);
+    for k in 0..n {
+        let a = buf[k * 2 + 1];
+        if a & 1 != 0 && (a >> 15) & 1 == 0 {
+            pr += 1;
+            if tview != 0 {
+                let len = (dsz - k * 0x1000).min(0x1000);
+                let x = unsafe { std::slice::from_raw_parts((base + dva + k * 0x1000) as *const u8, len) };
+                let y = unsafe { std::slice::from_raw_parts((tview + dva + k * 0x1000) as *const u8, len) };
+                if x == y { same += 1; }
+            }
+        }
+    }
+    Some((pr, same))
+}
+static DIAG_VIEWS: AtomicU64 = AtomicU64::new(0);
 unsafe extern "system" fn hook_gpa(module: usize, name: *const u8) -> usize {
     if let Ok(Some(r)) = catch_unwind(AssertUnwindSafe(|| {
-        st(|s| {
+        let r = st(|s| {
             if !s.views.contains_key(&module) { return None; }
             let t = s.tmpl.as_ref()?;
             Some(astr(name).map_or(0, |n| loader::export(t, module, &n)))
-        })
+        });
+        // 진단(처음 몇 개 뷰): 바깥 dll 이 엔진 함수를 받을 때마다 지금까지 쓰인 페이지 수 — 앞에서 부른 함수가 쓴 양이 드러난다
+        if r.is_some() && DIAG_ON.load(Ordering::Relaxed) {
+            let seq = st(|s| s.views.get(&module).map(|v| v.seq)).unwrap_or(u64::MAX);
+            if seq <= DIAG_N {
+                if let Some((pr, same)) = private_pages(module) {
+                    log(&format!("DIAG 뷰#{} GPA {} 시점: 사본고유 {}쪽(그중 템플릿과 내용 같음 {}) tid={}", seq, astr(name).unwrap_or_default(), pr, same, GetCurrentThreadId()));
+                }
+            }
+        }
+        r
     })) { return r; }
     let orig: GetProcAddressFn = std::mem::transmute(ORIG_GPA.load(Ordering::Relaxed));
     orig(module, name)
@@ -226,6 +285,96 @@ unsafe extern "system" fn hook_vp(addr: *mut u8, size: usize, prot: u32, old: *m
     orig(addr, size, p, old)
 }
 
+// ───────── 큰 쓰기 가로채기: 같은 내용 페이지는 건너뛴다(공유 유지) ─────────
+// 실측(12-02 진단): 바깥 dll 이 세계를 묶을 때(extra_bind 뒤 · nav_clone_caches 전) 엔진 `.data` 22MB 를 통째로 다시 쓴다.
+// 그중 5,653/5,670쪽은 내용이 템플릿과 같다 → 같은 값 쓰기 때문에 COW 공유가 전부 깨졌다. 다른 쪽만 쓰면 결과는 같고 공유는 남는다.
+type MemcpyFn = unsafe extern "C" fn(*mut u8, *const u8, usize) -> *mut u8;
+type MemsetFn = unsafe extern "C" fn(*mut u8, i32, usize) -> *mut u8;
+type WpmFn = unsafe extern "system" fn(isize, *mut u8, *const u8, usize, *mut usize) -> i32;
+static ORIG_MEMCPY: AtomicUsize = AtomicUsize::new(0);
+static ORIG_MEMMOVE: AtomicUsize = AtomicUsize::new(0);
+static ORIG_MEMSET: AtomicUsize = AtomicUsize::new(0);
+static ORIG_WPM: AtomicUsize = AtomicUsize::new(0);
+const BIG: usize = 0x10000;
+static BIG_LOGS: AtomicU64 = AtomicU64::new(0);
+static SKIPPED_PAGES: AtomicU64 = AtomicU64::new(0);
+static WRITTEN_PAGES: AtomicU64 = AtomicU64::new(0);
+/// dst..dst+n 이 어떤 뷰의 `.data` 와 겹치나
+fn in_view_data(dst: usize, n: usize) -> bool {
+    st(|s| {
+        let Some(t) = s.tmpl.as_ref() else { return false };
+        let Some((dva, dsz)) = loader::data_range(t) else { return false };
+        s.views.keys().any(|&b| dst < b + dva + dsz && dst + n > b + dva)
+    })
+}
+/// 페이지 경계로 잘라, 내용이 다른 조각만 원래 함수로 쓴다. kind 0=memcpy 1=memset
+unsafe fn diff_write(dst: *mut u8, src: *const u8, val: u8, n: usize, kind: u8) -> (u64, u64) {
+    let (mut skip, mut wrote) = (0u64, 0u64);
+    let mut off = 0usize;
+    let cpy: MemcpyFn = std::mem::transmute(ORIG_MEMCPY.load(Ordering::Relaxed));
+    let set: MemsetFn = std::mem::transmute(ORIG_MEMSET.load(Ordering::Relaxed));
+    while off < n {
+        let a = dst as usize + off;
+        let chunk = (0x1000 - (a & 0xfff)).min(n - off);
+        let d = std::slice::from_raw_parts(a as *const u8, chunk);
+        let same = if kind == 0 { d == std::slice::from_raw_parts(src.add(off), chunk) } else { d.iter().all(|&x| x == val) };
+        if same { skip += 1; } else {
+            wrote += 1;
+            if kind == 0 { cpy(a as *mut u8, src.add(off), chunk); } else { set(a as *mut u8, val as i32, chunk); }
+        }
+        off += chunk;
+    }
+    (skip, wrote)
+}
+fn note_big(what: &str, dst: usize, n: usize, skip: u64, wrote: u64) {
+    SKIPPED_PAGES.fetch_add(skip, Ordering::Relaxed); WRITTEN_PAGES.fetch_add(wrote, Ordering::Relaxed);
+    let k = BIG_LOGS.fetch_add(1, Ordering::Relaxed);
+    if k < 20 || k % 200 == 0 { log(&format!("큰 쓰기 #{} {} dst={:x} {}B → 같은 쪽 건너뜀 {} · 씀 {} tid={}", k + 1, what, dst, n, skip, wrote, unsafe { GetCurrentThreadId() })); }
+}
+unsafe extern "C" fn hook_memcpy(dst: *mut u8, src: *const u8, n: usize) -> *mut u8 {
+    if n >= BIG && SHARE.load(Ordering::Relaxed) {
+        if let Ok(true) = catch_unwind(AssertUnwindSafe(|| in_view_data(dst as usize, n))) {
+            if let Ok((s, w)) = catch_unwind(AssertUnwindSafe(|| diff_write(dst, src, 0, n, 0))) { note_big("memcpy", dst as usize, n, s, w); return dst; }
+        }
+    }
+    let f: MemcpyFn = std::mem::transmute(ORIG_MEMCPY.load(Ordering::Relaxed));
+    f(dst, src, n)
+}
+unsafe extern "C" fn hook_memmove(dst: *mut u8, src: *const u8, n: usize) -> *mut u8 {
+    let (d, s_) = (dst as usize, src as usize);
+    let overlap = d < s_ + n && s_ < d + n;
+    if n >= BIG && !overlap && SHARE.load(Ordering::Relaxed) {
+        if let Ok(true) = catch_unwind(AssertUnwindSafe(|| in_view_data(d, n))) {
+            if let Ok((s, w)) = catch_unwind(AssertUnwindSafe(|| diff_write(dst, src, 0, n, 0))) { note_big("memmove", d, n, s, w); return dst; }
+        }
+    }
+    let f: MemcpyFn = std::mem::transmute(ORIG_MEMMOVE.load(Ordering::Relaxed));
+    f(dst, src, n)
+}
+unsafe extern "C" fn hook_memset(dst: *mut u8, c: i32, n: usize) -> *mut u8 {
+    if n >= BIG && SHARE.load(Ordering::Relaxed) {
+        if let Ok(true) = catch_unwind(AssertUnwindSafe(|| in_view_data(dst as usize, n))) {
+            if let Ok((s, w)) = catch_unwind(AssertUnwindSafe(|| diff_write(dst, std::ptr::null(), c as u8, n, 1))) { note_big("memset", dst as usize, n, s, w); return dst; }
+        }
+    }
+    let f: MemsetFn = std::mem::transmute(ORIG_MEMSET.load(Ordering::Relaxed));
+    f(dst, c, n)
+}
+unsafe extern "system" fn hook_wpm(proc_: isize, addr: *mut u8, buf: *const u8, n: usize, written: *mut usize) -> i32 {
+    // 자기 프로세스(-1)에 대한 큰 쓰기만 — 우리 뷰 .data 면 다른 쪽만 쓴다
+    if proc_ == -1 && n >= BIG && SHARE.load(Ordering::Relaxed) && ORIG_MEMCPY.load(Ordering::Relaxed) != 0 {
+        if let Ok(true) = catch_unwind(AssertUnwindSafe(|| in_view_data(addr as usize, n))) {
+            if let Ok((s, w)) = catch_unwind(AssertUnwindSafe(|| diff_write(addr, buf, 0, n, 0))) {
+                note_big("WriteProcessMemory", addr as usize, n, s, w);
+                if !written.is_null() { *written = n; }
+                return 1;
+            }
+        }
+    }
+    let f: WpmFn = std::mem::transmute(ORIG_WPM.load(Ordering::Relaxed));
+    f(proc_, addr, buf, n, written)
+}
+
 // ───────── IAT 교체 ─────────
 unsafe fn rd32(a: usize) -> u32 { std::ptr::read_unaligned(a as *const u32) }
 unsafe fn rd64(a: usize) -> u64 { std::ptr::read_unaligned(a as *const u64) }
@@ -240,18 +389,24 @@ unsafe fn patch_iat(base: usize) -> Vec<(String, bool)> {
         let oft = rd32(d) as usize; let name = rd32(d + 12) as usize; let ft = rd32(d + 16) as usize;
         if name == 0 && ft == 0 { break; }
         let dll = cstr_at(base + name).to_ascii_lowercase();
-        if dll.starts_with("kernel32") {
+        let is_k32 = dll.starts_with("kernel32");
+        let is_vc = dll.starts_with("vcruntime140");
+        if is_k32 || is_vc {
             let mut k = 0usize;
             loop {
                 let ent = rd64(base + if oft != 0 { oft } else { ft } + k * 8);
                 if ent == 0 { break; }
                 if ent >> 63 == 0 {
                     let fname = cstr_at(base + (ent as usize & 0x7fff_ffff) + 2);
-                    let sel: Option<(usize, &AtomicUsize)> = match fname.as_str() {
-                        "LoadLibraryW" => Some((hook_llw as usize, &ORIG_LLW)),
-                        "GetProcAddress" => Some((hook_gpa as usize, &ORIG_GPA)),
-                        "FreeLibrary" => Some((hook_free as usize, &ORIG_FREE)),
-                        "VirtualProtect" => Some((hook_vp as usize, &ORIG_VP)),
+                    let sel: Option<(usize, &AtomicUsize)> = match (is_k32, fname.as_str()) {
+                        (true, "LoadLibraryW") => Some((hook_llw as usize, &ORIG_LLW)),
+                        (true, "GetProcAddress") => Some((hook_gpa as usize, &ORIG_GPA)),
+                        (true, "FreeLibrary") => Some((hook_free as usize, &ORIG_FREE)),
+                        (true, "VirtualProtect") => Some((hook_vp as usize, &ORIG_VP)),
+                        (true, "WriteProcessMemory") => Some((hook_wpm as usize, &ORIG_WPM)),
+                        (false, "memcpy") => Some((hook_memcpy as usize, &ORIG_MEMCPY)),
+                        (false, "memmove") => Some((hook_memmove as usize, &ORIG_MEMMOVE)),
+                        (false, "memset") => Some((hook_memset as usize, &ORIG_MEMSET)),
                         _ => None,
                     };
                     if let Some((hook, slot)) = sel {
@@ -311,8 +466,9 @@ fn scan_once() {
             for k in 0..n { let a = buf[k * 2 + 1]; if a & 1 != 0 { v += 1; if (a >> 15) & 1 != 0 { sh += 1 } else { pr += 1 } } }
         }
         let nv = s.views.len() as u64;
-        format!("SCAN 뷰 live={} (누적 {} · 해제 {} · 최대 {}) 원래방식 {} | .data 상주 {} · 공유 {} · 사본고유 {} = {:.1}MB (원래 방식이면 약 {:.0}MB) | 로드 평균 뷰 {}µs(+파일대조 {}µs) / 원래 {}µs | VP보정 {}",
+        format!("SCAN 뷰 live={} (누적 {} · 해제 {} · 최대 {}) 원래방식 {} | .data 상주 {} · 공유 {} · 사본고유 {} = {:.1}MB (원래 방식이면 약 {:.0}MB) | 큰쓰기 {}회 · 같은쪽 건너뜀 {} · 씀 {} | 로드 평균 뷰 {}µs(+파일대조 {}µs) / 원래 {}µs | VP보정 {}",
             nv, s.n_view, s.n_free, s.max_views, s.n_real, v, sh, pr, pr as f64 * 4.0 / 1024.0, nv as f64 * dsz as f64 / 1048576.0,
+            BIG_LOGS.load(Ordering::Relaxed), SKIPPED_PAGES.load(Ordering::Relaxed), WRITTEN_PAGES.load(Ordering::Relaxed),
             if s.n_view > 0 { s.load_us_view / s.n_view } else { 0 }, if s.n_view > 0 { s.check_us / s.n_view } else { 0 },
             if s.n_real > 0 { s.load_us_real / s.n_real } else { 0 }, s.n_vp_fix)
     });
@@ -344,7 +500,11 @@ fn init(host: &StableHost) -> StableMod {
     if let Some(d) = mod_dir() {
         *LOG_PATH.lock().unwrap_or_else(|e| e.into_inner()) = Some(format!(r"{}\sr_core_share.log", d));
         if let Ok(c) = std::fs::read_to_string(format!(r"{}\sr_core_share.cfg", d)) {
-            for l in c.lines() { let l = l.trim(); if l.starts_with("share") && l.ends_with('0') { SHARE.store(false, Ordering::SeqCst); } }
+            for l in c.lines() {
+                let l = l.trim();
+                if l.starts_with("share") && l.ends_with('0') { SHARE.store(false, Ordering::SeqCst); }
+                if l.starts_with("diag") && l.ends_with('0') { DIAG_ON.store(false, Ordering::SeqCst); }
+            }
         }
     }
     let v = host.game_version();
