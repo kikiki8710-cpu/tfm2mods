@@ -81,8 +81,8 @@ const DIM_NODES: [(&str, &str, &str); 5] = [
 
 // ───────── 설정 ─────────
 #[derive(Clone, Copy)]
-struct Cfg { show_panel: bool, name_color: bool, red_noflip: bool, show_bg: bool, hero_bg: bool, showcase: bool, zoom: bool }
-static CFG: Mutex<Cfg> = Mutex::new(Cfg { show_panel: true, name_color: true, red_noflip: false, show_bg: false, hero_bg: false, showcase: true, zoom: false });
+struct Cfg { show_panel: bool, name_color: bool, red_noflip: bool, show_bg: bool, hero_bg: bool, showcase: bool, zoom: bool, foreign_illust: bool }
+static CFG: Mutex<Cfg> = Mutex::new(Cfg { show_panel: true, name_color: true, red_noflip: false, show_bg: false, hero_bg: false, showcase: true, zoom: false, foreign_illust: false });
 fn cfg() -> Cfg { *CFG.lock().unwrap_or_else(|e| e.into_inner()) }
 fn cfg_mut(f: impl FnOnce(&mut Cfg)) { let mut g = CFG.lock().unwrap_or_else(|e| e.into_inner()); f(&mut g); let c = *g; drop(g); save_cfg(&c); }
 /// ★설정 저장소 = 원작과 같은 공용 파일 `<게임>\ModData\config.txt`(키: show_panel/banpick_name_color/banpick_red_noflip/banpick_show_bg/banpick_hero_bg).
@@ -92,17 +92,17 @@ fn shared_cfg_path() -> Option<String> { exe_dir().map(|d| format!(r"{}\ModData\
 fn cfg_apply_line(c: &mut Cfg, l: &str) {
     let Some((k, v)) = l.split_once('=') else { return };
     let b = matches!(v.trim().to_ascii_lowercase().as_str(), "true" | "1" | "on" | "yes");
-    match k.trim() { "show_panel" => c.show_panel = b, "banpick_name_color" => c.name_color = b, "banpick_red_noflip" => c.red_noflip = b, "banpick_show_bg" => c.show_bg = b, "banpick_hero_bg" => c.hero_bg = b, "banpick_showcase" => c.showcase = b, "banpick_zoom" => c.zoom = b, _ => {} }
+    match k.trim() { "show_panel" => c.show_panel = b, "banpick_name_color" => c.name_color = b, "banpick_red_noflip" => c.red_noflip = b, "banpick_show_bg" => c.show_bg = b, "banpick_hero_bg" => c.hero_bg = b, "banpick_showcase" => c.showcase = b, "banpick_zoom" => c.zoom = b, "banpick_foreign_illust" => c.foreign_illust = b, _ => {} }
 }
 fn load_cfg() -> Cfg {
-    let mut c = Cfg { show_panel: true, name_color: true, red_noflip: false, show_bg: false, hero_bg: false, showcase: true, zoom: false };
+    let mut c = Cfg { show_panel: true, name_color: true, red_noflip: false, show_bg: false, hero_bg: false, showcase: true, zoom: false, foreign_illust: false };
     if let Some(t) = shared_cfg_path().and_then(|p| std::fs::read_to_string(p).ok()) { for l in t.lines() { cfg_apply_line(&mut c, l); } }
     c
 }
 fn save_cfg(c: &Cfg) {
     let Some(p) = shared_cfg_path() else { return };
     let mut lines: Vec<String> = std::fs::read_to_string(&p).map(|t| t.lines().map(|l| l.to_string()).collect()).unwrap_or_default();
-    let pairs = [("show_panel", c.show_panel), ("banpick_name_color", c.name_color), ("banpick_red_noflip", c.red_noflip), ("banpick_show_bg", c.show_bg), ("banpick_hero_bg", c.hero_bg), ("banpick_showcase", c.showcase), ("banpick_zoom", c.zoom)];
+    let pairs = [("show_panel", c.show_panel), ("banpick_name_color", c.name_color), ("banpick_red_noflip", c.red_noflip), ("banpick_show_bg", c.show_bg), ("banpick_hero_bg", c.hero_bg), ("banpick_showcase", c.showcase), ("banpick_zoom", c.zoom), ("banpick_foreign_illust", c.foreign_illust)];
     for (k, v) in pairs {
         let line = format!("{} = {}", k, v);
         match lines.iter_mut().find(|l| l.split_once('=').map(|(a, _)| a.trim() == k).unwrap_or(false)) { Some(l) => *l = line, None => lines.push(line) }
@@ -181,6 +181,13 @@ static LAST_LAYOUT: Mutex<(f32, f32)> = Mutex::new((-1.0, -1.0));
 static LAST_BG: Mutex<Option<String>> = Mutex::new(None);
 static LAST_SPLASH: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 static BLUE_NAME: Mutex<Option<HashMap<String, (String, String)>>> = Mutex::new(None); // 블루 이름 경로 → (이름 글자, 적용한 속성)
+/// ★12-02 유저 요청: 다른 모드(BP Splash Illustrations · mod_id `tfm2_illust`)도 같은 픽 슬롯(`main.<팀>_picks.pick_slot_N` 아래)에
+///   `zz_illust*` 그림을 스폰해 view_plus `bp_splash` 와 **이중으로** 깔린다. 노드 접두는 그 dll 문자열 실측(`zz_illust`·`main.zz_illust_button`·`main.zz_illust_tip`).
+///   cfg `banpick_foreign_illust` = false(기본) → view_plus 팩 우선: 그 모드 그림을 숨김 / true → 다른 모드 우선: 그 그림이 있는 슬롯은 view_plus 일러·판을 끔.
+const FOREIGN_ILLUST_MODS: [&str; 1] = ["tfm2_illust"];
+const FOREIGN_ILLUST_PREFIX: [&str; 1] = ["zz_illust"];
+static FOREIGN_MOD: AtomicBool = AtomicBool::new(false); // 밴픽 진입 때 판정 — 그 모드가 켜져 있을 때만 슬롯 자식 목록을 읽는다
+static FOREIGN_HIDDEN: Mutex<Option<HashMap<String, u32>>> = Mutex::new(None); // 내가 숨긴 남의 그림 경로 → 숨긴 횟수(되살아나면 증가 — 다툼 진단)
 static PROF_X: Mutex<Option<HashMap<String, (f32, f32)>>> = Mutex::new(None); // 픽 완료 블록 경로 → (숙련 제목 x, 알약 x) ui px — fix_card_labels 가 매 프레임 씀
 
 #[link(name = "kernel32")]
@@ -499,6 +506,8 @@ fn t_builtin(key: &str) -> &'static str {
         "pack_alt" => if k { "대체" } else { "alt" },
         "pack_none" => if k { "적용 가능한 팩 없음" } else { "No packs available" },
         "pack_select" => if k { "스플래시 아트 팩 선택..." } else { "Select pack..." },
+        "illust_pri_vp" => if k { "밴픽뷰 팩" } else { "View Plus" },
+        "illust_pri_other" => if k { "다른 모드" } else { "Other mod" },
         _ => "",
     }
 }
@@ -686,6 +695,43 @@ fn raise_card_children(ctx: &mut StableClient<'_>) {
 }
 
 fn set_vis(ctx: &mut StableClient<'_>, p: &str, v: bool) { if ctx.ui_exists(p) && ctx.ui_visible(p) != Some(v) { ctx.ui_set_visible(p, v); } }
+/// 픽 슬롯 루트·`done` 아래 다른 모드 그림 노드 경로(버튼·툴팁 제외).
+fn foreign_illust_nodes(ctx: &StableClient<'_>, slot: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for parent in [slot.to_string(), format!("{}.done", slot)] {
+        for k in ctx.ui_child_names(&parent) {
+            if FOREIGN_ILLUST_PREFIX.iter().any(|p| k.starts_with(p)) && !k.contains("button") && !k.contains("tip") { out.push(format!("{}.{}", parent, k)); }
+        }
+    }
+    out
+}
+/// 다른 모드 그림 처리 → 「다른 모드 우선」일 때 view_plus 일러를 끌 슬롯 집합.
+///   view_plus 우선 = 보이는 남의 그림을 숨기고 기록 / 다른 모드 우선 = 내가 숨겼던 것을 되살리고, 남의 그림이 보이는 픽 완료 슬롯을 돌려준다.
+fn handle_foreign_illust(ctx: &mut StableClient<'_>, foreign_first: bool) -> BTreeSet<(bool, usize)> {
+    let mut yield_slots = BTreeSet::new();
+    let mut g = FOREIGN_HIDDEN.lock().unwrap_or_else(|e| e.into_inner());
+    let hidden = g.get_or_insert_with(HashMap::new);
+    if foreign_first {
+        for (p, _) in hidden.drain() { if ctx.ui_exists(&p) { ctx.ui_set_visible(&p, true); } }
+    }
+    if !FOREIGN_MOD.load(Ordering::Relaxed) { return yield_slots; }
+    for team in ["blue", "red"] {
+        for n in 0..5 {
+            let slot = format!("main.{}_picks.pick_slot_{}", team, n);
+            for p in foreign_illust_nodes(ctx, &slot) {
+                let vis = ctx.ui_visible(&p) == Some(true);
+                if foreign_first {
+                    if vis && ctx.ui_visible(&format!("{}.done", slot)) == Some(true) { yield_slots.insert((team == "blue", n)); }
+                } else if vis {
+                    ctx.ui_set_visible(&p, false);
+                    let c = hidden.entry(p.clone()).or_insert(0); *c += 1;
+                    if *c <= 3 || c.is_power_of_two() { log(&format!("남의 일러 숨김 {} (×{})", p, c)); }
+                }
+            }
+        }
+    }
+    yield_slots
+}
 
 struct Ext;
 impl StableExtension for Ext {
@@ -711,6 +757,10 @@ impl StableExtension for Ext {
                 *PROF_X.lock().unwrap_or_else(|e| e.into_inner()) = None;
                 NEW_UI.store(read_new_ui_style(), Ordering::Relaxed);
                 log(&format!("UI 스타일 신규={}", NEW_UI.load(Ordering::Relaxed)));
+                let en = read_enabled_mods();
+                FOREIGN_MOD.store(FOREIGN_ILLUST_MODS.iter().any(|m| en.iter().any(|e| e == m)), Ordering::Relaxed);
+                *FOREIGN_HIDDEN.lock().unwrap_or_else(|e| e.into_inner()) = None;
+                log(&format!("다른 일러 모드 켜짐={} · 우선={}", FOREIGN_MOD.load(Ordering::Relaxed), if cfg().foreign_illust { "다른 모드" } else { "view_plus" }));
                 DIM_STATE.store(false, Ordering::Relaxed);
                 // 스킨 관련 버튼은 이 판에서 제외 → 숨김
                 for p in [format!("{}.bp_skin_pack_cycle", PANEL)] { set_vis(ctx, &p, false); }
@@ -718,7 +768,7 @@ impl StableExtension for Ext {
             // ── 클릭 등록(밴픽 진입마다 1회 — ★10-14: 씬 재생성 시 등록 소실 실측 · ~~프로세스당 1회, 경로 키 영구~~)
             if !CLICKS_REGISTERED.swap(true, Ordering::Relaxed) {
                 ctx.ui_register_click(DISC, "", |_| push_click("settings"));
-                for k in ["bp_panel_toggle", "bp_namecolor_toggle", "bp_redflip_toggle", "bp_hoverbg_toggle", "bp_follow_toggle", "bp_bg_cycle", "bp_pack_cycle", "bp_zoom_toggle"] {
+                for k in ["bp_panel_toggle", "bp_namecolor_toggle", "bp_redflip_toggle", "bp_hoverbg_toggle", "bp_follow_toggle", "bp_bg_cycle", "bp_pack_cycle", "bp_zoom_toggle", "bp_illust_pri_toggle"] {
                     let kk: &'static str = k;
                     ctx.ui_register_click(&format!("{}.{}", PANEL, k), "", move |_| push_click(kk));
                 }
@@ -766,6 +816,7 @@ impl StableExtension for Ext {
                     "bp_bg_cycle" => cycle_illust("bg"),
                     "bp_pack_cycle" => { if !pack_rows(&il).is_empty() { let v = !PACK_LIST_OPEN.load(Ordering::Relaxed); PACK_LIST_OPEN.store(v, Ordering::Relaxed); } }
                     "bp_zoom_toggle" => { cfg_mut(|c| c.zoom = !c.zoom); apply_zoom(&il, cfg().zoom); }
+                    "bp_illust_pri_toggle" => { cfg_mut(|c| c.foreign_illust = !c.foreign_illust); *LAST_SPLASH.lock().unwrap_or_else(|e| e.into_inner()) = None; log(&format!("일러 우선 → {}", if cfg().foreign_illust { "다른 모드" } else { "view_plus" })); }
                     s if s.starts_with("packrow:") => {
                         let rows = pack_rows(&il);
                         if let Some(i) = s["packrow:".len()..].parse::<usize>().ok().filter(|i| *i < rows.len()) { *STAGED.lock().unwrap_or_else(|e| e.into_inner()) = Some(i); apply_pack_row(&il, &rows[i]); }
@@ -832,6 +883,8 @@ impl StableExtension for Ext {
                     None => tr(ctx, "pack_select"),
                 };
                 ctx.ui_set_text(&format!("{}.bp_pack_cycle.label", PANEL), &pack_label);
+                let pri = tr(ctx, if c.foreign_illust { "illust_pri_other" } else { "illust_pri_vp" });
+                ctx.ui_set_text(&format!("{}.bp_illust_pri_toggle.val", PANEL), &pri);
                 set_vis(ctx, &format!("{}.skin_pack_caption", PANEL), false);
                 set_vis(ctx, &format!("{}.bp_skin_pack_cycle", PANEL), false);
                 for (btn, dis) in [("bp_follow_toggle", !c.show_bg), ("bp_bg_cycle", !(c.show_bg && bg_cands >= 2)), ("bp_pack_cycle", rows.len() < 2)] { ctx.ui_set_properties(&format!("{}.{}", PANEL, btn), &format!("disabled: {};", dis)); }
@@ -1006,6 +1059,7 @@ impl StableExtension for Ext {
                 log(&format!("스왑 확정 대기: 상대({}) 일러 ? 처리 = {}", if hide_side == Some(true) { "블루" } else { "레드" }, hide_side.is_some()));
             }
             raise_card_children(ctx);
+            let yield_slots = handle_foreign_illust(ctx, c.foreign_illust);
             let mut want_splash: HashMap<String, String> = HashMap::new();
             let mut grace = SLOT_GRACE.lock().unwrap_or_else(|e| e.into_inner());
             for ((is_blue, n), r) in &slot_rects {
@@ -1014,6 +1068,9 @@ impl StableExtension for Ext {
                 let id = slots.get(&(*is_blue, *n)).cloned().unwrap_or_default();  // 가린 진영은 위에서 이미 question_*
                 let key = chosen_key(&il, &id);
                 let sp = format!("{}.done.bp_splash", slot);
+                // ★12-02: 「다른 모드 우선」이고 그 모드 그림이 이 픽 완료 슬롯에 떠 있으면 view_plus 일러·하단 판·순환 버튼을 끈다(want 없음 = 숨김).
+                let yielded = yield_slots.contains(&(*is_blue, *n));
+                let key = if yielded { None } else { key };
                 // ★09-17(유저 제보): 레드 대기 슬롯의 "?" 플레이스홀더까지 좌우반전되던 것 → 챔피언 일러만 반전, question_* 은 반전 안 함.
                 match &key {
                     Some(k) => { let (a, fl) = art_for(&il, k, *is_blue); want_splash.insert(sp.clone(), format!("{}|{}", a, fl && !id.starts_with("question"))); }
@@ -1021,13 +1078,13 @@ impl StableExtension for Ext {
                     //   (바닐라 "?" 는 ~2.5초 뒤에야 뜬다). 가리는 중에는 모드 기본 "?"(asset/question_blue|red.png)로 덮는다.
                     //   ★11-11(창작마당 준비): ~~가리는 중에만~~ → 대기 슬롯 전부. 「?」는 유저 그림 폴더·남의 팩에서만 오던 거라
                     //   그림을 안 넣은 새 구독자는 빈 슬롯이 그냥 어두웠다(설명문 "? until a champion is picked" 와 어긋남). 가린 진영도 id 가 question_* 다.
-                    None if id.starts_with("question") => { want_splash.insert(sp.clone(), format!("asset/{}/asset/{}|false", ASSET_ID, id)); }
+                    None if id.starts_with("question") && !yielded => { want_splash.insert(sp.clone(), format!("asset/{}/asset/{}|false", ASSET_ID, id)); }
                     None => {}
                 }
                 let hovered = cur.map(|p| inside(*r, p)).unwrap_or(false);
                 let gi = if *is_blue { *n } else { 5 + *n };
                 if hovered { grace[gi] = f + 10; }
-                let show_btn = f < grace[gi] && !id.starts_with("question") && flat_cands(&il, &id).len() >= 2;
+                let show_btn = f < grace[gi] && !yielded && !id.starts_with("question") && flat_cands(&il, &id).len() >= 2;
                 set_vis(ctx, &format!("{}.done.bp_illust_cycle", slot), show_btn);
                 set_vis(ctx, &format!("{}.done.bp_skin_cycle", slot), false);
             }
@@ -1220,7 +1277,7 @@ impl StableExtension for Ext {
 const PACK_ROW_H: usize = 34;
 const PACK_LIST_MAX_ROWS: usize = 8;
 const PACK_LIST_Y: usize = 362;
-const PANEL_H: usize = 412;
+const PANEL_H: usize = 454; // ★12-02: 412 → 454 (일러 우선 버튼 y 408 추가)
 fn draw_pack_list(ctx: &mut StableClient<'_>, rows: &[(String, String, Option<u32>)], staged: Option<usize>, tx: &PackTxt) {
     let lp = format!("{}.bp_pack_list", PANEL);
     let sv = format!("{}.list", lp);

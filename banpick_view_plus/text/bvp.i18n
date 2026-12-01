@@ -13,7 +13,10 @@
       "pack_myart": "내 그림",
       "pack_alt": "대체",
       "pack_none": "적용 가능한 팩 없음",
-      "pack_select": "스플래시 아트 팩 선택..."
+      "pack_select": "스플래시 아트 팩 선택...",
+      "illust_pri_label": "그림 겹칠 때 우선",
+      "illust_pri_vp": "밴픽뷰 팩",
+      "illust_pri_other": "다른 모드"
     }
   },
   "en": {
@@ -30,7 +33,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "ja": {
@@ -47,7 +53,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "de": {
@@ -64,7 +73,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "vi": {
@@ -81,7 +93,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "pt-BR": {
@@ -98,7 +113,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "tr": {
@@ -115,7 +133,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "nl": {
@@ -132,7 +153,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "ru": {
@@ -149,7 +173,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "es-ES": {
@@ -166,7 +193,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "fr": {
@@ -183,7 +213,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "it": {
@@ -200,7 +233,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "zh-hans": {
@@ -217,7 +253,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "zh-hant": {
@@ -234,7 +273,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "pl": {
@@ -251,7 +293,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "th": {
@@ -268,7 +313,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "haw": {
@@ -285,7 +333,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "zh-CN": {
@@ -302,7 +353,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "zh": {
@@ -319,7 +373,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "schinese": {
@@ -336,7 +393,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "zh-TW": {
@@ -353,7 +413,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   },
   "tchinese": {
@@ -370,7 +433,10 @@
       "pack_myart": "My art",
       "pack_alt": "alt",
       "pack_none": "No packs available",
-      "pack_select": "Select pack..."
+      "pack_select": "Select pack...",
+      "illust_pri_label": "If art overlaps",
+      "illust_pri_vp": "View Plus",
+      "illust_pri_other": "Other mod"
     }
   }
 }
