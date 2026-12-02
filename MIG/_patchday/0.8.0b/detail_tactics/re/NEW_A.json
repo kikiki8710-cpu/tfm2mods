@@ -1,0 +1,788 @@
+{
+ "game_version": "0.8.0",
+ "exe_sha256": "2EAC6113C30D17C0DA875035F2C0F3F7DC2167C06F3869DF857377E529EC5DA3",
+ "note": "NEW_A 새 전술 후보 창 확정(2026-12-03) — N1~N9. name·desc·audit_id 는 메인이 채운다(name_hint=가칭). tab·low/high/min/max 는 제안값. N6·N7 은 한 전술(economy_lead_bonus_scale, 창 2)로 묶음 권고. N4 는 1079685+107981d 두 창 권고(NEW_A.md §N4). N8 은 판정 버전 문턱 5곳 전부(1121e38 단독 = 5곳 중 1곳). 검증 = gen_extras.build_site 22창 + .text rel32 유입 0 + 기존 236창·서로 겹침 0 + verify_default_equiv.relocated()/Unicorn 기본값 200표본 22/22 일치(스크래치 NEW_A\\gen_check.py).",
+ "tactics": [
+  {
+   "id": "lane_ambush_min_hp",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "name_hint": "매복 최소 체력",
+   "candidate": "N1",
+   "tab": "갱·로밍",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 41,
+   "low": 30,
+   "high": 55,
+   "min": 0,
+   "max": 100,
+   "pos_mask": 29,
+   "sites": [
+    {
+     "rva": "0xfb9191",
+     "win_hex": "48 83 f8 29 0f 82 42 9d ff ff",
+     "first_len": 4,
+     "first_asm": "cmp rax, 0x29",
+     "src": "mem:rbp:0x32f0",
+     "team_chk": "mem:rbp:0x3298",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "function": [
+      "0xfacb00",
+      "0xfc25e3"
+     ],
+     "notes": "매복 시작(핸들러 파이프라인 fb2c80~): 내 챔프 HP% < 41 이면 매복 안 함(jb 0xfb2edd). 64비트(fb2dec jmp)·32비트(fb918c) 두 div 갈래가 이 cmp 하나로 합류",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0xfb2edd,0xfb919b)"
+    },
+    {
+     "rva": "0x1246ddf",
+     "win_hex": "48 83 f8 29 0f 83 c7 00 00 00",
+     "first_len": 4,
+     "first_asm": "cmp rax, 0x29",
+     "src": "reg:r9",
+     "team_chk": "reg:r13",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "function": [
+      "0x1246ca0",
+      "0x12478f5"
+     ],
+     "notes": "매복 유지(1246ca0 · [rsi]≠0 매복 갈래) 64비트: HP% ≥ 41 이면 계속(jae 0x1246eb0) · 아니면 phase=1·dbg_cancel=0x0D",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x1246de9,0x1246eb0)"
+    },
+    {
+     "rva": "0x1246ea6",
+     "win_hex": "48 83 f8 29 0f 82 39 ff ff ff",
+     "first_len": 4,
+     "first_asm": "cmp rax, 0x29",
+     "src": "reg:r9",
+     "team_chk": "reg:r13",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "function": [
+      "0x1246ca0",
+      "0x12478f5"
+     ],
+     "notes": "매복 유지 32비트 갈래(1246dd4 je): HP% < 41 이면 접음(jb 0x1246de9)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x1246de9,0x1246eb0)"
+    }
+   ],
+   "calc": [],
+   "status": "READY",
+   "meaning": "라인 부쉬 매복(lane_ambush 특성)을 시작하거나 유지하는 데 필요한 내 체력(%)입니다. 원래 41%. 올리면 체력이 넉넉할 때만 매복하고 매복 중에도 일찍 접고, 내리면 다친 상태로도 매복합니다. 일반 갱 포기 체력(gank_abort_hp)과는 따로 듣습니다.",
+   "blocked": ""
+  },
+  {
+   "id": "lane_ambush_same_lane_retry_seconds",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "name_hint": "매복 같은 라인 재시도",
+   "candidate": "N2",
+   "tab": "갱·로밍",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 10,
+   "low": 6,
+   "high": 14,
+   "min": 1,
+   "max": 30,
+   "pos_mask": 29,
+   "sites": [
+    {
+     "rva": "0xfc003e",
+     "win_hex": "48 8d 04 80 48 39 c1",
+     "first_len": 4,
+     "first_asm": "lea rax, [rax + rax*4]",
+     "src": "mem:rbp:0x32f0",
+     "team_chk": "mem:rbp:0x3298",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
+     "tf": {
+      "calc": "extra_lane::same_lane_retry"
+     },
+     "function": [
+      "0xfacb00",
+      "0xfc25e3"
+     ],
+     "notes": "지난 갱 라인([h+0x2a2b]) == 매복 라인([rbp+0x32d6]=[h+0x1e35]) ∧ 경과([h+0x2870] 기준) ≤ 10×TPS 면 매복 생략(jbe 0xfb2edd). rax=2×TPS → 값=TPS×v (C008 과 같은 창·dyn·calc)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; mov rax, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0xfc0045)"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "same_lane_retry",
+     "file": "extra_lane.rs",
+     "rust": "(기존 함수 재사용 — 새 코드 없음) pub(crate) fn same_lane_retry(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(half_tps(f.reg(0)?)?,v)} // C008 과 같은 꼴: rax=2×TPS → TPS×v",
+     "port": "(기존 PORT) 'same_lane_retry': lambda f, v: (None if f.reg(0) & 1 or vt(f.reg(0) // 2) is None else tpsm(f.reg(0) // 2, v)) if rng(v) else None"
+    }
+   ],
+   "status": "READY",
+   "meaning": "방금 갱이 있었던 라인과 같은 라인에서는 이 초가 지나기 전에 다시 매복하지 않습니다(원래 10초). 올리면 같은 라인 매복을 더 오래 쉬고, 내리면 곧바로 다시 매복합니다. 같은 라인 갱 재시도(C008)의 매복판입니다.",
+   "blocked": ""
+  },
+  {
+   "id": "lane_ambush_counter_target_min_hp",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "name_hint": "매복 발각 응전 대상 최소 체력",
+   "candidate": "N3",
+   "tab": "갱·로밍",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 40,
+   "low": 30,
+   "high": 50,
+   "min": 1,
+   "max": 90,
+   "pos_mask": 29,
+   "sites": [
+    {
+     "rva": "0x1248781",
+     "win_hex": "48 83 f8 27 0f 87 fd 00 00 00",
+     "first_len": 4,
+     "first_asm": "cmp rax, 0x27",
+     "src": "mem:rbp:0xd50",
+     "team_chk": "mem:rbp:0xbe8",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+     "tf": {
+      "kind": "Add",
+      "value": -1
+     },
+     "function": [
+      "0x1247a00",
+      "0x124bea9"
+     ],
+     "notes": "1247a00 발각 응전 첫 후보 32비트: 적 HP% > 39(=≥40) 이면 후보(ja 0x1248888 → 1106900 접기)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x124878b,0x1248888)"
+    },
+    {
+     "rva": "0x124887e",
+     "win_hex": "48 83 f8 27 0f 86 08 ff ff ff",
+     "first_len": 4,
+     "first_asm": "cmp rax, 0x27",
+     "src": "mem:rbp:0xd50",
+     "team_chk": "mem:rbp:0xbe8",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+     "tf": {
+      "kind": "Add",
+      "value": -1
+     },
+     "function": [
+      "0x1247a00",
+      "0x124bea9"
+     ],
+     "notes": "1247a00 발각 응전 첫 후보 64비트: 적 HP% ≤ 39 면 다음 적(jbe 0x1248790)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x1248790,0x1248888)"
+    },
+    {
+     "rva": "0x1106a7b",
+     "win_hex": "48 83 f8 28 0f 82 eb fe ff ff",
+     "first_len": 4,
+     "first_asm": "cmp rax, 0x28",
+     "src": "stack:0x50",
+     "team_chk": "stackmem:0x60:0xbe8",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "function": [
+      "0x1106900",
+      "0x1106b31"
+     ],
+     "notes": "1106900 가장 가까운 응전 대상 접기 64비트: 적 HP% < 40 이면 건너뜀(jb 0x1106970). 창 rsp+0x50 = 클로저+0x28 = 1247a00 [rbp+0x558] = A5(Player)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x1106970,0x1106a85)"
+    },
+    {
+     "rva": "0x1106a8c",
+     "win_hex": "48 83 f8 28 0f 82 da fe ff ff",
+     "first_len": 4,
+     "first_asm": "cmp rax, 0x28",
+     "src": "stack:0x50",
+     "team_chk": "stackmem:0x60:0xbe8",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "function": [
+      "0x1106900",
+      "0x1106b31"
+     ],
+     "notes": "1106900 접기 32비트 갈래(1106a74 je)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x1106970,0x1106a96)"
+    }
+   ],
+   "calc": [],
+   "status": "READY",
+   "meaning": "매복이 들켰을 때 맞받아칠 적을 고르는 최소 체력(%)입니다(원래 40%). 올리면 체력 많은 적만 상대로 잡아 응전이 줄고(대상이 없으면 매복을 접음), 내리면 다친 적에게도 응전합니다. 조기 갱 대상 최소 체력(C044)의 매복판입니다.",
+   "blocked": ""
+  },
+  {
+   "id": "regen_gap_gank_open_score",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "name_hint": "리젠 빈틈 갱 켜는 점수",
+   "candidate": "N4",
+   "tab": "정글",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 200,
+   "min": 0,
+   "max": 300,
+   "pos_mask": 2,
+   "sites": [
+    {
+     "rva": "0x1079685",
+     "win_hex": "41 83 fc 1e 0f 8d 77 01 00 00",
+     "first_len": 4,
+     "first_asm": "cmp r12d, 0x1e",
+     "src": "mem:rbp:0x530",
+     "team_chk": "mem:rbp:0x4a8",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 39 dc 41 5b",
+     "tf": {
+      "calc": "extra_lane::regen_gank_open_score"
+     },
+     "function": [
+      "0x1079340",
+      "0x1079a6d"
+     ],
+     "notes": "a10([rbp+0x558])≠0 ∧ 최고 라인 점수 < 30 → 리젠 빈틈 갈래(jge 0x1079806 반대). 값=30×v/100",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp r12d, r11d; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x107968f,0x1079806)"
+    },
+    {
+     "rva": "0x107981d",
+     "win_hex": "41 83 fc 1e 0f 8c ae 00 00 00",
+     "first_len": 4,
+     "first_asm": "cmp r12d, 0x1e",
+     "src": "mem:rbp:0x530",
+     "team_chk": "mem:rbp:0x4a8",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 39 dc 41 5b",
+     "tf": {
+      "calc": "extra_lane::regen_gank_open_score"
+     },
+     "function": [
+      "0x1079340",
+      "0x1079a6d"
+     ],
+     "notes": "a10≠0 정상 갱: 점수 < 30 이면 포기(jl 0x10798d5) — 0.7.4 f78838 과 같은 문턱. 위 창과 같은 값으로 묶어야 [T,30) 구간이 버려지지 않는다",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp r12d, r11d; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x1079827,0x10798d5)"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "regen_gank_open_score",
+     "file": "extra_lane.rs",
+     "rust": "pub(crate) fn regen_gank_open_score(_f:&Frame,v:i64)->Option<u64>{if !(0..=300).contains(&v){return None;}Some((30*v/100) as u64)} // 0.8.0b 1079340 @1079685·@107981d cmp r12d,30 → 30×v/100 (dyn cmp r12d,r11d)",
+     "port": "'regen_gank_open_score': lambda f, v: 30 * n(v, 0, 300) // 100"
+    }
+   ],
+   "status": "READY",
+   "meaning": "정글 일정 우선일 때 「이 점수 이상인 라인은 바로 갱, 미만이면 캠프 리젠 빈틈이 맞을 때만 갱」 하는 기준 점수입니다. 100 = 원래(30점). 낮추면 바로 가는 갱이 늘고, 높이면 리젠 시간을 맞춰야 가는 갱이 늘어납니다.",
+   "blocked": ""
+  },
+  {
+   "id": "regen_gap_gank_score_floor",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "name_hint": "리젠 빈틈 갱 점수 하한",
+   "candidate": "N5",
+   "tab": "정글",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 200,
+   "min": 0,
+   "max": 250,
+   "pos_mask": 2,
+   "sites": [
+    {
+     "rva": "0x10797d4",
+     "win_hex": "41 83 fc d8 0f 8c f7 00 00 00",
+     "first_len": 4,
+     "first_asm": "cmp r12d, -0x28",
+     "src": "mem:rbp:0x530",
+     "team_chk": "mem:rbp:0x4a8",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 39 dc 41 5b",
+     "tf": {
+      "calc": "extra_lane::regen_gank_score_floor"
+     },
+     "function": [
+      "0x1079340",
+      "0x1079a6d"
+     ],
+     "notes": "리젠 빈틈 갈래에서 캠프 복귀 관문(f9c0d0)==1 뒤 점수 < −40 이면 포기(jl 0x10798d5). 값=−(40×v/100)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp r12d, r11d; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x10797de,0x10798d5)"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "regen_gank_score_floor",
+     "file": "extra_lane.rs",
+     "rust": "pub(crate) fn regen_gank_score_floor(_f:&Frame,v:i64)->Option<u64>{if !(0..=250).contains(&v){return None;}Some((-(40*v/100)) as u64)} // 0.8.0b 1079340 @10797d4 cmp r12d,-40 → −(40×v/100) (dyn cmp r12d,r11d · 하위 32비트만 쓰임)",
+     "port": "'regen_gank_score_floor': lambda f, v: -(40 * n(v, 0, 250) // 100)"
+    }
+   ],
+   "status": "READY",
+   "meaning": "캠프 리젠 빈틈을 노린 갱에서 허용하는 가장 나쁜 라인 점수입니다. 100 = 원래(−40점). 높이면(−80 쪽) 더 불리한 라인에도 빈틈 갱을 가고, 낮추면(0 쪽) 빈틈 갱이 줄어 0 이면 점수가 0 이상인 라인만 갑니다.",
+   "blocked": ""
+  },
+  {
+   "id": "economy_lead_bonus_scale",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "name_hint": "경제 우위 배율 세기(상한·기울기)",
+   "candidate": "N6+N7",
+   "tab": "오브젝트",
+   "scope": "Team",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 150,
+   "min": 0,
+   "max": 300,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x114c8fb",
+     "win_hex": "49 69 c0 dc 05 00 00",
+     "first_len": 7,
+     "first_asm": "imul rax, r8, 0x5dc",
+     "src": {
+      "kind": "caller",
+      "return_off": "0x78",
+      "cases": [
+       {
+        "ret_rva": "0x1121e59",
+        "src": "stack:0x168"
+       },
+       {
+        "ret_rva": "0x111e76b",
+        "src": "stack:0x828"
+       },
+       {
+        "ret_rva": "0x1126d98",
+        "src": {
+         "kind": "cache_slot",
+         "cache": "reg:rsi",
+         "team": "stack:0x68",
+         "pos": "const:0"
+        }
+       },
+       {
+        "ret_rva": "0x1130e2d",
+        "src": "stack:0x58"
+       },
+       {
+        "ret_rva": "0x11140b8",
+        "src": "stackmem:0x40:0x1f8"
+       }
+      ]
+     },
+     "team_chk": {
+      "kind": "caller",
+      "return_off": "0x78",
+      "cases": [
+       {
+        "ret_rva": "0x1121e59",
+        "src": "stack:0xb0"
+       },
+       {
+        "ret_rva": "0x111e76b",
+        "src": "stackmem:0x828:0x880"
+       },
+       {
+        "ret_rva": "0x1126d98",
+        "src": "stack:0x68"
+       },
+       {
+        "ret_rva": "0x1130e2d",
+        "src": "stackmem:0x40:0x638"
+       },
+       {
+        "ret_rva": "0x11140b8",
+        "src": "stackmem:0x40:0x1b8"
+       }
+      ]
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 c0 49 0f af c3 41 5b",
+     "tf": {
+      "calc": "extra_ops::economy_lead_slope"
+     },
+     "function": [
+      "0x114c690",
+      "0x114c975"
+     ],
+     "notes": "기울기: rax = 앞선 차(r8) × 1500 → ÷상대 + 1000. dyn = mov rax,r8 ; imul rax,r11(값=1500×v/100)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; mov rax, r8; imul rax, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x114c902)"
+    },
+    {
+     "rva": "0x114c926",
+     "win_hex": "48 3d 78 05 00 00 b9 78 05 00 00",
+     "first_len": 11,
+     "first_asm": "cmp rax, 0x578 ; mov ecx, 0x578",
+     "src": {
+      "kind": "caller",
+      "return_off": "0x78",
+      "cases": [
+       {
+        "ret_rva": "0x1121e59",
+        "src": "stack:0x168"
+       },
+       {
+        "ret_rva": "0x111e76b",
+        "src": "stack:0x828"
+       },
+       {
+        "ret_rva": "0x1126d98",
+        "src": {
+         "kind": "cache_slot",
+         "cache": "reg:rsi",
+         "team": "stack:0x68",
+         "pos": "const:0"
+        }
+       },
+       {
+        "ret_rva": "0x1130e2d",
+        "src": "stack:0x58"
+       },
+       {
+        "ret_rva": "0x11140b8",
+        "src": "stackmem:0x40:0x1f8"
+       }
+      ]
+     },
+     "team_chk": {
+      "kind": "caller",
+      "return_off": "0x78",
+      "cases": [
+       {
+        "ret_rva": "0x1121e59",
+        "src": "stack:0xb0"
+       },
+       {
+        "ret_rva": "0x111e76b",
+        "src": "stackmem:0x828:0x880"
+       },
+       {
+        "ret_rva": "0x1126d98",
+        "src": "stack:0x68"
+       },
+       {
+        "ret_rva": "0x1130e2d",
+        "src": "stackmem:0x40:0x638"
+       },
+       {
+        "ret_rva": "0x11140b8",
+        "src": "stackmem:0x40:0x1b8"
+       }
+      ]
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b",
+     "tf": {
+      "calc": "extra_ops::economy_lead_cap"
+     },
+     "function": [
+      "0x114c690",
+      "0x114c975"
+     ],
+     "notes": "상한: cmp rax,1400 ; mov ecx,1400 (cmovb 창 밖). 값=1000+400×v/100",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; mov ecx, r11d; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x114c931)"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "economy_lead_slope",
+     "file": "extra_ops.rs",
+     "rust": "pub(crate) fn economy_lead_slope(_: &Frame,v:i64)->Option<u64> {Some(scale(1500,valid(v,0,300)?))} // 0.8.0b 114c690 @114c8fb imul rax,r8,1500 → dyn mov rax,r8 ; imul rax,값",
+     "port": "'economy_lead_slope': lambda f, v: 1500 * n(v, 0, 300) // 100"
+    },
+    {
+     "fn": "economy_lead_cap",
+     "file": "extra_ops.rs",
+     "rust": "pub(crate) fn economy_lead_cap(_: &Frame,v:i64)->Option<u64> {Some(1000+scale(400,valid(v,0,300)?))} // 0.8.0b 114c690 @114c926 cmp rax,1400 ; mov ecx,1400 → 1000+400×v/100",
+     "port": "'economy_lead_cap': lambda f, v: 1000 + 400 * n(v, 0, 300) // 100"
+    }
+   ],
+   "status": "READY",
+   "meaning": "팀이 경제(쓴 골드·레벨)에서 앞설 때 오브젝트 판단에서 아군을 더 세게 쳐 주는 정도입니다. 100 = 원래(앞선 비율 1%당 +1.5%, 최대 1.4배). 0 이면 경제 우위를 전혀 안 치고(0.7.4 와 같음), 200 이면 1%당 +3%·최대 1.8배. 뒤질 때는 원래도 깎지 않습니다.",
+   "blocked": ""
+  },
+  {
+   "id": "objective_economy_multiplier",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "name_hint": "오브젝트 판단 경제 배율 켜기",
+   "candidate": "N8",
+   "tab": "오브젝트",
+   "scope": "Team",
+   "kind": "Toggle",
+   "default": 1,
+   "low": 0,
+   "high": 1,
+   "min": 0,
+   "max": 1,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x1121e38",
+     "win_hex": "48 83 7c 24 40 04",
+     "first_len": 6,
+     "first_asm": "cmp qword ptr [rsp + 0x40], 4",
+     "src": "stack:0xe8",
+     "team_chk": "stack:0x30",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 5c 24 48 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 4,
+      "off": 127
+     },
+     "function": [
+      "0x1121b30",
+      "0x1121f77"
+     ],
+     "notes": "1121b30(오브젝트 장면 유지·포기 HP% 비교): cmp qword [rsp+0x40](A3 판정 버전),4 ; jb(창 밖) → 배율 1000",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp qword ptr [rsp + 0x48], r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x1121e3e)"
+    },
+    {
+     "rva": "0x1126d80",
+     "win_hex": "48 83 b9 18 0e 00 00 04",
+     "first_len": 8,
+     "first_asm": "cmp qword ptr [rcx + 0xe18], 4",
+     "src": {
+      "kind": "cache_slot",
+      "cache": "reg:r12",
+      "team": "reg:r14",
+      "pos": "const:0"
+     },
+     "team_chk": "reg:r14",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 99 18 0e 00 00 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 4,
+      "off": 127
+     },
+     "function": [
+      "0x1126a60",
+      "0x11272dd"
+     ],
+     "notes": "1126a60(장면 진행 HP% 비교): cmp [TeamPlan+0xe18],4. Player 인자(A3)가 창 시점에 없음 → 팀 대표(캐시 [팀][0]) — Team 범위 전용",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp qword ptr [rcx + 0xe18], r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x1126d88)"
+    },
+    {
+     "rva": "0x111e741",
+     "win_hex": "48 83 bd 20 07 00 00 04",
+     "first_len": 8,
+     "first_asm": "cmp qword ptr [rbp + 0x720], 4",
+     "src": "mem:rbp:0x728",
+     "team_chk": "mem2:rbp:0x728:0x880",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 9d 20 07 00 00 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 4,
+      "off": 127
+     },
+     "function": [
+      "0x111dbe0",
+      "0x111f3b2"
+     ],
+     "notes": "111dbe0(오브젝트 확정 인원 비교): cmp [rbp+0x720](A7 판정 버전),4. team_chk 는 Player 자기 팀(동어반복 — 팀 슬롯 없음)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp qword ptr [rbp + 0x720], r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x111e749)"
+    },
+    {
+     "rva": "0x1130e0a",
+     "win_hex": "48 83 f9 04 72 2b",
+     "first_len": 4,
+     "first_asm": "cmp rcx, 4",
+     "src": "mem:rbp:0x620",
+     "team_chk": "mem:rbp:0x638",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d9 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 4,
+      "off": 127
+     },
+     "function": [
+      "0x112e420",
+      "0x1132bd1"
+     ],
+     "notes": "112e420(오브젝트 본체): cmp rcx([rbp+0x578]),4 ; jb 0x1130e3b(창 안 rel8 → 절대 분기로 재작성)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rcx, r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x1130e10,0x1130e3b)"
+    },
+    {
+     "rva": "0x111409c",
+     "win_hex": "48 83 bd 78 01 00 00 04",
+     "first_len": 8,
+     "first_asm": "cmp qword ptr [rbp + 0x178], 4",
+     "src": "mem:rbp:0x1f8",
+     "team_chk": "mem:rbp:0x1b8",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 9d 78 01 00 00 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 4,
+      "off": 127
+     },
+     "function": [
+      "0x1113490",
+      "0x111584b"
+     ],
+     "notes": "1113490(모르가드 처치 경주): cmp [rbp+0x178],4",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp qword ptr [rbp + 0x178], r11; pop r11",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0x11140a4)"
+    }
+   ],
+   "calc": [],
+   "status": "READY",
+   "meaning": "오브젝트(모르가드·세르펜) 판단에 경제 우위 배율을 쓸지 켜고 끕니다. 끄면 그 팀은 0.7.4 처럼 인원·체력만으로 오브젝트를 판단합니다. economy_lead_bonus_scale=0 과 효과가 같습니다.",
+   "blocked": ""
+  },
+  {
+   "id": "recall_cancel_nexus_range",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "name_hint": "수리 귀환 해제 반경",
+   "candidate": "N9",
+   "tab": "푸시·타워",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 70,
+   "high": 150,
+   "min": 25,
+   "max": 400,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xfd92a6",
+     "win_hex": "49 b8 21 f2 51 8d 0e 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs r8, 0xe8d51f221",
+     "src": "mem:rbp:0xbe0",
+     "team_chk": "mem:rbp:0xbb8",
+     "dynamic_hex": "4c 8b 44 24 f0",
+     "tf": {
+      "calc": "extra_ops::finish_reach_lt"
+     },
+     "function": [
+      "0xfd7970",
+      "0xfdfb40"
+     ],
+     "notes": "engage fd7970: Nexus 목표 ∧ siege_kind≠Tactic 일 때 적 넥서스와 거리² < (R+1)² 이면 recover_commit(+0x2a14)=0(jb 0xfd933b)",
+     "dynamic_asm": "mov r8, qword ptr [rsp - 0x10]",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0xfd92b0)"
+    },
+    {
+     "rva": "0xfd92da",
+     "win_hex": "49 ba 20 f2 51 8d 0e 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs r10, 0xe8d51f220",
+     "src": "mem:rbp:0xbe0",
+     "team_chk": "mem:rbp:0xbb8",
+     "dynamic_hex": "4c 8b 54 24 f0",
+     "tf": {
+      "calc": "extra_ops::finish_reach_le"
+     },
+     "function": [
+      "0xfd7970",
+      "0xfdfb40"
+     ],
+     "notes": "engage: 남은 적 구조물(cache+적팀*0x20+0x140) 중 하나라도 거리² ≤ (R+1)²−1 이면 해제",
+     "dynamic_asm": "mov r10, qword ptr [rsp - 0x10]",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0xfd92e4)"
+    },
+    {
+     "rva": "0xfd5d3d",
+     "win_hex": "49 b9 21 f2 51 8d 0e 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs r9, 0xe8d51f221",
+     "src": "reg:rdi",
+     "team_chk": null,
+     "dynamic_hex": "4c 8b 4c 24 f0",
+     "tf": {
+      "calc": "extra_ops::finish_reach_lt"
+     },
+     "function": [
+      "0xfd5bb0",
+      "0xfd5df4"
+     ],
+     "notes": "fd5bb0(수리귀환 fc80e0·engage fda474 공용): 적 넥서스 거리² < (R+1)² → 참(jb 0xfd5dd2, al=1)",
+     "dynamic_asm": "mov r9, qword ptr [rsp - 0x10]",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0xfd5d47)"
+    },
+    {
+     "rva": "0xfd5d6b",
+     "win_hex": "49 bb 20 f2 51 8d 0e 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs r11, 0xe8d51f220",
+     "src": "reg:rdi",
+     "team_chk": null,
+     "dynamic_hex": "4c 8b 5c 24 f0",
+     "tf": {
+      "calc": "extra_ops::finish_reach_le"
+     },
+     "function": [
+      "0xfd5bb0",
+      "0xfd5df4"
+     ],
+     "notes": "fd5bb0: 남은 적 구조물 루프 거리² ≤ (R+1)²−1 → 참",
+     "dynamic_asm": "mov r11, qword ptr [rsp - 0x10]",
+     "equiv": "기본값 200표본 레지스터·플래그·출구·메모리쓰기 일치 (출구 0xfd5d75)"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "finish_reach_lt",
+     "file": "extra_ops.rs",
+     "rust": "(기존 함수 재사용 — E001 nexus_finish_start_range 와 같은 식) fn finish_reach(v:i64)->Option<u64> {let r=scale(250_000,valid(v,25,400)?)+1;Some(r*r)} · pub(crate) fn finish_reach_lt(_: &Frame,v:i64)->Option<u64> {finish_reach(v)}",
+     "port": "(기존 PORT) 'finish_reach_lt': lambda f, v: (250000 * n(v, 25, 400) // 100 + 1) ** 2"
+    },
+    {
+     "fn": "finish_reach_le",
+     "file": "extra_ops.rs",
+     "rust": "(기존 함수 재사용) pub(crate) fn finish_reach_le(_: &Frame,v:i64)->Option<u64> {Some(finish_reach(v)?-1)}",
+     "port": "(기존 PORT) 'finish_reach_le': lambda f, v: (250000 * n(v, 25, 400) // 100 + 1) ** 2 - 1"
+    }
+   ],
+   "status": "READY",
+   "meaning": "넥서스를 노리는 공성 중(공성 방식이 Tactic 이 아닐 때) 수리 귀환을 결심했어도, 적 넥서스나 남은 적 구조물이 이 거리 안이면 귀환을 취소하고 남습니다. 100 = 원래(25만 · 0.7.4 는 60만=240). 높이면 더 멀리서도 귀환을 미루고, 낮추면 넥서스 바로 앞이 아니면 귀환합니다.",
+   "blocked": ""
+  }
+ ]
+}

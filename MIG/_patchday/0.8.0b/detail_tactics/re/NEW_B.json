@@ -1,0 +1,820 @@
+{
+ "game_version": "0.8.0",
+ "exe_sha256": "2EAC6113C30D17C0DA875035F2C0F3F7DC2167C06F3869DF857377E529EC5DA3",
+ "note": "NEW_B 승격용 초안(2026-12-03) — N10~N19. name·desc·audit_id 는 메인이 채운다. tab·low/high/min/max 는 제안값. 검증 = scratchpad dt080/NEW_B/newb.py(gen_extras.build_site · .text rel32 우연 유입 · 기존 sites.rs 창 겹침 · Caller ret=call 다음 확인 · Unicorn 기본값 원본↔동적 대조).",
+ "tactics": [
+  {
+   "id": "siege_base_front_radius",
+   "candidate": "N10",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "푸시·타워",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 200,
+   "min": 25,
+   "max": 400,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11207e2",
+     "win_hex": "49 b9 21 f2 51 8d 0e 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs r9, 0xe8d51f221",
+     "src": {
+      "kind": "caller",
+      "return_off": "0x48",
+      "cases": [
+       {
+        "ret_rva": "0x11bef58",
+        "src": "stack:0x38"
+       },
+       {
+        "ret_rva": "0xfb6105",
+        "src": "mem:rbp:0x32f0"
+       }
+      ]
+     },
+     "team_chk": {
+      "kind": "caller",
+      "return_off": "0x48",
+      "cases": [
+       {
+        "ret_rva": "0x11bef58",
+        "src": "reg:r12"
+       },
+       {
+        "ret_rva": "0xfb6105",
+        "src": "mem:rbp:0x3298"
+       }
+      ]
+     },
+     "dynamic_hex": "4c 8b 4c 24 f0",
+     "tf": {
+      "calc": "extra_ops::base_front_reach"
+     },
+     "function": [
+      "0x1120780",
+      "0x112094b"
+     ],
+     "notes": "Nexus 목표(+0xee9==4) ∧ 인자 플래그 ∧ siege_kind≠0: 적 넥서스·남은 적 넥서스 포탑 목록 중 하나라도 나와 거리² < r9 → 참(jb 11208ea / 루프 jae). r9 를 두 비교가 같이 쓴다",
+     "dynamic_asm": "mov r9, qword ptr [rsp - 0x10]"
+    },
+    {
+     "rva": "0x1120907",
+     "win_hex": "48 b8 01 10 ac d1 53 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs rax, 0x53d1ac1001",
+     "src": {
+      "kind": "caller",
+      "return_off": "0x48",
+      "cases": [
+       {
+        "ret_rva": "0x11bef58",
+        "src": "stack:0x38"
+       },
+       {
+        "ret_rva": "0xfb6105",
+        "src": "mem:rbp:0x32f0"
+       }
+      ]
+     },
+     "team_chk": {
+      "kind": "caller",
+      "return_off": "0x48",
+      "cases": [
+       {
+        "ret_rva": "0x11bef58",
+        "src": "reg:r12"
+       },
+       {
+        "ret_rva": "0xfb6105",
+        "src": "mem:rbp:0x3298"
+       }
+      ]
+     },
+     "dynamic_hex": "48 8b 44 24 f0",
+     "tf": {
+      "calc": "extra_ops::base_front_reach_far"
+     },
+     "function": [
+      "0x1120780",
+      "0x112094b"
+     ],
+     "notes": "인자 플래그 없음(active_recall 에서 *r14≠0 일 때만): 적 넥서스와 거리² < 600000²+1 → setb. 처리기(fb6100)는 플래그 1 고정이라 이 갈래 안 옴",
+     "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "base_front_reach",
+     "file": "extra_ops.rs",
+     "rust": "fn base_front(v:i64,base:u64)->Option<u64> {Some(scale(base,valid(v,25,400)?))} // 0.8.0b 1120780 「적 기지 앞」 반경(R×v/100)\npub(crate) fn base_front_reach(_: &Frame,v:i64)->Option<u64> {let r=base_front(v,250_000)?+1;Some(r*r)} // 0x11207e2 공성 표지: 거리² < (R+1)²",
+     "port": "lambda f, v: (250000 * n(v, 25, 400) // 100 + 1) ** 2"
+    },
+    {
+     "fn": "base_front_reach_far",
+     "file": "extra_ops.rs",
+     "rust": "pub(crate) fn base_front_reach_far(_: &Frame,v:i64)->Option<u64> {let r=base_front(v,600_000)?;Some(r*r+1)} // 0x1120907 표지 없음(옛 규칙): 거리² < R²+1",
+     "port": "lambda f, v: (600000 * n(v, 25, 400) // 100) ** 2 + 1"
+    }
+   ],
+   "status": "READY",
+   "meaning": "넥서스 목표일 때 「적 기지 앞에 섰나」를 보는 거리입니다. 공성 중이면 적 넥서스나 남은 넥서스 포탑이 25만 안, 아니면 적 넥서스 60만 안이면 '기지 앞'으로 봅니다. 참이면 귀환 결심을 풀고(처리기) 진행 중인 귀환도 끝냅니다(ActiveRecall). 100 = 원래. 높이면 더 멀리서부터 기지 앞으로 보고 귀환하지 않고 공성을 이어 갑니다.",
+   "blocked": ""
+  },
+  {
+   "id": "lane_pressure_wait_radius",
+   "candidate": "N11",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "라인·이동",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 200,
+   "min": 25,
+   "max": 400,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11ec4ab",
+     "win_hex": "48 b9 21 f0 ce e2 01 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs rcx, 0x1e2cef021",
+     "src": "mem:rbp:0x740",
+     "team_chk": "mem:rbp:0x698",
+     "dynamic_hex": "48 8b 4c 24 f0",
+     "tf": {
+      "calc": "extra_lane::lane_press_reach"
+     },
+     "function": [
+      "0x11e9220",
+      "0x11edeaf"
+     ],
+     "notes": "line_defense 자리잡기: 상대 선두 유닛(rsi)↔대기점(world+0x6dc0+라인*0xe0+팀*0x70+0x30) 거리² ≥ rcx 면 jae 11ec14b(옛 조건만) · 안이면 12cfb50 자리잡기",
+     "dynamic_asm": "mov rcx, qword ptr [rsp - 0x10]"
+    },
+    {
+     "rva": "0xf87ea1",
+     "win_hex": "48 b8 21 f0 ce e2 01 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs rax, 0x1e2cef021",
+     "src": "mem:rbp:0xf0",
+     "team_chk": "mem:rbp:0x198",
+     "dynamic_hex": "48 8b 44 24 f0",
+     "tf": {
+      "calc": "extra_lane::lane_press_reach"
+     },
+     "function": [
+      "0xf872b0",
+      "0xf89059"
+     ],
+     "notes": "f872b0(lane_ops · 처리기 faf1aa 가 부름) 안 f8a250 인라인 사본: setb al → test r15b,al",
+     "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]"
+    },
+    {
+     "rva": "0xf8a33a",
+     "win_hex": "48 ba 20 f0 ce e2 01 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs rdx, 0x1e2cef020",
+     "src": {
+      "kind": "caller",
+      "return_off": "0x48",
+      "cases": [
+       {
+        "ret_rva": "0xfb6eda",
+        "src": "stackmem:0x28:0x32f0"
+       },
+       {
+        "ret_rva": "0x118bef0",
+        "src": "stackmem:0x28:0x32f0"
+       },
+       {
+        "ret_rva": "0xfd0f28",
+        "src": "stack:0x40"
+       },
+       {
+        "ret_rva": "0xfcd5f5",
+        "src": "stackmem:0x28:0x1500"
+       },
+       {
+        "ret_rva": "0xfcdc26",
+        "src": "stackmem:0x28:0x1500"
+       }
+      ]
+     },
+     "team_chk": "reg:r14",
+     "dynamic_hex": "48 8b 54 24 f0",
+     "tf": {
+      "calc": "extra_lane::lane_press_reach_le"
+     },
+     "function": [
+      "0xf8a250",
+      "0xf8a387"
+     ],
+     "notes": "f8a250(팀·라인 단위 술어): 거리² > rdx 면 ja → 거짓. 호출 3 + fd1c00 꼬리호출(jmp fd1d43) — 반환주소 5갈래",
+     "dynamic_asm": "mov rdx, qword ptr [rsp - 0x10]"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "lane_press_reach",
+     "file": "extra_lane.rs",
+     "rust": "fn lane_press(v:i64)->Option<u64>{if !(25..=400).contains(&v){return None;}let r=90000u64*v as u64/100+1;Some(r*r)} // 0.8.0b 라인 압박: 상대 선두 유닛↔우리 라인 대기점 거리² < (R+1)²\npub(crate) fn lane_press_reach(_f:&Frame,v:i64)->Option<u64>{lane_press(v)} // 0x11ec4ab·0xf87ea1",
+     "port": "lambda f, v: (90000 * v // 100 + 1) ** 2 if 25 <= v <= 400 else None"
+    },
+    {
+     "fn": "lane_press_reach_le",
+     "file": "extra_lane.rs",
+     "rust": "pub(crate) fn lane_press_reach_le(_f:&Frame,v:i64)->Option<u64>{Some(lane_press(v)?-1)} // 0xf8a33a 거리² ≤ (R+1)²−1",
+     "port": "lambda f, v: (90000 * v // 100 + 1) ** 2 - 1 if 25 <= v <= 400 else None"
+    }
+   ],
+   "status": "READY",
+   "meaning": "상대 웨이브 선두 유닛이 우리 라인 대기 지점에 이 거리(원래 9만) 안으로 들어오면 '라인이 밀린다'고 봅니다. 라인 방어 자리잡기·라인 배정(그 라인으로 감)·라인 기록에 쓰입니다. 100 = 원래. 높이면 더 일찍 라인 압박으로 보고 막으러 갑니다.",
+   "blocked": ""
+  },
+  {
+   "id": "lane_wait_minion_attack_margin",
+   "candidate": "N12",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "라인·이동",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 200,
+   "min": 0,
+   "max": 400,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x1178fdb",
+     "win_hex": "49 81 c0 40 1f 00 00",
+     "first_len": 7,
+     "first_asm": "add r8, 0x1f40",
+     "src": {
+      "kind": "caller",
+      "return_off": "0x48",
+      "cases": [
+       {
+        "ret_rva": "0x119b6a5",
+        "src": "stack:0x80"
+       },
+       {
+        "ret_rva": "0x119b768",
+        "src": "stack:0x80"
+       }
+      ]
+     },
+     "team_chk": null,
+     "dynamic_hex": "4c 03 44 24 f0",
+     "tf": {
+      "calc": "extra_lane::lane_wait_attack_margin"
+     },
+     "function": [
+      "0x1178db0",
+      "0x1179076"
+     ],
+     "notes": "1178db0(사거리 판정 · 호출 18곳 공용): r8 = 평타 사거리(+0x510·성장·vt+0x2b8)+8000 → 양쪽 반경 더해 거리 비교. Caller 2갈래(line_wait 10fc140 → 119b5d0 retain)만 바꾼다 — 나머지 16곳은 반환주소가 case 에 없어 원본",
+     "dynamic_asm": "add r8, qword ptr [rsp - 0x10]"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "lane_wait_attack_margin",
+     "file": "extra_lane.rs",
+     "rust": "pub(crate) fn lane_wait_attack_margin(_f:&Frame,v:i64)->Option<u64>{if !(0..=400).contains(&v){return None;}Some(8000u64*v as u64/100)} // 0.8.0b 0x1178fdb 사거리 여유 8000 — 동적 조각이 add r8,[값]",
+     "port": "lambda f, v: 8000 * n(v, 0, 400) // 100"
+    }
+   ],
+   "status": "READY",
+   "meaning": "라인 대기 중 칠 수 있는 적 비챔피언(미니언 등) 후보를 고를 때 '내 평타 사거리 + 이 여유(원래 8000) + 양쪽 몸 반경' 밖이면 후보에서 뺍니다. 100 = 원래. 높이면 조금 먼 미니언도 칠 후보로 남깁니다(같은 사거리 함수를 쓰는 다른 16곳은 안 바뀜).",
+   "blocked": ""
+  },
+  {
+   "id": "tower_lasthit_safe_hp_margin",
+   "candidate": "N13",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "푸시·타워",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 200,
+   "min": 0,
+   "max": 400,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x117be07",
+     "win_hex": "48 8b 81 a8 06 00 00",
+     "first_len": 7,
+     "first_asm": "mov rax, qword ptr [rcx + 0x6a8]",
+     "src": {
+      "kind": "caller",
+      "return_off": "0x1b8",
+      "cases": [
+       {
+        "ret_rva": "0x117d6e8",
+        "src": {
+         "kind": "caller",
+         "return_off": "0x1f8",
+         "cases": [
+          {
+           "ret_rva": "0x10fb309",
+           "src": "stackmem:0x180:0x2a0"
+          },
+          {
+           "ret_rva": "0x11bf6d1",
+           "src": "stack:0x1a8"
+          },
+          {
+           "ret_rva": "0x11eccdb",
+           "src": "stackmem:0x180:0x740"
+          }
+         ]
+        }
+       },
+       {
+        "ret_rva": "0x107e8c8",
+        "src": "stack:0x1b0"
+       }
+      ]
+     },
+     "team_chk": null,
+     "dynamic_hex": "48 8b 44 24 f0",
+     "tf": {
+      "calc": "extra_combat::tower_lasthit_hp_margin"
+     },
+     "function": [
+      "0x117af50",
+      "0x117bebe"
+     ],
+     "notes": "117af50(포탑 막타 안전 시뮬) 끝: HP > 적 포탑 화력 합 + 최대HP/4. #48 창(0x117be0e · ret 117f096 만) 바로 앞 7B — 겹침 없음. case = 117d680 래퍼 3곳(2단 Caller) + 107d4a0 직접 호출",
+     "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "tower_lasthit_hp_margin",
+     "file": "extra_combat.rs",
+     "rust": "pub(crate) fn tower_lasthit_hp_margin(f: &Frame, v: i64) -> Option<u64> {\n    // 0.8.0b 0x117be07 mov rax,[rcx+0x6a8](최대HP) — 여유 = 최대HP×v/100 (뒤 shr 2 는 그대로 → 최대HP/4×v/100)\n    let hp = f.scalar(crate::micro::Src::Mem(1, 0x6a8))?;\n    Some(((hp as u128 * n(v, 0, 400)? as u128) / 100) as u64)\n}",
+     "port": "lambda f, v: f.mem(1, 0x6a8) * n(v, 0, 400) // 100"
+    }
+   ],
+   "status": "READY",
+   "meaning": "'포탑 막타 안전' 판정: 이번 한 방에 포탑을 부술 수 있고, 그동안 맞을 적 포탑 화력을 다 맞고도 체력이 화력 합 + 최대 체력의 25% 보다 많아야 안전으로 봅니다. 이 25% 여유에 % 를 곱합니다. 100 = 원래, 0 = 화력만 버티면 안전, 200 = 50% 남아야 안전. 넥서스 공격 중 포탑 평타 허용·라인 방어 포탑 위험 제외·막판 30초 포탑 진입에 듣습니다(1타 처치 일반 갈래는 #48 몫).",
+   "blocked": ""
+  },
+  {
+   "id": "finish_engine_attacker_radius",
+   "candidate": "N14",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "푸시·타워",
+   "scope": "Team",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 150,
+   "min": 25,
+   "max": 200,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11a6038",
+     "win_hex": "48 b8 81 5f be d1 53 00 00 00",
+     "first_len": 10,
+     "first_asm": "movabs rax, 0x53d1be5f81",
+     "src": "stack:0x20",
+     "team_chk": "stackmem:0x90:0x140",
+     "dynamic_hex": "48 8b 44 24 f0",
+     "tf": {
+      "calc": "extra_ops::finish_attacker_reach"
+     },
+     "function": [
+      "0x11a5f50",
+      "0x11a60ca"
+     ],
+     "notes": "11a5f50(1174af0 의 수집 클로저 · 호출 1곳): 내 팀 챔피언 5칸 중 (나·제외 포지션 아님) 적 넥서스와 거리² < rax 인 것만 목록에. stack:0x20=[rbp-0x30]=클로저+0x20=1174af0 의 A2(Player) · 팀=11a5f50 이 push 한 호출자 rbp 의 [+0x140]",
+     "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "finish_attacker_reach",
+     "file": "extra_ops.rs",
+     "rust": "pub(crate) fn finish_attacker_reach(_: &Frame,v:i64)->Option<u64> {let r=scale(600_000,valid(v,25,200)?)+1;Some(r*r)} // 0.8.0b 0x11a6038 새 끝내기 엔진: 적 넥서스↔아군 거리² < (R+1)²",
+     "port": "lambda f, v: (600000 * n(v, 25, 200) // 100 + 1) ** 2"
+    }
+   ],
+   "status": "READY",
+   "meaning": "오브젝트 직후 새 끝내기 엔진이 '적 넥서스 60만 안에 있는 아군(나 제외)'을 끝내기 가담자로 셉니다. 100 = 원래. 높이면 더 멀리 있는 아군도 가담자로 쳐서 끝내기를 더 쉽게 시도합니다(가담자 수의 쓰임 세부는 추정).",
+   "blocked": "",
+   "alt_variant": {
+    "why": "같은 엔진(1174af0) 안 같은 600001² — 적 챔피언(방어자)이 자기 넥서스 60만 안인지(@1175bc0 jae 1175c71). 공격자 반경과 역할이 달라 기본안에서 뺐다",
+    "sites": [
+     {
+      "rva": "0x1175bc0",
+      "win_hex": "48 b8 81 5f be d1 53 00 00 00",
+      "first_len": 10,
+      "first_asm": "movabs rax, 0x53d1be5f81",
+      "src": "mem:rbp:0x120",
+      "team_chk": "mem:rbp:0x140",
+      "dynamic_hex": "48 8b 44 24 f0",
+      "tf": {
+       "calc": "extra_ops::finish_defender_reach"
+      },
+      "function": [
+       "0x1174af0",
+       "0x1175e9d"
+      ],
+      "notes": "1174af0 적 루프(r15+0x880==적팀): 예측 위치(+0x158/+0x170)↔적 넥서스 거리² ≥ rax 면 jae 1175c71",
+      "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]"
+     }
+    ],
+    "calc": [
+     {
+      "fn": "finish_defender_reach",
+      "file": "extra_ops.rs",
+      "rust": "pub(crate) fn finish_defender_reach(_: &Frame,v:i64)->Option<u64> {let r=scale(600_000,valid(v,25,200)?)+1;Some(r*r)} // 0.8.0b 0x1175bc0 적 방어자↔자기 넥서스",
+      "port": "lambda f, v: (600000 * n(v, 25, 200) // 100 + 1) ** 2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "self_skill_enemy_area_cap",
+   "candidate": "N15",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "위치·기술",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 200,
+   "min": 0,
+   "max": 400,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf75a2f",
+     "win_hex": "48 3d a0 00 00 00 bf a0 00 00 00",
+     "first_len": 11,
+     "first_asm": "cmp rax, 0xa0 ; mov edi, 0xa0",
+     "src": "mem:rbp:0x510",
+     "team_chk": null,
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 df 41 5b",
+     "tf": {
+      "calc": "extra_combat::self_area_cap"
+     },
+     "function": [
+      "0xf73280",
+      "0xf764b3"
+     ],
+     "notes": "cmp rax,0xa0 ; mov edi,0xa0 (뒤 cmovl rdi,rax 는 창 밖) → rdi=min(합,160)+[rbp+0x4b8]. 동적 = cmp rax,값 ; mov edi,값",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; mov edi, r11d; pop r11"
+    },
+    {
+     "rva": "0xf761bf",
+     "win_hex": "48 81 fb a0 00 00 00 bf a0 00 00 00",
+     "first_len": 12,
+     "first_asm": "cmp rbx, 0xa0 ; mov edi, 0xa0",
+     "src": "mem:rbp:0x510",
+     "team_chk": null,
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 db 44 89 df 41 5b",
+     "tf": {
+      "calc": "extra_combat::self_area_cap"
+     },
+     "function": [
+      "0xf73280",
+      "0xf764b3"
+     ],
+     "notes": "다른 갈래(@f761b8): cmp rbx,0xa0 ; mov edi,0xa0 → cmovge rbx,rdi(rbx=min(·,160)) · edi 는 다음 창의 상한으로도 쓰임",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rbx, r11; mov edi, r11d; pop r11"
+    },
+    {
+     "rva": "0xf761d6",
+     "win_hex": "48 3d a0 00 00 00",
+     "first_len": 6,
+     "first_asm": "cmp rax, 0xa0",
+     "src": "mem:rbp:0x510",
+     "team_chk": null,
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+     "tf": {
+      "calc": "extra_combat::self_area_cap"
+     },
+     "function": [
+      "0xf73280",
+      "0xf764b3"
+     ],
+     "notes": "같은 갈래 둘째 상한: cmp rax,0xa0 → cmovl rdi,rax(rdi=min(Σmin(·,80),160) · rdi 의 160 은 앞 창 mov edi 가 넣음)",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rax, r11; pop r11"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "self_area_cap",
+     "file": "extra_combat.rs",
+     "rust": "pub(crate) fn self_area_cap(_f: &Frame, v: i64) -> Option<u64> {Some(160 * n(v, 0, 400)? / 100)} // 0.8.0b f73280 자기 대상 기술 「적 광역 가치」 상한 160",
+     "port": "lambda f, v: 160 * n(v, 0, 400) // 100"
+    }
+   ],
+   "status": "READY",
+   "meaning": "내가 나에게 쓰는 기술(도발·광역 CC 자기 시전 등)의 점수에 0.8.0 부터 '주변 적에게 주는 피해·디버프·CC 가치'가 붙는데, 그 상한(원래 160)입니다. 100 = 원래, 0 = 이 항 없음(0.7.4 처럼), 높이면 적 무리 속에서 자기 시전 기술을 더 씁니다.",
+   "blocked": ""
+  },
+  {
+   "id": "self_skill_slow_cleanse_cap",
+   "candidate": "N16",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "위치·기술",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 50,
+   "high": 200,
+   "min": 0,
+   "max": 400,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf73905",
+     "win_hex": "83 fa 3c b8 3c 00 00 00",
+     "first_len": 8,
+     "first_asm": "cmp edx, 0x3c ; mov eax, 0x3c",
+     "src": "mem:rbp:0x510",
+     "team_chk": null,
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 44 39 da 44 89 d8 41 5b",
+     "tf": {
+      "calc": "extra_combat::self_slow_cleanse_cap"
+     },
+     "function": [
+      "0xf73280",
+      "0xf764b3"
+     ],
+     "notes": "cmp edx,0x3c ; mov eax,0x3c → cmovl eax,edx → add [rbp+0x328],eax(버프 블록 이속 칸). 동적 = cmp edx,값d ; mov eax,값d",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp edx, r11d; mov eax, r11d; pop r11"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "self_slow_cleanse_cap",
+     "file": "extra_combat.rs",
+     "rust": "pub(crate) fn self_slow_cleanse_cap(_f: &Frame, v: i64) -> Option<u64> {Some(60 * n(v, 0, 400)? / 100)} // 0.8.0b 0xf73905 둔화 해제 가치 상한 60(32비트 비교)",
+     "port": "lambda f, v: 60 * n(v, 0, 400) // 100"
+    }
+   ],
+   "status": "READY",
+   "meaning": "자기 대상 기술 점수에 붙는 '내게 걸린 둔화를 푸는 가치'의 상한(원래 60)입니다. 100 = 원래, 0 = 이 항 없음(0.7.4 처럼), 높이면 둔화에 걸렸을 때 해제·가속 자기 기술을 더 씁니다.",
+   "blocked": ""
+  },
+  {
+   "id": "rewind_refuse_penalty",
+   "candidate": "N17",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "위치·기술",
+   "scope": "Player",
+   "kind": "Value",
+   "default": 100,
+   "low": 0,
+   "high": 200,
+   "min": 0,
+   "max": 200,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf75bad",
+     "win_hex": "48 c7 c0 61 79 fe ff",
+     "first_len": 7,
+     "first_asm": "mov rax, 0xfffffffffffe7961",
+     "src": "mem:rbp:0x510",
+     "team_chk": null,
+     "dynamic_hex": "48 8b 44 24 f0",
+     "tf": {
+      "calc": "extra_combat::self_rewind_refuse"
+     },
+     "function": [
+      "0xf73280",
+      "0xf764b3"
+     ],
+     "notes": "대역행 조건([rbp+0x4c4]·[rbp+0x564]) 불충족 → 로그 뒤 mov rax,0xfffffffffffe7961(−99999) ; jmp f762bd(반환). 로그 칸 @f75b98 의 같은 값은 기록용이라 두었다",
+     "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]"
+    }
+   ],
+   "calc": [
+    {
+     "fn": "self_rewind_refuse",
+     "file": "extra_combat.rs",
+     "rust": "pub(crate) fn self_rewind_refuse(_f: &Frame, v: i64) -> Option<u64> {Some((99_999 * n(v, 0, 200)? / 100).wrapping_neg())} // 0.8.0b 0xf75bad 시계공 대역행 거부 0xfffffffffffe7961 = −99999(문서의 −100000 은 반올림 표기)",
+     "port": "lambda f, v: (-(99999 * n(v, 0, 200) // 100)) & ((1 << 64) - 1)"
+    }
+   ],
+   "status": "READY",
+   "meaning": "시계공 「대역행」은 발동 시점에 다중 대상이나 처치·구출 기회가 없으면 점수 −99999 로 사실상 금지합니다. 그 감점 크기입니다. 100 = 원래, 0 = 감점 대신 0점(거부 약화), 높을수록 더 강하게 막습니다.",
+   "blocked": ""
+  },
+  {
+   "id": "finish_race_min_margin_gate",
+   "candidate": "N18",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "푸시·타워",
+   "scope": "Team",
+   "kind": "Toggle",
+   "default": 1,
+   "low": 0,
+   "high": 1,
+   "min": 0,
+   "max": 1,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11bef15",
+     "win_hex": "48 83 ff 0a 4c 0f 42 c8",
+     "first_len": 4,
+     "first_asm": "cmp rdi, 0xa",
+     "src": "reg:rsi",
+     "team_chk": "reg:r12",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 df 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 10,
+      "off": 127
+     },
+     "function": [
+      "0x11bed70",
+      "0x11bef91"
+     ],
+     "notes": "active_recall 11bed70: r9=max(TPS,성향 여유) 뒤 cmp rdi(A2=AI 판정 버전),10 ; cmovb r9,rax(버전<10 이면 옛 여유). 끔 = 문턱 127 → 옛 여유",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rdi, r11; pop r11"
+    },
+    {
+     "rva": "0xfb609d",
+     "win_hex": "48 83 bd d8 32 00 00 0a",
+     "first_len": 8,
+     "first_asm": "cmp qword ptr [rbp + 0x32d8], 0xa",
+     "src": "mem:rbp:0x32f0",
+     "team_chk": "mem:rbp:0x3298",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 9d d8 32 00 00 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 10,
+      "off": 127
+     },
+     "function": [
+      "0xfacb00",
+      "0xfc25e3"
+     ],
+     "notes": "처리기 facb00 귀환 결심 해제(→1124b00): cmp qword [rbp+0x32d8](A2),10 ; 뒤 cmovb r9,rax",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp qword ptr [rbp + 0x32d8], r11; pop r11"
+    },
+    {
+     "rva": "0xfd5c91",
+     "win_hex": "49 83 fe 0a 4c 0f 42 c8",
+     "first_len": 4,
+     "first_asm": "cmp r14, 0xa",
+     "src": "reg:rdi",
+     "team_chk": null,
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 de 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 10,
+      "off": 127
+     },
+     "function": [
+      "0xfd5bb0",
+      "0xfd5df4"
+     ],
+     "notes": "fd5bb0(귀환 취소 · finish_race): cmp r14(A2),10 ; cmovb r9,rax → 1124b00. Player = rdi(A3 · @fd5c46 [rdi+0x880])",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp r14, r11; pop r11"
+    },
+    {
+     "rva": "0xfd91ed",
+     "win_hex": "48 83 f9 0a 4c 0f 42 c8",
+     "first_len": 4,
+     "first_asm": "cmp rcx, 0xa",
+     "src": "mem:rbp:0xbe0",
+     "team_chk": "mem:rbp:0xbb8",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d9 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 10,
+      "off": 127
+     },
+     "function": [
+      "0xfd7970",
+      "0xfdfb40"
+     ],
+     "notes": "engage fd7970: cmp rcx(=[rbp+0xbd0]=A2),10 ; cmovb r9,rax → 1124b00",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp rcx, r11; pop r11"
+    }
+   ],
+   "calc": [],
+   "status": "READY",
+   "meaning": "넥서스 경주(우리가 먼저 깨나) 판단에서 여유 시간을 최소 1초로 보장하는 0.8.0 새 규칙입니다(AI 판정 버전 13 ≥ 10 이라 늘 켜짐). 끄면 0.7.4 처럼 공격 성향 선수는 여유 0 으로 계산해 경주·귀환 해제를 더 공격적으로 판단합니다.",
+   "blocked": ""
+  },
+  {
+   "id": "recall_channel_guard",
+   "candidate": "N19",
+   "audit_id": "",
+   "name": "",
+   "desc": "",
+   "tab": "푸시·타워",
+   "scope": "Player",
+   "kind": "Toggle",
+   "default": 1,
+   "low": 0,
+   "high": 1,
+   "min": 0,
+   "max": 1,
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11fb7cf",
+     "win_hex": "80 b9 50 02 00 00 01",
+     "first_len": 7,
+     "first_asm": "cmp byte ptr [rcx + 0x250], 1",
+     "src": "reg:rdi",
+     "team_chk": "reg:rbx",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 44 38 99 50 02 00 00 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 1,
+      "off": 2
+     },
+     "function": [
+      "0x11fb650",
+      "0x11fcf15"
+     ],
+     "notes": "11fb650(passive_line 후퇴 판정): cmp byte [rcx+0x250](in_recall),1 ; jne(rel32 · 창 밖) → 내 챔프 Champion ∧ action_state==Return 이면 [rcx+0x261]=5 후 참(귀환 유지). 끔 = 비교값 2(bool 칸이라 0/1 뿐) → 항상 jne",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp byte ptr [rcx + 0x250], r11b; pop r11"
+    },
+    {
+     "rva": "0x11fd444",
+     "win_hex": "41 80 b8 50 02 00 00 01",
+     "first_len": 8,
+     "first_asm": "cmp byte ptr [r8 + 0x250], 1",
+     "src": "reg:r9",
+     "team_chk": null,
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 38 98 50 02 00 00 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 1,
+      "off": 2
+     },
+     "function": [
+      "0x11fd440",
+      "0x11fd4c1"
+     ],
+     "notes": "11fd440(처리기 fb69ba · PassiveLine 새로 만들 때): 옛 상태 in_recall==1 ∧ Champion ∧ Return 이면 새 상태 in_recall=1·recall_why 이어받기. 끔 = 비교값 2 → 안 이어받음",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp byte ptr [r8 + 0x250], r11b; pop r11"
+    },
+    {
+     "rva": "0x12029b9",
+     "win_hex": "83 b8 c8 00 00 00 0f",
+     "first_len": 7,
+     "first_asm": "cmp dword ptr [rax + 0xc8], 0xf",
+     "src": "reg:rdi",
+     "team_chk": null,
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 44 39 98 c8 00 00 00 41 5b",
+     "tf": {
+      "kind": "Map",
+      "on": 15,
+      "off": 2147483647
+     },
+     "function": [
+      "0x1202930",
+      "0x12035d8"
+     ],
+     "notes": "1202930(passive_line 하위 플랜 · in_recall 갈래): 캐시 챔피언 kind==0xf ∧ action_state==Return 이면 HP 가 가득이어도 Recall 유지(12029df). 끔 = kind 비교값 0x7fffffff → jne → 옛 HP<최대 검사만",
+     "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp dword ptr [rax + 0xc8], r11d; pop r11"
+    }
+   ],
+   "calc": [],
+   "status": "READY",
+   "meaning": "라이너가 귀환 채널 중이면 후퇴 판정·하위 플랜·새 플랜 만들기가 귀환을 끊지 않게 하는 0.8.0 새 보호입니다. 끄면 0.7.4 처럼 다른 판단이 귀환을 끊을 수 있습니다.",
+   "blocked": ""
+  }
+ ]
+}
