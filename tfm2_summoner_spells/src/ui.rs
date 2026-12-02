@@ -206,7 +206,7 @@ fn row_icons(ctx: &mut StableClient<'_>, frame: u64) {
         let want_x = cx + cw - sz as f32 - 4.0;
         if !ctx.ui_exists(&box_) {
             let y0 = ((ch as i32) - 2 * sz - 2) / 2;
-            let src = format!("ss_ic:empty {{ ignore_event:true; x:0px; y:{y0}px; width:{sz}px; height:{}px; z:300;\n  #a:image {{ ignore_event:true; z:301; x:0px; y:0px; width:{sz}px; height:{sz}px; source:\"{}\"; }}\n  #b:image {{ ignore_event:true; z:301; x:0px; y:{}px; width:{sz}px; height:{sz}px; source:\"{}\"; }}\n}}\n", 2 * sz + 2, spells::icon(s[0]), sz + 2, spells::icon(s[1]));
+            let src = format!("ss_ic:empty {{ ignore_event:true; x:0px; y:{y0}px; width:{sz}px; height:{}px;\n  #a:image {{ ignore_event:true; x:0px; y:0px; width:{sz}px; height:{sz}px; source:\"{}\"; }}\n  #b:image {{ ignore_event:true; x:0px; y:{}px; width:{sz}px; height:{sz}px; source:\"{}\"; }}\n}}\n", 2 * sz + 2, spells::icon(s[0]), sz + 2, spells::icon(s[1]));
             if ctx.ui_spawn_source(&cell, &src) { crate::log(&format!("매치업 아이콘 {lane}.{side} 생성 (칸 {cx},{cw})")); }
             ROW_X.lock().unwrap_or_else(|e| e.into_inner())[r] = 0.0; // 새로 넣은 칸은 x:0 부터 보정
             ROW_SRC.lock().unwrap_or_else(|e| e.into_inner())[r] = s;

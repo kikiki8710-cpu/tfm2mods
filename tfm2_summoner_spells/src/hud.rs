@@ -78,11 +78,11 @@ pub fn tick(ctx: &mut StableClient<'_>, frame: u64) {
                 let want_y = ay + ah / 2.0 - SZ as f32 / 2.0;
                 let bx = format!("{cell}.ss_sp");
                 if !ctx.ui_exists(&bx) {
-                    let mut s = format!("ss_sp:empty {{ ignore_event:true; x:0px; y:0px; width:{}px; height:{SZ}px; z:300;\n", 2 * SZ + 4);
+                    let mut s = format!("ss_sp:empty {{ ignore_event:true; x:0px; y:0px; width:{}px; height:{SZ}px;\n", 2 * SZ + 4); // 12-02 z 없음: z:300 이면 게임 설명 창(챔피언·아이템·능력치) 위로 올라왔다
                     for k in 0..2 {
                         let x = k as i32 * (SZ + 4);
-                        s += &format!("  #i{k}:image {{ ignore_event:true; z:301; x:{x}px; y:0px; width:{SZ}px; height:{SZ}px; source:\"{}\"; }}\n", spells::icon(sp[k]));
-                        s += &format!("  #t{k}:label {{ @\"asset/base/style/main#bold_label\"; ignore_event:true; z:302; x:{x}px; y:0px; width:{SZ}px; height:{SZ}px; size:14; align_x:Center; align_y:Center; text:\"\"; }}\n");
+                        s += &format!("  #i{k}:image {{ ignore_event:true; x:{x}px; y:0px; width:{SZ}px; height:{SZ}px; source:\"{}\"; }}\n", spells::icon(sp[k]));
+                        s += &format!("  #t{k}:label {{ @\"asset/base/style/main#bold_label\"; ignore_event:true; x:{x}px; y:0px; width:{SZ}px; height:{SZ}px; size:14; align_x:Center; align_y:Center; text:\"\"; }}\n");
                     }
                     s += "}\n";
                     if !ctx.ui_spawn_source(&cell, &s) { continue; }
