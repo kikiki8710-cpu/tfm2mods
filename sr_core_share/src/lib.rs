@@ -9,6 +9,7 @@
 mod loader;
 mod park;
 mod prof;
+mod cap;
 use mod_api_stable::{declare_stable_mod, LogLevel, StableClient, StableExtension, StableHost, StableMod};
 use std::collections::HashMap;
 use std::io::Write;
@@ -652,7 +653,7 @@ fn scan_once() {
     log(&format!("{} | 접어두기 사용중 {} · 접힘 {} · 이동중 {} | 접음 누적 {} · 되살림 {} (실패 {} · 스레드멈춤 {}) · 예외처리 {} (재시도 {}) · 저장분 {:.1}MB | 프로세스 커밋 {:.0}MB{}",
         line, a, p, o, park::N_PARK.load(Ordering::Relaxed), park::N_RESTORE.load(Ordering::Relaxed), park::N_RESTORE_FAIL.load(Ordering::Relaxed),
         park::N_STOP_WORLD.load(Ordering::Relaxed), park::N_VEH.load(Ordering::Relaxed), park::N_VEH_RETRY.load(Ordering::Relaxed),
-        park::N_STORE_BYTES.load(Ordering::Relaxed) as f64 / 1048576.0, commit_mb(), heapacct_line() + &prof::report(18)));
+        park::N_STORE_BYTES.load(Ordering::Relaxed) as f64 / 1048576.0, commit_mb(), heapacct_line() + &prof::report(18) + &cap::report()));
 }
 
 // ───────── 모드 진입 ─────────
@@ -689,6 +690,8 @@ fn init(host: &StableHost) -> StableMod {
                     "park" => PARK_ON.store(val != "0", Ordering::SeqCst),
                     "heapacct" => HEAPACCT.store(val == "1", Ordering::SeqCst),
                     "prof" => prof::ON.store(val == "1", Ordering::SeqCst),
+                    "capprobe" => cap::PROBE.store(val == "1", Ordering::SeqCst),
+                    "cap_idle_always" => cap::IDLE_ALWAYS.store(val == "1", Ordering::SeqCst),
                     "park_age_ms" => if let Ok(n) = val.parse::<u64>() { PARK_AGE_MS.store(n.max(1000), Ordering::SeqCst); },
                     _ => {}
                 }
@@ -697,9 +700,11 @@ fn init(host: &StableHost) -> StableMod {
     }
     let v = host.game_version();
     if prof::ON.load(Ordering::Relaxed) { prof::init(); }
-    log(&format!("INIT sr_core_share 0.2.2 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={} · 힙회계={} · 내보내기감시={}", v.major, v.minor, v.patch, host.abi_level(),
+    let cap_msg = if cap::PROBE.load(Ordering::Relaxed) || cap::IDLE_ALWAYS.load(Ordering::Relaxed) { catch_unwind(AssertUnwindSafe(cap::install)).unwrap_or_else(|_| "cap 패치 패닉".into()) } else { String::new() };
+    log(&format!("INIT sr_core_share 0.2.3 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={} · 힙회계={} · 내보내기감시={}", v.major, v.minor, v.patch, host.abi_level(),
         SHARE.load(Ordering::Relaxed), PARK_ON.load(Ordering::Relaxed), PARK_AGE_MS.load(Ordering::Relaxed), DIAG_ON.load(Ordering::Relaxed), HEAPACCT.load(Ordering::Relaxed), prof::ON.load(Ordering::Relaxed)));
-    host.log(LogLevel::Info, "sr_core_share 0.2.0 (시험)");
+    if !cap_msg.is_empty() { log(&cap_msg); }
+    host.log(LogLevel::Info, "sr_core_share 0.2.3 (시험)");
     let _ = catch_unwind(AssertUnwindSafe(try_install));
     let mut d = StableMod::new(MOD_ID);
     d.set_extension(Ext);
