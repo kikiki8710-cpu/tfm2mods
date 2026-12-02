@@ -153,7 +153,7 @@ impl PlayIn {
         if !(2..=MAX_PLAY_IN_TEAMS).contains(&self.bracket.seeds)
             || !(1..=main_teams).contains(&self.main_seed)
         {
-            return Err("플레이인 참가 팀 수 또는 본선 진출 자리를 확인하세요.".into());
+            return Err(crate::lang::l("플레이인 참가 팀 수 또는 본선 진출 자리를 확인하세요.", "Check the play-in team count or the main-stage slot for its winner.").into());
         }
         Ok(())
     }
@@ -184,7 +184,7 @@ impl Rule {
                 CupSeed::League { rank, .. } => !(1..=16).contains(rank),
             })
         {
-            return Err("국제대회 참가 시드를 중복 없이 지정하세요.".into());
+            return Err(crate::lang::l("국제대회 참가 시드를 중복 없이 지정하세요.", "Pick each international entrant only once.").into());
         }
         Ok(())
     }
@@ -199,7 +199,7 @@ fn store_rule(ctx: &mut StableServerCtx<'_>, id: usize, rule: &Rule) -> Result<(
     if serde_json::to_string(rule).is_ok_and(|json| ctx.save_set_string(&key, &json)) {
         Ok(())
     } else {
-        Err("국제대회 설정을 세이브에 기록하지 못했습니다.".into())
+        Err(crate::lang::l("국제대회 설정을 세이브에 기록하지 못했습니다.", "Could not write the international rules to the save.").into())
     }
 }
 
@@ -209,7 +209,7 @@ fn cup_type(ctx: &StableServerCtx<'_>, tournament: usize) -> Result<u8, String> 
         "Champions" => Ok(1),
         "ChallengersEastern" => Ok(2),
         "ChallengersWestern" => Ok(3),
-        _ => Err("이 국제대회 유형의 일정을 읽을 수 없습니다.".into()),
+        _ => Err(crate::lang::l("이 국제대회 유형의 일정을 읽을 수 없습니다.", "Cannot read the schedule of this international event type.").into()),
     }
 }
 
@@ -273,8 +273,8 @@ fn additional_seed(ctx: &StableServerCtx<'_>, league: usize, rank: Seed) -> Resu
             return Ok(**team);
         }
     }
-    Err(format!(
-        "리그 {league}의 {rank}위 팀이 아직 확정되지 않았습니다."
+    Err(crate::tr!(
+        "리그 {league}의 {rank}위 팀이 아직 확정되지 않았습니다.", "League {league} rank {rank} is not decided yet."
     ))
 }
 
@@ -285,15 +285,15 @@ fn cup_roster(
     let mut roster = vec![];
     let seeds = team_seeds
         .as_object()
-        .ok_or("국제대회 참가 시드를 읽을 수 없습니다.")?;
+        .ok_or(crate::lang::l("국제대회 참가 시드를 읽을 수 없습니다.", "Cannot read the international seeds."))?;
     for (team, seed) in seeds {
         let team: usize = team
             .parse()
-            .map_err(|_| "국제대회의 팀 ID를 읽을 수 없습니다.")?;
+            .map_err(|_| crate::lang::l("국제대회의 팀 ID를 읽을 수 없습니다.", "Cannot read a team id of the international event."))?;
         let rank = seed
             .as_u64()
             .and_then(|rank| Seed::try_from(rank).ok())
-            .ok_or("국제대회 시드를 읽을 수 없습니다.")?;
+            .ok_or(crate::lang::l("국제대회 시드를 읽을 수 없습니다.", "Cannot read an international seed."))?;
         let league = ctx
             .team_get_i64(team, "league_id")
             .and_then(|id| usize::try_from(id).ok())
@@ -324,7 +324,7 @@ fn resolve_entrants(
                     None => additional_seed(ctx, id, rank)?,
                 };
                 if !seen.insert(team) {
-                    return Err("같은 팀을 국제대회에 두 번 배정했습니다.".into());
+                    return Err(crate::lang::l("같은 팀을 국제대회에 두 번 배정했습니다.", "The same team was entered twice.").into());
                 }
                 Some((team, rank))
             }
@@ -339,7 +339,7 @@ fn resolve_entrants(
                 .filter(|&&(team, _, _)| !seen.contains(&team))
                 .or_else(|| stock.iter().find(|&&(team, _, _)| !seen.contains(&team)))
                 .ok_or(
-                    "게임 기본 진출팀이 부족합니다. 참가팀 탭에서 리그와 순위를 추가로 지정하세요.",
+                    crate::lang::l("게임 기본 진출팀이 부족합니다. 참가팀 탭에서 리그와 순위를 추가로 지정하세요.", "Not enough default qualifiers. Pick more leagues and ranks on the Entrants tab."),
                 )?;
             seen.insert(pick.0);
             *participant = Some((pick.0, pick.1));
@@ -368,9 +368,9 @@ fn try_schedule(
         let ids = record
             .get(field)
             .and_then(Value::as_array)
-            .ok_or("국제대회 경기 목록을 읽을 수 없습니다.")?;
+            .ok_or(crate::lang::l("국제대회 경기 목록을 읽을 수 없습니다.", "Cannot read the international match list."))?;
         for id in ids {
-            let id = id.as_u64().ok_or("국제대회 경기 ID를 읽을 수 없습니다.")?;
+            let id = id.as_u64().ok_or(crate::lang::l("국제대회 경기 ID를 읽을 수 없습니다.", "Cannot read an international match id."))?;
             old.push(load_match(ctx, id as usize)?);
         }
     }
@@ -378,7 +378,7 @@ fn try_schedule(
         return Ok(None);
     }
     let game = Game::open(ctx)?;
-    let today = Day::native(game.date().ok_or("현재 게임 날짜를 읽을 수 없습니다.")?);
+    let today = Day::native(game.date().ok_or(crate::lang::l("현재 게임 날짜를 읽을 수 없습니다.", "Cannot read the current game date."))?);
     if old
         .iter()
         .any(|(game, _)| !game.editable() || Day::read(&game.date).is_none_or(|date| date <= today))
@@ -393,12 +393,12 @@ fn try_schedule(
                 .filter_map(|(game, _)| Day::read(&game.date))
                 .max()
         })
-        .ok_or("국제대회 결승일을 확인할 수 없습니다.")?;
+        .ok_or(crate::lang::l("국제대회 결승일을 확인할 수 없습니다.", "Cannot find the date of the international final."))?;
     let original = season::original_cup_seeds(ctx, competition);
     let seeds = original
         .as_ref()
         .or_else(|| record.get("team_seeds"))
-        .ok_or("국제대회 참가 시드를 읽을 수 없습니다.")?;
+        .ok_or(crate::lang::l("국제대회 참가 시드를 읽을 수 없습니다.", "Cannot read the international seeds."))?;
     let entrants = resolve_entrants(ctx, seeds, &rule.entrants)?;
     let schedule = Schedule {
         competition,
@@ -446,7 +446,7 @@ pub fn apply(
                     rule.skip = Some(comp);
                 }
             }
-            "국제대회 규칙을 저장했습니다. 새 대진이 생성되면 자동 적용됩니다.".into()
+            crate::lang::l("국제대회 규칙을 저장했습니다. 새 대진이 생성되면 자동 적용됩니다.", "International rules saved. They apply automatically when the new bracket is drawn.").into()
         }
     };
     store_rule(ctx, id, &rule)?;

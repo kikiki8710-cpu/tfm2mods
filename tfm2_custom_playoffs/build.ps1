@@ -26,7 +26,7 @@ $cargoPath = if ($cargo) { $cargo.Source } else { Join-Path $env:USERPROFILE '.c
 Push-Location $working
 try {
     if ($Test) {
-        & $cargoPath test --locked
+        & $cargoPath test --locked -- --test-threads=1
         if ($LASTEXITCODE -ne 0) { throw 'Playoff tests failed.' }
     }
     & $cargoPath build --release --locked
@@ -37,7 +37,8 @@ try {
         'target\release\tfm2_custom_playoffs.dll',
         'mod.mod_info',
         'playoffs.example.json',
-        'README.md'
+        'README.md',
+        'README_en.md'
     )
     foreach ($file in $files) {
         Copy-Item -LiteralPath (Join-Path $working $file) -Destination $package -Force

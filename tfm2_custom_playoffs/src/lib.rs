@@ -1,3 +1,5 @@
+#[macro_use]
+mod lang;
 mod format;
 mod native;
 mod season;
@@ -75,7 +77,7 @@ fn catalog(ctx: &StableServerCtx<'_>, player_team: Option<usize>) -> Vec<Competi
                 .or_else(|| record.get("name"))
                 .and_then(Value::as_str)
                 .map(str::to_owned)
-                .unwrap_or_else(|| format!("대회 {id}"));
+                .unwrap_or_else(|| crate::tr!("대회 {id}", "Competition {id}"));
             let (target, capacity, saved, timing) = match kind {
                 Kind::League => {
                     let Some(latest) = latest else {

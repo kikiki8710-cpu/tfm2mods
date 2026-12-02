@@ -110,15 +110,15 @@ struct League {
 pub(crate) fn get<T: DeserializeOwned>(ctx: &StableServerCtx<'_>, kind: Kind, id: Id, path: &str) -> Result<T, Error> {
     ctx.record_get_json(kind, id, path)
         .and_then(|text| serde_json::from_str(&text).ok())
-        .ok_or_else(|| format!("게임 기록 {id}의 {path} 값을 읽지 못했습니다."))
+        .ok_or_else(|| crate::tr!("게임 기록 {id}의 {path} 값을 읽지 못했습니다.", "Could not read {path} of game record {id}."))
 }
 
 pub(crate) fn load_match(ctx: &StableServerCtx<'_>, id: Id) -> Result<(Match, Value), Error> {
     let raw: Value = get(ctx, Kind::Match, id, "")?;
     let record: Match = serde_json::from_value(raw.clone())
-        .map_err(|e| format!("경기 {id}의 저장 형식을 확인하지 못했습니다. {e}"))?;
+        .map_err(|e| crate::tr!("경기 {id}의 저장 형식을 확인하지 못했습니다. {e}", "Could not read the stored format of match {id}. {e}"))?;
     if record.id != id {
-        return Err(format!("경기 {id}의 식별자가 일치하지 않습니다."));
+        return Err(crate::tr!("경기 {id}의 식별자가 일치하지 않습니다.", "The id of match {id} does not match."));
     }
     Ok((record, raw))
 }
@@ -161,7 +161,7 @@ fn set_matches(ctx: &mut StableServerCtx<'_>, edits: &[(Id, Value, Value)]) -> R
     for (i, (id, _, updated)) in edits.iter().enumerate() {
         if !set_json(ctx, Kind::Match, *id, "", updated) {
             rollback_matches(ctx, &edits[..i])?;
-            return Err(format!("게임이 경기 {id}의 변경을 거부했습니다."));
+            return Err(crate::tr!("게임이 경기 {id}의 변경을 거부했습니다.", "The game rejected the change to match {id}."));
         }
     }
     Ok(())
@@ -177,7 +177,7 @@ fn rollback_matches(ctx: &mut StableServerCtx<'_>, edits: &[(Id, Value, Value)])
     if failed.is_empty() {
         Ok(())
     } else {
-        Err(format!("경기 {failed:?}의 원복이 거부됐습니다. 이 세션을 저장하기 전에 기존 세이브를 다시 불러오세요."))
+        Err(crate::tr!("경기 {failed:?}의 원복이 거부됐습니다. 이 세션을 저장하기 전에 기존 세이브를 다시 불러오세요.", "Restoring match {failed:?} was rejected. Reload your save before saving this session."))
     }
 }
 
@@ -240,13 +240,13 @@ fn league_snapshot(
             continue;
         }
         let last: String = get(ctx, Kind::Match, ids[final_index(ids.len())], "date")?;
-        if Day::read(&last).ok_or("결승 날짜의 형식을 확인할 수 없습니다.")? < today {
+        if Day::read(&last).ok_or(crate::lang::l("결승 날짜의 형식을 확인할 수 없습니다.", "Cannot read the date of the final."))? < today {
             break;
         }
         let records = ids.into_iter().map(|id| load_match(ctx, id)).collect::<Result<Vec<_>, _>>()?;
         return Ok((competition, records));
     }
-    Err("이 리그에 일정이 생성된 현재 시즌의 플레이오프가 없습니다.".into())
+    Err(crate::lang::l("이 리그에 일정이 생성된 현재 시즌의 플레이오프가 없습니다.", "This league has no scheduled playoffs for the current season.").into())
 }
 
 pub(crate) fn regular_season(
@@ -257,14 +257,14 @@ pub(crate) fn regular_season(
     let mut last = None;
     for id in ids {
         let record = load_match(ctx, id)?.0;
-        let day = Day::read(&record.date).ok_or("정규시즌 날짜를 읽을 수 없습니다.")?;
+        let day = Day::read(&record.date).ok_or(crate::lang::l("정규시즌 날짜를 읽을 수 없습니다.", "Cannot read the regular-season dates."))?;
         last = Some(last.map_or(day, |last: Day| last.max(day)));
         for slot in [&record.team1, &record.team2] {
-            let team = slot.get("Normal").and_then(Value::as_u64).ok_or("정규시즌의 참가 팀 구성이 확정되지 않았습니다.")?;
+            let team = slot.get("Normal").and_then(Value::as_u64).ok_or(crate::lang::l("정규시즌의 참가 팀 구성이 확정되지 않았습니다.", "The regular-season teams are not settled yet."))?;
             teams.insert(team);
         }
     }
-    Ok((last.ok_or("정규시즌 경기 일정이 없습니다.")?, teams.len()))
+    Ok((last.ok_or(crate::lang::l("정규시즌 경기 일정이 없습니다.", "There is no regular-season schedule."))?, teams.len()))
 }
 
 fn lead_rounds(format: &Format) -> Vec<Vec<Pair>> {
@@ -289,9 +289,9 @@ fn calendar(
     game: &Game, earliest: Day, deadline: Day, format: &Format, play_in_rounds: usize,
 ) -> Result<(Vec<Start>, Vec<Start>, Vec<Start>), Error> {
     let mut days = vec![];
-    let now = game.date().ok_or("현재 게임 날짜를 읽을 수 없습니다.")?;
+    let now = game.date().ok_or(crate::lang::l("현재 게임 날짜를 읽을 수 없습니다.", "Cannot read the current game date."))?;
     for offset in 1..=370 {
-        let day = Day::native(game.date_after(now, offset).ok_or("일정 날짜를 계산할 수 없습니다.")?);
+        let day = Day::native(game.date_after(now, offset).ok_or(crate::lang::l("일정 날짜를 계산할 수 없습니다.", "Cannot calculate the schedule dates."))?);
         if day > deadline {
             break;
         }
@@ -305,7 +305,7 @@ fn calendar(
     let play_in_min = play_in_rounds.div_ceil(2);
     let minimum = play_in_min + independent_days + knockout.div_ceil(2);
     if minimum > days.len() {
-        return Err(format!("이 형식에는 최소 {minimum}일이 필요하며 결승일까지 {}일이 있습니다.", days.len()));
+        return Err(crate::tr!("이 형식에는 최소 {minimum}일이 필요하며 결승일까지 {}일이 있습니다.", "This format needs at least {minimum} days, but only {} days remain before the final.", days.len()));
     }
 
     fn starts(days: &[Day], rounds: usize, compact: bool) -> Vec<Start> {
@@ -344,14 +344,14 @@ pub fn apply(
     ctx: &mut StableServerCtx<'_>, league_id: Id, format: Format,
 ) -> Result<String, Error> {
     let game = Game::open(ctx)?;
-    let today = Day::native(game.date().ok_or("현재 게임 날짜를 읽을 수 없습니다.")?);
+    let today = Day::native(game.date().ok_or(crate::lang::l("현재 게임 날짜를 읽을 수 없습니다.", "Cannot read the current game date."))?);
     let (competition, old) = league_snapshot(ctx, league_id, today)?;
     if old.iter().any(|(m, _)| !m.editable() || Day::read(&m.date).is_none_or(|day| day <= today)) {
-        return Err("이 시즌의 플레이오프 일정이 시작되어 새 형식을 적용할 수 없습니다.".into());
+        return Err(crate::lang::l("이 시즌의 플레이오프 일정이 시작되어 새 형식을 적용할 수 없습니다.", "This season's playoffs have started, so a new format cannot be applied.").into());
     }
     let (last_regular, teams) = regular_season(ctx, competition)?;
     if usize::from(format.entrants()) > teams {
-        return Err(format!("이 리그는 {teams}팀이며 선택한 형식에는 {}팀이 필요합니다.", format.entrants()));
+        return Err(crate::tr!("이 리그는 {teams}팀이며 선택한 형식에는 {}팀이 필요합니다.", "This league has {teams} teams, but the selected format needs {}.", format.entrants()));
     }
     let mut earliest = last_regular;
     earliest.ordinal += 1;
@@ -381,7 +381,7 @@ pub(crate) fn apply_schedule(
     format.validate()?;
     let Schedule { competition, old, earliest, cup } = schedule;
     let mut previous_dates = old.iter().filter_map(|(m, _)| Day::read(&m.date));
-    let first_seen = previous_dates.next().ok_or("기존 대회 경기 날짜가 없습니다.")?;
+    let first_seen = previous_dates.next().ok_or(crate::lang::l("기존 대회 경기 날짜가 없습니다.", "The existing competition has no match dates."))?;
     let (previous_first, previous_final) = previous_dates.fold((first_seen, first_seen),
         |(first, last), day| (first.min(day), last.max(day)));
     let international = cup.is_some();
@@ -390,7 +390,7 @@ pub(crate) fn apply_schedule(
         stage.validate(format.entrants())?;
     }
     if cup.as_ref().is_some_and(|cup| cup.entrants.len() != crate::tournament::entrant_count(&format, play_in)) {
-        return Err("국제대회 참가 팀 수가 대진에 맞지 않습니다.".into());
+        return Err(crate::lang::l("국제대회 참가 팀 수가 대진에 맞지 않습니다.", "The number of international entrants does not fit the bracket.").into());
     }
     let store_key = key(competition, international);
     let prior_plan = ctx.save_get_string(&store_key)
@@ -407,12 +407,12 @@ pub(crate) fn apply_schedule(
     let lead_count: usize = lead_counts.iter().sum();
     let play_in_count = play_in.map_or(0, |stage| stage.bracket.matches.len());
     let num_matches = play_in_count + lead_count + format.bracket().matches.len();
-    let first_new = game.next_match_id().ok_or("게임이 다음 경기 ID를 제공하지 않았습니다.")?;
+    let first_new = game.next_match_id().ok_or(crate::lang::l("게임이 다음 경기 ID를 제공하지 않았습니다.", "The game did not provide the next match id."))?;
     let mut ids: Vec<_> = old.iter().take(num_matches).map(|(m, _)| m.id).collect();
     let extra = num_matches.saturating_sub(ids.len());
     for id in first_new..first_new + extra {
         if ctx.record_get_json(Kind::Match, id, "id").is_some() {
-            return Err("새 플레이오프 경기 ID가 기존 경기와 겹칩니다.".into());
+            return Err(crate::lang::l("새 플레이오프 경기 ID가 기존 경기와 겹칩니다.", "A new playoff match id overlaps an existing match.").into());
         }
         ids.push(id);
     }
@@ -482,12 +482,12 @@ pub(crate) fn apply_schedule(
         edits.push((m.id, raw.clone(), revised));
     }
     let mut inserts: Vec<NewMatch> = vec![];
-    let now = game.date().ok_or("현재 게임 날짜를 읽을 수 없습니다.")?;
+    let now = game.date().ok_or(crate::lang::l("현재 게임 날짜를 읽을 수 없습니다.", "Cannot read the current game date."))?;
     for new in scheduled.iter().skip(old.len()) {
         let native_date = (1..=370).filter_map(|d| game.date_after(now, d))
             .find(|&d| Day::native(d) == new.start.day)
-            .ok_or("새 경기의 내부 날짜를 맞출 수 없습니다.")?;
-        let mut record = game.template(old[0].0.id).ok_or("복제할 대기 상태 경기의 구조를 확인할 수 없습니다.")?;
+            .ok_or(crate::lang::l("새 경기의 내부 날짜를 맞출 수 없습니다.", "Cannot set the internal date of a new match."))?;
+        let mut record = game.template(old[0].0.id).ok_or(crate::lang::l("복제할 대기 상태 경기의 구조를 확인할 수 없습니다.", "Cannot verify the layout of the waiting match used as a template."))?;
         record.set_fixture(new.teams, new.need_win, native_date, u32::from(new.start.hour) * 3600);
         inserts.push(record);
     }
@@ -528,24 +528,24 @@ pub(crate) fn apply_schedule(
     set_matches(ctx, &edits)?;
     if !set_json(ctx, kind, competition, field, &after) {
         rollback_matches(ctx, &edits)?;
-        return Err("게임이 새 플레이오프 경기 목록을 거부했습니다.".into());
+        return Err(crate::lang::l("게임이 새 플레이오프 경기 목록을 거부했습니다.", "The game rejected the new playoff match list.").into());
     }
     if !save_plan(ctx, &plan) {
         if !set_json(ctx, kind, competition, field, &before) {
-            return Err("경기 목록을 원복하지 못했습니다. 기존 세이브를 다시 불러오세요.".into());
+            return Err(crate::lang::l("경기 목록을 원복하지 못했습니다. 기존 세이브를 다시 불러오세요.", "Could not restore the match list. Reload your save.").into());
         }
         rollback_matches(ctx, &edits)?;
-        return Err("게임이 플레이오프 진행 규칙의 저장을 거부했습니다.".into());
+        return Err(crate::lang::l("게임이 플레이오프 진행 규칙의 저장을 거부했습니다.", "The game rejected saving the playoff progression rules.").into());
     }
     for (i, record) in inserts.into_iter().enumerate() {
         let id = game.insert(record);
         if id != first_new + i || get::<Id>(ctx, Kind::Match, id, "id").ok() != Some(id) {
-            return Err("새 경기 등록을 확인하지 못했습니다. 이 세션을 저장하기 전에 기존 세이브를 다시 불러오세요.".into());
+            return Err(crate::lang::l("새 경기 등록을 확인하지 못했습니다. 이 세션을 저장하기 전에 기존 세이브를 다시 불러오세요.", "Could not confirm the new matches. Reload your save before saving this session.").into());
         }
     }
     if international { game.protect_cup(competition)?; }
-    let name = if international { "국제대회" } else { "플레이오프" };
-    Ok(format!("{name} {num_matches}경기 적용 완료. 일정 화면은 저장 후 다시 불러오면 갱신됩니다."))
+    let name = if international { crate::lang::l("국제대회", "International") } else { crate::lang::l("플레이오프", "Playoffs") };
+    Ok(crate::tr!("{name} {num_matches}경기 적용 완료. 일정 화면은 저장 후 다시 불러오면 갱신됩니다.", "{name}: {num_matches} matches applied. Save and reload to refresh the schedule screen."))
 }
 
 fn finished(
@@ -559,7 +559,7 @@ fn finished(
     let field = |name| {
         end.get(name)
             .and_then(Value::as_u64)
-            .ok_or_else(|| format!("종료 경기 {}의 {name} 값을 읽을 수 없습니다.", record.id))
+            .ok_or_else(|| crate::tr!("종료 경기 {}의 {name} 값을 읽을 수 없습니다.", "Cannot read {name} of finished match {}.", record.id))
     };
     let bo = pair.best_of / 2 + 1;
     let scores = [field("team1_score")?, field("team2_score")?];
@@ -567,17 +567,17 @@ fn finished(
         || scores[0] == scores[1]
         || usize::from(record.need_win) != usize::from(bo)
     {
-        return Err(format!("경기 {}의 세트 점수가 설정과 일치하지 않습니다.", record.id));
+        return Err(crate::tr!("경기 {}의 세트 점수가 설정과 일치하지 않습니다.", "The set score of match {} does not match its settings.", record.id));
     }
     let winner = field("winner")? as Id;
     let loser = field("loser")? as Id;
     let teams = if scores[0] > scores[1] { [winner, loser] } else { [loser, winner] };
     if winner == loser {
-        return Err(format!("경기 {}의 두 참가 팀이 중복되었습니다.", record.id));
+        return Err(crate::tr!("경기 {}의 두 참가 팀이 중복되었습니다.", "Match {} has the same team on both sides.", record.id));
     }
     for (seed, team) in pair.teams.into_iter().zip(teams) {
         if participants.insert(seed, team).is_some_and(|prior| prior != team) {
-            return Err(format!("{seed}위 시드의 실제 팀이 경기 {}에서 달라졌습니다.", record.id));
+            return Err(crate::tr!("{seed}위 시드의 실제 팀이 경기 {}에서 달라졌습니다.", "The team for seed {seed} changed in match {}.", record.id));
         }
     }
     Ok(Some(ResultOfMatch { teams: pair.teams, games: scores.map(|n| n as u8) }))
@@ -588,7 +588,7 @@ fn stage_edit(
 ) -> Result<(Id, Value, Value), Error> {
     let (m, previous) = load_match(ctx, id)?;
     if !m.editable() {
-        return Err(format!("경기 {id}가 시작되어 다음 라운드 대진을 반영할 수 없습니다."));
+        return Err(crate::tr!("경기 {id}가 시작되어 다음 라운드 대진을 반영할 수 없습니다.", "Match {id} has started, so the next round cannot be filled in."));
     }
     let mut next = previous.clone();
     next["team1"] = teams[0].json();
@@ -601,23 +601,23 @@ fn stage_edit(
 
 fn advance(ctx: &mut StableServerCtx<'_>, mut plan: Plan) -> Result<(), Error> {
     if let Some(group) = plan.play_in_group {
-        let final_id = *plan.play_in.last().ok_or("저장한 플레이인 결승 경기 정보가 없습니다.")?;
+        let final_id = *plan.play_in.last().ok_or(crate::lang::l("저장한 플레이인 결승 경기 정보가 없습니다.", "The saved play-in final is missing."))?;
         let state: Value = get(ctx, Kind::Match, final_id, "running_state")?;
         let Some(end) = state.get("End") else { return Ok(()); };
-        let winner = end.get("winner").and_then(Value::as_u64).ok_or("플레이인 우승 팀을 읽을 수 없습니다.")?;
+        let winner = end.get("winner").and_then(Value::as_u64).ok_or(crate::lang::l("플레이인 우승 팀을 읽을 수 없습니다.", "Cannot read the play-in winner."))?;
         let old: Vec<serde_json::Map<String, Value>> = get(ctx, Kind::TournamentCompetition, plan.competition, "groups")?;
         let mut next = old.clone();
-        next.get_mut(group).ok_or("플레이인 우승 팀의 조가 없습니다.")?
+        next.get_mut(group).ok_or(crate::lang::l("플레이인 우승 팀의 조가 없습니다.", "The play-in winner's group is missing."))?
             .entry(winner.to_string()).or_insert_with(empty_standing);
         if !set_json(ctx, Kind::TournamentCompetition, plan.competition, "groups", &next) {
-            return Err("조별 리그에 플레이인 우승 팀을 등록하지 못했습니다.".into());
+            return Err(crate::lang::l("조별 리그에 플레이인 우승 팀을 등록하지 못했습니다.", "Could not add the play-in winner to the group stage.").into());
         }
         plan.play_in_group = None;
         if !save_plan(ctx, &plan) {
             if !set_json(ctx, Kind::TournamentCompetition, plan.competition, "groups", &old) {
-                return Err("플레이인 우승 팀을 원복하지 못했습니다. 기존 세이브를 다시 불러오세요.".into());
+                return Err(crate::lang::l("플레이인 우승 팀을 원복하지 못했습니다. 기존 세이브를 다시 불러오세요.", "Could not undo the play-in winner. Reload your save.").into());
             }
-            return Err("플레이인 결과를 저장하지 못했습니다.".into());
+            return Err(crate::lang::l("플레이인 결과를 저장하지 못했습니다.", "Could not save the play-in result.").into());
         }
     }
     let knockout_begun = plan.bracket_ready;
@@ -627,7 +627,7 @@ fn advance(ctx: &mut StableServerCtx<'_>, mut plan: Plan) -> Result<(), Error> {
     if plan.ready_lead_rounds == 0 || plan.ready_lead_rounds > plan.lead.len()
         || plan.knockout.len() != plan.format.bracket().matches.len()
     {
-        return Err("세이브에 저장된 플레이오프 단계가 손상되었습니다.".into());
+        return Err(crate::lang::l("세이브에 저장된 플레이오프 단계가 손상되었습니다.", "The playoff stage stored in the save is damaged.").into());
     }
     plan.format.validate()?;
     let chronological: Vec<_> = plan.play_in.iter().chain(plan.lead.iter().flatten()).chain(&plan.knockout).copied().collect();
@@ -647,7 +647,7 @@ fn advance(ctx: &mut StableServerCtx<'_>, mut plan: Plan) -> Result<(), Error> {
         (match_ids(ctx, plan.competition, "playoffs")?, engine_order(&chronological))
     };
     if actual != expected {
-        return Err("세이브의 플레이오프 경기 목록이 적용 당시와 달라졌습니다.".into());
+        return Err(crate::lang::l("세이브의 플레이오프 경기 목록이 적용 당시와 달라졌습니다.", "The playoff matches in the save changed since the rules were applied.").into());
     }
 
     let newest = &plan.lead[plan.ready_lead_rounds - 1];
@@ -663,7 +663,7 @@ fn advance(ctx: &mut StableServerCtx<'_>, mut plan: Plan) -> Result<(), Error> {
     for i in 0..plan.ready_lead_rounds {
         let round = known.get(i).cloned().unwrap_or_else(|| format::swiss_round(&plan.format, &results));
         if round.len() != plan.lead[i].len() {
-            return Err("스테이지 라운드의 경기 수가 저장된 일정과 다릅니다.".into());
+            return Err(crate::lang::l("스테이지 라운드의 경기 수가 저장된 일정과 다릅니다.", "The stage round has a different number of matches than the saved schedule.").into());
         }
         for (&id, pair) in plan.lead[i].iter().zip(round) {
             let record = load_match(ctx, id)?.0;
@@ -676,14 +676,14 @@ fn advance(ctx: &mut StableServerCtx<'_>, mut plan: Plan) -> Result<(), Error> {
 
     let team = |seed| {
         participants.get(&seed).copied().map(TeamSource::Normal)
-            .ok_or_else(|| format!("{seed}위 시드에 해당하는 팀을 찾지 못했습니다."))
+            .ok_or_else(|| crate::tr!("{seed}위 시드에 해당하는 팀을 찾지 못했습니다.", "Could not find the team for seed {seed}."))
     };
     let mut edits = vec![];
     if plan.ready_lead_rounds < plan.lead.len() {
         let pairs = format::swiss_round(&plan.format, &results);
         let ids = &plan.lead[plan.ready_lead_rounds];
         if ids.len() != pairs.len() {
-            return Err("다음 스위스 라운드의 경기 수를 확인하지 못했습니다.".into());
+            return Err(crate::lang::l("다음 스위스 라운드의 경기 수를 확인하지 못했습니다.", "Could not check the match count of the next Swiss round.").into());
         }
         for (&id, pair) in ids.iter().zip(pairs) {
             let teams = [team(pair.teams[0])?, team(pair.teams[1])?];
@@ -698,7 +698,7 @@ fn advance(ctx: &mut StableServerCtx<'_>, mut plan: Plan) -> Result<(), Error> {
         };
         let qualifiers = qualified.into_iter().map(team).collect::<Result<Vec<_>, _>>()?;
         if qualifiers.len() != usize::from(plan.format.bracket().seeds) {
-            return Err("녹아웃 진출 팀 수가 설정과 일치하지 않습니다.".into());
+            return Err(crate::lang::l("녹아웃 진출 팀 수가 설정과 일치하지 않습니다.", "The number of knockout qualifiers does not match the settings.").into());
         }
         for (&id, fixture) in plan.knockout.iter().zip(&plan.format.bracket().matches) {
             if fixture.slots.iter().any(|slot| matches!(slot, Slot::Seed(_))) {
@@ -712,7 +712,7 @@ fn advance(ctx: &mut StableServerCtx<'_>, mut plan: Plan) -> Result<(), Error> {
     set_matches(ctx, &edits)?;
     if !save_plan(ctx, &plan) {
         rollback_matches(ctx, &edits)?;
-        return Err("다음 플레이오프 라운드를 저장하지 못했습니다.".into());
+        return Err(crate::lang::l("다음 플레이오프 라운드를 저장하지 못했습니다.", "Could not save the next playoff round.").into());
     }
     Ok(())
 }
@@ -722,7 +722,7 @@ pub fn refresh(ctx: &mut StableServerCtx<'_>) -> Result<(), Error> {
     let mut errors = vec![];
     for key in keys.iter().filter(|key| key.starts_with(PLAN_PREFIX) || key.starts_with(CUP_PLAN_PREFIX)) {
         let Some(plan) = ctx.save_get_string(key).and_then(|s| serde_json::from_str::<Plan>(&s).ok()) else {
-            errors.push("세이브의 플레이오프 규칙을 읽을 수 없습니다.".to_string());
+            errors.push(crate::lang::l("세이브의 플레이오프 규칙을 읽을 수 없습니다.", "Cannot read the playoff rules in the save.").to_string());
             continue;
         };
         if plan.cup && get::<bool>(ctx, Kind::TournamentCompetition, plan.competition, "finalized") == Ok(false) {

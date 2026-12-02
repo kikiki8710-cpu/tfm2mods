@@ -73,7 +73,7 @@ fn check_bo(best_of: u8) -> Result<(), String> {
     if matches!(best_of, 1 | 3 | 5 | 7) {
         Ok(())
     } else {
-        Err("경기 길이는 1·3·5·7전제 중 하나여야 합니다.".into())
+        Err(crate::lang::l("경기 길이는 1·3·5·7전제 중 하나여야 합니다.", "Match length must be best of 1, 3, 5 or 7.").into())
     }
 }
 
@@ -83,7 +83,7 @@ fn check_seeds(seeds: impl IntoIterator<Item = Seed>, count: Seed) -> Result<(),
         || values.len() != usize::from(count)
         || values.into_iter().collect::<BTreeSet<_>>() != (1..=count).collect()
     {
-        Err(format!("1위부터 {count}위까지 각 순위를 한 번씩 배치하세요."))
+        Err(crate::tr!("1위부터 {count}위까지 각 순위를 한 번씩 배치하세요.", "Place each rank from 1 to {count} exactly once."))
     } else {
         Ok(())
     }
@@ -93,32 +93,32 @@ impl Bracket {
     pub fn title(&self) -> &'static str {
         let drops = self.matches.iter().flat_map(|fixture| &fixture.slots)
             .filter(|slot| matches!(slot, Slot::Loser(_))).count();
-        if drops == 0 { "싱글 엘리미네이션" }
-        else if drops == usize::from(self.seeds).saturating_sub(1) { "더블 엘리미네이션" }
-        else { "세미 더블 엘리미네이션" }
+        if drops == 0 { crate::lang::l("싱글 엘리미네이션", "Single elimination") }
+        else if drops == usize::from(self.seeds).saturating_sub(1) { crate::lang::l("더블 엘리미네이션", "Double elimination") }
+        else { crate::lang::l("세미 더블 엘리미네이션", "Semi-double elimination") }
     }
 
     pub fn validate(&self) -> Result<(), String> {
         let mut used = BTreeSet::new();
         let mut last_round = 0;
         if self.matches.is_empty() || self.matches.len() > 2 * usize::from(MAX_TEAMS) - 2 {
-            return Err("대진표의 경기 수가 지원 범위를 벗어났습니다.".into());
+            return Err(crate::lang::l("대진표의 경기 수가 지원 범위를 벗어났습니다.", "The bracket has an unsupported number of matches.").into());
         }
         for (i, m) in self.matches.iter().enumerate() {
             check_bo(m.best_of)?;
             if m.round == 0 || m.round < last_round || m.round > last_round + 1 {
-                return Err(format!("{}번 경기의 라운드 번호를 확인하세요.", i + 1));
+                return Err(crate::tr!("{}번 경기의 라운드 번호를 확인하세요.", "Check the round number of match {}.", i + 1));
             }
             last_round = m.round;
             for slot in m.slots {
                 if !used.insert(slot) {
-                    return Err(format!("{}번 경기에서 이미 배치된 시드를 사용했습니다.", i + 1));
+                    return Err(crate::tr!("{}번 경기에서 이미 배치된 시드를 사용했습니다.", "Match {} uses a seed that is already placed.", i + 1));
                 }
                 match slot {
                     Slot::Seed(_) => {}
                     Slot::Winner(from) | Slot::Loser(from)
                         if (1..=i).contains(&from) && self.matches[from - 1].round < m.round => {}
-                    _ => return Err(format!("{}번 경기는 이전 라운드의 결과만 참조할 수 있습니다.", i + 1)),
+                    _ => return Err(crate::tr!("{}번 경기는 이전 라운드의 결과만 참조할 수 있습니다.", "Match {} can only use results from earlier rounds.", i + 1)),
                 }
             }
         }
@@ -131,11 +131,11 @@ impl Bracket {
         )?;
         for i in 1..self.matches.len() {
             if !used.contains(&Slot::Winner(i)) {
-                return Err(format!("{i}번 경기의 승자가 진출할 경기가 필요합니다."));
+                return Err(crate::tr!("{i}번 경기의 승자가 진출할 경기가 필요합니다.", "The winner of match {i} needs a match to advance to."));
             }
         }
         if self.matches.iter().rev().take_while(|m| m.round == last_round).count() != 1 {
-            return Err("마지막 라운드에는 결승 한 경기만 배치하세요.".into());
+            return Err(crate::lang::l("마지막 라운드에는 결승 한 경기만 배치하세요.", "The last round must contain only the final.").into());
         }
         Ok(())
     }
@@ -160,8 +160,8 @@ impl Format {
 
     pub fn title(&self) -> &'static str {
         match self {
-            Self::Groups { .. } => "조별 리그",
-            Self::Swiss { .. } => "스위스",
+            Self::Groups { .. } => crate::lang::l("조별 리그", "Group stage"),
+            Self::Swiss { .. } => crate::lang::l("스위스", "Swiss"),
             Self::Knockout { bracket } => bracket.title(),
         }
     }
@@ -204,7 +204,7 @@ impl Format {
                     || usize::from(*advance_per_group) * groups.len() != usize::from(bracket.seeds)
                     || groups.iter().any(|group| group.len() < 2 || group.len() < usize::from(*advance_per_group))
                 {
-                    return Err("조 편성, 맞대결 횟수와 조별 진출 팀 수를 확인하세요.".into());
+                    return Err(crate::lang::l("조 편성, 맞대결 횟수와 조별 진출 팀 수를 확인하세요.", "Check the groups, round-robin count and teams advancing per group.").into());
                 }
                 check_seeds(groups.iter().flatten().copied(), count as Seed)?;
             }
@@ -218,13 +218,13 @@ impl Format {
                 if teams % 2 != 0 || !(1..=4).contains(advance_wins) || !(1..=4).contains(eliminate_losses)
                     || bracket.seeds > *teams
                 {
-                    return Err("스위스 참가 팀 수와 진출·탈락 기준을 확인하세요.".into());
+                    return Err(crate::lang::l("스위스 참가 팀 수와 진출·탈락 기준을 확인하세요.", "Check the Swiss team count and the win / loss thresholds.").into());
                 }
                 // Even record buckets keep each elimination/qualification path deterministic.
                 let counts = swiss_counts(*teams, *advance_wins, *eliminate_losses)
-                    .ok_or("이 팀 수와 승패 기준에는 부전승 없이 스위스 대진을 편성할 수 없습니다.")?;
+                    .ok_or(crate::lang::l("이 팀 수와 승패 기준에는 부전승 없이 스위스 대진을 편성할 수 없습니다.", "This team count and win / loss thresholds cannot be paired without byes."))?;
                 if counts.1 != bracket.seeds {
-                    return Err(format!("이 스위스 규칙에서는 {}팀이 진출합니다.", counts.1));
+                    return Err(crate::tr!("이 스위스 규칙에서는 {}팀이 진출합니다.", "{} teams advance with these Swiss rules.", counts.1));
                 }
             }
         }
@@ -555,14 +555,14 @@ impl Preset {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Knockout6 => "6팀 싱글 엘리미네이션",
-            Self::LckCup => "LCK 컵 6팀 세미 더블",
-            Self::Lck2025 => "LCK 2025 6팀 더블",
-            Self::Msi => "MSI 8팀 더블",
-            Self::Swiss8 => "8팀 스위스 · 2승 진출",
-            Self::WorldsSwiss => "월즈 16팀 스위스",
-            Self::Group8 => "8팀 조별 리그",
-            Self::WorldsGroups => "월즈 2022 16팀 조별 리그",
+            Self::Knockout6 => crate::lang::l("6팀 싱글 엘리미네이션", "6-team single elimination"),
+            Self::LckCup => crate::lang::l("LCK 컵 6팀 세미 더블", "LCK Cup 6-team semi-double"),
+            Self::Lck2025 => crate::lang::l("LCK 2025 6팀 더블", "LCK 2025 6-team double"),
+            Self::Msi => crate::lang::l("MSI 8팀 더블", "MSI 8-team double"),
+            Self::Swiss8 => crate::lang::l("8팀 스위스 · 2승 진출", "8-team Swiss · 2 wins advance"),
+            Self::WorldsSwiss => crate::lang::l("월즈 16팀 스위스", "Worlds 16-team Swiss"),
+            Self::Group8 => crate::lang::l("8팀 조별 리그", "8-team group stage"),
+            Self::WorldsGroups => crate::lang::l("월즈 2022 16팀 조별 리그", "Worlds 2022 16-team groups"),
         }
     }
 

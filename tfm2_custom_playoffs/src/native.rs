@@ -210,7 +210,7 @@ pub struct SeedEntry {
 
 impl Game {
     pub fn open(ctx: &StableServerCtx<'_>) -> Result<Self, String> {
-        let failed = "현재 실행 파일의 경기 데이터 구조를 확인할 수 없습니다.".to_string();
+        let failed = crate::lang::l("현재 실행 파일의 경기 데이터 구조를 확인할 수 없습니다.", "Cannot verify the match data layout of this game build.").to_string();
         let base = unsafe { GetModuleHandleW(ptr::null()) };
         let header = u32_at(base + 0x3c).ok_or_else(|| failed.clone())? as usize;
         if header >= 0x1000
@@ -408,7 +408,7 @@ fn write_call(address: usize, data: [u8; 5]) -> bool {
 
 impl CupHook {
     fn install(base: usize) -> Result<Self, String> {
-        let error = || "국제대회 대진 생성 경로를 확인할 수 없습니다.".to_string();
+        let error = || crate::lang::l("국제대회 대진 생성 경로를 확인할 수 없습니다.", "Cannot verify the international draw code of this game build.").to_string();
         let call = base + CUP_DRAW_CALL;
         if read::<5>(call) != Some(STOCK_CUP_CALL) { return Err(error()); }
         let tail = (base + IMAGE_SIZE as usize).next_multiple_of(0x10000);

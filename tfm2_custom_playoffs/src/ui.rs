@@ -4,8 +4,12 @@ use crate::tournament::{entrant_count, CupSeed, PlayIn, MAX_CUP_ENTRANTS, MAX_PL
 use crate::{Bridge, Competition, Request, Target, Timing, COMMAND, LIST_COMMAND};
 use mod_api_stable::{ClientSceneKindV1, StableClient, StableExtension};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+
+static FRAME: AtomicU64 = AtomicU64::new(0);
+static LANG_GEN: AtomicU64 = AtomicU64::new(0);
 
 const OPTIONS: &str = "pause_ui.option.option";
 const CONTENTS: &str = "pause_ui.option.option.contents";
@@ -187,8 +191,8 @@ impl Draft {
                 CupSeed::Default(_) => true,
             });
             if self.qualifiers.len() > berths.len() || outside {
-                return Err(format!(
-                    "게임이 정한 진출 자리는 {}개입니다. 참가 자리를 줄이거나 선발 방식을 자유 지정으로 바꾸세요.",
+                return Err(crate::tr!(
+                    "게임이 정한 진출 자리는 {}개입니다. 참가 자리를 줄이거나 선발 방식을 자유 지정으로 바꾸세요.", "The game gives {} berths. Use fewer entrant slots or switch the selection mode to Free pick.",
                     berths.len()
                 ));
             }
@@ -396,19 +400,19 @@ fn popup_source() -> String {
         color:#161721ff; rounding:Uniform { rounding:12; }
     "#,
     );
-    source += &label("title", 24, 12, 810, 34, 22, "대회 규칙 편집");
+    source += &label("title", 24, 12, 810, 34, 22, crate::lang::l("대회 규칙 편집", "Edit Competition Rules"));
     for (id, x, width, value) in [
-        ("domestic", 24, 186, "국내 리그"),
-        ("international", 221, 186, "국제대회"),
-        ("close", 976, 110, "닫기"),
+        ("domestic", 24, 186, crate::lang::l("국내 리그", "Domestic League")),
+        ("international", 221, 186, crate::lang::l("국제대회", "International")),
+        ("close", 976, 110, crate::lang::l("닫기", "Close")),
     ] {
         source += &button(id, x, 55, width, 38, value);
     }
     for (id, x, width, value) in [
-        ("target", 24, 306, "편집할 대회"),
-        ("preset", 344, 306, "진행 방식 · 프리셋"),
-        ("entrants", 664, 128, "참가 팀 수"),
-        ("knockout", 806, 280, "플레이오프 방식"),
+        ("target", 24, 306, crate::lang::l("편집할 대회", "Competition")),
+        ("preset", 344, 306, crate::lang::l("진행 방식 · 프리셋", "Format · Preset")),
+        ("entrants", 664, 128, crate::lang::l("참가 팀 수", "Teams")),
+        ("knockout", 806, 280, crate::lang::l("플레이오프 방식", "Playoff Bracket")),
     ] {
         source += &label(&format!("{id}_label"), x, 103, width, 22, 14, value);
         source += &dropdown(id, x, 128, width, 40);
@@ -419,23 +423,23 @@ fn popup_source() -> String {
         source += &dropdown(&format!("setting{i}"), x, 206, 250, 38);
     }
     for (id, x, title) in [
-        ("play_in_mode", 24, "플레이인 진행 방식"),
-        ("play_in_teams", 291, "플레이인 참가 팀 수"),
-        ("play_in_seed", 558, "우승팀이 들어갈 본선 자리"),
+        ("play_in_mode", 24, crate::lang::l("플레이인 진행 방식", "Play-in Format")),
+        ("play_in_teams", 291, crate::lang::l("플레이인 참가 팀 수", "Play-in Teams")),
+        ("play_in_seed", 558, crate::lang::l("우승팀이 들어갈 본선 자리", "Main-stage Slot for the Winner")),
     ] {
         source += &label(&format!("{id}_label"), x, 179, 250, 24, 14, title);
         source += &dropdown(id, x, 206, 250, 38);
     }
-    source += &label("seed_mode_label", 24, 179, 250, 24, 14, "참가팀 선발 방식");
+    source += &label("seed_mode_label", 24, 179, 250, 24, 14, crate::lang::l("참가팀 선발 방식", "Entrant Selection"));
     source += &dropdown("seed_mode", 24, 206, 250, 38);
     for line in 0..3 {
         source += &label(&format!("seed_info{line}"), 291, 180 + line * 24, 795, 24, 14, "");
     }
     for (id, x, value) in [
-        ("qualifiers", 24, "참가팀"),
-        ("play_in", 294, "플레이인"),
-        ("opening", 564, "조 편성"),
-        ("bracket", 834, "플레이오프 대진"),
+        ("qualifiers", 24, crate::lang::l("참가팀", "Entrants")),
+        ("play_in", 294, crate::lang::l("플레이인", "Play-in")),
+        ("opening", 564, crate::lang::l("조 편성", "Groups")),
+        ("bracket", 834, crate::lang::l("플레이오프 대진", "Playoff Bracket")),
     ] {
         source += &button(id, x, 261, 252, 38, value);
     }
@@ -458,19 +462,22 @@ fn popup_source() -> String {
         source += "}\n";
     }
     for (id, x, width, value) in [
-        ("prev", 24, 95, "이전"),
-        ("next", 131, 95, "다음"),
-        ("load", 878, 208, "JSON 가져오기"),
+        ("prev", 24, 95, crate::lang::l("이전", "Prev")),
+        ("next", 131, 95, crate::lang::l("다음", "Next")),
+        ("load", 878, 208, crate::lang::l("JSON 가져오기", "Import JSON")),
     ] {
         source += &button(id, x, 733, width, 36, value);
     }
     source += &label("page", 242, 733, 590, 36, 15, "");
     source += &label("status", 24, 774, 1062, 25, 17, "");
     source += &label("apply_hint", 24, 800, 1062, 22, 15, "");
-    source += &button("undo", 24, 828, 202, 43, "마지막 변경 취소");
-    source += r##"#apply:color_icon_button { @"asset/base/style/main#secondary_button"; x:620px; y:828px; width:466px; height:43px;
-      #caption:label { @"asset/base/style/main#bold_label"; ignore_event:true; width:100%; height:100%;
-        color:#142523ff; size:17; align_x:Center; align_y:Center; text:"규칙 적용"; } }"##;
+    source += &button("undo", 24, 828, 202, 43, crate::lang::l("마지막 변경 취소", "Undo Last Change"));
+    source += &format!(
+        r##"#apply:color_icon_button {{ @"asset/base/style/main#secondary_button"; x:620px; y:828px; width:466px; height:43px;
+      #caption:label {{ @"asset/base/style/main#bold_label"; ignore_event:true; width:100%; height:100%;
+        color:#142523ff; size:17; align_x:Center; align_y:Center; text:"{}"; }} }}"##,
+        crate::lang::l("규칙 적용", "Apply Rules")
+    );
     source += &label("locked", 620, 828, 466, 43, 17, "");
     source += "}\n}\n";
     source
@@ -496,12 +503,12 @@ fn visible(client: &mut StableClient<'_>, id: &str, show: bool) {
 
 fn seed_caption(state: &State, draft: &Draft, seed: Seed) -> String {
     if matches!(draft.target, Target::League(_)) {
-        return format!("{seed}위 팀");
+        return crate::tr!("{seed}위 팀", "Rank {seed} team");
     }
     let index = match &draft.play_in {
         Some(stage) => match stage.direct_index(seed) {
             Some(index) => index,
-            None => return "플레이인 우승팀".into(),
+            None => return crate::lang::l("플레이인 우승팀", "Play-in winner").into(),
         },
         None => usize::from(seed) - 1,
     };
@@ -510,12 +517,12 @@ fn seed_caption(state: &State, draft: &Draft, seed: Seed) -> String {
 
 fn qualifier_caption(state: &State, qualifier: CupSeed) -> String {
     match qualifier {
-        CupSeed::Default(n) => format!("기본 시드 {n}번"),
-        CupSeed::League { id, rank } => format!(
-            "{} {rank}위",
+        CupSeed::Default(n) => crate::tr!("기본 시드 {n}번", "Default seed {n}"),
+        CupSeed::League { id, rank } => crate::tr!(
+            "{} {rank}위", "{} #{rank}",
             state
                 .entry(Target::League(id))
-                .map_or("리그", |entry| entry.name.as_str())
+                .map_or(crate::lang::l("리그", "League"), |entry| entry.name.as_str())
         ),
     }
 }
@@ -523,11 +530,11 @@ fn qualifier_caption(state: &State, qualifier: CupSeed) -> String {
 fn league_name(state: &State, id: usize) -> String {
     state
         .entry(Target::League(id))
-        .map_or_else(|| format!("리그 {id}"), |entry| entry.name.clone())
+        .map_or_else(|| crate::tr!("리그 {id}", "League {id}"), |entry| entry.name.clone())
 }
 
 fn seed_mode_caption(free: bool) -> &'static str {
-    if free { "자유 지정" } else { "게임 기준" }
+    if free { crate::lang::l("자유 지정", "Free pick") } else { crate::lang::l("게임 기준", "Game berths") }
 }
 
 /// 참가팀 탭 위쪽 세 줄: 선발 방식 설명 + 게임이 정한 진출 자리 요약
@@ -535,24 +542,24 @@ fn berth_summary(state: &State, draft: &Draft) -> [String; 3] {
     use crate::tournament::BerthSource;
     if draft.free {
         return [
-            "자유 지정: 어느 리그·순위든 넣을 수 있습니다.".into(),
-            "게임이 정한 리그별 진출 수를 따르지 않습니다.".into(),
+            crate::lang::l("자유 지정: 어느 리그·순위든 넣을 수 있습니다.", "Free pick: any league and rank can be entered.").into(),
+            crate::lang::l("게임이 정한 리그별 진출 수를 따르지 않습니다.", "The game's berths per league are not enforced.").into(),
             String::new(),
         ];
     }
     let Some(berths) = state.entry(draft.target).and_then(|entry| entry.berths.as_ref()) else {
         return [
-            "게임 기준: 게임이 뽑은 진출팀 순서(기본 시드)로 채웁니다.".into(),
-            "이 세이브에서 게임의 리그별 진출 배정을 읽지 못했습니다.".into(),
+            crate::lang::l("게임 기준: 게임이 뽑은 진출팀 순서(기본 시드)로 채웁니다.", "Game berths: filled with the game's qualifiers in seed order.").into(),
+            crate::lang::l("이 세이브에서 게임의 리그별 진출 배정을 읽지 못했습니다.", "Could not read the game's berth allocation from this save.").into(),
             String::new(),
         ];
     };
-    let season = |season: u8| if season == 0 { "봄" } else { "여름" };
+    let season = |season: u8| if season == 0 { crate::lang::l("봄", "Spring") } else { crate::lang::l("여름", "Summer") };
     let head = match berths.source {
-        BerthSource::Drawn => "게임 기준 · 이번 대회 진출팀".to_string(),
-        BerthSource::Season { year, season: s } => format!("게임 기준 · {year} {} 시즌 배정", season(s)),
+        BerthSource::Drawn => crate::lang::l("게임 기준 · 이번 대회 진출팀", "Game berths · qualified teams of this event").to_string(),
+        BerthSource::Season { year, season: s } => crate::tr!("게임 기준 · {year} {} 시즌 배정", "Game berths · {year} {} allocation", season(s)),
         BerthSource::Estimate { year, season: s } => {
-            format!("게임 기준 · 이번 시즌 배정 전 — 최근 배정({year} {})으로 추정", season(s))
+            crate::tr!("게임 기준 · 이번 시즌 배정 전 — 최근 배정({year} {})으로 추정", "Game berths · not allocated yet — estimated from {year} {}", season(s))
         }
     };
     let mut parts: Vec<(usize, Seed, Seed)> = vec![];
@@ -569,7 +576,7 @@ fn berth_summary(state: &State, draft: &Draft) -> [String; 3] {
         .iter()
         .map(|&(id, low, high)| {
             let name = league_name(state, id);
-            if low == high { format!("{name} {low}위") } else { format!("{name} {low}~{high}위") }
+            if low == high { crate::tr!("{name} {low}위", "{name} #{low}") } else { crate::tr!("{name} {low}~{high}위", "{name} #{low}-{high}") }
         })
         .collect();
     let half = text.len().div_ceil(2);
@@ -578,19 +585,19 @@ fn berth_summary(state: &State, draft: &Draft) -> [String; 3] {
 
 fn slot_caption(state: &State, draft: &Draft, slot: Slot, play_in: bool) -> String {
     match slot {
-        Slot::Winner(index) => format!("{index}번 경기 승자"),
-        Slot::Loser(index) => format!("{index}번 경기 패자"),
+        Slot::Winner(index) => crate::tr!("{index}번 경기 승자", "Winner of match {index}"),
+        Slot::Loser(index) => crate::tr!("{index}번 경기 패자", "Loser of match {index}"),
         Slot::Seed(seed) if play_in => qualifier_caption(
             state,
             draft.qualifiers[usize::from(draft.format.entrants()) + usize::from(seed) - 2],
         ),
         Slot::Seed(seed) => match &draft.format {
             Format::Knockout { .. } => seed_caption(state, draft, seed),
-            Format::Swiss { .. } => format!("스위스 진출 {seed}번"),
+            Format::Swiss { .. } => crate::tr!("스위스 진출 {seed}번", "Swiss qualifier {seed}"),
             Format::Groups { groups, .. } => {
                 let zero = usize::from(seed) - 1;
-                format!(
-                    "{}조 {}위",
+                crate::tr!(
+                    "{}조 {}위", "Group {} #{}",
                     char::from(b'A' + (zero % groups.len()) as u8),
                     zero / groups.len() + 1
                 )
@@ -611,7 +618,7 @@ fn rows(state: &State, draft: &Draft) -> Vec<Row> {
             .enumerate()
             .flat_map(|(group, seeds)| {
                 seeds.chunks(2).enumerate().map(move |(row, pair)| Row {
-                    name: format!("{}조", char::from(b'A' + group as u8)),
+                    name: crate::tr!("{}조", "Group {}", char::from(b'A' + group as u8)),
                     values: std::array::from_fn(|column| {
                         pair.get(column).map(|&seed| {
                             (
@@ -627,7 +634,7 @@ fn rows(state: &State, draft: &Draft) -> Vec<Row> {
             .iter()
             .enumerate()
             .map(|(index, pair)| Row {
-                name: format!("1라운드 · {}경기", index + 1),
+                name: crate::tr!("1라운드 · {}경기", "Round 1 · Match {}", index + 1),
                 values: [
                     Some((Field::Swiss(index, 0), seed_caption(state, draft, pair[0]))),
                     Some((Field::Swiss(index, 1), seed_caption(state, draft, pair[1]))),
@@ -644,23 +651,23 @@ fn rows(state: &State, draft: &Draft) -> Vec<Row> {
                     CupSeed::League { id, rank } => (
                         state
                             .entry(Target::League(id))
-                            .map_or("리그", |entry| entry.name.as_str()),
-                        format!("{rank}위 팀"),
+                            .map_or(crate::lang::l("리그", "League"), |entry| entry.name.as_str()),
+                        crate::tr!("{rank}위 팀", "Rank {rank} team"),
                     ),
-                    CupSeed::Default(n) => ("게임 기본 선발", format!("{n}번 시드")),
+                    CupSeed::Default(n) => (crate::lang::l("게임 기본 선발", "Game default"), crate::tr!("{n}번 시드", "Seed {n}")),
                 };
                 let name = if let Some(stage) = &draft.play_in {
                     let main = usize::from(draft.format.entrants());
                     if index >= main - 1 {
-                        format!("플레이인 {}번", index - main + 2)
+                        crate::tr!("플레이인 {}번", "Play-in {}", index - main + 2)
                     } else {
-                        format!(
-                            "본선 {}번",
+                        crate::tr!(
+                            "본선 {}번", "Main {}",
                             index + 1 + usize::from(index + 1 >= usize::from(stage.main_seed))
                         )
                     }
                 } else {
-                    format!("{}번", index + 1)
+                    crate::tr!("{}번", "{}", index + 1)
                 };
                 Row {
                     name,
@@ -681,7 +688,7 @@ fn rows(state: &State, draft: &Draft) -> Vec<Row> {
                 .iter()
                 .enumerate()
                 .map(|(index, fixture)| Row {
-                    name: format!("{}라운드 · {}경기", fixture.round, index + 1),
+                    name: crate::tr!("{}라운드 · {}경기", "Round {} · Match {}", fixture.round, index + 1),
                     values: [
                         Some((
                             Field::Slot(play_in, index, 0),
@@ -703,7 +710,10 @@ fn rows(state: &State, draft: &Draft) -> Vec<Row> {
 }
 
 fn series_caption(best_of: u8) -> String {
-    if best_of == 1 {
+    // 영어는 짧게(경기 길이 칸 폭 140px — "Best of 5 (first to 3)" 은 잘렸다 · 1호기 12-02)
+    if !crate::lang::ko() {
+        format!("BO{best_of}")
+    } else if best_of == 1 {
         "단판 (BO1)".into()
     } else {
         format!("{best_of}전 {}선승", best_of.div_ceil(2))
@@ -720,10 +730,10 @@ fn settings(format: &Format) -> Vec<(&'static str, String)> {
             best_of,
             ..
         } => vec![
-            ("조 수", format!("{}개 조", groups.len())),
-            ("조별 진출", format!("상위 {advance_per_group}팀")),
-            ("맞대결 횟수", format!("{cycles}회")),
-            ("조별 경기", series_caption(*best_of)),
+            (crate::lang::l("조 수", "Groups"), crate::tr!("{}개 조", "{} groups", groups.len())),
+            (crate::lang::l("조별 진출", "Advance per Group"), crate::tr!("상위 {advance_per_group}팀", "Top {advance_per_group}")),
+            (crate::lang::l("맞대결 횟수", "Round Robins"), crate::tr!("{cycles}회", "{cycles}x")),
+            (crate::lang::l("조별 경기", "Group Matches"), series_caption(*best_of)),
         ],
         Format::Swiss {
             advance_wins,
@@ -732,10 +742,10 @@ fn settings(format: &Format) -> Vec<(&'static str, String)> {
             decisive_best_of,
             ..
         } => vec![
-            ("진출 기준", format!("{advance_wins}승")),
-            ("탈락 기준", format!("{eliminate_losses}패")),
-            ("일반 경기", series_caption(*best_of)),
-            ("진출·탈락 결정전", series_caption(*decisive_best_of)),
+            (crate::lang::l("진출 기준", "Wins to Advance"), crate::tr!("{advance_wins}승", "{advance_wins} wins")),
+            (crate::lang::l("탈락 기준", "Losses to Exit"), crate::tr!("{eliminate_losses}패", "{eliminate_losses} losses")),
+            (crate::lang::l("일반 경기", "Regular Matches"), series_caption(*best_of)),
+            (crate::lang::l("진출·탈락 결정전", "Decider Matches"), series_caption(*decisive_best_of)),
         ],
     }
 }
@@ -776,18 +786,18 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
         client,
         "domestic",
         if cup {
-            "국내 리그"
+            crate::lang::l("국내 리그", "Domestic League")
         } else {
-            "● 국내 리그"
+            crate::lang::l("● 국내 리그", "● Domestic League")
         },
     );
     caption(
         client,
         "international",
         if cup {
-            "● 국제대회"
+            crate::lang::l("● 국제대회", "● International")
         } else {
-            "국제대회"
+            crate::lang::l("국제대회", "International")
         },
     );
     let mut fields = vec![
@@ -796,14 +806,14 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
             Field::Target,
             state
                 .entry(draft.target)
-                .map_or("대회", |entry| entry.name.as_str())
+                .map_or(crate::lang::l("대회", "Competition"), |entry| entry.name.as_str())
                 .into(),
         ),
         ("preset".into(), Field::Preset, draft.format.title().into()),
         (
             "entrants".into(),
             Field::Entrants,
-            format!("{}팀", draft.format.entrants()),
+            crate::tr!("{}팀", "{} teams", draft.format.entrants()),
         ),
     ];
     visible(client, "knockout", grouped);
@@ -812,9 +822,9 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
         client,
         "entrants_label",
         if cup {
-            "본선 참가 팀 수"
+            crate::lang::l("본선 참가 팀 수", "Main-stage Teams")
         } else {
-            "참가 팀 수"
+            crate::lang::l("참가 팀 수", "Teams")
         },
     );
     if grouped {
@@ -859,7 +869,7 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
             Field::PlayInMode,
             playing_in.then(|| {
                 stage
-                    .map_or("사용 안 함", |stage| stage.bracket.title())
+                    .map_or(crate::lang::l("사용 안 함", "Off"), |stage| stage.bracket.title())
                     .into()
             }),
         ),
@@ -868,14 +878,14 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
             Field::PlayInTeams,
             stage
                 .filter(|_| playing_in)
-                .map(|stage| format!("{}팀", stage.bracket.seeds)),
+                .map(|stage| crate::tr!("{}팀", "{} teams", stage.bracket.seeds)),
         ),
         (
             "play_in_seed",
             Field::PlayInSeed,
             stage
                 .filter(|_| playing_in)
-                .map(|stage| format!("본선 {}번", stage.main_seed)),
+                .map(|stage| crate::tr!("본선 {}번", "Main {}", stage.main_seed)),
         ),
     ] {
         visible(client, id, value.is_some());
@@ -888,9 +898,9 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
     visible(client, "qualifiers", cup);
     visible(client, "play_in", cup);
     let opening = if matches!(draft.format, Format::Groups { .. }) {
-        "조 편성"
+        crate::lang::l("조 편성", "Groups")
     } else {
-        "스위스 1라운드"
+        crate::lang::l("스위스 1라운드", "Swiss Round 1")
     };
     for (view, id, name, x) in [
         (
@@ -902,11 +912,11 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
         (
             View::Bracket,
             "bracket",
-            "플레이오프 대진",
+            crate::lang::l("플레이오프 대진", "Playoff Bracket"),
             24 + 270 * (2 * i32::from(cup) + i32::from(grouped)),
         ),
-        (View::Qualifiers, "qualifiers", "참가팀", 24),
-        (View::PlayIn, "play_in", "플레이인", 294),
+        (View::Qualifiers, "qualifiers", crate::lang::l("참가팀", "Entrants"), 24),
+        (View::PlayIn, "play_in", crate::lang::l("플레이인", "Play-in"), 294),
     ] {
         client.ui_set_properties(&path(id), &format!("x:{x}px;"));
         if view == state.view {
@@ -917,29 +927,29 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
     }
     let (help, headings) = match state.view {
         View::Opening if matches!(draft.format, Format::Groups { .. }) => (
-            "같은 조에 넣을 팀을 고르세요. 이미 배정된 팀을 고르면 두 팀이 자리를 바꿉니다.",
-            ["소속 조", "참가팀", "", ""],
+            crate::lang::l("같은 조에 넣을 팀을 고르세요. 이미 배정된 팀을 고르면 두 팀이 자리를 바꿉니다.", "Pick the teams for each group. Picking a team that is already placed swaps the two."),
+            [crate::lang::l("소속 조", "Group"), crate::lang::l("참가팀", "Entrants"), "", ""],
         ),
         View::Opening => (
-            "첫 상대를 고르세요. 이미 배정된 팀을 고르면 자리가 바뀌고, 이후에는 같은 전적끼리 만납니다.",
-            ["경기", "참가팀 1", "참가팀 2", ""],
+            crate::lang::l("첫 상대를 고르세요. 이미 배정된 팀을 고르면 자리가 바뀌고, 이후에는 같은 전적끼리 만납니다.", "Pick the first-round pairs. Picking a placed team swaps them; later rounds pair equal records."),
+            [crate::lang::l("경기", "Match"), crate::lang::l("참가팀 1", "Team 1"), crate::lang::l("참가팀 2", "Team 2"), ""],
         ),
         View::Bracket => (
-            "팀이나 이전 경기의 승자·패자를 고르세요. 이미 쓰인 자리를 고르면 서로 바뀝니다.",
-            ["경기", "참가팀 1", "참가팀 2", "경기 길이"],
+            crate::lang::l("팀이나 이전 경기의 승자·패자를 고르세요. 이미 쓰인 자리를 고르면 서로 바뀝니다.", "Pick a team or the winner / loser of an earlier match. Picking a used slot swaps them."),
+            [crate::lang::l("경기", "Match"), crate::lang::l("참가팀 1", "Team 1"), crate::lang::l("참가팀 2", "Team 2"), crate::lang::l("경기 길이", "Length")],
         ),
         View::Qualifiers => (
-            if draft.game_berths().is_some() { "게임이 정한 진출 자리 안에서 자리만 바꿉니다. 이미 배정된 자리를 고르면 서로 바뀝니다." }
-            else if stage.is_some() { "본선 직행팀과 플레이인 참가팀을 고르세요. 본선 빈자리는 플레이인 우승팀이 채웁니다." }
-            else { "리그와 순위를 지정하면 해당 팀을 먼저 배정하고, 나머지는 게임이 뽑은 팀으로 채웁니다." },
-            ["참가 자리", "리그 · 선발 기준", "순위 · 시드", ""],
+            if draft.game_berths().is_some() { crate::lang::l("게임이 정한 진출 자리 안에서 자리만 바꿉니다. 이미 배정된 자리를 고르면 서로 바뀝니다.", "Only the game's berths can be used; you can reorder them. Picking a used berth swaps the two.") }
+            else if stage.is_some() { crate::lang::l("본선 직행팀과 플레이인 참가팀을 고르세요. 본선 빈자리는 플레이인 우승팀이 채웁니다.", "Pick the direct main-stage teams and the play-in teams. The play-in winner fills the open main slot.") }
+            else { crate::lang::l("리그와 순위를 지정하면 해당 팀을 먼저 배정하고, 나머지는 게임이 뽑은 팀으로 채웁니다.", "Teams you set by league and rank are placed first; the rest are filled with the game's qualifiers.") },
+            [crate::lang::l("참가 자리", "Slot"), crate::lang::l("리그 · 선발 기준", "League · Source"), crate::lang::l("순위 · 시드", "Rank · Seed"), ""],
         ),
         View::PlayIn if stage.is_some() => (
-            "플레이인 대진과 경기 길이를 고르세요. 참가팀은 참가팀 탭에서 리그·순위로 지정합니다.",
-            ["경기", "참가팀 1", "참가팀 2", "경기 길이"],
+            crate::lang::l("플레이인 대진과 경기 길이를 고르세요. 참가팀은 참가팀 탭에서 리그·순위로 지정합니다.", "Set the play-in bracket and match lengths. Play-in teams are picked on the Entrants tab."),
+            [crate::lang::l("경기", "Match"), crate::lang::l("참가팀 1", "Team 1"), crate::lang::l("참가팀 2", "Team 2"), crate::lang::l("경기 길이", "Length")],
         ),
         View::PlayIn => (
-            "진행 방식을 고르면 플레이인이 추가됩니다. 우승팀 한 팀이 본선에 진출합니다.",
+            crate::lang::l("진행 방식을 고르면 플레이인이 추가됩니다. 우승팀 한 팀이 본선에 진출합니다.", "Pick a format to add a play-in. Its single winner joins the main stage."),
             ["", "", "", ""],
         ),
     };
@@ -973,14 +983,14 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
     visible(client, "next", show_pages && state.page + 1 < pages);
     visible(client, "page", show_pages);
     let list_name = match state.view {
-        View::Qualifiers => "참가팀",
-        View::Opening if matches!(draft.format, Format::Groups { .. }) => "조 편성",
-        _ => "대진표",
+        View::Qualifiers => crate::lang::l("참가팀", "Entrants"),
+        View::Opening if matches!(draft.format, Format::Groups { .. }) => crate::lang::l("조 편성", "Groups"),
+        _ => crate::lang::l("대진표", "Bracket"),
     };
     text(
         client,
         "page",
-        &format!("{list_name} {} / {pages} 페이지", state.page + 1),
+        &crate::tr!("{list_name} {} / {pages} 페이지", "{list_name} page {} / {pages}", state.page + 1),
     );
     let saved = state
         .entry(draft.target)
@@ -991,41 +1001,41 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
     } else if let Some(issue) = &issue {
         issue
     } else if state.dirty() {
-        "편집 중 · 아직 적용하지 않았습니다."
+        crate::lang::l("편집 중 · 아직 적용하지 않았습니다.", "Editing · not applied yet.")
     } else if let Some(saved) = saved {
         if saved.queued {
-            "이 세이브에서 다음 대회에 예약된 규칙입니다."
+            crate::lang::l("이 세이브에서 다음 대회에 예약된 규칙입니다.", "These rules are queued for the next event in this save.")
         } else {
-            "이 세이브에 적용된 규칙입니다."
+            crate::lang::l("이 세이브에 적용된 규칙입니다.", "These rules are applied in this save.")
         }
     } else {
-        "추천 구성입니다. 적용 전까지는 게임 기본 규칙을 사용합니다."
+        crate::lang::l("추천 구성입니다. 적용 전까지는 게임 기본 규칙을 사용합니다.", "Suggested setup. The game's own rules are used until you apply.")
     };
     let timing = timing(state, draft.target);
     let (action, hint) = match timing {
         Timing::Current => (
             if cup {
-                "이번 대회에 적용"
+                crate::lang::l("이번 대회에 적용", "Apply to This Event")
             } else {
-                "이번 시즌에 적용"
+                crate::lang::l("이번 시즌에 적용", "Apply to This Season")
             },
-            "적용한 뒤 게임을 저장하면 유지됩니다.",
+            crate::lang::l("적용한 뒤 게임을 저장하면 유지됩니다.", "Save the game after applying to keep it."),
         ),
         Timing::Future => (
-            "대진 생성 시 적용 예약",
-            "이 대회의 새 대진이 생성될 때 반영됩니다. 예약한 뒤 게임을 저장하세요.",
+            crate::lang::l("대진 생성 시 적용 예약", "Apply When Drawn"),
+            crate::lang::l("이 대회의 새 대진이 생성될 때 반영됩니다. 예약한 뒤 게임을 저장하세요.", "Applies when this event's next bracket is drawn. Save the game after queuing."),
         ),
         Timing::Started => (
-            "현재 시즌 적용 마감",
-            "플레이오프 첫 경기일부터는 이번 시즌 규칙을 변경할 수 없습니다.",
+            crate::lang::l("현재 시즌 적용 마감", "Closed for This Season"),
+            crate::lang::l("플레이오프 첫 경기일부터는 이번 시즌 규칙을 변경할 수 없습니다.", "This season's rules cannot change once the first playoff match day arrives."),
         ),
         Timing::Unscheduled => (
-            "플레이오프 일정 대기 중",
-            "플레이오프 일정이 생기면 첫 경기일 전에 적용할 수 있습니다.",
+            crate::lang::l("플레이오프 일정 대기 중", "Waiting for Playoff Schedule"),
+            crate::lang::l("플레이오프 일정이 생기면 첫 경기일 전에 적용할 수 있습니다.", "Once the playoffs are scheduled, you can apply before the first match day."),
         ),
         Timing::Unknown => (
-            "이 대회에 적용",
-            "적용할 때 변경 가능한 시점을 확인합니다. 적용한 뒤 게임을 저장하세요.",
+            crate::lang::l("이 대회에 적용", "Apply to This Competition"),
+            crate::lang::l("적용할 때 변경 가능한 시점을 확인합니다. 적용한 뒤 게임을 저장하세요.", "Timing is checked when you apply. Save the game after applying."),
         ),
     };
     text(client, "status", status);
@@ -1067,7 +1077,7 @@ fn update_dropdowns(client: &mut StableClient<'_>, state: &mut State) {
         text(
             client,
             "status",
-            "이 실행 파일에서 게임 드롭다운을 초기화할 수 없습니다.",
+            crate::lang::l("이 실행 파일에서 게임 드롭다운을 초기화할 수 없습니다.", "Cannot set up the game's dropdowns in this game build."),
         );
         visible(client, "apply", false);
         state.refresh_dropdowns = false;
@@ -1104,7 +1114,7 @@ fn update_dropdowns(client: &mut StableClient<'_>, state: &mut State) {
         }
     }
     if next.len() != state.fields.len() {
-        text(client, "status", "일부 드롭다운을 초기화할 수 없습니다.");
+        text(client, "status", crate::lang::l("일부 드롭다운을 초기화할 수 없습니다.", "Some dropdowns could not be set up."));
         visible(client, "apply", false);
     }
     state.dropdowns = next;
@@ -1117,7 +1127,7 @@ fn resize(format: &Format, teams: Seed) -> Option<Format> {
             bracket: format::seeded_bracket(
                 teams,
                 5,
-                format.title() != "싱글 엘리미네이션" && teams >= 3,
+                format.title() != crate::lang::l("싱글 엘리미네이션", "Single elimination") && teams >= 3,
             ),
         },
         Format::Groups {
@@ -1146,7 +1156,7 @@ fn resize(format: &Format, teams: Seed) -> Option<Format> {
                 .or_else(|| format::swiss(teams, 1, 1))?
         }
     };
-    if !matches!(format, Format::Knockout { .. }) && format.bracket().title() == "더블 엘리미네이션"
+    if !matches!(format, Format::Knockout { .. }) && format.bracket().title() == crate::lang::l("더블 엘리미네이션", "Double elimination")
     {
         let bracket = next.bracket_mut();
         if bracket.seeds >= 3 {
@@ -1174,8 +1184,8 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
             let teams = draft.format.entrants().min(capacity);
             let mut values = vec![];
             for (name, double, min) in [
-                ("싱글 엘리미네이션", false, 2),
-                ("더블 엘리미네이션", true, 3),
+                (crate::lang::l("싱글 엘리미네이션", "Single elimination"), false, 2),
+                (crate::lang::l("더블 엘리미네이션", "Double elimination"), true, 3),
             ] {
                 if teams >= min {
                     values.push((
@@ -1190,12 +1200,12 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
                 let even = teams - teams % 2;
                 if let Some(swiss) = format::swiss(even, 2, 2).or_else(|| format::swiss(even, 1, 1))
                 {
-                    values.push(("스위스".into(), Choice::Format(swiss)));
+                    values.push((crate::lang::l("스위스", "Swiss").into(), Choice::Format(swiss)));
                 }
             }
             if teams >= 2 {
                 values.push((
-                    "조별 리그".into(),
+                    crate::lang::l("조별 리그", "Group stage").into(),
                     Choice::Format(format::grouped(
                         teams,
                         if teams >= 4 { 2 } else { 1 },
@@ -1209,7 +1219,7 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
                 let format = preset.format();
                 (format.entrants() <= capacity).then(|| {
                     (
-                        format!("프리셋 · {}", preset.label()),
+                        crate::tr!("프리셋 · {}", "Preset · {}", preset.label()),
                         Choice::Preset(format),
                     )
                 })
@@ -1218,7 +1228,7 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
         }
         Field::Entrants => (2..=capacity)
             .filter(|&n| resize(&draft.format, n).is_some())
-            .map(|n| (format!("{n}팀"), Choice::Entrants(n)))
+            .map(|n| (crate::tr!("{n}팀", "{n} teams"), Choice::Entrants(n)))
             .collect(),
         Field::Group(..) | Field::Swiss(..) => (1..=draft.format.entrants())
             .map(|seed| (seed_caption(state, draft, seed), Choice::Seed(seed)))
@@ -1249,9 +1259,9 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
             .map(|n| (series_caption(n), Choice::BestOf(n)))
             .collect(),
         Field::Knockout => {
-            let mut choices = vec![("싱글 엘리미네이션".into(), Choice::Knockout(false))];
+            let mut choices = vec![(crate::lang::l("싱글 엘리미네이션", "Single elimination").into(), Choice::Knockout(false))];
             if draft.format.bracket().seeds >= 3 {
-                choices.push(("더블 엘리미네이션".into(), Choice::Knockout(true)));
+                choices.push((crate::lang::l("더블 엘리미네이션", "Double elimination").into(), Choice::Knockout(true)));
             }
             choices
         }
@@ -1269,7 +1279,7 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
                     .map(|id| (league_name(state, id), Choice::Region(Some(id))))
                     .collect()
             }
-            None => vec![("게임 기본 선발".into(), Choice::Region(None))],
+            None => vec![(crate::lang::l("게임 기본 선발", "Game default").into(), Choice::Region(None))],
         },
         Field::Rank(index) if draft.game_berths().is_some() => {
             let berths = draft.game_berths().unwrap_or_default();
@@ -1277,7 +1287,7 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
                 CupSeed::League { id, .. } => berths
                     .iter()
                     .filter(|&&(league, _)| league == id)
-                    .map(|&(_, rank)| (format!("{rank}위 팀"), Choice::Rank(rank)))
+                    .map(|&(_, rank)| (crate::tr!("{rank}위 팀", "Rank {rank} team"), Choice::Rank(rank)))
                     .collect(),
                 CupSeed::Default(_) => vec![],
             }
@@ -1286,7 +1296,7 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
             .into_iter()
             .map(|free| (seed_mode_caption(free).into(), Choice::SeedMode(free)))
             .collect(),
-        Field::Region(_) => std::iter::once(("게임 기본 선발".into(), Choice::Region(None)))
+        Field::Region(_) => std::iter::once((crate::lang::l("게임 기본 선발", "Game default").into(), Choice::Region(None)))
             .chain(state.catalog.iter().filter_map(|entry| {
                 if let Target::League(id) = entry.target {
                     Some((entry.name.clone(), Choice::Region(Some(id))))
@@ -1307,9 +1317,9 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
                 .map(|rank| {
                     (
                         if matches!(selection, CupSeed::Default(_)) {
-                            format!("{rank}번 시드")
+                            crate::tr!("{rank}번 시드", "Seed {rank}")
                         } else {
-                            format!("{rank}위 팀")
+                            crate::tr!("{rank}위 팀", "Rank {rank} team")
                         },
                         Choice::Rank(rank),
                     )
@@ -1317,25 +1327,25 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
                 .collect()
         }
         Field::PlayInMode => [
-            ("사용 안 함", None),
-            ("싱글 엘리미네이션", Some(false)),
-            ("더블 엘리미네이션", Some(true)),
+            (crate::lang::l("사용 안 함", "Off"), None),
+            (crate::lang::l("싱글 엘리미네이션", "Single elimination"), Some(false)),
+            (crate::lang::l("더블 엘리미네이션", "Double elimination"), Some(true)),
         ]
         .into_iter()
         .map(|(name, mode)| (name.into(), Choice::PlayInMode(mode)))
         .collect(),
         Field::PlayInTeams => {
-            let minimum = if draft.bracket(true).title() == "더블 엘리미네이션" {
+            let minimum = if draft.bracket(true).title() == crate::lang::l("더블 엘리미네이션", "Double elimination") {
                 3
             } else {
                 2
             };
             (minimum..=MAX_PLAY_IN_TEAMS)
-                .map(|size| (format!("{size}팀"), Choice::PlayInTeams(size)))
+                .map(|size| (crate::tr!("{size}팀", "{size} teams"), Choice::PlayInTeams(size)))
                 .collect()
         }
         Field::PlayInSeed => (1..=draft.format.entrants())
-            .map(|seed| (format!("본선 {seed}번"), Choice::PlayInSeed(seed)))
+            .map(|seed| (crate::tr!("본선 {seed}번", "Main {seed}"), Choice::PlayInSeed(seed)))
             .collect(),
     }
 }
@@ -1370,11 +1380,11 @@ fn setting_options(format: &Format, field: usize) -> Vec<(String, Choice)> {
         .into_iter()
         .map(|n| {
             let label = match (format, field) {
-                (Format::Groups { .. }, 0) => format!("{n}개 조"),
-                (Format::Groups { .. }, 1) => format!("상위 {n}팀"),
-                (Format::Groups { .. }, 2) => format!("{n}회"),
-                (Format::Swiss { .. }, 0) => format!("{n}승"),
-                (Format::Swiss { .. }, 1) => format!("{n}패"),
+                (Format::Groups { .. }, 0) => crate::tr!("{n}개 조", "{n} groups"),
+                (Format::Groups { .. }, 1) => crate::tr!("상위 {n}팀", "Top {n}"),
+                (Format::Groups { .. }, 2) => crate::tr!("{n}회", "{n}x"),
+                (Format::Swiss { .. }, 0) => crate::tr!("{n}승", "{n} wins"),
+                (Format::Swiss { .. }, 1) => crate::tr!("{n}패", "{n} losses"),
                 _ => series_caption(n),
             };
             (label, Choice::Setting(field, n))
@@ -1384,7 +1394,7 @@ fn setting_options(format: &Format, field: usize) -> Vec<(String, Choice)> {
 
 fn change_setting(format: &mut Format, field: usize, value: u8) {
     let count = format.entrants();
-    let double = format.bracket().title() == "더블 엘리미네이션";
+    let double = format.bracket().title() == crate::lang::l("더블 엘리미네이션", "Double elimination");
     match format {
         Format::Groups {
             groups,
@@ -1448,9 +1458,9 @@ fn selected(draft: &Draft, field: Field, choice: &Choice) -> bool {
         Choice::Knockout(double) => {
             draft.format.bracket().title()
                 == if *double {
-                    "더블 엘리미네이션"
+                    crate::lang::l("더블 엘리미네이션", "Double elimination")
                 } else {
-                    "싱글 엘리미네이션"
+                    crate::lang::l("싱글 엘리미네이션", "Single elimination")
                 }
         }
         Choice::Setting(index, value) => {
@@ -1506,7 +1516,7 @@ fn selected(draft: &Draft, field: Field, choice: &Choice) -> bool {
             draft
                 .play_in
                 .as_ref()
-                .map(|stage| stage.bracket.title() == "더블 엘리미네이션")
+                .map(|stage| stage.bracket.title() == crate::lang::l("더블 엘리미네이션", "Double elimination"))
                 == *mode
         }
         Choice::PlayInTeams(count) => draft.bracket(true).seeds == *count,
@@ -1638,7 +1648,7 @@ fn choose(state: &mut State, field: Field, choice: Choice) {
         }
         Choice::PlayInTeams(teams) => {
             let bracket = draft.bracket_mut(true);
-            *bracket = format::seeded_bracket(teams, 5, bracket.title() == "더블 엘리미네이션");
+            *bracket = format::seeded_bracket(teams, 5, bracket.title() == crate::lang::l("더블 엘리미네이션", "Double elimination"));
             draft.resize_qualifiers();
             state.page = 0;
         }
@@ -1677,12 +1687,12 @@ fn mod_directory() -> Option<PathBuf> {
 
 fn import() -> Result<Format, String> {
     let path = mod_directory()
-        .ok_or("모드 폴더를 찾을 수 없습니다.")?
+        .ok_or(crate::lang::l("모드 폴더를 찾을 수 없습니다.", "Cannot find the mod folder."))?
         .join("playoffs.json");
     let data =
-        std::fs::read_to_string(path).map_err(|_| "모드 폴더에 playoffs.json을 넣으세요.")?;
+        std::fs::read_to_string(path).map_err(|_| crate::lang::l("모드 폴더에 playoffs.json을 넣으세요.", "Put playoffs.json in the mod folder."))?;
     let format: Format = serde_json::from_str(data.trim_start_matches('\u{feff}'))
-        .map_err(|error| format!("JSON 규칙을 확인하세요. {error}"))?;
+        .map_err(|error| crate::tr!("JSON 규칙을 확인하세요. {error}", "Check the JSON rules. {error}"))?;
     format.validate()?;
     Ok(format)
 }
@@ -1712,7 +1722,7 @@ fn submit(state: &mut State, bridge: &Mutex<Bridge>) {
     bridge.reply = None;
     state.queued = Some(nonce);
     state.wait = Some(Instant::now());
-    state.status = "대회 일정에 규칙을 적용하고 있습니다.".into();
+    state.status = crate::lang::l("대회 일정에 규칙을 적용하고 있습니다.", "Applying the rules to the schedule.").into();
 }
 
 fn base_label(client: &StableClient<'_>, row: usize) -> &'static str {
@@ -1722,10 +1732,10 @@ fn base_label(client: &StableClient<'_>, row: usize) -> &'static str {
         if row == 2 { "swiss" } else { "double" }
     );
     match (row, client.ui_selectable_selected(&source) == Some(true)) {
-        (2, true) => "스위스",
-        (2, false) => "조별 리그",
-        (_, true) => "더블 엘리미네이션",
-        (_, false) => "토너먼트",
+        (2, true) => crate::lang::l("스위스", "Swiss"),
+        (2, false) => crate::lang::l("조별 리그", "Group stage"),
+        (_, true) => crate::lang::l("더블 엘리미네이션", "Double elimination"),
+        (_, false) => crate::lang::l("토너먼트", "Tournament"),
     }
 }
 
@@ -1749,9 +1759,9 @@ fn summaries(client: &mut StableClient<'_>, state: &State) {
                         "{} · {}",
                         entry.name,
                         match rule.format {
-                            Format::Groups { .. } => "조별 리그",
-                            Format::Swiss { .. } => "스위스",
-                            _ => "바로 녹아웃",
+                            Format::Groups { .. } => crate::lang::l("조별 리그", "Group stage"),
+                            Format::Swiss { .. } => crate::lang::l("스위스", "Swiss"),
+                            _ => crate::lang::l("바로 녹아웃", "Knockout only"),
                         }
                     )
                 })
@@ -1759,27 +1769,27 @@ fn summaries(client: &mut StableClient<'_>, state: &State) {
             match (stage(false), stage(true)) {
                 (Some(league), Some(cup)) => format!("{league}   /   {cup}"),
                 (Some(stage), None) | (None, Some(stage)) => stage,
-                (None, None) => format!("게임 기본 · {}", base_label(client, index)),
+                (None, None) => crate::tr!("게임 기본 · {}", "Game default · {}", base_label(client, index)),
             }
         } else if let Some((entry, rule)) = saved(index == 1) {
             let format = match &rule.format {
                 Format::Knockout { .. } => rule.format.title().to_string(),
                 stage => format!("{} → {}", stage.title(), stage.bracket().title()),
             };
-            format!(
-                "{} · {}{} · {}팀{}",
+            crate::tr!(
+                "{} · {}{} · {}팀{}", "{} · {}{} · {} teams{}",
                 entry.name,
                 if rule.play_in.is_some() {
-                    "플레이인 → "
+                    crate::lang::l("플레이인 → ", "Play-in → ")
                 } else {
                     ""
                 },
                 format,
                 rule.format.entrants(),
-                if rule.queued { " · 예약" } else { "" }
+                if rule.queued { crate::lang::l(" · 예약", " · queued") } else { "" }
             )
         } else {
-            format!("게임 기본 · {}", base_label(client, index))
+            crate::tr!("게임 기본 · {}", "Game default · {}", base_label(client, index))
         };
         let stock = format!("{parent}.bg");
         if client.ui_visible(&stock) != Some(false) {
@@ -1885,6 +1895,8 @@ impl Editor {
 
 impl StableExtension for Editor {
     fn post_update(&self, client: &mut StableClient<'_>, _dt_micros: u64) {
+        let frame = FRAME.fetch_add(1, Relaxed) + 1;
+        crate::lang::poll(client, frame);
         let main = client.client_scene_kind() == Some(ClientSceneKindV1::Main);
         let options = main
             && client.ui_visible("pause_ui.option") == Some(true)
@@ -1908,8 +1920,35 @@ impl StableExtension for Editor {
             }
             return;
         }
+        // 게임 언어가 바뀌면 고정 문구가 박힌 노드(편집 창·대회 탭 행 버튼)를 지우고 새 언어로 다시 만든다.
+        let lang_gen = crate::lang::gen();
+        let relang = LANG_GEN.swap(lang_gen, Relaxed) != lang_gen;
+        if relang {
+            if client.ui_exists(ROOT) {
+                client.ui_remove_node(ROOT);
+            }
+            for key in ROWS {
+                let node = format!("{CONTENTS}.{key}.playoff_setup");
+                if client.ui_exists(&node) {
+                    client.ui_remove_node(&node);
+                }
+            }
+            self.handlers
+                .lock()
+                .unwrap_or_else(|error| error.into_inner())
+                .clear();
+            let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+            state.dropdowns.clear();
+            state.refresh_dropdowns = true;
+        }
         if !client.ui_exists(ROOT) {
             client.ui_spawn_source(OPTIONS, &popup_source());
+            let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+            if state.visible {
+                client.ui_set_visible(ROOT, true);
+                state.dropdowns.clear();
+                render(client, &mut state);
+            }
         }
         let mut handlers = self
             .handlers
@@ -1933,7 +1972,7 @@ impl StableExtension for Editor {
                         "playoff_setup:empty {{ x:255px; width:852px; height:40px; {caption} }}"
                     )
                 } else {
-                    let action = label("action", 747, 0, 96, 40, 16, "편집  ›");
+                    let action = label("action", 747, 0, 96, 40, 16, crate::lang::l("편집  ›", "Edit  ›"));
                     format!("playoff_setup:color_icon_button {{ x:255px; width:852px; height:40px;
                         btn:{{ color:#4a4c56ff; stroke:1; back_color:#1d1f2cff; rounding:Uniform {{ rounding:8; }} }}
                         hover:{{ btn:{{ color:#a5a5abff; }} }} {caption} {action} }}")
@@ -1974,7 +2013,7 @@ impl StableExtension for Editor {
                     .unwrap_or_else(|error| error.into_inner())
                     .pending = None;
                 state.wait = None;
-                state.status = "게임 서버에 연결할 수 없습니다.".into();
+                state.status = crate::lang::l("게임 서버에 연결할 수 없습니다.", "Cannot reach the game server.").into();
                 render(client, &mut state);
             }
         }
@@ -2032,7 +2071,7 @@ impl StableExtension for Editor {
                 .unwrap_or_else(|error| error.into_inner())
                 .pending = None;
             state.wait = None;
-            state.status = "로컬 게임 서버 응답을 받지 못했습니다.".into();
+            state.status = crate::lang::l("로컬 게임 서버 응답을 받지 못했습니다.", "No response from the local game server.").into();
             render(client, &mut state);
         } else if error.is_some() && error != state.last_error {
             state.last_error = error.clone();
@@ -2054,6 +2093,7 @@ mod tests {
 
     #[test]
     fn selecting_another_groups_rank_swaps_the_two_positions() {
+        crate::lang::set_ko(true);
         let mut state = State::default();
         state.draft = Some(Draft {
             target: Target::League(0),
@@ -2074,6 +2114,7 @@ mod tests {
 
     #[test]
     fn cup_qualifier_drop_down_keeps_each_selection_unique() {
+        crate::lang::set_ko(true);
         let mut draft = Draft {
             target: Target::Cup(2),
             format: Preset::Group8.format(),
@@ -2091,6 +2132,7 @@ mod tests {
 
     #[test]
     fn play_in_has_its_own_bracket_and_one_reserved_main_slot() {
+        crate::lang::set_ko(true);
         let mut state = State {
             draft: Some(Draft {
                 target: Target::Cup(2),
@@ -2152,6 +2194,7 @@ mod tests {
 
     #[test]
     fn game_mode_offers_only_the_games_berths_and_swaps_inside_them() {
+        crate::lang::set_ko(true);
         let mut state = cup_with_berths();
         state.select(Target::Cup(2));
         choose(&mut state, Field::Preset, Choice::Preset(Preset::WorldsSwiss.format()));
@@ -2184,6 +2227,7 @@ mod tests {
 
     #[test]
     fn switching_back_to_game_mode_replaces_outside_picks() {
+        crate::lang::set_ko(true);
         let mut state = cup_with_berths();
         state.select(Target::Cup(2));
         choose(&mut state, Field::Preset, Choice::Preset(Preset::WorldsSwiss.format()));
@@ -2200,7 +2244,19 @@ mod tests {
     }
 
     #[test]
+    fn english_game_shows_english_captions() {
+        crate::lang::set_ko(false);
+        assert_eq!(series_caption(1), "BO1");
+        assert_eq!(series_caption(5), "BO5");
+        assert_eq!(format::seeded_bracket(4, 5, true).title(), "Double elimination");
+        assert_eq!(seed_mode_caption(false), "Game berths");
+        crate::lang::set_ko(true);
+        assert_eq!(series_caption(5), "5전 3선승");
+    }
+
+    #[test]
     fn rules_saved_before_seed_modes_read_as_free() {
+        crate::lang::set_ko(true);
         let rule = crate::tournament::Rule {
             format: Preset::Group8.format(),
             entrants: (1..=8).map(CupSeed::Default).collect(),
@@ -2217,6 +2273,7 @@ mod tests {
 
     #[test]
     fn revisiting_a_draft_keeps_edits_and_undo_without_rebuilding_same_format() {
+        crate::lang::set_ko(true);
         let league = Target::League(0);
         let cup = Target::Cup(2);
         let mut state = State {
