@@ -8,7 +8,7 @@
 use mod_api_stable::{RecordKindV1 as R, StableClient};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Mutex;
-#[path = r"F:\claude\tfm2mods\ui_kit\draft_scene_stable.rs"] pub mod draft_scene;
+#[path = "../../ui_kit/draft_scene_stable.rs"] pub mod draft_scene;
 
 pub const LANES: [&str; 5] = ["top", "jungle", "mid", "bottom", "support"];
 pub const LANE_KO: [&str; 5] = ["탑", "정글", "미드", "원딜", "서폿"];
@@ -140,8 +140,8 @@ pub fn our_side(kind: u32, match_id: u64, replay_id: u64) -> Option<u64> {
     }
 }
 
-// 챔피언 한국어 이름(표시용) — tfm2mods/champ_names_ko.json(키 → 이름). 없으면 키 그대로
+// 챔피언 한국어 이름(표시용) — 모드 폴더 champ_names_ko.json(tfm2mods 루트 사본)(키 → 이름). 없으면 키 그대로
 static KO: std::sync::OnceLock<HashMap<String, String>> = std::sync::OnceLock::new();
 pub fn champ_ko(k: &str) -> String {
-    KO.get_or_init(|| serde_json::from_str::<HashMap<String, String>>(include_str!(r"F:\claude\tfm2mods\champ_names_ko.json")).unwrap_or_default()).get(k).cloned().unwrap_or_else(|| k.to_string())
+    KO.get_or_init(|| serde_json::from_str::<HashMap<String, String>>(include_str!("../champ_names_ko.json")).unwrap_or_default()).get(k).cloned().unwrap_or_else(|| k.to_string())
 }
