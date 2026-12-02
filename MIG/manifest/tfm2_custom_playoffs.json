@@ -10,7 +10,8 @@
   "DROPDOWN_SET은 ui_kit의 DD_SETOPT_RVA와 주소를 공유한다. 새 버전에서 두 모듈을 함께 대조한다.",
   "런타임 검증은 이미 진행 중인 커리어의 국내 대진 적용, 국제 플레이인 우승팀의 본선 진출, 게임 드롭다운 선택·스크롤, 저장 후 재로드로 한다. 0.7.4의 결과는 tfm2 작업 저장소 mods_report/tfm2_custom_playoffs/02_구현정보.md 참조.",
   "v0.2.5(2026-12-03): 한 소스로 0.7.4·0.8.0b 지원. native.rs LAYOUTS = 0.8.0b(현행 · 이 매니페스트) + include!(src/layout_074.rs) = 0.7.4 동결 표(exclude). 다음 패치 때는 0.8.0b 항목만 재핀하고, 0.7.4 지원을 끊으면 layout_074.rs 와 include! 한 줄을 지운다.",
-  "v0.2.5 결승 칸 패치 3곳(LEAGUE_LAST·CUP_LAST·SEASON_LAST)은 지점 앞 9바이트를 런타임에 대조하고, 순위 썽크 3곳(RANK_*_CALL)은 E8 대상·진입부 12바이트를 대조한다. 하나라도 어긋나면 install_final_patches 가 전부 건너뛴다(진행 오류 문구)."
+  "v0.2.5 결승 칸 패치 3곳(LEAGUE_LAST·CUP_LAST·SEASON_LAST)은 지점 앞 9바이트를 런타임에 대조하고, 순위 썽크 3곳(RANK_*_CALL)은 E8 대상·진입부 12바이트를 대조한다. 하나라도 어긋나면 install_final_patches 가 전부 건너뛴다(진행 오류 문구).",
+  "v0.2.5 인게임 뒤(12-03): 「팀 수상 기록」 패널 last() 2곳(PANEL_*) 추가 — 결승 칸 패치 총 5곳. 순위 썽크는 5·6번째 인자(플레이오프 MatchInfo 포인터)를 읽어 그 순간 결과로 계산한다(서버 틱 갱신 의존 제거)."
  ],
  "offsets": [
   {
@@ -98,7 +99,7 @@
    "ver": "0.7.4",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:51"
+    "src/native.rs:59"
    ],
    "sect": ".text",
    "bytes": "565755534883ec284189ca41",
@@ -111,7 +112,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:57"
+    "src/native.rs:65"
    ],
    "sect": ".text",
    "bytes": "415741564155415456575348",
@@ -124,7 +125,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:57"
+    "src/native.rs:65"
    ],
    "sect": ".text",
    "bytes": "55415741565657534883ec58",
@@ -137,7 +138,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:49"
+    "src/native.rs:57"
    ],
    "sect": ".text",
    "bytes": "5648837918000f849f000000",
@@ -150,7 +151,7 @@
    "ver": "0.8.0b",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:56"
+    "src/native.rs:64"
    ],
    "sect": ".text",
    "bytes": "e81afb6c0090488b85600e00",
@@ -163,7 +164,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:49"
+    "src/native.rs:57"
    ],
    "sect": ".text",
    "bytes": "5657534881ec600100004889",
@@ -176,7 +177,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:56"
+    "src/native.rs:64"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -189,7 +190,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:57"
+    "src/native.rs:65"
    ],
    "sect": ".text",
    "bytes": "5541565657534881ecf00000",
@@ -202,7 +203,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:49"
+    "src/native.rs:57"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -215,7 +216,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:49"
+    "src/native.rs:57"
    ],
    "sect": ".text",
    "bytes": "55415741564154565753b8d0",
@@ -228,7 +229,7 @@
    "ver": "0.8.0b",
    "kind": "RDATA_TABLE",
    "locs": [
-    "src/native.rs:57"
+    "src/native.rs:65"
    ],
    "sect": ".rdata",
    "bytes": "b800000000000000f0e3a543",
@@ -241,7 +242,7 @@
    "ver": "0.8.0b",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:59"
+    "src/native.rs:67"
    ],
    "sect": ".text",
    "bytes": "488b4ccaf84889ca480fafd3",
@@ -254,7 +255,7 @@
    "ver": "0.8.0b",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:60"
+    "src/native.rs:68"
    ],
    "sect": ".text",
    "bytes": "488b4ccaf84889ca480fafd3",
@@ -267,7 +268,7 @@
    "ver": "0.8.0b",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:61"
+    "src/native.rs:69"
    ],
    "sect": ".text",
    "bytes": "4b8b5cf2f84989de4d89c54d",
@@ -280,7 +281,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:62"
+    "src/native.rs:70"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -293,7 +294,7 @@
    "ver": "0.8.0b",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:62"
+    "src/native.rs:70"
    ],
    "sect": ".text",
    "bytes": "e82d78aeff904889d648837d",
@@ -306,7 +307,7 @@
    "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:63"
+    "src/native.rs:71"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -319,7 +320,7 @@
    "ver": "0.8.0b",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:63"
+    "src/native.rs:71"
    ],
    "sect": ".text",
    "bytes": "e87128ae0090483b55180f94",
@@ -332,12 +333,38 @@
    "ver": "0.8.0b",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:63"
+    "src/native.rs:71"
    ],
    "sect": ".text",
    "bytes": "e83528ae00904883f8017510",
    "method": "E8 rel32 대상이 RANK_VIEW 인지 대조한다.",
    "note": "league_final_rank 마지막 rank 호출."
+  },
+  {
+   "name": "PANEL_LEAGUE_LAST",
+   "value": "0x2459aea",
+   "ver": "0.8.0b",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/native.rs:72"
+   ],
+   "sect": ".text",
+   "bytes": "488b5cc1f848899d38050000",
+   "method": "앞 7바이트 `mov rcx,[<reg>-0x98|-0xb8]`(ptr) + 5바이트 `mov <출력>,[rcx+rax*8-8]`(last())를 panel_*_bytes 로 대조한다.",
+   "note": "「팀 수상 기록」 패널(클라 0x2459640) 리그 우승·준우승 횟수의 LC playoffs last(). 동굴 = min(len-1,7) 칸(rax scratch, 출력 rbx). RE 2026-12-03 수상기록패널."
+  },
+  {
+   "name": "PANEL_CUP_LAST",
+   "value": "0x245a727",
+   "ver": "0.8.0b",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/native.rs:74"
+   ],
+   "sect": ".text",
+   "bytes": "488b7cc1f84889bd18040000",
+   "method": "앞 7바이트 `mov rcx,[<reg>-0x98|-0xb8]`(ptr) + 5바이트 `mov <출력>,[rcx+rax*8-8]`(last())를 panel_*_bytes 로 대조한다.",
+   "note": "같은 패널의 국제대회 knockout last(). 동굴 = min(len,14)-1 칸(출력 rdi)."
   }
  ],
  "exclude": [
