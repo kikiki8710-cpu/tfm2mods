@@ -19,9 +19,10 @@ pub(crate) fn ops_camp_tps(f:&Frame,v:i64)->Option<u64>{
 pub(crate) fn ops_gather_square(f:&Frame,v:i64)->Option<u64>{
     let r=ops_valid(v,1000,2_000_000)?;
     // dispatch의 known-return/내 계약 선수 검사에 더해 현재 Cache 귀속을 확인한다.
-    let player=f.scalar(Src::Stack(0x30))?;
-    let team=f.scalar(Src::StackMem(0x30,0x820))?;
-    let pos=f.scalar(Src::StackMem(0x30,0x8b0))? & 0xffff_ffff;
+    // 0.8.0b: 신 호출처에서 [rsp+0x30](rsi 저장)은 Player 가 아니다 — Player=r14(0.8.0b 창판정 G1 · enemy_base_allies_radius).
+    let player=f.reg(14)?;
+    let team=f.scalar(Src::Mem(14,0x880))?;
+    let pos=f.scalar(Src::Mem(14,0x910))? & 0xffff_ffff;
     if team>1 || pos>4 || f.reg(9)?!=team*5{return None;}
     let slot=(team*0x28+pos*8) as i32;
     if f.scalar(Src::Mem(2,crate::micro::CACHE_PLAYER+slot))?!=player{return None;}

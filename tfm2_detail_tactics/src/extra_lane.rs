@@ -4,7 +4,7 @@ use crate::micro::{Frame,Src};
 fn valid_tps(t:u64)->Option<u64>{if t>0 && t<=100000 {Some(t)} else {None}}
 fn half_tps(t:u64)->Option<u64>{if t&1!=0 {None}else{valid_tps(t/2)}}
 fn tps_mul(t:u64,v:i64)->Option<u64>{Some(valid_tps(t)?.wrapping_mul(u64::try_from(v).ok()?))}
-pub(crate) fn gank_deadline(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.scalar(Src::Mem(5,0x138))?,v)} // 0.7.3 TPS=[rbp+0x138] (0xf7b53b 저장 · 0.7.2 0x130 · 0.7.1 0xb8 · 0.7.0 0xc8)
+pub(crate) fn gank_deadline(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.reg(7)?,v)} // 0.8.0b TPS=rdi(@1077c0d mov rdi,[rax+0x12f8] · [rbp+0x138] 은 이제 포지션 칸 · 창판정 G5) · 0.7.3 TPS=[rbp+0x138] (0xf7b53b 저장 · 0.7.2 0x130 · 0.7.1 0xb8 · 0.7.0 0xc8)
 pub(crate) fn call_early(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.reg(1)?,v)}
 pub(crate) fn call_diagnostic(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.reg(1)?,v)}
 pub(crate) fn call_general(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.reg(0)?,v)}
@@ -20,11 +20,11 @@ pub(crate) fn defense_short(_f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).cont
 pub(crate) fn gank_recheck(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.reg(6)?,v)} // 0.7.2 TPS=rsi (0.7.0~0.7.1 r15 · 0.6.5 r14)
 pub(crate) fn roam_extra(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.reg(1)?,v)}
 pub(crate) fn lane_range_a(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}Some(f.reg(2)?.wrapping_mul(v as u64+2))}
-pub(crate) fn lane_range_b(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}Some(f.reg(3)?.wrapping_mul(v as u64+2))}
+pub(crate) fn lane_range_b(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}Some(f.reg(7)?.wrapping_mul(v as u64+2))} // 0.8.0b 창 11e9ddb R=rdi(구 rbx · 창판정 G3)
 pub(crate) fn lane_range_c(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}Some(f.reg(14)?.wrapping_mul(v as u64+2))}
 pub(crate) fn superiority_hp(_f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}Some(20+5*v as u64)}
 pub(crate) fn superiority_count(_f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}Some(1+v as u64)}
-pub(crate) fn lane_call_cap(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.scalar(Src::Mem2(7,8,0x12f8))?,v)}
+pub(crate) fn lane_call_cap(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}tps_mul(f.scalar(Src::Mem2(6,8,0x12f8))?,v)} // 0.8.0b rsi(구 rdi · rdi 는 이제 팀 값 · 창판정 G4)
 pub(crate) fn lane_call_deadline_half(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}{let t=f.reg(0)?;if v%2!=0{return None;}tps_mul(t,v/2)}}
 pub(crate) fn mia_global(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}{let t=valid_tps(f.reg(1)?)?;Some(t.wrapping_mul(v as u64)/100)}}
 pub(crate) fn mia_memory(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contains(&v){return None;}{let t=valid_tps(f.reg(1)?)?;Some(f.reg(2)?.wrapping_add(t.wrapping_mul(4).wrapping_mul(v as u64)/100))}}
@@ -37,7 +37,8 @@ pub(crate) fn relay_limit(f:&Frame,v:i64)->Option<u64>{if !(0..=1000000).contain
 /// 원본 경로엔 이 검사가 없으므로 기본 단계(값 미설정)에서는 dispatch 가 원본 창으로 보내 바닐라와 같다.
 pub(crate) fn tactical_roam_self_hp(f:&Frame,v:i64)->Option<u64>{
     if !(0..=127).contains(&v){return None;}
-    let e=f.reg(6)?; if e==0 {return Some(0);}
-    let hp=f.scalar(Src::Mem(6,0x668))?; let max=f.scalar(Src::Mem(6,0x620))?.max(1);
+    // 0.8.0b: 엔티티=r14(@fb3d41 · 구 rsi) · 엔티티 HP/최대HP +0x6f0/+0x6a8(Δ+0x88 · 창판정 G4)
+    let e=f.reg(14)?; if e==0 {return Some(0);}
+    let hp=f.scalar(Src::Mem(14,0x6f0))?; let max=f.scalar(Src::Mem(14,0x6a8))?.max(1);
     Some(if hp.wrapping_mul(100)/max<v as u64 {0} else {e})
 }

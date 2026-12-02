@@ -115,6 +115,8 @@ PORT = {k: opt(x) for k, x in {
     'radius_square': lambda f, v: n(v, 1000, 65535) ** 2,
     'radius_square_minus_one': lambda f, v: n(v, 1000, 65535) ** 2 - 1,
     'trade_hp_divisor': lambda f, v: f.reg(1) // n(v, 1, 32),
+    'trade_hp_divisor_rdx': lambda f, v: f.reg(2) // n(v, 1, 32),   # 0.8.0b 117c5af
+    'trade_hp_divisor_rax': lambda f, v: f.reg(0) // n(v, 1, 32),   # 0.8.0b 117be0e
     'heal_rsi': lambda f, v: f.reg(1) + f.reg(6) * n(v, 0, 10),
     'heal_r8': lambda f, v: f.reg(1) + f.reg(8) * n(v, 0, 10),
     'shield_r8': lambda f, v: f.reg(8) * (n(v, 0, 10) + 1),
@@ -134,14 +136,15 @@ PORT = {k: opt(x) for k, x in {
     'relocate_mid': lambda f, v: rel(v, 30000),
     'relocate_self_near': lambda f, v: rel(v, 24000),
     'relocate_self_far': lambda f, v: rel(v, 48000),
-    'relocate_mid_result': lambda f, v: f.reg(2) + f.reg(1) + rel(v, 30000),
-    'relocate_outer_result': lambda f, v: f.reg(2) + f.reg(1) + rel(v, 70000),
+    'relocate_mid_result': lambda f, v: f.reg(7) + f.reg(2) + rel(v, 30000),   # 0.8.0b rdi+rdx
+    'relocate_outer_result': lambda f, v: f.reg(7) + f.reg(2) + rel(v, 70000),   # 0.8.0b rdi+rdx
     'candidate_move_budget': lambda f, v: f.reg(0) * (n(v, 0, 120) + 2),
     'candidate_move_budget_rcx': lambda f, v: f.reg(1) * (n(v, 0, 120) + 2),
     'forward_credit_percent': lambda f, v: f.reg(7) * n(v, 0, 100) // 100,
     'move_penalty_negative': lambda f, v: -n(v, 0, 1000),
     'move_penalty_result': lambda f, v: f.reg(12) - n(v, 0, 1000),
-    'gank_deadline': lambda f, v: tpsm(f.mem(5, 0x138), v) if rng(v) else None,
+    'move_penalty_result_rsi': lambda f, v: f.reg(6) - n(v, 0, 1000),   # 0.8.0b fa2d67
+    'gank_deadline': lambda f, v: tpsm(f.reg(7), v) if rng(v) else None,   # 0.8.0b TPS=rdi
     'call_early': lambda f, v: tpsm(f.reg(1), v) if rng(v) else None,
     'call_diagnostic': lambda f, v: tpsm(f.reg(1), v) if rng(v) else None,
     'call_general': lambda f, v: tpsm(f.reg(0), v) if rng(v) else None,
@@ -154,11 +157,11 @@ PORT = {k: opt(x) for k, x in {
     'gank_recheck': lambda f, v: tpsm(f.reg(6), v) if rng(v) else None,
     'roam_extra': lambda f, v: tpsm(f.reg(1), v) if rng(v) else None,
     'lane_range_a': lambda f, v: f.reg(2) * (v + 2) if rng(v) else None,
-    'lane_range_b': lambda f, v: f.reg(3) * (v + 2) if rng(v) else None,
+    'lane_range_b': lambda f, v: f.reg(7) * (v + 2) if rng(v) else None,   # 0.8.0b rdi
     'lane_range_c': lambda f, v: f.reg(14) * (v + 2) if rng(v) else None,
     'superiority_hp': lambda f, v: 20 + 5 * v if rng(v) else None,
     'superiority_count': lambda f, v: 1 + v if rng(v) else None,
-    'lane_call_cap': lambda f, v: tpsm(f.mem2(7, 8, 0x12f8), v) if rng(v) else None,
+    'lane_call_cap': lambda f, v: tpsm(f.mem2(6, 8, 0x12f8), v) if rng(v) else None,   # 0.8.0b rsi
     'lane_call_deadline_half': lambda f, v: tpsm(f.reg(0), v // 2) if rng(v) and v % 2 == 0 else None,
     'mia_global': lambda f, v: vt(f.reg(1)) * v // 100 if rng(v) else None,
     'mia_memory': lambda f, v: f.reg(2) + vt(f.reg(1)) * 4 * v // 100 if rng(v) else None,
@@ -176,9 +179,9 @@ PORT = {k: opt(x) for k, x in {
     'structure_rdx': lambda f, v: f.reg(2) * n(v, 0, 100),
     'respawn_seconds': lambda f, v: f.mem2(15, 8, 0x12f8) * n(v, 1, 120),
     'damage_increment': lambda f, v: f.reg(0) * (n(v, 1, 10) - 1),
-    'finish_seconds3': lambda f, v: f.reg(15) * n(v, 1, 30),
-    'finish_increment2': lambda f, v: f.reg(15) * (n(v, 1, 30) - 2),
-    'camp_survival_margin': lambda f, v: scale(f.mem(5, -0x10), n(v, 0, 300)),
+    'finish_seconds3': lambda f, v: f.reg(9) * n(v, 1, 30),   # 0.8.0b r9
+    'finish_increment2': lambda f, v: f.reg(9) * (n(v, 1, 30) - 2),
+    'camp_survival_margin': lambda f, v: scale(f.mem(5, -0x8), n(v, 0, 300)),   # 0.8.0b [rbp-8]
     'camp_arrival_margin': lambda f, v: scale(f.reg(1) >> 1, n(v, 0, 300)),
     'tower_radius_high': lambda f, v: scale(140000, n(v, 50, 150)) ** 2 + 1,
     'tower_radius_low': lambda f, v: scale(100000, n(v, 50, 150)) ** 2 + 1,
@@ -215,13 +218,16 @@ def _tps_rel(ptr, out, mul):
 
 
 def _gank_rel(regs, rd):
+    regs[7] = regs[7] % 1000 + 1   # 0.8.0b: TPS=rdi(@1077c0d) → lea rax,[rdi*4](@1077c14) → 창
+    regs[0] = regs[7] * 4
+    return
     regs[0] = rd(RBP + 0x138) * 4   # 0.7.3 TPS = [rbp+0x138] (0xf7b53b 저장 · 0.7.2 [rbp+0x130] · 0.7.1 [rbp+0xb8] · lea rax,[rax*4])
 
 
 RELATION = {
     'gank_deadline': _gank_rel,
     'respawn_seconds': _tps_rel(15, 0, 5),    # lea rax,[rax+rax*4] 뒤 창이 ×3
-    'lane_call_cap': _tps_rel(7, 1, 2),       # add rcx,rcx 뒤 창이 ×5
+    'lane_call_cap': _tps_rel(6, 1, 2),   # 0.8.0b rsi(구 rdi)       # add rcx,rcx 뒤 창이 ×5
 }
 # 음성 대조: 이전 버전 콜백 입력(0.7.2 에서 틀린 값). 0.7.2 에 입력이 바뀐 것은 0.7.1 값 · 그 밖은 0.7.0 값.
 MUTATE = {
@@ -229,14 +235,17 @@ MUTATE = {
     'wave_risk_divisor': lambda f, v: tdiv(s64(f.reg(14)), n(v, 1, 32)),
     'unseen_risk_divisor': lambda f, v: tdiv(s64(f.reg(12)), n(v, 1, 32)),
     'forward_credit_percent': lambda f, v: f.reg(14) * n(v, 0, 100) // 100,
-    'move_penalty_result': lambda f, v: f.reg(13) - n(v, 0, 1000),
+    'move_penalty_result_rsi': lambda f, v: f.reg(12) - n(v, 0, 1000),   # 0.7.4 값
     'gank_recheck': lambda f, v: tpsm(f.reg(15), v),
-    'lane_range_b': lambda f, v: f.reg(12) * (v + 2),
+    'lane_range_b': lambda f, v: f.reg(3) * (v + 2),   # 0.7.4 값
     'lane_range_c': lambda f, v: f.reg(7) * (v + 2),
-    'finish_seconds3': lambda f, v: f.reg(14) * n(v, 1, 30),
-    'finish_increment2': lambda f, v: f.reg(14) * (n(v, 1, 30) - 2),
-    'camp_survival_margin': lambda f, v: scale(f.mem(5, -0x20), n(v, 0, 300)),
-    'gank_deadline': lambda f, v: tpsm(f.mem(5, 0x130), v),   # 0.7.2 값
+    'finish_seconds3': lambda f, v: f.reg(15) * n(v, 1, 30),   # 0.7.4 값
+    'finish_increment2': lambda f, v: f.reg(15) * (n(v, 1, 30) - 2),
+    'camp_survival_margin': lambda f, v: scale(f.mem(5, -0x10), n(v, 0, 300)),
+    'gank_deadline': lambda f, v: tpsm(f.mem(5, 0x138), v),   # 0.7.4 값
+    'relocate_mid_result': lambda f, v: f.reg(2) + f.reg(1) + rel(v, 30000),   # 0.7.4 값
+    'lane_call_cap': lambda f, v: tpsm(f.mem2(7, 8, 0x12f8), v),   # 0.7.4 값
+    'trade_hp_divisor_rdx': lambda f, v: f.reg(1) // n(v, 1, 32),   # 0.7.4 값
     'combat_rsi_add': lambda f, v: f.reg(6) + n(v, 0, 1000),
 }
 

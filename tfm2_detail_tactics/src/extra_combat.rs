@@ -26,6 +26,14 @@ pub(crate) fn radius_square_minus_one(f: &Frame, v: i64) -> Option<u64> {
 pub(crate) fn trade_hp_divisor(f: &Frame, v: i64) -> Option<u64> {
     Some(f.reg(1)? / n(v, 1, 32)?)
 }
+/// 0.8.0b: 구 `shr rcx,2` 창이 둘로 갈림 — 117bec0 @117c5af `shr rdx,2`(옛 식 · 2타 갈래) (0.8.0b 창판정 G1).
+pub(crate) fn trade_hp_divisor_rdx(f: &Frame, v: i64) -> Option<u64> {
+    Some(f.reg(2)? / n(v, 1, 32)?)
+}
+/// 0.8.0b: 117af50 @117be0e `shr rax,2`(새 식 = 포탑 화력 합 + 최대HP/값 · 1타 갈래·막판 30초 창).
+pub(crate) fn trade_hp_divisor_rax(f: &Frame, v: i64) -> Option<u64> {
+    Some(f.reg(0)? / n(v, 1, 32)?)
+}
 pub(crate) fn heal_r8(f: &Frame, v: i64) -> Option<u64> {
     Some(f.reg(1)?.wrapping_add(f.reg(8)?.wrapping_mul(n(v, 0, 10)?)))
 }
@@ -108,11 +116,13 @@ pub(crate) fn relocate_self_far(_f: &Frame, v: i64) -> Option<u64> {
 }
 /// 0.7.0: lea rax,[rdx+rcx+0x7530] — 합 레지스터 rcx (0.6.5 = rsi).
 pub(crate) fn relocate_mid_result(f: &Frame, v: i64) -> Option<u64> {
-    Some(f.reg(2)?.wrapping_add(f.reg(1)?).wrapping_add(relocate_mid(f, v)?))
+    // 0.8.0b: f68d1d lea rax,[rdi+rdx+0x7530] — 합 rdi · 대상 rdx (0.7.x = rdx+rcx · 0.8.0b 창판정 G2)
+    Some(f.reg(7)?.wrapping_add(f.reg(2)?).wrapping_add(relocate_mid(f, v)?))
 }
 /// 0.7.0: lea rcx,[rdx+rcx+0x11170] — 합 레지스터 rcx (0.6.5 = rsi).
 pub(crate) fn relocate_outer_result(f: &Frame, v: i64) -> Option<u64> {
-    Some(f.reg(2)?.wrapping_add(f.reg(1)?).wrapping_add(relocate_outer(f, v)?))
+    // 0.8.0b: f68d25 lea rcx,[rdi+rdx+0x11170] — 합 rdi · 대상 rdx (0.8.0b 창판정 G2)
+    Some(f.reg(7)?.wrapping_add(f.reg(2)?).wrapping_add(relocate_outer(f, v)?))
 }
 pub(crate) fn candidate_move_budget(f: &Frame, v: i64) -> Option<u64> {
     // 동적 명령은 원래 LEA로 RCX=2M을 만들고 마지막 SUB로 뺀다.
@@ -133,4 +143,8 @@ pub(crate) fn move_penalty_negative(_f: &Frame, v: i64) -> Option<u64> {
 /// 0.7.2: 창 0x1010b66 `lea r13,[r12-6]` — 기준 점수 r12(0.7.1 = r13).
 pub(crate) fn move_penalty_result(f: &Frame, v: i64) -> Option<u64> {
     Some(f.reg(12)?.wrapping_sub(n(v, 0, 1_000)?))
+}
+/// 0.8.0b: 창 fa2d67 `lea rbx,[rsi-6]` — 점수가 rsi(구 r12) (0.8.0b 창판정 G1).
+pub(crate) fn move_penalty_result_rsi(f: &Frame, v: i64) -> Option<u64> {
+    Some(f.reg(6)?.wrapping_sub(n(v, 0, 1_000)?))
 }
