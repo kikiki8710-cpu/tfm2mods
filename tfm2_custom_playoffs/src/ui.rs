@@ -354,6 +354,8 @@ pub struct Editor {
     bridge: Arc<Mutex<Bridge>>,
     state: Arc<Mutex<State>>,
     handlers: Mutex<Vec<String>>,
+    /// ★v0.2.6 순위 화면 대진표
+    overlay: Mutex<crate::bracket::Overlay>,
 }
 
 impl Editor {
@@ -362,6 +364,7 @@ impl Editor {
             bridge,
             state: Default::default(),
             handlers: Default::default(),
+            overlay: Default::default(),
         }
     }
 }
@@ -1662,6 +1665,10 @@ fn choose(state: &mut State, field: Field, choice: Choice) {
     state.remember_change(previous);
 }
 
+pub(crate) fn mod_dir() -> Option<PathBuf> {
+    mod_directory()
+}
+
 fn mod_directory() -> Option<PathBuf> {
     use std::os::windows::ffi::OsStringExt;
     #[link(name = "kernel32")]
@@ -1898,6 +1905,11 @@ impl StableExtension for Editor {
         let frame = FRAME.fetch_add(1, Relaxed) + 1;
         crate::lang::poll(client, frame);
         let main = client.client_scene_kind() == Some(ClientSceneKindV1::Main);
+        if main {
+            let views = self.bridge.lock().unwrap_or_else(|error| error.into_inner()).brackets.clone();
+            let mut overlay = self.overlay.lock().unwrap_or_else(|error| error.into_inner());
+            crate::bracket::frame(client, &views, &mut overlay, crate::lang::gen());
+        }
         let options = main
             && client.ui_visible("pause_ui.option") == Some(true)
             && client.ui_visible(OPTIONS) == Some(true);

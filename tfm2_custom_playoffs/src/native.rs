@@ -48,6 +48,15 @@ pub struct Layout {
     /// 국제대회 우승·준우승 횟수 → 결승 칸 min(len,14)-1
     panel_cup: usize,
     panel_cup_bytes: [u8; 12],
+    // ★v0.2.6(12-03) 순위 화면 — RE 2026-12-03_0.8.0b_순위화면_빈화면.
+    /// rank_ui create 의 리그 플레이오프 len 로드 7바이트 mov reg,[rsi-0xb0] → min(len,8) (8칸 넘으면 노드 못 찾아 화면이 통째로 사라짐)
+    rank_len: usize,
+    rank_len_bytes: [u8; 7],
+    /// 동굴의 cmp reg,8 + mov reg32,8(레지스터가 버전마다 다름)
+    rank_clamp: [u8; 10],
+    /// rank_ui create 와 그 호출 지점(선택 항목 = 7번째 인자 · 0 = 모름 → 대진표 덮어 그리기 끔)
+    rank_create: usize,
+    rank_create_call: usize,
 }
 
 static LAYOUTS: [Layout; 2] = [
@@ -73,6 +82,10 @@ static LAYOUTS: [Layout; 2] = [
         panel_league_bytes: [0x48, 0x8b, 0x8f, 0x48, 0xff, 0xff, 0xff, 0x48, 0x8b, 0x5c, 0xc1, 0xf8],
         panel_cup: 0x245a727, // mov rdi,[rcx+rax*8-8]
         panel_cup_bytes: [0x49, 0x8b, 0x8f, 0x68, 0xff, 0xff, 0xff, 0x48, 0x8b, 0x7c, 0xc1, 0xf8],
+        rank_len: 0x354d43f, // in rank_ui create 0x354a430 — mov r15,[rsi-0xb0]
+        rank_len_bytes: [0x4c, 0x8b, 0xbe, 0x50, 0xff, 0xff, 0xff],
+        rank_clamp: [0x49, 0x83, 0xff, 0x08, 0x41, 0xbf, 0x08, 0, 0, 0], // cmp r15,8 · mov r15d,8
+        rank_create: 0x354a430, rank_create_call: 0xe25fc3, // 디스패처 0xe24d70 안
     },
     // 0.7.4 — 동결 표(MIG 스캔 제외)
     include!("layout_074.rs"),
@@ -653,15 +666,67 @@ fn rank_thunk(original: usize) -> Vec<u8> {
     code.extend_from_slice(&[0xff, 0xe0]); // jmp rax
     code
 }
+/// ★v0.2.6 순위 화면이 마지막으로 만들어진 선택 항목(rank_ui create 7번째 인자 16B: tag u8 @0 · id u64 @8).
+/// RANK_SELECTION_TAG = tag+1 (0 = 아직 없음). 리그 플레이오프 = tag 1 · id = LC id.
+static RANK_SELECTION_TAG: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+static RANK_SELECTION_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// 순위 화면의 현재 선택(tag, id). 썽크가 설치되지 않았으면(0.7.4 등) None.
+pub fn rank_selection() -> Option<(u8, usize)> {
+    use std::sync::atomic::Ordering::Relaxed;
+    let tag = RANK_SELECTION_TAG.load(Relaxed);
+    (tag != 0).then(|| ((tag - 1) as u8, RANK_SELECTION_ID.load(Relaxed) as usize))
+}
+
+extern "C" fn note_rank_selection(selection: usize) {
+    use std::sync::atomic::Ordering::Relaxed;
+    let _ = std::panic::catch_unwind(|| {
+        let (Some(head), Some(id)) = (read::<1>(selection), usize_at(selection.wrapping_add(8))) else { return };
+        RANK_SELECTION_ID.store(id as u64, Relaxed);
+        RANK_SELECTION_TAG.store(u32::from(head[0]) + 1, Relaxed);
+    });
+}
+
+/// rank_ui create 호출 지점용 썽크: 인자를 보존한 채 7번째 인자(진입 때 [rsp+0x38])를 note_rank_selection 에 넘기고 원래 함수로 점프.
+fn selection_thunk(original: usize) -> Vec<u8> {
+    let mut code = vec![
+        0x51, 0x52, 0x41, 0x50, 0x41, 0x51,             // push rcx/rdx/r8/r9
+        0x48, 0x83, 0xec, 0x28,                         // sub rsp,0x28 (그림자 · 16B 정렬)
+        0x48, 0x8b, 0x8c, 0x24, 0x80, 0x00, 0x00, 0x00, // mov rcx,[rsp+0x80]  (= 진입 rsp+0x38)
+        0x48, 0xb8,                                     // mov rax, note_rank_selection
+    ];
+    code.extend_from_slice(&(note_rank_selection as *const () as usize).to_le_bytes());
+    code.extend_from_slice(&[
+        0xff, 0xd0,                         // call rax
+        0x48, 0x83, 0xc4, 0x28,             // add rsp,0x28
+        0x41, 0x59, 0x41, 0x58, 0x5a, 0x59, // pop r9/r8/rdx/rcx
+        0x48, 0xb8,                         // mov rax, original
+    ]);
+    code.extend_from_slice(&original.to_le_bytes());
+    code.extend_from_slice(&[0xff, 0xe0]); // jmp rax
+    code
+}
+
+fn write_code(address: usize, data: &[u8]) -> bool {
+    unsafe {
+        let mut old = 0;
+        if VirtualProtect(address, data.len(), 0x40, &mut old) == 0 { return false; }
+        ptr::copy_nonoverlapping(data.as_ptr(), address as *mut u8, data.len());
+        FlushInstructionCache(GetCurrentProcess(), address, data.len());
+        VirtualProtect(address, data.len(), old, &mut old);
+        true
+    }
+}
+
 struct FinalPatch {
     page: usize,
-    /// (주소, 원래 5바이트)
-    sites: Vec<(usize, [u8; 5])>,
+    /// (주소, 원래 바이트)
+    sites: Vec<(usize, Vec<u8>)>,
 }
 
 static FINAL_PATCH: Mutex<Option<FinalPatch>> = Mutex::new(None);
 
-/// 결승 칸·순위 패치를 한 번 설치한다. 하나라도 바이트가 예상과 다르면 아무것도 바꾸지 않는다.
+/// 결승 칸·순위·순위 화면 패치를 한 번 설치한다. 하나라도 바이트가 예상과 다르면 아무것도 바꾸지 않는다.
 pub fn install_final_patches() -> Result<(), String> {
     let mut guard = FINAL_PATCH.lock().unwrap_or_else(|error| error.into_inner());
     if guard.is_some() {
@@ -695,20 +760,31 @@ pub fn install_final_patches() -> Result<(), String> {
             return Err(error());
         }
     }
+    // 순위 화면: len 로드 7바이트(앞 3바이트 = add rsi,r9) · create 호출 지점(있으면)
+    if read::<7>(base + l.rank_len) != Some(l.rank_len_bytes) || read::<3>(base + l.rank_len - 3) != Some([0x4c, 0x01, 0xce]) {
+        return Err(error());
+    }
+    let selection_hook = l.rank_create_call != 0;
+    if selection_hook && !calls_to(l.rank_create, &[l.rank_create_call]) {
+        return Err(error());
+    }
     // ② 동굴·썽크를 한 페이지에 조립
     let page = alloc_near(base, l).ok_or_else(error)?;
     let mut code: Vec<u8> = vec![];
-    let mut sites: Vec<(usize, [u8; 5])> = vec![];
-    let cave = |code: &mut Vec<u8>, site: usize, body: &[u8]| -> Option<[u8; 5]> {
+    let mut sites: Vec<(usize, Vec<u8>)> = vec![];
+    // site 의 insn_len 바이트를 `jmp 동굴`(+nop)로 덮고, 동굴 = body + `jmp site+insn_len`
+    let cave = |code: &mut Vec<u8>, site: usize, insn_len: usize, body: &[u8]| -> Option<Vec<u8>> {
         let start = page + code.len();
         code.extend_from_slice(body);
-        let back = rel32(page + code.len() + 5, base + site + 5)?;
+        let back = rel32(page + code.len() + 5, base + site + insn_len)?;
         code.push(0xe9);
         code.extend_from_slice(&back);
         let jump = rel32(base + site + 5, start)?;
-        Some([0xe9, jump[0], jump[1], jump[2], jump[3]])
+        let mut patch = vec![0xe9, jump[0], jump[1], jump[2], jump[3]];
+        patch.resize(insn_len, 0x90);
+        Some(patch)
     };
-    let mut planned: Vec<(usize, [u8; 5])> = vec![];
+    let mut planned: Vec<(usize, Vec<u8>)> = vec![];
     // 리그: rcx=len rdx=ptr → rcx = ptr[min(len-1,7)] (r8 = scratch)
     let league_body = [0x4c, 0x8d, 0x41, 0xff, 0x49, 0x83, 0xf8, 0x07, 0x76, 0x06, 0x41, 0xb8, 0x07, 0, 0, 0, 0x4a, 0x8b, 0x0c, 0xc2];
     // 국제대회: rcx=len rdx=ptr → rcx = ptr[min(len,14)-1]
@@ -721,11 +797,16 @@ pub fn install_final_patches() -> Result<(), String> {
     // 수상 기록 패널 국제대회: rax=len rcx=ptr → <출력> = ptr[min(len,14)-1] (원래 명령 그대로 재사용)
     let ci = &l.panel_cup_bytes[7..];
     let panel_cup_body = [0x48, 0x83, 0xf8, 0x0e, 0x76, 0x05, 0xb8, 0x0e, 0, 0, 0, ci[0], ci[1], ci[2], ci[3], ci[4]];
-    for (site, body) in [
-        (l.league_last, &league_body[..]), (l.cup_last, &cup_body[..]), (l.season_last, &season_body[..]),
-        (l.panel_league, &panel_league_body[..]), (l.panel_cup, &panel_cup_body[..]),
+    // 순위 화면: 원래 len 로드 + `cmp reg,8; jbe +6; mov reg32,8` → 8칸 넘는 대진도 화면을 만든다(모드가 덮어 그림)
+    let c = l.rank_clamp;
+    let mut rank_body = l.rank_len_bytes.to_vec();
+    rank_body.extend_from_slice(&[c[0], c[1], c[2], c[3], 0x76, 0x06, c[4], c[5], c[6], c[7], c[8], c[9]]);
+    for (site, insn_len, body) in [
+        (l.league_last, 5, &league_body[..]), (l.cup_last, 5, &cup_body[..]), (l.season_last, 5, &season_body[..]),
+        (l.panel_league, 5, &panel_league_body[..]), (l.panel_cup, 5, &panel_cup_body[..]),
+        (l.rank_len, 7, &rank_body[..]),
     ] {
-        let patch = cave(&mut code, site, body).ok_or_else(error)?;
+        let patch = cave(&mut code, site, insn_len, body).ok_or_else(error)?;
         planned.push((site, patch));
     }
     for (target, calls) in [(l.rank_core, l.rank_core_calls), (l.rank_view, l.rank_view_calls)] {
@@ -734,8 +815,15 @@ pub fn install_final_patches() -> Result<(), String> {
         code.extend(rank_thunk(base + target));
         for &site in calls {
             let rel = rel32(base + site + 5, start).ok_or_else(error)?;
-            planned.push((site, [0xe8, rel[0], rel[1], rel[2], rel[3]]));
+            planned.push((site, vec![0xe8, rel[0], rel[1], rel[2], rel[3]]));
         }
+    }
+    if selection_hook {
+        while code.len() % 16 != 0 { code.push(0xcc); }
+        let start = page + code.len();
+        code.extend(selection_thunk(base + l.rank_create));
+        let rel = rel32(base + l.rank_create_call + 5, start).ok_or_else(error)?;
+        planned.push((l.rank_create_call, vec![0xe8, rel[0], rel[1], rel[2], rel[3]]));
     }
     let mut old = 0;
     let executable = code.len() <= 4096 && unsafe {
@@ -751,9 +839,11 @@ pub fn install_final_patches() -> Result<(), String> {
     // ③ 지점 덮어쓰기(실패하면 덮은 것을 되돌린다)
     for (site, patch) in planned {
         let address = base + site;
-        let original = read::<5>(address).ok_or_else(error)?;
-        if !write_call(address, patch) {
-            for &(done, bytes) in sites.iter().rev() { write_call(done, bytes); }
+        let mut original = vec![0u8; patch.len()];
+        let mut got = 0;
+        let ok = unsafe { ReadProcessMemory(GetCurrentProcess(), address, original.as_mut_ptr().cast(), patch.len(), &mut got) } != 0;
+        if !ok || got != patch.len() || !write_code(address, &patch) {
+            for (done, bytes) in sites.iter().rev() { write_code(*done, bytes); }
             unsafe { VirtualFree(page, 0, 0x8000); }
             return Err(error());
         }
@@ -766,7 +856,7 @@ pub fn install_final_patches() -> Result<(), String> {
 pub fn unload_final_patches() {
     let mut guard = FINAL_PATCH.lock().unwrap_or_else(|error| error.into_inner());
     if let Some(patch) = guard.as_ref() {
-        if patch.sites.iter().rev().all(|&(site, bytes)| write_call(site, bytes)) {
+        if patch.sites.iter().rev().all(|(site, bytes)| write_code(*site, bytes)) {
             unsafe { VirtualFree(patch.page, 0, 0x8000); }
             *guard = None;
         }

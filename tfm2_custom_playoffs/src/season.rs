@@ -755,6 +755,156 @@ fn match_orders(plan: &Plan) -> BTreeMap<Id, usize> {
     lead.chain(knockout).collect()
 }
 
+/// ★v0.2.6(12-03) 순위 화면 대진표 — 모드가 바꾼 리그의 **현재 시즌**(리그 competitions 의 마지막)마다 하나.
+pub(crate) fn bracket_views(ctx: &StableServerCtx<'_>) -> Vec<crate::bracket::View> {
+    // 리그마다 현재 시즌(competitions 의 마지막)만 — 순위 화면은 현재 시즌을 보여 준다
+    let mut current = BTreeSet::new();
+    for id in ctx.record_ids(Kind::League) {
+        let Ok(record) = get::<Value>(ctx, Kind::League, id, "") else { continue };
+        if let Some(last) = record.get("competitions").and_then(Value::as_array).and_then(|c| c.last()).and_then(Value::as_u64) {
+            current.insert(last as Id);
+        }
+    }
+    let today = Game::open(ctx).ok().and_then(|game| game.date()).map(Day::native);
+    let mut views = vec![];
+    for key in ctx.save_keys().iter().filter(|key| key.starts_with(PLAN_PREFIX)) {
+        let Some(plan) = ctx.save_get_string(key).and_then(|s| serde_json::from_str::<Plan>(&s).ok()) else { continue };
+        if !current.contains(&plan.competition) {
+            continue;
+        }
+        if plan.cup {
+            continue;
+        }
+        if let Ok(view) = bracket_view(ctx, &plan, today) {
+            views.push(view);
+        }
+    }
+    views
+}
+
+/// 끝난 경기의 (team1 쪽 팀, team2 쪽 팀, team1 점수, team2 점수, 승자)
+fn match_result(record: &Match) -> Option<(Id, Id, u8, u8, Id)> {
+    let end = record.running_state.get("End")?;
+    let number = |name: &str| end.get(name).and_then(Value::as_u64);
+    let (winner, loser) = (number("winner")? as Id, number("loser")? as Id);
+    let (a, b) = (number("team1_score").unwrap_or(0) as u8, number("team2_score").unwrap_or(0) as u8);
+    let (first, second) = if a > b { (winner, loser) } else { (loser, winner) };
+    Some((first, second, a, b, winner))
+}
+
+fn bracket_view(
+    ctx: &StableServerCtx<'_>, plan: &Plan, today: Option<Day>,
+) -> Result<crate::bracket::View, Error> {
+    use crate::bracket::{Column, Game as Cell, Side, View};
+    let chronological: Vec<Id> = plan.lead.iter().flatten().chain(&plan.knockout).copied().collect();
+    let number: BTreeMap<Id, usize> = chronological.iter().enumerate().map(|(i, &id)| (id, i + 1)).collect();
+    let mut records = BTreeMap::new();
+    for &id in &chronological {
+        records.insert(id, load_match(ctx, id)?.0);
+    }
+    // 플레이오프가 시작됐으면 정규시즌 순위는 끝난 것 — 그때부터 「정규 N위」 자리에 팀 이름을 보인다(모드 근사 순위).
+    let started = today.is_some_and(|today| records.values().any(|m| Day::read(&m.date).is_some_and(|day| day <= today)));
+    let regular = if started { crate::tournament::regular_positions(ctx, plan.competition).unwrap_or_default() } else { vec![] };
+    let logo = |team: Id| get::<String>(ctx, Kind::Team, team, "logo").ok();
+    let won_by = |id: Id, winner: bool| -> Option<Id> {
+        let (a, b, _, _, w) = match_result(records.get(&id)?)?;
+        Some(if winner { w } else if a == w { b } else { a })
+    };
+    let lead_count = plan.lead.iter().map(Vec::len).sum::<usize>();
+    let bracket = &plan.format.bracket().matches;
+    let final_index = chronological.len() - 1;
+    let mut games = vec![];
+    for (index, &id) in chronological.iter().enumerate() {
+        let record = &records[&id];
+        let fixture = index.checked_sub(lead_count).and_then(|k| bracket.get(k));
+        let source_caption = |slot: &Value, t: usize| -> (Option<Id>, String) {
+            let caption_of = |n: usize, winner: bool| if winner {
+                crate::tr!("{n}경기 승자", "Winner of match {n}")
+            } else {
+                crate::tr!("{n}경기 패자", "Loser of match {n}")
+            };
+            if let Some(team) = slot.get("Normal").and_then(Value::as_u64) {
+                return (Some(team as Id), String::new());
+            }
+            for (key, winner) in [("WinnerOf", true), ("LoserOf", false)] {
+                if let Some(from) = slot.get(key).and_then(Value::as_u64) {
+                    let from = from as Id;
+                    if let Some(&n) = number.get(&from) {
+                        return (won_by(from, winner), caption_of(n, winner));
+                    }
+                }
+            }
+            if let Some(rank) = slot.get("CompetitionRank").and_then(Value::as_array).and_then(|a| a.get(1)).and_then(Value::as_u64) {
+                let team = regular.get(rank as usize - 1).copied();
+                return (team, crate::tr!("정규 {rank}위", "Regular #{rank}"));
+            }
+            // 아직 안 채워진 자리(조별·스위스 뒤 녹아웃): 대진 규칙의 자리로 설명한다
+            match fixture.map(|f| f.slots[t]) {
+                Some(Slot::Seed(seed)) => (None, crate::tr!("{seed}번 시드", "Seed {seed}")),
+                Some(Slot::Winner(from)) => (None, caption_of(lead_count + from, true)),
+                Some(Slot::Loser(from)) => (None, caption_of(lead_count + from, false)),
+                None => (None, crate::lang::l("미정", "TBD").to_string()),
+            }
+        };
+        let result = match_result(record);
+        let mut sides: [Side; 2] = Default::default();
+        for (t, slot) in [&record.team1, &record.team2].into_iter().enumerate() {
+            let (mut team, caption) = source_caption(slot, t);
+            let mut score = None;
+            let mut won = false;
+            if let Some((first, second, a, b, winner)) = result {
+                let (side_team, side_score) = if t == 0 { (first, a) } else { (second, b) };
+                team = Some(side_team);
+                score = Some(side_score);
+                won = side_team == winner;
+            }
+            sides[t] = Side { logo: team.and_then(logo), team, caption, score, won };
+        }
+        let feeds = match fixture {
+            Some(f) => f.slots.map(|slot| match slot {
+                Slot::Winner(from) | Slot::Loser(from) => Some(lead_count + from - 1),
+                Slot::Seed(_) => None,
+            }),
+            None => [None, None],
+        };
+        let n = index + 1;
+        let label = if index == final_index && fixture.is_some() {
+            crate::lang::l("결승전", "Final").to_string()
+        } else {
+            crate::tr!("{n}경기", "Match {n}")
+        };
+        games.push(Cell { label, sides, feeds });
+    }
+    let stage = match &plan.format {
+        Format::Swiss { .. } => crate::lang::l("스위스", "Swiss"),
+        Format::Groups { .. } => crate::lang::l("조별", "Groups"),
+        Format::Knockout { .. } => "",
+    };
+    let mut columns = vec![];
+    let mut start = 0;
+    for (i, round) in plan.lead.iter().enumerate() {
+        let r = i + 1;
+        columns.push(Column { title: crate::tr!("{stage} {r}R", "{stage} R{r}"), games: (start..start + round.len()).collect() });
+        start += round.len();
+    }
+    let rounds = plan.format.bracket().rounds();
+    for r in 1..=rounds {
+        let games: Vec<usize> = bracket.iter().enumerate()
+            .filter(|(_, f)| usize::from(f.round) == r)
+            .map(|(k, _)| lead_count + k)
+            .collect();
+        let title = if r == rounds {
+            crate::lang::l("결승", "Final").to_string()
+        } else if lead_count > 0 {
+            crate::tr!("녹아웃 {r}R", "Knockout R{r}")
+        } else {
+            format!("Round {r}")
+        };
+        columns.push(Column { title, games });
+    }
+    Ok(View { competition: plan.competition, games, columns })
+}
+
 /// 바뀐 리그 플레이오프의 최종 순위(stable 레코드로 계산 · 단위 검증용). 경기가 하나라도 안 끝났으면 None.
 #[cfg(test)]
 fn placement(ctx: &StableServerCtx<'_>, plan: &Plan, regular: &[Id]) -> Result<Option<Vec<Id>>, Error> {
@@ -1070,6 +1220,47 @@ mod tests {
             // 늘 상위 시드가 이기면 최종 순위 = 정규시즌 순위
             assert_eq!(placed, regular, "{}", preset.label());
         }
+    }
+
+    #[test]
+    fn bracket_view_follows_rounds_feeds_and_results() {
+        crate::lang::set_ko(true);
+        let (mut records, plan) = simulated(Preset::Knockout6.format());
+        let mut view = None;
+        records.context(|ctx| view = Some(bracket_view(ctx, &plan, None).unwrap()));
+        let view = view.unwrap();
+        assert_eq!(view.games.len(), 5);
+        assert_eq!(view.columns.iter().map(|c| c.games.len()).collect::<Vec<_>>(), [2, 2, 1]);
+        assert_eq!(view.columns.last().unwrap().title, "결승");
+        assert_eq!(view.games[4].label, "결승전");
+        // 경기 전: 결승 자리는 「N경기 승자」, 선 = 준결승 두 칸
+        assert_eq!(view.games[4].feeds, [Some(2), Some(3)]);
+        assert_eq!(view.games[4].sides[0].team, None);
+        assert_eq!(view.games[4].sides[0].caption, "3경기 승자");
+        play_out(&mut records, &plan);
+        let mut view = None;
+        records.context(|ctx| view = Some(bracket_view(ctx, &plan, None).unwrap()));
+        let final_game = &view.unwrap().games[4];
+        let teams: Vec<_> = final_game.sides.iter().map(|s| (s.team, s.won)).collect();
+        assert!(teams.contains(&(Some(101), true)) && teams.contains(&(Some(102), false)), "{teams:?}");
+    }
+
+    #[test]
+    fn swiss_bracket_view_has_stage_columns_before_the_knockout() {
+        crate::lang::set_ko(true);
+        let (mut records, plan) = simulated(Preset::Swiss8.format());
+        let mut view = None;
+        records.context(|ctx| view = Some(bracket_view(ctx, &plan, None).unwrap()));
+        let view = view.unwrap();
+        let titles: Vec<_> = view.columns.iter().map(|c| c.title.as_str()).collect();
+        assert_eq!(titles[0], "스위스 1R");
+        assert_eq!(*titles.last().unwrap(), "결승");
+        assert_eq!(view.games.len(), plan.lead.iter().map(Vec::len).sum::<usize>() + plan.knockout.len());
+        // 녹아웃 첫 경기 자리는 아직 「N번 시드」
+        let first_knockout = plan.lead.iter().map(Vec::len).sum::<usize>();
+        assert!(view.games[first_knockout].sides[0].caption.ends_with("번 시드"), "{:?}", view.games[first_knockout].sides[0]);
+        let l = crate::bracket::layout(&view);
+        assert!(l.boxes.iter().all(|&(x, y)| x >= 0 && y >= 0 && y + l.box_h <= crate::bracket::DATA_H));
     }
 
     #[test]

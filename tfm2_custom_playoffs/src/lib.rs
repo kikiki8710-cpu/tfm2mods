@@ -1,5 +1,6 @@
 #[macro_use]
 mod lang;
+mod bracket;
 mod format;
 mod native;
 mod season;
@@ -17,6 +18,8 @@ use std::sync::{Arc, Mutex};
 const MOD_ID: &str = "tfm2_custom_playoffs";
 const COMMAND: &str = "apply_custom_playoffs";
 const LIST_COMMAND: &str = "list_custom_playoff_leagues";
+/// ★v0.2.6 순위 화면 대진표 새로 고침(진행 콜백은 시간이 흘러야 도니, 화면을 열 때·보는 동안 클라이언트가 요청)
+pub(crate) const BRACKET_COMMAND: &str = "refresh_custom_playoff_brackets";
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Target {
@@ -206,6 +209,8 @@ struct Bridge {
     reply: Option<(Target, Result<String, String>)>,
     catalog: Option<Vec<Competition>>,
     progression_error: Option<String>,
+    /// ★v0.2.6 순위 화면 대진표(서버 진행 콜백이 채움 · 같은 프로세스 브리지)
+    brackets: Vec<bracket::View>,
 }
 
 struct Server(Arc<Mutex<Bridge>>);
@@ -218,10 +223,12 @@ impl Server {
             .and(season::refresh(ctx))
             .err();
         season::publish_rankings(ctx);
+        let brackets = season::bracket_views(ctx);
         self.0
             .lock()
             .unwrap_or_else(|error| error.into_inner())
             .progression_error = result;
+        self.0.lock().unwrap_or_else(|error| error.into_inner()).brackets = brackets;
     }
 }
 
@@ -256,6 +263,11 @@ impl StableServerExtension for Server {
             cmd.sender_team_id
                 .or_else(|| cmd.sender_player_id.and_then(|id| ctx.player_team_id(id)))
         };
+        if cmd.command == BRACKET_COMMAND {
+            let brackets = season::bracket_views(ctx);
+            self.0.lock().unwrap_or_else(|error| error.into_inner()).brackets = brackets;
+            return CommandResultV1::Handled;
+        }
         if cmd.command == LIST_COMMAND {
             let roster = catalog(ctx, player_team());
             self.0
@@ -285,9 +297,14 @@ impl StableServerExtension for Server {
                 }
             };
             let refreshed = result.is_ok().then(|| catalog(ctx, team));
+            // ★v0.2.6 적용 직후에도 순위 화면 대진표가 바로 보이게(진행 콜백은 시간이 흘러야 돈다)
+            let brackets = result.is_ok().then(|| season::bracket_views(ctx));
             let mut bridge = self.0.lock().unwrap_or_else(|error| error.into_inner());
             if refreshed.is_some() {
                 bridge.catalog = refreshed;
+            }
+            if let Some(brackets) = brackets {
+                bridge.brackets = brackets;
             }
             bridge.reply = Some((request.target, result));
         }
