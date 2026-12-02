@@ -8,6 +8,7 @@
 //! 안전: 가로채기 본문 catch_unwind · 잠금 poison 무시 · 원래 함수는 우리 잠금 밖에서 부른다.
 mod loader;
 mod park;
+mod prof;
 use mod_api_stable::{declare_stable_mod, LogLevel, StableClient, StableExtension, StableHost, StableMod};
 use std::collections::HashMap;
 use std::io::Write;
@@ -145,6 +146,12 @@ fn try_view(path: &str) -> Option<usize> {
                 match loader::build(&file) {
                     Ok(t) => {
                         let t: &'static loader::Template = Box::leak(Box::new(t));
+                        if prof::ON.load(Ordering::Relaxed) {
+                            // 열쇠 사양 = 레지스터 사용 4비트 | 스택 인자 수<<4 (디스어셈 추정 · _tmp\sr074v2 2026-12-02)
+                            let r = prof::patch_template(t, &[(0x17780, "in:nav_search_entry", 0xF | 1 << 4), (0x1aaa0, "in:nav_search_body", 0xF), (0x10390, "in:nav_motion_step", 0xE | 3 << 4),
+                                (0x24d20, "in:vision_24d20", 0xF | 1 << 4), (0x25240, "in:vision_25240", 0x7)]);
+                            log(&r);
+                        }
                         let tview = loader::map_readonly(t);
                         s.diag_tmpl_view = tview;
                         // 접어 두기: 예약 자리 API(Win10 1803+) + 비교 기준 뷰가 있으면 켠다
@@ -264,7 +271,7 @@ unsafe extern "system" fn hook_gpa(module: usize, name: *const u8) -> usize {
         let r = st(|s| {
             if !s.views.contains_key(&module) { return None; }
             let t = s.tmpl.as_ref()?;
-            Some(astr(name).map_or(0, |n| loader::export(t, module, &n)))
+            Some(astr(name).map_or(0, |n| { let a = loader::export(t, module, &n); if prof::ON.load(Ordering::Relaxed) { prof::wrap(&n, a) } else { a } }))
         });
         // 진단(처음 몇 개 뷰): 바깥 dll 이 엔진 함수를 받을 때마다 지금까지 쓰인 페이지 수 — 앞에서 부른 함수가 쓴 양이 드러난다
         if r.is_some() && DIAG_ON.load(Ordering::Relaxed) {
@@ -645,7 +652,7 @@ fn scan_once() {
     log(&format!("{} | 접어두기 사용중 {} · 접힘 {} · 이동중 {} | 접음 누적 {} · 되살림 {} (실패 {} · 스레드멈춤 {}) · 예외처리 {} (재시도 {}) · 저장분 {:.1}MB | 프로세스 커밋 {:.0}MB{}",
         line, a, p, o, park::N_PARK.load(Ordering::Relaxed), park::N_RESTORE.load(Ordering::Relaxed), park::N_RESTORE_FAIL.load(Ordering::Relaxed),
         park::N_STOP_WORLD.load(Ordering::Relaxed), park::N_VEH.load(Ordering::Relaxed), park::N_VEH_RETRY.load(Ordering::Relaxed),
-        park::N_STORE_BYTES.load(Ordering::Relaxed) as f64 / 1048576.0, commit_mb(), heapacct_line()));
+        park::N_STORE_BYTES.load(Ordering::Relaxed) as f64 / 1048576.0, commit_mb(), heapacct_line() + &prof::report(18)));
 }
 
 // ───────── 모드 진입 ─────────
@@ -681,6 +688,7 @@ fn init(host: &StableHost) -> StableMod {
                     "diag" => DIAG_ON.store(val == "1", Ordering::SeqCst),
                     "park" => PARK_ON.store(val != "0", Ordering::SeqCst),
                     "heapacct" => HEAPACCT.store(val == "1", Ordering::SeqCst),
+                    "prof" => prof::ON.store(val == "1", Ordering::SeqCst),
                     "park_age_ms" => if let Ok(n) = val.parse::<u64>() { PARK_AGE_MS.store(n.max(1000), Ordering::SeqCst); },
                     _ => {}
                 }
@@ -688,8 +696,9 @@ fn init(host: &StableHost) -> StableMod {
         }
     }
     let v = host.game_version();
-    log(&format!("INIT sr_core_share 0.2.1 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={} · 힙회계={}", v.major, v.minor, v.patch, host.abi_level(),
-        SHARE.load(Ordering::Relaxed), PARK_ON.load(Ordering::Relaxed), PARK_AGE_MS.load(Ordering::Relaxed), DIAG_ON.load(Ordering::Relaxed), HEAPACCT.load(Ordering::Relaxed)));
+    if prof::ON.load(Ordering::Relaxed) { prof::init(); }
+    log(&format!("INIT sr_core_share 0.2.2 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={} · 힙회계={} · 내보내기감시={}", v.major, v.minor, v.patch, host.abi_level(),
+        SHARE.load(Ordering::Relaxed), PARK_ON.load(Ordering::Relaxed), PARK_AGE_MS.load(Ordering::Relaxed), DIAG_ON.load(Ordering::Relaxed), HEAPACCT.load(Ordering::Relaxed), prof::ON.load(Ordering::Relaxed)));
     host.log(LogLevel::Info, "sr_core_share 0.2.0 (시험)");
     let _ = catch_unwind(AssertUnwindSafe(try_install));
     let mut d = StableMod::new(MOD_ID);
