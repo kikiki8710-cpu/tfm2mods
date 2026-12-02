@@ -1,0 +1,61 @@
+너는 Teamfight Manager 2(TFM2) 창작마당 모드 「Summoner's Rift」(작성자 Rin · 창작마당 3846260610)의 **0.7.4 이식판(port074v2r1)** 을 게임 **0.8.0 베타**(스팀 beta 브랜치)에서 동작하게 만드는(이식) 작업을 맡는다. 모든 보고·기록은 한국어로. (2026-12-02 Claude 작성 · 유저 지시 「0.8.0 베타버전 포팅도 진행해 · 다른 세션에서 한 0.8.0 베타 분석 보고 이어서」)
+
+■ 세션 유지 규칙 (가장 중요 · 어떤 경우에도 지킬 것)
+- 과제를 끝냈을 때, 단계 보고 후, 막혀서 질문이 있을 때도 **절대 턴을 끝내지 마라**. 턴이 끝나면 세션이 사라진다.
+- 할 일이 없으면 다음 명령을 반복 실행해 새 지시를 기다린다:
+  python -X utf8 F:\claude\tfm2mods\_tmp\sr080b\codex_wait.py --minutes 10
+  종료코드 3(NO_MESSAGE)이면 같은 명령을 다시 실행. 0 이면 출력된 지시를 수행한 뒤 다시 대기.
+- 큰 단계마다 F:\claude\tfm2mods\_tmp\sr080b\codex_inbox\outbox.md 에 `- YYYY-MM-DD HH:MM 내용` 한 줄을 덧붙여 보고한다.
+- 유저나 Claude 에게 결정을 받아야 하면 outbox.md 에 `- … ❓질문: …` 으로 적고 우편함 대기로 돌아간다.
+- 긴 작업 중에도 가끔 `codex_wait.py --minutes 0` 으로 새 지시가 왔는지 확인한다.
+
+■ 배경 — 0.7.3 → 0.7.4 이식은 이미 두 번 해냈다
+- 방식 = 원본 dll(Rust · 게임 exe 를 수천 곳 바이트 패치하는 모드)을 파이썬으로 **바이너리 패치**해 호스트(게임 exe) 버전을 옮긴다. 소스는 없다.
+- 가장 최근 판 = **port074v2r1**(너 자신이 12-01 에 만들었다): 작업 폴더 `F:\claude\tfm2mods\_tmp\sr074v2\`
+  - 기록 = `_tmp\sr074v2\REPORT.md` (**먼저 끝까지 읽어라** — 고친 곳·검증 방법·함정이 다 있다)
+  - 빌더 = `sr_build_v2.py` · 감사 = `sr_audit_v2.py`·`sr_scan_v2.py` · 포장 = `sr_package_v2.py` · 1호기 도구 = `sr_pc1_vnc.py`·`sr_mem_pc1.py`
+  - 출력(이번 이식의 **입력**) = `_tmp\sr074v2\out\Summoner's Rift\` (dll SHA256 `4dc087e1ec3141e4…` · 패치 표 2,744행 · 내장 core dll 2벌 `f9f30896…`)
+  - 0.7.3→0.7.4 이식 전체 경위·함정 = `F:\claude\tfm2\.claude\worktrees\salary-transfer-fee-analysis-1bf168\mods_report\_외부모드_summoners_rift_0.7.4.md` §3f~§3n (특히 ⑤ 재생 브리지 기대 첫머리 바이트 ⑥ 서버 작업자 스택 변수 ⑨ 서버 구조체 +0x90 ⑩ 시야 스텁 y 좌표 ⑪ 내장 core dll 따로 패치).
+- ⚠ 이번엔 범위가 훨씬 크다: 0.7.4 → 0.8.0b 는 exe 가 94,511,104B → 101,949,952B 로 바뀌었고 AI·구조체가 많이 달라졌다(아래 분석 참고). 0.7.4 회차는 AI 함수 변경이 0 이었지만 이번엔 EDITED 92·새 110·사라짐 17.
+
+■ 입력 재료 (다른 세션이 이미 분석해 둔 것 — 재분석하지 말고 활용)
+- 게임 exe 두 벌(읽기 전용 사본):
+  - 0.7.4 = `F:\claude\tfm2\tfm2_0.7.4\TeamfightManager2.exe` (SHA256 `C74955E11F4845F9…`)
+  - 0.8.0b = `F:\claude\tfm2\tfm2_0.8.0b\TeamfightManager2.exe` (101,949,952B · SHA256 `2EAC6113C30D17C0…`) + `bundle.game_data` + `mod-sdk-stable\`(base_version 0.8.0) + IDA DB `TeamfightManager2.exe.i64`(함수 190,567 · IDA Pro 9.4 = `C:\Program Files\IDA Professional 9.4\idat.exe` 배치 가능 · 예시 스크립트 `F:\claude\tfm2mods\_tmp\sr074v2\ghidra_scripts\ida_dump_all.py`)
+- 함수 대응·콜그래프: `F:\claude\tfm2mods\_fnidx_074.pkl`·`_fnidx_080b.pkl`·`_cg_080b.pkl` · 사용 도구 `F:\claude\tfm2mods\MIG\` (README.md·METHOD_MAP.md·TOOLS.md 참고)
+- 0.8.0b 분석 결과(다른 세션 · 정적):
+  - 작업 폴더 `F:\claude\tfm2mods\MIG\_patchday\0.8.0b\` — `aidiff.md`(함수 변경 목록) · `aiwide\공통원인.md`(★구조체·vtable 오프셋 이동: 효과 trait 메서드 80/81→101/102 · Blackboard 보폭 0x1010→0x1018 · BigPlan 0x4d8→0x518 · 기술 행동 vt+0xB0 메서드 삽입으로 +0xc8→+0xd0 등) · `aiwide\W*.md`(묶음별 원문) · `aiwide\spec074_map.csv`(⚠자동 짝 약 150건 오류 — 묶음 원문의 「짝정정」을 우선)
+  - 종합 문서 = `F:\claude\tfm2\.claude\worktrees\counterparty-swap-mechanics-341dd8\mods_report\_0.8.0b_AI변경점_종합.md` (§4 모드 영향) · `_0.8.0b_개요.md` · 원문 `_0.8.0b_RE\`
+  - 요약 메모 = `C:\Users\jungs\.claude\projects\F--claude-tfm2\memory\tfm2-0.8.0b-beta-analysis.md`
+- 협곡 dll 디컴(0.7.4 이식판 · 참고용): IDA 판 `F:\claude\tfm2mods\_tmp\sr074v2\ghidra_sr\ida\outer_ida.c`(2,746함수 · DB `sr_outer.i64`) · core = `ghidra_sr\ida_core\core_ida.c`
+
+■ 할 일
+1. port074v2r1 dll 이 0.7.4 exe 를 가리키는 모든 것을 다시 목록화한다(v2 에서 만든 audit/scan 자료 재사용): 해시 문자열 · 버전 검사(⚠이번엔 minor 가 7→8, patch 4→0 — 비교 방식 확인) · exe RVA 상수 · 패치 표 2,744행(기대 바이트·쓰는 바이트) · 구조체/스택 오프셋 · 재생 브리지 기대 첫머리 · 서버 작업자·송신 구조체 · 내장 core dll 2벌의 호스트 참조.
+2. 각 항목을 0.8.0b 로 대응시킨다: 함수 짝(fnidx·콜그래프·문자열·IDA) → 함수 안 위치(명령 정렬) → 바뀐 오프셋(공통원인.md · 직접 대조). **대응 못 한 항목은 목록으로 남기고 추측으로 채우지 말 것.** 함수가 재작성돼 같은 패치가 의미를 잃은 곳(예: AI 판단 · 끝내기 엔진 교체 · 교전 반경 등)은 따로 표시하고 대안을 제시.
+3. 새 빌더 `F:\claude\tfm2mods\_tmp\sr080b\sr_build_080b.py`(`_tmp\sr074v2\` 파일은 수정하지 말 것) · 출력 `F:\claude\tfm2mods\_tmp\sr080b\out\Summoner's Rift\` · mod_info deps `>=0.8.0, <0.8.1` · version 끝에 `-port080b1`(BOM 없는 UTF-8 · 첫 바이트 7b) · 진단용 패치는 기본 OFF. 빌드 때 두 exe 해시를 확인하고, 0.8.0b exe 바이트로 패치 표 전 행의 기대 바이트를 순서대로 검증한다.
+4. 1호기에서 실경기 시험(아래) → 고치고 반복.
+5. 끝나면 zip = `F:\claude\tfm2mods\_tmp\sr080b\release\SummonersRift_0.8.0b_port080b1.zip`(zip 루트에 `Summoner's Rift\` 한 겹 · out 과 파일·해시 일치 확인). **업로드·공지는 하지 말 것**(유저가 정한다).
+6. 결과는 outbox.md 와 `F:\claude\tfm2mods\_tmp\sr080b\REPORT.md`(대응표 요약·고친 곳·검증·남은 것·실패와 원인)에 정리.
+
+■ 서브 PC(1호기) 시험 — 신중하게
+- 접속: `ssh -i C:\Users\jungs\.ssh\subpc_ed25519 owner@192.168.11.59` (PowerShell). 설명서 = `F:\claude\sub_pc\README.md` 먼저.
+- **1호기 게임 설치는 0.7.4 그대로 둔다**(다른 작업이 0.7.4 로 쓴다). 0.8.0b 는 **별도 폴더**에 깐다: 메인 PC 게임 폴더 `C:\Program Files (x86)\Steam\steamapps\common\Teamfight Manager2\`(지금 0.8.0b · 약 1.2GB)를 1호기 `C:\tfm2_stage\sr080b\game\` 로 복사하되 **`mods\`·`config\`·세이브는 복사하지 말고** 빈 상태로 시작(설정은 1호기 0.7.4 설치의 `config\game\base.json`·`view.json` 만 참고 복사 가능). 1호기 C: 여유 약 105GB. 0.7.3 비교 때 같은 방식을 썼다(`C:\tfm2_stage\sr074v2\compare073_v2_20261202` · v2 REPORT 「0.7.3 원본과 계산 부담 비교」).
+  - 세이브 위치가 설치 폴더 공용인지 `%APPDATA%` 계열인지 먼저 확인하고, 0.7.4 세이브를 0.8.0b 로 열면 변환되어 되돌릴 수 없으니 **반드시 복사본(별도 폴더 또는 게임 「복제」)** 으로만 연다. 0.8.0b 에서 새 게임(「이적시장 건너뛰기」)을 만들어 시험하는 것이 가장 안전하다.
+- 게임 실행: Steam 없이 exe 직접(오프라인 · v2 때처럼 표준 오류 파일로 받는 bat 를 새 폴더에 만들어 쓸 것). 화면 조작 = `F:\claude\tfm2mods\MIG\_patchday\0.7.4\subpc_stage\v.py`(데몬 `vd.py` · 사용법 머리 주석 · 스샷 `shots\`) 또는 너의 `sr_pc1_vnc.py`.
+- 게임 종료는 Alt+F4(강제 종료 금지). 코드 모드는 mods.json 편집만으론 안 켜진다 → 게임 「모드」 화면에서 활성화 + 「코드 모드 활성화」 → 재시작. 동의 안 된 모드는 조용히 꺼진다(log.log 의 `[stable mod]` 줄·`core-N` 모듈로 매번 확인).
+- 1호기는 다른 세션도 쓴다 → 쓰기 전에 게임 프로세스·0.7.4 설치의 mods.json 을 확인하고, **0.7.4 설치는 건드리지 말 것**. 0.7.4 게임이 떠 있으면 outbox 에 ❓질문으로 묻고 기다린다.
+- 1호기 LDPlayer 절대 켜지 말 것. python 봇 3개(kakao_bot·discord_watch·discord_calendar)와 kakao_tag.py 건드리지 말 것.
+
+■ 완료 기준 (각 항목에 증거 — 로그 줄·스샷 경로·덤프 결과)
+1. 0.8.0b 모드 목록에 나오고 켜진다 · 날짜 진행이 멈추지 않는다.
+2. 리그 경기 시작·진행·**결과 화면까지** 크래시 없음(라이브 관전 1경기 + 다시보기 1회).
+3. 라인에서 미니언끼리 싸운다(포탑 가기 전에 맞붙음) · 포탑·억제기·넥서스가 깨지고 넥서스 파괴로 끝난다.
+4. 정글 몹·바위게·전령 등 목표물이 나온다.
+5. 0.8.0 새 요소(새 챔피언 8종 등)가 협곡 맵에서 크래시를 내지 않는다(1경기 이상).
+막히면(같은 접근 2번 실패) 원인·시도·증거를 outbox 에 적고 ❓질문으로 묻는다.
+
+■ 하지 말 것
+- 원본 창작마당 폴더·`_tmp\sr074\`·`_tmp\sr074v2\` 기존 파일 수정 금지. 결과물을 창작마당·구글드라이브·디스코드에 올리지 말 것.
+- git 커밋·푸시 금지(Claude 가 정리한다). 강제 종료·파일 대량 삭제 금지. F:\ 에는 정션이 많다 → 폴더 복사·삭제는 `F:\claude\README.md` 안전 규칙(robocopy /SJ /SL, remove_tree_safe.ps1)대로.
+- 메인 PC 게임은 켜지 말 것(시험은 1호기 별도 폴더). 메인 PC 게임 폴더는 읽기·복사만.
+- 0.8.0b 정식이 나와 exe 가 바뀌면 작업을 멈추고 outbox 에 알릴 것(베타 RVA 는 정식에서 다를 수 있다).
