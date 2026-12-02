@@ -23,6 +23,10 @@ path = "src/bin/park_test.rs"
 name = "prof_test"
 path = "src/bin/prof_test.rs"
 
+[[bin]]
+name = "los_test"
+path = "src/bin/los_test.rs"
+
 [dependencies]
 mod-api-stable = { path = "../sdk_073_stable/mod-api-stable" }
 

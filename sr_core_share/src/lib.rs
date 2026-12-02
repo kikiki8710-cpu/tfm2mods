@@ -12,6 +12,7 @@ mod prof;
 mod cap;
 mod jobtrace;
 mod reserve;
+mod loscache;
 use mod_api_stable::{declare_stable_mod, LogLevel, StableClient, StableExtension, StableHost, StableMod};
 use std::collections::HashMap;
 use std::io::Write;
@@ -600,6 +601,7 @@ fn try_install() -> bool {
     INSTALLED.store(true, Ordering::SeqCst);
     log(&format!("설치: {} base={:x} IAT {:?} → 공유={}", SR_DLL, base, r, SHARE.load(Ordering::Relaxed)));
     { let m = catch_unwind(AssertUnwindSafe(|| reserve::install(base))).unwrap_or_else(|_| "reserve 패닉".into()); if !m.is_empty() { log(&m); } }
+    { let m = catch_unwind(AssertUnwindSafe(|| loscache::install(base))).unwrap_or_else(|_| "loscache 패닉".into()); if !m.is_empty() { log(&m); } }
     if jobtrace::ON.load(Ordering::Relaxed) { let m = catch_unwind(AssertUnwindSafe(|| jobtrace::install(base, mod_dir()))).unwrap_or_else(|_| "jobtrace 패닉".into()); log(&m); }
     std::thread::Builder::new().name("sr_core_share_scan".into()).spawn(scanner).ok();
     true
@@ -658,7 +660,7 @@ fn scan_once() {
     log(&format!("{} | 접어두기 사용중 {} · 접힘 {} · 이동중 {} | 접음 누적 {} · 되살림 {} (실패 {} · 스레드멈춤 {}) · 예외처리 {} (재시도 {}) · 저장분 {:.1}MB | 프로세스 커밋 {:.0}MB{}",
         line, a, p, o, park::N_PARK.load(Ordering::Relaxed), park::N_RESTORE.load(Ordering::Relaxed), park::N_RESTORE_FAIL.load(Ordering::Relaxed),
         park::N_STOP_WORLD.load(Ordering::Relaxed), park::N_VEH.load(Ordering::Relaxed), park::N_VEH_RETRY.load(Ordering::Relaxed),
-        park::N_STORE_BYTES.load(Ordering::Relaxed) as f64 / 1048576.0, commit_mb(), heapacct_line() + &prof::report(18) + &cap::report()));
+        park::N_STORE_BYTES.load(Ordering::Relaxed) as f64 / 1048576.0, commit_mb(), heapacct_line() + &prof::report(18) + &cap::report() + &loscache::report()));
 }
 
 // ───────── 모드 진입 ─────────
@@ -697,6 +699,7 @@ fn init(host: &StableHost) -> StableMod {
                     "prof" => prof::ON.store(val == "1", Ordering::SeqCst),
                     "capprobe" => cap::PROBE.store(val == "1", Ordering::SeqCst),
                     "jobtrace" => jobtrace::ON.store(val == "1", Ordering::SeqCst),
+                    "loscache" => if let Ok(n) = val.parse::<usize>() { loscache::MODE.store(n.min(2), Ordering::SeqCst); },
                     "sr_reserve_workers" => if let Ok(n) = val.parse::<usize>() { reserve::N.store(n, Ordering::SeqCst); },
                     "cap_idle_always" => cap::IDLE_ALWAYS.store(val == "1", Ordering::SeqCst),
                     "cap_idle_min" => if let Ok(n) = val.parse::<usize>() { cap::IDLE_MIN.store(n, Ordering::SeqCst); },
