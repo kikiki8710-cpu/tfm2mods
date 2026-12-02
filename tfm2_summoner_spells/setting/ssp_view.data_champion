@@ -1,0 +1,94 @@
+{
+  "view_effects": [
+    {
+      "type": "Animation",
+      "name": "ssp_flash",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_flash",
+      "z": 1,
+      "is_follow": false
+    },
+    {
+      "type": "Animation",
+      "name": "ssp_heal",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_heal",
+      "z": 1,
+      "is_follow": true
+    },
+    {
+      "type": "Animation",
+      "name": "ssp_cleanse_in",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_cleanse_in",
+      "z": 1,
+      "is_follow": true
+    },
+    {
+      "type": "Animation",
+      "name": "ssp_barrier",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_barrier",
+      "z": 1,
+      "is_follow": true
+    },
+    {
+      "type": "Animation",
+      "name": "ssp_exhaust_in",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_exhaust_in",
+      "z": 1,
+      "is_follow": true
+    },
+    {
+      "type": "Animation",
+      "name": "ssp_flash_at",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_flash",
+      "z": 1,
+      "is_follow": false
+    }
+  ],
+  "view_buffs": [
+    {
+      "type": "Animated",
+      "name": "summoner_ignite",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "buff_ignite",
+      "z": 1,
+      "repeat": true
+    },
+    {
+      "type": "Animated",
+      "name": "ssp_exhaust_vis",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "buff_exhaust",
+      "z": 1,
+      "repeat": true
+    },
+    {
+      "type": "Animated",
+      "name": "ssp_cleanse_vis",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "buff_cleanse",
+      "z": 1,
+      "repeat": true
+    },
+    {
+      "type": "Animated",
+      "name": "summoner_ghost",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "buff_ghost",
+      "z": 1,
+      "repeat": true
+    },
+    {
+      "type": "Animated",
+      "name": "summoner_barrier",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "buff_barrier",
+      "z": 1,
+      "repeat": true
+    }
+  ]
+}

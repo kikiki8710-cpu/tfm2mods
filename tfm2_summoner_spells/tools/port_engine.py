@@ -1,0 +1,56 @@
+# -*- coding: utf-8 -*-
+"""계산기 엔진(tfm2_battle_lab/lab/src/spells.rs · spcfg.rs) → 게임 모드(src/engine.rs · src/spcfg.rs) 옮기기.
+   계산기 쪽을 고치면 이걸 다시 돌린다(정확히 맞는 치환만 — 하나라도 안 맞으면 쓰지 않는다).
+   python -X utf8 tools/port_engine.py"""
+import io, os, sys
+D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace(chr(92), '/')
+LAB = D + '/../tfm2_battle_lab/lab/src/'
+
+def port(src, dst, R, head):
+    s = io.open(LAB + src, encoding='utf-8').read()
+    bad = 0
+    for a, b, n in R:
+        k = s.count(a)
+        if k != n:
+            print(src, '맞는 곳', k, '(기대', n, '):', a[:80]); bad += 1
+        else:
+            s = s.replace(a, b)
+    if bad:
+        sys.exit('중단 — 안 씀')
+    io.open(D + '/src/' + dst, 'w', encoding='utf-8', newline='').write(head + s)
+    print('ok', dst, len(R), '곳')
+
+HEAD = '// ⚠자동 생성(tools/port_engine.py) — 원본 = tfm2_battle_lab/lab/src/{}. 여기서 고치지 말고 원본을 고친 뒤 다시 돌릴 것.\n'
+
+port('spcfg.rs', 'spcfg.rs', [
+    ('let path = std::env::var("LAB_SPELLS_CFG").ok().filter(|p| !p.is_empty());',
+     'let path = crate::hooks::mod_file("spells_config.jsonc").filter(|p| std::path::Path::new(p).exists()); // 게임: 모드 폴더의 설정 파일', 1),
+], HEAD.format('spcfg.rs'))
+
+port('spells.rs', 'engine.rs', [
+    ('use crate::lab::Sim;', 'use crate::sim::Sim;', 1),
+    ('crate::probe::TICK.load(std::sync::atomic::Ordering::Relaxed)', 'crate::hooks::tick()', 1),
+    ('crate::probe::ENT[k & 15].load(std::sync::atomic::Ordering::Relaxed)', 'crate::hooks::ent(k)', 1),
+    ('crate::probe::', 'crate::hooks::', 5),  # AIREACH_T·AIREACH(진단 전용) · take_sig · take_casts·Cast(12-02 점멸 회피 — 모드 hooks.rs 에 같은 내용)
+    ('projlog: std::env::var("LAB_PROJLOG").is_ok()', 'projlog: false', 1),  # 투사체 기록은 계산기 조사 전용
+    ('crate::read_word(a)', 'crate::hooks::read_word(a)', 1),
+    ('unsafe { crate::rd(a) }', 'unsafe { crate::hooks::rd(a) }', 1),
+    ('crate::GAME_BASE.load', 'crate::hooks::GAME_BASE.load', 1),
+    ('let on = std::env::var("LAB_SPELLS").is_ok();', 'let on = true; // 게임: 늘 켬', 1),
+    ('let team = std::env::var("LAB_SPELLS_TEAM").ok().and_then(|x| x.parse().ok());', 'let team: Option<u64> = None;', 1),
+    ('dbg: std::env::var("LAB_SPELLDBG").is_ok()', 'dbg: false', 1),
+    ('let Ok(p) = std::env::var("LAB_DASH") else { return Default::default() };', 'let Some(p) = crate::hooks::mod_file("dash.txt") else { return Default::default() };', 1),
+    ('std::env::var("LAB_MAP").ok().and_then(|p| std::fs::read_to_string(p).ok())', 'crate::hooks::mod_file("map.txt").and_then(|p| std::fs::read_to_string(p).ok())', 1),
+    ('let set = std::env::var("LAB_SPELLS_SET").unwrap_or_else(|_| crate::spcfg::c().loadout.join(","));', 'let set = crate::spcfg::c().loadout.join(",");', 1),
+    # 12-02 2차: 우리 팀 주문 = (포지션, 챔피언) 표. 챔피언은 경기 첫 틱 이후에야 알 수 있어 setup 은 포지션 기본값만 넣고,
+    #   경기 훅(matchhook)이 챔피언을 안 뒤 assign 으로 덮는다(실제 경기·화면 재생·다시보기 모두 같은 규칙 → 같은 결과).
+    ('    pub fn slot_view(&self, i: usize) -> Vec<(Sp, usize)> {',
+     '    /// 선수 i 의 주문 2개를 덮는다(게임 모드 전용 · 경기 훅이 (포지션, 챔피언) 표로) — 둘 다 알아볼 수 있을 때만\n'
+     '    pub fn assign(&mut self, i: usize, p: &[String], why: &str, out: &mut String) {\n'
+     '        let v: Vec<(Sp, usize)> = p.iter().filter_map(|x| parse(x)).map(|s| (s, 0)).collect();\n'
+     '        if v.len() != 2 || i >= self.slots.len() { return; }\n'
+     '        self.slots[i] = v;\n'
+     '        let _ = writeln!(out, "{{\\"t\\":\\"loadout\\",\\"i\\":{i},\\"by\\":\\"{why}\\",\\"sp\\":\\"{:?}\\"}}", self.slots[i].iter().map(|x| x.0).collect::<Vec<_>>());\n'
+     '    }\n'
+     '    pub fn slot_view(&self, i: usize) -> Vec<(Sp, usize)> {', 1),
+], HEAD.format('spells.rs'))

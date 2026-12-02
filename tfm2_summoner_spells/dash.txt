@@ -1,0 +1,25 @@
+archer 
+berserker 
+cavalry_knight 
+demon 
+dual_blader 
+executioner 
+fighter 
+gambler 
+gunner 
+hammerer 
+ice_mage 
+jiangshi 
+knight 
+lancer 3
+magic_knight 
+monk 
+ninja 3
+ogre 
+pole_warrior 3
+priest 
+pyromancer 
+pythoness 
+soldier 
+swordman 3
+vampire 3

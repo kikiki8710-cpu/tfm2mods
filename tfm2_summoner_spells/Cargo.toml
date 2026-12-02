@@ -1,0 +1,18 @@
+[package]
+name = "tfm2_summoner_spells"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+mod-api-stable = { path = "../sdk_073_stable/mod-api-stable" }
+serde_json = "1.0.151"
+
+[workspace]
+
+[profile.release]
+opt-level = 1
+overflow-checks = false
+panic = "unwind"

@@ -1,0 +1,6 @@
+{
+  "asset/base/setting/harpooner": {
+    "remapping": "asset/tfm2_summoner_spells/setting/ssp_view",
+    "type": "merge"
+  }
+}
