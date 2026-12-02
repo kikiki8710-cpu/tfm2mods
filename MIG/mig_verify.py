@@ -50,6 +50,8 @@ MODS = [
   'tfm2_inhibitor',   # 2026-11-27 편입 — 롤식 억제기(stable 껍데기 + exe RE 진입 훅 5·헬퍼 직접 호출 4·.rdata vtable 1) · 구조체 오프셋 다수 = 매니페스트 offsets
                       #   ⚠헬퍼 4개(CLONE·ADD_ENTITY·ADD_BUFF·RECALC)는 모드가 프롤로그 검증 없이 호출 → 핫픽스면 끄고 시작 · 문서 REPORT\tfm2_inhibitor\02
   'tfm2_custom_playoffs',  # 2026-12-01 편입. 경기 등록, 국제대회 대진 생성, 게임 드롭다운.
+  'tfm2_summoner_spells',  # 2026-12-02 편입(유저 지시) — 소환사 주문(stable 껍데기 + AI 판단 반환 훅 4 · 시전 개시 훅 3 · 효과 vt+0x278 모양 getter 호출)
+                          #   src/engine.rs·spcfg.rs = 계산기(tfm2_battle_lab/lab/src/spells.rs·spcfg.rs) 자동 사본(tools/port_engine.py) → 값은 계산기와 같이 고친다 · 문서 REPORT	fm2_summoner_spells
 ]
 # 제외 모드 매니페스트는 manifest\ 에 보존(값 = 마지막 마이그 버전). 재개 시 여기 다시 넣고 check.
 EXCLUDED_MODS = ['tfm2_ai_adjust', 'tfm2_item_tactics', 'tfm2_banpick_order', 'tfm2_banpick_illust', 'tfm2_draft_overlay',
@@ -60,7 +62,7 @@ SKIP_DIRS = {'target', '_archive', 'backup_0.2.26', 'release', '_classic_058', '
 
 
 # 빌드에 들어가는 하위 폴더만 보는 모드. 그 밖(_tmp 의 옛 버전 사본·host 시제품·실험 크레이트)은 구버전 RVA 라 매니페스트 오염원.
-SRC_SUBDIRS = {'tfm2_battle_lab': ['app/src', 'lab/src'], 'tfm2_ingame_lab': ['src', 'workbench/app/src'], 'tfm2_custom_playoffs': ['src']}
+SRC_SUBDIRS = {'tfm2_battle_lab': ['app/src', 'lab/src'], 'tfm2_ingame_lab': ['src', 'workbench/app/src'], 'tfm2_custom_playoffs': ['src'], 'tfm2_summoner_spells': ['src']}
 
 
 def sources(mod):

@@ -1,0 +1,200 @@
+{
+ "mod": "tfm2_summoner_spells",
+ "game_ver": "0.7.4",
+ "build": "cargo +nightly-2026-05-24 rustc --release --lib --offline -- -C linker-flavor=lld-link -C linker=rust-lld (sdk_073_stable · opt-level 1) · engine.rs/spcfg.rs 는 먼저 python -X utf8 tools/port_engine.py(계산기 원본에서 다시 만듦) · 배포 = mods\tfm2_summoner_spells\\ 에 dll + mod.mod_info + mod.override_info + spells_config.jsonc + dash.txt + map.txt + icons\\ effects\\ setting\\ (REPORT\tfm2_summoner_spells\u0002 빌드)",
+ "notes": [
+  "0.7.4(2026-12-02 편입 · 유저 지시): AI 판단 반환 훅 4 + 시전 개시 훅 3(점멸 회피) + 직접 호출 헬퍼 1(SLOT_RANGE_OK) + 효과 vtable +0x278 모양 getter 호출(주소는 런타임 vtable 에서 읽음).",
+  "★엔진은 계산기 사본: src/engine.rs·spcfg.rs = tools/port_engine.py 가 tfm2_battle_lab/lab/src/spells.rs·spcfg.rs 에서 만든다. RVA·오프셋은 계산기 원본을 고치고 port_engine 을 다시 돌릴 것(사본 직접 수정 금지 — 다음 port 때 덮임). hooks.rs 는 모드 고유(계산기 probe.rs 와 같은 값).",
+  "★핫픽스 노출: 훅 7곳은 입구 명령을 해석 못 하면 그 훅만 안 건다(신호·회피만 빠짐)지만, SLOT_RANGE_OK(0x1b68e60) 는 검증 없이 호출 → 핫픽스면 이 모드도 끄고 시작. deps >=0.7.4,<0.7.5 라 정식 패치는 게임이 자동 비활성.",
+  "ui_kit 소비: draft_scene_stable.rs(RVA_UPDATE MatchUIRunner::update · 스왑 단계 챔피언 기억)·dropdown_stable.rs → ui_kit 재핀 뒤 이 모드도 재빌드."
+ ],
+ "offsets": [
+  {
+   "name": "Entity 행동 상태 / 경과 / 분모",
+   "value": "+0x70/+0x78/+0x80",
+   "ver": "0.7.4",
+   "prev": "신규(0.7.4 RE 2026-12-02)",
+   "verify": "계산기 1,600판 시전 개시 판정 + 1호기 실경기 회피 발동",
+   "src": "src/hooks.rs cast_done"
+  },
+  {
+   "name": "Entity 시전 입력(kind,a,b)",
+   "value": "+0x88/+0x90/+0x98",
+   "ver": "0.7.4",
+   "prev": "신규",
+   "verify": "같음(방향·위치 겨눔 → 투사체 실측 일치)",
+   "src": "src/hooks.rs cast_done"
+  },
+  {
+   "name": "Entity 즉시 시전 대기열 ptr/len(항목 0x38: +0x10 fire · +0x20 kind · +0x28 a · +0x30 b)",
+   "value": "+0x2a8/+0x2b0",
+   "ver": "0.7.4",
+   "prev": "신규",
+   "verify": "같음",
+   "src": "src/hooks.rs ssp_det_enter·cast_done"
+  },
+  {
+   "name": "Entity 기술 칸 배열(k×0x38: +0 Arc · +8 vtable · +0x10 사거리 · +0x18 성장 · +0x20 start_timing · +0x28 판정 입력 · +0x30 casting_type)",
+   "value": "+0x488",
+   "ver": "0.7.4",
+   "prev": "신규",
+   "verify": "같음 · SLOT_RANGE_OK 인자",
+   "src": "src/hooks.rs·engine.rs"
+  },
+  {
+   "name": "Entity 레벨 / 사거리 보정",
+   "value": "+0x5c0/+0x430",
+   "ver": "0.7.4",
+   "prev": "신규",
+   "verify": "계산기 사거리 추정",
+   "src": "src/hooks.rs·engine.rs"
+  },
+  {
+   "name": "Entity HP / 최대 HP",
+   "value": "+0x668/+0x620",
+   "ver": "0.7.4",
+   "prev": "신규",
+   "verify": "경기 시작 verify 줄(ent_hp_match = SDK HP 와 같음)",
+   "src": "src/matchhook.rs·hooks.rs"
+  },
+  {
+   "name": "효과 vtable 모양 getter fn(out 0x28, obj) → 지연·속도·명중반경·범위반경·여유·꼴",
+   "value": "vt+0x278",
+   "ver": "0.7.4",
+   "prev": "신규",
+   "verify": "투사체 실측 속도 일치",
+   "src": "src/hooks.rs cast_done"
+  },
+  {
+   "name": "world vtable 개체 포인터 / 선수 포인터",
+   "value": "vt+0x208/vt+0x180",
+   "ver": "0.7.4",
+   "prev": "계산기와 같음",
+   "verify": "verify 줄 ent_hp_match",
+   "src": "src/sim.rs ent_ptr·player_ptr"
+  }
+ ],
+ "entries": [
+  {
+   "name": "AI_FLEE_DECIDE(그냥 도망=3)",
+   "value": "0xe76400",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:9",
+    "src/engine.rs(자동 사본 — 원본 tfm2_battle_lab/lab/src/spells.rs)"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575553",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
+   "note": "AI 판단 반환 훅(입구 디투어+복귀 주소 교체) · 반환값 3 = 도망 신호 · hooks.rs RVAS[0]·engine.rs 신호 표",
+   "curated": true
+  },
+  {
+   "name": "AI_KILL_TARGET(잡을 만한 적 · sret)",
+   "value": "0xf26450",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:9",
+    "src/engine.rs(자동 사본 — 원본 tfm2_battle_lab/lab/src/spells.rs)"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
+   "note": "sret tag 1 = 대상 있음 · RVAS[3]",
+   "curated": true
+  },
+  {
+   "name": "AI_ESCAPE_DMG(탈출 중 맞을 피해)",
+   "value": "0x10365d0",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:9",
+    "src/engine.rs(자동 사본 — 원본 tfm2_battle_lab/lab/src/spells.rs)"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575553",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
+   "note": "반환값 ≥ HP(ent+0x668) = 못 빠져나감 신호 · RVAS[1]",
+   "curated": true
+  },
+  {
+   "name": "AI_CANT_CATCH(도망치는 적 못 따라잡음)",
+   "value": "0x116b920",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:9",
+    "src/engine.rs(자동 사본 — 원본 tfm2_battle_lab/lab/src/spells.rs)"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575553",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
+   "note": "반환 bool false = 추격 실패 신호 · rdx/r8 = 개체 포인터 · RVAS[2]",
+   "curated": true
+  },
+  {
+   "name": "SLOT_RANGE_OK(칸 사거리 판정 직접 호출)",
+   "value": "0x1b68e60",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/engine.rs:148"
+   ],
+   "sect": ".text",
+   "bytes": "4883ec2831c04180b8b10600",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
+   "note": "게임 헬퍼 직접 호출 fn(slot+0x28, ent, target)->u8 — 프롤로그 검증 없음(핫픽스 노출) · 계산기 lab/src/spells.rs:140 과 같은 값",
+   "curated": true
+  },
+  {
+   "name": "CAST_START_SKILL2",
+   "value": "0x1bd3560",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:9",
+    "src/hooks.rs:10",
+    "src/hooks.rs:151"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
+   "note": "시전 개시(스킬2) · 같은 계약 · 근거 REPORT\tfm2_summoner_spells\\RE6-12-02_점멸회피-시전개시-기술모양.md",
+   "curated": true
+  },
+  {
+   "name": "CAST_START_ULT",
+   "value": "0x1be1e80",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:9",
+    "src/hooks.rs:10"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
+   "note": "시전 개시(궁) · 같은 계약 · 근거 REPORT\tfm2_summoner_spells\\RE6-12-02_점멸회피-시전개시-기술모양.md",
+   "curated": true
+  },
+  {
+   "name": "CAST_START_SKILL1",
+   "value": "0x1be33f0",
+   "ver": "0.7.4",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:9",
+    "src/hooks.rs:10",
+    "src/hooks.rs:151"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
+   "note": "시전 개시(스킬1) · rcx = Entity · 반환 때 ent+0x70/0x78/0x2b0 로 「실제 시작」 판정 · 근거 REPORT\tfm2_summoner_spells\\RE6-12-02_점멸회피-시전개시-기술모양.md",
+   "curated": true
+  }
+ ]
+}

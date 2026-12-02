@@ -58,39 +58,39 @@
    "curated": true
   },
   {
-   "name": "INLINE@lab/src/lab.rs:405",
+   "name": "INLINE@lab/src/lab.rs:433",
    "value": "0x3cd060",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/lab.rs:405",
-    "lab/src/lab.rs:422"
+    "lab/src/lab.rs:433",
+    "lab/src/lab.rs:450"
    ],
    "sect": ".text",
    "bytes": "555657b8d0150000e89320b8",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
-   "name": "INLINE@lab/src/lab.rs:405",
+   "name": "INLINE@lab/src/lab.rs:433",
    "value": "0x3ce250",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/lab.rs:405",
-    "lab/src/lab.rs:422"
+    "lab/src/lab.rs:433",
+    "lab/src/lab.rs:450"
    ],
    "sect": ".text",
    "bytes": "555657b8d0300000e8a30eb8",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
-   "name": "INLINE@lab/src/lab.rs:405",
+   "name": "INLINE@lab/src/lab.rs:433",
    "value": "0x3ce410",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/lab.rs:405",
-    "lab/src/lab.rs:422"
+    "lab/src/lab.rs:433",
+    "lab/src/lab.rs:450"
    ],
    "sect": ".text",
    "bytes": "555657b8207b0000e8e30cb8",
@@ -103,11 +103,145 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:25",
-    "lab/src/main.rs:416"
+    "lab/src/main.rs:463"
    ],
    "sect": ".text",
    "bytes": "5556574881ec800a0000488d",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:251",
+   "value": "0xe76400",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:251",
+    "lab/src/spells.rs:327"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575553",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). tfm2_summoner_spells 매니페스트와 같은 값 — 함께 재핀."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:267",
+   "value": "0xef5810",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:267"
+   ],
+   "sect": ".text",
+   "bytes": "415741564154565755534883",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). probe 진단 전용(LAB_BP 로 고르는 AI 판단 함수)."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:279",
+   "value": "0xf25c30",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:279"
+   ],
+   "sect": ".text",
+   "bytes": "55415741565657534883ec68",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). probe 진단 전용(LAB_BP 로 고르는 AI 판단 함수)."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:260",
+   "value": "0xf26450",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:260",
+    "lab/src/spells.rs:347"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). tfm2_summoner_spells 매니페스트와 같은 값 — 함께 재핀."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:252",
+   "value": "0x10365d0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:252",
+    "lab/src/probe.rs:301",
+    "lab/src/spells.rs:320"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575553",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). tfm2_summoner_spells 매니페스트와 같은 값 — 함께 재핀."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:272",
+   "value": "0x1057a20",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:272"
+   ],
+   "sect": ".text",
+   "bytes": "415741565657534883ec4089",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). probe 진단 전용(LAB_BP 로 고르는 AI 판단 함수)."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:272",
+   "value": "0x1057bf0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:272"
+   ],
+   "sect": ".text",
+   "bytes": "4156565755534883ec4089d3",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). probe 진단 전용(LAB_BP 로 고르는 AI 판단 함수)."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:258",
+   "value": "0x107f4a0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:258"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). probe 진단 전용(LAB_BP 로 고르는 AI 판단 함수)."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:283",
+   "value": "0x1082a90",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:283"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575553",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). probe 진단 전용(LAB_BP 로 고르는 AI 판단 함수)."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:266",
+   "value": "0x10e82d0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:266"
+   ],
+   "sect": ".text",
+   "bytes": "415741564154565755534883",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). probe 진단 전용(LAB_BP 로 고르는 AI 판단 함수)."
   },
   {
    "name": "INLINE@lab/src/ai.rs:47",
@@ -134,12 +268,26 @@
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
+   "name": "INLINE@lab/src/probe.rs:259",
+   "value": "0x116b920",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:259",
+    "lab/src/spells.rs:334"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575553",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). tfm2_summoner_spells 매니페스트와 같은 값 — 함께 재핀."
+  },
+  {
    "name": "SAVE_DECODE",
    "value": "0x137b580",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/main.rs:212"
+    "lab/src/main.rs:215"
    ],
    "sect": ".text",
    "bytes": "5541565657534881ec800100",
@@ -151,7 +299,7 @@
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/main.rs:213"
+    "lab/src/main.rs:216"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -164,7 +312,7 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:29",
-    "lab/src/main.rs:445"
+    "lab/src/main.rs:492"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -177,7 +325,7 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:31",
-    "lab/src/main.rs:456"
+    "lab/src/main.rs:503"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -220,16 +368,73 @@
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
-   "name": "INLINE@lab/src/lab.rs:231",
+   "name": "INLINE@lab/src/lab.rs:259",
    "value": "0x19e6980",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/lab.rs:231"
+    "lab/src/lab.rs:259"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "INLINE@lab/src/spells.rs:140",
+   "value": "0x1b68e60",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/spells.rs:140"
+   ],
+   "sect": ".text",
+   "bytes": "4883ec2831c04180b8b10600",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). tfm2_summoner_spells 매니페스트와 같은 값 — 함께 재핀."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:199",
+   "value": "0x1bd3560",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:199",
+    "lab/src/probe.rs:209",
+    "lab/src/probe.rs:287"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). tfm2_summoner_spells 매니페스트와 같은 값 — 함께 재핀."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:199",
+   "value": "0x1be1e80",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:199",
+    "lab/src/probe.rs:287"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). tfm2_summoner_spells 매니페스트와 같은 값 — 함께 재핀."
+  },
+  {
+   "name": "INLINE@lab/src/probe.rs:199",
+   "value": "0x1be33f0",
+   "ver": "0.7.4",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "lab/src/probe.rs:199",
+    "lab/src/probe.rs:209",
+    "lab/src/probe.rs:287"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
+   "note": "12-02 편입: 소환사 주문 조사(lab/src/probe.rs 후킹 칸·spells.rs 엔진). tfm2_summoner_spells 매니페스트와 같은 값 — 함께 재핀."
   },
   {
    "name": "CHAMP_LOOKUP",
@@ -238,8 +443,8 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:24",
-    "lab/src/main.rs:441",
-    "lab/src/main.rs:471",
+    "lab/src/main.rs:488",
+    "lab/src/main.rs:518",
     "lab/src/sim.rs:15"
    ],
    "sect": ".text",
@@ -253,7 +458,7 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:30",
-    "lab/src/main.rs:455"
+    "lab/src/main.rs:502"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -266,7 +471,7 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:26",
-    "lab/src/main.rs:429"
+    "lab/src/main.rs:476"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -279,7 +484,7 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:27",
-    "lab/src/main.rs:430"
+    "lab/src/main.rs:477"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -310,12 +515,12 @@
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
-   "name": "INLINE@lab/src/lab.rs:349",
+   "name": "INLINE@lab/src/lab.rs:377",
    "value": "0x34a6080",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/lab.rs:349"
+    "lab/src/lab.rs:377"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -327,43 +532,43 @@
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/main.rs:211"
+    "lab/src/main.rs:214"
    ],
    "sect": ".text",
    "bytes": "4889c84983c0fe4983f8080f",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
-   "name": "INLINE@lab/src/lab.rs:368",
+   "name": "INLINE@lab/src/lab.rs:396",
    "value": "0x3508780",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/lab.rs:368"
+    "lab/src/lab.rs:396"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
-   "name": "INLINE@lab/src/main.rs:272",
+   "name": "INLINE@lab/src/main.rs:275",
    "value": "0x35119f0",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/main.rs:272"
+    "lab/src/main.rs:275"
    ],
    "sect": ".text",
    "bytes": "554883ec30488d6c243048c7",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
-   "name": "INLINE@lab/src/lab.rs:378",
+   "name": "INLINE@lab/src/lab.rs:406",
    "value": "0x3513c90",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/lab.rs:378"
+    "lab/src/lab.rs:406"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -376,19 +581,19 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:28",
-    "lab/src/main.rs:431"
+    "lab/src/main.rs:478"
    ],
    "sect": ".text",
    "bytes": "56574883ec484889ce488b11",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
-   "name": "INLINE@lab/src/lab.rs:347",
+   "name": "INLINE@lab/src/lab.rs:375",
    "value": "0x3fdca8d",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/lab.rs:347"
+    "lab/src/lab.rs:375"
    ],
    "sect": ".text",
    "bytes": "4883ec588b0519cf730185c0",
@@ -407,12 +612,12 @@
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
-   "name": "INLINE@lab/src/lab.rs:445",
+   "name": "INLINE@lab/src/lab.rs:473",
    "value": "0x41cd8b8",
    "ver": "0.7.4",
    "kind": "UNCLASSIFIED",
    "locs": [
-    "lab/src/lab.rs:445"
+    "lab/src/lab.rs:473"
    ],
    "sect": ".rdata",
    "bytes": "70c1974101000000c04a0100",
@@ -425,7 +630,7 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:32",
-    "lab/src/main.rs:428"
+    "lab/src/main.rs:475"
    ],
    "sect": ".rdata",
    "bytes": "b009da4101000000f0090000",
@@ -438,7 +643,7 @@
    "kind": "UNCLASSIFIED",
    "locs": [
     "lab/src/lab.rs:33",
-    "lab/src/main.rs:210",
+    "lab/src/main.rs:213",
     "lab/src/sim.rs:179",
     "lab/src/sim.rs:358"
    ],

@@ -99,6 +99,24 @@
 /tfm2_battle_lab/dist/*
 !/tfm2_battle_lab/dist/README.txt
 !/tfm2_battle_lab/dist/README_EN.txt
+!/tfm2_battle_lab/spells_config.jsonc
+
+# 소환사 주문(2026-12-02 추가 · MIG 대상) — 소스·도구·배포 에셋·설정. _test(스크린샷·로그)·_tmp(릴리스 스테이징)·target 은 뺀다.
+#   src/engine.rs·spcfg.rs = 계산기 lab/src 자동 사본(tools/port_engine.py) · 챔피언 한국어 이름(include_str) = 루트 champ_names_ko.json
+!/champ_names_ko.json
+!/tfm2_summoner_spells/
+/tfm2_summoner_spells/*
+!/tfm2_summoner_spells/src/
+!/tfm2_summoner_spells/tools/
+!/tfm2_summoner_spells/icons/
+!/tfm2_summoner_spells/effects/
+!/tfm2_summoner_spells/setting/
+!/tfm2_summoner_spells/Cargo.toml
+!/tfm2_summoner_spells/mod.mod_info
+!/tfm2_summoner_spells/mod.override_info
+!/tfm2_summoner_spells/spells_config.jsonc
+!/tfm2_summoner_spells/dash.txt
+!/tfm2_summoner_spells/map.txt
 
 # 4) ?꾪뻾 鍮뚮뱶쨌由대━?ㅒ룸쭏?닿렇 ?꾧뎄
 !/build_inj.ps1

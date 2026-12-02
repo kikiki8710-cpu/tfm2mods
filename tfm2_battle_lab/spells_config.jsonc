@@ -1,0 +1,183 @@
+// [English] Summoner Spells tuning file. In the game mod it is read from this mod folder when the game starts (restart the game after editing).
+// Format: JSON with comments. Delete a key to fall back to its default; misspelled keys are reported in the mod's casts log ("unknown").
+// Units: time = seconds · distance = tiles (1 tile = 12000 map units, map is 80 tiles wide) · HP thresholds = % of max HP.
+// Sections: loadout = default spells per position (used when no position+champion pick is saved) · cooldown = cooldowns ·
+//   flash/heal/barrier/ignite/exhaust/cleanse/ghost = spell power and duration · when.* = when the AI casts each spell
+//   (when.flash_escape = escape Flash, when.flash_in = engage Flash, when.flash_dodge = dodge enemy skillshots/ultimates with Flash).
+// The Korean comments below describe each value in detail.
+//
+// 소환사 주문 엔진 설정 (battle_lab 계산기 · LAB_SPELLS=1 일 때)
+// 쓰는 법: 환경변수 LAB_SPELLS_CFG=<이 파일 경로> 로 실행. 안 주면 아래와 같은 기본값을 쓴다.
+// 형식: JSON + 주석(// 또는 /* */). 지운 항목은 기본값으로 돌아간다. 철자가 틀린 항목은 실행 화면에 "모르는 키" 로 알려 준다.
+// 단위: 시간 = 초 · 거리 = 칸(1칸 = 지도 좌표 12000, 지도 한 변 80칸) · 체력 기준 = 최대 HP 의 % (정수)
+// 결과 파일에 {"t":"spellcfg",…} 한 줄로 실제 쓴 값 전체가 남는다.
+// [비교] 뒤 숫자 = 다른 모드 값 (SS = 「Summoner Spells」 config.json · Rift = 「RiftSpell」 MECHANICS.md)
+{
+  // ─────────────── 누가 무엇을 드나 ───────────────
+  // 포지션별 주문 두 개 (flash 점멸 · heal 회복 · barrier 방어막 · ignite 점화 · exhaust 탈진 · cleanse 정화 · ghost 유체화)
+  // 환경변수 LAB_SPELLS_SET 을 주면 그쪽이 우선한다.
+  "loadout": {
+    "top": "flash+ignite",
+    "jungle": "flash+ghost",
+    "mid": "flash+barrier",
+    "bottom": "flash+heal",
+    "support": "flash+exhaust"
+  },
+
+  "common": {
+    "gcd_s": 1.0              // 한 선수가 주문을 쓰고 다음 주문까지 최소 간격(초)  [비교] SS 0.5 · Rift 0.5초마다 판단
+  },
+
+  // ─────────────── 쿨타임(초) ───────────────
+  "cooldown": {
+    "flash": 100,             // [비교] SS 90 · Rift 240
+    "heal": 80,               // [비교] SS 90 · Rift 120
+    "barrier": 70,            // [비교] SS 75 · Rift 90
+    "ignite": 70,             // [비교] SS 75 · Rift 120
+    "exhaust": 70,            // [비교] SS 90 · Rift 210
+    "cleanse": 70,            // [비교] SS 75 · Rift 210
+    "ghost": 70               // [비교] SS 75 · Rift 90
+  },
+
+  // ─────────────── 효과 수치 ───────────────
+  "flash": {
+    "distance": 4.5           // 점멸 거리(칸)  [비교] SS 4.5 · Rift 최대 5(아군 위치로만)
+  },
+  "heal": {
+    "pct": 15,                // 받는 사람 각자 자기 최대 HP 의 %  [비교] SS 20 · Rift 고정 80+15×레벨
+    "ally_range": 8,          // 같이 회복받는 아군 / 대신 써 주는 아군의 거리(칸)  [비교] SS 6 · Rift 6.7
+    "move_speed_pct": 30,     // 회복받은 사람 이속 +%  [비교] SS 20
+    "move_speed_s": 1.0       // 그 이속 지속(초)  [비교] SS 2
+  },
+  "barrier": {
+    "pct": 22,                // 보호막 = 내 최대 HP 의 %  [비교] SS 25 · Rift 고정 120+20×레벨
+    "duration_s": 2.5         // [비교] SS 3 · Rift 2
+  },
+  "ignite": {
+    "total_pct": 12,          // 총 고정 피해 = 대상 최대 HP 의 %  [비교] SS 15 · Rift 고정 50+20×레벨
+    "pulses": 5,              // 몇 번에 나눠 들어가나  [비교] SS 10번(0.5초마다) · Rift 5번
+    "interval_s": 1.0,        // 피해 사이 간격(초)
+    "heal_reduce_pct": 40,    // 치유 감소 %  [비교] SS 40 · Rift 40
+    "heal_reduce_s": 5.0      // 치유 감소 지속(초)
+  },
+  "exhaust": {
+    "slow_pct": 30,           // 이속 −%  [비교] SS 45 · Rift 30
+    "attack_down_pct": 35,    // 공격력 −%  [비교] SS 35(주는 피해) · Rift 30
+    "magic_down_pct": 35,     // 주문력 −%  [비교] SS 35 · Rift 30
+    "duration_s": 3.0         // [비교] SS 3 · Rift 3
+  },
+  "cleanse": {
+    "toughness": 65,          // CC 를 푼 뒤 강인함(CC 시간 감소) 수치  [비교] SS CC 시간 −50% · Rift 65
+    "duration_s": 3.0         // [비교] SS 2 · Rift 3
+  },
+  "ghost": {
+    "move_speed_pct": 35,     // 이속 +%  [비교] SS 30 · Rift 25
+    "duration_s": 6.0         // [비교] SS 6 · Rift 5
+  },
+
+  // ─────────────── 발동 조건(임계값) ───────────────
+  // 체력 "%" 는 그 선수의 최대 HP 대비. 거리는 칸.
+  "when": {
+    // 정화: 매 틱 본다. 오래 묶는 CC(기절·속박·도발·공포·매혹·공격/기술 봉인)가 남아 있고, 적이 가깝거나 내가 아플 때
+    "cleanse": {
+      "min_cc_s": 0.4,            // CC 가 이만큼(초) 이상 남았을 때만
+      "enemy_range": 6,           // 적 챔피언이 이 거리 안에 있거나…
+      "or_hp_below_pct": 50       // …내 HP 가 이 % 미만이면
+    },
+    // 폭딜 감지: 짧은 시간에 HP 를 크게 잃었을 때 → 방어막·회복(나 또는 근처 아군이 대신) + 탈진(근처 아군이)
+    "burst": {
+      "window_s": 1.0,            // 이 시간(초, 최대 1초 남짓) 안에
+      "drop_pct": 25,             // 최대 HP 의 이 % 이상 잃고
+      "hp_below_pct": 45,         // 지금 HP 가 이 % 미만이고
+      "enemy_range": 6,           // 적 챔피언이 이 거리 안이면 발동
+      "flash_ghost_hp_below_pct": 35  // 이때 HP 가 이 % 미만이면 방어막·회복이 없을 때 점멸·유체화로 빠짐도 허용
+    },
+    // 게임 AI 가 "이대로 걸어 나가면 맞을 피해 ≥ 내 HP" 라고 본 순간 → 방어막·회복(막을 수 있을 만큼이면) → 점멸 → 유체화, + 아군 탈진
+    "lethal": {
+      "on": true,
+      "min_hp_pct": 5             // 내 HP 가 이 % 이상일 때만(그보다 낮으면 이미 늦음)
+    },
+    // 아군 살리기 탈진(폭딜·치명 상황에서 근처 아군 탈진 보유자가 대신 씀)
+    "exhaust": {
+      "enemy_near_ally": 5,       // 위험한 아군에게 가장 가까운 적이 이 거리 안이고
+      "caster_range": 8           // 탈진 든 아군이 그 적에게서 이 거리 안이면
+    },
+    // 살리기 단계에서 점멸로 빠질 때: 적이 이 거리 안에 있어야 함
+    "save": {
+      "flash_enemy_range": 5
+    },
+    // 게임 AI 가 "그냥 도망(RunAway)" 을 고른 순간
+    "runaway": {
+      "on": true,
+      "flash_hp_below_pct": 65,   // 내 HP 가 이 % 미만이고 적이 가까우면 도망 점멸(못 벗어나면 유체화)
+      "enemy_range": 5            // "적이 가깝다" 의 거리
+    },
+    // 게임 AI 가 "도망치는 적을 못 따라잡는다" 고 본 순간: 점화 → 유체화 → 진입 점멸 순으로
+    "chase": {
+      "on": true,
+      "ignite_range": 6,
+      "ignite_target_hp_pct": 50,         // 대상 HP 가 이 % 이하면 점화
+      "ghost_target_hp_below_pct": 60,    // 대상 HP 가 이 % 미만이고
+      "ghost_my_hp_pct": 30,              // 내 HP 가 이 % 이상이면 유체화
+      "flash_target_hp_below_pct": 50,    // 대상 HP 가 이 % 미만이고
+      "flash_my_hp_pct": 25               // 내 HP 가 이 % 이상이면 진입 점멸
+    },
+    // 게임 AI 가 "지금 싸우면 잡을 만한 적 챔피언" 을 고른 순간부터 잠깐 기억하고, 그동안 매 틱: 점화 → 진입 점멸 → 유체화, + 아군 탈진
+    "commit": {
+      "on": true,
+      "memory_s": 1.5,                    // 고른 적을 기억하는 시간(초)
+      "ignite_range": 6,
+      "ignite_target_hp_pct": 75,         // 대상 HP 가 이 % 이하면 점화
+      "flash_target_hp_pct": 65,          // 대상 HP 가 이 % 이하이고
+      "flash_my_hp_pct": 25,              // 내 HP 가 이 % 이상이면 진입 점멸
+      "ghost_min_distance": 3,            // 대상이 이 거리 이상 떨어져 있고
+      "ghost_target_hp_pct": 70,          // 대상 HP 가 이 % 이하면 유체화
+      "exhaust_target_hp_pct": 60,        // 대상 HP 가 이 % 이하이고
+      "exhaust_range": 6                  // 탈진 든 아군이 대상에게서 이 거리 안이면 탈진
+    },
+    // 교전 중 반피 아래 적 점화: 이 거리 안에 HP 가 이 % 이하인 적 챔피언이 있으면 그중 가장 아픈 적에게
+    "low_hp_ignite": {
+      "on": true,
+      "target_hp_pct": 50,
+      "range": 6
+    },
+    // 도망 점멸 착지 판정: 착지점에서 가장 가까운 적의 사거리 밖이고 닿는 적이 N명 이하(또는 지금보다 줄면)일 때만 쓴다
+    "flash_escape": {
+      "skip_if_approaching": true,        // 지금 그 적 쪽으로 걸어가는 중(싸우려는 중)이면 도망 점멸 안 함(12-02 · 진입 점멸 must_approach 의 거울)
+      "scan_range": 15,                   // 이 거리 안의 적·아군만 따진다
+      "max_enemies_reaching_after": 1     // 점멸 뒤 나에게 닿는 적이 이 수 이하면 OK
+    },
+    // 점멸 회피(12-02): 상대가 기술을 시전한 순간 궤도·범위가 정해짐 → 맞을 시각에 내가 그 안이면 점멸로 밖으로.
+    //   지금 기본값 = 도망 점멸과 비슷한 정도(사용자 지시). 유도(타겟팅) 기술은 피할 수 없으니 안 피한다.
+    "flash_dodge": {
+      "on": true,
+      "hp_below_pct": 65,                 // 내 HP 가 이 % 미만일 때만(도망 점멸 runaway.flash_hp_below_pct 와 같게)
+      "ult_always": true,                 // 궁극기는 HP 와 상관없이 피함
+      "min_hp_pct": 5,                    // 내 HP 가 이 % 미만이면 이미 늦음(lethal.min_hp_pct 와 같게)
+      "react_s": 0.2,                     // 맞기까지 이 초 이하로 남았을 때 점멸(너무 일찍 피하면 다시 조준될 수 있음)
+      "hit_margin": 0.3,                  // 맞는 범위를 이만큼(칸) 넉넉히 본다
+      "scan_range": 15,                   // 착지 안전 판정에 이 거리 안의 적·아군만(flash_escape.scan_range 와 같게)
+      "max_enemies_reaching_after": 1,    // 착지 뒤 나에게 닿는 적이 이 수 이하일 때만(flash_escape 와 같게) · 적 포탑 사거리 안 착지는 늘 금지
+      "prefer_heading": 4,                // 가던 쪽으로 피하기 점수(0 = 안 봄 · 적 하나 더 닿음 = −10, 아군 하나 = +3 과 비교) — 피한 뒤 다시 걸어 돌아가는 것 줄임
+      "heading_window_s": 0.5,            // 「가던 쪽」 = 최근 이 초 동안의 이동 방향
+      "keep_distance": 1.5                // 서 있었으면(평타 중 등) 가장 가까운 적과의 거리를 지금처럼 유지(1칸 차이마다 이만큼 감점 · 0 = 안 봄)
+    },
+    // 진입 점멸: 내 사거리 R(곧 쓸 기술·평타 중 가장 긴 것)로 대상까지 모자랄 때
+    "flash_in": {
+      "must_approach": true,              // 내가 지금 대상 쪽으로 걸어가는 중일 때만(물러서는 중이면 점멸 안 함 · 12-02 소총수 사례)
+      "approach_window_s": 0.5,           // 　그 「걸어가는 중」을 보는 시간(초)
+      "approach_min": 0.5,                // 　그동안 대상 쪽으로 이 칸 이상 다가갔어야 함
+      "min_gap": 3,                       // 모자란 거리가 이 칸 이상일 때만(가까우면 걸어감 · 12-02 2→3)
+      "walk_after": 0,                    // 점멸 뒤 이만큼 더 걸어서 닿아도 됨(12-02 2→0: 짧은 헛점멸 — 1호기 01:42·03:27 소총수)
+      "min_move": 3,                      // 점멸 이동이 이 칸 미만인 착지점은 버림(12-02 2→3)
+      "faster_fleeing_target_hp_pct": 35, // 나보다 빠르게 도망치는 적이면 HP 가 이 % 이하일 때만
+      "tower_margin": 1,                  // 적 포탑 사거리 + 이 칸 안 착지점은 버림
+      "max_other_enemies": 2,             // 대상 말고 이 수 이상의 적이 닿는 착지점은 버림(적 한가운데)
+      "ally_radius": 6,                   // 착지점 점수: 이 거리 안 아군 수
+      "score_block": 30,                  // 착지점 점수 가중치: 대상이 도망칠 쪽(대상 팀 포탑)을 막는 정도
+      "score_ally": 10,                   // 　　　　　　　　　 : 근처 아군 한 명당
+      "score_threat": 25,                 // 　　　　　　　　　 : 그 자리에 닿는 다른 적 한 명당(감점)
+      "score_move": 1                     // 　　　　　　　　　 : 이동 1칸당(감점)
+    }
+  }
+}

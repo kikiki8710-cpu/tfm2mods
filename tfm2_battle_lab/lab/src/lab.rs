@@ -192,6 +192,19 @@ impl Sim {
     pub unsafe fn players(&self) -> Vec<u64> { let n = slot!(self, 192, unsafe extern "C" fn(*const u8) -> usize)(self.st()); let f = slot!(self, 200, unsafe extern "C" fn(*const u8, usize) -> u64); (0..n).map(|i| f(self.st(), i)).collect() }
     pub unsafe fn pget(&self, o: usize, h: u64) -> u64 { slot!(self, o, unsafe extern "C" fn(*const u8, u64) -> u64)(self.st(), h) }
     pub unsafe fn ent(&self, h: u64) -> u64 { self.pget(216, h) }
+    /// 12-02 점멸 회피 조사: 날아가는 투사체 (핸들, x, y, 시전 개체 핸들(id+1), 팀, 끝남) — SimVtableV1 projectile_count/at/is_valid/info = 칸 50~53(+400~+424)
+    pub unsafe fn proj_list(&self) -> Vec<(u64, u64, u64, u64, usize, bool)> {
+        #[repr(C)] #[derive(Default)] struct Pi { x: u64, y: u64, caster: usize, team: usize, end: bool }
+        let n = slot!(self, 400, unsafe extern "C" fn(*const u8) -> usize)(self.st());
+        let at = slot!(self, 408, unsafe extern "C" fn(*const u8, usize) -> u64);
+        let ok = slot!(self, 416, unsafe extern "C" fn(*const u8, u64) -> bool);
+        let info = slot!(self, 424, unsafe extern "C" fn(*const u8, u64, *mut Pi) -> bool);
+        let mut v = vec![];
+        for k in 0..n.min(256) { let h = at(self.st(), k); if !ok(self.st(), h) { continue; } let mut o = Pi::default(); if info(self.st(), h, &mut o) { v.push((h, o.x, o.y, o.caster as u64 + 1, o.team, o.end)); } }
+        v
+    }
+    /// 12-02: 팀 team 이 개체 e(핸들 = id+1)를 지금 볼 수 있나(SimVtableV1.is_visible · 칸 43 = +344 · 부쉬·시야 밖이면 false)
+    pub unsafe fn vis(&self, team: u64, e: u64) -> bool { if e == 0 { return true; } slot!(self, 344, unsafe extern "C" fn(*const u8, usize, usize) -> bool)(self.st(), team as usize, (e - 1) as usize) }
     pub unsafe fn pos(&self, e: u64) -> Option<(u64, u64)> { let (mut x, mut y) = (0, 0); if slot!(self, 72, unsafe extern "C" fn(*const u8, u64, *mut u64, *mut u64) -> bool)(self.st(), e, &mut x, &mut y) { Some((x, y)) } else { None } }
     pub unsafe fn hp(&self, e: u64) -> Option<(usize, usize)> { let (mut a, mut b) = (0, 0); if slot!(self, 80, unsafe extern "C" fn(*const u8, u64, *mut usize, *mut usize) -> bool)(self.st(), e, &mut a, &mut b) { Some((a, b)) } else { None } }
     pub unsafe fn cds(&self, h: u64) -> Option<[usize; 4]> { let mut c = [0usize; 4]; if slot!(self, 480, unsafe extern "C" fn(*const u8, u64, *mut usize, *mut usize, *mut usize, *mut usize) -> bool)(self.st(), h, &mut c[0], &mut c[1], &mut c[2], &mut c[3]) { Some(c) } else { None } }
@@ -212,6 +225,21 @@ impl Sim {
     pub unsafe fn strategy_json(&self, team: usize) -> String { self.two(&|b, c, n| slot!(self, 536, unsafe extern "C" fn(*const u8, usize, *const u8, usize, *mut u8, usize, *mut usize) -> bool)(self.st(), team, "".as_ptr(), 0, b, c, n)).unwrap_or_else(|| "null".into()) }
     pub unsafe fn item_keys(&self, h: u64) -> Vec<String> { let n = slot!(self, 488, unsafe extern "C" fn(*const u8, u64) -> usize)(self.st(), h); (0..n.min(16)).map(|k| self.two(&|b, c, m| slot!(self, 496, unsafe extern "C" fn(*const u8, u64, usize, *mut u8, usize, *mut usize) -> bool)(self.st(), h, k, b, c, m)).unwrap_or_default()).collect() }
     pub unsafe fn buffs(&self, e: u64) -> usize { slot!(self, 160, unsafe extern "C" fn(*const u8, u64) -> usize)(self.st(), e) }
+    // ── 소환사 주문 엔진용(12-01) · 오프셋 = SimVtableV1 칸×8 (sdk_073_stable host.rs) · e = 개체 핸들(id+1) ──
+    pub unsafe fn lane(&self, h: u64) -> u64 { self.pget(240, h) }
+    /// 개체 핸들 → 개체 포인터(월드 vt+0x208)
+    pub unsafe fn ent_ptr(&self, e: u64) -> usize { if e == 0 { return 0; } let f: unsafe extern "win64" fn(usize, usize) -> usize = std::mem::transmute(rd::<usize>(self.fat[1] + 0x208)); let p = f(self.fat[0], e as usize - 1); if p < 0x10000 { 0 } else { p } }
+    /// 포탑 목록: (핸들, 팀, 살아 있음) — SimVtableV1 tower_count(368)·tower_id_at(376)·entity_team(88)·entity_is_alive(104)
+    pub unsafe fn towers(&self) -> Vec<(u64, u64, bool)> { let n = slot!(self, 368, unsafe extern "C" fn(*const u8) -> usize)(self.st()); (0..n.min(64)).map(|k| { let id = slot!(self, 376, unsafe extern "C" fn(*const u8, usize) -> usize)(self.st(), k); let h = id as u64 + 1; (h, self.pget(88, h), self.ent_bool(104, h)) }).collect() }
+    pub unsafe fn team_of(&self, h: u64) -> u64 { self.pget(248, h) }
+    pub unsafe fn alive(&self, e: u64) -> bool { e != 0 && self.ent_bool(104, e) }
+    pub unsafe fn sp_heal(&self, caster: u64, target: u64, amt: usize) { slot!(self, 312, unsafe extern "C" fn(*mut u8, usize, usize, usize))(self.stm(), caster as usize - 1, target as usize - 1, amt) }
+    pub unsafe fn sp_buff(&self, e: u64, b: &crate::spells::BuffV1) { slot!(self, 320, unsafe extern "C" fn(*mut u8, usize, *const crate::spells::BuffV1))(self.stm(), e as usize - 1, b) }
+    pub unsafe fn sp_pos(&self, e: u64, x: u64, y: u64) -> bool { slot!(self, 440, unsafe extern "C" fn(*mut u8, u64, u64, u64) -> bool)(self.stm(), e, x, y) }
+    pub unsafe fn sp_clearcc(&self, e: u64) -> usize { slot!(self, 568, unsafe extern "C" fn(*mut u8, u64) -> usize)(self.stm(), e) }
+    pub unsafe fn sp_shield(&self, e: u64, amt: usize, dur: usize) -> bool { slot!(self, 576, unsafe extern "C" fn(*mut u8, u64, usize, usize) -> bool)(self.stm(), e, amt, dur) }
+    pub unsafe fn sp_dmg_fixed(&self, src: u64, tgt: u64, amt: usize) -> bool { slot!(self, 648, unsafe extern "C" fn(*mut u8, usize, usize, usize, u32, u32) -> bool)(self.stm(), src as usize - 1, tgt as usize - 1, amt, 2, 2) } // Fixed · Dot
+    pub unsafe fn sp_cc(&self, e: u64) -> Vec<(u32, u64)> { (0..(self.pget(176, e) as usize).min(16)).filter_map(|k| { let mut b = [0u64; 24]; if slot!(self, 184, unsafe extern "C" fn(*const u8, u64, usize, *mut u64) -> bool)(self.st(), e, k, b.as_mut_ptr()) { Some((b[0] as u32, b[1])) } else { None } }).collect() }
     unsafe fn cmd(&self, w: &[String], ps: &[u64]) -> String {
         let pn = |i: usize| -> u64 { w.get(i).and_then(|x| x.parse::<usize>().ok()).and_then(|k| ps.get(k).copied()).unwrap_or(0) };
         let n = |i: usize| -> u64 { w.get(i).and_then(|x| x.parse::<u64>().ok()).unwrap_or(0) };
@@ -493,6 +521,12 @@ pub unsafe fn run(base: usize, db: usize, head: usize, path: &str) -> bool {
     // 선수 개체는 첫 틱 뒤에 생긴다 — head 는 1틱 진행 뒤에 쓴다.
     let _ = sm.tick();
     crate::arm_hw_bp(base);
+    { let t: usize = crate::read_word(g.gs + 0x12F8).unwrap_or(0); if (10..=1000).contains(&t) { crate::probe::TPS.store(t, std::sync::atomic::Ordering::Relaxed); } println!("LAB TPS {t}"); }
+    let probe_on = crate::probe::ON.load(std::sync::atomic::Ordering::Relaxed) != 0;
+    let mut eng = crate::spells::Eng::new(ps.len(), crate::probe::TPS.load(std::sync::atomic::Ordering::Relaxed));
+    eng.champs = (0..ps.len()).map(|i| champ_of(mrd, i, ps.len())).collect();
+    if eng.gmap.len() == 900 { println!("LAB 막힘 지도 {} 칸(LAB_MAP)", eng.gmap.iter().filter(|&&x| x == 1).count()); }
+    if eng.on { crate::probe::SPELLS.store(1, std::sync::atomic::Ordering::Relaxed); eng.setup(&sm, &ps, &mut out); println!("LAB 소환사 주문 엔진 켬"); }
     let mut ents: Vec<u64> = vec![0; ps.len()];
     let _ = write!(out, "{{\"t\":\"head\",\"seed\":{},\"players\":[", rd::<u64>(mrd + 0x310));
     for (i, h) in ps.iter().enumerate() { let t = sm.pget(248, *h); let _ = write!(out, "{}{{\"i\":{i},\"team\":{t},\"champ\":\"{}\"}}", if i > 0 { "," } else { "" }, champ_of(mrd, i, ps.len())); }
@@ -526,7 +560,10 @@ pub unsafe fn run(base: usize, db: usize, head: usize, path: &str) -> bool {
     if let Some(p) = &prog { let _ = std::fs::write(p, "0"); }
     let census = std::env::var("LAB_TAGS").is_ok();
     let mut tags: std::collections::BTreeMap<(u8, u64), (u64, String)> = Default::default();
+    crate::spells::PROF_ON.store(std::env::var("LAB_PROF").is_ok(), std::sync::atomic::Ordering::Relaxed);
+    let mut tl = crate::spells::tsc();
     loop {
+        tl = crate::spells::pf(11, tl);
         if ticks > 0x927bf || (s.until > 0 && ticks >= s.until) { break; }
         while ci < s.cmds.len() && s.cmds[ci].tick <= ticks {
             let r = sm.cmd(&s.cmds[ci].words, &ps);
@@ -555,8 +592,27 @@ pub unsafe fn run(base: usize, db: usize, head: usize, path: &str) -> bool {
             if x != u64::MAX { crate::ai::set_override(i, [0, x as usize, y as usize, 8]); }
         }
         for (i, h) in ps.iter().enumerate() { crate::ai::PTRS[i & 15].store(sm.player_mut(*h), std::sync::atomic::Ordering::Relaxed); }
+        if probe_on {
+            crate::probe::TICK.store(ticks, std::sync::atomic::Ordering::Relaxed);
+            let mx = |i: usize| -> usize { if ents.get(i).copied().unwrap_or(0) == 0 { 0 } else { sm.hp(ents[i]).map_or(0, |x| x.1) } };
+            for (i, w) in crate::probe::take_pending(&mx) {
+                let r = sm.cmd(&w, &ps);
+                let _ = writeln!(out, "{{\"t\":\"act\",\"tick\":{ticks},\"i\":{i},\"cmd\":\"{}\",\"r\":\"{r}\"}}", w.join(" "));
+            }
+            let tq = crate::spells::tsc();
+            crate::spells::tick(&mut eng, &sm, &ps, ticks, &mut out);
+            crate::spells::pf(8, tq);
+        }
+        let tq = crate::spells::tsc();
         let Some(frame) = g.step(1) else { ended = true; break; };
-        for (i, h) in ps.iter().enumerate() { let e = sm.ent(*h); if e != 0 { ents[i] = e; } }
+        let tq = crate::spells::pf(10, tq);
+        let mut cur = [0u64; 16]; // 12-02 가볍게: 이번 step 뒤 개체 — 아래 ENT 갱신이 같은 값을 다시 묻지 않게
+        for (i, h) in ps.iter().enumerate() { let e = sm.ent(*h); cur[i & 15] = e; if e != 0 { ents[i] = e; } }
+        if probe_on {
+            let getf: unsafe extern "win64" fn(usize, usize) -> usize = std::mem::transmute(rd::<usize>(sm.fat[1] + 0x208));
+            for (i, _h) in ps.iter().enumerate() { let eh = cur[i & 15]; let p = if eh == 0 { 0 } else { getf(sm.fat[0], eh as usize - 1) }; crate::probe::ENT[i & 15].store(if p < 0x10000 { 0 } else { p }, std::sync::atomic::Ordering::Relaxed); }
+            crate::spells::pf(9, tq);
+        }
         // 이벤트: ptr@8 len@0x10 원소 0x90 · 태그 byte@0 · 상자 포인터@8
         let (ep, en): (usize, usize) = (rd(frame + 8), rd(frame + 16));
         if ep != 0 && en < 100_000 {
@@ -672,6 +728,15 @@ pub unsafe fn run(base: usize, db: usize, head: usize, path: &str) -> bool {
         let _ = write!(out, "}},\"stat\":{}}}", sm.stats_json(*h, ""));
     }
     out.push_str("]}\n");
+    if probe_on { crate::probe::dump(&mut out); }
+    { let m = crate::probe::MAPPTR.load(std::sync::atomic::Ordering::Relaxed); if m != 0 {
+        let gd: Vec<String> = (0..900).map(|c| match crate::read_word(m + 0x78 + c * 8) { None => "-1".into(), Some(v) => ((v != 0) as u8).to_string() }).collect();
+        let _ = writeln!(out, "{{\"t\":\"mapptr\",\"m\":{m},\"gs\":{},\"world\":{},\"g\":[{}]}}", g.gs, g.world, gd.join(","));
+    } }
+    if crate::spells::PROF_ON.load(std::sync::atomic::Ordering::Relaxed) { println!("LAB PROF ticks={ticks} {}", (0..16).map(|k| format!("{k}:{}", crate::spells::PROF[k].load(std::sync::atomic::Ordering::Relaxed))).collect::<Vec<_>>().join(" ")); }
+    if eng.on { // 12-01: 튜플 Debug 는 JSON 이 아니라 앱 화면이 결과를 못 읽었다 → 배열로
+        let cc: Vec<String> = eng.ccseen.iter().map(|(a, b)| format!("[{a},{b}]")).collect();
+        let _ = writeln!(out, "{{\"t\":\"spellsum\",\"used\":{:?},\"ccseen\":[{}],\"unmapped\":{},\"rchk\":[{},{},{}],\"flash_skip\":{},\"flee_skip\":{},\"wall_fix\":{},\"wall_fail\":{},\"vis_skip\":{},\"tower_skip\":{},\"dodge\":{},\"dodge_nospot\":{}}}", eng.used, cc.join(","), eng.unmapped, eng.rchk.0, eng.rchk.1, eng.rchk.2, eng.flash_skip, eng.flee_skip, eng.wall_fix, eng.wall_fail, eng.vis_skip, eng.tower_skip, eng.dodge_n, eng.dodge_nospot); }
     for ((i, k), (n, w)) in &inputs { println!("INPUT 선수{i} 종류워드 0x{k:x} x{n} 예 {:x} {:x} {:x} {:x}", w[0], w[1], w[2], w[3]); }
     for ((tg, cd), (n, sample)) in &tags { println!("TAG {tg} code {cd} x{n} {sample}"); }
     if let Some(r) = rec.as_mut() { r.finish(); let _ = writeln!(out, "{{\"t\":\"projnames\",\"names\":[{}]}}", r.pnames.iter().map(|x| format!("\"{}\"", esc(x))).collect::<Vec<_>>().join(",")); }
