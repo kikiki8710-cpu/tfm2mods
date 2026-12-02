@@ -35,10 +35,34 @@ fn rd(a: usize, n: usize) -> Option<Vec<u8>> {
 }
 fn rd64(a: usize) -> Option<u64> { rd(a, 8).map(|v| u64::from_le_bytes(v.try_into().unwrap_or([0; 8]))) }
 
+/// cap_idle 하한(0 = 원래대로). 원래 `cmp r9,5; mov eax,4; cmovae rax,r9` = max(phys,4) → `cmp r9,N+1; mov eax,N` = max(phys,N)
+/// (물리 코어가 N 개 이상인 PC 와 같은 상한 · 서버 시작 때 한 번 계산되므로 세이브를 불러오기 전 init 에서 고친다)
+pub static IDLE_MIN: AtomicUsize = AtomicUsize::new(0);
+const RVA_IDLE: usize = 0x275baf5;
+const ORIG_IDLE: [u8; 13] = [0x49, 0x83, 0xf9, 0x05, 0xb8, 0x04, 0x00, 0x00, 0x00, 0x49, 0x0f, 0x43, 0xc1];
+
 /// 설정에 따라 패치. 반환 = 로그 문장
 pub fn install() -> String {
     let base = exe();
     let mut out = Vec::new();
+    let nmin = IDLE_MIN.load(Relaxed);
+    if nmin >= 5 && nmin <= 64 {
+        let a = base + RVA_IDLE;
+        match rd(a, 13) {
+            Some(v) if v == ORIG_IDLE => unsafe {
+                let mut old = 0u32;
+                if VirtualProtect(a as *mut u8, 13, 0x40, &mut old) != 0 {
+                    std::ptr::write_volatile((a + 3) as *mut u8, (nmin + 1) as u8);
+                    std::ptr::write_volatile((a + 5) as *mut u8, nmin as u8);
+                    VirtualProtect(a as *mut u8, 13, old, &mut old);
+                    FlushInstructionCache(GetCurrentProcess(), a as *const u8, 13);
+                    out.push(format!("cap_idle_min={} 적용(0x275baf8·0x275bafa)", nmin));
+                } else { out.push("cap_idle_min: 보호 변경 실패".into()); }
+            },
+            Some(v) => out.push(format!("cap_idle_min: 원래 바이트 다름 {:02x?} → 안 함", v)),
+            None => out.push("cap_idle_min: 읽기 실패".into()),
+        }
+    }
     if IDLE_ALWAYS.load(Relaxed) {
         let a = base + RVA_CMOVE;
         match rd(a, 8) {
@@ -98,6 +122,37 @@ pub fn install() -> String {
 
 fn map_items(state: usize, off: usize) -> i64 { rd64(state + off).map(|v| v as i64).unwrap_or(-1) }
 
+/// hashbrown 맵(state+off: ctrl·bucket_mask·growth_left·items)에서 원소(크기 0x208)+0x200 bool == 0(미종료) 개수.
+/// 원소 i = ctrl − (i+1)×0x208 · ctrl 바이트 최상위 비트 0 = 찬 칸. 읽기만(ReadProcessMemory).
+fn unfinished(state: usize, off: usize) -> (i64, i64) { let (o, f, _) = unfinished_ids(state, off); (o, f) }
+/// 미종료 원소의 앞 8바이트(열쇠 추정) 목록도 돌려준다 — 같은 항목이 오래 남는지(정체) 보려고
+fn unfinished_ids(state: usize, off: usize) -> (i64, i64, Vec<u64>) {
+    let (Some(ctrl), Some(mask)) = (rd64(state + off), rd64(state + off + 8)) else { return (-1, -1, vec![]) };
+    let (ctrl, n) = (ctrl as usize, mask as usize + 1);
+    if ctrl < 0x10000 || n > 1 << 20 { return (-1, -1, vec![]); }
+    let Some(cb) = rd(ctrl, n) else { return (-1, -1, vec![]) };
+    let (mut full, mut open, mut ids) = (0i64, 0i64, Vec::new());
+    for (i, &c) in cb.iter().enumerate() {
+        if c & 0x80 != 0 { continue; }
+        full += 1;
+        let e = ctrl.wrapping_sub((i + 1) * 0x208);
+        if let Some(f) = rd(e + 0x200, 1) { if f[0] == 0 { open += 1; if let Some(k) = rd64(e) { ids.push(k); } } }
+    }
+    (open, full, ids)
+}
+/// 짧은 기록(5초마다): cap · 미종료 수 · 미종료 리그 경기 열쇠
+pub fn brief() -> Option<String> {
+    if !PROBE.load(Relaxed) { return None; }
+    let cell = STATE_CELL.load(Relaxed);
+    if cell == 0 { return None; }
+    let st = unsafe { std::ptr::read_volatile(cell as *const u64) } as usize;
+    if st == 0 { return None; }
+    let cap = map_items(st, 0x1318);
+    let (o1, _, k1) = unfinished_ids(st, 0xa70); let (o2, _, k2) = unfinished_ids(st, 0xad0); let (o3, _, k3) = unfinished_ids(st, 0xb00);
+    let ks = |v: &Vec<u64>| v.iter().map(|k| format!("{:x}", k)).collect::<Vec<_>>().join(",");
+    Some(format!("CAPS cap={} 미종료 {}/{}/{} · 리그[{}] 대회[{}] 솔랭[{}]", cap, o1, o2, o3, ks(&k1), ks(&k2), ks(&k3)))
+}
+
 /// SCAN 줄에 붙일 기록
 pub fn report() -> String {
     if !PROBE.load(Relaxed) { return String::new(); }
@@ -113,5 +168,10 @@ pub fn report() -> String {
     let n = rd64(st.wrapping_sub(0x5f0)).map(|v| v as i64).unwrap_or(-1);
     let ci = rd64(st.wrapping_sub(0xb68)).map(|v| v as i64).unwrap_or(-1);
     let cb = rd64(st.wrapping_sub(0xa88)).map(|v| v as i64).unwrap_or(-1);
-    format!(" | CAP cap={} (idle {} · busy {} · phys {} · 워커 {}) · 구독맵 items {}/{}/{} · 진행중맵 items {}/{}/{}", cap, ci, cb, phys, n, s1, s2, s3, r1, r2, r3)
+    let (o1, f1) = unfinished(st, 0xa70); let (o2, f2) = unfinished(st, 0xad0); let (o3, f3) = unfinished(st, 0xb00);
+    // 서버 결과 큐 Q1/Q2/Q3 = 서버 프레임 +0x1f0/+0x208/+0x220 의 Vec(24B) — 필드 순서 미확정이라 3칸 그대로(len 은 작은 수일 것)
+    let frame = st.wrapping_sub(0xce0);
+    let q = |o: usize| -> String { (0..3).map(|k| rd64(frame + o + k * 8).map(|v| if v < 1 << 20 { v.to_string() } else { "p".into() }).unwrap_or("?".into())).collect::<Vec<_>>().join(",") };
+    format!(" | CAP cap={} (idle {} · busy {} · 워커 {}) · 구독맵 items {}/{}/{} · 진행중맵 items {}/{}/{} · ★미종료 {}/{}/{} (합 {} · 찬칸 {}/{}/{}) · 결과큐 Q1[{}] Q2[{}] Q3[{}]",
+        cap, ci, cb, n, s1, s2, s3, r1, r2, r3, o1, o2, o3, o1.max(0) + o2.max(0) + o3.max(0), f1, f2, f3, q(0x1f0), q(0x208), q(0x220))
 }

@@ -616,6 +616,7 @@ fn scanner() {
                 if n > 0 && (k < 20 || k % 50 == 0) { log(&format!("접기: {}개 · 남긴 {}KB · {}ms", n, bytes / 1024, t0.elapsed().as_millis())); }
             }));
         }
+        if let Ok(Some(l)) = catch_unwind(AssertUnwindSafe(cap::brief)) { log(&l); }
         since_scan += PARK_EVERY_MS;
         if since_scan >= SCAN_SECS * 1000 { since_scan = 0; let _ = catch_unwind(AssertUnwindSafe(scan_once)); }
     }
@@ -692,6 +693,7 @@ fn init(host: &StableHost) -> StableMod {
                     "prof" => prof::ON.store(val == "1", Ordering::SeqCst),
                     "capprobe" => cap::PROBE.store(val == "1", Ordering::SeqCst),
                     "cap_idle_always" => cap::IDLE_ALWAYS.store(val == "1", Ordering::SeqCst),
+                    "cap_idle_min" => if let Ok(n) = val.parse::<usize>() { cap::IDLE_MIN.store(n, Ordering::SeqCst); },
                     "park_age_ms" => if let Ok(n) = val.parse::<u64>() { PARK_AGE_MS.store(n.max(1000), Ordering::SeqCst); },
                     _ => {}
                 }
@@ -700,7 +702,7 @@ fn init(host: &StableHost) -> StableMod {
     }
     let v = host.game_version();
     if prof::ON.load(Ordering::Relaxed) { prof::init(); }
-    let cap_msg = if cap::PROBE.load(Ordering::Relaxed) || cap::IDLE_ALWAYS.load(Ordering::Relaxed) { catch_unwind(AssertUnwindSafe(cap::install)).unwrap_or_else(|_| "cap 패치 패닉".into()) } else { String::new() };
+    let cap_msg = if cap::PROBE.load(Ordering::Relaxed) || cap::IDLE_ALWAYS.load(Ordering::Relaxed) || cap::IDLE_MIN.load(Ordering::Relaxed) >= 5 { catch_unwind(AssertUnwindSafe(cap::install)).unwrap_or_else(|_| "cap 패치 패닉".into()) } else { String::new() };
     log(&format!("INIT sr_core_share 0.2.3 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={} · 힙회계={} · 내보내기감시={}", v.major, v.minor, v.patch, host.abi_level(),
         SHARE.load(Ordering::Relaxed), PARK_ON.load(Ordering::Relaxed), PARK_AGE_MS.load(Ordering::Relaxed), DIAG_ON.load(Ordering::Relaxed), HEAPACCT.load(Ordering::Relaxed), prof::ON.load(Ordering::Relaxed)));
     if !cap_msg.is_empty() { log(&cap_msg); }
