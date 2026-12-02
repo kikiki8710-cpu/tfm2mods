@@ -79,10 +79,13 @@ def main():
     ap.add_argument('--seconds', type=float, default=60); ap.add_argument('--hz', type=float, default=100)
     ap.add_argument('--out', required=True); ap.add_argument('--pid', type=int)
     ap.add_argument('--stack', action='store_true', help='스택 위 512B 에서 호출자 추정값 3개도 센다(ReadProcessMemory · 읽기만)')
+    ap.add_argument('--stackall', action='store_true', help='대기 중(ntdll 등) 표본도 호출자를 세고, 스레드별 상태·시작 주소를 기록')
     a = ap.parse_args()
     IDLE_MODS = {'ntdll.dll', 'win32u.dll', 'KERNELBASE.dll', 'KERNEL32.DLL', 'user32.dll'}
     CODE_MODS = {'TeamfightManager2.exe', "Summoner's Rift.dll", 'core.dll'}
-    stk = (ctypes.c_uint64 * 64)(); callers = collections.Counter()
+    ap2 = None
+    stk = (ctypes.c_uint64 * 64)(); callers = collections.Counter(); thr_state = collections.defaultdict(collections.Counter); thr_start = {}
+    ntdll = ctypes.WinDLL('ntdll')
     pid = a.pid or find_pid()
     if not pid: print('게임 프로세스 없음'); return 2
     hproc = k32.OpenProcess(PROCESS_QI_VMREAD, False, pid)
@@ -111,12 +114,15 @@ def main():
             if h is None:
                 h = k32.OpenThread(THREAD_ALL, False, tid); handles[tid] = h
             if not h: continue
+            if a.stackall and tid not in thr_start:
+                sa = ctypes.c_uint64(); ntdll.NtQueryInformationThread(ctypes.c_void_p(h), 9, ctypes.byref(sa), 8, None)
+                m0, r0 = where(sa.value); thr_start[tid] = '%s|%x' % (m0, r0)
             if k32.SuspendThread(h) == 0xFFFFFFFF: miss += 1; continue
             try:
                 if k32.GetThreadContext(h, ctypes.byref(ctx)):
                     n, rva = where(ctx.Rip)
                     samples['%s|%x' % (n, rva)] += 1; per_thread[tid] += 1
-                    if a.stack and n not in IDLE_MODS:
+                    if a.stack and (a.stackall or n not in IDLE_MODS):
                         # 스택 위쪽에서 코드 모듈을 가리키는 값 최대 3개(호출자 추정 · 읽기만)
                         got = ctypes.c_size_t()
                         if k32.ReadProcessMemory(hproc, ctypes.c_void_p(ctx.Rsp), stk, ctypes.sizeof(stk), ctypes.byref(got)):
@@ -127,6 +133,7 @@ def main():
                                     cs.append('%s|%x' % (m2, r2))
                                     if len(cs) == 3: break
                             if cs: callers['%s|%x' % (n, rva) + ' <- ' + ' <- '.join(cs)] += 1
+                            if a.stackall: thr_state[tid]['%s <- %s' % (n if n in IDLE_MODS else 'RUN:' + n, cs[0] if cs else '-')] += 1
                 else:
                     miss += 1
             finally:
@@ -142,7 +149,7 @@ def main():
            'by_module': names.most_common(), 'per_thread': per_thread.most_common(),
            'modules': [{'name': m['name'], 'path': m['path'], 'base': m['base'], 'size': m['size']} for m in mods if not m['name'].lower().startswith('core-')][:400],
            'core_count': sum(1 for m in mods if m['name'].lower().startswith('core-')),
-           'samples': dict(samples), 'callers': dict(callers)}
+           'samples': dict(samples), 'callers': dict(callers), 'thr_state': {str(k): dict(v) for k, v in thr_state.items()}, 'thr_start': {str(k): v for k, v in thr_start.items()}}
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     json.dump(out, open(a.out, 'w', encoding='utf-8'))
     print('rounds', ticks, 'samples', sum(samples.values()), 'miss', miss)
