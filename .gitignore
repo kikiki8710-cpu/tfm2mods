@@ -255,6 +255,7 @@ sylas/.gemini_key
 !/tfm2_custom_playoffs/mod.mod_info
 !/tfm2_custom_playoffs/playoffs.example.json
 !/tfm2_custom_playoffs/README.md
+!/tfm2_custom_playoffs/README_en.md
 !/tfm2_custom_playoffs/src/
 
 # 억제기 모드 (2026-11-26 신설) — 소스·도구·게임 에셋(s/)·그림 최종본·생성 지시문만.
