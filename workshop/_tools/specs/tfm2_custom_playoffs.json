@@ -1,0 +1,66 @@
+{
+  "item": "tfm2_custom_playoffs",
+  "title": "Playoff & International Format Editor",
+  "tagline": "Double elimination, Swiss, groups and play-ins for league playoffs and international events",
+  "preview": {
+    "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_03_bracket.png",
+    "crop": [420, 160, 1150, 890]
+  },
+  "shots": [
+    {
+      "name": "01_options",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_01_tab.png",
+      "crop": [372, 60, 1548, 520],
+      "caption": "ESC > Options > Competition: press Edit next to League Rules or Intl. Tourney Rules. The rows summarize the rules you applied.",
+      "boxes": [[1395, 190, 1500, 278]]
+    },
+    {
+      "name": "02_domestic_groups",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_02_groups.png",
+      "crop": [372, 60, 1548, 1022],
+      "caption": "Domestic league: pick a format and team count, then place regular-season ranks into groups (or Swiss round 1 pairs)."
+    },
+    {
+      "name": "03_domestic_bracket",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_03_bracket.png",
+      "crop": [372, 60, 1548, 1022],
+      "caption": "Playoff Bracket: every match takes a seed or the winner / loser of an earlier match, with its own length (BO1-BO7)."
+    },
+    {
+      "name": "04_presets",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_04_presets.png",
+      "crop": [372, 60, 1548, 1022],
+      "caption": "Formats and presets: single / double elimination, Swiss, groups, LCK Cup, LCK 2025, MSI, Worlds Swiss and Worlds 2022 groups."
+    },
+    {
+      "name": "05_game_berths",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_05_berths.png",
+      "crop": [372, 60, 1548, 1022],
+      "caption": "International entrants, Game berths mode: only the leagues and ranks the game gives this event, read from your save. You can reorder them."
+    },
+    {
+      "name": "06_berth_leagues",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_05b_leagues.png",
+      "crop": [372, 60, 1548, 1022],
+      "caption": "In Game berths mode the league list only offers leagues with a berth. Free pick mode allows any league and rank."
+    },
+    {
+      "name": "07_play_in",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_06_playin.png",
+      "crop": [372, 60, 1548, 1022],
+      "caption": "Play-in: a single or double elimination qualifier (2-8 teams). Its winner takes the main-stage slot you choose."
+    },
+    {
+      "name": "08_swiss_round1",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_07_swiss.png",
+      "crop": [372, 60, 1548, 1022],
+      "caption": "Worlds-style Swiss: set the round 1 pairs; later rounds pair teams with equal records, then the qualifiers enter the knockout."
+    },
+    {
+      "name": "09_knockout",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/cpo_en_08_bracket.png",
+      "crop": [372, 60, 1548, 1022],
+      "caption": "Knockout after the Swiss stage. Apply, then save the game: the new matches are added to the real schedule."
+    }
+  ]
+}
