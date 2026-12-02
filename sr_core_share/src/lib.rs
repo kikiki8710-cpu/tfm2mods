@@ -424,6 +424,98 @@ unsafe extern "system" fn hook_wpm(proc_: isize, addr: *mut u8, buf: *const u8, 
     f(proc_, addr, buf, n, written)
 }
 
+// ───────── 협곡 dll 힙 회계(진단 · cfg heapacct=1) ─────────
+// 협곡 dll 이 HeapAlloc/HeapReAlloc/HeapFree · VirtualAlloc/VirtualFree 로 쥔 양을 센다(설치 뒤부터 · 해제 크기는 HeapSize/VirtualQuery).
+// 설치 전 할당분이 나중에 해제되면 순증이 그만큼 작게 나온다 — 구간 차이로만 본다.
+static HEAPACCT: AtomicBool = AtomicBool::new(false);
+static ORIG_HA: AtomicUsize = AtomicUsize::new(0);
+static ORIG_HRA: AtomicUsize = AtomicUsize::new(0);
+static ORIG_HF: AtomicUsize = AtomicUsize::new(0);
+static ORIG_VA: AtomicUsize = AtomicUsize::new(0);
+static ORIG_VF: AtomicUsize = AtomicUsize::new(0);
+static H_ALLOC_N: AtomicU64 = AtomicU64::new(0);
+static H_FREE_N: AtomicU64 = AtomicU64::new(0);
+static H_PLUS: AtomicU64 = AtomicU64::new(0);
+static H_MINUS: AtomicU64 = AtomicU64::new(0);
+static H_BIG_PLUS: AtomicU64 = AtomicU64::new(0);  // 1MB 이상 블록
+static H_BIG_MINUS: AtomicU64 = AtomicU64::new(0);
+static V_PLUS: AtomicU64 = AtomicU64::new(0);
+static V_MINUS: AtomicU64 = AtomicU64::new(0);
+const HBIG: usize = 1 << 20;
+#[link(name = "kernel32")]
+extern "system" {
+    fn HeapSize(heap: isize, flags: u32, p: *const u8) -> usize;
+    fn VirtualQuery(addr: *const u8, mbi: *mut u8, len: usize) -> usize;
+}
+type HeapAllocFn = unsafe extern "system" fn(isize, u32, usize) -> *mut u8;
+type HeapReAllocFn = unsafe extern "system" fn(isize, u32, *mut u8, usize) -> *mut u8;
+type HeapFreeFn = unsafe extern "system" fn(isize, u32, *mut u8) -> i32;
+type VirtualAllocFn = unsafe extern "system" fn(*mut u8, usize, u32, u32) -> *mut u8;
+type VirtualFreeFn = unsafe extern "system" fn(*mut u8, usize, u32) -> i32;
+#[inline]
+fn acct_plus(n: usize) { H_PLUS.fetch_add(n as u64, Ordering::Relaxed); if n >= HBIG { H_BIG_PLUS.fetch_add(n as u64, Ordering::Relaxed); } }
+#[inline]
+fn acct_minus(n: usize) { H_MINUS.fetch_add(n as u64, Ordering::Relaxed); if n >= HBIG { H_BIG_MINUS.fetch_add(n as u64, Ordering::Relaxed); } }
+unsafe extern "system" fn hook_ha(heap: isize, flags: u32, size: usize) -> *mut u8 {
+    let f: HeapAllocFn = std::mem::transmute(ORIG_HA.load(Ordering::Relaxed));
+    let p = f(heap, flags, size);
+    if !p.is_null() { H_ALLOC_N.fetch_add(1, Ordering::Relaxed); acct_plus(size); }
+    p
+}
+unsafe extern "system" fn hook_hra(heap: isize, flags: u32, old: *mut u8, size: usize) -> *mut u8 {
+    let os = if old.is_null() { 0 } else { HeapSize(heap, 0, old) };
+    let f: HeapReAllocFn = std::mem::transmute(ORIG_HRA.load(Ordering::Relaxed));
+    let p = f(heap, flags, old, size);
+    if !p.is_null() { if os != usize::MAX { acct_minus(os); } acct_plus(size); }
+    p
+}
+unsafe extern "system" fn hook_hf(heap: isize, flags: u32, p: *mut u8) -> i32 {
+    let s = if p.is_null() { 0 } else { HeapSize(heap, 0, p) };
+    let f: HeapFreeFn = std::mem::transmute(ORIG_HF.load(Ordering::Relaxed));
+    let r = f(heap, flags, p);
+    if r != 0 && !p.is_null() && s != usize::MAX { H_FREE_N.fetch_add(1, Ordering::Relaxed); acct_minus(s); }
+    r
+}
+unsafe extern "system" fn hook_va(addr: *mut u8, size: usize, ty: u32, prot: u32) -> *mut u8 {
+    let f: VirtualAllocFn = std::mem::transmute(ORIG_VA.load(Ordering::Relaxed));
+    let p = f(addr, size, ty, prot);
+    if !p.is_null() && ty & 0x1000 != 0 { V_PLUS.fetch_add(((size + 0xfff) & !0xfff) as u64, Ordering::Relaxed); }
+    p
+}
+/// [addr, addr+len) 안의 커밋된 바이트(len=0 이면 할당 단위 전체)
+unsafe fn committed_in(addr: usize, len: usize) -> u64 {
+    let mut mbi = [0u8; 48];
+    if VirtualQuery(addr as *const u8, mbi.as_mut_ptr(), 48) == 0 { return 0; }
+    let ab = usize::from_le_bytes(mbi[8..16].try_into().unwrap_or([0; 8]));
+    let end = if len == 0 { usize::MAX } else { addr + len };
+    let (mut a, mut sum) = (addr, 0u64);
+    for _ in 0..4096 {
+        if a >= end || VirtualQuery(a as *const u8, mbi.as_mut_ptr(), 48) == 0 { break; }
+        let b = usize::from_le_bytes(mbi[0..8].try_into().unwrap_or([0; 8]));
+        let ab2 = usize::from_le_bytes(mbi[8..16].try_into().unwrap_or([0; 8]));
+        let rs = usize::from_le_bytes(mbi[24..32].try_into().unwrap_or([0; 8]));
+        let state = u32::from_le_bytes(mbi[32..36].try_into().unwrap_or([0; 4]));
+        if ab2 != ab || rs == 0 { break; }
+        let hi = (b + rs).min(end);
+        if state == 0x1000 { sum += (hi - a) as u64; }
+        a = b + rs;
+    }
+    sum
+}
+unsafe extern "system" fn hook_vf(addr: *mut u8, size: usize, ty: u32) -> i32 {
+    let c = if addr.is_null() { 0 } else if ty & 0x8000 != 0 { committed_in(addr as usize, 0) } else { committed_in(addr as usize, size) };
+    let f: VirtualFreeFn = std::mem::transmute(ORIG_VF.load(Ordering::Relaxed));
+    let r = f(addr, size, ty);
+    if r != 0 { V_MINUS.fetch_add(c, Ordering::Relaxed); }
+    r
+}
+fn heapacct_line() -> String {
+    if !HEAPACCT.load(Ordering::Relaxed) { return String::new(); }
+    let mb = |a: &AtomicU64, b: &AtomicU64| (a.load(Ordering::Relaxed) as f64 - b.load(Ordering::Relaxed) as f64) / 1048576.0;
+    format!(" | 협곡힙 순증 {:.1}MB (1MB 이상 블록 {:.1}MB · 할당 {} · 해제 {}) · 협곡 VirtualAlloc 순증 {:.1}MB",
+        mb(&H_PLUS, &H_MINUS), mb(&H_BIG_PLUS, &H_BIG_MINUS), H_ALLOC_N.load(Ordering::Relaxed), H_FREE_N.load(Ordering::Relaxed), mb(&V_PLUS, &V_MINUS))
+}
+
 // ───────── IAT 교체 ─────────
 unsafe fn rd32(a: usize) -> u32 { std::ptr::read_unaligned(a as *const u32) }
 unsafe fn rd64(a: usize) -> u64 { std::ptr::read_unaligned(a as *const u64) }
@@ -455,6 +547,11 @@ unsafe fn patch_iat(base: usize) -> Vec<(String, bool)> {
                         (true, "WriteProcessMemory") => Some((hook_wpm as usize, &ORIG_WPM)),
                         (true, "ReadProcessMemory") => Some((hook_rpm as usize, &ORIG_RPM)),
                         (true, "VirtualQuery") => Some((hook_vq as usize, &ORIG_VQ)),
+                        (true, "HeapAlloc") if HEAPACCT.load(Ordering::Relaxed) => Some((hook_ha as usize, &ORIG_HA)),
+                        (true, "HeapReAlloc") if HEAPACCT.load(Ordering::Relaxed) => Some((hook_hra as usize, &ORIG_HRA)),
+                        (true, "HeapFree") if HEAPACCT.load(Ordering::Relaxed) => Some((hook_hf as usize, &ORIG_HF)),
+                        (true, "VirtualAlloc") if HEAPACCT.load(Ordering::Relaxed) => Some((hook_va as usize, &ORIG_VA)),
+                        (true, "VirtualFree") if HEAPACCT.load(Ordering::Relaxed) => Some((hook_vf as usize, &ORIG_VF)),
                         (false, "memcpy") => Some((hook_memcpy as usize, &ORIG_MEMCPY)),
                         (false, "memmove") => Some((hook_memmove as usize, &ORIG_MEMMOVE)),
                         (false, "memset") => Some((hook_memset as usize, &ORIG_MEMSET)),
@@ -545,10 +642,10 @@ fn scan_once() {
             if s.n_real > 0 { s.load_us_real / s.n_real } else { 0 }, s.n_vp_fix)
     });
     let (a, p, o) = park::counts();
-    log(&format!("{} | 접어두기 사용중 {} · 접힘 {} · 이동중 {} | 접음 누적 {} · 되살림 {} (실패 {} · 스레드멈춤 {}) · 예외처리 {} (재시도 {}) · 저장분 {:.1}MB | 프로세스 커밋 {:.0}MB",
+    log(&format!("{} | 접어두기 사용중 {} · 접힘 {} · 이동중 {} | 접음 누적 {} · 되살림 {} (실패 {} · 스레드멈춤 {}) · 예외처리 {} (재시도 {}) · 저장분 {:.1}MB | 프로세스 커밋 {:.0}MB{}",
         line, a, p, o, park::N_PARK.load(Ordering::Relaxed), park::N_RESTORE.load(Ordering::Relaxed), park::N_RESTORE_FAIL.load(Ordering::Relaxed),
         park::N_STOP_WORLD.load(Ordering::Relaxed), park::N_VEH.load(Ordering::Relaxed), park::N_VEH_RETRY.load(Ordering::Relaxed),
-        park::N_STORE_BYTES.load(Ordering::Relaxed) as f64 / 1048576.0, commit_mb()));
+        park::N_STORE_BYTES.load(Ordering::Relaxed) as f64 / 1048576.0, commit_mb(), heapacct_line()));
 }
 
 // ───────── 모드 진입 ─────────
@@ -583,6 +680,7 @@ fn init(host: &StableHost) -> StableMod {
                     "share" => SHARE.store(val != "0", Ordering::SeqCst),
                     "diag" => DIAG_ON.store(val == "1", Ordering::SeqCst),
                     "park" => PARK_ON.store(val != "0", Ordering::SeqCst),
+                    "heapacct" => HEAPACCT.store(val == "1", Ordering::SeqCst),
                     "park_age_ms" => if let Ok(n) = val.parse::<u64>() { PARK_AGE_MS.store(n.max(1000), Ordering::SeqCst); },
                     _ => {}
                 }
@@ -590,8 +688,8 @@ fn init(host: &StableHost) -> StableMod {
         }
     }
     let v = host.game_version();
-    log(&format!("INIT sr_core_share 0.2.0 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={}", v.major, v.minor, v.patch, host.abi_level(),
-        SHARE.load(Ordering::Relaxed), PARK_ON.load(Ordering::Relaxed), PARK_AGE_MS.load(Ordering::Relaxed), DIAG_ON.load(Ordering::Relaxed)));
+    log(&format!("INIT sr_core_share 0.2.1 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={} · 힙회계={}", v.major, v.minor, v.patch, host.abi_level(),
+        SHARE.load(Ordering::Relaxed), PARK_ON.load(Ordering::Relaxed), PARK_AGE_MS.load(Ordering::Relaxed), DIAG_ON.load(Ordering::Relaxed), HEAPACCT.load(Ordering::Relaxed)));
     host.log(LogLevel::Info, "sr_core_share 0.2.0 (시험)");
     let _ = catch_unwind(AssertUnwindSafe(try_install));
     let mut d = StableMod::new(MOD_ID);
