@@ -1,0 +1,114 @@
+{
+  "item": "tfm2_summoner_spells",
+  "title": "Summoner Spells (SUB)",
+  "tagline": "Flash, Ghost, Heal, Barrier, Ignite, Exhaust and Cleanse - cast by your players on their own",
+  "preview": {
+    "src": "F:/claude/tfm2mods/workshop/_tools/raw/ssp_flash.png",
+    "crop": [
+      35,
+      0,
+      346,
+      311
+    ]
+  },
+  "shots": [
+    {
+      "name": "01_flash_dodge",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/ssp_flash.png",
+      "crop": null,
+      "scale": 2.5,
+      "resample": "nearest",
+      "caption": "Flash: used to escape, to commit to a kill, and to dodge incoming skillshots and ultimates - here a dodge out of an ultimate's area."
+    },
+    {
+      "name": "02_ghost_chase",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/ssp_ghost.png",
+      "crop": null,
+      "scale": 2.5,
+      "resample": "nearest",
+      "caption": "Ghost: +35% move speed for 6 seconds to chase down or run away."
+    },
+    {
+      "name": "03_heal_save",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/ssp_heal.png",
+      "crop": null,
+      "scale": 2.5,
+      "resample": "nearest",
+      "caption": "Heal: restores 15% max HP to the caster and nearby allies, plus a short speed boost - cast when someone is about to die."
+    },
+    {
+      "name": "04_barrier",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/ssp_barrier.png",
+      "crop": null,
+      "scale": 2.5,
+      "resample": "nearest",
+      "caption": "Barrier: a shield worth 22% max HP for 2.5 seconds against burst damage."
+    },
+    {
+      "name": "05_ignite",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/ssp_ignite.png",
+      "crop": null,
+      "scale": 2.5,
+      "resample": "nearest",
+      "caption": "Ignite: 12% of the target's max HP as true damage over 5 seconds and -40% healing - used on low-HP enemies."
+    },
+    {
+      "name": "06_exhaust",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/ssp_exhaust.png",
+      "crop": null,
+      "scale": 2,
+      "resample": "nearest",
+      "caption": "Exhaust: -30% move speed and -35% attack / ability power for 3 seconds, in teamfights or to save an ally."
+    },
+    {
+      "name": "07_cleanse",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/ssp_cleanse.png",
+      "crop": null,
+      "scale": 2.5,
+      "resample": "nearest",
+      "caption": "Cleanse: removes stun, root, taunt, fear, charm and attack/skill locks, then grants tenacity for 3 seconds."
+    },
+    {
+      "name": "08_pick_window",
+      "src": "F:/claude/tfm2mods/workshop/_tools/raw/ssp_en_modal_dd.png",
+      "crop": [
+        560,
+        100,
+        1900,
+        830
+      ],
+      "caption": "Team Tactics > Summoner Spells: pick two spells for each player. Picks are saved per position + champion, and show up in the matchup list on the right."
+    },
+    {
+      "name": "09_defaults",
+      "card": {
+        "kicker": "POSITION DEFAULTS",
+        "heading": "Spells used when you have not picked",
+        "sub": "Used for any position + champion you have not set, and for the other team. \"Position defaults\" in the window puts all five rows back to these.",
+        "tiles": [
+          {
+            "value": "Top",
+            "label": "Flash + Ignite"
+          },
+          {
+            "value": "Jungle",
+            "label": "Flash + Ghost"
+          },
+          {
+            "value": "Mid",
+            "label": "Flash + Barrier"
+          },
+          {
+            "value": "Bottom",
+            "label": "Flash + Heal"
+          },
+          {
+            "value": "Support",
+            "label": "Flash + Exhaust"
+          }
+        ],
+        "note": "Every number (cooldowns, strength, when the AI casts) is in spells_config.jsonc in the mod folder. Restart the game after editing."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[b]League of Legends-style summoner spells for your players.[/b]
+Every player carries two of seven spells - Flash, Ghost, Heal, Barrier, Ignite, Exhaust and Cleanse - and casts them on their own during matches, with effects on the map.
+
+[h2]Spells[/h2]
+[list]
+[*][b]Flash[/b] - short blink (4.5 tiles). Used to escape, to commit to a kill, and to dodge incoming skillshots and ultimates. Cooldown 100 s.
+[*][b]Ghost[/b] - +35% move speed for 6 s to chase or run away. Cooldown 70 s.
+[*][b]Heal[/b] - restores 15% max HP to the caster and nearby allies, plus +30% move speed for 1 s. Cast when someone is about to die. Cooldown 80 s.
+[*][b]Barrier[/b] - shield worth 22% max HP for 2.5 s against burst damage. Cooldown 70 s.
+[*][b]Ignite[/b] - 12% of the target's max HP as true damage over 5 s, and -40% healing. Used on low-HP enemies. Cooldown 70 s.
+[*][b]Exhaust[/b] - -30% move speed and -35% attack / ability power for 3 s, in teamfights or to save an ally. Cooldown 70 s.
+[*][b]Cleanse[/b] - removes stun, root, taunt, fear, charm and attack / skill locks, then grants tenacity for 3 s. Knock-ups and forced movement cannot be cleansed. Cooldown 70 s.
+[/list]
+
+[h2]How to use[/h2]
+Subscribe, enable the mod in the Mod Manager and restart the game.
+[list]
+[*]On the [b]Team Tactics[/b] screen, press [b]Summoner Spells[/b] (next to Detail Tactics) and pick two spells for each player.
+[*]Picks are saved per [b]position + champion[/b]: the next time the same champion plays the same position, the same spells are used automatically. This is shared across saves.
+[*]Combinations you have not picked, and the other team, use the position defaults: Top Flash + Ignite, Jungle Flash + Ghost, Mid Flash + Barrier, Bottom Flash + Heal, Support Flash + Exhaust. [b]Position defaults[/b] in the window puts all five rows back to these.
+[*]Your picks show as icons in the matchup list on the tactics screen. In matches, the player list shows each player's two spells and their remaining cooldown.
+[/list]
+
+[h2]Settings[/h2]
+Every number (cooldowns, spell strength, and when the AI casts each spell) is in [b]spells_config.jsonc[/b] in the mod folder. It is JSON with comments; restart the game after editing. Your per-champion picks are stored in spell_picks.json in the same folder.
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for game version 0.7.4. This is a code mod (native DLL, Windows only) that hooks the game's AI, so it needs an update for each game patch; on other versions the game disables it.
+[*]Do not enable it together with another summoner spell mod.
+[*]The UI follows the game language (Korean, or English for any other language).
+[/list]
