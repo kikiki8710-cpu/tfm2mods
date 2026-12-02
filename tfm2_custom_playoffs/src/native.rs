@@ -40,6 +40,14 @@ pub struct Layout {
     /// 같은 함수의 game_view 판(팀 역사 화면 league_final_rank)과 호출 지점
     rank_view: usize,
     rank_view_calls: &'static [usize],
+    // ★v0.2.5(12-03 · 인게임 뒤 추가) 「팀 수상 기록」 패널(클라이언트)의 last() 읽기 — RE 2026-12-03_0.8.0b_수상기록패널_준우승0회.
+    // 지점 = 5바이트 `mov <출력>,[rcx+rax*8-8]` (rax=len, rcx=ptr, 둘 다 뒤에서 dead). 대조 = 앞 7바이트(ptr 로드) + 그 5바이트.
+    /// 리그 우승·준우승 횟수 → 결승 칸 min(len-1,7)
+    panel_league: usize,
+    panel_league_bytes: [u8; 12],
+    /// 국제대회 우승·준우승 횟수 → 결승 칸 min(len,14)-1
+    panel_cup: usize,
+    panel_cup_bytes: [u8; 12],
 }
 
 static LAYOUTS: [Layout; 2] = [
@@ -61,6 +69,10 @@ static LAYOUTS: [Layout; 2] = [
         season_last: 0x1af8b51, // in 0x1af89c0
         rank_core: 0x1adf710, rank_core_calls: &[0x1ff7ede],
         rank_view: 0x31e31b0, rank_view_calls: &[0x270093a, 0x2700976],
+        panel_league: 0x2459aea, // in 0x2459640 — mov rbx,[rcx+rax*8-8]
+        panel_league_bytes: [0x48, 0x8b, 0x8f, 0x48, 0xff, 0xff, 0xff, 0x48, 0x8b, 0x5c, 0xc1, 0xf8],
+        panel_cup: 0x245a727, // mov rdi,[rcx+rax*8-8]
+        panel_cup_bytes: [0x49, 0x8b, 0x8f, 0x68, 0xff, 0xff, 0xff, 0x48, 0x8b, 0x7c, 0xc1, 0xf8],
     },
     // 0.7.4 — 동결 표(MIG 스캔 제외)
     include!("layout_074.rs"),
@@ -489,24 +501,19 @@ impl CupHook {
     }
 }
 
-/// ★v0.2.5(12-03) 모드가 바꾼 리그 시즌의 최종 순위. 순위 훅이 읽는다(season::publish_rankings 가 채움).
+/// ★v0.2.5(12-03) 모드가 바꾼 리그 시즌의 「모양」. 결과는 담지 않는다 — 순위 훅이 그 순간의 경기 결과(게임이
+/// 순위 함수에 넘기는 플레이오프 경기 포인터)로 즉석 계산한다. 그래서 결승이 끝난 바로 그 틱에 게임이 보상을
+/// 계산해도 순위가 비지 않는다(ranked_teams 는 r≥3 이 None 이면 멈춘다 — RE 2026-12-03 수상기록패널).
 pub struct Ranking {
-    /// 모드가 만든 playoffs 경기 수 — 훅이 받은 LC 가 그 시즌이 맞는지 대조한다(LC+0x28)
-    pub matches: usize,
+    /// 게임 playoffs 순서 그대로 각 경기의 진행 순서(늦은 라운드일수록 큼). 길이 = playoffs 경기 수.
+    pub orders: Vec<usize>,
     /// 플레이오프 참가 팀 수 = 정규시즌 1..=entrants위
     pub entrants: usize,
-    /// 플레이오프가 다 끝났으면 1위부터 entrants위까지
-    pub placed: Option<Vec<usize>>,
-    /// 정규시즌 순서(모드 근사 — 승·세트 득실·팀 id). entrants < 6 일 때 (entrants, 6]위에만 쓴다.
+    /// 정규시즌 순서(모드 근사 — 승·세트 득실·팀 id). 같은 라운드 탈락 팀끼리의 순서와 (entrants, 6]위에 쓴다.
     pub regular: Vec<usize>,
 }
 
 static RANKINGS: Mutex<BTreeMap<usize, Ranking>> = Mutex::new(BTreeMap::new());
-
-pub fn finished_rankings() -> BTreeSet<usize> {
-    RANKINGS.lock().unwrap_or_else(|error| error.into_inner())
-        .iter().filter(|(_, ranking)| ranking.placed.is_some()).map(|(&id, _)| id).collect()
-}
 
 pub fn publish_rankings(fresh: BTreeMap<usize, Ranking>) {
     RANKINGS.lock().unwrap_or_else(|error| error.into_inner()).extend(fresh);
@@ -516,16 +523,42 @@ pub fn reset_rankings() {
     RANKINGS.lock().unwrap_or_else(|error| error.into_inner()).clear();
 }
 
+/// 최종 순위(1위부터). results = (경기 진행 순서, 승자, 패자). 늦은 라운드에서 마지막 경기를 한 팀이 위 →
+/// 같은 라운드면 그 경기를 이긴 팀이 위 → 그래도 같으면 정규시즌 순위가 높은 팀이 위.
+pub(crate) fn place(results: &[(usize, usize, usize)], regular: &[usize]) -> Vec<usize> {
+    let mut last: BTreeMap<usize, (usize, bool)> = BTreeMap::new();
+    for &(order, winner, loser) in results {
+        for (team, won) in [(winner, true), (loser, false)] {
+            let entry = last.entry(team).or_insert((order, won));
+            if order >= entry.0 {
+                *entry = (order, won);
+            }
+        }
+    }
+    let seed = |team: usize| regular.iter().position(|&t| t == team).unwrap_or(usize::MAX);
+    let mut teams: Vec<_> = last.into_iter().collect();
+    teams.sort_by_key(|&(team, (order, won))| (std::cmp::Reverse(order), std::cmp::Reverse(won), seed(team), team));
+    teams.into_iter().map(|(team, _)| team).collect()
+}
+
 /// 리그 시즌 `competition` 의 `rank`위 팀. None = 게임 원래 함수에 맡긴다, Some(None) = 아직 안 정해짐.
-fn ranked_team(competition: usize, playoff_len: usize, rank: usize) -> Option<Option<usize>> {
+/// `playoffs` = 게임이 넘긴 플레이오프 MatchInfo 포인터(playoffs 순서) — state u32 @0(2=끝남), winner @8, loser @0x10.
+fn ranked_team(competition: usize, playoff_len: usize, rank: usize, playoffs: &[usize]) -> Option<Option<usize>> {
     // 게임 스레드에서 불린다 — 서버 틱이 표를 갈아 끼우는 중이면 원래 함수로 넘긴다.
     let table = RANKINGS.try_lock().ok()?;
     let ranking = table.get(&competition)?;
-    if rank == 0 || playoff_len != ranking.matches {
+    if rank == 0 || playoff_len != ranking.orders.len() || playoffs.len() != ranking.orders.len() {
         return None;
     }
     if rank <= ranking.entrants {
-        return Some(ranking.placed.as_ref().and_then(|placed| placed.get(rank - 1).copied()));
+        let mut results = Vec::with_capacity(playoffs.len());
+        for (&m, &order) in playoffs.iter().zip(&ranking.orders) {
+            if u32_at(m)? != 2 {
+                return Some(None);
+            }
+            results.push((order, usize_at(m.wrapping_add(8))?, usize_at(m.wrapping_add(0x10))?));
+        }
+        return Some(place(&results, &ranking.regular).get(rank - 1).copied());
     }
     // 원래 함수는 7위 이하를 정규시즌 표로 답한다 — 그 범위는 게임 값(동률 처리 포함)을 그대로 쓴다.
     if rank > 6 {
@@ -533,7 +566,6 @@ fn ranked_team(competition: usize, playoff_len: usize, rank: usize) -> Option<Op
     }
     Some(ranking.regular.get(rank - 1).copied())
 }
-
 pub fn reset_cups() {
     if let Some(hook) = CUP_HOOK.lock().unwrap_or_else(|error| error.into_inner()).as_mut() {
         hook.competitions.clear();
@@ -552,7 +584,8 @@ pub fn unload_cups() {
 
 // ───────────── ★v0.2.5(12-03) 결승 칸·최종 순위 패치 ─────────────
 // 게임이 플레이오프 「결승」을 세 가지로 읽는다(RE 2026-12-03): last() / min(len-1,7) / 순위 함수의 고정 칸.
-// 모드는 결승을 [7](국제대회 [13])에 두므로 last() 3곳을 결승 칸으로 돌리고, 순위 함수는 모드 순위표로 답한다.
+// 모드는 결승을 [7](국제대회 [13])에 두므로 last() 5곳(연도별 기록 리그·국제, 국제대회 순위 기준 시즌, 팀 수상 기록 패널 리그·국제)을
+// 결승 칸으로 돌리고, 순위 함수는 모드가 바꾼 시즌에 한해 그 순간의 경기 결과로 즉석 계산해 답한다.
 // 원래 대진(리그 ≤8 · 국제대회 ≤14 경기)에서는 패치 전과 결과가 같다.
 
 /// 모듈에서 rel32 로 닿는 곳에 실행 페이지 하나를 잡는다.
@@ -571,11 +604,16 @@ fn rel32(from_end: usize, to: usize) -> Option<[u8; 4]> {
 }
 
 /// 순위 썽크가 부르는 판정. 0 = 원래 함수, 1 = None, 2 = Some(*out).
-extern "C" fn decide_rank(lc: usize, rank: usize, out: *mut usize) -> u32 {
+/// po_begin..po_end = 게임이 순위 함수에 넘긴 플레이오프 `&[&MatchInfo]`(5·6번째 인자).
+extern "C" fn decide_rank(lc: usize, rank: usize, out: *mut usize, po_begin: usize, po_end: usize) -> u32 {
     std::panic::catch_unwind(|| {
-        // LeagueCompetition: playoffs len +0x28, id +0xc8 (0.7.4·0.8.0b 같음)
+        // LeagueCompetition: playoffs len +0x28, id +0xc8 (0.7.4·0.8.0b · 서버·클라이언트 같음)
         let (Some(id), Some(len)) = (usize_at(lc.wrapping_add(0xc8)), usize_at(lc.wrapping_add(0x28))) else { return 0 };
-        match ranked_team(id, len, rank) {
+        if po_end < po_begin || (po_end - po_begin) % 8 != 0 || (po_end - po_begin) / 8 > 64 {
+            return 0;
+        }
+        let Some(playoffs) = (0..(po_end - po_begin) / 8).map(|i| usize_at(po_begin + i * 8)).collect::<Option<Vec<_>>>() else { return 0 };
+        match ranked_team(id, len, rank, &playoffs) {
             None => 0,
             Some(team) => {
                 unsafe { out.write(team.unwrap_or(0)); }
@@ -585,21 +623,25 @@ extern "C" fn decide_rank(lc: usize, rank: usize, out: *mut usize) -> u32 {
     }).unwrap_or(0)
 }
 
-/// call 지점용 썽크: 인자(rcx·rdx·r8·r9·스택 2개)를 보존한 채 decide_rank 를 묻고,
+/// call 지점용 썽크: 인자(rcx·rdx·r8·r9·스택 2개)를 보존한 채 decide_rank(lc, rank, out, po_begin, po_end) 를 묻고,
 /// 답이 있으면 rax=태그 0/1 · rdx=팀(Rust ScalarPair 반환)으로 돌아가고, 없으면 원래 함수로 그대로 점프한다.
+/// 진입 때 스택: [rsp]=복귀 · [rsp+0x28]=po_begin · [rsp+0x30]=po_end → push 4 + sub 0x38 뒤 [rsp+0x80]/[rsp+0x88].
 fn rank_thunk(original: usize) -> Vec<u8> {
     let mut code = vec![
-        0x51, 0x52, 0x41, 0x50, 0x41, 0x51, // push rcx/rdx/r8/r9
-        0x48, 0x83, 0xec, 0x38,             // sub rsp,0x38 (그림자 0x20 + out 슬롯 · 16B 정렬)
-        0x4c, 0x8d, 0x44, 0x24, 0x20,       // lea r8,[rsp+0x20]
-        0x48, 0xb8,                         // mov rax, decide_rank
+        0x51, 0x52, 0x41, 0x50, 0x41, 0x51,             // push rcx/rdx/r8/r9
+        0x48, 0x83, 0xec, 0x38,                         // sub rsp,0x38 (그림자 0x20 · 5번째 인자 · out · 16B 정렬)
+        0x4c, 0x8b, 0x8c, 0x24, 0x80, 0x00, 0x00, 0x00, // mov r9,[rsp+0x80]   po_begin
+        0x48, 0x8b, 0x84, 0x24, 0x88, 0x00, 0x00, 0x00, // mov rax,[rsp+0x88]  po_end
+        0x48, 0x89, 0x44, 0x24, 0x20,                   // mov [rsp+0x20],rax  (5번째 인자)
+        0x4c, 0x8d, 0x44, 0x24, 0x28,                   // lea r8,[rsp+0x28]   out
+        0x48, 0xb8,                                     // mov rax, decide_rank
     ];
     code.extend_from_slice(&(decide_rank as *const () as usize).to_le_bytes());
     code.extend_from_slice(&[
         0xff, 0xd0,                         // call rax
         0x85, 0xc0,                         // test eax,eax
         0x74, 0x0c,                         // je original
-        0x48, 0x8b, 0x54, 0x24, 0x20,       // mov rdx,[rsp+0x20]
+        0x48, 0x8b, 0x54, 0x24, 0x28,       // mov rdx,[rsp+0x28]
         0x48, 0x83, 0xc4, 0x58,             // add rsp,0x58
         0xff, 0xc8,                         // dec eax (1→0 None · 2→1 Some)
         0xc3,                               // ret
@@ -611,7 +653,6 @@ fn rank_thunk(original: usize) -> Vec<u8> {
     code.extend_from_slice(&[0xff, 0xe0]); // jmp rax
     code
 }
-
 struct FinalPatch {
     page: usize,
     /// (주소, 원래 5바이트)
@@ -647,6 +688,13 @@ pub fn install_final_patches() -> Result<(), String> {
     if !calls_to(l.rank_core, l.rank_core_calls) || !calls_to(l.rank_view, l.rank_view_calls) {
         return Err(error());
     }
+    // 수상 기록 패널: 앞 7바이트 ptr 로드 + `mov <출력>,[rcx+rax*8-8]` (REX 8B modrm(mod=01 rm=100) C1 F8)
+    for (site, expected) in [(l.panel_league, l.panel_league_bytes), (l.panel_cup, l.panel_cup_bytes)] {
+        let insn = &expected[7..];
+        if read::<12>(base + site - 7) != Some(expected) || insn[1] != 0x8b || insn[2] & 0xc7 != 0x44 || insn[3] != 0xc1 || insn[4] != 0xf8 {
+            return Err(error());
+        }
+    }
     // ② 동굴·썽크를 한 페이지에 조립
     let page = alloc_near(base, l).ok_or_else(error)?;
     let mut code: Vec<u8> = vec![];
@@ -667,7 +715,16 @@ pub fn install_final_patches() -> Result<(), String> {
     let cup_body = [0x41, 0xb8, 0x0e, 0, 0, 0, 0x4c, 0x39, 0xc1, 0x4c, 0x0f, 0x42, 0xc1, 0x4a, 0x8b, 0x4c, 0xc2, 0xf8];
     // 시즌 선택: r14=len r10=ptr → rbx = ptr[min(len-1,7)] (r15 = scratch)
     let season_body = [0x4d, 0x8d, 0x7e, 0xff, 0x49, 0x83, 0xff, 0x07, 0x76, 0x06, 0x41, 0xbf, 0x07, 0, 0, 0, 0x4b, 0x8b, 0x1c, 0xfa];
-    for (site, body) in [(l.league_last, &league_body[..]), (l.cup_last, &cup_body[..]), (l.season_last, &season_body[..])] {
+    // 수상 기록 패널 리그: rax=len rcx=ptr → <출력> = ptr[min(len-1,7)] (rax = scratch)
+    let li = &l.panel_league_bytes[7..];
+    let panel_league_body = [0x48, 0xff, 0xc8, 0x48, 0x83, 0xf8, 0x07, 0x76, 0x05, 0xb8, 0x07, 0, 0, 0, li[0], 0x8b, li[2] & 0x3f, 0xc1];
+    // 수상 기록 패널 국제대회: rax=len rcx=ptr → <출력> = ptr[min(len,14)-1] (원래 명령 그대로 재사용)
+    let ci = &l.panel_cup_bytes[7..];
+    let panel_cup_body = [0x48, 0x83, 0xf8, 0x0e, 0x76, 0x05, 0xb8, 0x0e, 0, 0, 0, ci[0], ci[1], ci[2], ci[3], ci[4]];
+    for (site, body) in [
+        (l.league_last, &league_body[..]), (l.cup_last, &cup_body[..]), (l.season_last, &season_body[..]),
+        (l.panel_league, &panel_league_body[..]), (l.panel_cup, &panel_cup_body[..]),
+    ] {
         let patch = cave(&mut code, site, body).ok_or_else(error)?;
         planned.push((site, patch));
     }
@@ -713,5 +770,37 @@ pub fn unload_final_patches() {
             unsafe { VirtualFree(patch.page, 0, 0x8000); }
             *guard = None;
         }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 게임 MatchInfo 흉내: state u32 @0 · winner @8 · loser @0x10
+    fn fake(state: u32, winner: usize, loser: usize) -> Box<[u64; 4]> {
+        Box::new([u64::from(state), winner as u64, loser as u64, 0])
+    }
+
+    #[test]
+    fn hook_ranks_from_live_results_and_waits_for_unfinished_matches() {
+        // 6팀 싱글: 8강 2경기(순서 1) → 준결승 2경기(순서 2) → 결승(순서 3), playoffs 에는 결승이 맨 끝
+        reset_rankings();
+        let mut table = BTreeMap::new();
+        table.insert(77, Ranking { orders: vec![1, 1, 2, 2, 3], entrants: 6, regular: vec![101, 102, 103, 104, 105, 106] });
+        publish_rankings(table);
+        let mut matches = vec![fake(2, 103, 106), fake(2, 104, 105), fake(2, 101, 104), fake(2, 102, 103), fake(0, 0, 0)];
+        let ptrs = |m: &Vec<Box<[u64; 4]>>| m.iter().map(|b| b.as_ptr() as usize).collect::<Vec<_>>();
+        // 결승 전: 참가 팀 순위는 아직 안 정해짐, 7위 이하는 원래 함수
+        assert_eq!(ranked_team(77, 5, 1, &ptrs(&matches)), Some(None));
+        assert_eq!(ranked_team(77, 5, 7, &ptrs(&matches)), None);
+        // 경기 수가 다르면(다른 시즌·원래 대진) 원래 함수
+        assert_eq!(ranked_team(77, 8, 1, &ptrs(&matches)), None);
+        // 모르는 시즌은 원래 함수
+        assert_eq!(ranked_team(78, 5, 1, &ptrs(&matches)), None);
+        // 결승 끝(2번 시드 우승) — 그 즉시 계산된다
+        matches[4] = fake(2, 102, 101);
+        let ranks: Vec<_> = (1..=6).map(|r| ranked_team(77, 5, r, &ptrs(&matches)).unwrap().unwrap()).collect();
+        assert_eq!(ranks, [102, 101, 103, 104, 105, 106]);
+        reset_rankings();
     }
 }
