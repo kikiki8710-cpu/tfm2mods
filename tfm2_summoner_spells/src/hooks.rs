@@ -142,7 +142,7 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize) {
     HITS[f.slot].fetch_add(1, Relaxed);
     T.with(|t| { let mut t = t.borrow_mut(); let tk = t.tick; if t.sig.len() < 4096 { t.sig.push((RVAS[f.slot], i, tk, v)); } });
 }
-// ── 12-02 점멸 회피: 시전 개시(0.7.4 RE = REPORT tfm2_summoner_spells\RE6-12-02_점멸회피-시전개시-기술모양.md · 계산기 probe.rs cast_done 과 같은 내용) ──
+// ── 12-02 점멸 회피: 시전 개시(0.7.4 RE = REPORT tfm2_summoner_spells\RE\2026-12-02_점멸회피-시전개시-기술모양.md · 계산기 probe.rs cast_done 과 같은 내용) ──
 /// 시전 1건: 틱 · 시전자 번호 · 칸(1 스킬1 · 2 스킬2 · 3 궁) · casting_type · 입력 kind(0 Target·1 Dir·2 Pos·3 None) · a · b · 효과가 나가기까지 틱(fire) · 모양(지연·속도·명중 반경·범위 반경) · 여유 방식 · 꼴 · 실효 사거리
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Cast { pub t: usize, pub i: usize, pub k: usize, pub ct: u32, pub kind: u32, pub a: u64, pub b: u64, pub fire: usize, pub shape: [u64; 4], pub margin: u8, pub form: u8, pub got_shape: bool, pub range: u64 }

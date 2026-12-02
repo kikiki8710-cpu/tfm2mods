@@ -1,9 +1,9 @@
 {
  "mod": "tfm2_battle_lab",
  "game_ver": "0.7.4",
- "build": "cargo(앱 app/·계산기 lab/) — REPORT\tfm2_battle_lab\u0002 §9·§10. 배포 = re/tools/mkdist.py <버전> (평문 zip + _pw(tfm2).zip)",
+ "build": "cargo(앱 app/·계산기 lab/) — REPORT\\tfm2_battle_lab\\02 §9·§10. 배포 = re/tools/mkdist.py <버전> (평문 zip + _pw(tfm2).zip)",
  "notes": [
-  "2026-11-26 편입(유저 지시). 게임 mods 에 dll 이 없는 독립 실행 앱 — 계산기 lab_worker.exe 가 게임 exe 를 LoadLibrary 로 올려 RVA 를 직접 부른다. env.py 의 stale dll 검사 대상 아님(배포물 = release\\<버전>\tfm2_battle_lab.zip).",
+  "2026-11-26 편입(유저 지시). 게임 mods 에 dll 이 없는 독립 실행 앱 — 계산기 lab_worker.exe 가 게임 exe 를 LoadLibrary 로 올려 RVA 를 직접 부른다. env.py 의 stale dll 검사 대상 아님(배포물 = release\\<버전>\\tfm2_battle_lab.zip).",
   "★주소 정본 = tfm2_battle_lab/re/syms_<버전>.json(215개 심볼) · 재핀 = re/tools/mig_map.py <구exe> <구pkl> <신exe> <신pkl> <출력>(짝 함수 명령 나란히 놓고 rip·분기 대상 투표) → _tmp/mig074/apply.py 류로 치환. 0.7.4 때 41곳 치환(이 매니페스트 = 그중 소스 리터럴 38개).",
   "★버전 게이트 3곳(같이 바꿀 것): app/src/setup.rs GAME_VER·EXE_SIZE / lab/src/main.rs EXPECT_SIZE(env.py 가 잡음) / lab/src/main.rs GAME_IMAGE_SIZE(=SizeOfImage, 0.7.4 0x5a31000 — 창 밖이라 어느 검사도 못 잡음, 손으로) / lab/src/lab.rs 의 모드에 알리는 게임 버전 문자열 gv.",
   "★구조체 오프셋 다수(Entity+0x488 사거리 칸·+0x5c0 레벨·Database 0x180d0 등) = offsets 미등록. 패치 후 바닐라 세이브 리플레이 대조(REPORT 02 §9 V18 표)로 검증 — check PASS ≠ 경기 결과 일치.",
