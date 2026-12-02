@@ -1,0 +1,200 @@
+{"group": "G6", "created": "2026-12-03", "old_exe": "0.7.4", "new_exe": "0.8.0b",
+"tactics": {
+"lane_opportunity_own_min": {
+  "grade": "AUTO", "spec": "NONE",
+  "spec_note": "라인 기회 판단(114eb80)은 0.7.4 와 명령까지 같다. 건강 아군 세는 함수(1150760)도 차이 없음(W6 표).",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "창 SAME · src reg:rdi = A2 = Player(유일 호출처 1136ccb 에서 rdx<-A4=Player, [A4+0x880] 팀 읽기로 확인)", "user_text": ""},
+  "windows": {"lane_opportunity_own_min_2@0x104ef84": {"verdict": "EQUIV", "fix": {}}},
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"push_sustain_min_healthy": {
+  "grade": "B", "spec": "NONE",
+  "spec_note": "교전 뒤 새 PressTower 조건(팀 목표 default 4 갈래)은 그대로다. 1133080 에서 바뀐 것은 Defense 유지·Nexus 갈래뿐이고 이 창 앞뒤 명령은 0.7.4 와 같다.",
+  "def_note": "27 §2-B 「거의 안 닿음」 사정은 그대로로 보인다(추정) — 창 뒤 같은 갈래에서 114ddd0(구 10520b0 후신)을 @1136634 로 부르는 구조가 남아 있음.",
+  "proposal": {"action": "PORT", "why": "의미 같음 · 주체만 다시 잡음(Player=rsi · 팀=r13). 추적기 제안 src r12 는 A2(Player 아님), team r10 은 창 시점에 팀이 아님", "user_text": ""},
+  "windows": {"push_sustain_min_healthy_3@0xebf568": {"verdict": "EQUIV_FIX", "fix": {"src": "reg:rsi", "team_chk": "reg:r13"}}},
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"push_sustain_margin": {
+  "grade": "B", "spec": "NONE",
+  "spec_note": "[24] 와 같은 자리(`mov eax,3` = 여유 2+1)이고 뒤 popcount 표(0x4332322132212110)·비교 순서가 그대로다.",
+  "def_note": "27 §2-B 「거의 안 닿음」 — [24] 와 같이 그대로로 보인다(추정).",
+  "proposal": {"action": "PORT", "why": "의미 같음 · src 만 rsi 로(추적기 제안 r12 = A2 틀림). 사본 경고 5곳 중 popcount 판단은 0x11364ff 하나뿐", "user_text": ""},
+  "windows": {"push_sustain_margin_2@0xebf52e": {"verdict": "EQUIV_FIX", "fix": {"src": "reg:rsi"}}},
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"pickoff_hp_bands": {
+  "grade": "B", "spec": "NONE",
+  "spec_note": "골드 열세 고립 픽(ComebackPick) 라인 점수 함수(구 104f070)가 팀 목표 처리기 1133080 안으로 인라인됐다. HP<61 +120 · <81 +50 식과 주변 상수는 그대로다(W6 GONE 104f070 행).",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "로직이 1133080 안으로 옮겨갔을 뿐 식 같음 — 창 2개를 새 자리로", "user_text": ""},
+  "windows": {
+    "extra_c002@0x105047b": {"verdict": "MOVED", "fix": {"rva": "0x1138127", "win_hex": "49 83 f8 51 41 8d 4c 12 32", "first_len": 4, "first_asm": "cmp r8, 0x51", "src": "mem:rbp:0x6d0", "team_chk": null, "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b", "tf": {"kind": "Add", "value": 20}}},
+    "extra_c002@0x1050487": {"verdict": "MOVED", "fix": {"rva": "0x1138133", "win_hex": "49 83 f8 3d 41 8d 44 12 78", "first_len": 4, "first_asm": "cmp r8, 0x3d", "src": "mem:rbp:0x6d0", "team_chk": null, "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b", "tf": {"kind": "Add", "value": 0}}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"structure_retreat_keep_hp": {
+  "grade": "B", "spec": "NONE",
+  "spec_note": "Trace 처리기(구 f828f0 → 신 11b2a80)로 옮겨졌을 뿐, HP≤65% 면 1.5초 후퇴 시작([A2+0xd0]=now+1.5·TPS, [A2+0xde]=1) 식이 그대로다.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "같은 창 꼴(cmp rax,0x41; jbe rel32)이 11b2a80 에 하나 남음", "user_text": ""},
+  "windows": {
+    "extra_c003@0xf851a7": {"verdict": "MOVED", "fix": {"rva": "0x11b3e52", "win_hex": "48 83 f8 41 0f 86 fb fb ff ff", "first_len": 4, "first_asm": "cmp rax, 0x41", "src": "mem:rbp:0xbf0", "team_chk": "mem:rbp:0xb50", "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b", "tf": {"kind": "Add", "value": 0}}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"objective_power_allowance": {
+  "grade": "B", "spec": "MINOR",
+  "spec_note": "판단은 「아군 HP%합 + 보완값 ≥ 적 HP%합 + 200」 그대로인데, 0.8.0b 는 아군 HP%합에 팀 경제 우위 배율(최대 1.4배)을 먼저 곱한다. 보완값은 곱한 뒤에 더해지므로 값의 뜻은 같지만, 우리 팀이 앞서 있을수록 보완값의 비중이 작아진다(뒤처질 땐 0.7.4 와 같음).",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "보완값 자리(+200)가 배율 뒤 한 곳(0x1121f59)으로 합쳐짐. 빈 아군 목록 갈래(구 ea6332)도 이 한 창이 덮는다. 호출 구조가 래퍼 111b970 한 겹 늘어 주체는 2단 Caller 로", "user_text": ""},
+  "windows": {
+    "extra_c007@0xea6332": {"verdict": "GONE", "fix": {}},
+    "extra_c007@0xea6430": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0xa8", "cases": [
+      {"ret_rva": "0x111590c", "src": "stack:0xe8"},
+      {"ret_rva": "0x111ba63", "src": {"kind": "caller", "return_off": "0x1e8", "cases": [
+        {"ret_rva": "0x1115939", "src": "stack:0xe8"},
+        {"ret_rva": "0x111bf07", "src": "stack:0xe8"},
+        {"ret_rva": "0x112b728", "src": "stack:0xe8"},
+        {"ret_rva": "0x1130efc", "src": "stack:0xe8"}]}}]}}}
+  },
+  "add_windows": [],
+  "calc_fix": [],
+  "new_paths": [
+    "ret 0x111590c: 오브젝트 확정 111dbe0 의 클로저 11158c0 이 1121b30 을 직접 부르는 갈래(구 ea9a38 사례의 후신이 직접·래퍼 경유 ret 0x1115939 둘로 갈림)",
+    "ret 0x111ba63 → 래퍼 111b970 의 호출처 6곳 중 핸들러 facb00 2곳(ret 0xfbb3ad·0xfbb40c)은 구 e534c6·e53525 처럼 사례에서 뺐다(0.6.5 범위 유지)"
+  ],
+  "new_candidates": [
+    {"where": "0x1121e38", "asm": "cmp qword ptr [rsp + 0x40], 4", "src": "stack:0xe8", "meaning": "오브젝트 전력 비교에서 경제 우위 배율을 켜는 판정 버전 문턱(AI 버전 13 ≥ 4 라 늘 켜짐). 값을 14 이상으로 두면 우리 팀에 한해 배율을 끈다", "default": "4 = 판정 버전 4 이상이면 배율 적용", "why": "이 전술(보완값)과 같은 비교 안의 배율 스위치 — 같은 주체 Src 로 바로 잡힘", "summary_ref": "경제 우위(배율 켜는 판정 버전)"},
+    {"where": "0x114c926", "asm": "cmp rax, 0x578 ; mov ecx, 0x578 (11B · 두 칸)", "src": "{kind:caller, return_off:0x78, cases:[{ret 0x1121e59 → stack:0x168}]} (나머지 호출처 111e76b·11140b8·1126d98·1130e2d 는 프레임 계산 필요) · team_chk reg:r15", "meaning": "앞선 팀이 오브젝트 판단에서 아군을 최대 몇 배로 보나(1400‰ = 1.4배)", "default": "1400", "why": "앞설 때 오브젝트를 얼마나 과감히 하는지 직접 조절", "summary_ref": "경제 우위(상한 1400‰)"},
+    {"where": "0x114c8fb", "asm": "imul rax, r8, 0x5dc", "src": "위와 같음", "meaning": "앞선 비율 1% 당 배율 +1.5%", "default": "1500", "why": "배율이 얼마나 빨리 커지는지", "summary_ref": "경제 우위(기울기 1500)"}
+  ]
+},
+"push_start_base": {
+  "grade": "A", "spec": "NONE",
+  "spec_note": "후반 푸시 라인 함수(114ddd0)는 구역 판정 호출만 바뀐 코드젠이다(W6). 문턱 130 식 그대로.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "추적기 제안(0x114eaff · reg:r8) 그대로. r8 = A3 = Player(호출처 3곳 모두 Player)", "user_text": ""},
+  "windows": {"extra_c022@0x104eae0": {"verdict": "EQUIV", "fix": {}}},
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"other_lane_collapse_profile": {
+  "grade": "AUTO", "spec": "NONE",
+  "spec_note": "범용 라인 검사 114d6f0 의 6창이 그대로다. 호출처 6곳(핸들러 1 · 1133080 4 · 114eb80 1)도 구와 같은 수.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "src reg:r14 = A2 = Player(호출처 6곳 rdx 모두 Player) · 콜백은 프레임을 읽지 않음", "user_text": ""},
+  "windows": {
+    "extra_c023@0x104d4c5": {"verdict": "EQUIV", "fix": {}},
+    "extra_c023@0x104d4cf": {"verdict": "EQUIV", "fix": {}},
+    "extra_c023@0x104d4f9": {"verdict": "EQUIV", "fix": {}},
+    "extra_c023@0x104d503": {"verdict": "EQUIV", "fix": {}},
+    "extra_c023@0x104d537": {"verdict": "EQUIV", "fix": {}},
+    "extra_c023@0x104d541": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"objective_lane_pressure_profile": {
+  "grade": "A", "spec": "NONE",
+  "spec_note": "오브젝트 전 라인 압박 함수(1232d20)는 구 ed8960 과 명령이 같다(팀 변위 +0x880 만). 살아 있는 호출처 3곳의 주체 칸도 구와 같은 변위다.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "추적기 제안 그대로 — Caller 0x68 · ret 0x11273b5→stack:0x90 · 0x1128554→stack:0xc8 · 0x1128867→stack:0x60 를 호출처 flow 로 확인", "user_text": ""},
+  "windows": {
+    "extra_c028@0xed8a3d": {"verdict": "EQUIV", "fix": {}},
+    "extra_c028@0xed8a4b": {"verdict": "EQUIV", "fix": {}},
+    "extra_c028@0xed8a54": {"verdict": "EQUIV", "fix": {}},
+    "extra_c028@0xed8aa9": {"verdict": "EQUIV", "fix": {}},
+    "extra_c028@0xed8ab3": {"verdict": "EQUIV", "fix": {}},
+    "extra_c028@0xed8abc": {"verdict": "EQUIV", "fix": {}},
+    "extra_c028@0xed8ae9": {"verdict": "EQUIV", "fix": {}},
+    "extra_c028@0xed8af6": {"verdict": "EQUIV", "fix": {}},
+    "extra_c028@0xed8aff": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [],
+  "new_paths": ["ret 0x1231d7a: cascade 11288a0 → 새 보조 1231d50 → 1232d20(r9=2) — 유일 호출처 112cd4d 가 r9d=0 을 넘겨 1231d50 안 호출(@1231d75)에 닿지 않는다(죽은 경로 · 사례 추가 불요)"],
+  "new_candidates": []
+},
+"boss_poke_damage_factor": {
+  "grade": "A", "spec": "NONE",
+  "spec_note": "에픽·세르펜 견제 4함수는 goblin_rider 고리 공통원인뿐이다. 예상 피해 함수 10c0690→10a9a50 은 공통원인 짝(같은 함수). HP 칸만 +0x668→+0x6f0.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "추적기 제안 4창 그대로(rva·win·src 모두 flow 로 A5 슬롯 확인). serpen 창(0x10c28f2)은 비교가 창 뒤로 밀려 `add rax,rax; mov r8,[rbp+0x68]` 창이 됐지만 비교식·분기 뜻 같음", "user_text": ""},
+  "windows": {
+    "extra_c035@0x11176e1": {"verdict": "EQUIV", "fix": {}},
+    "extra_c035@0xfb256f": {"verdict": "EQUIV", "fix": {}},
+    "extra_c035@0x111e586": {"verdict": "EQUIV", "fix": {}},
+    "extra_c035@0xfb4637": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"lane_superiority_profile": {
+  "grade": "A", "spec": "NONE",
+  "spec_note": "팀 목표 처리기 본체(112e420)의 행동변화(경제 배율·두 번째 방어자 규칙)는 모르가드·세르펜 준비도 쪽이고, 이 전술의 갱(Gank) 수적우세 갈래 3창 앞뒤는 0.7.4 와 같다.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "추적기 제안 그대로(src mem:rbp:0x620 = A4 단일 기록 · team mem:rbp:0x638 = [A4+0x880] 단일 기록 @112ec08)", "user_text": ""},
+  "windows": {
+    "extra_c057@0xebac04": {"verdict": "EQUIV", "fix": {}},
+    "extra_c057@0xebacb4": {"verdict": "EQUIV", "fix": {}},
+    "extra_c057@0xebaf70": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"mia_notice_caution_profile": {
+  "grade": "B", "spec": "NONE",
+  "spec_note": "실종 경보 조건 4개(시간·기억 HP 60·거리 170000·주기)와 기억 칸 변위가 그대로다. 팀 플랜 코어 갱신(113bd20)은 코드젠뿐(W6).",
+  "def_note": "27 §2-B 「받는 쪽 AI 가 무시 — 알림 표시만」: aiwide 원문에 신호 1 수신 쪽 변화가 없어 그대로로 추정.",
+  "proposal": {"action": "PORT", "why": "src mem:rbp:0x2a0 은 맞음. team 이 r13 → rdi 로 바뀜(추적기 제안 r13 은 창 시점에 팀이 아님)", "user_text": ""},
+  "windows": {
+    "extra_c060@0xec6710": {"verdict": "EQUIV_FIX", "fix": {"team_chk": "reg:rdi"}},
+    "extra_c060@0xec673c": {"verdict": "EQUIV_FIX", "fix": {"team_chk": "reg:rdi"}},
+    "extra_c060@0xec6750": {"verdict": "EQUIV_FIX", "fix": {"team_chk": "reg:rdi"}},
+    "extra_c060@0xec6772": {"verdict": "EQUIV_FIX", "fix": {"team_chk": "reg:rdi"}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"lane_opportunity_enemy_limit": {
+  "grade": "AUTO", "spec": "NONE",
+  "spec_note": "0.7.0 부터 창 없는(비활성) 전술이다. 0.8.0b 도 같은 꼴(`cmp r15d,2; jb` @114dd81 → 교전 예측 호출)이라 달라진 것 없음.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "비활성 상태 그대로 유지(창 0)", "user_text": ""},
+  "windows": {},
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+},
+"nexus_finish_start_range": {
+  "grade": "A", "spec": "MINOR",
+  "spec_note": "창 함수(111f5f0 = 구 eaa1f0)는 그대로다. 다만 0.8.0b 는 같은 250000 을 새로 여러 곳(귀환 취소 fd5bb0·fd7970 · 기지 앞 1120780 · 새 끝내기 묶음 1166010)에서 따로 쓰고, finish_stand 표지도 집중 공성일 때만 켜져 「넥서스 근처」 기준이 전술 값과 어긋나는 자리가 늘었다(추정 · 체감 작음).",
+  "def_note": "27 §2-D 빠진 사본 2곳(구 1074780 finish_stand 인라인 · 구 e7a790 경매 인라인)이 0.8.0b 에선 새 함수 111f730 하나로 합쳐졌고 술어도 이 창 함수와 똑같아졌다(Focus ∧ Nexus ∧ 250000). 111f730 의 창 2개(@0x111f7c7·0x111f7f1)를 더하면 다 묶인다 — 묶을지는 유저 결정(new_paths 에 전 필드).",
+  "proposal": {"action": "PORT", "why": "추적기 제안 그대로 — Caller 0x48 · fd9634(mem:rbp:0xbe0/0xbb8) · f4247c(mem:rbp:0x290/0x258) · 10b2c7c(stack:0xd0/stack:0x28) 를 호출처 flow 로 확인(111f5f0 은 rbp 를 안 건드림)", "user_text": ""},
+  "windows": {
+    "extra_e001@0xeaa287": {"verdict": "EQUIV", "fix": {}},
+    "extra_e001@0xeaa2b1": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [],
+  "new_paths": ["111f730(새 · 111f5f0 쌍둥이) @0x111f7c7 `49 b9 21 f2 51 8d 0e 00 00 00`(dyn 4c 8b 4c 24 f0 · finish_reach_lt) · @0x111f7f1 `49 bb 20 f2 51 8d 0e 00 00 00`(dyn 4c 8b 5c 24 f0 · finish_reach_le) · function [0x111f730,0x111f86f] · src {caller 0x48: ret 0xf42455 → mem:rbp:0x290 · ret 0xfe570b → mem:rbp:0xe30} · team_chk {caller 0x48: ret 0xf42455 → mem:rbp:0x258 · ret 0xfe570b → mem:rbp:0xd30} — f42100 finish_stand 표지(BP+0x4c6) · fe55d0 경매. 27 §2-D 사본 잇기 후보"],
+  "new_candidates": [
+    {"where": "0x11207e2", "asm": "movabs r9, 0xe8d51f221", "src": "{kind:caller, return_off:0x48, cases:[{ret 0x11bef58 → stack:0x38}, {ret 0xfb6105 → mem:rbp:0x32f0}]}", "meaning": "넥서스 목표·공성 중 「적 기지 앞에 섰나」(넥서스·넥서스 포탑 250000 안) — 액티브 리콜 종료 예외(11bed70)·핸들러가 씀", "default": "250000²+1", "why": "이 전술(넥서스 직행 거리)과 같은 250000 의 새 자리 — 묶거나 따로 노출", "summary_ref": "넥서스(공성 근접 반경 250000 · W6 ⑥)"}
+  ]
+},
+"weak_team_finish_caution": {
+  "grade": "B", "spec": "MINOR",
+  "spec_note": "계수 식(판단력 낮을수록 최대 1.95배)은 그대로다. 그런데 부르는 3곳 중 「넥서스 공격 시작 관문」(1124c80)은 AI 버전 10 이상에서 포기 기록 검사를 통째로 건너뛰어(현행 13) 더는 이 판단을 부르지 않는다. 남은 곳 = 넥서스 공격 라인 고르기(1099d90)·팀 목표 Nexus 갈래(1133080).",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "식·창 같음. Caller 사례 중 1133080 경로의 Player 칸이 rsi→rdi 로 바뀌어 stack:0x68→0x60 정정, V≤9 새 경로 1124d55 를 사례에 추가(V=13 에선 안 닿음)", "user_text": ""},
+  "windows": {
+    "extra_e002@0x102426f": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x88", "cases": [
+      {"ret_rva": "0x11251d3", "src": "stack:0x68"},
+      {"ret_rva": "0x1134e16", "src": "stack:0x60"},
+      {"ret_rva": "0x1099e4f", "src": "stack:0x68"},
+      {"ret_rva": "0x1124d55", "src": "stack:0x68"}]}}},
+    "extra_e002@0x10242a5": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x88", "cases": [
+      {"ret_rva": "0x11251d3", "src": "stack:0x68"},
+      {"ret_rva": "0x1134e16", "src": "stack:0x60"},
+      {"ret_rva": "0x1099e4f", "src": "stack:0x68"},
+      {"ret_rva": "0x1124d55", "src": "stack:0x68"}]}}}
+  },
+  "add_windows": [], "calc_fix": [],
+  "new_paths": ["ret 0x1124d55: 1124c80 의 V≤9 ∧ 1122c50 갈래(새 · W2:214) — Player = 호출자 rsi → stack:0x68. 현행 AI 버전 13 에선 닿지 않음", "ret 0x11251d3: 구 eaed8a 후신이지만 같은 함수 @1124ca7 `cmp rdx,9; ja 11251f5` 뒤라 V≥10 에선 닿지 않음"],
+  "new_candidates": []
+}
+}}

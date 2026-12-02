@@ -1,0 +1,213 @@
+  lane_retreat_final_50@0x11fcd74 src ['11ff60c'] owner 11fb650 [rbp+0x1e8] w1/r11
+  lane_retreat_final_50@0x11fcd74 src ['11fd227'] owner 11fb650 [rbp+0x1e8] w1/r11
+  jungle_safe_radius_150000@0x10983cc src ['107b0b3'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_safe_radius_150000@0x10983cc src ['1078dd4'] 2단: 저장rbp=호출자 1078890 의 push ; 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099b19 src ['1076e4b'] 호출자 1076d20 [rbp+0x240] w0/r10 (스택인자)
+  jungle_stop_hp_41@0x1099b19 src ['107a2c0'] 호출자 1079ab0 [rbp+0xd0] w0/r1 (스택인자)
+  jungle_stop_hp_41@0x1099b19 src ['107af12'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099b19 src ['107b83a'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099b19 src ['107bb14'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099b19 src ['109901a'] ok → 중첩
+  jungle_stop_hp_41@0x1099b19 src ['109901a', 'fb302f'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099b19 src ['109901a', 'fb3d6b'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099b19 src ['109901a', 'fb4074'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099b19 src ['faac1c'] stack:0x160 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  jungle_stop_hp_41@0x1099b0d src ['1076e4b'] 호출자 1076d20 [rbp+0x240] w0/r10 (스택인자)
+  jungle_stop_hp_41@0x1099b0d src ['107a2c0'] 호출자 1079ab0 [rbp+0xd0] w0/r1 (스택인자)
+  jungle_stop_hp_41@0x1099b0d src ['107af12'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099b0d src ['107b83a'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099b0d src ['107bb14'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099b0d src ['109901a'] ok → 중첩
+  jungle_stop_hp_41@0x1099b0d src ['109901a', 'fb302f'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099b0d src ['109901a', 'fb3d6b'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099b0d src ['109901a', 'fb4074'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099b0d src ['faac1c'] stack:0x160 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  jungle_stop_hp_41@0x1099a59 src ['1076e4b'] 호출자 1076d20 [rbp+0x240] w0/r10 (스택인자)
+  jungle_stop_hp_41@0x1099a59 src ['107a2c0'] 호출자 1079ab0 [rbp+0xd0] w0/r1 (스택인자)
+  jungle_stop_hp_41@0x1099a59 src ['107af12'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099a59 src ['107b83a'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099a59 src ['107bb14'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099a59 src ['109901a'] ok → 중첩
+  jungle_stop_hp_41@0x1099a59 src ['109901a', 'fb302f'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099a59 src ['109901a', 'fb3d6b'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099a59 src ['109901a', 'fb4074'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099a59 src ['faac1c'] stack:0x160 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  jungle_stop_hp_41@0x1099a51 src ['1076e4b'] 호출자 1076d20 [rbp+0x240] w0/r10 (스택인자)
+  jungle_stop_hp_41@0x1099a51 src ['107a2c0'] 호출자 1079ab0 [rbp+0xd0] w0/r1 (스택인자)
+  jungle_stop_hp_41@0x1099a51 src ['107af12'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099a51 src ['107b83a'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099a51 src ['107bb14'] 호출자 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  jungle_stop_hp_41@0x1099a51 src ['109901a'] ok → 중첩
+  jungle_stop_hp_41@0x1099a51 src ['109901a', 'fb302f'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099a51 src ['109901a', 'fb3d6b'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099a51 src ['109901a', 'fb4074'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  jungle_stop_hp_41@0x1099a51 src ['faac1c'] stack:0x160 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  lane_assign_hp_30@0xf6535e src ['f876ed'] 하위 ('CacheSlot',)
+  lane_assign_hp_30@0xf6535e src ['f87737'] 하위 ('CacheSlot',)
+  lane_assign_hp_30@0xf6535e src ['f8777d'] 하위 ('CacheSlot',)
+  lane_assign_hp_30@0xf6535e src ['1262f41'] 하위 ('CacheSlot',)
+  lane_assign_hp_30@0xf6535e src ['1262fd7'] 하위 ('CacheSlot',)
+  base_defense_min_enemies_6@0x1013f1c src ['fcaccd'] stack:0x148 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013f1c src ['fd9923'] fd7970 [rbp+0xbe0] w1/r140
+  base_defense_min_enemies_6@0x1013f1c src ['fe0c2f'] stack:0x150 = owner 저장 r12 (호출 시점 호출자 r12 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013f1c src ['fe22eb'] stack:0x150 = owner 저장 r12 (호출 시점 호출자 r12 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013f1c src ['109a691'] stack:0x158 = owner 저장 r13 (호출 시점 호출자 r13 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013f1c src ['1125ad8'] stack:0x170 = owner 저장 rbp (호출 시점 호출자 rbp 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013f1c src ['11263d4'] stack:0x138 = owner 저장 rbx (호출 시점 호출자 rbx 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013f1c src ['113378f'] stack:0x148 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013f1c src ['113b760'] stack:0x140 = owner 저장 rdi (호출 시점 호출자 rdi 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013fdc src ['fcaccd'] stack:0x148 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013fdc src ['fd9923'] fd7970 [rbp+0xbe0] w1/r140
+  base_defense_min_enemies_6@0x1013fdc src ['fe0c2f'] stack:0x150 = owner 저장 r12 (호출 시점 호출자 r12 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013fdc src ['fe22eb'] stack:0x150 = owner 저장 r12 (호출 시점 호출자 r12 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013fdc src ['109a691'] stack:0x158 = owner 저장 r13 (호출 시점 호출자 r13 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013fdc src ['1125ad8'] stack:0x170 = owner 저장 rbp (호출 시점 호출자 rbp 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013fdc src ['11263d4'] stack:0x138 = owner 저장 rbx (호출 시점 호출자 rbx 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013fdc src ['113378f'] stack:0x148 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  base_defense_min_enemies_6@0x1013fdc src ['113b760'] stack:0x140 = owner 저장 rdi (호출 시점 호출자 rdi 값 — 수동 확인)
+  base_defense_min_enemies_6@0x10140ac src ['fcaccd'] stack:0x148 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  base_defense_min_enemies_6@0x10140ac src ['fd9923'] fd7970 [rbp+0xbe0] w1/r140
+  base_defense_min_enemies_6@0x10140ac src ['fe0c2f'] stack:0x150 = owner 저장 r12 (호출 시점 호출자 r12 값 — 수동 확인)
+  base_defense_min_enemies_6@0x10140ac src ['fe22eb'] stack:0x150 = owner 저장 r12 (호출 시점 호출자 r12 값 — 수동 확인)
+  base_defense_min_enemies_6@0x10140ac src ['109a691'] stack:0x158 = owner 저장 r13 (호출 시점 호출자 r13 값 — 수동 확인)
+  base_defense_min_enemies_6@0x10140ac src ['1125ad8'] stack:0x170 = owner 저장 rbp (호출 시점 호출자 rbp 값 — 수동 확인)
+  base_defense_min_enemies_6@0x10140ac src ['11263d4'] stack:0x138 = owner 저장 rbx (호출 시점 호출자 rbx 값 — 수동 확인)
+  base_defense_min_enemies_6@0x10140ac src ['113378f'] stack:0x148 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  base_defense_min_enemies_6@0x10140ac src ['113b760'] stack:0x140 = owner 저장 rdi (호출 시점 호출자 rdi 값 — 수동 확인)
+  extra_c004@0xfd4fec src ['fde1a5'] fd7970 [rbp+0xbe0] w1/r140
+  extra_c004@0xfd4fec team ['fde1a5'] fd7970 [rbp+0xbb8] w1/r37
+  extra_c004@0xfd50b4 src ['fde1a5'] fd7970 [rbp+0xbe0] w1/r140
+  extra_c004@0xfd50b4 team ['fde1a5'] fd7970 [rbp+0xbb8] w1/r37
+  extra_c004@0xfd5178 src ['fde1a5'] fd7970 [rbp+0xbe0] w1/r140
+  extra_c004@0xfd5178 team ['fde1a5'] fd7970 [rbp+0xbb8] w1/r37
+  extra_c004@0xfd523c src ['fde1a5'] fd7970 [rbp+0xbe0] w1/r140
+  extra_c004@0xfd523c team ['fde1a5'] fd7970 [rbp+0xbb8] w1/r37
+  extra_c004@0xfd52fc src ['fde1a5'] fd7970 [rbp+0xbe0] w1/r140
+  extra_c004@0xfd52fc team ['fde1a5'] fd7970 [rbp+0xbb8] w1/r37
+  extra_c004@0xfd4ecd src ['fde1a5'] fd7970 [rbp+0xbe0] w1/r140
+  extra_c004@0xfd4ecd team ['fde1a5'] fd7970 [rbp+0xbb8] w1/r37
+  extra_c006@0xfe31b4 src ['fe1cdf'] fe1470 [rbp+0x180] w1/r2
+  extra_c007@0x1121f59 src ['111590c'] stack:0xe8 (owner 지역/인자 — 수동 확인)
+  extra_c007@0x1121f59 src ['111ba63'] 래퍼 rbp 변경 [] → 중첩
+  extra_c007@0x1121f59 src ['111ba63', '1115939'] stack:0xe8 (owner 지역/인자 — 수동 확인)
+  extra_c007@0x1121f59 src ['111ba63', '111bf07'] stack:0xe8 (owner 지역/인자 — 수동 확인)
+  extra_c007@0x1121f59 src ['111ba63', '112b728'] stack:0xe8 (owner 지역/인자 — 수동 확인)
+  extra_c007@0x1121f59 src ['111ba63', '1130efc'] stack:0xe8 (owner 지역/인자 — 수동 확인)
+  extra_c019@0x117c5af src ['117f046'] stack:0x100 (owner 지역/인자 — 수동 확인)
+  extra_c019@0x117be0e src ['117f096'] stack:0x200 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232dfd src ['11273b5'] stack:0x90 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232dfd src ['1128554'] stack:0xc8 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232dfd src ['1128867'] stack:0x60 = owner 저장 r15 (호출 시점 호출자 r15 값 — 수동 확인)
+  extra_c028@0x1232e0b src ['11273b5'] stack:0x90 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e0b src ['1128554'] stack:0xc8 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e0b src ['1128867'] stack:0x60 = owner 저장 r15 (호출 시점 호출자 r15 값 — 수동 확인)
+  extra_c028@0x1232e14 src ['11273b5'] stack:0x90 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e14 src ['1128554'] stack:0xc8 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e14 src ['1128867'] stack:0x60 = owner 저장 r15 (호출 시점 호출자 r15 값 — 수동 확인)
+  extra_c028@0x1232e69 src ['11273b5'] stack:0x90 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e69 src ['1128554'] stack:0xc8 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e69 src ['1128867'] stack:0x60 = owner 저장 r15 (호출 시점 호출자 r15 값 — 수동 확인)
+  extra_c028@0x1232e73 src ['11273b5'] stack:0x90 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e73 src ['1128554'] stack:0xc8 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e73 src ['1128867'] stack:0x60 = owner 저장 r15 (호출 시점 호출자 r15 값 — 수동 확인)
+  extra_c028@0x1232e7c src ['11273b5'] stack:0x90 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e7c src ['1128554'] stack:0xc8 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232e7c src ['1128867'] stack:0x60 = owner 저장 r15 (호출 시점 호출자 r15 값 — 수동 확인)
+  extra_c028@0x1232ea9 src ['11273b5'] stack:0x90 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232ea9 src ['1128554'] stack:0xc8 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232ea9 src ['1128867'] stack:0x60 = owner 저장 r15 (호출 시점 호출자 r15 값 — 수동 확인)
+  extra_c028@0x1232eb6 src ['11273b5'] stack:0x90 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232eb6 src ['1128554'] stack:0xc8 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232eb6 src ['1128867'] stack:0x60 = owner 저장 r15 (호출 시점 호출자 r15 값 — 수동 확인)
+  extra_c028@0x1232ebf src ['11273b5'] stack:0x90 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232ebf src ['1128554'] stack:0xc8 (owner 지역/인자 — 수동 확인)
+  extra_c028@0x1232ebf src ['1128867'] stack:0x60 = owner 저장 r15 (호출 시점 호출자 r15 값 — 수동 확인)
+  extra_c030@0x1015ead src ['1011fca'] 하위 ('Reg', 14)
+  extra_c030@0x1015eb8 src ['1011fca'] 하위 ('Reg', 14)
+  extra_c032@0x122e567 src ['112672b'] stack:0x138 = owner 저장 rbx (호출 시점 호출자 rbx 값 — 수동 확인)
+  extra_c033@0x129e438 src ['fd0e1b'] stack:0x40 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  extra_c033@0x129e438 src ['122f06b'] stack:0x58 = owner 저장 r14 (호출 시점 호출자 r14 값 — 수동 확인)
+  extra_c033@0x129e438 src ['1116dc7'] ok → 중첩
+  extra_c033@0x129e438 src ['1116dc7', 'fad4aa'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_c033@0x129e438 src ['1116dc7', 'fb9757'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_c033@0xf2a045 src ['fd0dd7'] stack:0x40 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  extra_c033@0xf2a045 src ['1191435'] 호출자 1190ed0 [rbp+0x78] w3/r6
+  extra_c033@0xf2a045 src ['1116deb'] ok → 중첩
+  extra_c033@0xf2a045 src ['1116deb', 'fad4aa'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_c033@0xf2a045 src ['1116deb', 'fb9757'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_c042@0x104c22d src ['1086e3d'] 1086350 [rbp+0x5d0] w0/r3 (스택인자)
+  extra_c042@0x104c22d src ['10883ab'] 1087850 [rbp+0x620] w0/r2 (스택인자)
+  extra_c042@0x104c22d src ['11b3e10'] 11b2a80 [rbp+0xbf0] w0/r11 (스택인자)
+  extra_c042@0x104c22d src ['124dacb'] 124d730 [rbp+0xf60] w0/r32 (스택인자)
+  extra_c042@0x104c22d src ['124f8a1'] 124d730 [rbp+0xf60] w0/r32 (스택인자)
+  extra_c042@0x104c22d src ['12569fe'] 1255a60 [rbp+0xcc0] w0/r10 (스택인자)
+  extra_c042@0x104c22d src ['1258271'] 1255a60 [rbp+0xcc0] w0/r10 (스택인자)
+  extra_c042@0x104c667 src ['1086e3d'] 1086350 [rbp+0x5d0] w0/r3 (스택인자)
+  extra_c042@0x104c667 src ['10883ab'] 1087850 [rbp+0x620] w0/r2 (스택인자)
+  extra_c042@0x104c667 src ['11b3e10'] 11b2a80 [rbp+0xbf0] w0/r11 (스택인자)
+  extra_c042@0x104c667 src ['124dacb'] 124d730 [rbp+0xf60] w0/r32 (스택인자)
+  extra_c042@0x104c667 src ['124f8a1'] 124d730 [rbp+0xf60] w0/r32 (스택인자)
+  extra_c042@0x104c667 src ['12569fe'] 1255a60 [rbp+0xcc0] w0/r10 (스택인자)
+  extra_c042@0x104c667 src ['1258271'] 1255a60 [rbp+0xcc0] w0/r10 (스택인자)
+  extra_c042@0x1060e2a src ['129e1dc'] 129db50 [rbp+0x520] w0/r4 (스택인자)
+  extra_c042@0x1061133 src ['129e1dc'] 129db50 [rbp+0x520] w0/r4 (스택인자)
+  extra_c055@0x10d2c03 src ['11eb418'] 하위 ('Reg', 15)
+  extra_c056@0xf86ec3 src ['faf152'] facb00 [rbp+0x32f0] w1/r175
+  extra_c056@0xf86ec3 team ['faf152'] facb00 [rbp+0x3298] w1/r80
+  extra_c061@0xfe0d75 src ['fb27c4'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_c061@0xfe0d75 src ['fc0e65'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_c061@0xfe0d75 team ['fb27c4'] 호출자 facb00 [rbp+0x3298] w1/r80
+  extra_c061@0xfe0d75 team ['fc0e65'] 호출자 facb00 [rbp+0x3298] w1/r80
+★ extra_d001@0x107866c src ['119c12d'] 119bf00 [rbp+-0x8] 쓰기0 ; 119bf00 [rbp+-0x8] w0/r0
+★ extra_d001@0x10786ba src ['119c12d'] 119bf00 [rbp+-0x8] 쓰기0 ; 119bf00 [rbp+-0x8] w0/r0
+★ extra_d001@0x107861a src ['119c12d'] 119bf00 [rbp+-0x8] 쓰기0 ; 119bf00 [rbp+-0x8] w0/r0
+★ extra_d001@0x10786c9 src ['119c12d'] 119bf00 [rbp+-0x8] 쓰기0 ; 119bf00 [rbp+-0x8] w0/r0
+  extra_d004@0xff19d8 src ['fc107a'] facb00 [rbp+0x32f0] w1/r175
+  extra_d004@0xff19d8 src ['fb3dd7'] facb00 [rbp+0x32f0] w1/r175
+  extra_d004@0xff19d8 team ['fc107a'] facb00 [rbp+0x3298] w1/r80
+  extra_d004@0xff19d8 team ['fb3dd7'] facb00 [rbp+0x3298] w1/r80
+  extra_n001@0x117fc16 src ['103ca49'] stack:0xb8 = owner 저장 rdi (호출 시점 호출자 rdi 값 — 수동 확인)
+  extra_n001@0x117fc70 src ['103ca49'] stack:0xb8 = owner 저장 rdi (호출 시점 호출자 rdi 값 — 수동 확인)
+  extra_n002@0x117fcc8 src ['103ca49'] stack:0xb8 = owner 저장 rdi (호출 시점 호출자 rdi 값 — 수동 확인)
+  extra_n003@0x117fd93 src ['103ca49'] stack:0xb8 = owner 저장 rdi (호출 시점 호출자 rdi 값 — 수동 확인)
+  extra_n004@0x118b854 src ['fb6e74'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_n004@0x118b854 src ['fcebad'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n004@0x118b854 src ['fd0664'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n004@0x118b909 src ['fb6e74'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_n004@0x118b909 src ['fcebad'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n004@0x118b909 src ['fd0664'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n004@0x118b9be src ['fb6e74'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_n004@0x118b9be src ['fcebad'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n004@0x118b9be src ['fd0664'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n004@0x118ba73 src ['fb6e74'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_n004@0x118ba73 src ['fcebad'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n004@0x118ba73 src ['fd0664'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n004@0x118bb1c src ['fb6e74'] 호출자 facb00 [rbp+0x32f0] w1/r175
+  extra_n004@0x118bb1c src ['fcebad'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n004@0x118bb1c src ['fd0664'] 호출자 fcd000 [rbp+0x1500] w0/r30 (스택인자)
+  extra_n006@0x1095f75 src ['107bc8c'] 107ace0 [rbp+0x38f0] w0/r31 (스택인자)
+  extra_n007@0x12b7dcd src ['12b9173'] 하위 ('Reg', 14)
+  extra_n007@0x12b7dcd src ['12b91c1'] 하위 ('Reg', 14)
+  extra_n007@0x12b7dcd src ['12b950c'] 하위 ('Reg', 14)
+  extra_n007@0x12b7dcd src ['12b758c'] 하위 ('Reg', 14)
+  extra_e001@0x111f687 src ['fd9634'] 호출자 fd7970 [rbp+0xbe0] w1/r140
+  extra_e001@0x111f687 src ['f4247c'] 호출자 f42100 [rbp+0x290] w1/r48
+  extra_e001@0x111f687 src ['10b2c7c'] stack:0xd0 (owner 지역/인자 — 수동 확인)
+  extra_e001@0x111f687 team ['fd9634'] 호출자 fd7970 [rbp+0xbb8] w1/r37
+  extra_e001@0x111f687 team ['f4247c'] 호출자 f42100 [rbp+0x258] w1/r18
+  extra_e001@0x111f687 team ['10b2c7c'] stack:0x28 = owner 저장 rbx (호출 시점 호출자 rbx 값 — 수동 확인)
+  extra_e001@0x111f6b1 src ['fd9634'] 호출자 fd7970 [rbp+0xbe0] w1/r140
+  extra_e001@0x111f6b1 src ['f4247c'] 호출자 f42100 [rbp+0x290] w1/r48
+  extra_e001@0x111f6b1 src ['10b2c7c'] stack:0xd0 (owner 지역/인자 — 수동 확인)
+  extra_e001@0x111f6b1 team ['fd9634'] 호출자 fd7970 [rbp+0xbb8] w1/r37
+  extra_e001@0x111f6b1 team ['f4247c'] 호출자 f42100 [rbp+0x258] w1/r18
+  extra_e001@0x111f6b1 team ['10b2c7c'] stack:0x28 = owner 저장 rbx (호출 시점 호출자 rbx 값 — 수동 확인)
+  extra_e002@0x116360f src ['11251d3'] stack:0x68 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  extra_e002@0x116360f src ['1134e16'] stack:0x60 = owner 저장 rdi (호출 시점 호출자 rdi 값 — 수동 확인)
+  extra_e002@0x116360f src ['1099e4f'] stack:0x68 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  extra_e002@0x116360f src ['1124d55'] stack:0x68 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  extra_e002@0x1163645 src ['11251d3'] stack:0x68 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  extra_e002@0x1163645 src ['1134e16'] stack:0x60 = owner 저장 rdi (호출 시점 호출자 rdi 값 — 수동 확인)
+  extra_e002@0x1163645 src ['1099e4f'] stack:0x68 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+  extra_e002@0x1163645 src ['1124d55'] stack:0x68 = owner 저장 rsi (호출 시점 호출자 rsi 값 — 수동 확인)
+사례 212 · ★ 4

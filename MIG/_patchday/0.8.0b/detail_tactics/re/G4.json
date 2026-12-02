@@ -1,0 +1,239 @@
+{"group": "G4", "created": "2026-12-03", "basis": "capstone 정적 대조(구 0.7.4 · 신 0.8.0b) + flow.py · slotw.py · pro.py · 스크래치 reach.py/wc.py · 런타임 미검증",
+ "tactics": {
+  "gank_abort_hp": {
+   "grade": "B", "spec": "MINOR",
+   "spec_note": "일반 라인 갱은 0.7.4와 같다(HP 41% 미만이면 갱 포기). 새 특성 매복(lane_ambush) 중에는 따로 있는 41% 검사가 쓰여서 이 값이 듣지 않는다.",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "일반 갈래 판단·상수 동일(W6:192), 32비트 사본 자리만 추적기가 매복 갈래로 잘못 짝지음", "user_text": ""},
+   "windows": {
+    "gank_abort_hp_41@0xf7e516": {"verdict": "EQUIV", "fix": {}},
+    "gank_abort_hp_41@0xf7e553": {"verdict": "EQUIV_FIX", "fix": {"rva": "0x12470ab"}}
+   },
+   "add_windows": [], "calc_fix": [], "new_paths": [],
+   "new_candidates": [
+    {"where": "0x1246ddf / 0x1246ea6 (1246ca0 매복 갈래 64·32비트 사본) + 핸들러 0xfb9191(매복 시작)", "asm": "cmp rax, 0x29 ; jae 0x1246eb0 / cmp rax, 0x29 ; jb 0x1246de9 / cmp rax, 0x29 ; jb 0xfb2edd", "src": "1246ca0 쪽 reg:r9(team reg:r13) · 핸들러 쪽 mem:rbp:0x32f0(team mem:rbp:0x3298)", "meaning": "매복 시작·유지 최소 체력", "default": "41(%)", "why": "gank_abort_hp 와 같은 꼴이지만 매복에만 쓰임. 갱 포기 체력에 묶을지, 따로 노출할지 유저 결정", "summary_ref": "매복: HP 하한 41%"}
+   ]
+  },
+  "gank_abort_tower": {
+   "grade": "B", "spec": "NONE",
+   "spec_note": "판단(떠나온 라인의 우리 포탑이 미니언과 맞싸우면 갱 포기, 사유 9)은 그대로다. 오프셋만 밀렸다.",
+   "def_note": "27 #11(뜻다름·거의안닿음: roam_from 은 로밍갱만 채움)은 0.8.0b 에서도 그대로 — 매복 갈래는 이 검사를 건너뜀",
+   "proposal": {"action": "PORT", "why": "창 jne 0x1247338 · 앞 조건(+0xc8==4·+0xe8==1·vt+0x208·+0xf0==id+0x640) 1:1", "user_text": ""},
+   "windows": {
+    "gank_abort_tower_reason9@0xf7e64e": {"verdict": "EQUIV_FIX", "fix": {"src": "reg:r9"}}
+   },
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "gank_call_accept_hp": {
+   "grade": "A", "spec": "NONE",
+   "spec_note": "갱 콜 수락 체력 60% 판단 그대로(코드 블록 동일, 칸 이동만).",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "fe3c70 블록 1:1, flow r12<-A4(Player)", "user_text": ""},
+   "windows": {"gank_call_accept_hp_60@0xe7a349": {"verdict": "EQUIV", "fix": {}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "lane_assign_hp": {
+   "grade": "A", "spec": "MINOR",
+   "spec_note": "라인 담당 후보 HP 30% 검사 자체는 같다. 다만 이 검사를 부르는 3라인 배정(f872b0)이 '라인 압박' 판정을 더 엄격하게 바꿔서(W1 #12·#25) 검사가 불리는 경우가 달라질 수 있다(추정).",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "피호출 f651c0 창·호출처 5곳·사례 pos 값 그대로. CacheSlot 은 micro.rs 공통 변위(G1) 갱신이 전제", "user_text": ""},
+   "windows": {"lane_assign_hp_30@0x1137b48": {"verdict": "EQUIV", "fix": {}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "liner_roam_self_hp": {
+   "grade": "B", "spec": "NONE",
+   "spec_note": "로밍 갱(고전·전술 로밍 두 경로)의 자기 체력 검사는 그대로다. 새 매복의 41%는 다른 판단이다.",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "고전 창은 추적기가 매복 HP(0xfb9191)에 짝지음 → 진짜 0xfc0ffc. 전술 로밍 창 0xfb3d45(test r14,r14), 엔티티 레지스터·HP 변위 바뀜", "user_text": ""},
+   "windows": {
+    "liner_roam_self_hp_41@0xe4f09d": {"verdict": "EQUIV_FIX", "fix": {"rva": "0xfc0ffc"}},
+    "liner_roam_self_hp_41@0xe4b92f": {"verdict": "EQUIV_FIX", "fix": {"rva": "0xfb3d45", "win_hex": "4d 85 f6 0f 84 4c ef ff ff", "first_len": 3, "first_asm": "test r14, r14", "asm": "test r14, r14"}}
+   },
+   "add_windows": [],
+   "calc_fix": [
+    {"fn": "tactical_roam_self_hp", "file": "extra_lane.rs", "old": "f.reg(6) · Mem(6,0x668) · Mem(6,0x620)", "new": "f.reg(14) · Mem(14,0x6f0) · Mem(14,0x6a8)", "why": "신 창 0xfb3d41 mov r14,[rcx+rax*8](엔티티) → 0xfb3d45 test r14,r14. 엔티티 HP/최대HP = +0x6f0/+0x6a8(0xfc0f59·0xfc0f68 같은 함수 고전 경로)"}
+   ],
+   "new_paths": [], "new_candidates": []
+  },
+  "liner_roam_lane_healthy_hp": {
+   "grade": "B", "spec": "NONE",
+   "spec_note": "로밍 대상 라인 비교(건강 아군 41%) 판단 그대로.",
+   "def_note": "27 #21(거의안닿음)은 그대로",
+   "proposal": {"action": "PORT", "why": "창 5개 바이트 동일·team r15 유효. 단 src 의 핸들러 Player 슬롯이 0x2fa0→0x32f0(추적기 AUTO 사각지대)", "user_text": ""},
+   "windows": {
+    "liner_roam_lane_healthy_hp_41@0xe884ec": {"verdict": "EQUIV_FIX", "fix": {"src": "stackmem:0x50:0x32f0"}},
+    "liner_roam_lane_healthy_hp_41@0xe88552": {"verdict": "EQUIV_FIX", "fix": {"src": "stackmem:0x50:0x32f0"}},
+    "liner_roam_lane_healthy_hp_41@0xe885b5": {"verdict": "EQUIV_FIX", "fix": {"src": "stackmem:0x50:0x32f0"}},
+    "liner_roam_lane_healthy_hp_41@0xe88618": {"verdict": "EQUIV_FIX", "fix": {"src": "stackmem:0x50:0x32f0"}},
+    "liner_roam_lane_healthy_hp_41@0xe88631": {"verdict": "EQUIV_FIX", "fix": {"src": "stackmem:0x50:0x32f0"}}
+   },
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "liner_roam_call_chance": {
+   "grade": "A", "spec": "NONE",
+   "spec_note": "로밍 팀 콜 확률 700/1000 판단 그대로.",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "난수(1000)→cmp rax,0x2bc→큐 태그 6 블록 1:1", "user_text": ""},
+   "windows": {"liner_roam_call_chance_700@0xe593e1": {"verdict": "EQUIV", "fix": {}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "gank_call_rng": {
+   "grade": "A", "spec": "NONE",
+   "spec_note": "갱 콜 수락 난수 판단 그대로.",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "fe3c70 블록 1:1, r12<-A4", "user_text": ""},
+   "windows": {"extra_c001@0xe7a385": {"verdict": "EQUIV", "fix": {}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "pre_gank_engage_profile": {
+   "grade": "B", "spec": "MINOR",
+   "spec_note": "판단(팀 목표 Gank{내 라인}이면 정글러가 20만 안 수풀·안 보임이거나 라인 적 HP<35% 일 때만 솔로킬 검사로)은 같다. 이 판단이 별도 함수로 빠졌고, 새 '포탑 열림(TOWEROPEN, 추정)' 경로도 같은 함수를 부른다.",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "창 6개가 engage 본체에서 새 함수 0xfd4d60 으로 아웃라인(LOC engage.rs:272·274·287). 값·분기 뜻 동일. Src 는 호출자(engage) 프레임을 저장 rbp 로 읽는다. 기존 경로(ret 0xfde1a5)만 사례로 둬 0.7.4 와 같은 범위", "user_text": ""},
+   "windows": {
+    "extra_c004@0xe751d8": {"verdict": "MOVED", "fix": {"rva": "0xfd4fec", "win_hex": "48 83 f8 23 0f 82 ef fe ff ff", "first_len": 4, "first_asm": "cmp rax, 0x23", "src": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbe0"}]}, "team_chk": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbb8"}]}, "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b", "function": ["0xfd4d60", "0xfd533f"], "tf": {"calc": "extra_lane::pregank_hp"}}},
+    "extra_c004@0xe752a9": {"verdict": "MOVED", "fix": {"rva": "0xfd50b4", "win_hex": "48 83 f8 23 0f 82 27 fe ff ff", "first_len": 4, "first_asm": "cmp rax, 0x23", "src": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbe0"}]}, "team_chk": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbb8"}]}, "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b", "function": ["0xfd4d60", "0xfd533f"], "tf": {"calc": "extra_lane::pregank_hp"}}},
+    "extra_c004@0xe7537d": {"verdict": "MOVED", "fix": {"rva": "0xfd5178", "win_hex": "48 83 f8 23 0f 82 63 fd ff ff", "first_len": 4, "first_asm": "cmp rax, 0x23", "src": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbe0"}]}, "team_chk": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbb8"}]}, "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b", "function": ["0xfd4d60", "0xfd533f"], "tf": {"calc": "extra_lane::pregank_hp"}}},
+    "extra_c004@0xe75443": {"verdict": "MOVED", "fix": {"rva": "0xfd523c", "win_hex": "48 83 f8 23 0f 82 9f fc ff ff", "first_len": 4, "first_asm": "cmp rax, 0x23", "src": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbe0"}]}, "team_chk": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbb8"}]}, "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b", "function": ["0xfd4d60", "0xfd533f"], "tf": {"calc": "extra_lane::pregank_hp"}}},
+    "extra_c004@0xe75509": {"verdict": "MOVED", "fix": {"rva": "0xfd52fc", "win_hex": "48 83 f8 23 0f 82 df fb ff ff", "first_len": 4, "first_asm": "cmp rax, 0x23", "src": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbe0"}]}, "team_chk": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbb8"}]}, "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b", "function": ["0xfd4d60", "0xfd533f"], "tf": {"calc": "extra_lane::pregank_hp"}}},
+    "extra_c004@0xe7429d": {"verdict": "MOVED", "fix": {"rva": "0xfd4ecd", "win_hex": "48 b9 00 90 2f 50 09 00 00 00", "first_len": 10, "first_asm": "movabs rcx, 0x9502f9000", "src": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbe0"}]}, "team_chk": {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src": "stackmem:0x40:0xbb8"}]}, "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b", "function": ["0xfd4d60", "0xfd533f"], "tf": {"calc": "extra_lane::pregank_radius"}}}
+   },
+   "add_windows": [], "calc_fix": [],
+   "new_paths": ["ret 0xfdeff7: engage 0xfd7970 의 새 경로(0xfdedfd call fd5340 TryKill 시험 뒤 · 0xfdf031 call 1179ff0 적 라인 앞 구조물 — TOWEROPEN 경로로 추정)도 같은 관문 fd4d60 을 부른다. 사례에 {ret 0xfdeff7, stackmem:0x40:0xbe0 / 0xbb8} 를 더하면 이 전술이 새 포탑 다이브 제안에도 적용됨(유저 결정)"],
+   "new_candidates": []
+  },
+  "battle_call_response_seconds": {
+   "grade": "B", "spec": "MINOR",
+   "spec_note": "교전 콜 응답 5초 판단(초기·진단·일반 세 창)은 그대로다. 콜을 처리하는 릴레이 함수를 부르는 핸들러 자리가 2곳→3곳으로 늘었다(추정: 같은 콜이 더 자주 처리됨).",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "초기창은 추적기가 진단창 자리(0xfe33ab)에 짝지음 → 진짜 0xfe31b4. 일반창 src 는 자기 엔티티(rcx)가 아니라 r8(A4 Player), 목적 레지스터 r12→rdi 라 dyn 재작성", "user_text": ""},
+   "windows": {
+    "extra_c006@0xe79ceb": {"verdict": "EQUIV_FIX", "fix": {"rva": "0xfe31b4", "win_hex": "48 8d 14 89 48 39 d0"}},
+    "extra_c006@0xe795f2": {"verdict": "EQUIV", "fix": {}},
+    "extra_c006@0xe79750": {"verdict": "EQUIV_FIX", "fix": {"src": "reg:r8", "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 df 41 5b"}}
+   },
+   "add_windows": [], "calc_fix": [],
+   "new_paths": ["handler → relays 0xfe1470 호출처 2→3(ret 0xfb0f77·0xfb1763·0xfb28da, 구 0xe49025·0xe4a8df) — 모두 signal ret 0xfe1cdf 를 거치므로 초기창 Caller 사례 하나로 덮임"],
+   "new_candidates": []
+  },
+  "same_lane_gank_retry_seconds": {
+   "grade": "B", "spec": "MINOR",
+   "spec_note": "같은 라인 갱 10초 재시도 금지는 그대로다. 새 매복도 같은 '마지막 갱 시각'으로 10초 재시도 금지를 따로 검사하는데 그쪽엔 이 값이 안 듣는다.",
+   "def_note": "27 #39(사본누락)은 0.8.0b 에서 재확인 안 함",
+   "proposal": {"action": "PORT", "why": "추적기 후보 0xfb42cc 는 다른 10초 기록 갱신(LPH+0x1050 목록)이다. 진짜 = 0xfb3922(cmp esi,0xa · LPH+0x2a2b 라인 · [rbp+0x25db] · LPH+0x2870 시각, 구 +0x286a/+0x2223/+0x26c0)", "user_text": ""},
+   "windows": {"extra_c008@0xe4bd4e": {"verdict": "EQUIV_FIX", "fix": {"rva": "0xfb3922", "win_hex": "48 8d 04 80 48 39 c1"}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [],
+   "new_candidates": [
+    {"where": "0xfc003e (핸들러 매복 진입 0xfbffe7 f9c300 관문 뒤)", "asm": "lea rax, [rax + rax*4] ; cmp rcx, rax ; jbe 0xfb2edd", "src": "mem:rbp:0x32f0 (team mem:rbp:0x3298)", "meaning": "매복 같은 라인 재시도 간격", "default": "10(초)", "why": "C008 과 같은 꼴·같은 시각 칸(LPH+0x2870). 같은 dyn·calc(same_lane_retry, rax=2×TPS)로 C008 의 사본 창으로 묶을 수 있음", "summary_ref": "W1 ⑥ 매복 같은 라인 재시도"}
+   ]
+  },
+  "base_battle_call_range": {
+   "grade": "A", "spec": "MINOR",
+   "spec_note": "기지 방어 교전 확정 때 팀 신호 확률 650/1000 은 그대로다. 기지 방어 발동 조건이 넓어져(새 기지 위협 판정) 이 확률이 쓰이는 횟수가 늘 수 있다(추정).",
+   "def_note": "27 #46(거의안닿음)은 그대로",
+   "proposal": {"action": "PORT", "why": "fde0b4 블록 1:1(BP 0x4d8→0x518 · signals 0x2568→0x2618)", "user_text": ""},
+   "windows": {"extra_c017@0xe74ee4": {"verdict": "EQUIV", "fix": {}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "roam_retry_extra_seconds": {
+   "grade": "B", "spec": "NONE",
+   "spec_note": "로밍 재시도 추가 간격 판단 그대로.",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "추적기 후보 0xfb391f 는 C008 블록. 진짜 = 0xfc0f15 add rcx,rcx ; lea rsi,[rcx+rcx*4] (r14→rsi). 소비 3곳(0xfc0f2f·0xfc1cc2·0xfc1eb8) 모두 이 정의에서 도달", "user_text": ""},
+   "windows": {"extra_c029@0xe4adae": {"verdict": "EQUIV_FIX", "fix": {"rva": "0xfc0f15", "win_hex": "48 01 c9 48 8d 34 89", "dynamic_hex": "48 01 c9 41 53 4c 8b 5c 24 f8 4c 89 de 41 5b"}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "early_gank_target_min_hp": {
+   "grade": "AUTO", "spec": "NONE",
+   "spec_note": "라인 갱 교전 대상 최소 HP 40% 판단 그대로. 새 매복의 '들킨 뒤 응전 대상'은 별도 함수의 40%라 이 값이 안 듣는다.",
+   "def_note": "27 #70(사본누락)은 0.8.0b 에서 재확인 안 함. 매복 응전용 새 사본(0x1106900)이 하나 더 생김",
+   "proposal": {"action": "PORT", "why": "stack:0x58 쓰기 1곳(0x1106dda)·읽기 [rcx+0x880](팀) 유효, 호출처 1(0x124b617)", "user_text": ""},
+   "windows": {},
+   "add_windows": [], "calc_fix": [], "new_paths": [],
+   "new_candidates": [
+    {"where": "0x1106a7b / 0x1106a8c (NEW 0x1106900 매복 발각 응전 대상 · 호출처 0x12488a4 in 0x1247a00)", "asm": "cmp rax, 0x28 (64·32비트 사본)", "src": "미확정 — 피호출 프레임에 Player 없음. 호출자 ret 0x12488a9 의 0x1247a00 프레임에서 찾아야 함", "meaning": "매복이 들켰을 때 응전할 적의 최소 체력", "default": "40(%)", "why": "C044 의 매복판 사본", "summary_ref": "새것(W6:17 1106900)"}
+   ]
+  },
+  "lane_exchange_advantage_ticks": {
+   "grade": "B", "spec": "NONE",
+   "spec_note": "라인 교환 시간 우위 61틱 판단 그대로.",
+   "def_note": "27 #80(거의안닿음)은 그대로",
+   "proposal": {"action": "PORT", "why": "창 바이트·피호출 프레임(반환 0x138·저장 rbp 0x130) 같음. 호출자 핸들러 Player/팀 슬롯만 0x32f0/0x3298", "user_text": ""},
+   "windows": {"extra_c056@0x11486c3": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x138", "cases": [{"ret_rva": "0xfaf152", "src": "stackmem:0x130:0x32f0"}]}, "team_chk": {"kind": "caller", "return_off": "0x138", "cases": [{"ret_rva": "0xfaf152", "src": "stackmem:0x130:0x3298"}]}}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "lane_call_travel_seconds": {
+   "grade": "B", "spec": "NONE",
+   "spec_note": "라인 갱 콜 이동 상한 10초·기한 판단 그대로(W6:24 판단 같음).",
+   "def_note": "27 #82(사본누락 — 라인 변경 합류 갱 기한)는 0.8.0b 에서 재확인 안 함",
+   "proposal": {"action": "PORT", "why": "125d1e0 에서 Player 가 r15(A2)로 레지스터에 남는다 → CacheSlot 대신 reg:r15. 추적기 CacheSlot 제안(cache=r15 Player·pos=r12 엔티티)은 틀림. TPS 체인이 rdi→rsi", "user_text": ""},
+   "windows": {
+    "extra_c058@0xf8f256": {"verdict": "EQUIV_FIX", "fix": {"src": "reg:r15", "team_chk": "reg:rdi"}},
+    "extra_c058@0xe7a450": {"verdict": "EQUIV", "fix": {}}
+   },
+   "add_windows": [],
+   "calc_fix": [
+    {"fn": "lane_call_cap", "file": "extra_lane.rs", "old": "Mem2(7,8,0x12f8)", "new": "Mem2(6,8,0x12f8)", "why": "신 0x125d1fe mov rsi,[r8+8] … 0x125d246 mov rcx,[rsi+8] ; mov rcx,[rcx+0x12f8]. rdi 는 이제 팀 값([r15+0x880] @0x125d22c)"}
+   ],
+   "new_paths": [], "new_candidates": []
+  },
+  "relay_undying_limit_centiseconds": {
+   "grade": "B", "spec": "MINOR",
+   "spec_note": "동료 수리 신호를 처음 볼 때 불사 잔여 ≤1초 판단은 그대로다. 같은 함수 앞에 새 '기지 위협' 판정이 끼었다(W1 #28, 방향 추정).",
+   "def_note": "27 #84(사본누락·거의안닿음)는 0.8.0b 에서 재확인 안 함",
+   "proposal": {"action": "PORT", "why": "창 동일·relays fe0b40 rbp 미푸시·미기록. 둘째 호출처 0xe4acfe→0xfc0e65", "user_text": ""},
+   "windows": {"extra_c061@0xe771c2": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x568", "cases": [{"ret_rva": "0xfb27c4", "src": "mem:rbp:0x32f0"}, {"ret_rva": "0xfc0e65", "src": "mem:rbp:0x32f0"}]}, "team_chk": {"kind": "caller", "return_off": "0x568", "cases": [{"ret_rva": "0xfb27c4", "src": "mem:rbp:0x3298"}, {"ret_rva": "0xfc0e65", "src": "mem:rbp:0x3298"}]}}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "gank_lane_tower_wave_profile": {
+   "grade": "A", "spec": "MINOR",
+   "spec_note": "정글러 대체 갱 후보 라인의 포탑·웨이브 안전 관문은 그대로다. 이 관문을 부르는 정글 갱 평가가 '캠프 리젠 빈틈 갱'(점수 30 미만이라도 −40 이상이면 갱)을 새로 해서, 관문을 통과한 라인으로 갱 가는 경우가 늘 수 있다(추정).",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "창 4개 바이트·+0x70/+0x60 필드 그대로, 피호출 1078250 반환 0x148·저장 rbp 0x140, 호출자 119bf00 [rbp-8]=Player(0x119bf77 movups · 0x1078276 [r8+0x880])", "user_text": ""},
+   "windows": {
+    "extra_d001@0xf7782c": {"verdict": "EQUIV", "fix": {}},
+    "extra_d001@0xf7787a": {"verdict": "EQUIV", "fix": {}},
+    "extra_d001@0xf777da": {"verdict": "EQUIV", "fix": {}},
+    "extra_d001@0xf77889": {"verdict": "EQUIV", "fix": {}}
+   },
+   "add_windows": [], "calc_fix": [],
+   "new_paths": ["호출 사슬 변경: 구 f78500→f95790→f77410 ↔ 신 1079340(NEW 정글 갱 평가, 리젠 빈틈 갈래 포함)→119bf00→1078250. ret 0x119c12d 유일"],
+   "new_candidates": [
+    {"where": "0x1079685 / 0x10797d4 (NEW 0x1079340)", "asm": "cmp r12d, 0x1e ; jge 0x1079806 / cmp r12d, -0x28 ; jl 0x10798d5", "src": "mem:rbp:0x530 (A5 Player · 쓰기 0 · rbp 고정) 또는 0x1079685 시점 reg:r14", "meaning": "정글 캠프 리젠 빈틈 갱 — 켜는 점수 / 점수 하한", "default": "30 / −40", "why": "새 정글 갱 판단의 핵심 문턱. 창 둘 다 4+6B(cmp+jcc rel32)", "summary_ref": "리젠 빈틈 갱: 켜는 점수 30 · 하한 −40"}
+   ]
+  },
+  "support_roam_adc_min_hp": {
+   "grade": "B", "spec": "NONE",
+   "spec_note": "서폿이 라인을 비울 때 원딜 최소 HP 51% 판단 그대로(W1 #15 코드젠).",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "창 0xff19d8(스택 변위 0x58→0x38 · draft 반영됨). 피호출 sub 0x98→0x48 → 반환 0x88·저장 rbp 0x50. 호출처 0xfc107a(고전)·0xfb3dd7(전술 로밍), 둘 다 r9=[rbp+0x32f0]", "user_text": ""},
+   "windows": {"extra_d004@0xe87981": {"verdict": "EQUIV_FIX", "fix": {"src": {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0xfc107a", "src": "stackmem:0x50:0x32f0"}, {"ret_rva": "0xfb3dd7", "src": "stackmem:0x50:0x32f0"}]}, "team_chk": {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0xfc107a", "src": "stackmem:0x50:0x3298"}, {"ret_rva": "0xfb3dd7", "src": "stackmem:0x50:0x3298"}]}}}},
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "same_lane_partner_radius": {
+   "grade": "A", "spec": "NONE",
+   "spec_note": "같은 라인 동료 근접 15만 판단 그대로.",
+   "def_note": "",
+   "proposal": {"action": "PORT", "why": "창 5개 바이트 동일, 반환 0x58·rbp 미사용, 사례 3곳(handler 0x32f0 · assign fcd000 A5=[rbp+0x1500], chkstk 0x1518) 추적기 제안 그대로", "user_text": ""},
+   "windows": {
+    "extra_n004@0xef6324": {"verdict": "EQUIV", "fix": {}},
+    "extra_n004@0xef63d9": {"verdict": "EQUIV", "fix": {}},
+    "extra_n004@0xef648e": {"verdict": "EQUIV", "fix": {}},
+    "extra_n004@0xef6543": {"verdict": "EQUIV", "fix": {}},
+    "extra_n004@0xef65ec": {"verdict": "EQUIV", "fix": {}}
+   },
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  },
+  "pre_gank_enemy_check_range": {
+   "grade": "A", "spec": "NONE",
+   "spec_note": "솔로킬 검사 앞 '근처 보이는 적' 25만(조건부 15만) 판단 그대로.",
+   "def_note": "27 #103(뜻다름·높게 효과 0)은 그대로 — 0.8.0b 에서도 C004 관문(fd4d60) 뒤 같은 자리",
+   "proposal": {"action": "PORT", "why": "0xfde1f0/0xfde1fa movabs·cmove·적 루프 1:1, Player 0xbe0·팀 0xbb8 슬롯 쓰기 1곳씩", "user_text": ""},
+   "windows": {
+    "extra_e004@0xe74303": {"verdict": "EQUIV", "fix": {}},
+    "extra_e004@0xe7430d": {"verdict": "EQUIV", "fix": {}}
+   },
+   "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+  }
+ }
+}

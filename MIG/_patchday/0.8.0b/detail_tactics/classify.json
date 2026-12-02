@@ -1,0 +1,2808 @@
+[
+ {
+  "index": 0,
+  "id": "combat_retreat_hp",
+  "name": "본진 위협 중 후퇴 체력(%)",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 3
+  },
+  "cls": "PORT(자동)",
+  "nwin": 3,
+  "owners": [
+   "11cb020→f707d0(IDENTICAL)",
+   "11d3850→f7c1e0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:290",
+   "W4.md:32",
+   "W4.md:33"
+  ]
+ },
+ {
+  "index": 1,
+  "id": "line_chase_retreat_hp",
+  "name": "포탑 위험 피하기 체력(%)",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "REG_RENAME": 1,
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 2,
+  "owners": [
+   "10343e0→10d0400(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:60",
+   "W5.md:115"
+  ]
+ },
+ {
+  "index": 2,
+  "id": "line_chase_target_guard_hp",
+  "name": "포탑에 맞은 뒤 위험 피하기 체력(%)",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "10343e0→10d0400(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:60",
+   "W5.md:115"
+  ]
+ },
+ {
+  "index": 3,
+  "id": "lane_retreat_final",
+  "name": "라인 후퇴 점수 문턱",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "113a600→11f7c20(EDITED(시프트 갈림))",
+   "113cb40→11fb650(EDITED)"
+  ],
+  "beh": [
+   "W6.md:39"
+  ],
+  "refs": [
+   "W2.md:534",
+   "W2.md:90",
+   "W6.md:258",
+   "W6.md:278",
+   "W6.md:380",
+   "W6.md:39",
+   "W6.md:459",
+   "W6.md:464"
+  ]
+ },
+ {
+  "index": 4,
+  "id": "crowd_retreat_weight",
+  "name": "수적 열세 후퇴 가중치",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "11cb020→f707d0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:290",
+   "W4.md:32"
+  ]
+ },
+ {
+  "index": 5,
+  "id": "combat_avoid_hp",
+  "name": "도주 중 궁극기 사용 체력(%)",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 1
+  },
+  "cls": "RE(자리 재탐색)",
+  "nwin": 1,
+  "owners": [
+   "10c9d20→f67fe0(EDITED)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:13"
+  ]
+ },
+ {
+  "index": 6,
+  "id": "combat_avoid_count_margin",
+  "name": "도주 중 궁극기 사용 인원 차(명)",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 1,
+  "owners": [
+   "10c9d20→f67fe0(EDITED)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:13"
+  ]
+ },
+ {
+  "index": 7,
+  "id": "self_risk_ignore_hp",
+  "name": "본진 위협 중 위험 무시 체력(%)",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1,
+   "SAME": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "11c9920→f6ef90(SHIFTED(action_score.rs+0, simulation.rs-74))",
+   "11d86e0→f81400(EDITED)"
+  ],
+  "beh": [
+   "W4.md:13",
+   "W4.md:324"
+  ],
+  "refs": [
+   "W4.md:13",
+   "W4.md:290",
+   "W4.md:291",
+   "W4.md:292",
+   "W4.md:303",
+   "W4.md:324",
+   "W4.md:360",
+   "W4.md:376",
+   "W4.md:390",
+   "W9a.md:18"
+  ]
+ },
+ {
+  "index": 8,
+  "id": "jg_gank_hp_start",
+  "name": "눈에 띈 적 갱 시작 체력(%)",
+  "tab": "정글",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 2
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 2,
+  "owners": [
+   "f75eb0→1076d20(SHIFTED(passive_jungle.rs-7, map_def.rs+0))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:268",
+   "W6.md:376",
+   "W6.md:45",
+   "W6.md:459"
+  ]
+ },
+ {
+  "index": 9,
+  "id": "jg_gank_hp_floor",
+  "name": "갱 출발 최소 체력(%)",
+  "tab": "정글",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1,
+   "REG_RENAME": 1
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 2,
+  "owners": [
+   "f75eb0→1076d20(SHIFTED(passive_jungle.rs-7, map_def.rs+0))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:268",
+   "W6.md:376",
+   "W6.md:45",
+   "W6.md:459"
+  ]
+ },
+ {
+  "index": 10,
+  "id": "gank_abort_hp",
+  "name": "갱 포기 체력(%)",
+  "tab": "갱·로밍",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "f7e4a0→1246ca0(EDITED)"
+  ],
+  "beh": [
+   "W6.md:15"
+  ],
+  "refs": [
+   "W6.md:15",
+   "W6.md:189",
+   "W6.md:223",
+   "W6.md:361",
+   "W6.md:362",
+   "W6.md:414",
+   "W6.md:442",
+   "W6.md:447",
+   "W6.md:448",
+   "W6.md:449"
+  ]
+ },
+ {
+  "index": 11,
+  "id": "gank_abort_tower",
+  "name": "로밍 중 내 라인 포탑 공격받으면 중단",
+  "tab": "갱·로밍",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "f7e4a0→1246ca0(EDITED)"
+  ],
+  "beh": [
+   "W6.md:15"
+  ],
+  "refs": [
+   "W6.md:15",
+   "W6.md:189",
+   "W6.md:223",
+   "W6.md:361",
+   "W6.md:362",
+   "W6.md:414",
+   "W6.md:442",
+   "W6.md:447",
+   "W6.md:448",
+   "W6.md:449"
+  ]
+ },
+ {
+  "index": 12,
+  "id": "gank_call_accept_hp",
+  "name": "갱 콜 수락 최소 체력(%)",
+  "tab": "갱·로밍",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "e79fb0→fe3c70(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 13,
+  "id": "jungle_safe_radius",
+  "name": "상대 정글 매복 안전 반경",
+  "tab": "정글",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "f8dd60→10983a0(SHIFTED(+13))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 14,
+  "id": "jungle_stop_hp",
+  "name": "정글링 중단 체력(%)",
+  "tab": "정글",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 4
+  },
+  "cls": "RE(자리 재탐색)",
+  "nwin": 4,
+  "owners": [
+   "f8ef60→10998c0(SHIFTED(+13))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 15,
+  "id": "minion_damage_ratio",
+  "name": "챔피언 공격 시 미니언 피해 민감도(%)",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 4
+  },
+  "cls": "PORT(자동)",
+  "nwin": 4,
+  "owners": [
+   "11b31d0→12cd0a0(None)"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 16,
+  "id": "lane_assign_hp",
+  "name": "라인 배정 체력(%)",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "11379b0→f651c0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 17,
+  "id": "lane_opportunity_own_min",
+  "name": "라인 기회 — 건강 아군 최소(명)",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "104eb60→114eb80(SHIFTED(opportunities.rs+0, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 18,
+  "id": "support_minion_block",
+  "name": "서폿 라인 미니언 처리 금지",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "11b5da0→12cfb50(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:224",
+   "W3.md:225",
+   "W3.md:267"
+  ]
+ },
+ {
+  "index": 19,
+  "id": "bot_duo_partner",
+  "name": "원딜·서폿 짝 동행 확인",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 1
+  },
+  "cls": "RE(자리 재탐색)",
+  "nwin": 1,
+  "owners": [
+   "f8f1d0→125d1e0(SHIFTED(+408))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:24",
+   "W6.md:248",
+   "W6.md:368"
+  ]
+ },
+ {
+  "index": 20,
+  "id": "liner_roam_self_hp",
+  "name": "로밍 최소 자기 체력(%)",
+  "tab": null,
+  "visible": false,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "e44c70→facb00(EDITED)"
+  ],
+  "beh": [
+   "W1.md:16"
+  ],
+  "refs": [
+   "U1.md:14",
+   "U1.md:31",
+   "U1.md:70",
+   "W1.md:126",
+   "W1.md:150",
+   "W1.md:16",
+   "W1.md:170",
+   "W1.md:226",
+   "W1.md:227",
+   "W1.md:228",
+   "W4.md:179",
+   "W6.md:183",
+   "W6.md:223",
+   "W6.md:340",
+   "W6.md:430",
+   "W6.md:7",
+   "W9a.md:125"
+  ]
+ },
+ {
+  "index": 21,
+  "id": "liner_roam_lane_healthy_hp",
+  "name": "로밍 대상 라인 — 건강 아군 기준(%)",
+  "tab": "갱·로밍",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 5
+  },
+  "cls": "PORT(자동)",
+  "nwin": 5,
+  "owners": [
+   "e87e90→ff1ed0(SHIFTED(scene_feedback.rs+227, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 22,
+  "id": "liner_roam_call_chance",
+  "name": "로밍 팀 콜 확률(/1000)",
+  "tab": null,
+  "visible": false,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "e44c70→facb00(EDITED)"
+  ],
+  "beh": [
+   "W1.md:16"
+  ],
+  "refs": [
+   "U1.md:14",
+   "U1.md:31",
+   "U1.md:70",
+   "W1.md:126",
+   "W1.md:150",
+   "W1.md:16",
+   "W1.md:170",
+   "W1.md:226",
+   "W1.md:227",
+   "W1.md:228",
+   "W4.md:179",
+   "W6.md:183",
+   "W6.md:223",
+   "W6.md:340",
+   "W6.md:430",
+   "W6.md:7",
+   "W9a.md:125"
+  ]
+ },
+ {
+  "index": 23,
+  "id": "hazard_avoid_padding",
+  "name": "위험 구역 비켜 걷기 여유",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "fcb630→103f2a0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W7b.md:194"
+  ]
+ },
+ {
+  "index": 24,
+  "id": "push_sustain_min_healthy",
+  "name": "교전 뒤 푸시 시작 최소 인원(명)",
+  "tab": "푸시·타워",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "ebc550→1133080(EDITED)"
+  ],
+  "beh": [
+   "W6.md:102"
+  ],
+  "refs": [
+   "W2.md:416",
+   "W2.md:597",
+   "W6.md:102",
+   "W6.md:119",
+   "W6.md:144",
+   "W6.md:145",
+   "W6.md:324",
+   "W6.md:328",
+   "W6.md:395",
+   "W6.md:396",
+   "W6.md:397",
+   "W6.md:431",
+   "W6.md:472",
+   "W6.md:475",
+   "W9a.md:125"
+  ]
+ },
+ {
+  "index": 25,
+  "id": "push_sustain_margin",
+  "name": "교전 뒤 푸시 시작 인원 여유(명)",
+  "tab": "푸시·타워",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "ebc550→1133080(EDITED)"
+  ],
+  "beh": [
+   "W6.md:102"
+  ],
+  "refs": [
+   "W2.md:416",
+   "W2.md:597",
+   "W6.md:102",
+   "W6.md:119",
+   "W6.md:144",
+   "W6.md:145",
+   "W6.md:324",
+   "W6.md:328",
+   "W6.md:395",
+   "W6.md:396",
+   "W6.md:397",
+   "W6.md:431",
+   "W6.md:472",
+   "W6.md:475",
+   "W9a.md:125"
+  ]
+ },
+ {
+  "index": 26,
+  "id": "tower_chase_own_hp",
+  "name": "타워 아래 추격 내 체력(%)",
+  "tab": "푸시·타워",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 3
+  },
+  "cls": "PORT(자동)",
+  "nwin": 3,
+  "owners": [
+   "1170a10→1227500(SHIFTED(local.rs+0, fight_model.rs+147))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 27,
+  "id": "base_defense_min_enemies",
+  "name": "기지 방어 출동 기준 적 미니언 수",
+  "tab": "기지 방어",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 3
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 3,
+  "owners": [
+   "fcfb40→10137d0(SHIFTED(+42))"
+  ],
+  "beh": [
+   "W1.md:24",
+   "W1.md:68"
+  ],
+  "refs": [
+   "W1.md:160",
+   "W1.md:182",
+   "W1.md:191",
+   "W1.md:192",
+   "W1.md:226",
+   "W1.md:230",
+   "W1.md:24",
+   "W1.md:68",
+   "W2.md:156",
+   "W2.md:388",
+   "W6.md:326",
+   "W6.md:395"
+  ]
+ },
+ {
+  "index": 28,
+  "id": "base_defense_hold_retreat_hp",
+  "name": "기지 방어 중 후퇴 체력(%)",
+  "tab": "기지 방어",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "1129890→11f09e0(SHIFTED(defense_nexus.rs+0, entity.rs+146))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 29,
+  "id": "base_defense_hold_nexus_hp",
+  "name": "넥서스 위험 체력(%)",
+  "tab": "기지 방어",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 2
+  },
+  "cls": "PORT(자동)",
+  "nwin": 2,
+  "owners": [
+   "1129890→11f09e0(SHIFTED(defense_nexus.rs+0, entity.rs+146))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 30,
+  "id": "base_defense_hold_dmg_ratio",
+  "name": "기지 방어 미니언 피해율 문턱(%)",
+  "tab": "기지 방어",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "1129890→11f09e0(SHIFTED(defense_nexus.rs+0, entity.rs+146))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 31,
+  "id": "lowhp_ult_bonus_low",
+  "name": "도주 중 저체력 군중제어 가산점",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "knobs",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "1045a20→101aa40(SHIFTED(battle_common.rs+6, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:267",
+   "W3.md:33"
+  ]
+ },
+ {
+  "index": 32,
+  "id": "gank_call_rng",
+  "name": "갱 콜 수락 난수",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "e79fb0→fe3c70(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 33,
+  "id": "pickoff_hp_bands",
+  "name": "픽오프 저체력 기준(%)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "OWNER_MISSING",
+  "codes": {
+   "OWNER_MISSING": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "104f070→(None)"
+  ],
+  "beh": [
+   "W6.md:102"
+  ],
+  "refs": [
+   "W6.md:102",
+   "W6.md:119",
+   "W6.md:328",
+   "W6.md:472"
+  ]
+ },
+ {
+  "index": 34,
+  "id": "structure_retreat_keep_hp",
+  "name": "추격 중 포탑에 맞았을 때 후퇴 체력(%)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "OWNER_MISSING",
+  "codes": {
+   "OWNER_MISSING": 1
+  },
+  "cls": "RE(자리 재탐색)",
+  "nwin": 1,
+  "owners": [
+   "f828f0→(None)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:192",
+   "W3.md:80",
+   "W5.md:120",
+   "W5.md:168",
+   "W5.md:184",
+   "W5.md:41",
+   "W5.md:64"
+  ]
+ },
+ {
+  "index": 35,
+  "id": "pre_gank_engage_profile",
+  "name": "갱 도착 전 라인 선공",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 6
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 6,
+  "owners": [
+   "e6e090→fd7970(EDITED)"
+  ],
+  "beh": [
+   "W1.md:24"
+  ],
+  "refs": [
+   "U2.md:33",
+   "U2.md:87",
+   "W1.md:177",
+   "W1.md:223",
+   "W1.md:224",
+   "W1.md:24",
+   "W2.md:405",
+   "W6.md:340",
+   "W6.md:342",
+   "W9a.md:25"
+  ]
+ },
+ {
+  "index": 36,
+  "id": "gank_travel_deadline",
+  "name": "정글 갱 이동 기한",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "f75eb0→1076d20(SHIFTED(passive_jungle.rs-7, map_def.rs+0))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:268",
+   "W6.md:376",
+   "W6.md:45",
+   "W6.md:459"
+  ]
+ },
+ {
+  "index": 37,
+  "id": "battle_call_response_seconds",
+  "name": "교전 콜 응답 시간",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 2,
+   "REG_RENAME": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 3,
+  "owners": [
+   "e78f90→fe2c10(SHIFTED(engage.rs+132, signal.rs+0, simulation.rs-74, utils.rs+0))"
+  ],
+  "beh": [
+   "W1.md:46"
+  ],
+  "refs": [
+   "W1.md:46",
+   "W4.md:179"
+  ]
+ },
+ {
+  "index": 38,
+  "id": "objective_power_allowance",
+  "name": "오브젝트 전력 보완값",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "ea6240→1121b30(SHIFTED(+121))"
+  ],
+  "beh": [
+   "W4.md:42",
+   "W6.md:94"
+  ],
+  "refs": [
+   "W1.md:73",
+   "W4.md:42",
+   "W6.md:134",
+   "W6.md:300",
+   "W6.md:302",
+   "W6.md:311",
+   "W6.md:392",
+   "W6.md:473",
+   "W6.md:94"
+  ]
+ },
+ {
+  "index": 39,
+  "id": "same_lane_gank_retry_seconds",
+  "name": "같은 라인 갱 재시도",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "e44c70→facb00(EDITED)"
+  ],
+  "beh": [
+   "W1.md:16"
+  ],
+  "refs": [
+   "U1.md:14",
+   "U1.md:31",
+   "U1.md:70",
+   "W1.md:126",
+   "W1.md:150",
+   "W1.md:16",
+   "W1.md:170",
+   "W1.md:226",
+   "W1.md:227",
+   "W1.md:228",
+   "W4.md:179",
+   "W6.md:183",
+   "W6.md:223",
+   "W6.md:340",
+   "W6.md:430",
+   "W6.md:7",
+   "W9a.md:125"
+  ]
+ },
+ {
+  "index": 40,
+  "id": "chase_speed_ratio",
+  "name": "추격 속도비 기준(10분율)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1,
+   "SAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 2,
+  "owners": [
+   "105adb0→f267f0(IDENTICAL)",
+   "ecdb10→1146060(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W2.md:149",
+   "W2.md:167",
+   "W2.md:180"
+  ]
+ },
+ {
+  "index": 41,
+  "id": "tower_tank_hits",
+  "name": "타워 탱킹 필요 체력(타)",
+  "tab": "푸시·타워",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 1,
+  "owners": [
+   "1034b80→1178450(SHIFTED(local.rs+0, tower_discipline.rs+107, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 42,
+  "id": "kill_bonus_cap",
+  "name": "처치 가산점 상한",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 6
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 6,
+  "owners": [
+   "11cef10→f76cb0(EDITED)"
+  ],
+  "beh": [
+   "W4.md:12",
+   "W4.md:316"
+  ],
+  "refs": [
+   "W4.md:12",
+   "W4.md:292",
+   "W4.md:293",
+   "W4.md:294",
+   "W4.md:295",
+   "W4.md:296",
+   "W4.md:298",
+   "W4.md:312",
+   "W4.md:316",
+   "W4.md:319",
+   "W4.md:320",
+   "W4.md:321",
+   "W4.md:322",
+   "W4.md:355",
+   "W4.md:357",
+   "W4.md:358",
+   "W4.md:359",
+   "W4.md:371",
+   "W4.md:384",
+   "W4.md:83",
+   "W4.md:84",
+   "W4.md:95"
+  ]
+ },
+ {
+  "index": 43,
+  "id": "ally_spacing_radius",
+  "name": "아군 간격 반경",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 5
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 5,
+  "owners": [
+   "1016910→f9fbe0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:37"
+  ]
+ },
+ {
+  "index": 44,
+  "id": "near_ally_link_margin",
+  "name": "근접 아군 연계 거리 여유",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "1057dc0→f23b70(SHIFTED(ai_utils.rs+121, battle.rs+567))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 45,
+  "id": "line_defense_approval_profile",
+  "name": "라인 공격 위험 허용치(%)",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 3
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 3,
+  "owners": [
+   "eff7b0→11bf140(SHIFTED(line_defense.rs+7, entity.rs+146))"
+  ],
+  "beh": [
+   "W3.md:49"
+  ],
+  "refs": [
+   "U2.md:20",
+   "U2.md:74",
+   "W3.md:234",
+   "W3.md:279",
+   "W3.md:309",
+   "W3.md:49"
+  ]
+ },
+ {
+  "index": 46,
+  "id": "base_battle_call_range",
+  "name": "기지 교전 콜 허용 폭",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "e6e090→fd7970(EDITED)"
+  ],
+  "beh": [
+   "W1.md:24"
+  ],
+  "refs": [
+   "U2.md:33",
+   "U2.md:87",
+   "W1.md:177",
+   "W1.md:223",
+   "W1.md:224",
+   "W1.md:24",
+   "W2.md:405",
+   "W6.md:340",
+   "W6.md:342",
+   "W9a.md:25"
+  ]
+ },
+ {
+  "index": 47,
+  "id": "shared_battle_role_markers",
+  "name": "집중 대상 따르기 최소 인원(명)",
+  "tab": "갱·로밍",
+  "visible": true,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "e6c4c0→fa87f0(EDITED)"
+  ],
+  "beh": [
+   "W1.md:23",
+   "W1.md:50"
+  ],
+  "refs": [
+   "W1.md:162",
+   "W1.md:173",
+   "W1.md:225",
+   "W1.md:23",
+   "W1.md:233",
+   "W1.md:260",
+   "W1.md:50"
+  ]
+ },
+ {
+  "index": 48,
+  "id": "basic_trade_hp_divisor",
+  "name": "기본공격 교환 체력 여유(분모)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "1039620→117d680(SHIFTED(+173))"
+  ],
+  "beh": [
+   "U2.md:22",
+   "U2.md:97",
+   "W3.md:12",
+   "W3.md:18",
+   "W3.md:49",
+   "W4.md:72"
+  ],
+  "refs": [
+   "U2.md:114",
+   "U2.md:15",
+   "U2.md:17",
+   "U2.md:18",
+   "U2.md:19",
+   "U2.md:22",
+   "U2.md:73",
+   "U2.md:96",
+   "U2.md:97",
+   "U2.md:98",
+   "W3.md:12",
+   "W3.md:18",
+   "W3.md:198",
+   "W3.md:199",
+   "W3.md:226",
+   "W3.md:235",
+   "W3.md:273",
+   "W3.md:279",
+   "W3.md:295",
+   "W3.md:49",
+   "W4.md:340",
+   "W4.md:371",
+   "W4.md:72",
+   "W4.md:77",
+   "W5.md:138",
+   "W5.md:139",
+   "W5.md:163",
+   "W5.md:177"
+  ]
+ },
+ {
+  "index": 49,
+  "id": "support_cap_multiplier",
+  "name": "회복·실드 평가 허용 배수",
+  "tab": "위치·기술",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 4
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 4,
+  "owners": [
+   "11cda80→f73280(EDITED)",
+   "11d86e0→f81400(EDITED)"
+  ],
+  "beh": [
+   "W4.md:11",
+   "W4.md:13",
+   "W4.md:305",
+   "W4.md:324",
+   "W7b.md:99",
+   "W9a.md:19"
+  ],
+  "refs": [
+   "W4.md:11",
+   "W4.md:13",
+   "W4.md:151",
+   "W4.md:290",
+   "W4.md:291",
+   "W4.md:292",
+   "W4.md:300",
+   "W4.md:302",
+   "W4.md:303",
+   "W4.md:305",
+   "W4.md:307",
+   "W4.md:324",
+   "W4.md:355",
+   "W4.md:356",
+   "W4.md:360",
+   "W4.md:376",
+   "W4.md:377",
+   "W4.md:384",
+   "W4.md:387",
+   "W4.md:388",
+   "W4.md:389",
+   "W4.md:390",
+   "W7b.md:99",
+   "W9a.md:12",
+   "W9a.md:18",
+   "W9a.md:19"
+  ]
+ },
+ {
+  "index": 50,
+  "id": "buff_arrival_value_seconds",
+  "name": "지원 기술 도착 가치 기간(초)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "11d86e0→f81400(EDITED)"
+  ],
+  "beh": [
+   "W4.md:13",
+   "W4.md:324"
+  ],
+  "refs": [
+   "W4.md:13",
+   "W4.md:290",
+   "W4.md:291",
+   "W4.md:292",
+   "W4.md:303",
+   "W4.md:324",
+   "W4.md:360",
+   "W4.md:376",
+   "W4.md:390",
+   "W9a.md:18"
+  ]
+ },
+ {
+  "index": 51,
+  "id": "push_start_base",
+  "name": "푸시 개시 기본 점수",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "104da90→114ddd0(SHIFTED(opportunities.rs+0, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:118"
+  ]
+ },
+ {
+  "index": 52,
+  "id": "other_lane_collapse_profile",
+  "name": "다른 라인 붕괴 경계",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 6
+  },
+  "cls": "PORT(자동)",
+  "nwin": 6,
+  "owners": [
+   "104d3b0→114d6f0(SHIFTED(opportunities.rs+0, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 53,
+  "id": "gank_reevaluate_seconds",
+  "name": "갱·매복 결정 뒤 쉬는 시간(초)",
+  "tab": "갱·로밍",
+  "visible": true,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "f75eb0→1076d20(SHIFTED(passive_jungle.rs-7, map_def.rs+0))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:268",
+   "W6.md:376",
+   "W6.md:45",
+   "W6.md:459"
+  ]
+ },
+ {
+  "index": 54,
+  "id": "gank_candidate_margin",
+  "name": "갱 후보 인원 여유",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "f75eb0→1076d20(SHIFTED(passive_jungle.rs-7, map_def.rs+0))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:268",
+   "W6.md:376",
+   "W6.md:45",
+   "W6.md:459"
+  ]
+ },
+ {
+  "index": 55,
+  "id": "ambush_engage_radius",
+  "name": "매복 교전 대상 반경",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1,
+   "SAME": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "112c120→12e2d90(EDITED)",
+   "eea2a0→1104030(SHIFTED(+26))"
+  ],
+  "beh": [
+   "W3.md:14"
+  ],
+  "refs": [
+   "W3.md:14",
+   "W3.md:253",
+   "W3.md:266",
+   "W3.md:284"
+  ]
+ },
+ {
+  "index": 56,
+  "id": "objective_lane_pressure_profile",
+  "name": "오브젝트 전 라인 압박 문턱",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 9
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 9,
+  "owners": [
+   "ed8960→1232d20(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W9a.md:21"
+  ]
+ },
+ {
+  "index": 57,
+  "id": "roam_retry_extra_seconds",
+  "name": "로밍 재시도 추가 간격",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "e44c70→facb00(EDITED)"
+  ],
+  "beh": [
+   "W1.md:16"
+  ],
+  "refs": [
+   "U1.md:14",
+   "U1.md:31",
+   "U1.md:70",
+   "W1.md:126",
+   "W1.md:150",
+   "W1.md:16",
+   "W1.md:170",
+   "W1.md:226",
+   "W1.md:227",
+   "W1.md:228",
+   "W4.md:179",
+   "W6.md:183",
+   "W6.md:223",
+   "W6.md:340",
+   "W6.md:430",
+   "W6.md:7",
+   "W9a.md:125"
+  ]
+ },
+ {
+  "index": 58,
+  "id": "defense_leave_hp",
+  "name": "방어 계획 이탈 체력(%)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 2
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 2,
+  "owners": [
+   "fd43c0→1015d80(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 59,
+  "id": "structure_skill_bonus",
+  "name": "구조물 기술 후보 가산",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 2
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 2,
+  "owners": [
+   "11295a0→10fb970(SHIFTED(+2))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 60,
+  "id": "epic_final_allies_min",
+  "name": "에픽 최종 아군 인원 문턱",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "fd9540→122ca10(SHIFTED(epic.rs+0, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:105",
+   "W6.md:476"
+  ]
+ },
+ {
+  "index": 61,
+  "id": "boss_respawn_wait_seconds",
+  "name": "보스 리스폰 대기(초)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 2
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 2,
+  "owners": [
+   "105e6f0→129e290(IDENTICAL)",
+   "1188a00→f29ea0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 62,
+  "id": "boss_reposition_improvement",
+  "name": "보스 사냥 재배치 개선값",
+  "tab": "오브젝트",
+  "visible": true,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 1
+  },
+  "cls": "RE(자리 재탐색)",
+  "nwin": 1,
+  "owners": [
+   "100dc30→11e3700(EDITED)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:185",
+   "W3.md:186",
+   "W3.md:187",
+   "W3.md:21",
+   "W3.md:286",
+   "W3.md:308",
+   "W3.md:76",
+   "W7b.md:91"
+  ]
+ },
+ {
+  "index": 63,
+  "id": "boss_poke_damage_factor",
+  "name": "보스 견제 예상피해 가중치",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "REG_RENAME": 1,
+   "LOGIC_CHANGED": 3
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 4,
+  "owners": [
+   "1117330→f6d9d0(SHIFTED(epic_poke.rs+0, entity.rs+146))",
+   "111d9b0→f9cc70(SHIFTED(epic_poke.rs+0, entity.rs+146))",
+   "fb21a0→10c24a0(SHIFTED(serpen_poke.rs+0, entity.rs+146))",
+   "fb3aa0→10d5840(SHIFTED(serpen_poke.rs+0, entity.rs+146))"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:41",
+   "W3.md:42",
+   "W3.md:57",
+   "W3.md:58"
+  ]
+ },
+ {
+  "index": 64,
+  "id": "active_recall_slack_profile",
+  "name": "마무리 전략의 귀환 종료 여유(초)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "LOGIC_CHANGED": 1,
+   "SITE_MISSING": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "1144a30→11bed70(IDENTICAL)"
+  ],
+  "beh": [
+   "W6.md:103"
+  ],
+  "refs": [
+   "W6.md:103",
+   "W6.md:123",
+   "W6.md:322",
+   "W6.md:335",
+   "W6.md:399",
+   "W6.md:489"
+  ]
+ },
+ {
+  "index": 65,
+  "id": "position_isolation_risk_percent",
+  "name": "고립 위치 위험 가산(%)",
+  "tab": "위치·기술",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 1,
+  "owners": [
+   "11a0d70→12bacf0(EDITED)"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:22"
+  ]
+ },
+ {
+  "index": 66,
+  "id": "front_ally_risk_scale",
+  "name": "튼튼한 아군보다 앞섬 억제(%)",
+  "tab": "위치·기술",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "REG_RENAME": 2,
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 3,
+  "owners": [
+   "11a0d70→12bacf0(EDITED)"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:22"
+  ]
+ },
+ {
+  "index": 67,
+  "id": "battle_skill_safety_margin",
+  "name": "교전 기술 안전 거리 여유",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 4
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 4,
+  "owners": [
+   "11aef10→12c8f20(SHIFTED(+22))"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:58"
+  ]
+ },
+ {
+  "index": 68,
+  "id": "wave_position_risk_divisor",
+  "name": "라인 웨이브 위치 위험 할인(분모)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "11ad540→12c7540(EDITED)"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:24",
+   "W4.md:326",
+   "W5.md:115"
+  ]
+ },
+ {
+  "index": 69,
+  "id": "movement_skill_period_margin",
+  "name": "이동기 절약 보행 여유(틱)",
+  "tab": "위치·기술",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 4
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 4,
+  "owners": [
+   "f46360→104ba30(IDENTICAL)",
+   "f5d920→1060500(IDENTICAL)"
+  ],
+  "beh": [
+   "W5.md:39",
+   "W5.md:48"
+  ],
+  "refs": [
+   "W5.md:10",
+   "W5.md:11",
+   "W5.md:115",
+   "W5.md:116",
+   "W5.md:117",
+   "W5.md:118",
+   "W5.md:119",
+   "W5.md:12",
+   "W5.md:132",
+   "W5.md:135",
+   "W5.md:159",
+   "W5.md:183",
+   "W5.md:39",
+   "W5.md:48"
+  ]
+ },
+ {
+  "index": 70,
+  "id": "early_gank_target_min_hp",
+  "name": "조기 갱 대상 최소 체력",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 2
+  },
+  "cls": "PORT(자동)",
+  "nwin": 2,
+  "owners": [
+   "eecb90→1106d80(SHIFTED(+49))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:17"
+  ]
+ },
+ {
+  "index": 71,
+  "id": "camp_time_margin_profile",
+  "name": "캠프 경쟁 시간 여유(%)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 2,
+   "SAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 3,
+  "owners": [
+   "f78d20→1079ab0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:44"
+  ]
+ },
+ {
+  "index": 72,
+  "id": "battle_risk_retreat_threshold",
+  "name": "교전 위험 후퇴 문턱",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 3
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 3,
+  "owners": [
+   "10c9d20→f67fe0(EDITED)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:13"
+  ]
+ },
+ {
+  "index": 73,
+  "id": "unseen_self_risk_divisor",
+  "name": "시야 밖 자기 위험 할인(분모)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "11d86e0→f81400(EDITED)"
+  ],
+  "beh": [
+   "W4.md:13",
+   "W4.md:324"
+  ],
+  "refs": [
+   "W4.md:13",
+   "W4.md:290",
+   "W4.md:291",
+   "W4.md:292",
+   "W4.md:303",
+   "W4.md:324",
+   "W4.md:360",
+   "W4.md:376",
+   "W4.md:390",
+   "W9a.md:18"
+  ]
+ },
+ {
+  "index": 74,
+  "id": "battle_reposition_distance_scale",
+  "name": "교전 재배치 거리 폭(%)",
+  "tab": "위치·기술",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 7
+  },
+  "cls": "검토(로직 의심)",
+  "nwin": 7,
+  "owners": [
+   "10c9d20→f67fe0(EDITED)"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:13"
+  ]
+ },
+ {
+  "index": 75,
+  "id": "candidate_move_budget_margin",
+  "name": "챔피언 공격 후보 이동 여유(틱)",
+  "tab": "위치·기술",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1,
+   "REG_RENAME": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 3,
+  "owners": [
+   "f0d850→12a2910(SHIFTED(fight_check.rs+42, entity.rs+146))"
+  ],
+  "beh": [
+   "W2.md:60"
+  ],
+  "refs": [
+   "W2.md:293",
+   "W2.md:468",
+   "W2.md:60"
+  ]
+ },
+ {
+  "index": 76,
+  "id": "forward_damage_credit_percent",
+  "name": "전진 후 피해 상쇄 비율(%)",
+  "tab": null,
+  "visible": false,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "11d86e0→f81400(EDITED)"
+  ],
+  "beh": [
+   "W4.md:13",
+   "W4.md:324"
+  ],
+  "refs": [
+   "W4.md:13",
+   "W4.md:290",
+   "W4.md:291",
+   "W4.md:292",
+   "W4.md:303",
+   "W4.md:324",
+   "W4.md:360",
+   "W4.md:376",
+   "W4.md:390",
+   "W9a.md:18"
+  ]
+ },
+ {
+  "index": 77,
+  "id": "battle_move_candidate_penalty",
+  "name": "압박 유지 시 도망 감점",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "extra_combat",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "SAME": 1,
+   "REG_RENAME": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "1019740→fa2c20(IDENTICAL)",
+   "1109bc0→fa3b70(SHIFTED(-14))"
+  ],
+  "beh": [
+   "W3.md:38"
+  ],
+  "refs": [
+   "W3.md:250",
+   "W3.md:282",
+   "W3.md:311",
+   "W3.md:32",
+   "W3.md:38",
+   "W4.md:298"
+  ]
+ },
+ {
+  "index": 78,
+  "id": "lane_attack_move_allowance",
+  "name": "라인 공격 접근 여유(틱)",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "SAME": 2,
+   "LOGIC_CHANGED": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 3,
+  "owners": [
+   "1118c70→10d4ea0(SHIFTED(+17))",
+   "11b6130→12cfee0(SHIFTED(lane_minion.rs+0, entity.rs+146))",
+   "f3eb40→11e9220(EDITED)"
+  ],
+  "beh": [
+   "W3.md:18",
+   "W9a.md:27"
+  ],
+  "refs": [
+   "U2.md:114",
+   "U2.md:25",
+   "U2.md:53",
+   "U2.md:74",
+   "W3.md:18",
+   "W3.md:223",
+   "W3.md:227",
+   "W3.md:265",
+   "W3.md:275",
+   "W3.md:312",
+   "W3.md:318",
+   "W3.md:54",
+   "W3.md:66",
+   "W9a.md:27"
+  ]
+ },
+ {
+  "index": 79,
+  "id": "lane_defense_support_margin",
+  "name": "라인 방어 지원 인원 여유",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "10e6720→10d27a0(SHIFTED(ai_utils.rs+0, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:207",
+   "W6.md:289"
+  ]
+ },
+ {
+  "index": 80,
+  "id": "lane_exchange_advantage_ticks",
+  "name": "라인 교환 시간 우위",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "1147e80→f86680(SHIFTED(lane_ops.rs-2, map_def.rs+0))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 81,
+  "id": "lane_superiority_profile",
+  "name": "라인 수적우세 확정 신중도",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 3
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 3,
+  "owners": [
+   "eb7cd0→112e420(EDITED)"
+  ],
+  "beh": [
+   "W6.md:101"
+  ],
+  "refs": [
+   "W6.md:101",
+   "W6.md:146",
+   "W6.md:150",
+   "W6.md:300",
+   "W6.md:314",
+   "W6.md:394",
+   "W6.md:474"
+  ]
+ },
+ {
+  "index": 82,
+  "id": "lane_call_travel_seconds",
+  "name": "라인 갱 콜 이동 상한",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 2
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 2,
+  "owners": [
+   "e79fb0→fe3c70(IDENTICAL)",
+   "f8f1d0→125d1e0(SHIFTED(+408))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:24",
+   "W6.md:248",
+   "W6.md:368"
+  ]
+ },
+ {
+  "index": 83,
+  "id": "mia_notice_caution_profile",
+  "name": "실종 알림 신중도",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 4
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 4,
+  "owners": [
+   "ec3730→113bd20(SHIFTED(stdio.rs+0, team_plan.rs+72, audit.rs+1, entity.rs+146, jungle.rs+0, map_def.rs+0, utils.rs+0))"
+  ],
+  "beh": [],
+  "refs": [
+   "U1.md:14",
+   "U1.md:51",
+   "W6.md:153",
+   "W6.md:90"
+  ]
+ },
+ {
+  "index": 84,
+  "id": "relay_undying_limit_centiseconds",
+  "name": "운영 신호 불사 잔여 허용",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 1
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 1,
+  "owners": [
+   "e76fa0→fe0b40(SHIFTED(+8))"
+  ],
+  "beh": [
+   "W1.md:43"
+  ],
+  "refs": [
+   "W1.md:43",
+   "W2.md:388"
+  ]
+ },
+ {
+  "index": 85,
+  "id": "gank_lane_tower_wave_profile",
+  "name": "갱 후보 포탑·웨이브 경계",
+  "tab": null,
+  "visible": false,
+  "source": "extra_ops",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 4
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 4,
+  "owners": [
+   "f77410→1078250(SHIFTED(passive_jungle.rs-7, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 86,
+  "id": "lane_wait_front_minion_distance",
+  "name": "선두 아군 미니언 대기 거리",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "112e320→10fc140(SHIFTED(line_wait.rs+9, map_def.rs+0, utils.rs+0))"
+  ],
+  "beh": [
+   "W3.md:158"
+  ],
+  "refs": [
+   "W3.md:158",
+   "W3.md:218",
+   "W3.md:278"
+  ]
+ },
+ {
+  "index": 87,
+  "id": "support_roam_adc_min_hp",
+  "name": "서폿 로밍 원딜 최소 체력",
+  "tab": null,
+  "visible": false,
+  "source": "extra_lane",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 1
+  },
+  "cls": "RE(자리 재탐색)",
+  "nwin": 1,
+  "owners": [
+   "e87020→ff16c0(EDITED)"
+  ],
+  "beh": [],
+  "refs": [
+   "W1.md:30",
+   "W6.md:340"
+  ]
+ },
+ {
+  "index": 88,
+  "id": "purchase_recall_walk_ticks",
+  "name": "구매 귀환 최소 도보시간(틱)",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 2
+  },
+  "cls": "PORT(자동)",
+  "nwin": 2,
+  "owners": [
+   "1039bc0→117f9f0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:36"
+  ]
+ },
+ {
+  "index": 89,
+  "id": "purchase_recall_threat_radius",
+  "name": "구매 귀환 위협 반경",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "1039bc0→117f9f0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:36"
+  ]
+ },
+ {
+  "index": 90,
+  "id": "purchase_recall_threat_memory",
+  "name": "구매 귀환 위협 기억",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "1039bc0→117f9f0(IDENTICAL)"
+  ],
+  "beh": [],
+  "refs": [
+   "W4.md:36"
+  ]
+ },
+ {
+  "index": 91,
+  "id": "same_lane_partner_radius",
+  "name": "같은라인 동료 근접반경",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 5
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 5,
+  "owners": [
+   "ef6250→118b780(SHIFTED(+4))"
+  ],
+  "beh": [],
+  "refs": [
+   "W1.md:170",
+   "W1.md:37"
+  ]
+ },
+ {
+  "index": 92,
+  "id": "support_zero_net_penalty",
+  "name": "지원 기술 평가 0 감점",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "11cda80→f73280(EDITED)",
+   "11d86e0→f81400(EDITED)"
+  ],
+  "beh": [
+   "W4.md:11",
+   "W4.md:13",
+   "W4.md:305",
+   "W4.md:324",
+   "W7b.md:99",
+   "W9a.md:19"
+  ],
+  "refs": [
+   "W4.md:11",
+   "W4.md:13",
+   "W4.md:151",
+   "W4.md:290",
+   "W4.md:291",
+   "W4.md:292",
+   "W4.md:300",
+   "W4.md:302",
+   "W4.md:303",
+   "W4.md:305",
+   "W4.md:307",
+   "W4.md:324",
+   "W4.md:355",
+   "W4.md:356",
+   "W4.md:360",
+   "W4.md:376",
+   "W4.md:377",
+   "W4.md:384",
+   "W4.md:387",
+   "W4.md:388",
+   "W4.md:389",
+   "W4.md:390",
+   "W7b.md:99",
+   "W9a.md:12",
+   "W9a.md:18",
+   "W9a.md:19"
+  ]
+ },
+ {
+  "index": 93,
+  "id": "camp_deadline_arrival_seconds",
+  "name": "캠프 재생성 전 갱·귀환 검토 여유(초)",
+  "tab": "정글",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "f8b7a0→1095cd0(SHIFTED(passive_jungle.rs+33, team_plan.rs+0, utils.rs+0))"
+  ],
+  "beh": [],
+  "refs": [
+   "W6.md:269"
+  ]
+ },
+ {
+  "index": 94,
+  "id": "enemy_base_allies_radius",
+  "name": "넥서스 끝내기 아군 집결 반경",
+  "tab": "갱·로밍",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "SITE_MISSING",
+  "codes": {
+   "SITE_MISSING": 1
+  },
+  "cls": "RE(자리 재탐색)",
+  "nwin": 1,
+  "owners": [
+   "fc4970→12b7d80(SHIFTED(game_finish.rs+182, simulation.rs-74))"
+  ],
+  "beh": [],
+  "refs": [
+   "W2.md:416",
+   "W2.md:421"
+  ]
+ },
+ {
+  "index": 95,
+  "id": "ambush_wait_accept_radius",
+  "name": "강 건너 매복 경유 거리",
+  "tab": "갱·로밍",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "112c120→12e2d90(EDITED)"
+  ],
+  "beh": [
+   "W3.md:14"
+  ],
+  "refs": [
+   "W3.md:14",
+   "W3.md:253",
+   "W3.md:266",
+   "W3.md:284"
+  ]
+ },
+ {
+  "index": 96,
+  "id": "tracked_target_chase_bonus",
+  "name": "등록 추적대상의 사거리 밖 추격 가산",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 1
+  },
+  "cls": "PORT(자동)",
+  "nwin": 1,
+  "owners": [
+   "1109bc0→fa3b70(SHIFTED(-14))"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:32",
+   "W4.md:298"
+  ]
+ },
+ {
+  "index": 97,
+  "id": "champion_ultimate_waste_penalty",
+  "name": "챔피언 대상 궁극기 낭비 억제 감점",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {
+   "SAME": 2
+  },
+  "cls": "PORT(자동)",
+  "nwin": 2,
+  "owners": [
+   "1109bc0→fa3b70(SHIFTED(-14))"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:32",
+   "W4.md:298"
+  ]
+ },
+ {
+  "index": 98,
+  "id": "lane_opportunity_enemy_limit",
+  "name": "라인 기회 상대 수 상한",
+  "tab": "라인·이동",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "AUTO",
+  "worst": "SAME",
+  "codes": {},
+  "cls": "PORT(자동)",
+  "nwin": 0,
+  "owners": [],
+  "beh": [],
+  "refs": []
+ },
+ {
+  "index": 99,
+  "id": "skill_arrival_prediction_margin",
+  "name": "투사체 도달 예측 단축(틱)",
+  "tab": "위치·기술",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 1
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 1,
+  "owners": [
+   "10422f0→11893b0(SHIFTED(cast.rs+1, utils.rs+0))"
+  ],
+  "beh": [],
+  "refs": [
+   "W3.md:63"
+  ]
+ },
+ {
+  "index": 100,
+  "id": "nexus_finish_start_range",
+  "name": "넥서스 직행 거리(%)",
+  "tab": "푸시·타워",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 2
+  },
+  "cls": "검토(주체 재지정)",
+  "nwin": 2,
+  "owners": [
+   "eaa1f0→111f5f0(SHIFTED(+464))"
+  ],
+  "beh": [],
+  "refs": [
+   "W2.md:314",
+   "W2.md:477"
+  ]
+ },
+ {
+  "index": 101,
+  "id": "weak_team_finish_caution",
+  "name": "판단력 낮을 때 마무리 신중도(%)",
+  "tab": "푸시·타워",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "REG_RENAME",
+  "codes": {
+   "REG_RENAME": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "1024160→1163500(None)"
+  ],
+  "beh": [
+   "W2.md:214"
+  ],
+  "refs": [
+   "W2.md:214",
+   "W2.md:439",
+   "W2.md:509"
+  ]
+ },
+ {
+  "index": 102,
+  "id": "enemy_approach_engage_range",
+  "name": "적 접근 시 교전 요청 거리(%)",
+  "tab": "전투·생존",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 11
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 11,
+  "owners": [
+   "e6e090→fd7970(EDITED)"
+  ],
+  "beh": [
+   "W1.md:24"
+  ],
+  "refs": [
+   "U2.md:33",
+   "U2.md:87",
+   "W1.md:177",
+   "W1.md:223",
+   "W1.md:224",
+   "W1.md:24",
+   "W2.md:405",
+   "W6.md:340",
+   "W6.md:342",
+   "W9a.md:25"
+  ]
+ },
+ {
+  "index": 103,
+  "id": "pre_gank_enemy_check_range",
+  "name": "솔로킬 시도 시 적 확인 거리(%)",
+  "tab": "갱·로밍",
+  "visible": true,
+  "source": "extra_verified",
+  "verdict": "REVIEW",
+  "worst": "LOGIC_CHANGED",
+  "codes": {
+   "LOGIC_CHANGED": 2
+  },
+  "cls": "RE(owner 행동변화)",
+  "nwin": 2,
+  "owners": [
+   "e6e090→fd7970(EDITED)"
+  ],
+  "beh": [
+   "W1.md:24"
+  ],
+  "refs": [
+   "U2.md:33",
+   "U2.md:87",
+   "W1.md:177",
+   "W1.md:223",
+   "W1.md:224",
+   "W1.md:24",
+   "W2.md:405",
+   "W6.md:340",
+   "W6.md:342",
+   "W9a.md:25"
+  ]
+ }
+]

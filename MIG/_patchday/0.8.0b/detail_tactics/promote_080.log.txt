@@ -1,0 +1,310 @@
+line_chase_retreat_hp_45@0x1034476 subj src: "reg:rsi" → "stack:0x78"
+line_chase_retreat_hp_45@0x103448d subj src: "reg:rsi" → "stack:0x78"
+line_chase_target_guard_hp_65@0x10348f7 subj src: "reg:rsi" → "stack:0x78"
+line_chase_target_guard_hp_65@0x10348f7 imm_at: 8 → 5
+combat_avoid_hp_41@0x10ccfc8 rva: "0x10ccfc8" → "0xf6ab7c"
+combat_avoid_hp_41@0x10ccfc8 asm: "cmp rax, 0x29" → "cmp qword ptr [rbp + 0x338], 0x29"
+combat_avoid_hp_41@0x10ccfc8 imm_at: 3 → 7
+combat_avoid_hp_41@0x10ccfc8 subj src: "mem:rbp:0x3f0" → "mem:rbp:0x400"
+combat_avoid_hp_41@0x10ccfc8 subj team_chk: "mem:rbp:0x320" → "mem:rbp:0x330"
+gank_abort_hp_41@0xf7e553 rva: "0x1246ea6" → "0x12470ab"
+gank_abort_tower_reason9@0xf7e64e subj src: {"kind": "cache_slot", "cache": "reg:r12", "team": "reg:r13", "pos": "reg:r9", " → "reg:r9"
+jungle_safe_radius_150000@0xf8dd8c subj src: {"kind": "caller", "return_off": "0x28", "cases": [{"ret_rva": "0x107b0b3", "src → {"kind": "caller", "return_off": "0x28", "cases": [{"ret_rva": "0x107b0b3", "src
+jungle_stop_hp_41@0xf8f1b9 subj src: {"kind": "caller", "return_off": "0x188", "cases": [{"ret_rva": "0x1076e4b", "sr → {"kind": "caller", "return_off": "0x188", "cases": [{"ret_rva": "0x1076e4b", "sr
+jungle_stop_hp_41@0xf8f1ad subj src: {"kind": "caller", "return_off": "0x188", "cases": [{"ret_rva": "0x1076e4b", "sr → {"kind": "caller", "return_off": "0x188", "cases": [{"ret_rva": "0x1076e4b", "sr
+jungle_stop_hp_41@0xf8f0f9 subj src: {"kind": "caller", "return_off": "0x188", "cases": [{"ret_rva": "0x1076e4b", "sr → {"kind": "caller", "return_off": "0x188", "cases": [{"ret_rva": "0x1076e4b", "sr
+jungle_stop_hp_41@0xf8f0f1 subj src: {"kind": "caller", "return_off": "0x188", "cases": [{"ret_rva": "0x1076e4b", "sr → {"kind": "caller", "return_off": "0x188", "cases": [{"ret_rva": "0x1076e4b", "sr
+minion_damage_ratio_49@0x11b325c subj src: "mem:rbp:0x250" → "mem:rbp:0x258"
+minion_damage_ratio_49@0x11b3268 subj src: "mem:rbp:0x250" → "mem:rbp:0x258"
+minion_damage_ratio_49@0x11b3274 subj src: "mem:rbp:0x250" → "mem:rbp:0x258"
+minion_damage_ratio_49@0x11b3280 subj src: "mem:rbp:0x250" → "mem:rbp:0x258"
+bot_duo_partner_required@0xf8f27b rva: "0xf8f27b" → "0x125d277"
+bot_duo_partner_required@0xf8f27b asm: "ja 0xf8f261" → "jb 0x125d25f"
+bot_duo_partner_required@0xf8f27b imm_at: 0 → 0
+bot_duo_partner_required@0xf8f27b tf: "'toggle', b'\\x77', b'\\xeb'" → "'toggle', b'\\x72', b'\\xeb'"
+bot_duo_partner_required@0xf8f27b subj src: {"kind": "cache_slot", "cache": "reg:r15", "team": "reg:rsi", "pos": "reg:r12",  → "reg:r15"
+bot_duo_partner_required@0xf8f27b subj team_chk: "reg:rsi" → "reg:rdi"
+liner_roam_self_hp_41@0xe4f09d rva: "0xfb9191" → "0xfc0ffc"
+liner_roam_self_hp_41@0xe4b92f rva: "0xfb3c81" → "0xfb3d45"
+liner_roam_self_hp_41@0xe4b92f win_hex: "48 85 f6 0f 84 5a f6 ff ff" → "4d 85 f6 0f 84 4c ef ff ff"
+liner_roam_self_hp_41@0xe4b92f first_len: 3 → 3
+liner_roam_self_hp_41@0xe4b92f first_asm: "test rsi, rsi" → "test r14, r14"
+liner_roam_self_hp_41@0xe4b92f asm: "test rax, rax" → "test r14, r14"
+liner_roam_lane_healthy_hp_41@0xe884ec subj src: "stackmem:0x50:0x2fa0" → "stackmem:0x50:0x32f0"
+liner_roam_lane_healthy_hp_41@0xe88552 subj src: "stackmem:0x50:0x2fa0" → "stackmem:0x50:0x32f0"
+liner_roam_lane_healthy_hp_41@0xe885b5 subj src: "stackmem:0x50:0x2fa0" → "stackmem:0x50:0x32f0"
+liner_roam_lane_healthy_hp_41@0xe88618 subj src: "stackmem:0x50:0x2fa0" → "stackmem:0x50:0x32f0"
+liner_roam_lane_healthy_hp_41@0xe88631 subj src: "stackmem:0x50:0x2fa0" → "stackmem:0x50:0x32f0"
+push_sustain_min_healthy_3@0xebf568 subj src: "reg:r12" → "reg:rsi"
+push_sustain_min_healthy_3@0xebf568 subj team_chk: "reg:r10" → "reg:r13"
+push_sustain_margin_2@0xebf52e subj src: "reg:r12" → "reg:rsi"
+base_defense_min_enemies_6@0xfd02ac subj src: {"kind": "caller", "return_off": "0x178", "cases": [{"ret_rva": "0xe49f98", "src → {"kind": "caller", "return_off": "0x178", "cases": [{"ret_rva": "0xfcaccd", "src
+base_defense_min_enemies_6@0xfd036c subj src: {"kind": "caller", "return_off": "0x178", "cases": [{"ret_rva": "0xe49f98", "src → {"kind": "caller", "return_off": "0x178", "cases": [{"ret_rva": "0xfcaccd", "src
+base_defense_min_enemies_6@0xfd043c subj src: {"kind": "caller", "return_off": "0x178", "cases": [{"ret_rva": "0xe49f98", "src → {"kind": "caller", "return_off": "0x178", "cases": [{"ret_rva": "0xfcaccd", "src
+extra_c002@0x105047b rva: "0x105047b" → "0x1138127"
+extra_c002@0x105047b win_hex: "49 83 f8 51 41 8d 4c 12 32" → "49 83 f8 51 41 8d 4c 12 32"
+extra_c002@0x105047b first_len: 4 → 4
+extra_c002@0x105047b first_asm: "cmp r8, 0x51" → "cmp r8, 0x51"
+extra_c002@0x105047b src: "mem:rbp:0x98" → "mem:rbp:0x6d0"
+extra_c002@0x105047b team_chk: null → null
+extra_c002@0x105047b dynamic_hex: "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b"
+extra_c002@0x105047b tf: {"kind": "Add", "value": 20} → {"kind": "Add", "value": 20}
+extra_c002@0x1050487 rva: "0x1050487" → "0x1138133"
+extra_c002@0x1050487 win_hex: "49 83 f8 3d 41 8d 44 12 78" → "49 83 f8 3d 41 8d 44 12 78"
+extra_c002@0x1050487 first_len: 4 → 4
+extra_c002@0x1050487 first_asm: "cmp r8, 0x3d" → "cmp r8, 0x3d"
+extra_c002@0x1050487 src: "mem:rbp:0x98" → "mem:rbp:0x6d0"
+extra_c002@0x1050487 team_chk: null → null
+extra_c002@0x1050487 dynamic_hex: "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b"
+extra_c002@0x1050487 tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c003@0xf851a7 rva: "0xf851a7" → "0x11b3e52"
+extra_c003@0xf851a7 win_hex: "48 83 f8 41 0f 86 ec fa ff ff" → "48 83 f8 41 0f 86 fb fb ff ff"
+extra_c003@0xf851a7 first_len: 4 → 4
+extra_c003@0xf851a7 first_asm: "cmp rax, 0x41" → "cmp rax, 0x41"
+extra_c003@0xf851a7 src: "mem:rbp:0xc80" → "mem:rbp:0xbf0"
+extra_c003@0xf851a7 team_chk: "mem:rbp:0xb98" → "mem:rbp:0xb50"
+extra_c003@0xf851a7 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b"
+extra_c003@0xf851a7 tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c004@0xe751d8 rva: "0xe751d8" → "0xfd4fec"
+extra_c004@0xe751d8 win_hex: "48 83 f8 23 0f 82 df f0 ff ff" → "48 83 f8 23 0f 82 ef fe ff ff"
+extra_c004@0xe751d8 first_len: 4 → 4
+extra_c004@0xe751d8 first_asm: null → "cmp rax, 0x23"
+extra_c004@0xe751d8 src: "mem:rbp:0xb48" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe751d8 team_chk: "mem:rbp:0xb10" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe751d8 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b"
+extra_c004@0xe751d8 function: null → ["0xfd4d60", "0xfd533f"]
+extra_c004@0xe751d8 tf: {"calc": "extra_lane::pregank_hp"} → {"calc": "extra_lane::pregank_hp"}
+extra_c004@0xe752a9 rva: "0xe752a9" → "0xfd50b4"
+extra_c004@0xe752a9 win_hex: "48 83 f8 23 0f 82 0e f0 ff ff" → "48 83 f8 23 0f 82 27 fe ff ff"
+extra_c004@0xe752a9 first_len: 4 → 4
+extra_c004@0xe752a9 first_asm: null → "cmp rax, 0x23"
+extra_c004@0xe752a9 src: "mem:rbp:0xb48" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe752a9 team_chk: "mem:rbp:0xb10" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe752a9 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b"
+extra_c004@0xe752a9 function: null → ["0xfd4d60", "0xfd533f"]
+extra_c004@0xe752a9 tf: {"calc": "extra_lane::pregank_hp"} → {"calc": "extra_lane::pregank_hp"}
+extra_c004@0xe7537d rva: "0xe7537d" → "0xfd5178"
+extra_c004@0xe7537d win_hex: "48 83 f8 23 0f 82 3a ef ff ff" → "48 83 f8 23 0f 82 63 fd ff ff"
+extra_c004@0xe7537d first_len: 4 → 4
+extra_c004@0xe7537d first_asm: null → "cmp rax, 0x23"
+extra_c004@0xe7537d src: "mem:rbp:0xb48" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe7537d team_chk: "mem:rbp:0xb10" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe7537d dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b"
+extra_c004@0xe7537d function: null → ["0xfd4d60", "0xfd533f"]
+extra_c004@0xe7537d tf: {"calc": "extra_lane::pregank_hp"} → {"calc": "extra_lane::pregank_hp"}
+extra_c004@0xe75443 rva: "0xe75443" → "0xfd523c"
+extra_c004@0xe75443 win_hex: "48 83 f8 23 0f 82 74 ee ff ff" → "48 83 f8 23 0f 82 9f fc ff ff"
+extra_c004@0xe75443 first_len: 4 → 4
+extra_c004@0xe75443 first_asm: null → "cmp rax, 0x23"
+extra_c004@0xe75443 src: "mem:rbp:0xb48" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe75443 team_chk: "mem:rbp:0xb10" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe75443 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b"
+extra_c004@0xe75443 function: null → ["0xfd4d60", "0xfd533f"]
+extra_c004@0xe75443 tf: {"calc": "extra_lane::pregank_hp"} → {"calc": "extra_lane::pregank_hp"}
+extra_c004@0xe75509 rva: "0xe75509" → "0xfd52fc"
+extra_c004@0xe75509 win_hex: "48 83 f8 23 0f 82 ae ed ff ff" → "48 83 f8 23 0f 82 df fb ff ff"
+extra_c004@0xe75509 first_len: 4 → 4
+extra_c004@0xe75509 first_asm: null → "cmp rax, 0x23"
+extra_c004@0xe75509 src: "mem:rbp:0xb48" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe75509 team_chk: "mem:rbp:0xb10" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe75509 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b"
+extra_c004@0xe75509 function: null → ["0xfd4d60", "0xfd533f"]
+extra_c004@0xe75509 tf: {"calc": "extra_lane::pregank_hp"} → {"calc": "extra_lane::pregank_hp"}
+extra_c004@0xe7429d rva: "0xe7429d" → "0xfd4ecd"
+extra_c004@0xe7429d win_hex: "48 b9 00 90 2f 50 09 00 00 00" → "48 b9 00 90 2f 50 09 00 00 00"
+extra_c004@0xe7429d first_len: 10 → 10
+extra_c004@0xe7429d first_asm: null → "movabs rcx, 0x9502f9000"
+extra_c004@0xe7429d src: "mem:rbp:0xb48" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe7429d team_chk: "mem:rbp:0xb10" → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0xfde1a5", "src"
+extra_c004@0xe7429d dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b" → "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b"
+extra_c004@0xe7429d function: null → ["0xfd4d60", "0xfd533f"]
+extra_c004@0xe7429d tf: {"calc": "extra_lane::pregank_radius"} → {"calc": "extra_lane::pregank_radius"}
+extra_c006@0xe79ceb rva: "0xfe33ab" → "0xfe31b4"
+extra_c006@0xe79ceb win_hex: "48 8d 0c 89 49 39 c8" → "48 8d 14 89 48 39 d0"
+extra_c006@0xe79750 src: "reg:rcx" → "reg:r8"
+extra_c006@0xe79750 dynamic_hex: "41 53 4c 8b 5c 24 f8 4d 89 dc 41 5b" → "41 53 4c 8b 5c 24 f8 4c 89 df 41 5b"
+extra_c007@0xea6430 src: {"kind": "caller", "return_off": "0xa8", "cases": [{"ret_rva": "0xea9a38", "src" → {"kind": "caller", "return_off": "0xa8", "cases": [{"ret_rva": "0x111590c", "src
+extra_c008@0xe4bd4e rva: "0xfb42cc" → "0xfb3922"
+extra_c008@0xe4bd4e win_hex: "48 8d 04 80 48 39 c2" → "48 8d 04 80 48 39 c1"
+extra_c011@0x10350ed src: {"kind": "caller", "return_off": "0x1d8", "cases": [{"ret_rva": "0x11dae8b", "sr → "stack:0xe0"
+extra_c011@0x10350ed team_chk: "stack:0x178" → "stack:0x178"
+extra_c013@0x11cf52e rva: "0x11cf52e" → "0xf78b4a"
+extra_c013@0x11cf52e win_hex: "48 83 f8 64 be 64 00 00 00" → "48 83 f8 64 be 64 00 00 00"
+extra_c013@0x11cf52e first_len: 9 → 9
+extra_c013@0x11cf52e first_asm: null → "cmp rax, 0x64"
+extra_c013@0x11cf52e src: "mem:rbp:0x4f0" → "mem:rbp:0x530"
+extra_c013@0x11cf52e team_chk: null → null
+extra_c013@0x11cf52e dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 de 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 de 41 5b"
+extra_c013@0x11cf52e function: null → ["0xf78540", "0xf79efc"]
+extra_c013@0x11cf52e tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c013@0x11cf5db rva: "0x11cf5db" → "0xf78bf1"
+extra_c013@0x11cf5db win_hex: "48 83 f8 64 be 64 00 00 00" → "48 83 f8 64 be 64 00 00 00"
+extra_c013@0x11cf5db first_len: 9 → 9
+extra_c013@0x11cf5db first_asm: null → "cmp rax, 0x64"
+extra_c013@0x11cf5db src: "mem:rbp:0x4f0" → "mem:rbp:0x530"
+extra_c013@0x11cf5db team_chk: null → null
+extra_c013@0x11cf5db dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 de 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 de 41 5b"
+extra_c013@0x11cf5db function: null → ["0xf78540", "0xf79efc"]
+extra_c013@0x11cf5db tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c013@0x11cf605 rva: "0x11cf605" → "0xf78c0a"
+extra_c013@0x11cf605 win_hex: "48 83 f8 64 b9 64 00 00 00" → "48 83 f8 64 b9 64 00 00 00"
+extra_c013@0x11cf605 first_len: 9 → 9
+extra_c013@0x11cf605 first_asm: null → "cmp rax, 0x64"
+extra_c013@0x11cf605 src: "mem:rbp:0x4f0" → "mem:rbp:0x530"
+extra_c013@0x11cf605 team_chk: null → null
+extra_c013@0x11cf605 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b"
+extra_c013@0x11cf605 function: null → ["0xf78540", "0xf79efc"]
+extra_c013@0x11cf605 tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c013@0x11cf6d4 rva: "0x11cf6d4" → "0xf78cd3"
+extra_c013@0x11cf6d4 win_hex: "48 83 f8 64 b9 64 00 00 00" → "48 83 f8 64 b9 64 00 00 00"
+extra_c013@0x11cf6d4 first_len: 9 → 9
+extra_c013@0x11cf6d4 first_asm: null → "cmp rax, 0x64"
+extra_c013@0x11cf6d4 src: "mem:rbp:0x4f0" → "mem:rbp:0x530"
+extra_c013@0x11cf6d4 team_chk: null → null
+extra_c013@0x11cf6d4 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b"
+extra_c013@0x11cf6d4 function: null → ["0xf78540", "0xf79efc"]
+extra_c013@0x11cf6d4 tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c013@0x11cf7be rva: "0x11cf7be" → "0xf78db2"
+extra_c013@0x11cf7be win_hex: "48 83 f8 64 b9 64 00 00 00" → "48 83 f8 64 b9 64 00 00 00"
+extra_c013@0x11cf7be first_len: 9 → 9
+extra_c013@0x11cf7be first_asm: null → "cmp rax, 0x64"
+extra_c013@0x11cf7be src: "mem:rbp:0x4f0" → "mem:rbp:0x530"
+extra_c013@0x11cf7be team_chk: null → null
+extra_c013@0x11cf7be dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b"
+extra_c013@0x11cf7be function: null → ["0xf78540", "0xf79efc"]
+extra_c013@0x11cf7be tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c013@0x11cf885 rva: "0x11cf885" → "0xf78e6c"
+extra_c013@0x11cf885 win_hex: "48 83 f8 64 b9 64 00 00 00" → "48 83 f8 64 b9 64 00 00 00"
+extra_c013@0x11cf885 first_len: 9 → 9
+extra_c013@0x11cf885 first_asm: null → "cmp rax, 0x64"
+extra_c013@0x11cf885 src: "mem:rbp:0x4f0" → "mem:rbp:0x530"
+extra_c013@0x11cf885 team_chk: null → null
+extra_c013@0x11cf885 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b" → "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b"
+extra_c013@0x11cf885 function: null → ["0xf78540", "0xf79efc"]
+extra_c013@0x11cf885 tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c018@0xe6c551 rva: "0xe6c551" → "0xf16eb6"
+extra_c018@0xe6c551 win_hex: "80 fb 02 72 da" → "40 80 fe 02 72 d4"
+extra_c018@0xe6c551 first_len: 3 → 4
+extra_c018@0xe6c551 first_asm: null → "cmp sil, 2"
+extra_c018@0xe6c551 src: "reg:rdx" → "stack:0x0"
+extra_c018@0xe6c551 team_chk: null → null
+extra_c018@0xe6c551 dynamic_hex: "41 53 4c 8b 5c 24 f8 44 38 db 41 5b" → "41 53 4c 8b 5c 24 f8 44 38 de 41 5b"
+extra_c018@0xe6c551 function: null → ["0xf16e60", "0xf16ff4"]
+extra_c018@0xe6c551 tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c019@0x1039916 rva: "0x1039916" → "0x117c5af"
+extra_c019@0x1039916 win_hex: "48 c1 e9 02 48 01 c1" → "48 c1 ea 02 48 01 c2"
+extra_c019@0x1039916 first_len: 4 → 4
+extra_c019@0x1039916 first_asm: null → "shr rdx, 2"
+extra_c019@0x1039916 src: "stack:0x80" → {"kind": "caller", "return_off": "0xb8", "cases": [{"ret_rva": "0x117f046", "src
+extra_c019@0x1039916 team_chk: null → "reg:r12"
+extra_c019@0x1039916 dynamic_hex: "48 8b 4c 24 f0" → "48 8b 54 24 f0"
+extra_c019@0x1039916 function: null → ["0x117bec0", "0x117c618"]
+extra_c019@0x1039916 tf: {"calc": "extra_combat::trade_hp_divisor"} → {"calc": "extra_combat::trade_hp_divisor_rdx"}
+extra_c020@0x11dab40 src: "mem:rbp:0x500" → "mem:rbp:0x258"
+extra_c020@0x11dab40 tf: {"calc": "extra_combat::heal_r8"} → {"calc": "extra_combat::heal_rsi"}
+extra_c020@0x11dab52 src: "mem:rbp:0x500" → "mem:rbp:0x258"
+extra_c020@0x11dab52 tf: {"calc": "extra_combat::shield_r8"} → {"calc": "extra_combat::shield_rsi"}
+extra_c021@0x11db149 src: "mem:rbp:0x500" → "mem:rbp:0x258"
+extra_c029@0xe4adae rva: "0xfb391f" → "0xfc0f15"
+extra_c029@0xe4adae win_hex: "48 01 c0 48 8d 04 80" → "48 01 c9 48 8d 34 89"
+extra_c029@0xe4adae dynamic_hex: "48 01 c9 41 53 4c 8b 5c 24 f8 4d 89 de 41 5b" → "48 01 c9 41 53 4c 8b 5c 24 f8 4c 89 de 41 5b"
+extra_c032@0xfdb094 team_chk: "stackmem:0x70:0x820" → "stackmem:0x70:0x880"
+extra_c033@0x1188ba5 src: {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xfd0dd7", "src" → {"kind": "caller", "return_off": "0x68", "cases": [{"ret_rva": "0xfd0dd7", "src"
+extra_c034@0x1011677 rva: "0x1011677" → "0x11e237e"
+extra_c034@0x1011677 win_hex: "48 83 c1 08 48 8b 95 d8 01 00 00" → "48 83 c1 08 48 8b 95 c8 01 00 00"
+extra_c034@0x1011677 first_len: 4 → 4
+extra_c034@0x1011677 first_asm: "add rcx, 8" → "add rcx, 8"
+extra_c034@0x1011677 src: "mem:rbp:0x490" → "mem:rbp:0x480"
+extra_c034@0x1011677 team_chk: null → null
+extra_c034@0x1011677 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b" → "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b"
+extra_c034@0x1011677 function: null → ["0x11def60", "0x11e2cf6"]
+extra_c034@0x1011677 tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c037@0x1144ba2 rva: "0x11bef06" → "0x11bef06"
+extra_c037@0x1144ba2 win_hex: "4b 8d 04 49 eb 02" → "4b 8d 04 49 eb 02"
+extra_c037@0x1144ba2 first_len: 4 → 4
+extra_c037@0x1144ba2 first_asm: "lea rax, [r9 + r9*2]" → "lea rax, [r9 + r9*2]"
+extra_c037@0x1144ba2 src: {"kind": "caller", "return_off": "0xf8", "cases": [{"ret_rva": "0x1116e42", "src → "reg:rsi"
+extra_c037@0x1144ba2 team_chk: "reg:r12" → "reg:r12"
+extra_c037@0x1144ba2 dynamic_hex: "41 53 4c 8b 5c 24 f8 4d 89 df 41 5b" → "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b"
+extra_c037@0x1144ba2 tf: {"calc": "extra_ops::finish_seconds3"} → {"calc": "extra_ops::finish_seconds3"}
+extra_c037@0x1144b9d rva: "0x1144b9d" → "0x11bef00"
+extra_c037@0x1144b9d win_hex: "4d 01 ff eb 0e" → "4b 8d 04 09 eb 08"
+extra_c037@0x1144b9d first_len: 3 → 4
+extra_c037@0x1144b9d first_asm: "add r15, r15" → "lea rax, [r9 + r9]"
+extra_c037@0x1144b9d src: {"kind": "caller", "return_off": "0xc8", "cases": [{"ret_rva": "0x10c763c", "src → "reg:rsi"
+extra_c037@0x1144b9d team_chk: "reg:rsi" → "reg:r12"
+extra_c037@0x1144b9d dynamic_hex: "41 53 4c 8b 5c 24 f8 4d 01 df 41 5b" → "41 53 4c 8b 5c 24 f8 4b 8d 04 19 41 5b"
+extra_c037@0x1144b9d tf: {"calc": "extra_ops::finish_increment2"} → {"calc": "extra_ops::finish_increment2"}
+extra_c039@0x11aaa50 src: "mem:rbp:0xa90" → "mem2:rbp:0xba0:0x398"
+extra_c039@0x11aaa61 src: "mem:rbp:0xa90" → "mem2:rbp:0xba0:0x398"
+extra_c039@0x11aaad4 src: "mem:rbp:0xa90" → "mem2:rbp:0xba0:0x398"
+extra_c042@0xf46cb2 rva: "0x104c22d" → "0x104c22d"
+extra_c042@0xf46cb2 win_hex: "48 83 c0 3c 48 39 c6" → "48 83 c0 3c 48 39 c6"
+extra_c042@0xf46cb2 first_len: 4 → 4
+extra_c042@0xf46cb2 first_asm: null → "add rax, 0x3c"
+extra_c042@0xf46cb2 src: {"kind": "caller", "return_off": "0x298", "cases": [{"ret_rva": "0x1086e3d", "sr → {"kind": "caller", "return_off": "0x298", "cases": [{"ret_rva": "0x1086e3d", "sr
+extra_c042@0xf46cb2 team_chk: null → null
+extra_c042@0xf46cb2 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b"
+extra_c042@0xf46cb2 tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c042@0xf4723c rva: "0x104c5ee" → "0x104c667"
+extra_c042@0xf4723c win_hex: "48 83 d1 00 4c 89 c8" → "48 83 c0 3c 48 39 c6"
+extra_c042@0xf4723c first_len: 4 → 4
+extra_c042@0xf4723c first_asm: null → "add rax, 0x3c"
+extra_c042@0xf4723c src: {"kind": "caller", "return_off": "0x298", "cases": [{"ret_rva": "0x1086e3d", "sr → {"kind": "caller", "return_off": "0x298", "cases": [{"ret_rva": "0x1086e3d", "sr
+extra_c042@0xf4723c team_chk: null → null
+extra_c042@0xf4723c dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 11 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b"
+extra_c042@0xf4723c tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c042@0xf5e461 rva: "0x1060e2a" → "0x1060e2a"
+extra_c042@0xf5e461 win_hex: "48 83 c0 3c 49 39 c7" → "48 83 c0 3c 49 39 c7"
+extra_c042@0xf5e461 first_len: 4 → 4
+extra_c042@0xf5e461 first_asm: null → "add rax, 0x3c"
+extra_c042@0xf5e461 src: {"kind": "caller", "return_off": "0x278", "cases": [{"ret_rva": "0xfe6476", "src → {"kind": "caller", "return_off": "0x278", "cases": [{"ret_rva": "0x129e1dc", "sr
+extra_c042@0xf5e461 team_chk: null → null
+extra_c042@0xf5e461 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b"
+extra_c042@0xf5e461 tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c042@0xf5e92c rva: "0xf5e92c" → "0x1061133"
+extra_c042@0xf5e92c win_hex: "48 83 d0 3c 48 39 c3" → "48 83 c0 3c 49 39 c7"
+extra_c042@0xf5e92c first_len: 4 → 4
+extra_c042@0xf5e92c first_asm: null → "add rax, 0x3c"
+extra_c042@0xf5e92c src: {"kind": "caller", "return_off": "0x2b8", "cases": [{"ret_rva": "0xfe6476", "src → {"kind": "caller", "return_off": "0x278", "cases": [{"ret_rva": "0x129e1dc", "sr
+extra_c042@0xf5e92c team_chk: null → null
+extra_c042@0xf5e92c dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 11 d8 41 5b" → "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b"
+extra_c042@0xf5e92c tf: {"kind": "Add", "value": 0} → {"kind": "Add", "value": 0}
+extra_c049@0x11d8f1f win_hex: "48 ba 56 55 55 55 55 55 55 55 48 89 f8 48 f7 ea 4d 89 f8 49 89 d7 49 c1 ef 3f" → "48 ba 56 55 55 55 55 55 55 55 48 89 f8 48 f7 ea 4d 89 f8 49 89 d7 49 c1 ef 3f 4
+extra_c049@0x11d8f1f first_len: 26 → 29
+extra_c049@0x11d8f1f dynamic_hex: "48 ba 56 55 55 55 55 55 55 55 48 89 f8 48 f7 ea 48 89 d0 48 c1 e8 3f 48 01 d0 4 → "48 ba 56 55 55 55 55 55 55 55 48 89 f8 48 f7 ea 4d 89 f8 49 89 d7 49 c1 ef 3f 4
+extra_c050@0x10cad47 dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 89 9d b8 00 00 00 41 5b" → "41 53 4c 8b 5c 24 f8 4c 89 9d c8 00 00 00 41 5b"
+extra_c050@0x10cad6e dynamic_hex: "41 53 4c 8b 5c 24 f8 4c 89 9d d0 00 00 00 41 5b" → "41 53 4c 8b 5c 24 f8 4c 89 9d e0 00 00 00 41 5b"
+extra_c051@0xf0da83 dynamic_hex: "4c 8d 04 09 48 8b 4c 24 f0 4c 29 c1" → "48 8d 14 09 48 8b 4c 24 f0 48 29 d1"
+extra_c053@0x1019896 dynamic_hex: "4c 8b 6c 24 f0" → "48 8b 5c 24 f0"
+extra_c053@0x1019896 tf: {"calc": "extra_combat::move_penalty_result"} → {"calc": "extra_combat::move_penalty_result_rsi"}
+extra_c054@0xf3f63f dynamic_hex: "48 8d 0c 1b 41 53 4c 8b 5c 24 f8 4c 89 db 41 5b 48 29 cb" → "48 8d 0c 3f 41 53 4c 8b 5c 24 f8 4c 89 df 41 5b 48 29 cf"
+extra_c056@0x11486c3 src: {"kind": "caller", "return_off": "0x138", "cases": [{"ret_rva": "0xfaf152", "src → {"kind": "caller", "return_off": "0x138", "cases": [{"ret_rva": "0xfaf152", "src
+extra_c056@0x11486c3 team_chk: {"kind": "caller", "return_off": "0x138", "cases": [{"ret_rva": "0xfaf152", "src → {"kind": "caller", "return_off": "0x138", "cases": [{"ret_rva": "0xfaf152", "src
+extra_c058@0xf8f256 src: {"kind": "cache_slot", "cache": "reg:r15", "team": "reg:r14", "pos": "reg:r12",  → "reg:r15"
+extra_c058@0xf8f256 team_chk: "reg:r14" → "reg:rdi"
+extra_c060@0xec6710 team_chk: "reg:r13" → "reg:rdi"
+extra_c060@0xec673c team_chk: "reg:r13" → "reg:rdi"
+extra_c060@0xec6750 team_chk: "reg:r13" → "reg:rdi"
+extra_c060@0xec6772 team_chk: "reg:r13" → "reg:rdi"
+extra_c061@0xe771c2 src: {"kind": "caller", "return_off": "0x568", "cases": [{"ret_rva": "0xfb27c4", "src → {"kind": "caller", "return_off": "0x568", "cases": [{"ret_rva": "0xfb27c4", "src
+extra_c061@0xe771c2 team_chk: {"kind": "caller", "return_off": "0x568", "cases": [{"ret_rva": "0xfb27c4", "src → {"kind": "caller", "return_off": "0x568", "cases": [{"ret_rva": "0xfb27c4", "src
+extra_d004@0xe87981 src: {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0xe5139d", "src" → {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0xfc107a", "src"
+extra_d004@0xe87981 team_chk: {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0xe5139d", "src" → {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0xfc107a", "src"
+extra_n006@0xf8ba45 src: {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0x107bc8c", "src → {"kind": "caller", "return_off": "0x78", "cases": [{"ret_rva": "0x107bc8c", "src
+extra_n007@0xfc49bd src: {"kind": "caller", "return_off": "0x38", "cases": [{"ret_rva": "0xfc589c", "src" → {"kind": "caller", "return_off": "0x38", "cases": [{"ret_rva": "0x12b9173", "src
+extra_n008@0x112c76e tf: {"calc": "verified_candidates::ops_radius_squared"} → {"kind": "Sq1"}
+extra_e002@0x102426f src: {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0x11251d3", "src → {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0x11251d3", "src
+extra_e002@0x10242a5 src: {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0x11251d3", "src → {"kind": "caller", "return_off": "0x88", "cases": [{"ret_rva": "0x11251d3", "src
+basic_trade_hp_divisor 사본 창 추가 0x117be0e (복제 원본 extra_c019@0x1039916)
+shared_battle_role_markers 사본 창 추가 0xf16f6c (복제 원본 extra_c018@0xe6c551)
+movement_skill_period_margin 사본 창 추가 0x1075bbc (복제 원본 extra_c042@0xf5e461)
+movement_skill_period_margin 사본 창 추가 0x1075ed6 (복제 원본 extra_c042@0xf5e92c)
+movement_skill_period_margin 사본 창 추가 0x1080404 (복제 원본 extra_c042@0xf5e461)
+movement_skill_period_margin 사본 창 추가 0x10806e3 (복제 원본 extra_c042@0xf5e92c)
+movement_skill_period_margin 사본 창 추가 0x1083a23 (복제 원본 extra_c042@0xf5e461)
+movement_skill_period_margin 사본 창 추가 0x1083d4b (복제 원본 extra_c042@0xf5e92c)
+movement_skill_period_margin 사본 창 추가 0x108c8ff (복제 원본 extra_c042@0xf5e461)
+movement_skill_period_margin 사본 창 추가 0x108cc2c (복제 원본 extra_c042@0xf5e92c)
+extra_c007@0xea6332 창 삭제
+movement_skill_period_margin default: 0 → 60

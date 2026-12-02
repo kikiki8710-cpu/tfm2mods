@@ -1,0 +1,919 @@
+{
+ "preamble": {
+  "player_fields": {
+   "athlete_id": [
+    "0x810",
+    "0x870"
+   ],
+   "team": [
+    "0x820",
+    "0x880"
+   ],
+   "position": [
+    "0x8b0",
+    "0x910"
+   ],
+   "evidence": "GamePlayer Debug 0x1a1bab0(이름표 0x41e2a08) ↔ 0x194a810(이름표 0x4786a98)",
+   "mod_fix": "micro.rs:76·96·118~120(+테스트) · sites.rs:256 StackMem(0x70,0x820) · verified_candidates.rs:23~24 — 안 고치면 전 창이 BAD_SUBJECT"
+  },
+  "cache_helper": {
+   "old": "0xe83c00",
+   "new": "0xf482d0",
+   "cache_champ": "0x210 그대로",
+   "cache_player": "0x260 그대로",
+   "entity_id": [
+    "0x5b8",
+    "0x640"
+   ],
+   "mod_impact": "모드는 +0x5b8 을 읽지 않음(주석뿐) · CACHE_CHAMP/CACHE_PLAYER 그대로"
+  }
+ },
+ "tactics": {
+  "combat_retreat_hp": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "본진 위협 중 후퇴 체력 판단(소행동 점수 f707d0·라인 수비 사본 f7c1e0)은 구조체 칸 이동만 있고 판단은 그대로다.",
+   "def_note": "27 §C #0(둘째 창 11cb31c 은 추격 위험 무시라 #7 쪽)은 0.8.0b 에서도 같은 자리(f70acc)·같은 뜻 — 사정 그대로.",
+   "proposal": {
+    "action": "PORT",
+    "why": "3창 SAME · 주체 r13=A3(Player · 신 코드가 [A3+0x880] 팀을 읽음)·r14/rbx 그대로(flow)",
+    "user_text": ""
+   },
+   "windows": {
+    "combat_retreat_hp_35@0x11cc7ba": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "combat_retreat_hp_35@0x11cb31c": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "combat_retreat_hp_35@0x11d3aa7": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "line_chase_retreat_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "포탑 위험 피하기 체력 45% 판단은 그대로다(피호출 포탑 판정 10b6a20→128e640 은 코드젠 · W4 행 59).",
+   "def_note": "27 §C #1(바로 후퇴가 아니라 적 포탑 위험 자리 검사로 감)은 그대로.",
+   "proposal": {
+    "action": "PORT",
+    "why": "창·분기 같음. 단 0.8.0b 는 주체(A2 Player)를 rsi 가 아니라 [rsp+0x78] 에 둔다(@10d0454 mov [rsp+0x78],rdx · flow) → src 만 고침",
+    "user_text": ""
+   },
+   "windows": {
+    "line_chase_retreat_hp_45@0x1034476": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stack:0x78"
+     }
+    },
+    "line_chase_retreat_hp_45@0x103448d": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stack:0x78"
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "line_chase_target_guard_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "포탑에 맞은 뒤 위치 검사 체력 65% 판단은 그대로다.",
+   "def_note": "27 §C #2(표적을 놓는 값이 아니라 포탑에 맞았을 때의 위치 검사)는 그대로.",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 명령이 disp32→disp8 로 짧아져(48 83 7c 24 40 41) imm 위치 8→5 · 주체 rsi→[rsp+0x78]",
+    "user_text": ""
+   },
+   "windows": {
+    "line_chase_target_guard_hp_65@0x10348f7": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stack:0x78",
+      "imm_at": 5
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "crowd_retreat_weight": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "수적 열세 후퇴 가중치(300) 판단은 그대로다.",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "SAME · r13=A3 Player(flow)",
+    "user_text": ""
+   },
+   "windows": {
+    "crowd_retreat_weight_plus2_300@0x11cd18e": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "self_risk_ignore_hp": {
+   "grade": "A",
+   "spec": "MINOR",
+   "spec_note": "체력 35% 넘으면 위험을 무시하는 판단 자체는 같다. 같은 기술 점수 함수(f81400)에 자기 이동기 위치 이득·collapse 항이 새로 붙어 최종 점수 비중이 조금 달라진다(추정).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 f815e9 바이트 같음(필드만 0x668/0x620→0x6f0/0x6a8) · src [rbp+0x258]=A3(flow) · 둘째 창 SAME [rbp+0x140]=A2(flow)",
+    "user_text": ""
+   },
+   "windows": {
+    "self_risk_ignore_hp_35@0x11d88cb": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "self_risk_ignore_hp_35@0x11c9b8d": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "lowhp_ult_bonus_low": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "도주 중 저체력 CC 기술 가산 14 는 그대로다(W3 #22 공통원인).",
+   "def_note": "27 §C #31(맨몸 도주 점수도 깎임)은 그대로.",
+   "proposal": {
+    "action": "PORT",
+    "why": "SAME · [rsp+0x78]=A2 Player · [rsp+0xa0]=[A2+0x880] 팀(flow)",
+    "user_text": ""
+   },
+   "windows": {
+    "lowhp_ult_bonus_low_14@0x1045ee9": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "tower_tank_hits": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "포탑을 대신 맞아 줄 아군 찾기(3타 버티는가)는 그대로다. 이 판단을 부르는 쪽 중 라인 막타 판정(117ee50)이 포탑 화력 시뮬로 바뀌어 부르는 빈도가 조금 달라질 수 있다(추정).",
+   "def_note": "27 §D #41 빠진 사본(첫 합격자 뒤 아군은 원본 3타)은 0.8.0b 에도 그대로 있다: 1178450 이 부르는 클로저 110b3c0@110b478. 0.8.0b 는 주체를 [rsp+0x68]→+0xa0 으로 바로 읽을 수 있어 잇기가 쉬워졌다(new_candidates 참고).",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 같음(+0x668→+0x6f0). 0.8.0b 1178450 이 3번째 인자 Player(A3)를 자기 프레임 [rbp+0x60]=[rsp+0xe0] 에 보관(@1178637·@11787e8) → 2단 Caller 체인 대신 stack:0xe0 하나로 5개 호출처 전부 커버",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c011@0x10350ed": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stack:0xe0",
+      "team_chk": "stack:0x178"
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0x117eee8(117ee50 = 구 1039620 후신) · 0x117f55c(117f0e0) · 0x11dae8b(11dade0 = 구 f29a40) · 0x11ecb3e(11e9220) · 0x12bfa2b(12bacf0) — 호출처 5→5, stack:0xe0 이 모두 커버. 추적기 case 0x117d6e8(117d680→117af50 호출)은 오대응"
+   ],
+   "new_candidates": [
+    {
+     "where": "0x110b478",
+     "asm": "lea rax, [rax + rax*2] ; cmp qword ptr [rsi + 0x6f0], rax",
+     "src": "stackmem:0x68:0xa0 (team_chk stackmem:0x68:0x138)",
+     "meaning": "첫 합격 아군 뒤 나머지 아군에 대한 같은 3타 검사(27 §D #41 빠진 사본)",
+     "default": "3타",
+     "why": "기존 전술 값을 뒤 아군에도 적용 — 사본 잇기(동작 바뀜 · 유저 결정)",
+     "summary_ref": "27 §D #41 빠진 사본"
+    }
+   ]
+  },
+  "kill_bonus_cap": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "처치 가산점 상한 100 은 6자리 모두 그대로다. 적 대상 기술 가치에 「부가 대상마다 CC 가치」가 새로 더해져 처치 가산의 비중이 조금 줄 수 있다(추정).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "추적기의 owner 짝(f76cb0 = CC 블록)이 틀림 · 바른 짝 f78540(W4 행 2·종합 §2B) 안에서 6창 1:1(같은 순서·같은 레지스터) · src [rbp+0x4f0]=[A1+0] → [rbp+0x530]=[A1+0](flow)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c013@0x11cf52e": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xf78b4a",
+      "win_hex": "48 83 f8 64 be 64 00 00 00",
+      "first_len": 9,
+      "first_asm": "cmp rax, 0x64",
+      "src": "mem:rbp:0x530",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 de 41 5b",
+      "function": [
+       "0xf78540",
+       "0xf79efc"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    },
+    "extra_c013@0x11cf5db": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xf78bf1",
+      "win_hex": "48 83 f8 64 be 64 00 00 00",
+      "first_len": 9,
+      "first_asm": "cmp rax, 0x64",
+      "src": "mem:rbp:0x530",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 de 41 5b",
+      "function": [
+       "0xf78540",
+       "0xf79efc"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    },
+    "extra_c013@0x11cf605": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xf78c0a",
+      "win_hex": "48 83 f8 64 b9 64 00 00 00",
+      "first_len": 9,
+      "first_asm": "cmp rax, 0x64",
+      "src": "mem:rbp:0x530",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b",
+      "function": [
+       "0xf78540",
+       "0xf79efc"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    },
+    "extra_c013@0x11cf6d4": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xf78cd3",
+      "win_hex": "48 83 f8 64 b9 64 00 00 00",
+      "first_len": 9,
+      "first_asm": "cmp rax, 0x64",
+      "src": "mem:rbp:0x530",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b",
+      "function": [
+       "0xf78540",
+       "0xf79efc"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    },
+    "extra_c013@0x11cf7be": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xf78db2",
+      "win_hex": "48 83 f8 64 b9 64 00 00 00",
+      "first_len": 9,
+      "first_asm": "cmp rax, 0x64",
+      "src": "mem:rbp:0x530",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b",
+      "function": [
+       "0xf78540",
+       "0xf79efc"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    },
+    "extra_c013@0x11cf885": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xf78e6c",
+      "win_hex": "48 83 f8 64 b9 64 00 00 00",
+      "first_len": 9,
+      "first_asm": "cmp rax, 0x64",
+      "src": "mem:rbp:0x530",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b",
+      "function": [
+       "0xf78540",
+       "0xf79efc"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "basic_trade_hp_divisor": {
+   "grade": "C",
+   "spec": "MAJOR",
+   "spec_note": "포탑 밑 공격의 「최대 체력/4 여유」 판단이 둘로 갈렸다. 2타 처치 갈래는 옛 식(포탑 1발+최대HP/4)이 117bec0 에 그대로 남았고, 1타 처치 갈래와 막판 30초 창은 새 포탑 화력 시뮬(117af50: 모든 적 포탑 화력 합+최대HP/4)로 바뀌었다(U2 2b·2c·2h).",
+   "def_note": "",
+   "proposal": {
+    "action": "REDEFINE",
+    "why": "구 1039620 의 창 하나가 0.8.0b 에선 117bec0@117c5af(2타 갈래 · 옛 식 그대로) + 117af50@117be0e(1타 갈래·30초 창 · 새 화력 합 식) 두 곳. 둘 다 잡고 사본 창은 117ee50 호출일 때만 듣게 Caller 로 묶으면 범위가 0.7.4 와 같아짐. 레지스터 rcx→rdx/rax 라 새 콜백 필요",
+    "user_text": "「기본공격 교환 체력 여유」가 0.8.0b 에서 두 판단으로 갈라져 창을 둘로 잡습니다. 1타 처치 쪽은 이제 포탑 한 발이 아니라 맞을 포탑 화력 전체에 이 여유를 더해 비교하므로 설명을 「포탑 화력을 다 맞고도 최대 체력/이 값 이상 남는가」로 고칩니다."
+   },
+   "windows": {
+    "extra_c019@0x1039916": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x117c5af",
+      "win_hex": "48 c1 ea 02 48 01 c2",
+      "first_len": 4,
+      "first_asm": "shr rdx, 2",
+      "src": {
+       "kind": "caller",
+       "return_off": "0xb8",
+       "cases": [
+        {
+         "ret_rva": "0x117f046",
+         "src": "stack:0x100"
+        }
+       ]
+      },
+      "team_chk": "reg:r12",
+      "dynamic_hex": "48 8b 54 24 f0",
+      "function": [
+       "0x117bec0",
+       "0x117c618"
+      ],
+      "tf": {
+       "calc": "extra_combat::trade_hp_divisor_rdx"
+      }
+     }
+    }
+   },
+   "add_windows": [
+    {
+     "from": "extra_c019@0x1039916",
+     "fix": {
+      "rva": "0x117be0e",
+      "win_hex": "48 c1 e8 02 4c 01 c0",
+      "first_len": 4,
+      "first_asm": "shr rax, 2",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x1b8",
+       "cases": [
+        {
+         "ret_rva": "0x117f096",
+         "src": "stack:0x200"
+        }
+       ]
+      },
+      "team_chk": null,
+      "dynamic_hex": "48 8b 44 24 f0",
+      "function": [
+       "0x117af50",
+       "0x117bebe"
+      ],
+      "tf": {
+       "calc": "extra_combat::trade_hp_divisor_rax"
+      }
+     },
+     "why": "U2 2h: 117ee50(=구 1039620)의 1타 처치 갈래·30초 창이 117af50 로 옮김 — 구 창이 듣던 갈래. Caller 를 ret 0x117f096(117ee50 의 117af50 호출) 하나로 묶어 다른 호출처(117d680·107d4a0)는 원본 유지"
+    }
+   ],
+   "calc_fix": [
+    {
+     "fn": "trade_hp_divisor",
+     "file": "extra_combat.rs",
+     "old": "f.reg(1)? / v",
+     "new": "창 117c5af: f.reg(2)? / v (새 fn trade_hp_divisor_rdx) · 사본 117be0e: f.reg(0)? / v (새 fn trade_hp_divisor_rax)",
+     "why": "구 shr rcx,2 → 신 shr rdx,2(117c5af) · shr rax,2(117be0e)"
+    }
+   ],
+   "new_paths": [
+    "ret 0x117f046: 117ee50 → 117bec0 (bit16 = HP > 포탑 1발 + 최대HP/4 · 2타 갈래에서 소비)",
+    "ret 0x117f096: 117ee50 → 117af50 (1타 갈래·30초 창)"
+   ],
+   "new_candidates": [
+    {
+     "where": "0x117be0e",
+     "asm": "shr rax, 2 ; add rax, r8 ; cmp qword ptr [rcx + 0x6f0], rax",
+     "src": "Caller return_off 0x1b8 — ret 0x117d6e8(117d680 래퍼 · 그 위 10f9dc0/11bf140/11e9220) · 0x107e8c8(107d4a0) 는 각 호출자 Player 회수 필요(미확인)",
+     "meaning": "포탑 막타 안전 판정의 체력 여유(최대HP/4) — 넥서스 공격의 포탑 평타 허용·라인 방어 포탑 위험 제외·막판 30초 포탑 진입",
+     "default": "4 (최대 체력의 1/4)",
+     "why": "0.8.0b 새 판단(U2 2a·2e·2f·2g)이 같은 상수를 공유 — 별 전술로 노출 가능",
+     "summary_ref": "새것"
+    }
+   ]
+  },
+  "support_cap_multiplier": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "회복=잃은 체력+피해평가×2, 보호막=피해평가×3 상한은 두 함수(f81400·f73280) 모두 그대로다. 자기 대상 기술 가치(f73280)에 새 항(주변 적 광역 가치·둔화 해제·collapse)이 생겨 회복·보호막 몫의 상대 비중이 조금 준다(추정).",
+   "def_note": "27 §D #49 빠진 사본(광역 보호막 몫 11a2290)은 0.8.0b 에서 따로 확인 안 함(미확인).",
+   "proposal": {
+    "action": "PORT",
+    "why": "f81400 창 2개: 레지스터 r8→rsi(rcx+rsi×2 · rsi×3) → 기존 콜백 heal_rsi·shield_rsi 로, src [rbp+0x500] 은 신에서 [A4+8] 이라 [rbp+0x258]=A3 로. f73280 창 2개는 제안 그대로([rbp+0x510]=[A1+0] Player · 신 코드가 [..+0x880] 팀을 읽음). 추적기 COPIES(f748c5)는 배열 색인 lea rax,[rsi+rsi*2] 라 사본 아님",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c020@0x11dab40": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x258",
+      "tf": {
+       "calc": "extra_combat::heal_rsi"
+      }
+     }
+    },
+    "extra_c020@0x11dab52": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x258",
+      "tf": {
+       "calc": "extra_combat::shield_rsi"
+      }
+     }
+    },
+    "extra_c020@0x11cdd9d": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c020@0x11cddaf": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [
+    {
+     "fn": "heal_r8",
+     "file": "extra_combat.rs",
+     "old": "f.reg(1) + f.reg(8)×v",
+     "new": "heal_rsi (기존 함수 · f.reg(1) + f.reg(6)×v)",
+     "why": "f83b36 lea rcx,[rcx+rsi*2]"
+    },
+    {
+     "fn": "shield_r8",
+     "file": "extra_combat.rs",
+     "old": "f.reg(8)×(v+1)",
+     "new": "shield_rsi (기존 함수 · f.reg(6)×(v+1))",
+     "why": "f83b4f lea rcx,[rsi+rsi*2]"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": [
+    {
+     "where": "0xf75a2f",
+     "asm": "cmp rax, 0xa0 ; mov edi, 0xa0 ; cmovl rdi, rax",
+     "src": "mem:rbp:0x510 (flow: [A1+0] Player)",
+     "meaning": "자기 대상 기술의 주변 적 광역 가치 상한 160 (다른 갈래 사본 0xf761bf·0xf761d6)",
+     "default": "160",
+     "why": "광역 자기기술(주변 적이 많을 때) 사용 적극성 조절",
+     "summary_ref": "§6 기술: 적 광역 가치 상한 160"
+    },
+    {
+     "where": "0xf73905",
+     "asm": "cmp edx, 0x3c ; mov eax, 0x3c ; cmovl eax, edx",
+     "src": "mem:rbp:0x510",
+     "meaning": "둔화 해제 가치 상한 60",
+     "default": "60",
+     "why": "정화·해제형 자기기술 사용 조절",
+     "summary_ref": "§6 기술: 둔화 해제 상한 60"
+    },
+    {
+     "where": "0xf75bad",
+     "asm": "mov rax, 0xfffffffffffe7961",
+     "src": "mem:rbp:0x510",
+     "meaning": "시계공 대역행 거부 감점 −100000",
+     "default": "−100000",
+     "why": "대역행을 조건 없이도 쓰게 할지",
+     "summary_ref": "§6 기술: 대역행 거부 −100000"
+    }
+   ]
+  },
+  "buff_arrival_value_seconds": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "지원 기술 도착 가치 기간 6초(TPS×2×3)는 그대로다. 뒤의 남은 시간 min 이 부호 없는 비교→부호 있는 비교로 바뀌었지만 바로 뒤 0 하한(cmovns)이 있어 결과는 같다.",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 같음 · src [rbp+0x500] 은 신에서 [A4+8](구 [rbp+0x4f8] 자리) — Player A3 는 [rbp+0x258](flow)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c021@0x11db149": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x258"
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "structure_skill_bonus": {
+   "grade": "A",
+   "spec": "MINOR",
+   "spec_note": "넥서스 공격 계획의 구조물 기술 가산(3) 자리는 그대로다. 넥서스 공격 후보 생성(10f9dc0)이 「포탑 막타 안전이면 포탑 평타 후보를 낸다」로 넓어져 구조물 후보가 조금 늘 수 있다(W3 #1 · U2 2e).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 2개 바이트 같음(필드 +0x4f8/+0x4c0 → +0x570/+0x538 반영된 제안 그대로) · rdi=A5(flow 구·신 같음)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c031@0x1129753": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c031@0x11297b1": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "unseen_self_risk_divisor": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "시야 밖이면 자기 위험을 3으로 나누는 판단은 그대로다. 결과 레지스터만 rax→r15 로 바뀌었다.",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "rdi/3 계산 사이에 mov r8,r15 가 끼고 결과가 r15 — 창을 29B 전체로 잡고 dynamic 끝을 mov r15,[rsp-0x10] 로. 콜백 입력 rdi 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c049@0x11d8f1f": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "win_hex": "48 ba 56 55 55 55 55 55 55 55 48 89 f8 48 f7 ea 4d 89 f8 49 89 d7 49 c1 ef 3f 49 01 d7",
+      "first_len": 29,
+      "prefix_hex": "",
+      "dynamic_hex": "48 ba 56 55 55 55 55 55 55 55 48 89 f8 48 f7 ea 4d 89 f8 49 89 d7 49 c1 ef 3f 49 01 d7 4c 8b 7c 24 f0"
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "candidate_move_budget_margin": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "공격 후보 이동 여유 30틱 식(M×30+사거리)은 3자리 모두 그대로다. 같은 후보 모으기 함수에 「우물 상자 안 적 제외 · 이동 제한 걸린 적은 못 도망 · 기술별 사용 가능 관문」이 새로 붙었다(W2).",
+   "def_note": "27 §D #75 빠진 사본은 0.8.0b 에서 따로 확인 안 함(×30 꼴이 너무 흔해 기계 검색으로 못 가림 · 미확인).",
+   "proposal": {
+    "action": "PORT",
+    "why": "첫 창 임시 레지스터 r8→rdx 인데 제안 dynamic 이 구 r8 판 → 고침. 나머지 둘 그대로. src [rbp+0x198]=A4(구 [rbp+0x190]=A4 · flow)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c051@0xf0da83": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "48 8d 14 09 48 8b 4c 24 f0 48 29 d1"
+     }
+    },
+    "extra_c051@0xf0df8c": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c051@0xf0e11c": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "forward_damage_credit_percent": {
+   "grade": "A",
+   "spec": "MINOR",
+   "spec_note": "이동 후 위험에서 현재 위치 피해의 50% 를 빼는 판단은 그대로다(같은 기술 점수 함수에 새 항만 추가).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 같음 · src [rbp+0x258]=A3(flow) · 콜백 입력 rdi 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c052@0x11d9981": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "battle_move_candidate_penalty": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "도망·귀환 후보 감점 6 은 두 곳 모두 그대로다. DeathBattle 후보 점수에 새 CC 값 메서드가 먼저 쓰이는 변화(W3 #27)는 이 감점과 별개.",
+   "def_note": "27 §C #77(도망·귀환·우회 도망 후보만 감점)은 그대로.",
+   "proposal": {
+    "action": "PORT",
+    "why": "둘째 창 기준점 r12→rsi · 결과 r13→rbx: 제안 dynamic(mov r13)은 r13(A2)을 깨뜨림 → mov rbx 로, 콜백 move_penalty_result 를 rsi 판으로. src [rbp+0xe0]=A5(flow) 제안 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c053@0x1109f73": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c053@0x1019896": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "48 8b 5c 24 f0",
+      "tf": {
+       "calc": "extra_combat::move_penalty_result_rsi"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [
+    {
+     "fn": "move_penalty_result",
+     "file": "extra_combat.rs",
+     "old": "f.reg(12) - v",
+     "new": "f.reg(6) - v (새 fn move_penalty_result_rsi)",
+     "why": "fa2d67 lea rbx,[rsi-6]"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "support_zero_net_penalty": {
+   "grade": "A",
+   "spec": "MINOR",
+   "spec_note": "지원 기술 평가가 0 이면 −10 하는 규칙은 두 곳 모두 그대로다. 자기 대상 쪽은 합에 새 항(주변 적 광역 가치 등)이 붙어 0 이 되는 경우가 줄어 이 감점이 덜 걸릴 수 있다(추정).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "f84812(rdx)·f762a0(rcx) 바이트·dynamic 제안 그대로 · src [rbp+0x258]=A3 · [rbp+0x510]=[A1+0] Player(flow)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n005@0x11db991": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_n005@0x11ce668": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "enemy_base_allies_radius": {
+   "grade": "B",
+   "spec": "MAJOR",
+   "spec_note": "일반 라인 끝내기 판단(1099d90 경로)에서는 「아군 전원이 적 넥서스 60만 안」 검사가 그대로 쓰인다. 하지만 AI 버전 값이 13 으로 고정(U1)되어 오브젝트 핸들러 경로(shadow1 · 1133080)는 새 끝내기 엔진(1165250)으로 바로 가고, 마지막 덮어쓰기 갈래([D] 12b74f0)도 건너뛰어 그쪽에서는 이 반경이 안 듣는다.",
+   "def_note": "27 §D #94(성향 1 에서 600000 을 한 번 더 셈)는 0.8.0b 에서 성향 1 에픽 버프 갈래가 V>10 이면 새 엔진(1165250)으로 가므로 사정이 바뀌었을 가능성이 크다(추정).",
+   "proposal": {
+    "action": "REDEFINE",
+    "why": "창 같음. 호출처가 fc50e0 2곳 → 12b84e0 3곳 + 12b74f0 1곳. 주체가 0.8.0b 에선 rsi 가 아니라 r14(12b84e0 의 A3 Player · 12b74f0·12b7d80 은 r14 를 안 건드림) → Caller 4건 reg:r14 · 콜백도 Stack(0x30) 을 Reg(14) 로",
+    "user_text": "넥서스 끝내기 아군 집결 반경은 일반 라인 끝내기에만 듣고, 오브젝트 직후 끝내기 판단은 0.8.0b 의 새 엔진이 대신하므로 설명에 그 범위를 적습니다."
+   },
+   "windows": {
+    "extra_n007@0xfc49bd": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x38",
+       "cases": [
+        {
+         "ret_rva": "0x12b9173",
+         "src": "reg:r14"
+        },
+        {
+         "ret_rva": "0x12b91c1",
+         "src": "reg:r14"
+        },
+        {
+         "ret_rva": "0x12b950c",
+         "src": "reg:r14"
+        },
+        {
+         "ret_rva": "0x12b758c",
+         "src": "reg:r14"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [
+    {
+     "fn": "ops_gather_square",
+     "file": "verified_candidates.rs",
+     "old": "player=Stack(0x30) · team=StackMem(0x30,0x820) · pos=StackMem(0x30,0x8b0)",
+     "new": "player=Reg(14) · team=Mem(14,0x880) · pos=Mem(14,0x910) (r9==team×5 · rdx=캐시 · CACHE_CHAMP/PLAYER 0x210/0x260 그대로)",
+     "why": "신 호출처에서 rsi(저장 [rsp+0x30])는 Player 아님 · Player=r14 · Player 칸 Δ+0x60"
+    }
+   ],
+   "new_paths": [
+    "ret 0x12b950c: 12b84e0 의 세 번째 직접 호출(구 2곳 → 신 3곳)",
+    "ret 0x12b758c: 12b74f0([D]·[E] 마지막 덮어쓰기) — V=13 에선 도달 안 함(디컴 12b84e0.c L268·L957)"
+   ],
+   "new_candidates": [
+    {
+     "where": "0x11a6038",
+     "asm": "movabs rax, 0x53d1be5f81 ; cmp r8, rax ; jb",
+     "src": "미확인(11a5f50 ← 1174af0 ← 1165250 · 주체 회수 경로 미추적)",
+     "meaning": "새 끝내기 엔진의 공격자 후보 거르기: 적 넥서스 60만 안의 아군만 공격 인원으로 셈",
+     "default": "600000(≤600000²+1200000)",
+     "why": "오브젝트 직후 끝내기(새 엔진)에서 이 전술과 같은 뜻의 반경",
+     "summary_ref": "§6 넥서스(끝내기 엔진 문턱 V≥10) 관련 · 새것"
+    }
+   ]
+  },
+  "tracked_target_chase_bonus": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "등록 추적대상 사거리 밖 추격 가산(+10)은 그대로다(W3 #21 공통원인).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "SAME · [rbp+0x210]=A5 Player(신 코드가 [A5+0x880] 읽음) · 콜백 입력 r12 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n009@0x110aac8": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "champion_ultimate_waste_penalty": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "챔피언 대상 궁극기 낭비 감점(−30)은 그대로다.",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "SAME 2창 · [rbp+0x210]=A5(flow) · 콜백 입력 없음",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n010@0x110b32b": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_n010@0x110b317": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "skill_arrival_prediction_margin": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "투사체 비행 틱에서 10 을 빼는 판단은 그대로다(W3 #52 공통원인).",
+   "def_note": "27 §A #99(값↑ = 멀리서 일찍 쏨 · 5v5 적 챔피언 대상은 이 창에 안 옴)는 그대로.",
+   "proposal": {
+    "action": "PORT",
+    "why": "결과 r12→r13 만 · rdi 는 118952d 에서 잠깐 덮이지만 11895d1 에서 [rsp+0x48]=A3 로 복원 → 창 시점 rdi=A3(flow) · team_chk [rsp+0x50]=[A3+0x880]",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n012@0x1042603": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "enemy_approach_engage_range": {
+   "grade": "A",
+   "spec": "MINOR",
+   "spec_note": "체력 60% 이상일 때 보이는 적 25만(오브젝트 23만) 안이면 교전을 검토하는 판단은 11자리 모두 그대로다. 같은 교전 제안 함수에 넥서스 귀환 해제 반경 변화·SIEGEUNFIT·TOWEROPEN 등이 새로 생겼지만 이 갈래 밖이다(W1 #9).",
+   "def_note": "27 §B #102(뒤에서 250000 으로 다시 거름 → 높게 효과 0)는 그대로 — 구·신 함수의 250000²/230000² 즉치 18개 배치가 1:1 로 같다(추정: 뒤 재거름도 그대로).",
+   "proposal": {
+    "action": "PORT",
+    "why": "11창 바이트·dynamic 제안 그대로 · src [rbp+0xbe0]=A4 Player · team_chk [rbp+0xbb8]=[A4+0x880](flow) · 콜백 입력 없음",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_e003@0xe72c64": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe73486": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe73560": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe7363a": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe73714": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe737ee": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe73088": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe7312a": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe731cc": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe7326e": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xe73318": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  }
+ }
+}

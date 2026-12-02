@@ -1,0 +1,1231 @@
+{
+ "group": "G5",
+ "created": "2026-12-03",
+ "note": "0.7.4 -> 0.8.0b 창 판정 G5(정글·빅플랜 계열). Player 레코드 필드 Δ+0x60(+0x820->+0x880 팀 · +0x8b0->+0x910 포지션 · +0x818->+0x878) 는 이 묶음 전 owner 프롤로그에서 관측됨 — micro.rs 상수 자체는 G1 몫이고, 여기서는 Src 경로에 명시적으로 들어간 Player 변위(c032 team_chk)만 고쳤다.",
+ "tactics": {
+  "lane_retreat_final": {
+   "grade": "A",
+   "spec": "MINOR",
+   "spec_note": "후퇴 점수 50 문턱 자체는 그대로. 다만 0.8.0b 는 이미 귀환 동작 중인 선수를 점수와 관계없이 곧바로 '귀환 유지'로 보내므로(11fb7cf), 이 값으로 귀환 도중 취소를 막거나 부추기는 효과는 사라졌다.",
+   "def_note": "27 §6 '낮게 35 → 25' 단계값 사안은 그대로(문턱·점수식 변화 없음).",
+   "proposal": {
+    "action": "PORT",
+    "why": "두 창 모두 같은 cmp 50 · 주체(Player 인자 4 저장 슬롯)·팀 슬롯 확인됨",
+    "user_text": ""
+   },
+   "windows": {
+    "lane_retreat_final_50@0x113babf": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "lane_retreat_final_50@0x113e301": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": [
+    {
+     "where": "0x11fb7cf",
+     "asm": "cmp byte ptr [rcx + 0x250], 1 ; jne 0x11fb8d5 (rel32)",
+     "src": "reg:rdi (11fb68e mov rdi,r9 = Player · 창까지 rdi 쓰기 없음)",
+     "meaning": "이미 귀환 동작 중이면 다른 검사 없이 귀환 유지(이유 5)",
+     "default": "1 = in_recall 표지 비교값(2 로 바꾸면 끔)",
+     "why": "후퇴 점수 전술이 귀환 도중엔 안 듣게 된 원인 — 켜고 끄는 노브로 노출 가능(jne 가 rel32 라 toggle 형식 불가 · 값 창으로 1→2)",
+     "summary_ref": "새것(W6 ⑥-B 3 '귀환 채널 보호 on/off')"
+    }
+   ]
+  },
+  "jg_gank_hp_start": {
+   "grade": "A",
+   "spec": "MINOR",
+   "spec_note": "체력이 값보다 낮으면 직접 갱 대신 '대체 갱 평가'로 넘기는 구조는 같다. 다만 0.8.0b 의 대체 평가(1079340)에 '캠프 리젠 빈틈이면 점수 −40 까지 갱' 갈래가 새로 생겨, 체력이 값보다 낮아도 갱을 가는 경우가 늘 수 있다(추정 — 그 갈래 켜짐 조건 a11).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "1076fd5 cmp [rbp+0x1c0],0x32 · 10779cd cmp rax,0x32 같은 뜻 · 주체 [rbp+0x240]=인자5 Player(+0x880 팀 읽기 확인)",
+    "user_text": ""
+   },
+   "windows": {
+    "jg_gank_hp_start_50@0xf76165": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "jg_gank_hp_start_50@0xf76b73": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": [
+    {
+     "where": "0x1079685",
+     "asm": "cmp r12d, 0x1e ; jge 0x1079806 (rel32)",
+     "src": "mem:rbp:0x530 (1079340 인자5 = Player · @1079376 r14=[rbp+0x530], [r14+0x878])",
+     "meaning": "정글 갱 평가에서 최고 라인 점수가 이 값 미만일 때만 '리젠 빈틈 갱' 갈래를 탄다",
+     "default": "30",
+     "why": "0.8.0b 새 갈래 — 정글러가 캠프 리젠 빈틈에 갱을 얼마나 노릴지",
+     "summary_ref": "리젠 빈틈 갱: 켜는 점수 30"
+    },
+    {
+     "where": "0x10797d4",
+     "asm": "cmp r12d, -0x28 ; jl 0x10798d5 (rel32)",
+     "src": "mem:rbp:0x530",
+     "meaning": "캠프 복귀 관문을 통과하면 라인 점수가 이 값 이상이면 갱",
+     "default": "−40",
+     "why": "새 하한 — 낮출수록 불리한 라인에도 빈틈 갱",
+     "summary_ref": "리젠 빈틈 갱: 하한 −40"
+    },
+    {
+     "where": "0xf9c27d",
+     "asm": "mov rcx, [rbp+0x70] ; add rcx, [rbp+0x78] (다음 add rcx,[rdi+0x390] · cmp rsi,rcx · setae)",
+     "src": "f9c0d0 진입 rcx=Player 이나 창 시점엔 덮임 → Caller(ret 0x10797ce: 1079340 mem:rbp:0x530 · ret 0xf889d7: lane_ops f872b0) 필요(추정)",
+     "meaning": "갱 다녀와도 가장 빨리 열릴 캠프에 제때 돌아오나(R−이동 ≥ 지금+t+s)",
+     "default": "여유 0(상수 없음 — 덧셈 항 추가형)",
+     "why": "값 창이 아니라 덧셈 항을 넣는 형태라 구현 난이도 있음",
+     "summary_ref": "리젠 빈틈 갱: 캠프 복귀 여유 0"
+    }
+   ]
+  },
+  "jg_gank_hp_floor": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "갱 결정 입구에서 체력이 값 이하이면 갱·대체 모두 하지 않고 끝내는 판단 그대로.",
+   "def_note": "27 §2C '갱 중이 아니라 갱 결정 입구' 사정 그대로.",
+   "proposal": {
+    "action": "PORT",
+    "why": "1076e7d/1076ea3 cmp rax,0x28 두 나눗셈 경로 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "jg_gank_hp_floor_40@0xf7600a": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "jg_gank_hp_floor_40@0xf7602f": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "jungle_safe_radius": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "owner 10983a0 은 0.7.4 f8dd60 과 명령 동일(SHIFTED). 반경 판단 그대로.",
+   "def_note": "27 '거의 안 닿음' 사정 그대로(판단·호출처 2곳 동일).",
+   "proposal": {
+    "action": "PORT",
+    "why": "Caller 두 번째 경우(1078dd4)의 Player 변위가 0x3820→0x38f0(107ace0 인자5) — 추적기 제안이 구 값 유지",
+    "user_text": ""
+   },
+   "windows": {
+    "jungle_safe_radius_150000@0xf8dd8c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x28",
+       "cases": [
+        {
+         "ret_rva": "0x107b0b3",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x1078dd4",
+         "src": "stackmem:0x100:0x38f0"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "jungle_stop_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "owner 10998c0 은 0.7.4 f8ef60 과 같은 명령(SHIFTED +13). 회복 수단 유무별 HP 경계 11/21/41 그대로.",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 4개 위치 정확. Src 호출자 표만 고침: 107ace0 셋째 호출 반환주소 0x107bb14(추적기 0x107bb36 은 1078890 호출) · 중첩 래퍼 1098fa0 의 호출자 = facb00 의 fb302f/fb3d6b/fb4074, Player = [rbp+0x32f0]",
+    "user_text": ""
+   },
+   "windows": {
+    "jungle_stop_hp_41@0xf8f1b9": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0x1076e4b",
+         "src": "mem:rbp:0x240"
+        },
+        {
+         "ret_rva": "0x107a2c0",
+         "src": "mem:rbp:0xd0"
+        },
+        {
+         "ret_rva": "0x107af12",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x107b83a",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x107bb14",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x109901a",
+         "src": {
+          "kind": "caller",
+          "return_off": "0x1b8",
+          "cases": [
+           {
+            "ret_rva": "0xfb302f",
+            "src": "mem:rbp:0x32f0"
+           },
+           {
+            "ret_rva": "0xfb3d6b",
+            "src": "mem:rbp:0x32f0"
+           },
+           {
+            "ret_rva": "0xfb4074",
+            "src": "mem:rbp:0x32f0"
+           }
+          ]
+         }
+        },
+        {
+         "ret_rva": "0xfaac1c",
+         "src": "stack:0x160"
+        }
+       ]
+      }
+     }
+    },
+    "jungle_stop_hp_41@0xf8f1ad": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0x1076e4b",
+         "src": "mem:rbp:0x240"
+        },
+        {
+         "ret_rva": "0x107a2c0",
+         "src": "mem:rbp:0xd0"
+        },
+        {
+         "ret_rva": "0x107af12",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x107b83a",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x107bb14",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x109901a",
+         "src": {
+          "kind": "caller",
+          "return_off": "0x1b8",
+          "cases": [
+           {
+            "ret_rva": "0xfb302f",
+            "src": "mem:rbp:0x32f0"
+           },
+           {
+            "ret_rva": "0xfb3d6b",
+            "src": "mem:rbp:0x32f0"
+           },
+           {
+            "ret_rva": "0xfb4074",
+            "src": "mem:rbp:0x32f0"
+           }
+          ]
+         }
+        },
+        {
+         "ret_rva": "0xfaac1c",
+         "src": "stack:0x160"
+        }
+       ]
+      }
+     }
+    },
+    "jungle_stop_hp_41@0xf8f0f9": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0x1076e4b",
+         "src": "mem:rbp:0x240"
+        },
+        {
+         "ret_rva": "0x107a2c0",
+         "src": "mem:rbp:0xd0"
+        },
+        {
+         "ret_rva": "0x107af12",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x107b83a",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x107bb14",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x109901a",
+         "src": {
+          "kind": "caller",
+          "return_off": "0x1b8",
+          "cases": [
+           {
+            "ret_rva": "0xfb302f",
+            "src": "mem:rbp:0x32f0"
+           },
+           {
+            "ret_rva": "0xfb3d6b",
+            "src": "mem:rbp:0x32f0"
+           },
+           {
+            "ret_rva": "0xfb4074",
+            "src": "mem:rbp:0x32f0"
+           }
+          ]
+         }
+        },
+        {
+         "ret_rva": "0xfaac1c",
+         "src": "stack:0x160"
+        }
+       ]
+      }
+     }
+    },
+    "jungle_stop_hp_41@0xf8f0f1": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0x1076e4b",
+         "src": "mem:rbp:0x240"
+        },
+        {
+         "ret_rva": "0x107a2c0",
+         "src": "mem:rbp:0xd0"
+        },
+        {
+         "ret_rva": "0x107af12",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x107b83a",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x107bb14",
+         "src": "mem:rbp:0x38f0"
+        },
+        {
+         "ret_rva": "0x109901a",
+         "src": {
+          "kind": "caller",
+          "return_off": "0x1b8",
+          "cases": [
+           {
+            "ret_rva": "0xfb302f",
+            "src": "mem:rbp:0x32f0"
+           },
+           {
+            "ret_rva": "0xfb3d6b",
+            "src": "mem:rbp:0x32f0"
+           },
+           {
+            "ret_rva": "0xfb4074",
+            "src": "mem:rbp:0x32f0"
+           }
+          ]
+         }
+        },
+        {
+         "ret_rva": "0xfaac1c",
+         "src": "stack:0x160"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "base_defense_min_enemies": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "포탑 없는 라인의 넥서스 근처 적 미니언 수 문턱(6/5/5) 판단은 그대로. 0.8.0b 는 교전 제안(fd7970)의 기지 방어 플랜 갈래에서도 같은 판단을 부르므로 값이 듣는 곳이 하나 늘었고, 라인 큰 플랜은 이 판단을 '기지 방어 필요'(113b710) 래퍼 경유로 부른다(래퍼 앞단 1016c80 = 구 fd3a30 앞부분).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 3개 위치·뜻 그대로. 호출처 9개 전부 신 주소·레지스터로 다시 계산(구 e44c70 직접 호출은 113b710 경유로 합쳐지고 fd7970 이 새로 생김)",
+    "user_text": ""
+   },
+   "windows": {
+    "base_defense_min_enemies_6@0xfd02ac": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x178",
+       "cases": [
+        {
+         "ret_rva": "0xfcaccd",
+         "src": "stack:0x148"
+        },
+        {
+         "ret_rva": "0xfd9923",
+         "src": "stackmem:0x170:0xbe0"
+        },
+        {
+         "ret_rva": "0xfe0c2f",
+         "src": "stack:0x150"
+        },
+        {
+         "ret_rva": "0xfe22eb",
+         "src": "stack:0x150"
+        },
+        {
+         "ret_rva": "0x109a691",
+         "src": "stack:0x158"
+        },
+        {
+         "ret_rva": "0x1125ad8",
+         "src": "stack:0x170"
+        },
+        {
+         "ret_rva": "0x11263d4",
+         "src": "stack:0x138"
+        },
+        {
+         "ret_rva": "0x113378f",
+         "src": "stack:0x148"
+        },
+        {
+         "ret_rva": "0x113b760",
+         "src": "stack:0x140"
+        }
+       ]
+      }
+     }
+    },
+    "base_defense_min_enemies_6@0xfd036c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x178",
+       "cases": [
+        {
+         "ret_rva": "0xfcaccd",
+         "src": "stack:0x148"
+        },
+        {
+         "ret_rva": "0xfd9923",
+         "src": "stackmem:0x170:0xbe0"
+        },
+        {
+         "ret_rva": "0xfe0c2f",
+         "src": "stack:0x150"
+        },
+        {
+         "ret_rva": "0xfe22eb",
+         "src": "stack:0x150"
+        },
+        {
+         "ret_rva": "0x109a691",
+         "src": "stack:0x158"
+        },
+        {
+         "ret_rva": "0x1125ad8",
+         "src": "stack:0x170"
+        },
+        {
+         "ret_rva": "0x11263d4",
+         "src": "stack:0x138"
+        },
+        {
+         "ret_rva": "0x113378f",
+         "src": "stack:0x148"
+        },
+        {
+         "ret_rva": "0x113b760",
+         "src": "stack:0x140"
+        }
+       ]
+      }
+     }
+    },
+    "base_defense_min_enemies_6@0xfd043c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x178",
+       "cases": [
+        {
+         "ret_rva": "0xfcaccd",
+         "src": "stack:0x148"
+        },
+        {
+         "ret_rva": "0xfd9923",
+         "src": "stackmem:0x170:0xbe0"
+        },
+        {
+         "ret_rva": "0xfe0c2f",
+         "src": "stack:0x150"
+        },
+        {
+         "ret_rva": "0xfe22eb",
+         "src": "stack:0x150"
+        },
+        {
+         "ret_rva": "0x109a691",
+         "src": "stack:0x158"
+        },
+        {
+         "ret_rva": "0x1125ad8",
+         "src": "stack:0x170"
+        },
+        {
+         "ret_rva": "0x11263d4",
+         "src": "stack:0x138"
+        },
+        {
+         "ret_rva": "0x113378f",
+         "src": "stack:0x148"
+        },
+        {
+         "ret_rva": "0x113b760",
+         "src": "stack:0x140"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0xfd9923: 교전 제안 본체 fd7970(구 e6e090)의 기지 방어 플랜(14) 갈래가 10137d0 을 새로 부름 — Player=[fd7970 rbp+0xbe0](fd7a54 저장 = 인자4)",
+    "ret 0x113b760: 라인 큰 플랜 facb00(구 e44c70)의 직접 호출(구 ret e49f98)이 사라지고 113b710('기지 방어 필요') 경유로 합쳐짐 — 이 경우가 그 길을 덮는다"
+   ],
+   "new_candidates": []
+  },
+  "gank_travel_deadline": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "정글 갱 이동 기한 12초(wait_limit = 지금+12×TPS) 판단 그대로. 출력 LineGankerPlan 배치만 바뀜(W6:40).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 1077c1f 위치·주체 그대로. 콜백 입력 TPS 가 [rbp+0x138] 에서 rdi 로 바뀜(신 [rbp+0x138]=포지션) — 콜백 고침",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c005@0xf76daa": {
+     "verdict": "EQUIV_FIX",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [
+    {
+     "fn": "gank_deadline",
+     "file": "extra_lane.rs",
+     "old": "f.scalar(Src::Mem(5,0x138))",
+     "new": "f.reg(7)",
+     "why": "0.8.0b 1076d20 @1077c0d mov rdi,[rax+0x12f8](TPS) → @1077c14 lea rax,[rdi*4] → 창 1077c1f. [rbp+0x138] 은 @1076db2 에서 포지션(ecx=[Player+0x910]) 저장 슬롯이라 그대로 두면 TPS 대신 0~4 를 읽는다"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "chase_speed_ratio": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "추격 속도비(10×대상 이속 ≥ 9×내 이속이면 포기) 그대로. 1:1·데스매치 본체는 공통원인 변화뿐(W2:126-127).",
+   "def_note": "27 '거의 안 닿음·사본누락' 사정은 본체가 IDENTICAL 이라 그대로로 본다(추정 — 사본 자리 재확인 안 함).",
+   "proposal": {
+    "action": "PORT",
+    "why": "f292c5 주체 [rbp+0x208]=@f26843 mov [rbp+0x208],r9(Player) · 1148b94 [rbp+0x360] 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c010@0x105daf2": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c010@0xed0862": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "gank_reevaluate_seconds": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "마지막 정글 선도 행동 뒤 3초 쉼 판단 그대로(1076d75 lea r8,[rsi+rsi*2] · rsi=TPS).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 바이트 동일 · 콜백 입력 rsi=[[ctx+8]+0x12f8] 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c025@0xf75f09": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "gank_candidate_margin": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "갱 후보 '적 ≤ 아군+1' 판단 그대로(비교 레지스터만 rdi→r15).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "1077ac1 inc rax; cmp r15,rax; setbe — r15=[rbp+0x118]+0x18(아군 수 벡터 길이)로 구 rdi 와 같은 값",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c026@0xf76c6d": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "epic_final_allies_min": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "모르가드 출동 최종 'X′==0 ∨ 아군 ≥ 3' 판단 그대로(지터 식 꼴만 바뀜 · W6:29).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창·Src 그대로. team_chk 가 Player 내부 변위(+0x820)를 직접 써서 0.8.0b Player Δ+0x60 에 걸림",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c032@0xfdb094": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "team_chk": "stackmem:0x70:0x880"
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "boss_respawn_wait_seconds": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "보스 견제 플랜의 '남은 리젠 > 15초면 끝' 판단 그대로(두 owner 모두 IDENTICAL).",
+   "def_note": "27 '사본누락' 사정 그대로로 본다(추정).",
+   "proposal": {
+    "action": "PORT",
+    "why": "세르펜 창의 둘째 호출처(1191435)에서 Player 가 호출자 레지스터에 없음 — [1190ed0 rbp+0x78] 로 고침",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c033@0x105e898": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c033@0x1188ba5": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0xfd0dd7",
+         "src": "stack:0x40"
+        },
+        {
+         "ret_rva": "0x1191435",
+         "src": "mem:rbp:0x78"
+        },
+        {
+         "ret_rva": "0x1116deb",
+         "src": {
+          "kind": "caller",
+          "return_off": "0xb8",
+          "cases": [
+           {
+            "ret_rva": "0xfad4aa",
+            "src": "mem:rbp:0x32f0"
+           },
+           {
+            "ret_rva": "0xfb9757",
+            "src": "mem:rbp:0x32f0"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "active_recall_slack_profile": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "Stable 3초·Flexible 2초 여유 값 자체는 그대로 쓰인다. 다만 0.8.0b 는 AI 첫 값 ≥10 이면 여유를 최소 1초로 올리고, 비교가 1124b00 으로 옮겨가며 실패 시 다른 칸([r14+0])으로 한 번 더 보는 갈래·[+0xe18]>9 면 표지로 결정하는 갈래가 생겼다.",
+   "def_note": "27 '사본누락' — 0.8.0b 에선 같은 여유 계산(lea rax,[r9+r9]/[r9+r9*2] → 1124b00)이 facb00 fb6088/fb6092 · fd5bb0 fd5c7c/fd5c82 · fd7970 fd8f76/fd91c9 에 같은 꼴로 있어 잇기 쉬워졌다(잇는지는 유저 결정).",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 2개를 11bed70 안 lea 꼴로 다시 잡음. 주체는 호출자 체인 대신 rsi(=진입 r9 Player, 함수 내 쓰기 1회)로 단순화 · TPS 가 r15→r9",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c037@0x1144ba2": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x11bef06",
+      "win_hex": "4b 8d 04 49 eb 02",
+      "first_len": 4,
+      "first_asm": "lea rax, [r9 + r9*2]",
+      "src": "reg:rsi",
+      "team_chk": "reg:r12",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
+      "tf": {
+       "calc": "extra_ops::finish_seconds3"
+      }
+     }
+    },
+    "extra_c037@0x1144b9d": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x11bef00",
+      "win_hex": "4b 8d 04 09 eb 08",
+      "first_len": 4,
+      "first_asm": "lea rax, [r9 + r9]",
+      "src": "reg:rsi",
+      "team_chk": "reg:r12",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4b 8d 04 19 41 5b",
+      "tf": {
+       "calc": "extra_ops::finish_increment2"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [
+    {
+     "fn": "finish_seconds3",
+     "file": "extra_ops.rs",
+     "old": "f.reg(15)",
+     "new": "f.reg(9)",
+     "why": "11bed70 @11beee8 mov r9,[rcx+0x12f8](TPS) → 창 11bef06 lea rax,[r9+r9*2] (구 r15). dynamic = mov rax,r11"
+    },
+    {
+     "fn": "finish_increment2",
+     "file": "extra_ops.rs",
+     "old": "f.reg(15)",
+     "new": "f.reg(9)",
+     "why": "창 11bef00 lea rax,[r9+r9] (구 add r15,r15). 반환값 TPS×(n−2) 를 dynamic lea rax,[r9+r11] 로 더해 TPS×(n−1) — 구와 같은 결과(lea 라 플래그 영향 없음·뒤가 jmp)"
+    }
+   ],
+   "new_paths": [
+    "1124b00(마무리 경주 비교) 호출처 4곳: 11bef2b(이 창) · fb60be(facb00) · fd5ca1(fd5bb0) · fd9207(fd7970) — 나머지 셋은 같은 Stable/Flexible 여유를 각자 인라인 계산(위 def_note 자리)"
+   ],
+   "new_candidates": [
+    {
+     "where": "0x11bef15",
+     "asm": "cmp rdi, 0xa ; cmovb r9, rax",
+     "src": "reg:rsi",
+     "meaning": "AI 첫 값이 이 값 이상이면 마무리 여유를 최소 1초(TPS)로 올림",
+     "default": "10",
+     "why": "새 문턱. 같은 꼴 사본 fb609d(cmp [rbp+0x32d8],0xa)·fd5c91(cmp r14,0xa)·fd91ed(cmp rcx,0xa)",
+     "summary_ref": "넥서스: 마진 하한 TPS"
+    }
+   ]
+  },
+  "movement_skill_period_margin": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "기본값은 60틱 그대로다(추적기의 '60→0'은 정렬 오류 — 신 14자리 모두 add …,0x3c). 쿨 계산 헬퍼(1c999d0/1c99b70)에 포지션 쿨감(정글 등)이 들어가 쿨이 짧게 잡히는 만큼 이동기를 덜 아끼게 된다.",
+   "def_note": "27 §2D 빠진 사본(0.7.4 f47c20 = 귀환 판단 경로 입력)은 0.8.0b 104ce20 @104d6ec/104d9fa 로 같은 꼴(add rcx,0x3c; cmp rax,rcx)이 남아 있다 — 잇는다면 Src=Caller(return_off 0x278, ret 0x1075b9e → stackmem:0x270:0x10a0). 유저 결정 사항이라 add_windows 에 넣지 않음.",
+   "proposal": {
+    "action": "PORT",
+    "why": "f5d920 이 처리기 3개(1071f40·107f1b0×2·1089000)에 인라인돼 Caller 반환주소가 사라짐 → 인라인 본체는 자기 프레임 인자5 슬롯(Player)으로, 독립 함수(104ba30·1060500)는 Caller 표를 신 호출처로 다시 계산. 0.7.4 와 같은 범위 = 12자리",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c042@0xf46cb2": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x104c22d",
+      "win_hex": "48 83 c0 3c 48 39 c6",
+      "first_len": 4,
+      "first_asm": "add rax, 0x3c",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x298",
+       "cases": [
+        {
+         "ret_rva": "0x1086e3d",
+         "src": "stackmem:0x290:0x5d0"
+        },
+        {
+         "ret_rva": "0x10883ab",
+         "src": "stackmem:0x290:0x620"
+        },
+        {
+         "ret_rva": "0x11b3e10",
+         "src": "stackmem:0x290:0xbf0"
+        },
+        {
+         "ret_rva": "0x124dacb",
+         "src": "stackmem:0x290:0xf60"
+        },
+        {
+         "ret_rva": "0x124f8a1",
+         "src": "stackmem:0x290:0xf60"
+        },
+        {
+         "ret_rva": "0x12569fe",
+         "src": "stackmem:0x290:0xcc0"
+        },
+        {
+         "ret_rva": "0x1258271",
+         "src": "stackmem:0x290:0xcc0"
+        }
+       ]
+      },
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    },
+    "extra_c042@0xf4723c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x104c667",
+      "win_hex": "48 83 c0 3c 48 39 c6",
+      "first_len": 4,
+      "first_asm": "add rax, 0x3c",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x298",
+       "cases": [
+        {
+         "ret_rva": "0x1086e3d",
+         "src": "stackmem:0x290:0x5d0"
+        },
+        {
+         "ret_rva": "0x10883ab",
+         "src": "stackmem:0x290:0x620"
+        },
+        {
+         "ret_rva": "0x11b3e10",
+         "src": "stackmem:0x290:0xbf0"
+        },
+        {
+         "ret_rva": "0x124dacb",
+         "src": "stackmem:0x290:0xf60"
+        },
+        {
+         "ret_rva": "0x124f8a1",
+         "src": "stackmem:0x290:0xf60"
+        },
+        {
+         "ret_rva": "0x12569fe",
+         "src": "stackmem:0x290:0xcc0"
+        },
+        {
+         "ret_rva": "0x1258271",
+         "src": "stackmem:0x290:0xcc0"
+        }
+       ]
+      },
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    },
+    "extra_c042@0xf5e461": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x1060e2a",
+      "win_hex": "48 83 c0 3c 49 39 c7",
+      "first_len": 4,
+      "first_asm": "add rax, 0x3c",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x278",
+       "cases": [
+        {
+         "ret_rva": "0x129e1dc",
+         "src": "stackmem:0x270:0x520"
+        }
+       ]
+      },
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    },
+    "extra_c042@0xf5e92c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x1061133",
+      "win_hex": "48 83 c0 3c 49 39 c7",
+      "first_len": 4,
+      "first_asm": "add rax, 0x3c",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x278",
+       "cases": [
+        {
+         "ret_rva": "0x129e1dc",
+         "src": "stackmem:0x270:0x520"
+        }
+       ]
+      },
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    }
+   },
+   "add_windows": [
+    {
+     "from": "extra_c042@0xf5e461",
+     "fix": {
+      "rva": "0x1075bbc",
+      "win_hex": "48 83 c1 3c 48 39 c8",
+      "first_len": 4,
+      "first_asm": "add rcx, 0x3c",
+      "src": "mem:rbp:0x10a0",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     },
+     "why": "Around 처리기 1071f40(구 fe50d0, 구 Caller ret fe6476)에 f5d920 인라인 · 스킬1(1c999d0 @1075a54 뒤) · Player=[rbp+0x10a0] 인자5(@1071fdc→+0x880)"
+    },
+    {
+     "from": "extra_c042@0xf5e92c",
+     "fix": {
+      "rva": "0x1075ed6",
+      "win_hex": "48 83 c1 3c 48 39 c8",
+      "first_len": 4,
+      "first_asm": "add rcx, 0x3c",
+      "src": "mem:rbp:0x10a0",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     },
+     "why": "1071f40 스킬2(1c99b70 @1075ea5 뒤)"
+    },
+    {
+     "from": "extra_c042@0xf5e461",
+     "fix": {
+      "rva": "0x1080404",
+      "win_hex": "48 83 c0 3c 48 39 c6",
+      "first_len": 4,
+      "first_asm": "add rax, 0x3c",
+      "src": "mem:rbp:0xd60",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     },
+     "why": "AroundPosition 처리기 107f1b0(구 fec6a0, 구 ret fed7f3) 첫째 인라인 사본 스킬1 · Player=[rbp+0xd60] 인자5([A5+0x880] → [rbp+0xc40])"
+    },
+    {
+     "from": "extra_c042@0xf5e92c",
+     "fix": {
+      "rva": "0x10806e3",
+      "win_hex": "48 83 c0 3c 48 39 c6",
+      "first_len": 4,
+      "first_asm": "add rax, 0x3c",
+      "src": "mem:rbp:0xd60",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     },
+     "why": "107f1b0 첫째 사본 스킬2"
+    },
+    {
+     "from": "extra_c042@0xf5e461",
+     "fix": {
+      "rva": "0x1083a23",
+      "win_hex": "48 83 c0 3c 48 39 c3",
+      "first_len": 4,
+      "first_asm": "add rax, 0x3c",
+      "src": "mem:rbp:0xd60",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     },
+     "why": "107f1b0 둘째 인라인 사본(W5:118 f5d920 두 벌) 스킬1"
+    },
+    {
+     "from": "extra_c042@0xf5e92c",
+     "fix": {
+      "rva": "0x1083d4b",
+      "win_hex": "48 83 c0 3c 49 39 c7",
+      "first_len": 4,
+      "first_asm": "add rax, 0x3c",
+      "src": "mem:rbp:0xd60",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     },
+     "why": "107f1b0 둘째 사본 스킬2"
+    },
+    {
+     "from": "extra_c042@0xf5e461",
+     "fix": {
+      "rva": "0x108c8ff",
+      "win_hex": "48 83 c1 3c 48 39 c8",
+      "first_len": 4,
+      "first_asm": "add rcx, 0x3c",
+      "src": "mem:rbp:0xcf0",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     },
+     "why": "AroundRegion 처리기 1089000(구 feeb10, 구 ret fef9a2) 인라인 스킬1 · Player=[rbp+0xcf0] 인자5(@1089034→+0x880)"
+    },
+    {
+     "from": "extra_c042@0xf5e92c",
+     "fix": {
+      "rva": "0x108cc2c",
+      "win_hex": "48 83 c1 3c 48 39 c8",
+      "first_len": 4,
+      "first_asm": "add rcx, 0x3c",
+      "src": "mem:rbp:0xcf0",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     },
+     "why": "1089000 스킬2"
+    }
+   ],
+   "calc_fix": [],
+   "new_paths": [
+    "104ce20(구 f47c20 = 27 §2D 빠진 사본) @0x104d6ec·0x104d9fa add rcx,0x3c — 유일 호출 ret 0x1075b9e(1071f40). 잇는다면 src {caller, return_off 0x278, [{ret 0x1075b9e, stackmem:0x270:0x10a0}]} · win_hex 48 83 c1 3c 48 39 c8 · dynamic add rcx,r11"
+   ],
+   "new_candidates": []
+  },
+  "camp_time_margin_profile": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "캠프 '죽는 시간 > 처치+1초'·매복 '상대 처치 > 내 이동+반초' 판단 그대로(1079ab0 은 지역 배열 초기화만 바뀜 · W6:16).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "창 위치·주체 그대로. TPS 지역 슬롯이 [rbp-0x10]→[rbp-8] 로 옮겨 콜백 입력을 고침",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c045@0xf792b2": {
+     "verdict": "EQUIV_FIX",
+     "fix": {}
+    },
+    "extra_c045@0xf797f9": {
+     "verdict": "EQUIV_FIX",
+     "fix": {}
+    },
+    "extra_c045@0xf79b12": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [
+    {
+     "fn": "camp_survival_margin",
+     "file": "extra_ops.rs",
+     "old": "Src::Mem(5,-0x10)",
+     "new": "Src::Mem(5,-0x8)",
+     "why": "1079ab0 @1079c3d·@107a007 mov [rbp-8],rax(rax=[[rbx+8]+0x12f8]=TPS) → 창 107a052/107a58b add rax,[rbp-8]. 신 [rbp-0x10] 은 @1079df2 함수 포인터·@107a390 rbx 저장 슬롯"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "purchase_recall_walk_ticks": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "구매 귀환 관문(117f9f0) 명령 동일(IDENTICAL). 유일 호출처 103c940 @103ca44 도 구 107d900 과 같은 꼴(rdi=Player).",
+   "def_note": "27 §2A '방향 반대(값↑=귀환 감소)' 사정 그대로.",
+   "proposal": {
+    "action": "PORT",
+    "why": "Src stack:0xb8(호출자 rdi)·team_chk reg:r14 그대로 · 콜백 없음",
+    "user_text": ""
+   },
+   "windows": {},
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "purchase_recall_threat_radius": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "반경 안 아는 적 개체가 있으면 귀환 안 함 — 그대로.",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "위와 같음(owner IDENTICAL · Src 호출자 동일 꼴)",
+    "user_text": ""
+   },
+   "windows": {},
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "purchase_recall_threat_memory": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "안 보이는 적 기억 120틱 그대로.",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "위와 같음",
+    "user_text": ""
+   },
+   "windows": {},
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "camp_deadline_arrival_seconds": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "일반 캠프 기한 비교(다음 재생성 1초 전 도착이면 구매 귀환·갱2 검토) 그대로(1095cd0 명령 동일).",
+   "def_note": "",
+   "proposal": {
+    "action": "PORT",
+    "why": "Caller 경우(정글 본체 107ace0)의 Player 변위 0x3820→0x38f0 — 추적기 제안이 구 값 유지",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n006@0xf8ba45": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0x107bc8c",
+         "src": "stackmem:0x40:0x38f0"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "1095cd0 의 다른 호출처 4곳(1078f5c·107947b·10794f6·119c28c)은 0.7.4 와 같이 표에 없음(원본 유지) — 그중 1079340 두 곳은 새 '리젠 빈틈 갱' 평가의 캠프 마감 계산"
+   ],
+   "new_candidates": []
+  }
+ }
+}

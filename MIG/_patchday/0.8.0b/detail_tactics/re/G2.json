@@ -1,0 +1,186 @@
+{"group": "G2", "date": "2026-12-03", "scope": "정적 판정(capstone flow·디스어셈 + IDA 덤프 일부) · 런타임 미확인",
+ "global_notes": [
+  "Player 필드 이동 관측(G1 판정 대상): 팀 +0x820→+0x880(battle f67fe0·death_battle f9fbe0·위치평가 12bacf0·12c8f20·f23b70·fd4a50 의 [Player+0x880] 저장이 구 [Player+0x820] 자리) · 포지션 +0x8b0→+0x910(fd4a50 @fd4bb2 mov eax,[rax+0x910] ↔ 구 e6c4c0 @e6c6de [rax+0x8b0]). micro.rs 의 0x820/0x8b0(그리고 아마 0x810) 상수가 그대로면 G2 의 Player 주체 창 전부가 주체 검증에서 거절돼 조용히 원본으로 돈다.",
+  "캐시 조회 헬퍼 0xe83c00→0xf482d0: 캐시 배열 +0x210(챔프)·+0x260(Player) 그대로, 엔티티 키 +0x5b8→+0x640(Δ+0x88). micro.rs CachePlayer 는 엔티티 +0x5b8 을 읽지 않으므로(엔티티 포인터 직접 비교) 이 이동은 전술 23 Src 형식에 영향 없음.",
+  "타 묶음 참고: tower_tank_hits Caller 사례 ret 0x11a3df7 의 stackmem:0x1b0:0xa30 은 위치평가 본체 Player 슬롯이다 — 0.8.0b 본체 12bacf0 에서 0xa30→0xa90 으로 옮겨졌고, 0xa90 은 12c327d~12c3ab5 구간에서 임시값으로 재사용된다(그 호출처가 이 구간 뒤면 오염)."
+ ],
+ "tactics": {
+ "combat_avoid_hp": {
+  "grade": "B",
+  "spec": "NONE",
+  "spec_note": "도주 중 HP 41% 미만이면 인원 조건 없이 궁 켠 도주 후보를 넣는 판단 그대로. 비교 명령이 메모리 직접 비교로 접혀 자리만 바뀜.",
+  "def_note": "27 §2-C(#5 이미 도주 중일 때의 궁 사용) · 거의안닿음 사정은 0.8.0b 에서도 같은 블록 구조라 그대로(추정 — 입구 관문 재측정 안 함).",
+  "proposal": {"action": "PORT", "why": "같은 함수 f67fe0 안 같은 블록(150000 아군 수 → HP41 → +2·적 수 비교 → 후보 2/0x101). mov rax,[rbp+0x328]+cmp rax,0x29 가 cmp qword [rbp+0x338],0x29 로 접힘(imm_at 3→7).", "user_text": ""},
+  "windows": {
+   "combat_avoid_hp_41@0x10ccfc8": {"verdict": "EQUIV_FIX", "fix": {"rva": "0xf6ab7c", "asm": "cmp qword ptr [rbp + 0x338], 0x29", "imm_at": 7, "src": "mem:rbp:0x400", "team_chk": "mem:rbp:0x330"}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+ },
+ "combat_avoid_count_margin": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "도주 중 적 ≥ 아군+2 이면 궁 켠 도주 후보 — 그대로.",
+  "def_note": "27 §2-C(#6) 사정 그대로(추정).",
+  "proposal": {"action": "PORT", "why": "f6ab86 add rdx,2; cmp r12,rdx 구와 같은 꼴 · Src A5=[rbp+0x400] · 팀 [rbp+0x330]=[A5+0x880] flow 확정", "user_text": ""},
+  "windows": {
+   "combat_avoid_count_margin_2@0x10ccfce": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+ },
+ "hazard_avoid_padding": {
+  "grade": "AUTO",
+  "spec": "NONE",
+  "spec_note": "적 투사체·장판 비켜 걷기 여유 그대로(경로 함수 103f2a0 은 소스·명령 동일).",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "owner IDENTICAL · 프레임 동일 · 팀 슬롯 [rsp+0xe0]←r15 구/신 같은 자리(103f8e5 ↔ fcbc75) · CachePlayer(rsi/r12) 형식 유효. 단 micro.rs 의 Player 필드 상수(G1)가 맞아야 실제로 적용됨.", "user_text": ""},
+  "windows": {
+   "hazard_avoid_padding_6000@0xfcbd3a": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [],
+  "new_paths": ["owner 103f2a0 의 피해 추정 호출 103fc3c call 0x1c8cd90 은 구 fcbfcc call 0x16fde00 과 같은 자리 — W7b:194 「피해식이 AI 쪽에 새로 연결」은 이 함수에 대해선 아님(구도 같은 피해식 계열을 불렀다)."],
+  "new_candidates": []
+ },
+ "ally_spacing_radius": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "데스매치 흩어지기 반경 48000 그대로(창 5개 명령 동일).",
+  "def_note": "27 #43 거의안닿음(데스매치 전용) 사정 그대로(추정).",
+  "proposal": {"action": "PORT", "why": "f9fbe0 창 5개 바이트 동일 · Src A5=[rbp+0x290] 유지 · 팀 슬롯 0x1b8→0x1c8(=[A5+0x880]; 구 0x1b8 자리는 이제 [A6+8] 포인터) — 추적기 제안이 이미 반영", "user_text": ""},
+  "windows": {
+   "extra_c014@0x1016f4b": {"verdict": "EQUIV", "fix": {}},
+   "extra_c014@0x1016f6b": {"verdict": "EQUIV", "fix": {}},
+   "extra_c014@0x10171ed": {"verdict": "EQUIV", "fix": {}},
+   "extra_c014@0x1017208": {"verdict": "EQUIV", "fix": {}},
+   "extra_c014@0x1017241": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+ },
+ "near_ally_link_margin": {
+  "grade": "AUTO",
+  "spec": "NONE",
+  "spec_note": "넥서스 콜 중 근접 아군 연계 거리 +30000 그대로.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "flow: stack:0x40=[A1+0x20](Player · 팀 [[A1+20]+0x880]=stack:0x88) 구/신 동일 · 창 명령 동일", "user_text": ""},
+  "windows": {
+   "extra_c015@0x1057fa1": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+ },
+ "shared_battle_role_markers": {
+  "grade": "B",
+  "spec": "MINOR",
+  "spec_note": "집중 대상을 따를 교전 장면을 고를 때 0.8.0b 는 새 표시(+0x58)가 켜진 장면을 먼저 찾고, 없으면 예전처럼 모든 장면에서 찾는다. 인원 문턱 2는 두 번의 찾기 모두에 있어 창도 둘이 필요.",
+  "def_note": "27 #47(우리 편 멤버 수 · 생산 쪽 사본누락) 정의는 그대로 — 역할 표시 5바이트가 장면 +0x59..5d → +0x61..65 로 밀렸을 뿐. 0.8.0b 에선 소비 쪽 문턱 자체가 2벌로 늘었다.",
+  "proposal": {"action": "PORT", "why": "구 e6c4c0 의 장면 순회가 신 fd4a50(짝정정 · W1:23) 의 단일 호출 헬퍼 f16e60 으로 아웃라인됨. f16e60 = 1차 순회(+0x58≠0 장면만, @f16eb6) → 없으면 2차 순회(전 장면, @f16f6c). 두 곳 모두 cmp ?,2; jb. 주체는 호출자 fd4a50 이 rbx 에 둔 Player(mov rbx,rdx @fd4a77)를 f16e60 이 push rbx 로 저장 → 창 시점 [rsp+0]. 1차만 잡으면 값을 높여도 2차에서 원래 2로 다시 붙을 수 있어 둘 다 잡는다.", "user_text": ""},
+  "windows": {
+   "extra_c018@0xe6c551": {"verdict": "MOVED", "fix": {"rva": "0xf16eb6", "win_hex": "40 80 fe 02 72 d4", "first_len": 4, "first_asm": "cmp sil, 2", "src": "stack:0x0", "team_chk": null, "dynamic_hex": "41 53 4c 8b 5c 24 f8 44 38 de 41 5b", "function": ["0xf16e60", "0xf16ff4"], "tf": {"kind": "Add", "value": 0}}}
+  },
+  "add_windows": [
+   {"from": "extra_c018@0xe6c551", "fix": {"rva": "0xf16f6c", "win_hex": "41 80 f8 02 72 de", "first_len": 4, "first_asm": "cmp r8b, 2", "src": "stack:0x0", "team_chk": null, "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 38 d8 41 5b", "function": ["0xf16e60", "0xf16ff4"], "tf": {"kind": "Add", "value": 0}}, "why": "f16e60 의 2차(대체) 순회 — 1차에서 +0x58 장면이 안 걸리면 같은 문턱 2로 전 장면을 다시 본다. 호출자 fd4a50 하나뿐(r8b=1 고정 · callers 1)이라 Src stack:0x0 이 두 순회에서 같다."}
+  ],
+  "calc_fix": [],
+  "new_paths": ["fd4a50 호출처 4곳(fb8b6d·fd43ae·fd9c65·fe30c1) — 구 e6c4c0 호출 4/4 와 같은 수(W1:23)."],
+  "new_candidates": []
+ },
+ "boss_reposition_improvement": {
+  "grade": "B",
+  "spec": "NONE",
+  "spec_note": "보스 사냥 재배치 「점수 개선 ≥ 기준+8 ∨ 최근접 적 +30000」 그대로. 본체가 다른 주소로 옮겨졌을 뿐.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "추적기 owner(11e3700 사거리 헬퍼)가 오짝 — 본체 11def60(W3:185~187). 창 11e237e add rcx,8 + mov rdx,[rbp+0x1c8] 이 구 1011677 과 같은 꼴(앞뒤 [rbp+0x208]&1 · +0x7530 · jge/jb 동일). 주체 A7(구 [rbp+0x490] → 신 [rbp+0x480], [A7+0x880] 팀) flow 확정.", "user_text": ""},
+  "windows": {
+   "extra_c034@0x1011677": {"verdict": "MOVED", "fix": {"rva": "0x11e237e", "win_hex": "48 83 c1 08 48 8b 95 c8 01 00 00", "first_len": 4, "first_asm": "add rcx, 8", "src": "mem:rbp:0x480", "team_chk": null, "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b", "function": ["0x11def60", "0x11e2cf6"], "tf": {"kind": "Add", "value": 0}}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+ },
+ "position_isolation_risk_percent": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "고립(아군 0·적 2+) 위험 가산 25%×min(적,4) 그대로.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "12c2af4 lea rcx,[rax+rax*4]; mov rax,rcx 구와 동일 · calc isolated_percent 입력 rax=5X 그대로 · Src A3=[rbp+0xa90] 이 이 창에선 모든 경로에서 성립(flow must · 0xa90 재사용 구간 12c35a8 에서 이 창은 도달 불가)", "user_text": ""},
+  "windows": {
+   "extra_c038@0x11a9174": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [],
+  "new_paths": ["위치평가 래퍼 12c7540 새 호출처 f828dd·f82967(fn f81400 · 자기 이동기 위치 이득 · 목적 바이트 12 · W4:326) — r8=f81400 의 A3 를 넘김. 목적 12 가 본체 12bacf0 의 이 창까지 닿는지는 미확인."],
+  "new_candidates": []
+ },
+ "front_ally_risk_scale": {
+  "grade": "B",
+  "spec": "NONE",
+  "spec_note": "튼튼한 아군보다 앞선 거리/4000(아군당 25·합 60) 그대로. 단 주체 읽는 자리를 바꿔야 함.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "창 3개 바이트 동일. 그러나 신 본체는 Player 슬롯 [rbp+0xa90] 을 12c327d(mov [rbp+0xa90],r8)·12c35a8(=0)·12c3aa5(누적) 구간에서 임시값으로 재사용하고, 그 구간에서 세 창 모두 정적으로 도달 가능(창 직전 루프 12c3ad0~ 로 이어짐) → 제안 Src mem:rbp:0xa90 은 그 경로에서 Player 가 아니다(must-flow 도 세 창에서 A3 를 잃음). 본체 호출자는 래퍼 12c7540 하나(callers 1)이고 래퍼는 호출 시점 [rbp_w+0x398]=A3(Player) — 본체 프롤로그 첫 push rbp 라 [rbp+0xba0]=래퍼 rbp. ⟹ Src mem2:rbp:0xba0:0x398.", "user_text": ""},
+  "windows": {
+   "extra_c039@0x11aaa50": {"verdict": "EQUIV_FIX", "fix": {"src": "mem2:rbp:0xba0:0x398"}},
+   "extra_c039@0x11aaa61": {"verdict": "EQUIV_FIX", "fix": {"src": "mem2:rbp:0xba0:0x398"}},
+   "extra_c039@0x11aaad4": {"verdict": "EQUIV_FIX", "fix": {"src": "mem2:rbp:0xba0:0x398"}}
+  },
+  "add_windows": [], "calc_fix": [],
+  "new_paths": ["래퍼 12c7540 새 호출처 f828dd·f82967(f81400 자기 이동기 위치 이득) — 이 창까지 닿는지 미확인."],
+  "new_candidates": []
+ },
+ "battle_skill_safety_margin": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "후보 칸 주변 위험 전무 판정의 적 사거리 여유 50000 그대로.",
+  "def_note": "27 #67 거의안닿음(비MOBA 갈래) 사정 그대로(추정 — W4:58 공통원인뿐).",
+  "proposal": {"action": "PORT", "why": "12c8f20 창 4개 바이트·앞뒤 구조 동일(합 구성 레지스터만 r15/r14 로 바뀜 · 창 안 아님). flow: A2(Player)=[rbp+0x240] · 팀 [rbp+0x238]=[A2+0x880] — 추적기 제안 그대로 맞음(소수표 경고는 무시해도 됨)", "user_text": ""},
+  "windows": {
+   "extra_c040@0x11af633": {"verdict": "EQUIV", "fix": {}},
+   "extra_c040@0x11af7ba": {"verdict": "EQUIV", "fix": {}},
+   "extra_c040@0x11af9bd": {"verdict": "EQUIV", "fix": {}},
+   "extra_c040@0x11afbb7": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+ },
+ "wave_position_risk_divisor": {
+  "grade": "AUTO",
+  "spec": "NONE",
+  "spec_note": "웨이브 주변 위치 위험 ÷4 그대로.",
+  "def_note": "27 #68 거의안닿음 사정 그대로(추정).",
+  "proposal": {"action": "PORT", "why": "래퍼 12c7540 명령 동일(W4:24) · Src [rbp+0x398]=A3 flow 확정 · calc wave_risk_divisor 입력 r13 창 바이트 그대로", "user_text": ""},
+  "windows": {
+   "extra_c041@0x11aeb4b": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [],
+  "new_paths": ["래퍼 12c7540 호출처 48→50: 새 f828dd·f82967(f81400 · 자기 이동기 위치 이득 · 목적 12 · r8=A3). 창이 래퍼 자기 프레임 Src 라 그 경로에서도 주체는 맞게 읽힌다(목적 12 에서 웨이브 창까지 닿는지는 미확인)."],
+  "new_candidates": []
+ },
+ "battle_risk_retreat_threshold": {
+  "grade": "A",
+  "spec": "NONE",
+  "spec_note": "적 시전·투사체·돌진에 걸리고 위치 위험 ≥10 이면 후퇴 후보 · P>24 · 100×피해<20×HP 그대로.",
+  "def_note": "",
+  "proposal": {"action": "PORT", "why": "f68483 cmp rbx,0xa;setl / f6862d cmp rbx,0x18;ja / f68653 shl rax,2;lea rdx 구와 같은 꼴(위험값 레지스터 rsi→rbx 만) · calc risk_retreat_pressure 입력 rax=max(1,[엔티티+0x6f0]) 그대로 · Src A5=[rbp+0x400] flow 확정 · 추적기 dyn(cmp rbx,r11) 맞음", "user_text": ""},
+  "windows": {
+   "extra_c048@0x10ca3c6": {"verdict": "EQUIV", "fix": {}},
+   "extra_c048@0x10ca572": {"verdict": "EQUIV", "fix": {}},
+   "extra_c048@0x10ca59f": {"verdict": "EQUIV", "fix": {}}
+  },
+  "add_windows": [], "calc_fix": [], "new_paths": [], "new_candidates": []
+ },
+ "battle_reposition_distance_scale": {
+  "grade": "B",
+  "spec": "NONE",
+  "spec_note": "교전 재배치·카이팅 거리(8000/30000/70000/24000/48000)와 포탑 평타 여유 30000 그대로. 사거리 합에 고블린 탑승 보정이 들어간 것은 모든 사거리 계산 공통.",
+  "def_note": "27 §6 「잘못 묶인 창」(포탑 평타 창 0.7.4 10cd7e4 → 0.8.0b f6b392 · 짝 f6b514 은 여전히 원본) 사정 그대로.",
+  "proposal": {"action": "PORT", "why": "7창 모두 같은 함수 같은 블록. 합 레지스터가 rcx→rdi(대상 사거리는 rdx 그대로)라 콜백 2개 입력, 지역 슬롯 +0x10 이동으로 dyn 2개를 고친다.", "user_text": ""},
+  "windows": {
+   "extra_c050@0x10cc7ad": {"verdict": "EQUIV", "fix": {}},
+   "extra_c050@0x10cd7e4": {"verdict": "EQUIV", "fix": {}},
+   "extra_c050@0x10cac5d": {"verdict": "EQUIV", "fix": {}},
+   "extra_c050@0x10cac75": {"verdict": "EQUIV_FIX", "fix": {}},
+   "extra_c050@0x10cac7d": {"verdict": "EQUIV_FIX", "fix": {}},
+   "extra_c050@0x10cad47": {"verdict": "EQUIV_FIX", "fix": {"dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 9d c8 00 00 00 41 5b"}},
+   "extra_c050@0x10cad6e": {"verdict": "EQUIV_FIX", "fix": {"dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 9d e0 00 00 00 41 5b"}}
+  },
+  "add_windows": [],
+  "calc_fix": [
+   {"fn": "relocate_mid_result", "file": "extra_combat.rs", "old": "f.reg(2)?.wrapping_add(f.reg(1)?)", "new": "f.reg(7)?.wrapping_add(f.reg(2)?)", "why": "구 10cac75 lea rax,[rdx+rcx+0x7530](rcx=합·rdx=대상 사거리) → 신 f68d1d lea rax,[rdi+rdx+0x7530](rdi=합 @f68c6d~f68cb0 · rdx=대상 [rbx+0x708] 배율). 그대로면 rcx(쓰레기) 를 더한다. 이 콜백은 이 창 전용(calc_table)."},
+   {"fn": "relocate_outer_result", "file": "extra_combat.rs", "old": "f.reg(2)?.wrapping_add(f.reg(1)?)", "new": "f.reg(7)?.wrapping_add(f.reg(2)?)", "why": "신 f68d25 lea rcx,[rdi+rdx+0x11170] — 같은 이유. 앞 창 dyn 은 rax 만 쓰므로 rdi·rdx 는 이 창 시점에도 원값."}
+  ],
+  "new_paths": [], "new_candidates": []
+ }
+}}
