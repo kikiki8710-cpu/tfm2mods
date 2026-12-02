@@ -22,13 +22,13 @@ unsafe fn ids(vec: usize) -> Vec<usize> {
     if p < 0x10000 || l > 1_000_000 { return vec![]; }
     (0..l).map(|i| rd::<usize>(p + i * 8)).collect()
 }
-const T_MATCHES: usize = 0x17af8;
-const T_TEAMS: usize = 0x17900;
-const T_LEAGUES: usize = 0x17890;
-const T_TOURNAMENTS: usize = 0x178c8;
-const T_LEAGUE_COMP: usize = 0x17b68;
-const T_TOURN_COMP: usize = 0x17ba0;
-const T_SOLO: usize = 0x17c48;
+const T_MATCHES: usize = 0x19430; // 0.8.0b T_* Δ+0x1938(DataTable 사용 함수 변위 대조 · 구 0x17af8)
+const T_TEAMS: usize = 0x19238;
+const T_LEAGUES: usize = 0x191c8;
+const T_TOURNAMENTS: usize = 0x19200;
+const T_LEAGUE_COMP: usize = 0x194a0;
+const T_TOURN_COMP: usize = 0x194d8;
+const T_SOLO: usize = 0x19580;
 
 /// 리플레이 key → 경기 종류 이름(리그·국제 대회 이름 / "솔랭" / "연습" / ""), 팀 id → 이름
 unsafe fn leagues(db: usize, replays: &[(usize, usize, usize)]) -> (HashMap<usize, String>, Vec<(usize, String)>) {
@@ -64,25 +64,25 @@ pub unsafe fn inspect(db: usize, head: usize, out: &str, save: &str) -> bool {
     let mut s = String::new();
     // 리플레이 (key, id, 노드) — 경기 종류를 먼저 이어 둔다
     let mut reps = vec![];
-    { let mut m: usize = rd(head + 0x330); while m != head && m > 0x10000 { reps.push((rd::<usize>(m + 0x338), rd::<usize>(m + 0x2f8), m)); m = rd(m + 0x330); } }
+    { let mut m: usize = rd(head + 0x360); while m != head && m > 0x10000 { reps.push((rd::<usize>(m + 0x368), rd::<usize>(m + 0x328), m)); m = rd(m + 0x360); } }
     let (lg, teams) = leagues(db, &reps);
     let _ = write!(s, "{{\"save\":\"{}\",\"teams\":{{", esc(save));
     for (i, (k, n)) in teams.iter().enumerate() { let _ = write!(s, "{}\"{k}\":\"{}\"", if i > 0 { "," } else { "" }, esc(n)); }
     let _ = write!(s, "}},\"versions\":[");
-    let (ctrl, mask): (usize, usize) = (rd(db + 0x17cb0), rd(db + 0x17cb8));
+    let (ctrl, mask): (usize, usize) = (rd(db + 0x195e8), rd(db + 0x195f0));
     let mut first = true;
-    if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { let _ = write!(s, "{}\"{}\"", if first { "" } else { "," }, esc(&rstr(ctrl - (i + 1) * 0x9030))); first = false; } } }
+    if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { let _ = write!(s, "{}\"{}\"", if first { "" } else { "," }, esc(&rstr(ctrl - (i + 1) * 0x9070))); first = false; } } }
     let _ = write!(s, "],\"data_champions\":[");
-    let (p, n): (usize, usize) = (rd(db + 0x9308 + 8), rd(db + 0x9308 + 16));
-    for i in 0..n { let _ = write!(s, "{}\"{}\"", if i > 0 { "," } else { "" }, esc(&rstr(p + i * 0xb38 + 0x10))); }
+    let (p, n): (usize, usize) = (rd(db + 0x9738 + 8), rd(db + 0x9738 + 16));
+    for i in 0..n { let _ = write!(s, "{}\"{}\"", if i > 0 { "," } else { "" }, esc(&rstr(p + i * 0xf38 + 0x10))); }
     let _ = write!(s, "],\"replays\":[");
-    let mut m: usize = rd(head + 0x330);
+    let mut m: usize = rd(head + 0x360);
     let mut first = true;
     while m != head {
-        if rd::<u8>(m + 0x321) == 0 {
+        if rd::<u8>(m + 0x351) == 0 {
             let k = |q: usize| (0..5).map(|i| rd::<u64>(q + 0x50 + i * 8)).sum::<u64>();
             let _ = write!(s, "{}{{\"key\":{},\"tick\":{},\"blue_win\":{},\"k0\":{},\"k1\":{},\"t0\":{},\"t1\":{},\"seed\":\"{}\",\"ver\":\"{}\",\"lg\":\"{}\",\"roster\":[", if first { "" } else { "," },
-                rd::<usize>(m + 0x338), rd::<usize>(m + 0x318), rd::<u8>(m + 0x320), k(m + 0xa8), k(m + 0x1a0), rd::<usize>(m + 0x300), rd::<usize>(m + 0x308), rd::<u64>(m + 0x310), esc(&rstr(m + 0x60)), esc(lg.get(&rd::<usize>(m + 0x338)).map(|x| x.as_str()).unwrap_or("")));
+                rd::<usize>(m + 0x368), rd::<usize>(m + 0x348), rd::<u8>(m + 0x350), k(m + 0xd8), k(m + 0x1d0), rd::<usize>(m + 0x330), rd::<usize>(m + 0x338), rd::<u64>(m + 0x340), esc(&rstr(m + 0x60)), esc(lg.get(&rd::<usize>(m + 0x368)).map(|x| x.as_str()).unwrap_or("")));
             first = false;
             let mut f2 = true;
             for (t, off) in [(0, 0x30usize), (1, 0x48)] {
@@ -99,7 +99,7 @@ pub unsafe fn inspect(db: usize, head: usize, out: &str, save: &str) -> bool {
             }
             s.push_str("]}");
         }
-        m = rd(m + 0x330);
+        m = rd(m + 0x360);
     }
     s.push_str("]}");
     match std::fs::write(out, s) { Ok(_) => true, Err(e) => { println!("INSPECT FAIL {e}"); false } }
@@ -138,7 +138,7 @@ impl Rec {
         }
         // 투사체: World+0x808 Vec(ptr@0x808+8? → VR 확인: ptr 0x808 len 0x810) 이름 String@+0x90 · 위치는 함수표
         let pl = sm.projectiles();
-        let (vp, vn): (usize, usize) = (read_word(world + 0x808).unwrap_or(0), read_word(world + 0x810).unwrap_or(0));
+        let (vp, vn): (usize, usize) = (read_word(world + 0x8d8).unwrap_or(0), read_word(world + 0x8e0).unwrap_or(0)) /* 0.8.0b(구 0x808/0x810 · moba vt+0x188/+0x228) */;
         let mut pb: Vec<u8> = Vec::with_capacity(pl.len() * 12);
         let mut pc = 0u16;
         for (i, h) in pl.iter().enumerate() {

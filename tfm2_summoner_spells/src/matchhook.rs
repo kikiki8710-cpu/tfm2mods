@@ -107,7 +107,7 @@ impl StableMatchHook for Match {
                     let mut ok = 0; let mut seen = 0;
                     for i in 0..n { let e = unsafe { s.ent(i as u64) }; if ents[i] == 0 || e == 0 { continue; } seen += 1;
                         let hp_api = unsafe { s.hp(e) }.map(|x| x.0).unwrap_or(usize::MAX);
-                        if unsafe { hooks::rd::<usize>(ents[i] + 0x668) } == hp_api { ok += 1; } }
+                        if unsafe { hooks::rd::<usize>(ents[i] + 0x6f0) } == hp_api { ok += 1; } }
                     if seen > 0 { run.verified = true; write_lines(&format!("{} t={t}", run.origin), &format!("{{\"t\":\"verify\",\"ent_hp_match\":{ok},\"of\":{seen}}}")); if ok == 0 { for e in ents.iter_mut() { *e = 0; } } }
                 }
                 if !run.champs_set { let c: Vec<String> = (0..n).map(|i| s.champ_name(i as u64)).collect(); if c.iter().all(|x| !x.is_empty()) {

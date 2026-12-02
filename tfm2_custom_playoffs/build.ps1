@@ -14,8 +14,8 @@ if (-not $GameDir) {
 }
 $sdkRoot = Join-Path $GameDir 'mod-sdk-stable'
 $sdkVersion = (Get-Content -LiteralPath (Join-Path $sdkRoot 'base_version.txt') -Raw).Trim()
-if ($sdkVersion -ne '0.7.4') {
-    throw "The native integration requires the 0.7.4 SDK. Found $sdkVersion."
+if ($sdkVersion -ne '0.8.0') {
+    throw "The native integration requires the 0.8.0 SDK. Found $sdkVersion."
 }
 $localSdk = Join-Path $working '.sdk'
 New-Item -ItemType Directory -Force -Path $localSdk | Out-Null

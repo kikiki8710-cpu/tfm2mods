@@ -70,9 +70,9 @@ except Exception:
     pass
 
 # ───────────────────────────────────────────────────────────── 기준(현행) — 회차가 끝나면 여기만 갱신
-BASE_VER = '0.7.3'
-BASE_SHA = '629609B59BA96A918FBAD40BA7BC5694A31A28F8E9FCCF3EC3E7156DF4CFD846'
-BASE_SIZE = 94547968
+BASE_VER = '0.7.4'   # 2026-12-02 런북 ⑧-1 (0.7.4 회차 몫 · 0.8.0b 마이그 착수 전) — 구 0.7.3 629609B5…/94547968
+BASE_SHA = 'C74955E11F4845F93DCB73F90C5CDD442615AC72F40ED642A1FDEB5F41DEF01E'
+BASE_SIZE = 94511104
 
 ROOT = r'F:\claude\tfm2mods'
 MIGD = os.path.join(ROOT, 'MIG')

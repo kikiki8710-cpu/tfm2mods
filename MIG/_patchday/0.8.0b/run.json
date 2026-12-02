@@ -1,0 +1,177 @@
+{
+ "label": "0.8.0b",
+ "tok": "080b",
+ "rehearse": false,
+ "hotfix": false,
+ "base_ver": "0.7.4",
+ "base_sha": "C74955E11F4845F93DCB73F90C5CDD442615AC72F40ED642A1FDEB5F41DEF01E",
+ "new_sha": "2EAC6113C30D17C0DA875035F2C0F3F7DC2167C06F3869DF857377E529EC5DA3",
+ "new_size": 101949952,
+ "new_exe": "F:\\claude\\tfm2\\tfm2_0.8.0b\\TeamfightManager2.exe",
+ "new_exe_used": "F:\\claude\\tfm2\\tfm2_0.8.0b\\TeamfightManager2.exe",
+ "new_pkl": "F:\\claude\\tfm2mods\\_fnidx_080b.pkl",
+ "new_cg": "F:\\claude\\tfm2mods\\_cg_080b.pkl",
+ "mods": [
+  "tfm2_level_cap",
+  "tfm2_champion_exclude",
+  "banpick_view_plus",
+  "tfm2_comptest_unlock",
+  "tfm2_elemental_serpen",
+  "tfm2_champ_pos_lock",
+  "training_view_plus",
+  "facility_view_plus",
+  "custom_tier_assignment",
+  "tfm2_detail_tactics",
+  "tfm2_transfer_fix",
+  "ui_kit",
+  "tfm2_battle_lab",
+  "tfm2_ingame_lab",
+  "tfm2_inhibitor",
+  "tfm2_custom_playoffs",
+  "tfm2_summoner_spells"
+ ],
+ "mods_added_outside_MODS": [],
+ "stages": [
+  {
+   "stage": "detect",
+   "no": 0,
+   "status": "OK",
+   "rc": 0,
+   "sec": 0.4,
+   "note": "0.7.4 → 0.8.0b · sha 2EAC6113C30D17C0 · 101949952 B",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\logs\\00_detect.log",
+   "outputs": [],
+   "at": "2026-12-02 23:07:08"
+  },
+  {
+   "stage": "backup",
+   "no": 1,
+   "status": "OK",
+   "rc": 0,
+   "sec": 2.5,
+   "note": "TeamfightManager2.exe: 이미 있음·sha 일치 → 건너뜀 (2EAC6113C30D17C0) / bundle.game_data: 이미 있음·sha 일치 → 건너뜀 (A6801888BA8AF553)",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\logs\\01_backup.log",
+   "outputs": [
+    "F:\\claude\\tfm2\\tfm2_0.8.0b\\TeamfightManager2.exe",
+    "F:\\claude\\tfm2\\tfm2_0.8.0b\\bundle.game_data"
+   ],
+   "at": "2026-12-02 23:07:11"
+  },
+  {
+   "stage": "fnindex",
+   "no": 2,
+   "status": "CACHED",
+   "rc": 0,
+   "sec": 3.7,
+   "note": "기준 _fnidx_074.pkl: 검증 통과 — 메타 경로 sha 일치 · 경계 166867/166867 일치 · skel 표본 48 일치 / 신 _fnidx_080b.pkl 이미 있음 → 검증 통과(메타 경로 sha 일치 · 경계 181221/181221 일치 · skel 표본 48 일치) · 건너뜀",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\logs\\02_fnindex.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\_fnidx_080b.pkl"
+   ],
+   "at": "2026-12-02 23:07:15"
+  },
+  {
+   "stage": "callgraph",
+   "no": 3,
+   "status": "CACHED",
+   "rc": 0,
+   "sec": 3.7,
+   "note": "기준 _cg_074.pkl: 검증 통과 — callee 147410개 · 표본 40 일치 / 신 _cg_080b.pkl 이미 있음 → 검증 통과(callee 160541개 · 표본 40 일치) · 건너뜀",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\logs\\03_callgraph.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\_cg_080b.pkl"
+   ],
+   "at": "2026-12-02 23:07:19"
+  },
+  {
+   "stage": "aidiff",
+   "no": 4,
+   "status": "REVIEW",
+   "rc": 0,
+   "sec": 1.5,
+   "note": "EDITED 92 · MERGED 0 · 사라짐 17 · 새로 생김 110",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\logs\\04_aidiff.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\aidiff.md"
+   ],
+   "at": "2026-12-02 23:07:20"
+  },
+  {
+   "stage": "check",
+   "no": 5,
+   "status": "REVIEW",
+   "rc": 1,
+   "sec": 0.3,
+   "note": "STALE·INVALID 610 (모드 17개 중 14개)",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\logs\\05_check.log",
+   "outputs": [],
+   "at": "2026-12-02 23:07:21"
+  },
+  {
+   "stage": "repin",
+   "no": 6,
+   "status": "REVIEW",
+   "rc": 0,
+   "sec": 211.3,
+   "note": "대상 610 · 엔진 해결 506 · 실패 104 · 사람 판정 필요 263(apply 대상 83 + 생성물 모드 180) · 동형 클론 주의 18",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\logs\\06_repin.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\repin_map.json",
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\repin_map.aligned.json",
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\repin_fncheck.json"
+   ],
+   "at": "2026-12-02 23:10:52"
+  },
+  {
+   "stage": "offsets",
+   "no": 7,
+   "status": "REVIEW",
+   "rc": 1,
+   "sec": 2.1,
+   "note": "변화 7개 모드 · 48개 함수 (기준 = repin_map.aligned.json)",
+   "log": "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\logs\\07_offsets.log",
+   "outputs": [
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\offsets_shifts.json"
+   ],
+   "at": "2026-12-02 23:10:54"
+  },
+  {
+   "stage": "detail_tactics",
+   "no": 8,
+   "status": "SKIP",
+   "rc": null,
+   "sec": 0.0,
+   "note": "--skip",
+   "log": null,
+   "outputs": [],
+   "at": "2026-12-02 23:10:54"
+  },
+  {
+   "stage": "addrbook",
+   "no": 9,
+   "status": "SKIP",
+   "rc": null,
+   "sec": 0.0,
+   "note": "--skip",
+   "log": null,
+   "outputs": [],
+   "at": "2026-12-02 23:10:54"
+  },
+  {
+   "stage": "summary",
+   "no": 10,
+   "status": "OK",
+   "rc": 0,
+   "sec": 0.0,
+   "note": "SUMMARY.md",
+   "log": null,
+   "outputs": [
+    "F:\\claude\\tfm2mods\\MIG\\_patchday\\0.8.0b\\SUMMARY.md"
+   ],
+   "at": "2026-12-02 23:10:54"
+  }
+ ],
+ "nondestructive_warnings": [],
+ "total_sec": 226.4,
+ "finished": "2026-12-02 23:10:54"
+}

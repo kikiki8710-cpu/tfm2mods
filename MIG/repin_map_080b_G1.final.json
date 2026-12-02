@@ -1,0 +1,1585 @@
+{
+ "tfm2_comptest_unlock": {
+  "0xe7269": {
+   "name": "RPLY_RVA",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_MULTI owner=0xe7200 off=0x69 12후보 | cg 판별실패 (1위 9.00 2위 9.00, 후보 12)",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1500"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_ALIGNED_EXACT",
+    "how": "A:ALIGN 0.81 (2위 0.29) size 496->496",
+    "new": "0xe7329",
+    "insn": "mov rbx, xffffffffffff(7B) -> mov rbx, xffffffffffff(7B)"
+   },
+   "new_aligned": "0xe7329",
+   "new_repin": null,
+   "manual": "MED(미사용 — RPLY_ON=false) · 정렬값(FAIL_ALIGNED_EXACT) · owner 0xe7200→0xe72c0 +0x69 · 12B 동일",
+   "new": "0xe7329"
+  },
+  "0xe7274": {
+   "name": "RPLY_RESUME_RVA",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_MULTI owner=0xe7200 off=0x74 12후보 | cg 판별실패 (1위 9.00 2위 9.00, 후보 12)",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1504"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_ALIGNED_EXACT",
+    "how": "A:ALIGN 0.81 (2위 0.29) size 496->496",
+    "new": "0xe7334",
+    "insn": "mov rcx, r(3B) -> mov rcx, r(3B)"
+   },
+   "new_aligned": "0xe7334",
+   "new_repin": null,
+   "manual": "MED(미사용) · 같은 owner +0x74 · 12B 동일",
+   "new": "0xe7334"
+  },
+  "0x1fedb0": {
+   "name": "PARSER_RVA",
+   "kind": "BYTES_UNIQUE(48B)",
+   "note": "",
+   "locs": [
+    "src/ui_inject.rs:37"
+   ],
+   "sect_old": ".text",
+   "new": "0x1f0020",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진(BYTES_UNIQUE 48B·STRONG) · skel 동일 3084B · 콜러 5/5 · callee 10/10 · 진입 12B 구=신"
+  },
+  "0x229bf0": {
+   "name": "FN_DD_SETOPT_RVA",
+   "kind": "BYTES_UNIQUE(20B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:3423"
+   ],
+   "sect_old": ".text",
+   "new": "0x22c130",
+   "sect_new": ".text",
+   "new_bytes": "415741565657534883ec3048",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "MED(죽은 상수 — dd_addr_valid 호출처 0) · 엔진 STRONG 2428B 콜러 1/1 callee 14/14 · 소스 기대 프롤로그와 불일치 그대로(무해)"
+  },
+  "0x3b4100": {
+   "name": "LOADER_RVA",
+   "kind": "MID_OWNER_CG_MULTI",
+   "note": "12B 9후보 / owner 0x3b4100->0x3bfc60 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/ui_inject.rs:36"
+   ],
+   "sect_old": ".text",
+   "new": "0x3bfc60",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 CLONE 후보 채택. 구 로더가 신에서 두 사본(0x3bfc60 콜러 277 · 0xc96080 콜러 56)으로 갈림. comptest 가 보는 \"asset/base/ui/layout/training\" LEA 직후 콜 13/13 = 0x3bfc60(구 13/13 = 0x3b4100) · ★serpen UILOADER(ingame/main 기준 0xc96080)와 값이 갈리는 게 정답(dups 경고 정상)"
+  },
+  "0x4cc8f0": {
+   "name": "ATH_GET_RVA",
+   "kind": "BYTES_UNIQUE(64B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:4058"
+   ],
+   "sect_old": ".text",
+   "new": "0x4e8860",
+   "sect_new": ".text",
+   "new_bytes": "020000440f2995b002000044",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "MED(죽은 상수 — ATH_GET 프롤로그 검증 Err 로 inert) · AGREE owner+0x20"
+  },
+  "0x4cc9ab": {
+   "name": "ATH_GET_JE_TARGET_RVA",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:4059"
+   ],
+   "sect_old": ".text",
+   "new": "0x4e891b",
+   "sect_new": ".text",
+   "new_bytes": "0f84970000004183f87b0f85",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "LOOSE_GAP"
+   },
+   "manual": "MED(죽은 상수) · AGREE owner+0xdb"
+  },
+  "0x854cc0": {
+   "name": "A15E20_RVA",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_MULTI owner=0x854cb0 off=0x10 1037후보 | cg 판별실패 (1위 3.00 2위 3.00, 후보 1037)",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2892"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "POOL_SMALL"
+   },
+   "manual": "미판정(죽은 상수 — 소스 정의만, 사용처 0) · 구 owner 0x854cb0(39B EH 펑클릿, 같은 skel 969개)"
+  },
+  "0x9f2eda": {
+   "name": "DRIVE_RVA",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x9f2e70 off=0x6a skel 후보0 / head후보 0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2887"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_ALIGNED_WLOOSE_GAP",
+    "how": "C:CALLEE 75/77 (2위 24) size 83378->89052",
+    "new": "0xeab7ea",
+    "insn": "mov qword ptr [rbp + x(11B) -> mov qword ptr [rbp + x(11B)"
+   },
+   "new_aligned": "0xeab7ea",
+   "new_repin": null,
+   "manual": "HIGH · 엔진 FAIL → 정렬값: owner 0x9f2e70→0xeab780(콜리 투표 84·2위 25 · callee 449/452 · 문자열 218/248) +0x6a 동일 · ★프레임 0x17ff8→0x181d8 · 19B = 48c785c86d0100ffffffff 48c74518ffffffff → DRIVE_ORIG·shim 수정",
+   "new": "0xeab7ea"
+  },
+  "0x9f2eed": {
+   "name": "DRIVE_RESUME_RVA",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x9f2e70 off=0x7d skel 후보0 / head후보 0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2891"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_ALIGNED_WLOOSE",
+    "how": "C:CALLEE 75/77 (2위 24) size 83378->89052",
+    "new": "0xeab7fd",
+    "insn": "mov qword ptr [rbp + x(11B) -> mov qword ptr [rbp + x(11B)"
+   },
+   "new_aligned": "0xeab7fd",
+   "new_repin": null,
+   "manual": "HIGH · DRIVE+0x13 규칙 유지(신 mov qword [rbp+0x458],-1)",
+   "new": "0xeab7fd"
+  },
+  "0xf057b0": {
+   "name": "DEDUP_INS_RVA",
+   "kind": "MID_OWNER_UNIQUE",
+   "note": "12B 0후보 / owner 0xf05610->0x1030e00 본문검색 off 0x1a0->0x1a0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:3220"
+   ],
+   "sect_old": ".text",
+   "new": "0x1030fa0",
+   "sect_new": ".text",
+   "new_bytes": "4889c14d89c74989f0e8c233",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "MED(죽은 상수 — DEDUP_INS_PROLOGUE 불일치 확인 = 미설치) · AGREE owner+0x1a0"
+  },
+  "0x1173832": {
+   "name": "FORGE_CALLERS",
+   "kind": "MID_OWNER_UNIQUE",
+   "note": "12B 0후보 / owner 0x1173520->0x12352f0 off 0x312(동일오프셋 가정)",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:480"
+   ],
+   "sect_old": ".text",
+   "new": "0x1235602",
+   "sect_new": ".text",
+   "new_bytes": "dae2fe48897c2420488d15f2",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "MED(inert) · AGREE owner+0x312"
+  },
+  "0xef20b0": {
+   "name": "ENQ_RVA",
+   "kind": "MID_OWNER_UNIQUE",
+   "note": "12B 9후보 / owner 0xef1df0->0x110c500 본문검색 off 0x2c0->0x2c0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:565"
+   ],
+   "sect_old": ".text",
+   "new": "0x110c7c0",
+   "sect_new": ".text",
+   "new_bytes": "00000001b8000000000f42c8",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "MED(죽은 상수 — ENQ_PROLOGUE 불일치) · AGREE owner+0x2c0"
+  },
+  "0x1175220": {
+   "name": "INSERT_RVA",
+   "kind": "MID_OWNER_UNIQUE",
+   "note": "12B 0후보 / owner 0x11751b0->0x12da720 off 0x70(동일오프셋 가정)",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:451"
+   ],
+   "sect_old": ".text",
+   "new": "0x12da790",
+   "sect_new": ".text",
+   "new_bytes": "89442420488d153594450341",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "MED(죽은 상수 — INSERT_PROLOGUE 불일치) · AGREE owner+0x70"
+  },
+  "0x1b67d10": {
+   "name": "HPUSH_RVA",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1288"
+   ],
+   "sect_old": ".text",
+   "new": "0x19c12a0",
+   "sect_new": ".text",
+   "new_bytes": "5556574883ec60488d6c2460",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 STRONG 153B 동일·콜러 1/1·posdiff 변위 이동 0 · HPUSH_PROLOGUE 12B MATCH"
+  },
+  "0x140cc18": {
+   "name": "PUSH_RVA",
+   "kind": "MID_OWNER_CG_MULTI_caller",
+   "note": "12B 9후보 / owner 0x140c360->0x15571f0 본문검색 off 0x8b8->0x8b8",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:3281"
+   ],
+   "sect_old": ".text",
+   "new": "0x1557aa8",
+   "sect_new": ".text",
+   "new_bytes": "0000488b8d387b000048898d",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "WLOOSE"
+   },
+   "manual": "LOW(죽은 상수 — push 프로브 비활성) · AGREE CLONE_CHAMP 클론 owner+0x8b8"
+  },
+  "0x198cbf0": {
+   "name": "ATH_GET_SC_RVA",
+   "kind": "BYTES_UNIQUE(20B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:3676"
+   ],
+   "sect_old": ".text",
+   "new": "0x1fbc440",
+   "sect_new": ".text",
+   "new_bytes": "7048c74500feffffff4989d2",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "MED(죽은 상수 — SIM_PROBE_ON=false) · AGREE owner+0x10"
+  },
+  "0x1dba2c5": {
+   "name": "SRV_RVA",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x1db9940 off=0x985 skel 후보0 / head후보 0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:619"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "ALIGN_AMBIG 0.35/0.09"
+   },
+   "manual": "미판정(죽은 상수 — srv 훅 비활성 `let _ =`) · 구 값부터 명령 중간 · owner kind-a 핸들러 0x1db9940→0x1fe8160 정렬 replace 구간"
+  },
+  "0x1e08f00": {
+   "name": "CT_ARM_LO",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:4191"
+   ],
+   "sect_old": ".text",
+   "new": "0x1ef2530",
+   "sect_new": ".text",
+   "new_bytes": "48895130c3cccccccccccccc",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "manual": "LOW(죽은 상수 — ath_get 훅 비활성) · BYTES_UNIQUE 12B"
+  },
+  "0x174bd10": {
+   "name": "DROP_CHAMP_RVA",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1512"
+   ],
+   "sect_old": ".text",
+   "new": "0x1f6d5b0",
+   "sect_new": ".text",
+   "new_bytes": "004181397469636b0f85b200",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "manual": "LOW(죽은 상수 — SNAP_ON=false) · BYTES_UNIQUE owner+0x100"
+  },
+  "0x199bb30": {
+   "name": "ORACLE_RVA",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 9후보 / owner 0x199bb30->0x1feba80 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:3738"
+   ],
+   "sect_old": ".text",
+   "new": "0x1feba80",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH(킬스코어 데이터원) · 엔진 STRONG 콜러 16→17·callee 52/52·25157→25271B · 진입 12B 동일 · Game+0x1b40/0x1b48 사용 그대로(G_OFF 불변)"
+  },
+  "0x15c3b00": {
+   "name": "CT_ARM_HI",
+   "kind": "MID_OWNER_UNIQUE",
+   "note": "12B 0후보 / owner 0x15c39e0->0x2166340 본문검색 off 0x120->0x120",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:4192"
+   ],
+   "sect_old": ".text",
+   "new": "0x2166460",
+   "sect_new": ".text",
+   "new_bytes": "584889442428488d05b36df0",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "LOW(죽은 상수) · AGREE owner+0x120"
+  },
+  "0x167f750": {
+   "name": "SLOT_RVA",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:3929"
+   ],
+   "sect_old": ".text",
+   "new": "0x1c136f0",
+   "sect_new": ".text",
+   "new_bytes": "b685a00000008885f0000000",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "LOW(죽은 상수 — SIM_PROBE_ON=false) · AGREE"
+  },
+  "0x18f1a0e": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:192",
+   "kind": "BYTES_UNIQUE(20B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:192"
+   ],
+   "sect_old": ".text",
+   "new": "0x1a58fed",
+   "sect_new": ".text",
+   "new_bytes": "440f28942400040000440f28",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "ALIGN_AMBIG 0.19/0.00"
+   },
+   "new_repin": "0x12ab5aa",
+   "manual": "LOW(기록용 no-op · orig==fixed 7510 · 0.7.4 부터 이미 명령 중간이라 apply_one Err) · owner 0x18edfb0→0x1a568f0(콜리 투표 5) difflib 정렬 같은 movaps 명령 대응"
+  },
+  "0x20452e0": {
+   "name": "CTX_DROP_RVA",
+   "kind": "MID_OWNER_CG_MULTI",
+   "note": "12B 9후보 / owner 0x20452e0->0x27526d0 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1771"
+   ],
+   "sect_old": ".text",
+   "new": "0x27526d0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641545657534883",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 CLONE 후보 확정: 신 ARRIVE 의 +0x3ac·+0x610 두 호출이 이 함수(구 +0x3a7·+0x5c8 → 0x20452e0) · 계보 투표 7:4 · 886B ratio 1.0"
+  },
+  "0x2064140": {
+   "name": "WARN_RVA",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 458->458",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2340"
+   ],
+   "sect_old": ".text",
+   "new": "0x27e1370",
+   "sect_new": ".text",
+   "new_bytes": "5541565657534881ecb00000",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH(진단 — CONC_PROBE_ON=false) · 엔진 FN_UNIQUE 콜러 4/4 · WARN_PROLOGUE 13B MATCH"
+  },
+  "0x2073be0": {
+   "name": "REFRESH_RVA",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2477"
+   ],
+   "sect_old": ".text",
+   "new": "0x27f0dd0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 STRONG 8741B ratio 1.0 콜러 27/27 · 진입 12B 동일(러너 0x2138→0x2360 등 변위만)"
+  },
+  "0x2073d3e": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:98",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:98"
+   ],
+   "sect_old": ".text",
+   "new": "0x27f0f2e",
+   "sect_new": ".text",
+   "new_bytes": "4c0f44e248c7853002000000",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · dr_inline_a orig 4c0f44e2 MATCH · REFRESH+0x15e"
+  },
+  "0x207a8e0": {
+   "name": "CSEND_RVA",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 2677->2677",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1287"
+   ],
+   "sect_old": ".text",
+   "new": "0x27f7ad0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 FN_UNIQUE 2677B ratio 1.0 콜러 1/1 · 러너 꼬리 0x2174/0x217a/0x217f → 0x239c/0x23a2/0x23a8 · 패킷 크기 0x740→0x748 · CMD 태그 0x8000000000000014→…18"
+  },
+  "0x207b10c": {
+   "name": "PAGE_IMM_RVA",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2384"
+   ],
+   "sect_old": ".text",
+   "new": "0x27f82fc",
+   "sect_new": ".text",
+   "new_bytes": "0580bd38200000000f84b000",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "LOOSE_GAP"
+   },
+   "manual": "HIGH · PAGE_IMM imm 05 · CSEND+0x82c · ★PAGE_SIG `41 c6 86 7f 21 00 00`→`41 c6 86 a8 23 00 00`(R_STATE 이동) 소스 수정"
+  },
+  "0x207e690": {
+   "name": "CGATE_RVA",
+   "kind": "BYTES_UNIQUE(48B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1186"
+   ],
+   "sect_old": ".text",
+   "new": "0x27fb880",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 STRONG 1912B ratio 1.0 콜러 5/5 · 진입 12B 동일"
+  },
+  "0x207e886": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:103",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:103"
+   ],
+   "sect_old": ".text",
+   "new": "0x27fba76",
+   "sect_new": ".text",
+   "new_bytes": "4120c54489551c740f488d15",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · dr_inline_b orig 4120c5 MATCH · CGATE+0x1f6"
+  },
+  "0x207ed31": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:176",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:176"
+   ],
+   "sect_old": ".text",
+   "new": "0x27fbf21",
+   "sect_new": ".text",
+   "new_bytes": "75474885c0742c488d0cc517",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "LOOSE_GAP"
+   },
+   "manual": "HIGH · allow_dup_players orig 7547 MATCH · CGATE+0x6a1"
+  },
+  "0x207faf3": {
+   "name": "TAKE_RVA",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2382"
+   ],
+   "sect_old": ".text",
+   "new": "0x27fdcb3",
+   "sect_new": ".text",
+   "new_bytes": "14000000c685860500000148",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · TAKE_SIG c7 85 78 02 00 00 imm 0x14 MATCH"
+  },
+  "0x208f2a0": {
+   "name": "RUN_RVA",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 3726->3726",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:622"
+   ],
+   "sect_old": ".text",
+   "new": "0x280db30",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 FN_UNIQUE 3726B ratio 1.0 콜러 1/1 · imul 0x1e90 · mov [rax],0x1e 동일 · movabs 0x8000000000000014→0x8000000000000018(★CMD_TAG 소스 수정)"
+  },
+  "0x208f573": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:277",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:277"
+   ],
+   "sect_old": ".text",
+   "new": "0x280de03",
+   "sect_new": ".text",
+   "new_bytes": "745f4489add01f0000899d78",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "LOOSE_GAP"
+   },
+   "manual": "HIGH · collect_err_gate orig 745f MATCH · RUN+0x2d3"
+  },
+  "0x208f59d": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:272",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:272"
+   ],
+   "sect_old": ".text",
+   "new": "0x280de2d",
+   "sect_new": ".text",
+   "new_bytes": "75104c8bad301f00004d39f5",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "LOOSE_GAP"
+   },
+   "manual": "HIGH · collected_gate orig 7510 MATCH"
+  },
+  "0x208f5a9": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:265",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:265"
+   ],
+   "sect_old": ".text",
+   "new": "0x280de39",
+   "sect_new": ".text",
+   "new_bytes": "0f83690100004883bd801f00",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "LOOSE_GAP"
+   },
+   "manual": "HIGH · roster_count_gate orig 0f8369010000 MATCH(fixed jmp 유효)"
+  },
+  "0x208fce5": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:284",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:284"
+   ],
+   "sect_old": ".text",
+   "new": "0x280e575",
+   "sect_new": ".text",
+   "new_bytes": "0f84c1f9ffff41c1ec044181",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "LOOSE_GAP"
+   },
+   "manual": "HIGH · run_push_gate orig 0f84c1f9ffff MATCH"
+  },
+  "0x2090e10": {
+   "name": "COLLECT_RVA",
+   "kind": "BYTES_UNIQUE(48B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:3585"
+   ],
+   "sect_old": ".text",
+   "new": "0x280f820",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 STRONG 682B ratio 1.0 변위 이동 0"
+  },
+  "0x2095050": {
+   "name": "RPLY3_RVA",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 9후보 / owner 0x2095050->0x2813c60 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1748"
+   ],
+   "sect_old": ".text",
+   "new": "0x2813c60",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값. 콜러 0x20a5e00→0x2820ce0(RPLY2)·0x2d2b920→0x23b4020 2/2 1:1 · 29166→19553B(빌더 본문 일부가 LIVEB 쪽으로) · 진입 12B 동일 · 인자 계약(rcx out·rdx node[+0x230/+0x238]·r8 엔트리) 동일"
+  },
+  "0x20a5e00": {
+   "name": "RPLY2_RVA",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 1345->1345",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1682"
+   ],
+   "sect_old": ".text",
+   "new": "0x2820ce0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 FN_UNIQUE 1345B ratio 1.0 · 엔트리 0xa8/0xd9 사용 그대로"
+  },
+  "0x20a6670": {
+   "name": "ARRIVE_RVA",
+   "kind": "FN_HEAD_UNIQUE",
+   "note": "12B 2후보 / skel0/head유일 size 2193->2270",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2168",
+    "src/tfm2_comptest_unlock.rs:2884"
+   ],
+   "sect_old": ".text",
+   "new": "0x2821550",
+   "sect_new": ".text",
+   "new_bytes": "55415741564154565753b840",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 STRONG 콜러 1/1 callee 18/18 · ARRIVE_PROLOGUE 15B(mov eax,0x3d40) MATCH · 러너 0x50/0x1e70/0x1f10/0x1ff0 불변 · 꼬리 0x217x→0x23xx"
+  },
+  "0x20a6684": {
+   "name": "DELAY_RVA",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2879"
+   ],
+   "sect_old": ".text",
+   "new": "0x2821564",
+   "sect_new": ".text",
+   "new_bytes": "4829c4488dac248000000048",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · DELAY_ORIG 15B MATCH · ARRIVE+0x14"
+  },
+  "0x20a6693": {
+   "name": "DELAY_RESUME_RVA",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2882"
+   ],
+   "sect_old": ".text",
+   "new": "0x2821573",
+   "sect_new": ".text",
+   "new_bytes": "4889e34889ab303d000048c7",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · ARRIVE+0x23 mov rbx,rsp 동일"
+  },
+  "0x20a6e94": {
+   "name": "EPILOG_RVA",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2883"
+   ],
+   "sect_old": ".text",
+   "new": "0x2821dc8",
+   "sect_new": ".text",
+   "new_bytes": "31c0488da5c03c00005b5f5e",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · ARRIVE 에필로그 xor eax,eax; lea rsp,[rbp+0x3cc0] 동일(+0x824→+0x878) · shim 0x3cc0 유효"
+  },
+  "0x22862f0": {
+   "name": "RESULT_RVA",
+   "kind": "BYTES_UNIQUE(48B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1263"
+   ],
+   "sect_old": ".text",
+   "new": "0x307a1a0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH(진단) · 엔진 STRONG 540B ratio 1.0 · 요청 구조체 0x228~0x264 → +0x90"
+  },
+  "0x2287ae0": {
+   "name": "LIVEB_RVA",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 0 / mid:OWNER_NONE owner=0x2287ae0 off=0x0 skel 후보0 / head후보 0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1749"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "HIGH · 엔진 FAIL → 확정: 콜러 0x9cfd80→0xe88c20(콜리 21/21·문자열 9/9·콜러=씬빌더 0xe3d6e0) 의 유일 콜리 · callee 34/34 · 진입 12B 동일 · 4312→20736B(재시뮬 본문이 인라인) · 앞부분 `mov rdi,r8; …; lea rdx,[r8+0x2a88]; call CLONE_CHAMP; mov r14,[rdi+0x2e8]` = 구와 같은 꼴 → ★LIVE_SEED_OFF 0x258→0x2e8",
+   "new": "0x307bd20"
+  },
+  "0x218aca7": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:110",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x21895e0 off=0x16c7 skel 후보0 / head후보 0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:110"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "ALIGN_AMBIG 0.33/0.05"
+   },
+   "new_repin": null,
+   "manual": "HIGH · 엔진 FAIL → 확정: dr_inline_d 문맥 14B `cmovb rax,r13; xor r15d,r15d; cmp r14d,r12d; cmove r15,rax` 구·신 전역 1히트 · orig 4c0f44f8 MATCH",
+   "new": "0x290fd15"
+  },
+  "0x218ace7": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:221",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:221"
+   ],
+   "sect_old": ".text",
+   "new": "0x290fd55",
+   "sect_new": ".text",
+   "new_bytes": "4883ff0ab838000000b93200",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "ALIGN_AMBIG 0.33/0.05"
+   },
+   "manual": "HIGH · btn5v5_warn_text orig 4883ff0ab8380000 MATCH · 12B 구·신 전역 1히트 · 패널 0x21895e0→0x290e500(콜리 투표 37·2위 21 · 38377→57907B)"
+  },
+  "0x218b081": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:123",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:123"
+   ],
+   "sect_old": ".text",
+   "new": "0x2910065",
+   "sect_new": ".text",
+   "new_bytes": "20c14883fb0a0fb6f9b80100",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "ALIGN_AMBIG 0.33/0.05"
+   },
+   "manual": "HIGH · panel_btn_daily_gate orig 20c1 MATCH · 15B 문맥 구·신 1히트"
+  },
+  "0x218b083": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:212",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:212"
+   ],
+   "sect_old": ".text",
+   "new": "0x2910067",
+   "sect_new": ".text",
+   "new_bytes": "4883fb0a0fb6f9b801000000",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "ALIGN_AMBIG 0.33/0.05"
+   },
+   "manual": "HIGH · btn5v5_roster_min_a orig 4883fb0a0fb6f9b8 MATCH"
+  },
+  "0x21957e0": {
+   "name": "CT_CLIENT_HI",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x21957d0 off=0x10 skel 후보0 / head후보 0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:463"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "POOL_SMALL"
+   },
+   "manual": "미판정(죽은 상수·inert 범위 상한 — insert_detour 미설치) · 구 owner 0x21957d0(224B) 신 skel/head 짝 없음"
+  },
+  "0x21cd830": {
+   "name": "CLONE_CHAMP_RVA",
+   "kind": "MID_OWNER_CG_MULTI",
+   "note": "12B 9후보 / owner 0x21cd830->0x24a5ba0 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1511"
+   ],
+   "sect_old": ".text",
+   "new": "0x24a5ba0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 CLONE 후보 확정: 계보 투표 10:1 · 신 LIVEB 0x307bd20 이 `lea rdx,[r8+0x2a88]; call 0x24a5ba0`(구 `[r8+0x2518]; call 0x21cd830`)"
+  },
+  "0x27741e0": {
+   "name": "CT_REGION_LO",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 9후보 / owner 0x27741e0->0x2c4df70 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:460"
+   ],
+   "sect_old": ".text",
+   "new": "0x2c4df70",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 STRONG 서버 대핸들러 189852→198855B · callee 1991/2023 · 문자열 204/227 · 콜러 1/1"
+  },
+  "0x2786405": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:147",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x27741e0->0x2c4df70 off 0x12225(동일오프셋 가정)",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:147"
+   ],
+   "sect_old": ".text",
+   "new": "0x2c6217d",
+   "sect_new": ".text",
+   "new_bytes": "08c34584ff0f84f529000084",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_WMNEM",
+    "repin": "0x2c60195",
+    "new": "0x2c6217d",
+    "insn": "cmp qword ptr [rax + x(8B) -> cmp qword ptr [rax + x(8B)",
+    "repin_note": "12B 0후보 / owner 0x27741e0->0x2c4df70 off 0x12225(동일오프셋 가정)"
+   },
+   "new_aligned": "0x2c6217d",
+   "new_repin": "0x2c60195",
+   "manual": "HIGH · ★엔진 0x2c60195 오답 · 정렬값 정답: `48 83 b8 60 02 00 00 04 0f 86`(구 +0x1d0 → 신 +0x260) 전역 1히트 0x2c62176 +7 · 뒤 jbe; mov byte [rsp+0x20],1 동형 · orig 04 MATCH"
+  },
+  "0x278a1a3": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:137",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x27741e0->0x2c4df70 off 0x15fc3(동일오프셋 가정)",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:137"
+   ],
+   "sect_old": ".text",
+   "new": "0x2c659cf",
+   "sect_new": ".text",
+   "new_bytes": "10f30f7f8570cc0300660f11",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_WMNEM",
+    "repin": "0x2c63f33",
+    "new": "0x2c659cf",
+    "insn": "cmp rax, (4B) -> cmp rax, (4B)",
+    "repin_note": "12B 0후보 / owner 0x27741e0->0x2c4df70 off 0x15fc3(동일오프셋 가정)"
+   },
+   "new_aligned": "0x2c659cf",
+   "new_repin": "0x2c63f33",
+   "manual": "HIGH · ★엔진 0x2c63f33 오답 · 정렬값 정답: `mov rax,[rbx+0x260]; cmp rax,4` 전역 1히트 · 핸들러 cmp rax,4 12개 중 서수 2(구 2/12) · 뒤 jbe; mov byte [rbp+..],1; mov ecx,1; mov edx,1 동형 · orig 04 MATCH"
+  },
+  "0x278e488": {
+   "name": "PATCHES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x27741e0->0x2c4df70 off 0x1a2a8(동일오프셋 가정)",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:78"
+   ],
+   "sect_old": ".text",
+   "new": "0x2c6aee7",
+   "sect_new": ".text",
+   "new_bytes": "af90050000488b85388e0500",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_WLOOSE",
+    "repin": "0x2c68218",
+    "new": "0x2c6aee7",
+    "insn": "sub rax, (4B) -> sub rax, (4B)",
+    "repin_note": "12B 0후보 / owner 0x27741e0->0x2c4df70 off 0x1a2a8(동일오프셋 가정)"
+   },
+   "new_aligned": "0x2c6aee7",
+   "new_repin": "0x2c68218",
+   "manual": "HIGH · ★엔진 0x2c68218 오답(DISAGREE) · 정렬값 정답: `48 8b 82 68 07 00 00 48 83 e8 05` 전역 1히트 0x2c6aedd +10 · orig 05 MATCH"
+  },
+  "0x27a277c": {
+   "name": "CT_REGION_HI",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:461"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "HIGH(inert 범위 상한) · 신 핸들러 .pdata (0x2c4df70, 0x2c7e837) 끝 · 다음 함수 0x2c7e840",
+   "new": "0x2c7e837"
+  },
+  "0x27d4390": {
+   "name": "SREG_RVA",
+   "kind": "BYTES_UNIQUE(64B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1187"
+   ],
+   "sect_old": ".text",
+   "new": "0x2cb2c10",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 STRONG 1395B ratio 1.0"
+  },
+  "0x27d4757": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:251",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:251"
+   ],
+   "sect_old": ".text",
+   "new": "0x2cb2fd7",
+   "sect_new": ".text",
+   "new_bytes": "4801db4889d8b3024839c20f",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · server_roster_min orig 4801db MATCH · SREG+0x3c7"
+  },
+  "0x27d47f5": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:171",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:171"
+   ],
+   "sect_old": ".text",
+   "new": "0x2cb3075",
+   "sect_new": ".text",
+   "new_bytes": "0f85d40000004889d848b9c5",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "LOOSE_GAP"
+   },
+   "manual": "HIGH · server_dedup_real orig 0f85d4000000 MATCH · SREG+0x465"
+  },
+  "0x27e35c0": {
+   "name": "ITEMCONV_RVA",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 0 / mid:OWNER_NONE owner=0x27e35c0 off=0x0 skel 후보0 / head후보 0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:3488"
+   ],
+   "sect_old": ".text",
+   "manual": "★미판정(ABI 변경 — 재설계 필요) · 구 ITEMCONV(슬롯 배열 일괄 카테고리→id 변환, rcx=슬롯 stride 0x30·rdx=개수·r8=out Vec 배열 stride 0x18) 가 0.8.0b 에서 호출자 0x2caed00 안으로 인라인, 선수 1명 단위 헬퍼 0x18b5230(a1 아이템표·a2 개수·a3=out Vec 1개·a4 카테고리 바이트·a5 길이)를 루프에서 4곳 호출 · 같은 ABI 의 대체 함수 없음. 구 주소의 신 바이트 = 함수 중간(프롤로그 불일치) → 훅 미설치(안전). 영향 기능 = comptest_items.cfg 슬롯별 아이템 지정 주입(comp_test 아이템 오버라이드)"
+  },
+  "0x281f050": {
+   "name": "SIMBODY_RVA",
+   "kind": "MID_OWNER_UNIQUE",
+   "note": "12B 0후보 / owner 0x281ef70->0x2ceb950 off 0xe0(동일오프셋 가정)",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:789"
+   ],
+   "sect_old": ".text",
+   "new": "0x2ceba30",
+   "sect_new": ".text",
+   "new_bytes": "08488b4008488d1504768e01",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "LOW(죽은 상수 — CONC_PROBE_ON=false) · AGREE owner+0xe0"
+  },
+  "0x2e17150": {
+   "name": "MFORGE_RVA",
+   "kind": "MID_OWNER_UNIQUE",
+   "note": "12B 0후보 / owner 0x2e16980->0x34f3450 본문검색 off 0x7d0->0x7d0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1234"
+   ],
+   "sect_old": ".text",
+   "new": "0x34f3c20",
+   "sect_new": ".text",
+   "new_bytes": "4728488d8d30020000e8e2e1",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "LOW(죽은 상수 — CONC_PROBE_ON=false) · AGREE owner+0x7d0"
+  },
+  "0x2fa8c10": {
+   "name": "CTX_CLONE_RVA",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 4421->4421",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:1770"
+   ],
+   "sect_old": ".text",
+   "new": "0x349ac30",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 FN_UNIQUE 4421B ratio 1.0 · 즉값 동일"
+  },
+  "0x2703b84": {
+   "name": "CT_CLIENT_LO",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x2702ba0 off=0xfe4 skel 후보0 / head후보 0",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:462"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_ALIGNED_EXACT",
+    "how": "C:CALLEE 20/25 (2위 10) size 14261->14961",
+    "new": "0x253eb82",
+    "insn": "inc r(3B) -> inc r(3B)"
+   },
+   "new_aligned": "0x253eb82",
+   "new_repin": null,
+   "manual": "MED(죽은 상수·inert — insert_detour 미설치) · 정렬값(FAIL_ALIGNED_EXACT)",
+   "new": "0x253eb82"
+  },
+  "0x35a5590": {
+   "name": "RUST_ALLOC_RVA",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:3945"
+   ],
+   "sect_old": ".text",
+   "new": "0x3ae5ef0",
+   "sect_new": ".text",
+   "new_bytes": "55415741565657534881ec48",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 STRONG 927B"
+  },
+  "0x366b180": {
+   "name": "ALLOC_RVA",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 60->60",
+   "locs": [
+    "src/ui_inject.rs:40"
+   ],
+   "sect_old": ".text",
+   "new": "0x3babbf0",
+   "sect_new": ".text",
+   "new_bytes": "5556574883ec20488d6c2420",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진 FN_UNIQUE 60B skel 유일"
+  },
+  "0x423d244": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:2354",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2354"
+   ],
+   "sect_old": ".rdata",
+   "new": "0x4835b9b",
+   "sect_new": ".rdata",
+   "new_bytes": "696f6e2876c00c293a3a636f",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "manual": "LOW(진단 라벨·.rdata · 원래부터 엉뚱한 문자열 조각) · 같은 32B 추적"
+  },
+  "0x423d27c": {
+   "name": "INLINE@src/tfm2_comptest_unlock.rs:2355",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2355"
+   ],
+   "sect_old": ".rdata",
+   "new": "0x4835bd3",
+   "sect_new": ".rdata",
+   "new_bytes": "3a64616d6167655f73686172",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "manual": "LOW(진단 라벨·.rdata) · 같은 32B 추적"
+  },
+  "0x42895f0": {
+   "name": "RUNNER_VT_RVA",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/tfm2_comptest_unlock.rs:2165"
+   ],
+   "sect_old": ".rdata",
+   "new_repin": null,
+   "manual": "HIGH(runner_of 타입 판정) · 엔진 FAIL → .rdata 확정: [drop, size, 0x10, f, f, self-0x48] 패턴 전역 유일(구 1=신 1) · size 0x2180→0x23b0 · drop 0x24e4370(구 0x220e290 cand 1위) · 참조 ctor 0x24fa8d3 유일",
+   "new": "0x4893568"
+  }
+ },
+ "tfm2_elemental_serpen": {
+  "0x1fedb0": {
+   "name": "UIPARSER_RVA",
+   "kind": "BYTES_UNIQUE(48B)",
+   "note": "",
+   "locs": [
+    "src/lib.rs:626"
+   ],
+   "sect_old": ".text",
+   "new": "0x1f0020",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값(BYTES_UNIQUE 48B·STRONG) 채택. skel 동일·3084B 동일, 콜러 5=5, callee 10/10, 진입 12B 구=신. USE_UILOADER_HOOK=false 라 현행 빌드 미사용"
+  },
+  "0x3b4100": {
+   "name": "UILOADER_RVA",
+   "kind": "MID_OWNER_CG_MULTI",
+   "note": "12B 9후보 / owner 0x3b4100->0x3bfc60 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/lib.rs:625"
+   ],
+   "sect_old": ".text",
+   "new": "0xc96080",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "new_repin": "0x3bfc60",
+   "manual": "MED(미사용 경로) · 엔진값 0x3bfc60 정정. 구 0x3b4100(441B·콜러 280) 이 신에서 같은 skel 두 사본으로 갈렸다: 0x3bfc60(콜러 277·news/log/tutorial 레이아웃) · 0xc96080(콜러 56·new_game/main_button/ingame/room 레이아웃). 소스 주석의 확정법(\"asset/base/ui/layout/ingame\"·\"…/main\" LEA 직후 콜)이 신에서 0xc96080 13+22회 / 0x3bfc60 1회(구 0x3b4100 14+21). 콜러 계보 투표는 0x3bfc60 155:12 라 갈림 — serpen 이 보는 ingame 레이아웃 기준으로 0xc96080. USE_UILOADER_HOOK=false 라 현행 빌드 무영향. ※comptest LOADER_RVA(같은 구값) 도 같은 판단 필요"
+  },
+  "0x995be0": {
+   "name": "LAUNCHER_RET_A",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x988490 off=0xd750 skel 후보0 / head후보 0",
+   "locs": [
+    "src/lib.rs:511"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_ALIGNED_WLOOSE_GAP",
+    "how": "C:CALLEE 105/108 (2위 28) size 99491->103196",
+    "new": "0xe4b930",
+    "insn": "nop (1B) -> nop (1B)"
+   },
+   "new_aligned": "0xe4b930",
+   "new_repin": null,
+   "manual": "HIGH · 정렬값 채택(엔진 FAIL). LAUNCHER 콜사이트 전수 10↔10, 씬빌더 0x988490→0xe3d6e0(콜러 1/1·콜리 투표 115 2위 29·callee 371/389) 첫 콜사이트 0xe4b92b(+0xe24b)+5. E8 타깃 = 0x1ff3220(LAUNCHER) 확인. 셋업 lea rcx/mov edx/mov r8/xor r9d 동형",
+   "new": "0xe4b930"
+  },
+  "0x99a3e8": {
+   "name": "LAUNCHER_RET_B",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x988490 off=0x11f58 skel 후보0 / head후보 0",
+   "locs": [
+    "src/lib.rs:513"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_ALIGNED_WMNEM",
+    "how": "C:CALLEE 105/108 (2위 28) size 99491->103196",
+    "new": "0xe50506",
+    "insn": "nop (1B) -> nop (1B)"
+   },
+   "new_aligned": "0xe50506",
+   "new_repin": null,
+   "manual": "HIGH · 정렬값 채택(엔진 FAIL). 같은 씬빌더 두 번째 콜사이트 0xe50501(+0x12e21)+5, E8 타깃 0x1ff3220. A/B 순서 유지(+0xe24b < +0x12e21)",
+   "new": "0xe50506"
+  },
+  "0xb84490": {
+   "name": "SPAWN_HOOKS",
+   "kind": "FN_HEAD_UNIQUE",
+   "note": "12B 9후보 / skel0/head유일 size 2597->2382",
+   "locs": [
+    "src/lib.rs:490"
+   ],
+   "sect_old": ".text",
+   "new": "0x861130",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값(FN_HEAD_UNIQUE·STRONG) 채택. 스폰 클로저 3사본(0x861130·0x861e70·0x862bb0) 중 진입 `[rcx+0x28]`+`[rcx+0x30]` 형은 0x861130 유일. 패닉 Location data.rs:9854:51/9859:38 → 신 10563:51/10568:38(열 번호·줄 간격 동일). 래퍼 0xba51e0→0xdc3cd0. SPAWN_HOOKS[1]"
+  },
+  "0xb85330": {
+   "name": "SPAWN_HOOKS",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 2 / mid:OWNER_NONE owner=0xb85330 off=0x0 skel 후보0 / head후보 2",
+   "locs": [
+    "src/lib.rs:490"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "HIGH · 엔진 FAIL → 확정. 진입 `[rcx+0x28]` 단독 형 후보 0x861e70·0x862bb0(둘 다 구와 같은 꼴, 명령열 차이 = 스택 슬롯·Location 뿐) 중 Location data.rs:10311:55/10317:40 → 0x861e70 = 11109:55/11115:40(열 55/40·6줄 간격 동일), 0x862bb0 = 6722:51/6727:36(새 스폰 지점). 래퍼 0xba5500(367B)→0xdc4010(383B) 바이트 형 동일. SPAWN_HOOKS[0]. ※0x862bb0 은 0.8.0 에 새로 생긴 세 번째 sim 스레드 스폰(훅 안 함 · LIVE_TID 진단용이라 무해)",
+   "new": "0x861e70"
+  },
+  "0xd24e80": {
+   "name": "RENDER_STEP_RVA",
+   "kind": "BYTES_UNIQUE(64B)",
+   "note": "",
+   "locs": [
+    "src/lib.rs:928"
+   ],
+   "sect_old": ".text",
+   "new": "0x98bcb0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값(BYTES_UNIQUE 64B·STRONG) 채택. 4634→4671B 정렬 0.980, 콜러 9→10(계보 4/4), callee 14/14, 문자열 3/4, 진입 12B 구=신. VIEW_TICK_REL `[r15+0x290]`→`[r15+0x2d0]` 6/6(예보 Δ+0x40 = game_view 앞부분 이동) → 소스 수정"
+  },
+  "0x1be5aa0": {
+   "name": "SERPEN_RVA",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 0 / mid:OWNER_NONE owner=0x1be5aa0 off=0x0 skel 후보0 / head후보 0",
+   "locs": [
+    "src/lib.rs:39"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "HIGH · 엔진 FAIL → 확정. 콜러 0x1bd7630→0x1c9c9f0(콜리 79/99·크기 29146→29149·투표 28 2위 8)의 kind 디스패치 콜 열에서 `cmp [rax+0xc8],2` 형(구 `[rax+0x68],2`) = 0x1b63c70 유일(kind 3/4/f·d·e·b·4·9·7·c·a 형제 1:1, 구 kind6 형제는 사라짐). 3019→3265B, 진입 12B 구=신, ABI(rcx·rdx=ops·r9·a5·a6) 동일, `call [rbx+0x208]` 리졸버 슬롯 불변",
+   "new": "0x1b63c70"
+  },
+  "0x19e46d0": {
+   "name": "DMGB_RVA",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 9후보 / owner 0x19e46d0->0x1b66ac0 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/lib.rs:1953"
+   ],
+   "sect_old": ".text",
+   "new": "0x1b66ac0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값(MID_OWNER_CG_NONE·STRONG) 채택. 4484→5876B(1.31), 콜러 21→23(계보 14/14), callee 7/7, 진입 12B 구=신, r8=World(`call [r9+0x208](r8,..)`) 유지. ★ABI 변경: 12→**13인자**(콜러 `mov [rsp+0x60],..` · 본문 [rbp+0x210] 13회) → 소스 DmgBFn·dmgb_detour 13인자로 수정"
+  },
+  "0x1be1110": {
+   "name": "DMGA_RVA",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 0 | cg 판별실패 (1위 6.97 2위 6.93, 후보 2) (caller제한 2->2) / mid:OWNER_NONE owner=0x1be1110 off=0x0 skel 후보0 / head후보 0 | cg 판별실패 (1위 6.97 2위 6.93, 후보 2) (caller제한 2->2)",
+   "locs": [
+    "src/lib.rs:1950"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "HIGH · 엔진 FAIL → 확정. 전 exe 에서 `mov qword [reg+rcx*8+X],0xb4`(피해 윈도우 180틱) 기록 사이트 = 구 0x1be135f(DMGA) / 신 0x1ca5ec9(0x1ca5de0) 각 1곳. kind `cmp 0xf/3` 분기·[r8]/[r8+8]/[r8+0x10] 공격자 정보·엔티티 id 대조·6갈래 점프표·이벤트 lock add 가 같은 순서. 1537→879B: 실드 흡수 루프(p7==0)·HP 감산이 0x1c9aca0·0x1c99c20 으로 아웃라인. 스택 인자 a5~a9 = 구와 같은 역할(p6=피해). 콜러 4→7(DMGB 신 0x1b66ac0·0x214a8b0 포함). ★프롤로그 변경 `41 56 56 57 53 48 83 EC 58 48 89 CE` → 소스 DMGA_PROLOGUE 수정(안 하면 「prologue mismatch — 미설치」= 장로 처형 증폭 전멸)",
+   "new": "0x1ca5de0"
+  },
+  "0x19a3370": {
+   "name": "LAUNCHER_RVA",
+   "kind": "FN_HEAD_UNIQUE",
+   "note": "12B 9후보 / skel0/head유일 size 3134->3408",
+   "locs": [
+    "src/lib.rs:502"
+   ],
+   "sect_old": ".text",
+   "new": "0x1ff3220",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값(FN_HEAD_UNIQUE·STRONG) 채택. 3134→3408B 정렬 0.971, 콜러 9=9, callee 19/19, 콜사이트 10↔10 owner 1:1, 진입 12B 구=신, 스택 인자 a5~a8 동일, Game+0x1b40 provider 기록 그대로, World 할당 0x14ac0→0x14bd0"
+  },
+  "0x19a4aa0": {
+   "name": "RUNNER_CTOR_RVA",
+   "kind": "FN_HEAD_UNIQUE",
+   "note": "12B 9후보 / skel0/head유일 size 2372->2645",
+   "locs": [
+    "src/lib.rs:955"
+   ],
+   "sect_old": ".text",
+   "new": "0x1ff4a60",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값(FN_HEAD_UNIQUE·STRONG) 채택. 2372→2645B 정렬 0.963, 콜러 5=5, callee 10/10, 진입 12B 구=신, `mov [rsi+0x1b40],rax` 1=1(GAME_PROVIDER_OFF 불변), World 크기 0x14bd0"
+  },
+  "0x1c1ca30": {
+   "name": "MOBATICK_RVA",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 0 / mid:OWNER_NONE owner=0x1c1ca30 off=0x0 skel 후보0 / head후보 0",
+   "locs": [
+    "src/lib.rs:416"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "HIGH · 엔진 FAIL → 확정(분석 문서 §4 값과 같음). \"game_core::simulation::game\" LEA 함수가 구·신 각 유일(0x1c1ca30 / 0x1ba2ab0). 콜리 투표 42(2위 0x1bc1e50 20·0x1bdce00 18 = 같은 trait 의 다른 게임모드 tick, vtable -3/-2/-1/+1 슬롯이 서로 공유하고 0x1ba2ab0 과 다름). callee 201/203·문자열 28/30. vtable 2표(0x479de10·0x483ef40) 같은 슬롯 0, 이웃 슬롯 GM 사상 5/5 일치. World 고대역 disp 85종 건수 79/85 가 Δ+0xd0 로 정확히 일치. 49649→53800B, 진입 12B 구=신",
+   "new": "0x1ba2ab0"
+  },
+  "0x1d9e400": {
+   "name": "ARG_STR_RVA",
+   "kind": "MID_OWNER_CG_MULTI",
+   "note": "12B 9후보 / owner 0x1d9e400->0x1cf7cd0 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/lib.rs:2688"
+   ],
+   "sect_old": ".text",
+   "new": "0x2ecc820",
+   "sect_new": ".text",
+   "new_bytes": "55415741565657534881ec88",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "new_repin": "0x1cf7cd0",
+   "manual": "HIGH · 엔진값 0x1cf7cd0 정정(CLONE). 구 0x1d9e400(359B·콜러 219) 이 신에서 같은 skel 세 사본(0x1cf7cd0 콜러 121 · 0x2ecc820 107 · 0xa5c1f0 1)으로 갈림. 소스 확정법 \"Stats\" LEA 직후 콜 = 구 0x2402615→0x1d9e400 / 신 0x30f4f0e→0x2ecc820 각 1곳(owner 0x23fbb40→0x30ee1d0 · callee 110/116 · 문자열 211/263). 훅 게이트가 r8==\"Stats\"·r9==5 이므로 이 콜이 타는 사본이 정답. 진입 15B 구=신(재배치 로직 무수정)"
+  },
+  "0x209b82a": {
+   "name": "LAUNCHER_RET_D",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x2095050->0x2813c60 off 0x67da(동일오프셋 가정)",
+   "locs": [
+    "src/lib.rs:526"
+   ],
+   "sect_old": ".text",
+   "new": "0x2817edd",
+   "sect_new": ".text",
+   "new_bytes": "70440f29a42480000000440f",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "NO_ALIGN",
+    "how": "REPIN",
+    "nown": "0x281a410",
+    "st": "NO_ALIGN"
+   },
+   "new_repin": "0x281a43a",
+   "manual": "HIGH · 엔진값 0x281a43a 정정(−5 = 44 0f 29 6c 24, call 아님). comptest 재생 빌더 RPLY3 0x2095050→0x2813c60(콜러 0x20a5e00→0x2820ce0·0x2d2b920→0x23b4020 둘 다 1:1) 의 유일한 LAUNCHER 콜사이트 0x2817ed8+5, E8 타깃 0x1ff3220. 앞 셋업 lea rcx,[rbp+0x7a80]/movzx edx/mov r8/xor r9d 동형"
+  },
+  "0x2d70c9f": {
+   "name": "LAUNCHER_RET_C",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x2d70330 off=0x96f skel 후보0 / head후보 0",
+   "locs": [
+    "src/lib.rs:518"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "ALIGN_AMBIG 0.08/0.05"
+   },
+   "new_repin": null,
+   "manual": "MED-HIGH · 엔진 FAIL_OWNER → 확정. 구 일시정지 메뉴 리플레이 핸들러 0x2d70330(콜러 0·vtable 0x430e2a0) ↔ 신 0x23fd640(vtable 0x487e970 · 앞뒤 슬롯 꼴 -6/-5·-1·0/1·+5~7 동일 · 역투표 1위). 신 핸들러는 LAUNCHER 를 직접 부르지 않고 새 아웃라인 헬퍼 0x260d6d0(재생 Game 빌더) 를 부르고, 그 안 유일 콜사이트 0x260dec4+5 → 0x1ff3220. ⚠같은 헬퍼를 0.8.0 신규 [broadcast] 중계 경로 0xe868f0(←클라이언트 틱 0xeab780, 문자열 \"[broadcast] 경기 러너를 만들 수 없음 — 중계 종료\") 도 부른다(param6=1). 중계도 화면 재생으로 보여 화이트리스트에 들어가는 게 맞다고 판단(추정) — 인게임 확인 필요",
+   "new": "0x260dec9"
+  },
+  "0x238b840": {
+   "name": "KEYRES_RVA",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 9후보 / owner 0x238b840->0x2f1d7a0 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/lib.rs:2145"
+   ],
+   "sect_old": ".text",
+   "new": "0x2f1d7a0",
+   "sect_new": ".text",
+   "new_bytes": "5556574883ec70488d6c2470",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값(MID_OWNER_CG_NONE·STRONG) 채택. 문자열 15/15(aseprite_resources/champions·nexus_hp_bg …), 콜러 10=10(계보 7/7), callee 7/8, 진입 12B = KEYRES_PROLOGUE 그대로, 프레임 0x70 동일. 810→1110B = 앞에 \"witch_toad\"/\"witch_cracked\" 효과 검사(새 챔피언 변신 스킨) 추가. ABI(rcx=out String, rdx=엔티티) 불변. 예보 Δ+0xa0 = 뷰 엔티티 필드(소스 미사용)"
+  },
+  "0x366b180": {
+   "name": "UIALLOC_RVA",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 60->60",
+   "locs": [
+    "src/lib.rs:633"
+   ],
+   "sect_old": ".text",
+   "new": "0x3babbf0",
+   "sect_new": ".text",
+   "new_bytes": "5556574883ec20488d6c2420",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값(FN_UNIQUE) 채택. skel·60B 동일(신 skel 유일), 진입 12B 구=신. 현행 빌드 미사용(USE_UILOADER_HOOK=false)"
+  }
+ }
+}

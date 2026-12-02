@@ -53,6 +53,24 @@ main:match_ui {
       }
     }
 
+    #broadcast_skip:color_icon_button {
+      @"asset/base/style/main#secondary_button";
+      x: 15px;
+      y: 5px;
+      width: 285px;
+      height: 40px;
+
+      visible: false;
+
+      text: {
+        font: "asset/base/font/set/bold";
+        text: "#asset/base/text/ui?broadcast.skip_banpick";
+        align_x: Center;
+        align_y: Center;
+        size: 14;
+      }
+    }
+
     #bp_settings:color_icon_button {
       @"asset/base/style/main#tertiary_button";
       anchor_x: 1;

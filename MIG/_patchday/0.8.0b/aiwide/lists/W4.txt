@@ -1,0 +1,256 @@
+EDITED 0x11cda80->0xf73280 action_score.rs 3153B->12851B jcc 25->239 | imm cmp 0x1000000 0->3; imm cmp 0x15 0->1; imm cmp 0x28 1->2; imm cmp 0x3 0->4; imm cmp 0x3c 0->1; imm cmp 0x4 0->1; imm cmp 0x5 0->1; imm cmp 0x50 1->2; imm cmp 0x7531 0->1; imm cmp 0xa 0->1; imm cmp 0xa0 0->3; imm cmp 0xc6 0->1; imm cmp 0xc7 0->1; imm cmp 0xf 0->4; imm cmp 0xffffff 0->3; imm cmp 0
+EDITED 0x11cef10->0xf76cb0 action_score.rs 12646B->4659B jcc 269->122 | imm cmp 0x3 3->2; imm cmp 0x4 8->2; imm cmp 0x5 3->1; imm cmp 0x64 6->0; imm cmp 0xf 4->3; x 2f68702028eb949c20eab080ecb99829 1->0; x 6167652a68705f76616c75652f687020 1->0; x 656e656d793a20746f74616c5f64616d 1->0; x 656e656d793a20eab491ec97adec9cbc 1->0; x 656e656d793a20eb9494ebb284ed9484 1->0; x 65
+EDITED 0x11d86e0->0xf81400 action_score.rs 13426B->13760B jcc 230->226 | imm cmp 0x1d 2->6; imm op 0x38 3->0; imm op 0xe0 1->0; imm op 0xc 0->3; imm op 0x1d 0->1; imm op 0x40 0->1; imm op 0x100 0->1; imm op 0x3e80 0->4; imm op 0x7d00 0->4; imm op 0x20c49ba5e353f7d 0->1; imm op 0xa3d70a3d70a3d70b 0->1; layout  0->0; vcall- +158 1->0; vcall- +70 1->0; vcall- +c0 1->0; vcal
+EDITED 0x103bbf0->0x1181dd0 ai_utils.rs 870B->867B jcc 25->25 | imm cmp 0x4 1->2; imm cmp 0x5 1->0
+EDITED 0x11c9230->0xf6e960 buff_value.rs 1487B->1292B jcc 32->40 | imm cmp 0xf 0->1; imm op 0x210 1->0; vcall+ +1b0 0->1; vcall+ +208 0->1; calls {}->{64: 1} 0->0; 공통:E eff-helper 0->3
+EDITED 0x1059130->0x10a9100 hit_window.rs 1231B->2372B jcc 18->41 | imm op 0x20c49ba5e353f7cf 4->9; calls {}->{292: 2, 47: 1} 0->0
+EDITED 0x10c19c0->0x103a520 item_purchase.rs 336B->234B jcc 5->5 | calls {-1: 1}->{} 0->0
+EDITED 0x10afac0->0x1287520 kit_ledger.rs 719B->719B jcc 15->15 | 
+EDITED 0x10aff20->0x1287980 kit_ledger.rs 817B->817B jcc 14->14 | 
+EDITED 0x10b0480->0x1287ee0 kit_ledger.rs 872B->872B jcc 14->14 | 
+EDITED 0x10d6370->0x10b6df0 observe.rs 17616B->17774B jcc 315->332 | imm cmp 0x3 3->4; imm cmp 0x5 5->7; imm cmp 0xfffffffffffffffd 1->2; imm op 0x28 1->0; imm op 0xb0 1->0; imm op 0x100 5->0; imm op 0x2990 1->0; imm op 0x2a18 1->0; imm op 0x2a28 2->0; imm op 0x2a30 2->0; imm op 0x2a38 2->0; imm op 0x2c80 1->0; imm op 0x2c88 1->0; imm op 0x2c90 1->0; imm op 0x2e38 1-
+EDITED 0x11a0d70->0x12bacf0 position_eval.rs 42254B->42881B jcc 795->818 | imm cmp 0xb8 2->3; imm cmp 0xfffffffffffffffb 1->0; imm cmp 0xfffffffffffffffc 0->1; imm op 0x20 1->0; imm op 0x70 1->0; imm op 0x78 1->0; imm op 0x88 1->0; imm op 0x90 1->0; imm op 0x340 1->0; imm op 0x350 1->0; imm op 0x530 2->0; imm op 0x6d60 1->0; imm op 0x18 0->2; imm op 0x28 0->1; imm op 0x58 
+EDITED 0x11acd30->0x12c6f40 position_eval.rs 1958B->1533B jcc 34->28 | imm op 0x210 2->1; imm op 0x8 2->1; imm op 0xa3d70a3d70a3d70b 1->4; calls {382: 1, 2874: 1, 64: 1, -1: 1}->{} 0->0
+EDITED 0x11ad540->0x12c7540 position_eval.rs 5830B->5833B jcc 103->103 | 
+EDITED 0x1037f10->0x117dbf0 tower_discipline.rs 3214B->3286B jcc 57->65 | imm op 0xc 0->2; calls {}->{107: 2} 0->0
+SHIFTED 0xfcb310->0x103efe0 abstract_input.rs 495B->623B jcc 6->12 | [공통:G] 공통:G goblin_rider 0->1
+SHIFTED 0xfcc4d0->0x1040f10 abstract_input.rs 1127B->952B jcc 18->16 | imm cmp 0x3 0->3; imm cmp 0x5 1->0; imm op 0x10 4->0; imm op 0x249f0 1->0; imm op 0x28f5c28f5c28f5c3 2->0; imm op 0x4 0->1; imm op 0x5 1->0; imm op 0x64 6->4; imm op 0xfffffffffffffff0 4->0; vcall- +220 1->0; vcall- +228 1->0; vcall- +258 1->0; vcall- +288 1->0; vcall+ +208 0->1; vcall+ +e0 0->1; vc
+SHIFTED 0xfcc940->0x10404f0 abstract_input.rs 599B->2074B jcc 10->46 | imm cmp 0x3 0->1; imm cmp 0x6 0->1; imm op 0x10 0->1; imm op 0x18 0->1; imm op 0x20 0->1; imm op 0x28 0->2; imm op 0x64 3->4; imm op 0x67726f67 0->1; imm op 0x6e6f 0->1; imm op 0x8 0->1; imm op 0xffffffffffffffd8 0->1; vcall+ +158 0->2; vcall+ +1e0 0->1; vcall+ +208 0->1; vcall+ +238 0->1; vcall+ +e
+SHIFTED 0xfccda0->0x1040140 abstract_input.rs 609B->940B jcc 10->16 | imm cmp 0x3 1->0; imm cmp 0x5 0->1; imm op 0x10 0->2; imm op 0x249f0 0->1; imm op 0x4 1->0; imm op 0x5 0->1; imm op 0x64 3->5; imm op 0xfffffffffffffff0 0->2; vcall+ +2f8 0->1; vcall+ +330 0->1; calls {276: 1, 466: 1}->{1128: 1, 474: 1, 67: 1} 0->0
+IDENTICAL 0x11c62a0->0xf64ba0 action_score.rs 427B->89B jcc 5->1 | [공통:E] 공통:E eff-helper 0->1
+IDENTICAL 0x11c9f20->0xf6f590 action_score.rs 2280B->2185B jcc 34->34 | imm op 0x10 1->0; imm op 0xfffffffffffffff0 1->0; layout  0->0; vcall- +228 1->0; calls {2480: 1}->{210: 1, 2917: 1} 0->0
+IDENTICAL 0x11cb020->0xf707d0 action_score.rs 10081B->10136B jcc 162->162 | imm op 0x38 3->0; imm op 0xe0 1->0; imm op 0x40 0->1; imm op 0x60 0->1; imm op 0x100 0->1; layout  0->0
+IDENTICAL 0x11d3850->0xf7c1e0 action_score.rs 971B->973B jcc 22->22 | imm op 0x100 0->1; imm op 0x38 3->0; imm op 0x40 0->1; imm op 0xe0 1->0
+IDENTICAL 0x11d4690->0xf7d530 action_score.rs 12927B->12104B jcc 280->267 | imm cmp 0x8 4->2; imm op 0x70 1->0; imm op 0x78 1->0; imm op 0x88 1->0; imm op 0x90 1->0; imm op 0xd0 0->1; imm op 0xd8 0->1; imm op 0xe8 0->1; imm op 0xf0 0->1; layout  0->0; 공통:E eff-helper 0->2
+SHIFTED 0xf29660->0x11daa00 action_score.rs 991B->991B jcc 11->11 | calls {416: 1, 4659: 2}->{395: 1, 6588: 2} 0->0
+IDENTICAL 0x1039bc0->0x117f9f0 ai_utils.rs 1210B->1213B jcc 37->37 | imm op 0x88 1->0; imm op 0x90 1->0; imm op 0xe8 0->1; imm op 0xf0 0->1
+SHIFTED 0x103a760->0x1180940 ai_utils.rs 813B->813B jcc 31->31 | imm op 0x68 0->1
+SHIFTED 0x103e440->0x1184f70 ai_utils.rs 9862B->10035B jcc 217->218 | imm op 0x70 1->0; imm op 0x78 2->0; imm op 0x80 1->0; imm op 0x88 1->0; imm op 0x90 1->0; imm op 0xb0 1->0; imm op 0x2448 1->0; imm op 0x8 0->1; imm op 0xd0 0->1; imm op 0xd8 0->2; imm op 0xe0 0->1; imm op 0x148 0->1; imm op 0x150 0->1; imm op 0x170 0->1; imm op 0x2458 0->1; layout  0->0
+SHIFTED 0x1040dd0->0x11879c0 ai_utils.rs 1959B->2267B jcc 35->42 | imm op 0x28f5c28f5c28f5c3 0->3; imm op 0x64 6->9
+SHIFTED 0x10b8940->0x1290c20 ai_utils.rs 4293B->4775B jcc 129->147 | imm op 0xc 2->3; calls {}->{107: 1} 0->0; 공통:G goblin_rider 0->3
+SHIFTED 0x10e8660->0x10d45e0 ai_utils.rs 955B->997B jcc 15->17 | 
+SHIFTED 0xea6240->0x1121b30 ai_utils.rs 1235B->1095B jcc 31->28 | imm cmp 0x4 0->1; imm cmp 0xf 1->2; imm op 0x20c49ba5e353f7cf 0->1; imm op 0x3b9aca00 1->0; imm op 0x3e8 0->1; imm op 0x64 4->5; imm op 0x9c 1->0; imm op 0xc8 4->3; imm op 0xffffffffffffffe 0->1; calls {1516: 1, 484: 1, 363: 2}->{741: 1, 1266: 1, -1: 1} 0->0
+SHIFTED 0x11957b0->0x10cc510 buff_value.rs 4273B->3598B jcc 139->122 | imm op 0x10 1->0; imm op 0xd693a401 5->0; imm op 0xfffffffffffffff0 1->0; vcall- +218 1->0
+SHIFTED 0x1196db0->0x10c3c00 buff_value.rs 16718B->17591B jcc 405->437 | imm op 0x28f5c28f5c28f5c3 8->9; imm op 0x64 24->25; imm op 0x7 4->5; imm op 0xa3d70a3d70a3d70b 23->16; imm op 0xc 0->1; calls {1632: 6, 1344: 5}->{1622: 6, 1429: 5, 107: 1} 0->0; 공통:G goblin_rider 0->4
+SHIFTED 0x119d570->0x10cae00 buff_value.rs 2269B->2489B jcc 33->37 | imm op 0x4 1->0; 공통:G goblin_rider 0->1
+IDENTICAL 0x10c1b10->0x10acce0 decision_trace.rs 11845B->11573B jcc 170->171 | [공통:G,공통:E] offset-shift  0->0; 공통:G goblin_rider 0->1; 공통:E eff-helper 0->1
+IDENTICAL 0xfc1550->0x102abd0 goal_data.rs 830B->971B jcc 15->21 | imm op 0x28f5c28f5c28f5c3 0->2; imm op 0x64 6->8
+IDENTICAL 0xfc2560->0x102dbe0 goal_data.rs 5765B->5690B jcc 125->124 | imm op 0x100010000 2->1; calls {2732: 1, 450: 1, 3852: 1, 1309: 1}->{86: 1, 1247: 1, 3484: 1} 0->0
+IDENTICAL 0xfcd010->0x1045f20 goal_data.rs 973B->717B jcc 28->25 | imm op 0x210 0->1
+SHIFTED 0x107bb70->0x103a610 item_purchase.rs 1131B->1199B jcc 27->29 | 
+SHIFTED 0x107cad0->0x103b5b0 item_purchase.rs 310B->1585B jcc 17->51 | imm cmp 0x3 1->2; imm op 0x32 0->1; imm op 0x64 0->1; imm op 0x8 0->4; imm op 0xfffffffffffffff8 0->2; vcall+ +50 0->2; vcall+ +58 0->1; calls {}->{691: 1, 849: 1, 47: 3, 242: 1, 528: 1, 396: 1, 257: 1, 1043: 1} 0->0
+SHIFTED 0x107da40->0x103cb80 item_purchase.rs 1069B->1095B jcc 31->33 | 
+SHIFTED 0x10c1840->0x10acb50 item_purchase.rs 377B->398B jcc 6->6 | vcall- +20 1->0; vcall- +28 1->0; calls {-1: 1}->{} 0->0
+SHIFTED 0x1057830->0xf233c0 lib.rs 484B->641B jcc 15->21 | [공통:G] 공통:G goblin_rider 0->1
+SHIFTED 0x10c5880->0x10b10e0 plan_skip.rs 5424B->5619B jcc 83->86 | imm op 0x5 2->3; imm op 0x6 5->4; imm op 0x8 1->3
+SHIFTED 0x1095c40->0x126da40 position_eval.rs 611B->566B jcc 17->17 | calls {182: 1}->{61: 1} 0->0; offset-shift  0->0
+SHIFTED 0x11aec50->0x12c8c50 position_eval.rs 548B->569B jcc 21->21 | calls {1632: 3}->{1051: 3} 0->0
+SHIFTED 0x11aef10->0x12c8f20 position_eval.rs 9205B->9359B jcc 232->251 | imm op 0x210 1->0; imm op 0xc 0->1; calls {1632: 3, 410: 3, 183: 1}->{1632: 3, 365: 3, 107: 1, 186: 1} 0->0; 공통:G goblin_rider 0->4; 공통:E eff-helper 0->1
+IDENTICAL 0xef7ca0->0x100aa80 score_parameter.rs 446B->475B jcc 5->13 | calls {}->{32: 1} 0->0; 공통:E eff-helper 0->3
+IDENTICAL 0xefc1c0->0x102a8b0 score_parameter.rs 789B->789B jcc 15->15 | calls {178: 2, 226: 1, 252: 1}->{475: 1, 178: 2, 415: 1} 0->0
+IDENTICAL 0xf042c0->0x102f940 score_parameter.rs 958B->1298B jcc 6->18 | imm op 0x28f5c28f5c28f5c3 1->2; imm op 0x64 4->6; 공통:G goblin_rider 0->1
+IDENTICAL 0xf08290->0x1032100 score_parameter.rs 7316B->9525B jcc 72->155 | imm op 0x64 31->40; vcall+ +2b0 0->1; vcall+ +2b8 0->1; 공통:G goblin_rider 0->14
+IDENTICAL 0xf09f30->0x1029980 score_parameter.rs 8338B->434B jcc 118->10 | imm cmp 0x3 4->1; imm cmp 0x4 12->0; imm cmp 0x5 4->1; imm cmp 0x8 12->0; imm cmp 0x96 14->0; imm op 0x10 34->2; imm op 0x28f5c28f5c28f5c3 20->0; imm op 0x4650 4->0; imm op 0x570 0->1; imm op 0x64 28->0; imm op 0x96 14->0; imm op 0xc350 1->0; imm op 0xfffffffffffffff0 34->2; vcall- +220 14->0; vcall
+IDENTICAL 0xf21aa0->0x1041b10 score_parameter.rs 1653B->1474B jcc 38->37 | imm op 0x10 4->3; imm op 0x28f5c28f5c28f5c3 2->1; imm op 0x64 2->1; imm op 0xfffffffffffffff0 4->3; vcall- +228 1->0; calls {663: 1}->{377: 1, 409: 1} 0->0
+IDENTICAL 0xf22120->0x1042280 score_parameter.rs 13321B->13337B jcc 237->237 | imm op 0x70 1->0; imm op 0x78 2->1; imm op 0x88 2->1; imm op 0x90 21->20; imm op 0xd0 0->1; imm op 0xd8 0->1; imm op 0xe8 0->1; imm op 0xf0 0->1
+IDENTICAL 0x11b3490->0x12cd360 shadow.rs 3057B->2775B jcc 40->36 | imm op 0xb0 1->0; imm op 0x170 0->1; imm op 0x500 0->1; layout  0->0; 공통:E eff-helper 0->1
+IDENTICAL 0x1023930->0x11611d0 tower_discipline.rs 1115B->1321B jcc 21->26 | [공통:G] 공통:G goblin_rider 0->1
+IDENTICAL 0x10b6630->0x128f300 tower_discipline.rs 869B->1349B jcc 18->47 | imm op 0x3e80 0->2; imm op 0x7d00 0->2; imm op 0xffffffffffffffe8 2->1; calls {543: 1}->{} 0->0
+IDENTICAL 0x10b6a20->0x128ebf0 tower_discipline.rs 773B->1659B jcc 16->48 | imm cmp 0xc 0->1; imm op 0x1f4 0->4; imm op 0x20c49ba5e353f7cf 0->1; imm op 0x362 0->4; imm op 0x3e8 0->2; imm op 0xfffffffffffffc18 0->2; imm op 0xfffffffffffffc9e 0->4; imm op 0xfffffffffffffe0c 0->4; calls {543: 1}->{911: 1} 0->0
+IDENTICAL 0x10b6db0->0x128e640 tower_discipline.rs 1147B->1317B jcc 17->47 | imm cmp 0xc 1->0; imm op 0x1f4 4->0; imm op 0x20c49ba5e353f7cf 1->0; imm op 0x362 4->0; imm op 0x3e8 2->0; imm op 0xfffffffffffffc18 2->0; imm op 0xfffffffffffffc9e 4->0; imm op 0xfffffffffffffe0c 4->0; calls {911: 1, 543: 1}->{} 0->0
+IDENTICAL 0x10b72c0->0x128e020 tower_discipline.rs 789B->1429B jcc 16->49 | imm op 0x3e80 2->0; imm op 0x7d00 2->0; imm op 0xffffffffffffffe8 1->2; calls {543: 1}->{} 0->0
+SHIFTED 0x101e680->0x117ee50 tower_discipline.rs 476B->642B jcc 9->16 | imm cmp 0x100 0->1; imm cmp 0x1000000 0->1; imm cmp 0x1d4c1 1->0; imm cmp 0x4 0->1; imm cmp 0x8 0->1; imm op 0x1018 1->0; imm op 0x1a1 0->1; imm op 0x1d4c0 1->0; imm op 0x78 1->0; imm op 0x78b30c401 1->0; imm op 0x8 1->0; imm op 0xc350 1->0; vcall- +168 1->0; vcall- +28 1->0; vcall- +f8 1->0; calls 
+SHIFTED 0x1036ef0->0x117c620 tower_discipline.rs 1026B->1150B jcc 21->26 | [공통:G] 공통:G goblin_rider 0->1
+SHIFTED 0x1037b50->0x117d710 tower_discipline.rs 303B->303B jcc 1->1 | calls {1317: 1}->{1659: 1} 0->0
+SHIFTED 0x1038cd0->0x117ea00 tower_discipline.rs 974B->1096B jcc 16->22 | [공통:G] 공통:G goblin_rider 0->2
+SHIFTED 0x10390a0->0x117f0e0 tower_discipline.rs 1396B->1775B jcc 27->40 | imm cmp 0x4 2->1; imm op 0x8 0->1; 공통:G goblin_rider 0->2
+SHIFTED 0x1039620->0x117d680 tower_discipline.rs 883B->139B jcc 21->4 | imm cmp 0x4 1->0; imm cmp 0x8 1->0; imm op 0x1a1 1->0; imm op 0x210 1->0; imm op 0x28 1->0; calls {591: 2, 1716: 1, 1150: 1, 384: 1, 642: 1, -1: 1, 252: 1}->{3950: 1} 0->0
+GONE 0xfcdda0 goal_data.rs 1026B
+GONE 0x10f22c0 observe.rs 379B
+GONE 0xef8600 score_parameter.rs 449B
+GONE 0xfbc230 score_parameter.rs 541B
+NEW 0x1029ff0 abstract_input.rs 2174B
+NEW 0xf76a90 action_score.rs 544B
+NEW 0xf78540 action_score.rs 6588B
+NEW 0xf7b0b0 action_score.rs 4321B
+NEW 0xf7c6b0 action_score.rs 1257B
+NEW 0x1125730 ai_utils.rs 569B
+NEW 0x117feb0 ai_utils.rs 921B | [mix·최다 game-core\src\simulation.rs]
+NEW 0x1182140 ai_utils.rs 563B
+NEW 0x1183bc0 ai_utils.rs 709B
+NEW 0x11a9c20 ai_utils.rs 479B
+NEW 0xf393f0 ai_utils.rs 1537B
+NEW 0xf3f250 ai_utils.rs 1373B
+NEW 0xf4e840 ai_utils.rs 241B
+NEW 0x10ca5d0 buff_value.rs 1134B
+NEW 0x10d7f60 lib.rs 285B
+NEW 0x1036350 relocation.rs 1189B
+NEW 0x1036800 relocation.rs 8093B
+NEW 0x1045c90 rx.rs 642B
+NEW 0x10a1d00 tick_memo.rs 265B
+NEW 0x10a1e30 tick_memo.rs 321B
+NEW 0x10a1fa0 tick_memo.rs 252B
+NEW 0x10a20c0 tick_memo.rs 204B
+NEW 0x10a21f0 tick_memo.rs 208B
+NEW 0x10a2320 tick_memo.rs 1026B
+NEW 0x10a2750 tick_memo.rs 831B
+NEW 0x10a2ab0 tick_memo.rs 830B
+NEW 0x10a2e10 tick_memo.rs 242B
+NEW 0x10a2f30 tick_memo.rs 827B
+NEW 0x10a3290 tick_memo.rs 163B
+NEW 0x10a3360 tick_memo.rs 180B
+NEW 0x10a3480 tick_memo.rs 198B
+NEW 0x10a35b0 tick_memo.rs 180B
+NEW 0x10a36d0 tick_memo.rs 177B
+NEW 0x10a37f0 tick_memo.rs 177B
+NEW 0x10a3910 tick_memo.rs 184B
+NEW 0x10a3a30 tick_memo.rs 202B
+NEW 0x10a3b60 tick_memo.rs 179B
+NEW 0x10a3c70 tick_memo.rs 184B
+NEW 0x10a3d90 tick_memo.rs 575B
+NEW 0x10a3ff0 tick_memo.rs 183B
+NEW 0x10a4100 tick_memo.rs 575B
+NEW 0x10a4360 tick_memo.rs 184B
+NEW 0x10a4480 tick_memo.rs 198B
+NEW 0x10a4570 tick_memo.rs 201B
+NEW 0x10a46a0 tick_memo.rs 183B
+NEW 0x10a47b0 tick_memo.rs 713B
+BLIND 0x10d3460->0x10bb7f0 lib.rs 6579B->6577B | 작은즉치 -{} +{('cmp', 0): 1}
+H 0x1022090->0x10ab5b0 no-loc 704B->638B jcc 14->12 | imm op 0x10 9->11; imm op 0xe0 1->2; calls {232: 1, 251: 1}->{-1: 1, 315: 1, 157: 1, 232: 1} 0->0 @호출:lib.rs
+H 0x103dd20->0x1184620 no-loc 139B->276B jcc 1->8 | [공통:G] 공통:G goblin_rider 0->1 @호출:abstract_input.rs
+H 0x10c7210->0x1116a10 no-loc 549B->555B jcc 3->3 | imm op 0x124 1->0; imm op 0x265 0->1; imm op 0x30 1->0; imm op 0xb8 0->1 @호출:decision_trace.rs
+H 0x10db5b0->0x10bf1c0 no-loc 396B->399B jcc 0->0 | imm op 0x23 1->0; imm op 0x3b 0->1; imm op 0x9 1->0; imm op 0xa 1->2 @호출:decision_trace.rs
+H 0x11bf170->0x100ae00 no-loc 226B->447B jcc 8->13 | calls {444: 1, 447: 1, 527: 1}->{} 0->0; 공통:E eff-helper 0->3 @호출:buff_value.rs
+H 0x11c3920->0x100fb50 no-loc 890B->530B jcc 23->19 | calls {803: 1}->{440: 1} 0->0; 공통:E eff-helper 0->1 @호출:tower_discipline.rs
+H 0x11c5420->0x1010bb0 no-loc 745B->605B jcc 15->16 | imm op 0x10 2->1; imm op 0x28f5c28f5c28f5c3 2->1; imm op 0x4e20 4->2; imm op 0x64 2->1; imm op 0x68 0->1; imm op 0xfffffffffffffff0 2->1; vcall- +228 2->0; vcall+ +2b8 0->1; calls {}->{504: 1} 0->0; 공통:G goblin_rider 0->1 @호출:tower_discipline.rs
+H 0x19eb3f0->0x1b85080 no-loc 465B->465B jcc 12->12 | imm op 0x6c0 2->0; imm op 0x790 0->2; imm op 0xffffffffffff8700 0->1; imm op 0xffffffffffff9400 1->0; imm op 0xfffffffffffff878 0->1; imm op 0xfffffffffffff948 1->0 @호출:ai_utils.rs
+H 0xeee300->0x11084f0 no-loc 738B->895B jcc 8->14 | imm op 0x8e38e38e38e38e39 0->1; imm op 0x90 1->0; imm op 0xe38e38e38e38e38f 1->0; 공통:G goblin_rider 0->1 @호출:buff_value.rs
+H 0xf04680->0x102fe60 no-loc 1442B->1469B jcc 32->31 |  @호출:score_parameter.rs
+H 0xf15cf0->0x12ab3a0 no-loc 1503B->1503B jcc 14->14 | calls {1603: 1}->{1203: 1} 0->0 @호출:action_score.rs
+H 0xf9ef90->0x10cbf90 no-loc 267B->420B jcc 5->6 | imm op 0x210 0->1; imm op 0x8 2->1; calls {463: 1, 523: 1}->{382: 1, 2874: 1, 64: 1, -1: 1, 267: 1} 0->0 @호출:position_eval.rs
+H 0xfcb1f0->0xf84c10 no-loc 286B->461B jcc 3->10 | vcall+ +2b0 0->1; vcall+ +2b8 0->1; 공통:G goblin_rider 0->1 @호출:abstract_input.rs
+ORPH n 0x100ac60 no-loc 415B callers 3 ['0x102a8b0', '0x112e420', '0x117ee50'] docs: @호출:score_parameter.rs
+ORPH n 0x100f030 no-loc 246B callers 1 ['0x1036800'] docs: @호출:relocation.rs
+ORPH n 0x10257f0 no-loc 396B callers 1 ['0x10404f0'] docs: @호출:abstract_input.rs
+ORPH n 0x103f250 no-loc 67B callers 1 ['0x1040140'] docs: @호출:abstract_input.rs
+ORPH n 0x10420e0 no-loc 409B callers 1 ['0x1041b10'] docs: @호출:score_parameter.rs
+ORPH n 0x10a54c0 no-loc 232B callers 1 ['0x10b6df0'] docs: @호출:observe.rs
+ORPH n 0x10a8a60 no-loc 432B callers 1 ['0x10b6df0'] docs: @호출:observe.rs
+ORPH n 0x10d11e0 no-loc 631B callers 1 ['0x10b3fd0'] docs: @호출:lib.rs
+ORPH n 0x11033d0 no-loc 474B callers 1 ['0x117c620'] docs: @호출:tower_discipline.rs
+ORPH n 0x1104be0 no-loc 368B callers 1 ['0xf73280'] docs: @호출:action_score.rs
+ORPH n 0x110b1e0 no-loc 471B callers 1 ['0xf3f250'] docs: @호출:ai_utils.rs
+ORPH n 0x111d2a0 no-loc 396B callers 1 ['0x103b5b0'] docs: @호출:item_purchase.rs
+ORPH n 0x117d380 no-loc 765B callers 7 ['0xf393f0', '0xf3b040', '0xf3f250'] docs: @호출:ai_utils.rs
+ORPH n 0x119f780 no-loc 278B callers 1 ['0x1036800'] docs: @호출:relocation.rs
+ORPH n 0x12035e0 no-loc 252B callers 1 ['0x10b6df0'] docs: @호출:observe.rs
+ORPH n 0x1253b50 no-loc 521B callers 1 ['0x10a20c0'] docs: @호출:tick_memo.rs
+ORPH n 0x1253d60 no-loc 581B callers 1 ['0x10a21f0'] docs: @호출:tick_memo.rs
+ORPH n 0x1253fb0 no-loc 490B callers 1 ['0x10a3360'] docs: @호출:tick_memo.rs
+ORPH n 0x12541a0 no-loc 581B callers 1 ['0x10a3480'] docs: @호출:tick_memo.rs
+ORPH n 0x12543f0 no-loc 509B callers 1 ['0x10a35b0'] docs: @호출:tick_memo.rs
+ORPH n 0x12545f0 no-loc 549B callers 2 ['0x10a36d0', '0x10a37f0'] docs: @호출:tick_memo.rs
+ORPH n 0x1254820 no-loc 473B callers 1 ['0x10a3910'] docs: @호출:tick_memo.rs
+ORPH n 0x1254a00 no-loc 552B callers 1 ['0x10a3a30'] docs: @호출:tick_memo.rs
+ORPH n 0x1254c30 no-loc 467B callers 1 ['0x10a3b60'] docs: @호출:tick_memo.rs
+ORPH n 0x1254e10 no-loc 657B callers 1 ['0x10a3c70'] docs: @호출:tick_memo.rs
+ORPH n 0x12550b0 no-loc 586B callers 1 ['0x10a3ff0'] docs: @호출:tick_memo.rs
+ORPH n 0x1255300 no-loc 523B callers 1 ['0x10a4360'] docs: @호출:tick_memo.rs
+ORPH n 0x1255510 no-loc 509B callers 1 ['0x10a4570'] docs: @호출:tick_memo.rs
+ORPH n 0x1255710 no-loc 568B callers 1 ['0x10a46a0'] docs: @호출:tick_memo.rs
+ORPH n 0x1259250 no-loc 144B callers 1 ['0x10a3a30'] docs: @호출:tick_memo.rs
+ORPH n 0x1260a80 no-loc 610B callers 1 ['0x1029ff0'] docs: @호출:abstract_input.rs
+ORPH n 0x1293490 no-loc 61B callers 2 ['0x126da40', '0x12bacf0'] docs: @호출:position_eval.rs
+ORPH n 0x12b9e90 no-loc 3680B callers 1 ['0x12bacf0'] docs: @호출:position_eval.rs
+ORPH n 0x195ee80 no-loc 428B callers 1 ['0xf73280'] docs: @호출:action_score.rs
+ORPH n 0x1b4b960 no-loc 257B callers 1 ['0x103b5b0'] docs: @호출:item_purchase.rs
+ORPH n 0x4494010 no-loc 107B callers 1 ['0x12bacf0'] docs: @호출:position_eval.rs
+ORPH n 0xf53990 no-loc 224B callers 4 ['0xf4e9d0', '0xf73280', '0xf76cb0'] docs: @호출:action_score.rs
+ORPH n 0xf663c0 no-loc 210B callers 3 ['0xf6f590', '0xfacb00', '0xfe2c10'] docs: @호출:action_score.rs
+ORPH n 0xf6e020 no-loc 86B callers 1 ['0xf81400'] docs: @호출:action_score.rs
+ORPH o 0x107d880 no-loc 124B callers 1 ['0x10d6370'] docs: @호출:observe.rs
+ORPH o 0x1088170 no-loc 2005B callers 4 ['0x101e680', '0x1082a90', '0x10b4190'] docs: @호출:tower_discipline.rs
+ORPH o 0x10ba2c0 no-loc 543B callers 4 ['0x10b6630', '0x10b6a20', '0x10b6db0'] docs: @호출:tower_discipline.rs
+ORPH o 0x10bcf80 no-loc 232B callers 1 ['0x10d6370'] docs: @호출:observe.rs
+ORPH o 0x10c0400 no-loc 432B callers 1 ['0x10d6370'] docs: @호출:observe.rs
+ORPH o 0x1194bd0 no-loc 182B callers 2 ['0x1095c40', '0x11a0d70'] docs: @호출:position_eval.rs
+ORPH o 0x119ff30 no-loc 3648B callers 1 ['0x11a0d70'] docs: @호출:position_eval.rs
+ORPH o 0x11bef80 no-loc 226B callers 1 ['0xefc1c0'] docs: @호출:score_parameter.rs
+ORPH o 0x11c88f0 no-loc 86B callers 1 ['0x11d86e0'] docs: @호출:action_score.rs
+ORPH o 0x3f53440 no-loc 107B callers 1 ['0x11a0d70'] docs: @호출:position_eval.rs
+ORPH o 0xee9930 no-loc 474B callers 1 ['0x1036ef0'] docs: @호출:tower_discipline.rs
+ORPH o 0xfcb500 no-loc 304B callers 1 ['0xfcc4d0'] docs: @호출:abstract_input.rs
+X 0xfc9180->0x103d020 abstract_input.rs 7279B->7094B jcc 115->116 | [mix·SHIFTED·최다 game-core\src\utils.rs] imm cmp 0x27 0->2; imm cmp 0x28 2->0; imm cmp 0xc 0->1; imm op 0x10 1->4; imm op 0x120 0->1; imm op 0x20c49ba5e353f7cf 1->2; imm op 0x270f 8->7; imm op 0x28f5c28f5c28f5c3 4->0; imm op 0x320 1->0; imm op 0x328 1->0; imm op 0x330 2->0; imm op 0x338 2->0; imm op 0x340 2->0; imm op 0x348 1->0; imm op 0x
+X 0x11ca810->0xf9b890 action_score.rs 2053B->2108B jcc 30->22 | [spec·EDITED·최다 game-core\src\utils.rs] imm cmp 0x3 0->1; imm cmp 0x4 0->1; imm cmp 0xa0 1->0; imm cmp 0xf 1->0; imm op 0x10 1->0; imm op 0x110 0->1; imm op 0x120 0->1; imm op 0x1388 1->0; imm op 0x150 0->1; imm op 0x180 0->2; imm op 0x1b0 0->1; imm op 0x28f5c28f5c28f5c3 3->0; imm op 0x2af80 0->4; imm op 0x30 0->1; imm op 0x360 0->1; imm 
+X 0x11d2510->0x117af50 action_score.rs 4215B->3950B jcc 91->81 | [mix·EDITED·최다 game-core\src\utils.rs] imm cmp 0x1000000 2->4; imm cmp 0x3 0->1; imm cmp 0x4 2->5; imm cmp 0x6 0->3; imm cmp 0xb 2->0; imm cmp 0xf 2->1; imm cmp 0xffffff 2->4; imm cmp 0xffffffffffffffd8 1->0; imm op 0x10 3->6; imm op 0x1090 5->0; imm op 0x1388 2->0; imm op 0x20 1->0; imm op 0x210 1->0; imm op 0x28 4->0; imm op 0x28f5c28f
+X 0x11d3d20->0xf7cba0 action_score.rs 2407B->2436B jcc 46->46 | [mix·SHIFTED·최다 game-core\src\simulation.rs] layout  0->0; calls {591: 1, 535: 1, 118: 5, 371: 1, -1: 2}->{535: 1, 591: 1, 544: 1, 118: 5, -1: 2} 0->0
+X 0x11d79a0->0xf6fe20 action_score.rs 2490B->2480B jcc 38->40 | [spec·IDENTICAL·최다 game-core\src\utils.rs] imm cmp 0x2c 3->0; imm cmp 0x3 1->0; imm cmp 0xa0 0->1; imm cmp 0xf 2->1; imm op 0x10 6->1; imm op 0x1388 0->2; imm op 0x2d 3->0; imm op 0x2d82d82d82d82d83 3->0; imm op 0x4e8 0->1; imm op 0x4f0 0->1; imm op 0x64 4->5; imm op 0x90 3->1; imm op 0xa0 0->1; imm op 0xa3d70a3d70a3d70b 0->2; imm op 0xfffff
+X 0x11c1820->0x100d320 ai\utils.rs 잎함수(명세 바이트 274B) jcc 20->19 | [leaf] 
+X 0xf08060->0x12a4900 ai_reactive\pair.rs 553B->1838B jcc 4->51 | [vote2 2/2] imm cmp 0x3 0->3; imm cmp 0x4 0->1; imm cmp 0x5 0->2; imm cmp 0xf 0->3; imm op 0x120 0->1; imm op 0x168 1->0; imm op 0x28 0->2; imm op 0x28f5c28f5c28f5c3 0->3; imm op 0x3 0->2; imm op 0x64 0->7; imm op 0x78 1->0; imm op 0x90 0->1; vcall+ +90 0->3; vcall+ +a8 0->3; calls {}->{741: 1, 892: 1} 0->0
+X 0x101b390->0x1159800 ai_utils.rs 1370B->1402B jcc 40->40 | [mix·SHIFTED·최다 game-core\src\utils.rs] imm op 0x78 1->0; imm op 0x80 1->0; imm op 0xb0 1->0; imm op 0xd8 0->1; imm op 0xe0 0->1; imm op 0x170 0->1; layout  0->0
+X 0x103bf60->0x1182380 ai_utils.rs 3700B->3331B jcc 81->79 | [mix·SHIFTED·최다 game-core\src\simulation.rs] imm op 0x10 1->0; imm op 0x100 0->1; imm op 0x28f5c28f5c28f5c3 2->0; imm op 0x38 3->0; imm op 0x40 0->1; imm op 0x64 4->2; imm op 0xe0 1->0; imm op 0xfffffffffffffff0 1->0; vcall- +220 1->0; vcall- +228 1->0; calls {591: 1}->{64: 1, 591: 1, 544: 1} 0->0
+X 0x1047a10->0x101ca30 ai_utils.rs 2382B->2519B jcc 47->52 | [공통:G] [spec·SHIFTED·최다 game-core\src\simulation.rs] 공통:G goblin_rider 0->1
+X 0x1048680->0x101d730 ai_utils.rs 768B->768B jcc 20->20 | [vote2 2/2] vcall- +c8 1->0; vcall+ +d8 0->1
+X 0x1056a00->0xf16500 ai_utils.rs 2376B->2392B jcc 61->61 | [mix·SHIFTED·최다 game-core\src\utils.rs] calls {456: 1, 460: 1, 429: 1, -1: 1, 361: 3}->{474: 1, 370: 3, 469: 1, -1: 1, 594: 1} 0->0
+X 0x1087470->0xf53260 ai_utils.rs 3321B->1840B jcc 62->52 | [vote2 3/3] imm cmp 0x3 4->2; imm cmp 0x5 4->2; imm op 0x10 6->0; imm op 0x64 4->0; imm op 0xb0 1->0; imm op 0x28f5c28f5c28f5c3 7->0; imm op 0xfffffffffffffff0 6->0; imm op 0x3 0->2; imm op 0x170 0->1; layout  0->0; vcall- +220 4->0; vcall- +228 4->0; vcall+ +90 0->1; vcall+ +a8 0->1; calls {741: 6, 429: 1, 650
+X 0x1088170->0xf53990 ai_utils.rs 2005B->224B jcc 31->6 | [vote2 4/6] imm cmp 0x3 2->0; imm cmp 0x5 2->0; imm op 0x10 6->0; imm op 0x28f5c28f5c28f5c3 12->0; imm op 0x3 0->2; imm op 0x64 12->0; imm op 0xfffffffffffffff0 6->0; vcall- +220 4->0; vcall- +228 4->0; calls {741: 6, 429: 1}->{594: 7} 0->0
+X 0x10e6720->0x10d27a0 ai_utils.rs 4499B->4553B jcc 62->62 | [mix·SHIFTED·최다 game-core\src\simulation.rs] vcall+ +28 0->1; calls {351: 1, 2603: 1, 2168: 2, 3321: 2, 555: 2, 335: 1, -1: 1}->{347: 1, 353: 1, -1: 1, 1413: 1, 299: 2, 1840: 2, 555: 2} 0->0
+X 0xfa13f0->0x11937d0 ai_utils.rs 344B->351B jcc 9->10 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm cmp 0x27101 0->4; imm cmp 0x5f5e1 1->0; imm cmp 0xfa01 0->4; imm op 0x490404401 0->1; imm op 0x8 3->0; calls {523: 1}->{} 0->0
+X 0x1196870->0x11fd4d0 buff_value.rs 1337B->1333B jcc 29->51 | [mix·EDITED·최다 game-core\src\simulation.rs] imm cmp 0x28 1->0; imm cmp 0x4 2->0; imm cmp 0x50 1->0; imm cmp 0xa0 1->0; imm cmp 0xf 0->5; imm op 0x10 1->0; imm op 0x1090 1->0; imm op 0x210 2->1; imm op 0x28f5c28f5c28f5c3 2->0; imm op 0x350 2->0; imm op 0x4 1->0; imm op 0x5 1->0; imm op 0x50 1->0; imm op 0x53d1ac100 1->0; imm op 0x64 2->0; imm 
+X 0x119b670->0x10c8830 buff_value.rs 5376B->5975B jcc 150->164 | [mix·EDITED·최다 game-core\src\utils.rs] imm cmp 0x7 6->7; imm cmp 0x8 7->8; imm op 0xc 0->1; imm op 0x210 0->1; imm op 0x6e6f74656c656b73 0->1; layout  0->0; vcall- +e0 1->0; vcall+ +130 0->1; calls {1344: 5, 183: 1, 591: 2, -1: 1, 895: 1, 402: 1}->{712: 1, 1429: 5, 64: 1, 591: 2, -1: 2, 186: 1, 898: 1, 402: 1, 107: 1} 0->0
+X 0x119dea0->0x10c34a0 buff_value.rs 833B->784B jcc 17->18 | [spec·SHIFTED·최다 game-core\src\simulation.rs] imm cmp 0xa0 0->1; imm op 0x210 0->1; imm op 0x78 1->0; imm op 0xa0 0->1; imm op 0xd693a401 0->5; vcall- +18 1->0; vcall- +228 1->0; vcall- +68 1->0; vcall+ +2a8 0->1; calls {880: 5}->{3598: 1} 0->0
+X 0xfc0cc0->0xf89e70 core\utils.rs 538B->523B jcc 12->10 | [spec·IDENTICAL·최다 game-core\src\utils.rs] imm cmp 0x1000000 2->1; imm cmp 0x4 0->1; imm cmp 0xffffff 2->1; imm op 0x3 0->1; imm op 0x64 0->2; imm op 0xfffffffe 2->1; imm op 0xffffffffffffffea 2->1; vcall+ +90 0->1; calls {}->{722: 1} 0->0
+X 0x11c0430->0x100c510 deploy_stance.rs 266B->210B jcc 10->8 | [vote2 2/2] imm op 0x28 0->1; calls {452: 1, 511: 2}->{322: 1, 268: 2} 0->0
+X 0x11c15a0->0x100d220 deploy_stance.rs 627B->249B jcc 18->13 | [vote2 2/2] imm op 0x10 1->0; imm op 0x28f5c28f5c28f5c3 1->0; imm op 0x64 2->0; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {359: 2}->{490: 3} 0->0
+X 0x11dcc30->0x17a8a70 deploy_stance.rs 468B->511B jcc 15->8 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm op 0x10 1->0; imm op 0x28f5c28f5c28f5c3 1->0; imm op 0x64 2->0; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {}->{741: 1, 465: 2} 0->0
+X 0x11dce10->0x1011b20 deploy_stance.rs 359B->490B jcc 5->11 | [vote2 2/2] 공통:G goblin_rider 0->1
+X 0xfc1380->0x17a88a0 deploy_stance.rs 459B->452B jcc 15->8 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm op 0x10 1->0; imm op 0x28f5c28f5c28f5c3 1->0; imm op 0x64 2->0; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {}->{741: 1, 278: 1, 465: 2} 0->0
+X 0xfc7de0->0x11770b0 deploy_stance.rs 284B->284B jcc 1->1 | [spec·SHIFTED·최다 game-core\src\simulation.rs] calls {627: 1}->{249: 1} 0->0
+X 0xfc86c0->0x11779b0 deploy_stance.rs 2744B->2709B jcc 80->84 | [spec·EDITED·최다 game-core\src\utils.rs] imm cmp 0x23 2->1; imm cmp 0x32 2->1; imm op 0x210 0->1; imm op 0x6 2->1; imm op 0xc 0->1; vcall+ +d0 0->1; vcall+ +d8 0->1; calls {452: 6, 474: 2, 266: 1, 627: 1}->{741: 1, 223: 1, 456: 2, 210: 1, 249: 1, 586: 6, 107: 1} 0->0
+X 0xf0d430->0x12a2300 fight\damage.rs 980B->1128B jcc 17->23 | [vote2 8/8] imm op 0x28f5c28f5c28f5c3 0->2; imm op 0x3e8 3->5; imm op 0x64 6->8
+X 0x1bd2980->0x1c96f90 gc\simulation\entity.rs 잎함수(명세 바이트 188B) jcc 7->9 | [leaf] 
+X 0xfc42e0->0x1035e60 goal_data.rs 970B->970B jcc 13->13 | [spec·SHIFTED·최다 game-core\src\simulation.rs] calls {1026: 2, 373: 2}->{1298: 2, 420: 2} 0->0
+X 0x107b480->0x10cf920 hit_window.rs 1489B->1588B jcc 25->26 | [vote2 2/2] imm cmp 0x5 0->1; vcall- +228 1->0; vcall+ +320 0->1; vcall+ +330 0->1; calls {2372: 3, 144: 1, 327: 1, 476: 1, -1: 1}->{144: 1, 336: 1, 307: 1, 332: 1, 488: 1, 528: 1, -1: 1, 210: 1} 0->0
+X 0x1136ac0->0x11f4e90 item_purchase.rs 1486B->1486B jcc 62->62 | [spec·EDITED·최다 game-core\src\setting\item.rs] calls {252: 1, 2658: 2, 26: 2, 33: 1}->{61: 1, 2658: 2, 26: 2, 33: 1} 0->0
+X 0x17db7d0->0x213adf0 item_purchase.rs 252B->61B jcc 8->2 | [vote2 13/13] imm op 0x18 1->0; imm op 0x8 1->0; calls {}->{219: 1} 0->0
+X 0x10f61d0->0xee0d50 lib.rs 888B->901B jcc 13->19 | [spec·IDENTICAL·최다 /rust/deps\hashbrown-0.17.1\src\raw.rs] imm cmp 0xffffffffffffffef 0->1; imm op 0x18 1->0; imm op 0x268 0->2; imm op 0x2aaaaaaaaaaaaaa 1->0; imm op 0x3ea 0->1; imm op 0x5 0->1; imm op 0x5dd0121de458e99b 0->1; imm op 0x60 1->0; imm op 0x7c00 0->1; imm op 0x7ffffffffffffff8 0->1; imm op 0x8 4->0; imm op 0x8000000000000000 0->1; imm op 0x800
+X 0x112f230->0x11d01a0 plan\mod.rs 770B->570B jcc 7->5 | [vote2 2/2] imm cmp 0xc 1->0; imm op 0x13d0 0->1; imm op 0x2990 0->1; imm op 0x8 0->2; imm op 0xa0 0->1; imm op 0xfffffffc 1->0; calls {548: 1, 704: 1, 232: 3, 6003: 3, -1: 1}->{8181: 1, 482: 1, 60: 1, 78: 1, 29: 1, 22611: 1, 258: 1, -1: 3} 0->0
+X 0xe96d50->0x1112950 plan\mod.rs 462B->507B jcc 15->16 | [vote2 2/2] imm op 0x120 1->0; imm op 0x150 0->1; imm op 0x88 1->0; imm op 0x98 0->1; imm op 0xd8 0->1
+X 0x107dec0->0xf49010 plan_skip.rs 4540B->4682B jcc 70->74 | [spec·SHIFTED·최다 game-core\src\simulation\ai_interface.rs] imm cmp 0x8 0->1; imm cmp 0xd 0->1; imm op 0x60 1->0; imm op 0x68 0->2; imm op 0xcbf29ce484222325 3->2
+X 0x1054c00->0x1296ca0 position_eval.rs 691B->1773B jcc 21->69 | [spec·EDITED·최다 game-core\src\utils.rs] imm cmp 0x3 0->3; imm cmp 0xf 0->6; imm op 0x20c49ba5e353f7cf 0->6; imm op 0x28f5c28f5c28f5c3 10->16; imm op 0x64 7->13; imm op 0xfffffffffffffffc 0->3
+X 0x1194bd0->0x1293490 position_eval.rs 182B->61B jcc 6->2 | [vote2 13/13] calls {}->{147: 1} 0->0
+X 0x119ff30->0x12b9e90 position_eval.rs 3648B->3680B jcc 53->54 | [vote2 2/2] imm op 0x538 0->1; vcall- +f0 1->0; vcall+ +140 0->1
+X 0x11b2930->0x12cc990 position_eval.rs 2208B->1797B jcc 42->35 | [spec·SHIFTED·최다 game-core\src\simulation.rs] imm op 0x10 2->0; imm op 0x28f5c28f5c28f5c3 4->0; imm op 0x64 4->1; imm op 0xfffffffffffffff0 2->0; vcall- +220 2->0; vcall- +228 2->0; calls {183: 2, 591: 1}->{591: 1, 186: 2, 544: 2} 0->0
+X 0x11bef80->0x100ac60 score_parameter.rs 226B->415B jcc 8->10 | [vote2 2/2] calls {475: 1, 449: 1, 541: 1}->{544: 3} 0->0
+X 0xf307e0->0x1028990 simulation\entity.rs 331B->322B jcc 9->14 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm cmp 0x27101 4->0; imm cmp 0xfa01 4->0; imm op 0x53d1ac100 1->0; imm op 0x8 0->1; imm op 0xfffffffffff25400 2->0; calls {}->{366: 1} 0->0
+X 0x3f79ea0->0x44bf660 tick_memo.rs 501B->178B jcc 9->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x1000 1->0; imm cmp 0x4ffb0 1->0; imm op 0x1000 2->0; imm op 0x28 2->1; imm op 0x410 1->0; imm op 0x50000 2->0; imm op 0x8 1->0; calls {148: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{177: 1, 210: 1} 0->0
+X 0x3f7a0d0->0x45008e0 tick_memo.rs 432B->450B jcc 9->7 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x3e98f 1->0; imm cmp 0x400 1->0; imm op 0x10 0->1; imm op 0x28 2->1; imm op 0x3e000 2->0; imm op 0x400 2->0; imm op 0x8 1->0; imm op 0xa87 1->0; imm op 0xaa8 1->0; x 00000000000000000000000000000000 0->1; x d0ce8e44010000000000000000000000 0->1; calls {144: 1, 60: 1, 29: 1, 25: 1, 210: 1}->
+X 0x3f7a2b0->0x4500640 tick_memo.rs 406B->185B jcc 9->8 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0xc8 1->0; imm cmp 0xf9fa 1->0; imm op 0x28 2->1; imm op 0x8 1->0; imm op 0x9fa 1->0; imm op 0xa00 1->0; imm op 0xc8 2->0; imm op 0xfa00 2->0; calls {148: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{210: 1, 286: 1, 72: 1} 0->0
+X 0x3f7a630->0x45ad7b0 tick_memo.rs 408B->185B jcc 9->8 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x100 1->0; imm cmp 0x13ca8 1->0; imm op 0x100 2->0; imm op 0x13800 2->0; imm op 0x28 2->1; imm op 0x5e0 1->0; imm op 0x618 1->0; imm op 0x8 1->0; calls {60: 1, 29: 1, 25: 1, 144: 1, 210: 1}->{210: 1, 380: 1, 72: 1} 0->0
+X 0x3f7a800->0x44bfc60 tick_memo.rs 1200B->178B jcc 8->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x80 1->0; imm op 0x1c00 2->0; imm op 0x28 2->1; imm op 0x8 1->0; imm op 0x80 2->0; calls {141: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{575: 1, 210: 1} 0->0
+X 0x3f7ace0->0x44bfa20 tick_memo.rs 1005B->178B jcc 8->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x40 1->0; imm op 0x28 2->1; imm op 0x40 2->0; imm op 0x8 1->0; imm op 0xe00 2->0; calls {141: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{184: 1, 210: 1} 0->0
+X 0x3f7b100->0x44bfae0 tick_memo.rs 1004B->178B jcc 8->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x40 1->0; imm op 0x1000 2->0; imm op 0x28 2->1; imm op 0x40 2->0; imm op 0x8 1->0; calls {144: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{575: 1, 210: 1} 0->0
+X 0x3f7b520->0x44bf4e0 tick_memo.rs 422B->178B jcc 9->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x200 1->0; imm cmp 0x6fc8 1->0; imm op 0x188 1->0; imm op 0x200 2->0; imm op 0x28 2->1; imm op 0x7000 2->0; imm op 0x8 1->0; calls {141: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{198: 1, 210: 1} 0->0
+X 0x3f7b700->0x44bfba0 tick_memo.rs 1001B->178B jcc 8->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x40 1->0; imm op 0x28 2->1; imm op 0x40 2->0; imm op 0x8 1->0; imm op 0xe00 2->0; calls {141: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{183: 1, 210: 1} 0->0
+X 0x3f7bb20->0x44c01d0 tick_memo.rs 341B->344B jcc 8->7 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x4 1->0; imm op 0x28 2->1; imm op 0x4 2->0; imm op 0x8 1->0; imm op 0xe0 2->0; x 00000000000000000000000000000000 0->1; x 00d87144010000000000000000000000 0->1; calls {141: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{286: 1, 83: 1, 210: 1} 0->0
+X 0x3f7bcb0->0x45b1530 tick_memo.rs 381B->358B jcc 9->7 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x100 1->0; imm cmp 0x48e8 1->0; imm op 0x10 0->2; imm op 0x100 2->0; imm op 0x130 1->0; imm op 0x168 1->0; imm op 0x28 2->1; imm op 0x4800 2->0; imm op 0x8 1->0; x 00000000000000000000000000000000 0->1; x 60539844010000000000000000000000 0->1; calls {149: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{3
+X 0x3f7be60->0x45b7a90 tick_memo.rs 285B->211B jcc 7->8 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x40 1->0; imm op 0x28 2->1; imm op 0x40 1->0; calls {148: 1, 25: 1, 792: 1, 210: 1}->{95: 1, 621: 1, 385: 1, 210: 1} 0->0
+X 0x3f7bfb0->0x44bf060 tick_memo.rs 282B->178B jcc 7->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x400 1->0; imm op 0x28 2->1; imm op 0x400 1->0; calls {141: 1, 25: 1, 706: 1, 210: 1}->{831: 1, 210: 1} 0->0
+X 0x3f7c100->0x44a7510 tick_memo.rs 525B->582B jcc 8->9 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x20 1->0; imm op 0x20 2->0; imm op 0x28 2->1; imm op 0x700 2->0; imm op 0x8 1->0; x 00000000000000000000000000000000 0->1; x d0806644010000000000000000000000 0->1; calls {141: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{289: 1, 83: 1, 210: 1} 0->0
+X 0x3f7c340->0x44bf720 tick_memo.rs 749B->178B jcc 8->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x40 1->0; imm op 0x28 2->1; imm op 0x40 2->0; imm op 0x8 1->0; imm op 0xe00 2->0; calls {141: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{177: 1, 210: 1} 0->0
+X 0x3f7c660->0x45af730 tick_memo.rs 402B->185B jcc 9->8 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x100 1->0; imm cmp 0x40f0 1->0; imm op 0x100 2->0; imm op 0x130 1->0; imm op 0x140 1->0; imm op 0x28 2->1; imm op 0x4000 2->0; imm op 0x8 1->0; calls {144: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{210: 1, 380: 1, 72: 1} 0->0
+X 0x3f7c830->0x44bf120 tick_memo.rs 282B->178B jcc 7->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x400 1->0; imm op 0x28 2->1; imm op 0x400 1->0; calls {141: 1, 25: 1, 763: 1, 210: 1}->{830: 1, 210: 1} 0->0
+X 0x3f7c980->0x44bf1e0 tick_memo.rs 286B->178B jcc 7->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x200 1->0; imm op 0x200 1->0; imm op 0x28 2->1; calls {141: 1, 25: 1, 682: 1, 210: 1}->{242: 1, 210: 1} 0->0
+X 0x3f7cad0->0x44bf7e0 tick_memo.rs 749B->178B jcc 8->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x40 1->0; imm op 0x1000 2->0; imm op 0x28 2->1; imm op 0x40 2->0; imm op 0x8 1->0; calls {144: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{184: 1, 210: 1} 0->0
+X 0x3f7cdf0->0x44bf8a0 tick_memo.rs 749B->178B jcc 8->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x40 1->0; imm op 0x28 2->1; imm op 0x40 2->0; imm op 0x8 1->0; imm op 0xe00 2->0; calls {141: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{202: 1, 210: 1} 0->0
+X 0x3f7d110->0x44bf360 tick_memo.rs 401B->178B jcc 9->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x100 1->0; imm cmp 0x47b8 1->0; imm op 0x100 2->0; imm op 0x168 1->0; imm op 0x28 2->1; imm op 0x4800 2->0; imm op 0x8 1->0; calls {149: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{163: 1, 210: 1} 0->0
+X 0x3f7d2e0->0x44bf2a0 tick_memo.rs 378B->178B jcc 9->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x100 1->0; imm cmp 0x40f8 1->0; imm op 0x100 2->0; imm op 0x138 1->0; imm op 0x140 1->0; imm op 0x28 2->1; imm op 0x4000 2->0; imm op 0x8 1->0; calls {144: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{827: 1, 210: 1} 0->0
+X 0x3f7d490->0x45bb730 tick_memo.rs 406B->185B jcc 9->8 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x6bff8 1->0; imm cmp 0x800 1->0; imm op 0x28 2->1; imm op 0x6b8 1->0; imm op 0x6c0 1->0; imm op 0x6c000 2->0; imm op 0x8 1->0; imm op 0x800 2->0; calls {144: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{210: 1, 380: 1, 101: 1} 0->0
+X 0x3f7d660->0x44bf420 tick_memo.rs 401B->178B jcc 9->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x100 1->0; imm cmp 0x57a8 1->0; imm op 0x100 2->0; imm op 0x1b8 1->0; imm op 0x28 2->1; imm op 0x5800 2->0; imm op 0x8 1->0; calls {141: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{180: 1, 210: 1} 0->0
+X 0x3f7d830->0x44bf960 tick_memo.rs 887B->178B jcc 8->6 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x20 1->0; imm op 0x20 2->0; imm op 0x28 2->1; imm op 0x500 2->0; imm op 0x8 1->0; calls {149: 1, 60: 1, 29: 1, 25: 1, 210: 1}->{179: 1, 210: 1} 0->0
+X 0x3f7fca0->0x44d78f0 tick_memo.rs 465B->452B jcc 9->13 | [mix·EDITED·최다 /rustc/23a3312d92a1c4ba0373f1e25277be20ba8bb28c/library\std\src\sys\thread_local\native\lazy.rs] imm cmp 0x1000 1->0; imm cmp 0x684d9 1->0; imm cmp 0xffffffffffffffef 0->1; imm op 0x10 0->1; imm op 0x1000 2->0; imm op 0x28 2->1; imm op 0x541 1->0; imm op 0x548 1->0; imm op 0x68000 2->0; imm op 0x8 1->0; imm op 0x98 0->2; imm op 0xa7 0->1; imm op 0xfffffffffffff680 0->1; imm op 0xffffffffffffff6
+X 0x11c2ed0->0x100ee20 tower_discipline.rs 373B->525B jcc 22->24 | [vote2 2/2] imm op 0x10 1->0; imm op 0x3a98 0->2; calls {418: 2}->{544: 2} 0->0
+X 0xef4be0->0x110f2f0 tower_discipline.rs 1145B->885B jcc 19->14 | [mix·SHIFTED·최다 game-core\src\utils.rs] imm op 0x10 1->0; imm op 0x28f5c28f5c28f5c3 2->0; imm op 0x64 5->3; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {}->{420: 1} 0->0
+X 0xfbd200->0x1027470 tower_discipline.rs 803B->440B jcc 19->15 | [vote2 2/2] imm op 0x10 1->0; imm op 0x28f5c28f5c28f5c3 2->0; imm op 0x64 2->0; imm op 0xfffffffffffffff0 1->0; vcall- +220 1->0; vcall- +228 1->0; calls {}->{544: 1} 0->0
+X 0x1117800->0x11b5270 turnback.rs 3531B->3293B jcc 82->77 | [mix·IDENTICAL·최다 game-core\src\utils.rs] imm cmp 0x1d4c0 3->1; imm op 0x10 3->2; imm op 0x120 0->1; imm op 0x130 1->0; imm op 0x28f5c28f5c28f5c3 2->0; imm op 0x64 2->0; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {1723: 1, 261: 1}->{420: 2, 464: 1} 0->0
+X 0x10df040->0x1cc8620 world_gen.rs 4291B->3852B jcc 63->75 | [spec·EDITED·최다 game-core\src\simulation\entity.rs] imm cmp 0x14 1->0; imm cmp 0x15 0->1; imm cmp 0x2710 0->4; imm cmp 0x3 1->0; imm cmp 0x4 3->0; imm cmp 0x5 3->0; imm cmp 0x7 1->0; imm cmp 0x8 0->1; imm cmp 0xf 3->0; imm cmp 0xfffffffffffffffc 3->0; imm op 0x10 3->0; imm op 0x10000 1->0; imm op 0x12 0->1; imm op 0x120 0->12; imm op 0x128 0->2; imm 

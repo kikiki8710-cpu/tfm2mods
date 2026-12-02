@@ -109,7 +109,7 @@ extern "C" fn lab_det_enter(slot: usize, regs: usize) -> usize {
         let r = |o: usize| crate::rd::<usize>(regs + o);
         let rsp = regs + 0x28;
         // 12-02 점멸 회피: 시전 개시 함수(스킬1·스킬2·궁)는 입구의 행동 상태(ent+0x70)·즉시 대기열 길이(ent+0x2b0)를 a4·a5 에(반환 때 「실제로 시작했나」 판정)
-        let (a4, a5) = if is_cast(RVA[slot & 7].load(Relaxed)) { let e = r(0x18); if eidx(e).is_some() { (crate::rd::<usize>(e + 0x70), crate::rd::<usize>(e + 0x2b0)) } else { (usize::MAX, 0) } } else { (crate::rd(rsp + 0x28), crate::rd(rsp + 0x30)) };
+        let (a4, a5) = if is_cast(RVA[slot & 7].load(Relaxed)) { let e = r(0x18); if eidx(e).is_some() { (crate::rd::<usize>(e + 0xd0), crate::rd::<usize>(e + 0x310)) } else { (usize::MAX, 0) } } else { (crate::rd(rsp + 0x28), crate::rd(rsp + 0x30)) };
         push_frame(slot & 7, rsp, [r(0x18), r(0x10), r(0x8), r(0), a4, a5]);
         crate::spells::pf(12, t0); crate::spells::PROF[14].fetch_add(1, Relaxed);
         cont
@@ -196,7 +196,7 @@ fn pidx(p: usize) -> Option<usize> { (0..16).find(|&i| p != 0 && crate::ai::PTRS
 fn eidx(e: usize) -> Option<usize> { (0..16).find(|&i| e != 0 && ENT[i].load(Relaxed) == e) }
 
 // ── 12-02 점멸 회피: 시전 개시(0.7.4 RE = REPORT tfm2_summoner_spells\RE\2026-12-02_점멸회피-시전개시-기술모양.md) ──
-pub fn is_cast(rva: usize) -> bool { matches!(rva, 0x1be33f0 | 0x1bd3560 | 0x1be1e80) }
+pub fn is_cast(rva: usize) -> bool { matches!(rva, 0x1ca75f0 | 0x1c979a0 | 0x1ca68e0) }
 /// 시전 1건: 틱 · 시전자 번호 · 칸(1 스킬1 · 2 스킬2 · 3 궁) · casting_type(칸+0x30) · 입력 kind(0 Target·1 Dir·2 Pos·3 None) · a · b · 효과가 나가기까지 틱(fire) · 모양(지연·속도·명중 반경·범위 반경·여유 방식·꼴)
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Cast { pub t: usize, pub i: usize, pub k: usize, pub ct: u32, pub kind: u32, pub a: u64, pub b: u64, pub fire: usize, pub shape: [u64; 4], pub margin: u8, pub form: u8, pub got_shape: bool, pub range: u64 }
@@ -206,23 +206,23 @@ pub static SHAPE_ON: AtomicUsize = AtomicUsize::new(1); // 0 이면 모양 함�
 unsafe fn cast_done(f: Fr, rva: usize) {
     let e = f.a[0];
     let Some(i) = eidx(e) else { return }; // 이번 경기 챔피언만(AI 예측·다른 경기 거름)
-    let k = match rva { 0x1be33f0 => 1, 0x1bd3560 => 2, _ => 3 };
+    let k = match rva { 0x1ca75f0 => 1, 0x1c979a0 => 2, _ => 3 };
     let (s0, q0) = (f.a[4], f.a[5]);
-    let s1: usize = crate::rd(e + 0x70); let el: usize = crate::rd(e + 0x78); let q1: usize = crate::rd(e + 0x2b0);
+    let s1: usize = crate::rd(e + 0xd0); let el: usize = crate::rd(e + 0xd8); let q1: usize = crate::rd(e + 0x310);
     let norm = s0 <= 2 && (4..=6).contains(&s1) && el == 0;
     let inst = q1 == q0.wrapping_add(1);
     if !norm && !inst { return; }
-    let slot = e + 0x488 + k * 0x38;
+    let slot = e + 0x500 + k * 0x38;
     let ct: u32 = crate::rd(slot + 0x30);
     let (kind, a, b, fire) = if norm {
-        let den: usize = crate::rd::<usize>(e + 0x80).max(1); let st: usize = crate::rd(slot + 0x20);
-        (crate::rd::<u32>(e + 0x88), crate::rd::<u64>(e + 0x90), crate::rd::<u64>(e + 0x98), st * 100 / den)
+        let den: usize = crate::rd::<usize>(e + 0xe0).max(1); let st: usize = crate::rd(slot + 0x20);
+        (crate::rd::<u32>(e + 0xe8), crate::rd::<u64>(e + 0xf0), crate::rd::<u64>(e + 0xf8), st * 100 / den)
     } else {
-        let it = crate::rd::<usize>(e + 0x2a8) + (q1 - 1) * 0x38;
+        let it = crate::rd::<usize>(e + 0x308) + (q1 - 1) * 0x38;
         (crate::rd::<u32>(it + 0x20), crate::rd::<u64>(it + 0x28), crate::rd::<u64>(it + 0x30), crate::rd::<usize>(it + 0x10))
     };
     // 실효 사거리(RE §2-A: 칸+0x10 + 칸+0x18×(레벨−1) + ent+0x430 · 효과 vt+0x228 추가분은 뺌 — 선 길이 추정용)
-    let lv: u64 = crate::rd::<u64>(e + 0x5c0).max(1); let range = crate::rd::<u64>(slot + 0x10).wrapping_add(crate::rd::<u64>(slot + 0x18).wrapping_mul(lv - 1)).wrapping_add(crate::rd::<u64>(e + 0x430));
+    let lv: u64 = crate::rd::<u64>(e + 0x648).max(1); let range = crate::rd::<u64>(slot + 0x10).wrapping_add(crate::rd::<u64>(slot + 0x18).wrapping_mul(lv - 1)).wrapping_add(crate::rd::<u64>(e + 0x4a8));
     let mut c = Cast { t: TICK.load(Relaxed), i, k, ct, kind, a, b, fire, range, ..Default::default() };
     if SHAPE_ON.load(Relaxed) != 0 {
         // 모양 명세 getter: 효과 vtable +0x278 (rcx = out 0x28B, rdx = 효과 객체 = Arc + 정렬 머리 + 0x10)
@@ -230,7 +230,7 @@ unsafe fn cast_done(f: Fr, rva: usize) {
         if arc >= 0x10000 && arc < (1 << 47) && vt >= 0x10000 && vt < (1 << 47) {
             let align: usize = crate::rd::<usize>(vt + 0x10).max(1);
             let obj = arc + ((align - 1) & !0xF) + 0x10;
-            let fp: usize = crate::rd(vt + 0x278);
+            let fp: usize = crate::rd(vt + 0x318);
             if fp >= 0x10000 && fp < (1 << 47) {
                 let g: extern "C" fn(*mut u8, usize) = std::mem::transmute(fp);
                 let mut out = [0u8; 0x28];
@@ -248,43 +248,43 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize) {
     let b = (rax & 0xff) != 0;
     // (선수, 판단 참?, 값 넷)
     let (i, hit, v): (Option<usize>, bool, [i64; 4]) = match rva {
-        0xe76400 => (pidx(f.a[1]), rax == 3, [rax as i64, 0, 0, 0]),                       // 3 = RunAway(그냥 도망)
-        0x10365d0 => {                                                                      // 탈출 중 맞을 피해 합 ≥ 내 HP
+        0xfdff00 => (pidx(f.a[1]), rax == 3, [rax as i64, 0, 0, 0]),                       // 3 = RunAway(그냥 도망)
+        0x117a580 => {                                                                      // 탈출 중 맞을 피해 합 ≥ 내 HP
             // 12-02 가볍게: c = 이 함수가 받은 챔피언 개체(살아 있는 객체) — 직접 읽기
             let c = f.a[3]; let ok = c >= 0x10000 && c < (1 << 47);
-            let hp: usize = if ok { crate::rd(c + 0x668) } else { 0 }; let mx: usize = if ok { crate::rd(c + 0x620) } else { 1 };
+            let hp: usize = if ok { crate::rd(c + 0x6f0) } else { 0 }; let mx: usize = if ok { crate::rd(c + 0x6a8) } else { 1 };
             (pidx(f.a[1]), hp > 0 && rax >= hp, [rax as i64, hp as i64, mx as i64, 0])
         }
-        0x107f4a0 => (pidx(f.a[2]), b, [b as i64, eidx(f.a[5]).map_or(-1, |x| x as i64), 0, 0]), // 다이브: 대상이 먼저 죽나
-        0x116b920 => (eidx(f.a[2]), !b, [b as i64, eidx(f.a[3]).map_or(-1, |x| x as i64), 0, 0]), // 도망치는 상대를 못 따라잡음
-        0xf26450 => {                                                                       // 잡을 만한 적 있음
+        0xf4b5e0 => (pidx(f.a[2]), b, [b as i64, eidx(f.a[5]).map_or(-1, |x| x as i64), 0, 0]), // 다이브: 대상이 먼저 죽나
+        0x1222580 => (eidx(f.a[2]), !b, [b as i64, eidx(f.a[3]).map_or(-1, |x| x as i64), 0, 0]), // 도망치는 상대를 못 따라잡음
+        0x118ccb0 => {                                                                       // 잡을 만한 적 있음
             // 12-02 가볍게: s = 이 함수가 방금 채운 반환 칸(sret) — 직접 읽기
             let s = f.a[0]; let ok = s >= 0x10000 && s < (1 << 47);
             let tag = if ok { crate::rd::<usize>(s) as u32 } else { 0 }; let id: usize = if ok { crate::rd(s + 8) } else { 0 };
             (pidx(f.a[3]), tag == 1, [tag as i64, id as i64, 0, 0])
         }
-        0x10e82d0 => (pidx(f.a[0]), b, [b as i64, 0, 0, 0]),                               // 적이 기술·돌진 중이거나 투사체 근처
-        0xef5810 => {                                                                       // AI 의 「이동 칸으로 닿는 거리」 접기: 돌려준 값 ≠ 받은 a2 면 그 칸(a3)은 돌진·이동기(명세 ef5810/1057a20)
+        0x10d4230 => (pidx(f.a[0]), b, [b as i64, 0, 0, 0]),                               // 적이 기술·돌진 중이거나 투사체 근처
+        0x110ffa0 => {                                                                       // AI 의 「이동 칸으로 닿는 거리」 접기: 돌려준 값 ≠ 받은 a2 면 그 칸(a3)은 돌진·이동기(명세 ef5810/1057a20)
             let owner = crate::read_word(f.a[0] + 8).unwrap_or(0); let k = f.a[2];
             if let Some(o) = eidx(owner) { if k < 4 && rax != f.a[1] { DASHN[o][k].fetch_add(1, Relaxed); DASHR[o][k].fetch_max(rax, Relaxed); } }
             (None, false, [0; 4])
         }
-        0x1057a20 | 0x1057bf0 => {                                                          // 「거리를 아는 이동기」 칸 포인터(없으면 0) — 명세 1057a20/1057bf0. a2(rdx) = 칸 번호
+        0xf23650 | 0xf23820 => {                                                          // 「거리를 아는 이동기」 칸 포인터(없으면 0) — 명세 1057a20/1057bf0. a2(rdx) = 칸 번호
             let k = f.a[1] & 0xff;
-            if rax != 0 { for o in 0..16 { let e = ENT[o].load(Relaxed); if e != 0 && rax >= e + 0x488 && rax < e + 0x488 + 4 * 0x38 { let kk = (rax - e - 0x488) / 0x38; DASHN[o][kk].fetch_add(1, Relaxed); break; } } }
+            if rax != 0 { for o in 0..16 { let e = ENT[o].load(Relaxed); if e != 0 && rax >= e + 0x500 && rax < e + 0x500 + 4 * 0x38 { let kk = (rax - e - 0x500) / 0x38; DASHN[o][kk].fetch_add(1, Relaxed); break; } } }
             else if k < 4 { /* 검사 받음(돌진기 아님 또는 쿨) */ }
             if k < 4 { for o in 0..16 { if ENT[o].load(Relaxed) != 0 { let _ = o; } } }
             (None, false, [0; 4])
         }
-        0xf25c30 => {                                                                       // 거리표 입구: rcx = 지도 구조체(+0x78 막힘 지도) — 실제 주소 잡기(12-01)
+        0x10d0cc0 => {                                                                       // 거리표 입구: rcx = 지도 구조체(+0x78 막힘 지도) — 실제 주소 잡기(12-01)
             if MAPPTR.load(Relaxed) == 0 { MAPPTR.store(f.a[0], Relaxed); }
             (None, false, [0; 4])
         }
-        0x1082a90 => {                                                                      // AI 의 「대상에게 쓸 수 있는 칸 중 가장 먼 사거리(궁 포함)」 — 사거리 재현 대조용
+        0xf4e9d0 => {                                                                      // AI 의 「대상에게 쓸 수 있는 칸 중 가장 먼 사거리(궁 포함)」 — 사거리 재현 대조용
             if let (Some(a), Some(b2)) = (eidx(f.a[2]), eidx(f.a[3])) { AIREACH[a][b2].store(rax, Relaxed); AIREACH_T[a][b2].store(TICK.load(Relaxed), Relaxed); }
             (None, false, [0; 4])
         }
-        0x1be33f0 | 0x1bd3560 | 0x1be1e80 => { cast_done(f, rva); (None, false, [0; 4]) }
+        0x1ca75f0 | 0x1c979a0 | 0x1ca68e0 => { cast_done(f, rva); (None, false, [0; 4]) }
         _ => (None, b, [rax as i64, 0, 0, 0]),
     };
     let mut g = ST.lock().unwrap_or_else(|e| e.into_inner());
@@ -298,7 +298,7 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize) {
     let gap = TPS.load(Relaxed) * 2;
     if let Some(&k) = st.open.get(&(f.slot, i)) {
         let e = &mut st.eps[k];
-        if e.t1 + gap >= t { e.t1 = t; e.n += 1; if rva == 0x10365d0 && v[0] - v[1] > e.v[0] - e.v[1] { e.v = v; } return; }
+        if e.t1 + gap >= t { e.t1 = t; e.n += 1; if rva == 0x117a580 && v[0] - v[1] > e.v[0] - e.v[1] { e.v = v; } return; }
     }
     st.eps.push(Ep { rva, i, t0: t, t1: t, n: 1, v });
     let k = st.eps.len() - 1;

@@ -9,8 +9,8 @@
  "entries": [
   {
    "name": "HOOK_RVA",
-   "value": "0x1f6dc00",
-   "ver": "0.7.4",
+   "value": "0x21f0e40",
+   "ver": "0.8.0b",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/hook.rs:10"

@@ -1,0 +1,206 @@
+OLD unmapped callees of game-ai fns: 85
+  o 0x1115470 no-loc 407B callers 5 ['0x1117330', '0x1118c70', '0x1127a30'] docs:
+  o 0x103b410 no-loc 183B callers 4 ['0xea4fe0', '0xf2a9c0', '0xfd4590'] docs:
+  o 0x1088170 no-loc 2005B callers 4 ['0x101e680', '0x1082a90', '0x10b4190'] docs:
+  o 0x10ba2c0 no-loc 543B callers 4 ['0x10b6630', '0x10b6a20', '0x10b6db0'] docs:
+  o 0x11bf070 no-loc 252B callers 3 ['0xeb7cd0', '0xefc1c0', '0x1039620'] docs:
+  o 0x10bad70 no-loc 225B callers 3 ['0xf6c630', '0xf6cf40', '0xf6d860'] docs:
+  o 0xfd86a0 no-loc 105B callers 2 ['0xe44c70', '0xe64000'] docs:
+  o 0x1023de0 no-loc 199B callers 2 ['0xe44c70', '0xebc550'] docs:
+  o 0xeaa110 no-loc 223B callers 2 ['0xea8ba0', '0xeb7cd0'] docs:
+  o 0xfd1a00 no-loc 476B callers 2 ['0xeaea80', '0xfce5e0'] docs:
+  o 0xfefda0 no-loc 656B callers 2 ['0xfe50d0', '0xfec6a0'] docs:
+  o 0xfe2830 no-loc 407B callers 2 ['0x100dc30', '0x1016910'] docs:
+  o 0xfe4f50 no-loc 100B callers 2 ['0x100dc30', '0x1016910'] docs:
+  o 0x10823a0 no-loc 1630B callers 2 ['0x1084fc0', '0x10b4760'] docs:
+  o 0x1194bd0 no-loc 182B callers 2 ['0x1095c40', '0x11a0d70'] docs:
+  o 0xfe0b50 no-loc 129B callers 2 ['0x1096fb0', '0x1097250'] docs:
+  o 0x10bfb30 no-loc 407B callers 2 ['0x10c9d20', '0x10ec780'] docs:
+  o 0x1040b40 no-loc 650B callers 2 ['0x10c9d20', '0x10e7b60'] docs:
+  o 0xe62c50 no-loc 886B callers 1 ['0xe44c70'] docs:
+  o 0x1112ba0 no-loc 130B callers 1 ['0xe44c70'] docs:
+  o 0xe6bdc0 no-loc 192B callers 1 ['0xe64000'] docs:
+  o 0xe8de50 no-loc 155B callers 1 ['0xe6e090'] docs:
+  o 0xe42490 no-loc 295B callers 1 ['0xe6e090'] docs:
+  o 0xff4530 no-loc 571B callers 1 ['0xe7a790'] docs:
+  o 0x112f230 no-loc 770B callers 1 ['0xe7a790'] docs:
+  o 0x10db7c0 no-loc 1434B callers 1 ['0xe7a790'] docs:
+  o 0xea2b90 no-loc 326B callers 1 ['0xeb7cd0'] docs:
+  o 0xf97ba0 no-loc 237B callers 1 ['0xeb7cd0'] docs:
+  o 0x104d2c0 no-loc 232B callers 1 ['0xebc550'] docs:
+  o 0x3f518c0 no-loc 107B callers 1 ['0xebc550'] docs:
+  o 0x104ccd0 no-loc 425B callers 1 ['0xebc550'] docs:
+  o 0x11bef80 no-loc 226B callers 1 ['0xefc1c0'] docs:
+  o 0xf07c60 no-loc 89B callers 1 ['0xeff7b0'] docs:
+  o 0x11c0150 no-loc 252B callers 1 ['0xf3eb40'] docs:
+  o 0x11c0fe0 no-loc 1034B callers 1 ['0xf3eb40'] docs:
+  o 0xf75420 no-loc 310B callers 1 ['0xf79eb0'] docs:
+  o 0xf8c8e0 no-loc 429B callers 1 ['0xf79eb0'] docs:
+  o 0x10e8ba0 no-loc 520B callers 1 ['0xfa49f0'] docs:
+  o 0x1181d50 no-loc 314B callers 1 ['0xfb4a40'] docs:
+  o 0xfcb500 no-loc 304B callers 1 ['0xfcc4d0'] docs:
+  o 0x11c0540 no-loc 424B callers 1 ['0xfd3a30'] docs:
+  o 0xf67710 no-loc 376B callers 1 ['0xfe50d0'] docs:
+  o 0xf5d140 no-loc 612B callers 1 ['0xfe50d0'] docs:
+  o 0x1181290 no-loc 308B callers 1 ['0xfec6a0'] docs:
+  o 0xf5d3b0 no-loc 612B callers 1 ['0xfec6a0'] docs:
+  o 0xf67970 no-loc 376B callers 1 ['0xfec6a0'] docs:
+  o 0xf67bd0 no-loc 376B callers 1 ['0xfeda40'] docs:
+  o 0xf68090 no-loc 376B callers 1 ['0xfee470'] docs:
+  o 0xf682f0 no-loc 376B callers 1 ['0xfeeb10'] docs:
+  o 0x1180f90 no-loc 299B callers 1 ['0xfeeb10'] docs:
+  o 0x3f58a00 no-loc 107B callers 1 ['0xff4a70'] docs:
+  o 0x1182050 no-loc 314B callers 1 ['0xff4a70'] docs:
+  o 0x111b8e0 no-loc 1032B callers 1 ['0xff4a70'] docs:
+  o 0x1f7b70 no-loc 309B callers 1 ['0xff4a70'] docs:
+  o 0xfa1260 no-loc 315B callers 1 ['0x100dc30'] docs:
+  o 0xfa10f0 no-loc 274B callers 1 ['0x100dc30'] docs:
+  o 0x1087470 no-loc 3321B callers 1 ['0x100dc30'] docs:
+  o 0xee9930 no-loc 474B callers 1 ['0x1036ef0'] docs:
+  o 0x116f200 no-loc 2661B callers 1 ['0x105fb60'] docs:
+  o 0x10bcf80 no-loc 232B callers 1 ['0x10d6370'] docs:
+  o 0x107d880 no-loc 124B callers 1 ['0x10d6370'] docs:
+  o 0x10c0400 no-loc 432B callers 1 ['0x10d6370'] docs:
+  o 0x11c4cc0 no-loc 556B callers 1 ['0x10ec780'] docs:
+  o 0x1115c80 no-loc 100B callers 1 ['0x111d9b0'] docs:
+  o 0x1035700 no-loc 343B callers 1 ['0x1140780'] docs:
+  o 0x1be6cb0 no-loc 416B callers 1 ['0x1146030'] docs:
+  o 0x119ff30 no-loc 3648B callers 1 ['0x11a0d70'] docs:
+  o 0x3f53440 no-loc 107B callers 1 ['0x11a0d70'] docs:
+  o 0xf08060 no-loc 553B callers 1 ['0x11b1670'] docs:
+  o 0x11c88f0 no-loc 86B callers 1 ['0x11d86e0'] docs:
+NEW unmapped callees of game-ai fns: 239
+  n 0x117d380 no-loc 765B callers 7 ['0xf393f0', '0xf3b040', '0xf3f250'] docs:
+  n 0x103bf00 no-loc 216B callers 6 ['0xf2a0c0', '0x107ace0', '0x10b6df0'] docs:
+  n 0x1c999d0 no-loc 169B callers 6 ['0x104ba30', '0x104ce20', '0x1060500'] docs:
+  n 0x1c99b70 no-loc 161B callers 6 ['0x104ba30', '0x104ce20', '0x1060500'] docs:
+  n 0x1ca7f00 no-loc 559B callers 5 ['0xfab530', '0xff0690', '0x1245020'] docs:
+  n 0x1179080 no-loc 498B callers 4 ['0xf267f0', '0x1146060', '0x11a7990'] docs:
+  n 0x1110540 no-loc 420B callers 4 ['0xf267f0', '0x1146060', '0x125cb20'] docs:
+  n 0xf53990 no-loc 224B callers 4 ['0xf4e9d0', '0xf73280', '0xf76cb0'] docs:
+  n 0x1124b00 no-loc 378B callers 4 ['0xfacb00', '0xfd5bb0', '0xfd7970'] docs:
+  n 0x11815f0 no-loc 186B callers 4 ['0x1016140', '0x111a680', '0x11dbe00'] docs:
+  n 0x10a80d0 no-loc 407B callers 4 ['0x10c24a0', '0x10d4ea0', '0x10f8ec0'] docs:
+  n 0xf663c0 no-loc 210B callers 3 ['0xf6f590', '0xfacb00', '0xfe2c10'] docs:
+  n 0x12ac6d0 no-loc 1243B callers 3 ['0xfacb00', '0x1246ca0', '0x1247a00'] docs:
+  n 0x111b970 no-loc 417B callers 3 ['0xfacb00', '0x11288a0', '0x112e420'] docs:
+  n 0x100ac60 no-loc 415B callers 3 ['0x102a8b0', '0x112e420', '0x117ee50'] docs:
+  n 0xf4baf0 no-loc 594B callers 2 ['0xf51030', '0x128c0d0'] docs:
+  n 0x1187720 no-loc 659B callers 2 ['0xf67fe0', '0x10d3c10'] docs:
+  n 0x122bb70 no-loc 105B callers 2 ['0xfacb00', '0xfcd000'] docs:
+  n 0x1162100 no-loc 194B callers 2 ['0xfd7970', '0x1133080'] docs:
+  n 0x12b7930 no-loc 317B callers 2 ['0xfd7970', '0x1133080'] docs:
+  n 0x1015ef0 no-loc 481B callers 2 ['0x1012470', '0x1124c80'] docs:
+  n 0x12a27b0 no-loc 342B callers 2 ['0x1020cd0', '0x12a2910'] docs:
+  n 0x10906d0 no-loc 646B callers 2 ['0x1071f40', '0x107f1b0'] docs:
+  n 0x12545f0 no-loc 549B callers 2 ['0x10a36d0', '0x10a37f0'] docs:
+  n 0x1231060 no-loc 189B callers 2 ['0x111dbe0', '0x112e420'] docs:
+  n 0x1174870 no-loc 562B callers 2 ['0x11678a0', '0x1173180'] docs:
+  n 0x1293490 no-loc 61B callers 2 ['0x126da40', '0x12bacf0'] docs:
+  n 0x1298f40 no-loc 407B callers 2 ['0x12d1d90', '0x12e2d90'] docs:
+  n 0xf2d9d0 no-loc 412B callers 1 ['0xf2b2d0'] docs:
+  n 0x12265b0 no-loc 2920B callers 1 ['0xf2b2d0'] docs:
+  n 0x110b1e0 no-loc 471B callers 1 ['0xf3f250'] docs:
+  n 0xf3bba0 no-loc 231B callers 1 ['0xf465c0'] docs:
+  n 0xf21f90 no-loc 511B callers 1 ['0xf620d0'] docs:
+  n 0x195ee80 no-loc 428B callers 1 ['0xf73280'] docs:
+  n 0x1104be0 no-loc 368B callers 1 ['0xf73280'] docs:
+  n 0xf6e020 no-loc 86B callers 1 ['0xf81400'] docs:
+  n 0xfa9620 no-loc 379B callers 1 ['0xfacb00'] docs:
+  n 0x103ca80 no-loc 256B callers 1 ['0xfacb00'] docs:
+  n 0xfcb9b0 no-loc 886B callers 1 ['0xfacb00'] docs:
+  n 0x12415f0 no-loc 146B callers 1 ['0xfacb00'] docs:
+  n 0xfd4340 no-loc 192B callers 1 ['0xfcd000'] docs:
+  n 0xf16e60 no-loc 404B callers 1 ['0xfd4a50'] docs:
+  n 0xff8610 no-loc 155B callers 1 ['0xfd7970'] docs:
+  n 0xfaa020 no-loc 295B callers 1 ['0xfd7970'] docs:
+  n 0xfd6440 no-loc 227B callers 1 ['0xfd7970'] docs:
+  n 0x1214e60 no-loc 327B callers 1 ['0xfd7970'] docs:
+  n 0xfa9e90 no-loc 394B callers 1 ['0xfd7970'] docs:
+  n 0x1ca7c40 no-loc 639B callers 1 ['0xfe4580'] docs:
+  n 0xfe5100 no-loc 981B callers 1 ['0xfe55d0'] docs:
+  n 0x11d01a0 no-loc 570B callers 1 ['0xfe55d0'] docs:
+  n 0x12a8b30 no-loc 149B callers 1 ['0xfe55d0'] docs:
+  n 0xfed560 no-loc 1014B callers 1 ['0xfe55d0'] docs:
+  n 0x110fc00 no-loc 378B callers 1 ['0xfe55d0'] docs:
+  n 0xfe4270 no-loc 230B callers 1 ['0xfe55d0'] docs:
+  n 0x1014fd0 no-loc 676B callers 1 ['0x1012470'] docs:
+  n 0x1011d10 no-loc 100B callers 1 ['0x1020cd0'] docs:
+  n 0x1260a80 no-loc 610B callers 1 ['0x1029ff0'] docs:
+  n 0x119f780 no-loc 278B callers 1 ['0x1036800'] docs:
+  n 0x100f030 no-loc 246B callers 1 ['0x1036800'] docs:
+  n 0x1029e40 no-loc 430B callers 1 ['0x1038880'] docs:
+  n 0x1b4b960 no-loc 257B callers 1 ['0x103b5b0'] docs:
+  n 0x111d2a0 no-loc 396B callers 1 ['0x103b5b0'] docs:
+  n 0x103f250 no-loc 67B callers 1 ['0x1040140'] docs:
+  n 0x10257f0 no-loc 396B callers 1 ['0x10404f0'] docs:
+  n 0x10420e0 no-loc 409B callers 1 ['0x1041b10'] docs:
+  n 0x11890b0 no-loc 130B callers 1 ['0x1071f40'] docs:
+  n 0x1096e10 no-loc 429B callers 1 ['0x107ace0'] docs:
+  n 0x1070e40 no-loc 351B callers 1 ['0x107ace0'] docs:
+  n 0x11ad8a0 no-loc 185B callers 1 ['0x107f1b0'] docs:
+  n 0xf5a0f0 no-loc 308B callers 1 ['0x107f1b0'] docs:
+  n 0xf59df0 no-loc 299B callers 1 ['0x1089000'] docs:
+  n 0x1253b50 no-loc 521B callers 1 ['0x10a20c0'] docs:
+  n 0x1253d60 no-loc 581B callers 1 ['0x10a21f0'] docs:
+  n 0x1253fb0 no-loc 490B callers 1 ['0x10a3360'] docs:
+  n 0x12541a0 no-loc 581B callers 1 ['0x10a3480'] docs:
+  n 0x12543f0 no-loc 509B callers 1 ['0x10a35b0'] docs:
+  n 0x1254820 no-loc 473B callers 1 ['0x10a3910'] docs:
+  n 0x1254a00 no-loc 552B callers 1 ['0x10a3a30'] docs:
+  n 0x1259250 no-loc 144B callers 1 ['0x10a3a30'] docs:
+  n 0x1254c30 no-loc 467B callers 1 ['0x10a3b60'] docs:
+  n 0x1254e10 no-loc 657B callers 1 ['0x10a3c70'] docs:
+  n 0x12550b0 no-loc 586B callers 1 ['0x10a3ff0'] docs:
+  n 0x1255300 no-loc 523B callers 1 ['0x10a4360'] docs:
+  n 0x1255510 no-loc 509B callers 1 ['0x10a4570'] docs:
+  n 0x1255710 no-loc 568B callers 1 ['0x10a46a0'] docs:
+  n 0x1161970 no-loc 293B callers 1 ['0x10ab100'] docs:
+  n 0x1161cd0 no-loc 293B callers 1 ['0x10ab100'] docs:
+  n 0x10d11e0 no-loc 631B callers 1 ['0x10b3fd0'] docs:
+  n 0x10a54c0 no-loc 232B callers 1 ['0x10b6df0'] docs:
+  n 0x12035e0 no-loc 252B callers 1 ['0x10b6df0'] docs:
+  n 0x10a8a60 no-loc 432B callers 1 ['0x10b6df0'] docs:
+  n 0x119f650 no-loc 219B callers 1 ['0x1113490'] docs:
+  n 0x111bf40 no-loc 589B callers 1 ['0x111dbe0'] docs:
+  n 0x1113340 no-loc 247B callers 1 ['0x111dbe0'] docs:
+  n 0x11158c0 no-loc 134B callers 1 ['0x111dbe0'] docs:
+  n 0x1115b90 no-loc 538B callers 1 ['0x112e420'] docs:
+  n 0x4492490 no-loc 107B callers 1 ['0x1133080'] docs:
+  n 0x1162030 no-loc 193B callers 1 ['0x1133080'] docs:
+  n 0x1121ad0 no-loc 93B callers 1 ['0x1133080'] docs:
+  n 0x1b69b00 no-loc 419B callers 1 ['0x1162e90'] docs:
+  n 0x11a5df0 no-loc 267B callers 1 ['0x11678a0'] docs:
+  n 0x1101770 no-loc 282B callers 1 ['0x11678a0'] docs:
+  n 0x10263c0 no-loc 391B callers 1 ['0x1173180'] docs:
+  n 0x1026550 no-loc 166B callers 1 ['0x1173180'] docs:
+  n 0x11a5f50 no-loc 378B callers 1 ['0x1174af0'] docs:
+  n 0xf5abb0 no-loc 309B callers 1 ['0x1174af0'] docs:
+  n 0x11033d0 no-loc 474B callers 1 ['0x117c620'] docs:
+  n 0x110ee70 no-loc 282B callers 1 ['0x118bb80'] docs:
+  n 0x115c190 no-loc 175B callers 1 ['0x1192b90'] docs:
+  n 0x12d0c30 no-loc 606B callers 1 ['0x11abe00'] docs:
+  n 0x1065510 no-loc 376B callers 1 ['0x11b2a80'] docs:
+  n 0x105ff90 no-loc 612B callers 1 ['0x11b2a80'] docs:
+  n 0x10652b0 no-loc 376B callers 1 ['0x11b2a80'] docs:
+  n 0x100bf80 no-loc 712B callers 1 ['0x11e9220'] docs:
+  n 0x100cee0 no-loc 399B callers 1 ['0x11e9220'] docs:
+  n 0x11bece0 no-loc 100B callers 1 ['0x11e9220'] docs:
+  n 0x11f5740 no-loc 496B callers 1 ['0x11fb650'] docs:
+  n 0x11fd330 no-loc 257B callers 1 ['0x11ff5b0'] docs:
+  n 0x1213a80 no-loc 408B callers 1 ['0x1204b00'] docs:
+  n 0x12036e0 no-loc 407B callers 1 ['0x12206a0'] docs:
+  n 0x11fa850 no-loc 89B callers 1 ['0x122ca10'] docs:
+  n 0x1244a70 no-loc 251B callers 1 ['0x1246ca0'] docs:
+  n 0x1227270 no-loc 150B callers 1 ['0x126c360'] docs:
+  n 0x5e840 no-loc 359B callers 1 ['0x1288aa0'] docs:
+  n 0x11ab3a0 no-loc 277B callers 1 ['0x12a2910'] docs:
+  n 0x12a4900 no-loc 1838B callers 1 ['0x12a42e0'] docs:
+  n 0x11621d0 no-loc 165B callers 1 ['0x12b84e0'] docs:
+  n 0x4494010 no-loc 107B callers 1 ['0x12bacf0'] docs:
+  n 0x12b9e90 no-loc 3680B callers 1 ['0x12bacf0'] docs:
+  n 0x11a5810 no-loc 262B callers 1 ['0x12d1d90'] docs:
+  n 0x1010610 no-loc 326B callers 1 ['0x12d1d90'] docs:
+  n 0xf4f610 no-loc 252B callers 1 ['0x12d1d90'] docs:
+  n 0x11a5970 no-loc 310B callers 1 ['0x12d1d90'] docs:
+  n 0x129a2a0 no-loc 100B callers 1 ['0x12e2d90'] docs:

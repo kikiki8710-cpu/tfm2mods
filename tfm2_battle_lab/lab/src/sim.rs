@@ -8,31 +8,31 @@
 use crate::{rd, rstr};
 
 // ── 0.7.4 RVA ──
-const AI_FACTORY_FN_SLOT: usize = 0x57166e0;
-const AI_FACTORY_STATE: usize = 0x57166e8;
-const AI_FACTORY: usize = 0x110d490;
-const LAUNCHER: usize = 0x19a3370;
-const CHAMP_LOOKUP: usize = 0x1dc1a30;
+const AI_FACTORY_FN_SLOT: usize = 0x5dfc620;
+const AI_FACTORY_STATE: usize = 0x5dfc628;
+const AI_FACTORY: usize = 0x10fecf0;
+const LAUNCHER: usize = 0x1ff3220;
+const CHAMP_LOOKUP: usize = 0x1ea60a0;
 const PART_ASSEMBLE: usize = 0x2c26bf0;
 const ADD_PART: usize = 0x19a5ed0;
-const ORACLE: usize = 0x199bb30;
-const FRAME_DROP: usize = 0x2045060;
-const ORACLE_SENTINEL: usize = 0x5716008;
-const OBSERVER_FLAG: usize = 0x58010e0;
-// ── Database(0x180d0) 오프셋 ──
-const DB_CHAMP_INFO: usize = 0x9308; // 0x7a98
-const DB_GAME_SETTING: usize = 0x122d8; // 0x1538
-const DB_MAP_SETTING: usize = 0x13810; // 0x58
-const DB_ITEM_SETTING: usize = 0x13868; // 0x3040
-const DB_PRE_PATCH: usize = 0x17cb0; // HashMap<String, PrePatchData 0x9018> 버킷 0x9030
+const ORACLE: usize = 0x1feba80;
+const FRAME_DROP: usize = 0x24e9db0;
+const ORACLE_SENTINEL: usize = 0x5dfc008;
+const OBSERVER_FLAG: usize = 0x5ee9f88; // 0.8.0b(구 0x58010e0 · 참조 함수 오라클·0x201a3a0·0x201b170 대조)
+// ── Database(0x180d0 → 0.8.0b 0x19ac8) 오프셋 — 0.8.0b 근거 = 신 0x1494c80(구 0x1357d30)·DataTable 사용 함수 변위 대조 ──
+const DB_CHAMP_INFO: usize = 0x9738; // 0x7a98 (구 0x9308)
+const DB_GAME_SETTING: usize = 0x12748; // 0x1578 (구 0x122d8 · 0x1538)
+const DB_MAP_SETTING: usize = 0x13cc0; // 0x58 (구 0x13810)
+const DB_ITEM_SETTING: usize = 0x13d18; // 0x3040 (구 0x13868)
+const DB_PRE_PATCH: usize = 0x195e8; // HashMap<String, PrePatchData> 버킷 0x9070 (구 0x17cb0 · 버킷 0x9030 — 신 0x151f400 imul)
 // ── World / ctrl ──
 const CTRL_SIZE: usize = 0x1e10;
 const CTRL_WORLD: usize = 0x1b40;
 const CTRL_WORLD_VT: usize = 0x1b48;
-const W_SEED: usize = 0x142f8;
-const W_TICK: usize = 0x14300;
-const W_KILL0: usize = 0x14308;
-const W_KILL1: usize = 0x14310;
+const W_SEED: usize = 0x143c8; // 0.8.0b World Δ+0xd0(moba vt +0x20/+0x28/+0x258/+0x2b0 게터 대조)
+const W_TICK: usize = 0x143d0;
+const W_KILL0: usize = 0x143d8;
+const W_KILL1: usize = 0x143e0;
 const WVT_IS_END: usize = 0x138;
 const WVT_SET_STRATEGY: usize = 0x198;
 const ATH_STRIDE: usize = 0x270;
@@ -91,10 +91,10 @@ unsafe fn pre_patch_lookup(db: usize, ver: &str) -> Option<(usize, usize)> {
     for i in 0..=mask {
         let c: u8 = rd(ctrl + i);
         if c & 0x80 != 0 { continue; }
-        let bucket = ctrl - (i + 1) * 0x9030;
+        let bucket = ctrl - (i + 1) * 0x9070;
         if rstr(bucket) == ver {
             let val = bucket + 0x18;
-            return Some((val, val + 0x1538));
+            return Some((val, val + 0x1578));
         }
     }
     None
@@ -116,8 +116,8 @@ unsafe fn dump_builds(mrd: usize, world: usize) {
             println!("      [빌드] team{team} pos{} {:?} 기록 items={items:?}", rd::<u32>(a + ATH_POS), rstr(a));
         }
     }
-    // 2) 개인 전술 HashMap<String,[ItemBuildOverride;3]> @+0x298(blue)/+0x2c8(red) — 버킷 크기 0x20 가정
-    for (team, off) in [(0, 0x298usize), (1, 0x2c8)] {
+    // 2) 개인 전술 HashMap<String,[ItemBuildOverride;3]> @+0x2c8(blue)/+0x2f8(red) — 버킷 크기 0x20 가정 (0.8.0b MatchReplayData 0x78 이후 Δ+0x30 · 구 0x298/0x2c8)
+    for (team, off) in [(0, 0x2c8usize), (1, 0x2f8)] {
         let ctrl: usize = rd(mrd + off);
         let mask: usize = rd(mrd + off + 8);
         let items: usize = rd(mrd + off + 0x18);
@@ -176,7 +176,7 @@ pub fn srd(addr: usize) -> Option<u64> {
 /// 모드 API 함수표 SimVtableV1.strategy_get_json(+536) 으로 팀 전술 문서 전체를 JSON 으로.
 unsafe fn strategy_json(base: usize, fat: &[usize; 2], team: usize) -> Option<String> {
     type F = unsafe extern "C" fn(state: *const u8, team: usize, path: *const u8, plen: usize, buf: *mut u8, cap: usize, out: *mut usize) -> bool;
-    let f: F = std::mem::transmute(rd::<usize>(base + 0x4385b90 + 536));
+    let f: F = std::mem::transmute(rd::<usize>(base + 0x499c078 + 536));
     let st = fat.as_ptr() as *const u8;
     let mut len = 0usize;
     if !f(st, team, b"".as_ptr(), 0, std::ptr::null_mut(), 0, &mut len) { return None; }
@@ -217,8 +217,8 @@ pub unsafe fn start(base: usize, db: usize, mrd: usize, mode: u8, keep: &[(u64, 
     *((base + AI_FACTORY_STATE) as *mut u32) = 0;
     let ver = rstr(mrd + 0x60);
     let (gs, ci) = match pre_patch_lookup(db, &ver) { Some((g, c)) => (g, c), None => (db + DB_GAME_SETTING, db + DB_CHAMP_INFO) };
-    let (a_gs, a_map, a_item, a_ci) = (make_arc(gs, 0x1538), make_arc(db + DB_MAP_SETTING, 0x58), make_arc(db + DB_ITEM_SETTING, 0x3040), make_arc(ci, 0x7a98));
-    let seed: u64 = rd(mrd + 0x310);
+    let (a_gs, a_map, a_item, a_ci) = (make_arc(gs, 0x1578), make_arc(db + DB_MAP_SETTING, 0x58), make_arc(db + DB_ITEM_SETTING, 0x3040), make_arc(ci, 0x7a98));
+    let seed: u64 = rd(mrd + 0x340);
     let ctrl = alloc16(CTRL_SIZE);
     let launcher: Launcher = std::mem::transmute(base + LAUNCHER);
     launcher(ctrl, mode, seed, 0, a_gs, a_map, a_item, a_ci);
@@ -243,7 +243,7 @@ pub unsafe fn start(base: usize, db: usize, mrd: usize, mode: u8, keep: &[(u64, 
         }
     }
     let set_strat: SetStrategy = std::mem::transmute(rd::<usize>(wvt + WVT_SET_STRATEGY));
-    for (idx, off) in [(0u32, 0x78usize), (1, 0x90)] {
+    for (idx, off) in [(0u32, 0xa8usize), (1, 0xc0)] {
         let st = alloc16(0x20);
         std::ptr::copy_nonoverlapping((mrd + off) as *const u8, st, 0x18);
         set_strat(world, idx, st);
@@ -265,13 +265,13 @@ pub unsafe fn simulate(base: usize, db: usize, mrd: usize, log: bool) -> Result<
         Some((g, c)) => (g, c, "pre_patch_data"),
         None => (db + DB_GAME_SETTING, db + DB_CHAMP_INFO, "live"),
     };
-    let a_gs = make_arc(gs, 0x1538);
+    let a_gs = make_arc(gs, 0x1578);
     let a_map = make_arc(db + DB_MAP_SETTING, 0x58);
     let a_item = make_arc(db + DB_ITEM_SETTING, 0x3040);
     let a_ci = make_arc(ci, 0x7a98);
     if log { println!("    자산 출처={src} (version {ver:?}) · observer_flag={obs}"); }
     // ③ 런처
-    let seed: u64 = rd(mrd + 0x310);
+    let seed: u64 = rd(mrd + 0x340);
     let ctrl = alloc16(CTRL_SIZE);
     let launcher: Launcher = std::mem::transmute(base + LAUNCHER);
     launcher(ctrl, 0, seed, 0, a_gs, a_map, a_item, a_ci);
@@ -319,7 +319,7 @@ pub unsafe fn simulate(base: usize, db: usize, mrd: usize, log: bool) -> Result<
     let strat_before = if log { [strategy_json(base, &fat, 0), strategy_json(base, &fat, 1)] } else { [None, None] };
     // ⑤ 전략
     let set_strat: SetStrategy = std::mem::transmute(rd::<usize>(wvt + WVT_SET_STRATEGY));
-    for (idx, off) in [(0u32, 0x78usize), (1, 0x90)] {
+    for (idx, off) in [(0u32, 0xa8usize), (1, 0xc0)] {
         let s = alloc16(0x20);
         std::ptr::copy_nonoverlapping((mrd + off) as *const u8, s, 0x18);
         set_strat(world, idx, s);
@@ -332,7 +332,7 @@ pub unsafe fn simulate(base: usize, db: usize, mrd: usize, log: bool) -> Result<
             println!("      [팀전술] team{t} 주입 전 {}B / 후 {}B · {}", b.len(), a.len(), if a == b { "⚠변화 없음" } else { "바뀜" });
             println!("        전: {}", b.chars().take(600).collect::<String>());
             println!("        후: {}", a.chars().take(2000).collect::<String>());
-            let raw: Vec<String> = (0..3).map(|k| format!("0x{:x}", rd::<u64>(mrd + if t == 0 { 0x78 } else { 0x90 } + k * 8))).collect();
+            let raw: Vec<String> = (0..3).map(|k| format!("0x{:x}", rd::<u64>(mrd + if t == 0 { 0xa8 } else { 0xc0 } + k * 8))).collect();
             println!("        기록 24B = {}", raw.join(" "));
         }
     }
@@ -355,7 +355,7 @@ pub unsafe fn simulate(base: usize, db: usize, mrd: usize, log: bool) -> Result<
     // 선수별 킬 합(기록 performance.kills 와 같은 기준) — SimVtableV1 player_count(+192)/player_at(+200)/player_team(+248)/player_kills(+272)
     let fat2: [usize; 2] = [world, wvt];
     let st = fat2.as_ptr() as *const u8;
-    let tbl = base + 0x4385b90;
+    let tbl = base + 0x499c078;
     let pc: unsafe extern "C" fn(*const u8) -> usize = std::mem::transmute(rd::<usize>(tbl + 192));
     let pat: unsafe extern "C" fn(*const u8, usize) -> u64 = std::mem::transmute(rd::<usize>(tbl + 200));
     let pteam: unsafe extern "C" fn(*const u8, u64) -> usize = std::mem::transmute(rd::<usize>(tbl + 248));

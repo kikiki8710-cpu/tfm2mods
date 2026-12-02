@@ -10,11 +10,14 @@ const BACK: &str = "pause_ui.replay_popup.tfm2_replay_back";
 const CHOSEN: &str = "pause_ui.replay_popup.tfm2_replay_chosen";
 const SHORTCUT: &str = "main.tfm2_replay_shortcut";
 const ROWS: usize = 8;
-const PAUSE_STACK: usize = 0x24d0;
+// 0.8.0b(G2 재핀): 일시정지 팝업 스택 0x24d0→0x2a40(신 리플레이 핸들러 0x23fdb3e `[rdx+0x2a50]` len · `[rdx+0x2a48]` ptr · 원소 32B · 태그 7 그대로)
+const PAUSE_STACK: usize = 0x2a40;
 const PAUSE_POPUP: usize = 7;
-const GROW_PAUSE_STACK: usize = 0x3f53360;
-const REPLAY_MAP: usize = 0xf018;
-const MATCH_MAP: usize = 0xefe8;
+const GROW_PAUSE_STACK: usize = 0x4493f30;
+// 0.8.0b: 리플레이 맵 0xf018→0xf7f8(신 핸들러 `[r14+0xf7f8]` · 버킷 0x330→0x360) · 경기 맵 0xefe8→0xf7c8(같은 묶음 efe8/eff0/f000/f008/f018 → f7c8/f7d0/f7e0/f7e8/f7f8 빈도 대응 · 버킷 0xb0·필드 +0x80/+0x88 그대로 = 추정)
+const REPLAY_MAP: usize = 0xf7f8;
+const MATCH_MAP: usize = 0xf7c8;
+const REPLAY_BUCKET: usize = 0x360;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct Match { kind: usize, id: usize }
@@ -105,7 +108,8 @@ fn database(ctx: &StableClient<'_>) -> Option<usize> {
     let raw: usize = unsafe { std::mem::transmute_copy(ctx) };
     let state = native::word(raw + std::mem::offset_of!(ClientCtxV1, state))?;
     let scene = native::word(state + 0x68)?;
-    if native::word(scene)? as u32 != 6 { return None; }
+    // ★0.8.0b 앱 씬 태그 InGame 6→7: stable player_team_id 구현 구 0x349e880 `mov rcx,[rcx+0x68]; cmp dword [rcx],6` → 신 0x3a5f3c0 `cmp dword [rcx],7` (state+0x68·scene+0x38·borrow +0x10 은 그대로 · ui_kit SCENE_APP_INGAME 과 같은 값)
+    if native::word(scene)? as u32 != 7 { return None; }
     let owner = native::word(scene + 0x38)?;
     if native::word(owner + 0x10)? != 0 || !mem::range_ok(owner + MATCH_MAP, 0x50) {
         return None;
@@ -163,13 +167,14 @@ fn make_list(ctx: &StableClient<'_>, owner: usize) -> Option<Vec<Row>> {
     }
     let mut names = HashMap::new();
     let mut rows = Vec::new();
-    for bucket in entries(owner + REPLAY_MAP, 0x330)? {
+    for bucket in entries(owner + REPLAY_MAP, REPLAY_BUCKET)? {
         let key = native::word(bucket)?;
         let Some(&(event, set)) = by_replay.get(&key) else { continue };
         let value = bucket + 8;
-        let flags = native::word(value + 0x320)?;
+        // 0.8.0b MatchReplayData 0x328→0x358: 0x78 앞에 0x30 끼어듦(복제 구 0x2de5c10 ↔ 신 0x2cfbbc0 변위 대조) → 플래그 0x320→0x350 · 팀 0x300/0x308→0x330/0x338 · 버전 0x60~0x70 그대로
+        let flags = native::word(value + 0x350)?;
         if flags & 0xff00 != 0 { continue; }
-        let (blue, red) = (native::word(value + 0x300)?, native::word(value + 0x308)?);
+        let (blue, red) = (native::word(value + 0x330)?, native::word(value + 0x338)?);
         let blue = team(ctx, &mut names, blue);
         let red = team(ctx, &mut names, red);
         let version = text(native::word(value + 0x68)?, native::word(value + 0x70)?).unwrap_or_default();

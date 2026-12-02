@@ -9,26 +9,26 @@
  "entries": [
   {
    "name": "RVA_UI_CMP",
-   "value": "0xd1e15e",
-   "ver": "0.7.4",
+   "value": "0x98396b",
+   "ver": "0.8.0b",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:124"
    ],
    "sect": ".text",
-   "bytes": "483b88100d00000f87ef0a00",
+   "bytes": "483b88100d00000f87f10f00",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RVA_LEN_LOAD",
-   "value": "0x19e6df4",
-   "ver": "0.7.4",
+   "value": "0x1b690fa",
+   "ver": "0.8.0b",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:112"
    ],
    "sect": ".text",
-   "bytes": "488b90100d00004939d60f87",
+   "bytes": "498b96100d00004839d70f87",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   }
  ]

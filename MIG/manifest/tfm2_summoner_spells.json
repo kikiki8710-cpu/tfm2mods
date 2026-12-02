@@ -77,8 +77,8 @@
  "entries": [
   {
    "name": "AI_FLEE_DECIDE(그냥 도망=3)",
-   "value": "0xe76400",
-   "ver": "0.7.4",
+   "value": "0xfdff00",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "src/hooks.rs:9",
@@ -92,8 +92,8 @@
   },
   {
    "name": "AI_KILL_TARGET(잡을 만한 적 · sret)",
-   "value": "0xf26450",
-   "ver": "0.7.4",
+   "value": "0x118ccb0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "src/hooks.rs:9",
@@ -107,8 +107,8 @@
   },
   {
    "name": "AI_ESCAPE_DMG(탈출 중 맞을 피해)",
-   "value": "0x10365d0",
-   "ver": "0.7.4",
+   "value": "0x117a580",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "src/hooks.rs:9",
@@ -122,8 +122,8 @@
   },
   {
    "name": "AI_CANT_CATCH(도망치는 적 못 따라잡음)",
-   "value": "0x116b920",
-   "ver": "0.7.4",
+   "value": "0x1222580",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "src/hooks.rs:9",
@@ -137,22 +137,22 @@
   },
   {
    "name": "SLOT_RANGE_OK(칸 사거리 판정 직접 호출)",
-   "value": "0x1b68e60",
-   "ver": "0.7.4",
+   "value": "0x17f1750",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "src/engine.rs:148"
    ],
    "sect": ".text",
-   "bytes": "4883ec2831c04180b8b10600",
+   "bytes": "564883ec2031c04180b88407",
    "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
    "note": "게임 헬퍼 직접 호출 fn(slot+0x28, ent, target)->u8 — 프롤로그 검증 없음(핫픽스 노출) · 계산기 lab/src/spells.rs:140 과 같은 값",
    "curated": true
   },
   {
    "name": "CAST_START_SKILL2",
-   "value": "0x1bd3560",
-   "ver": "0.7.4",
+   "value": "0x1c979a0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "src/hooks.rs:9",
@@ -167,8 +167,8 @@
   },
   {
    "name": "CAST_START_ULT",
-   "value": "0x1be1e80",
-   "ver": "0.7.4",
+   "value": "0x1ca68e0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "src/hooks.rs:9",
@@ -182,8 +182,8 @@
   },
   {
    "name": "CAST_START_SKILL1",
-   "value": "0x1be33f0",
-   "ver": "0.7.4",
+   "value": "0x1ca75f0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "src/hooks.rs:9",

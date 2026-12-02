@@ -1,0 +1,112 @@
+EDITED 0xe44c70->0xfacb00 plan\handler.rs 85729B->88803B jcc 1587->1625 | imm cmp 0x1000000 3->2; imm cmp 0x27100 1->0; imm cmp 0x29 1->2; imm cmp 0x3 58->59; imm cmp 0x4 35->36; imm cmp 0x5 19->20; imm cmp 0x8 32->33; imm cmp 0xa 17->19; imm cmp 0xc 1->3; imm cmp 0xffffff 3->2; x 00000000000000000000000000000000 0->2; x 0000000000000000c0d4010000000000 0->1; x 0000000000
+EDITED 0xe5f3d0->0xfc80e0 plan\handler.rs 565B->708B jcc 18->22 | imm op 0x210 0->1; calls {}->{64: 1, 580: 1} 0->0
+EDITED 0xef6650->0x1101890 plan\handler\assign.rs 890B->801B jcc 15->11 | imm cmp 0x5 0->1; imm op 0x1fffffffffffffff 1->0; imm op 0x210 0->1; imm op 0x3 0->1; imm op 0x5 0->1; imm op 0x78 1->0; imm op 0x8 2->0; imm op 0x9502f9001 1->0; imm op 0xf0 1->0; vcall- +208 1->0; calls {}->{1151: 1, 64: 2} 0->0
+EDITED 0xef69d0->0x118be20 plan\handler\assign.rs 399B->258B jcc 16->7 | imm op 0x1018 2->1; imm op 0x78 2->1; imm op 0xc0 1->0; imm op 0xf0 2->1; imm op 0xffffffffffffff80 1->0; calls {64: 1}->{311: 1} 0->0
+EDITED 0xef7240->0x118c610 plan\handler\assign.rs 2298B->1694B jcc 75->41 | imm cmp 0x5 1->0; imm op 0x1018 1->5; imm op 0x210 1->2; imm op 0x3 7->6; imm op 0x5 0->2; calls {1151: 1}->{801: 1, 64: 2} 0->0
+EDITED 0xe7a790->0xfe55d0 plan\handler\auction.rs 32614B->29154B jcc 541->496 | imm cmp 0x3 7->6; imm cmp 0x4 4->2; imm cmp 0x5 4->5; imm cmp 0x8 2->3; imm cmp 0xf 3->5; imm cmp 0xfffffffffffffffc 0->1; imm op 0x119 0->1; imm op 0x18 1->2; imm op 0x1869f 3->4; imm op 0x20 2->3; imm op 0x200 1->0; imm op 0x24 1->0; imm op 0x25 1->0; imm op 0x25b0 1->0; imm op 0x3 14->16; imm op 
+EDITED 0xfa49f0->0x11abe00 plan\handler\auction.rs 3821B->4310B jcc 35->48 | imm cmp 0xc 0->1; imm op 0x160 0->1; imm op 0x32 0->4; imm op 0x3939 0->1; imm op 0x98 2->0; imm op 0xb0 0->2; imm op 0xfffffffffffffffc 0->1; x 80ec9b8c20ec96b4eab7b8eba19c20ea 0->1; x b480ebacb820e28692202d3939393939 0->1; x eb92a4eba5bc20ec9ea1ed9e8c20ed83 0->1; vcall+ +208 0->1; calls {520: 1}->
+EDITED 0xe6c4c0->0xfa87f0 plan\handler\engage.rs 999B->1024B jcc 29->36 | imm cmp 0x27101 4->0; imm cmp 0x3 0->1; imm cmp 0x3c 0->10; imm cmp 0x4 0->1; imm cmp 0xfa01 4->0; imm op 0x10 0->1; imm op 0x1018 2->0; imm op 0x210 0->1; imm op 0x4 0->1; imm op 0x53d1ac100 0->5; imm op 0x60 1->0; imm op 0x64 0->5; imm op 0x78 1->0; imm op 0x8 0->1; imm op 0xfffffffffff25400 2->0;
+EDITED 0xe6e090->0xfd7970 plan\handler\engage.rs 32735B->33232B jcc 745->743 | imm cmp 0x100 1->2; imm cmp 0x1000000 2->1; imm cmp 0x1d 2->0; imm cmp 0x23 5->0; imm cmp 0x27101 41->40; imm cmp 0x3 6->9; imm cmp 0x4 21->26; imm cmp 0x6 1->0; imm cmp 0x7 3->4; imm cmp 0x9 4->8; imm cmp 0xa 1->3; imm cmp 0xb 1->2; imm cmp 0xd 1->0; imm cmp 0xe 0->1; imm cmp 0xf 0->1; imm cmp 0xfe
+EDITED 0xf26450->0x118ccb0 plan\handler\engage.rs 8729B->5847B jcc 171->107 | imm cmp 0x3 1->0; imm cmp 0x4 6->4; imm cmp 0x5 2->0; imm cmp 0xf 9->1; imm cmp 0xfffffffffffffffc 2->0; imm op 0x10 7->5; imm op 0x1090 5->0; imm op 0x110 2->0; imm op 0x18 0->1; imm op 0x1e8 2->0; imm op 0x28 5->3; imm op 0x3 5->4; imm op 0x350 5->0; imm op 0x4 4->2; imm op 0x53d1ac100 3->0; imm o
+EDITED 0xf2f4d0->0x1192b90 plan\handler\engage.rs 698B->1104B jcc 21->29 | imm op 0x1018 1->2; imm op 0xa80 0->1; imm op 0xa88 0->1; vcall- +168 1->0; vcall- +28 1->0; vcall- +f8 1->0; calls {1667: 1}->{1266: 1, 64: 1, -1: 2, 1603: 1, 175: 1} 0->0
+EDITED 0x1148ab0->0xf872b0 plan\handler\lane_ops.rs 7990B->7593B jcc 308->239 | imm cmp 0x1d 0->4; imm cmp 0x3 10->5; imm cmp 0x4 7->6; imm cmp 0x5 9->7; imm cmp 0x8 28->16; imm cmp 0x9 12->3; imm cmp 0xc 0->1; imm op 0x10 1->0; imm op 0x1018 20->18; imm op 0x185 13->5; imm op 0x1900 0->1; imm op 0x1ab 11->6; imm op 0x1b1 13->5; imm op 0x1d 0->1; imm op 0x1e2cef021 0->1; imm op
+EDITED 0xe67f30->0xf89320 plan\handler\lane_ops.rs 1238B->713B jcc 26->16 | imm cmp 0x3 1->0; imm cmp 0x4 1->0; imm op 0x101 1->0; imm op 0x1018 2->1; imm op 0x1fffffffffffffff 0->1; imm op 0x3 2->0; imm op 0x4 3->0; imm op 0x5ffff 1->0; imm op 0x78 2->1; imm op 0x8 10->1; imm op 0xf0 2->1; calls {505: 1, 1694: 1, 275: 1, 64: 1, 399: 1}->{423: 1} 0->0
+EDITED 0xef00c0->0x110a550 plan\handler\lane_ops.rs 340B->340B jcc 9->9 | 
+EDITED 0xe87020->0xff16c0 plan\handler\scene_feedback.rs 2605B->945B jcc 97->35 | imm cmp 0xf 7->1; imm op 0x1018 2->1; imm op 0x210 1->0; imm op 0x4 1->0; imm op 0x78 2->1; vcall- +168 1->0; vcall- +28 1->0; vcall- +f8 7->0; calls {118: 5, 1151: 6, 64: 2}->{2026: 1} 0->0
+SHIFTED 0xe440b0->0xfabeb0 plan\handler.rs 1698B->1704B jcc 24->24 | imm op 0xb0 2->0; imm op 0x1910 1->0; imm op 0x1918 1->0; imm op 0x110 0->1; imm op 0x170 0->1; imm op 0x1940 0->1; imm op 0x1948 0->1; layout  0->0
+SHIFTED 0xe5eb00->0xfc7810 plan\handler.rs 881B->881B jcc 29->29 | imm op 0x124 1->0; imm op 0x2550 1->0; imm op 0x2600 0->1; imm op 0x265 0->1; imm op 0x33 1->0; imm op 0xbb 0->1
+IDENTICAL 0xe64000->0xfcd000 plan\handler\assign.rs 15150B->15043B jcc 278->278 | imm op 0x100 0->1; imm op 0x10000 0->1; imm op 0x1208 1->0; imm op 0x1518 0->1; imm op 0x178 0->7; imm op 0x17f 0->5; imm op 0x182 0->1; imm op 0x183 0->6; imm op 0x185 7->9; imm op 0x2ae 0->1; imm op 0x3af 1->0; imm op 0x4a5 3->0; imm op 0x4e0 1->0; imm op 0x4e5 0->3; imm op 0x520 0->1; imm op 0x8 
+IDENTICAL 0xe68410->0xfd1310 plan\handler\assign.rs 425B->425B jcc 25->25 | calls {801: 1}->{666: 1} 0->0
+IDENTICAL 0xe68ef0->0xfd1d80 plan\handler\assign.rs 4978B->4770B jcc 106->108 | imm op 0x12 4->6; imm op 0x185 1->8; imm op 0x186 0->1; calls {}->{-1: 8} 0->0
+SHIFTED 0xe685c0->0xfd14c0 plan\handler\assign.rs 1700B->1636B jcc 59->59 | imm op 0x185 2->4; calls {}->{-1: 2} 0->0
+SHIFTED 0xef6250->0x118b780 plan\handler\assign.rs 1020B->1020B jcc 33->33 | calls {801: 5}->{666: 5} 0->0
+SHIFTED 0xe6a560->0xfd5340 plan\handler\engage.rs 1947B->2024B jcc 44->46 | 
+SHIFTED 0xf289a0->0x118e6c0 plan\handler\engage.rs 1265B->1265B jcc 23->23 | imm op 0x8 2->3
+SHIFTED 0x114b820->0xf8a250 plan\handler\lane_ops.rs 168B->311B jcc 9->12 | imm op 0x1e2cef020 0->1; imm op 0x70 0->1; imm op 0xc0 1->0; imm op 0xe0 0->1; imm op 0xffffffffffffff80 1->0; calls {}->{83: 1, 563: 1} 0->0
+SHIFTED 0xe68d40->0xfd1c00 plan\handler\lane_ops.rs 425B->373B jcc 20->13 | imm op 0xc0 1->0; imm op 0xffffffffffffff80 1->0; calls {}->{311: 1} 0->0
+IDENTICAL 0xe88690->0xff2ee0 plan\handler\obs.rs 967B->984B jcc 25->26 | calls {801: 2}->{666: 2} 0->0
+SHIFTED 0xe76fa0->0xfe0b40 plan\handler\relays.rs 634B->653B jcc 23->24 | calls {}->{1147: 1} 0->0
+SHIFTED 0xe785b0->0xfe21f0 plan\handler\relays.rs 814B->866B jcc 22->23 | calls {}->{1147: 1} 0->0
+SHIFTED 0xe83d70->0xfedb30 plan\handler\scene_feedback.rs 10868B->11089B jcc 276->282 | imm cmp 0x3 2->3; imm cmp 0x4 8->9; imm cmp 0x5 10->9; imm cmp 0x6 5->3; imm cmp 0x7 6->7; imm op 0x804020101010101 0->1; imm op 0xb 0->1; imm op 0xc 0->1; calls {248: 1}->{} 0->0
+SHIFTED 0xe78f90->0xfe2c10 plan\handler\signal.rs 4037B->4098B jcc 94->94 | imm op 0x10 1->0; imm op 0x530 1->0; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {456: 1, 1024: 1}->{474: 1, 210: 1, 778: 1} 0->0
+NEW 0x118bb80 plan\handler\assign.rs 666B
+NEW 0xfd0ed0 plan\handler\assign.rs 1085B
+NEW 0xfe4580 plan\handler\auction.rs 2173B
+NEW 0xfd4a50 plan\handler\engage.rs 778B
+NEW 0xfd4d60 plan\handler\engage.rs 1503B
+NEW 0x125fd30 plan\handler\scene_feedback.rs 391B
+NEW 0xfa8ef0 plan\handler\scene_feedback.rs 605B | [mix·최다 game-core\src\simulation\game\blackboard.rs]
+NEW 0xfab530 plan\handler\scene_feedback.rs 115B
+NEW 0xff0690 plan\handler\scene_feedback.rs 2040B
+H 0x1006100->0xf8bce0 no-loc 1712B->2591B jcc 29->47 | imm op 0x10 9->8; imm op 0x64 1->2; imm op 0xfffffffffffffff0 9->12; vcall+ +2b0 0->1; vcall+ +2b8 0->1; calls {}->{741: 2} 0->0; 공통:G goblin_rider 0->3 @호출:plan\handler.rs
+H 0x1074380->0xf41ce0 no-loc 967B->1003B jcc 1->1 | d 1.39612e-309 0->1; imm op 0xfffffeff00ff0100 0->1; x 0000000001010000000001ff00fffeff 1->0 @호출:plan\handler\engage.rs
+H 0x10c7bf0->0x11173f0 no-loc 650B->828B jcc 0->4 | imm op 0x3 1->0; imm op 0x4 1->0; imm op 0x70 0->1; imm op 0x8000000000000003 4->1; imm op 0x8000000000000005 0->1; imm op 0x8000000000000006 0->1; imm op 0x8000000000000007 0->1; imm op 0xe0 0->1; calls {}->{64: 1, 83: 1} 0->0 @호출:plan\handler.rs
+H 0x10ddf10->0x10c1b00 no-loc 546B->686B jcc 9->8 | imm op 0x160 0->3; calls {131: 1}->{-1: 3, 133: 1} 0->0 @호출:plan\handler.rs
+H 0x111b740->0x1261510 no-loc 350B->561B jcc 4->11 | imm cmp 0xfffffffffffea071 0->2; imm op 0x20 3->1 @호출:plan\handler\auction.rs
+H 0x113c900->0x11fb050 no-loc 569B->719B jcc 4->4 | imm op 0xf0 0->1; calls {}->{-1: 1} 0->0 @호출:plan\handler.rs
+H 0x1befab0->0xfe4580 no-loc 638B->2173B jcc 17->28 | imm cmp 0x3 0->1; imm op 0x10 0->1; imm op 0x100 0->3; imm op 0x1180 0->1; imm op 0x18 2->0; imm op 0x200 0->1; imm op 0x25 0->1; imm op 0x3 0->1; imm op 0x300 0->1; imm op 0x3b9aca00 0->1; imm op 0x4 0->2; imm op 0x400 0->1; imm op 0x8 0->5; imm op 0xf0 0->1; imm op 0xfffffffffffffc 0->1; imm op 0x @호출:plan\handler\auction.rs
+H 0xe40ac0->0xfa7b30 no-loc 357B->399B jcc 11->12 | imm op 0x120 1->0; imm op 0x150 0->1; imm op 0x88 1->0; imm op 0x98 0->1; imm op 0xd8 0->1 @호출:plan\handler.rs
+H 0xe44760->0xfac560 no-loc 938B->1051B jcc 7->8 | imm op 0x1ba0 1->0; imm op 0x4d1 0->1; imm op 0x4da 0->1; imm op 0x518 2->1; calls {682: 1}->{879: 1} 0->0 @호출:plan\handler.rs
+H 0xe87cf0->0xff1d20 no-loc 411B->421B jcc 6->7 | imm cmp 0x7 0->1; imm op 0x8 0->1 @호출:plan\handler\scene_feedback.rs
+H 0xe92540->0xffcb50 no-loc 5342B->5652B jcc 49->49 | imm op 0x128 1->0; imm op 0x268 0->1; imm op 0x88 0->1; calls {}->{-1: 1} 0->0 @호출:plan\handler.rs
+H 0xe93ea0->0xffeef0 no-loc 1390B->1525B jcc 23->23 | imm op 0xf0 0->1; calls {}->{-1: 1} 0->0 @호출:plan\handler\assign.rs
+H 0xec3140->0x113b710 no-loc 78B->97B jcc 2->3 | calls {}->{1147: 1} 0->0 @호출:plan\handler.rs
+H 0xfa5bb0->0x11ad200 no-loc 494B->497B jcc 10->10 | imm op 0x100 0->1; imm op 0x18 1->0; imm op 0xe8 3->2 @호출:plan\handler\auction.rs
+ORPH n 0x103ca80 no-loc 256B callers 1 ['0xfacb00'] docs: @호출:plan\handler.rs
+ORPH n 0x110ee70 no-loc 282B callers 1 ['0x118bb80'] docs: @호출:plan\handler\assign.rs
+ORPH n 0x110fc00 no-loc 378B callers 1 ['0xfe55d0'] docs: @호출:plan\handler\auction.rs
+ORPH n 0x111b970 no-loc 417B callers 3 ['0xfacb00', '0x11288a0', '0x112e420'] docs: @호출:plan\handler.rs
+ORPH n 0x1124b00 no-loc 378B callers 4 ['0xfacb00', '0xfd5bb0', '0xfd7970'] docs: @호출:plan\handler.rs
+ORPH n 0x115c190 no-loc 175B callers 1 ['0x1192b90'] docs: @호출:plan\handler\engage.rs
+ORPH n 0x1162100 no-loc 194B callers 2 ['0xfd7970', '0x1133080'] docs: @호출:plan\handler\engage.rs
+ORPH n 0x11d01a0 no-loc 570B callers 1 ['0xfe55d0'] docs: @호출:plan\handler\auction.rs
+ORPH n 0x1214e60 no-loc 327B callers 1 ['0xfd7970'] docs: @호출:plan\handler\engage.rs
+ORPH n 0x122bb70 no-loc 105B callers 2 ['0xfacb00', '0xfcd000'] docs: @호출:plan\handler.rs
+ORPH n 0x12415f0 no-loc 146B callers 1 ['0xfacb00'] docs: @호출:plan\handler.rs
+ORPH n 0x12a8b30 no-loc 149B callers 1 ['0xfe55d0'] docs: @호출:plan\handler\auction.rs
+ORPH n 0x12b7930 no-loc 317B callers 2 ['0xfd7970', '0x1133080'] docs: @호출:plan\handler\engage.rs
+ORPH n 0x12d0c30 no-loc 606B callers 1 ['0x11abe00'] docs: @호출:plan\handler\auction.rs
+ORPH n 0x1ca7c40 no-loc 639B callers 1 ['0xfe4580'] docs: @호출:plan\handler\auction.rs
+ORPH n 0xf16e60 no-loc 404B callers 1 ['0xfd4a50'] docs: @호출:plan\handler\engage.rs
+ORPH n 0xfa9620 no-loc 379B callers 1 ['0xfacb00'] docs: @호출:plan\handler.rs
+ORPH n 0xfa9e90 no-loc 394B callers 1 ['0xfd7970'] docs: @호출:plan\handler\engage.rs
+ORPH n 0xfaa020 no-loc 295B callers 1 ['0xfd7970'] docs: @호출:plan\handler\engage.rs
+ORPH n 0xfcb9b0 no-loc 886B callers 1 ['0xfacb00'] docs: @호출:plan\handler.rs
+ORPH n 0xfd4340 no-loc 192B callers 1 ['0xfcd000'] docs: @호출:plan\handler\assign.rs
+ORPH n 0xfd6440 no-loc 227B callers 1 ['0xfd7970'] docs: @호출:plan\handler\engage.rs
+ORPH n 0xfe4270 no-loc 230B callers 1 ['0xfe55d0'] docs: @호출:plan\handler\auction.rs
+ORPH n 0xfe5100 no-loc 981B callers 1 ['0xfe55d0'] docs: @호출:plan\handler\auction.rs
+ORPH n 0xfed560 no-loc 1014B callers 1 ['0xfe55d0'] docs: @호출:plan\handler\auction.rs
+ORPH n 0xff8610 no-loc 155B callers 1 ['0xfd7970'] docs: @호출:plan\handler\engage.rs
+ORPH o 0x1023de0 no-loc 199B callers 2 ['0xe44c70', '0xebc550'] docs: @호출:plan\handler.rs
+ORPH o 0x10db7c0 no-loc 1434B callers 1 ['0xe7a790'] docs: @호출:plan\handler\auction.rs
+ORPH o 0x10e8ba0 no-loc 520B callers 1 ['0xfa49f0'] docs: @호출:plan\handler\auction.rs
+ORPH o 0x1112ba0 no-loc 130B callers 1 ['0xe44c70'] docs: @호출:plan\handler.rs
+ORPH o 0x112f230 no-loc 770B callers 1 ['0xe7a790'] docs: @호출:plan\handler\auction.rs
+ORPH o 0xe42490 no-loc 295B callers 1 ['0xe6e090'] docs: @호출:plan\handler\engage.rs
+ORPH o 0xe62c50 no-loc 886B callers 1 ['0xe44c70'] docs: @호출:plan\handler.rs
+ORPH o 0xe6bdc0 no-loc 192B callers 1 ['0xe64000'] docs: @호출:plan\handler\assign.rs
+ORPH o 0xe8de50 no-loc 155B callers 1 ['0xe6e090'] docs: @호출:plan\handler\engage.rs
+ORPH o 0xfd86a0 no-loc 105B callers 2 ['0xe44c70', '0xe64000'] docs: @호출:plan\handler.rs
+ORPH o 0xff4530 no-loc 571B callers 1 ['0xe7a790'] docs: @호출:plan\handler\auction.rs
+X 0xe42fe0->0xfaab80 plan\handler.rs 235B->235B jcc 7->7 | [spec·IDENTICAL·최다 game-core\src\simulation\map_def.rs] calls {500: 1}->{623: 1} 0->0
+X 0xe5df20->0xfc6c10 plan\handler.rs 3030B->3064B jcc 47->49 | [mix·SHIFTED·최다 game-core\src\utils.rs] 
+X 0xe63070->0xfcbdd0 plan\handler.rs 1110B->1110B jcc 7->7 | [spec·SHIFTED·최다 game-core\src\simulation.rs] calls {556: 1, 107: 2}->{326: 1, 107: 2} 0->0
+X 0xe6bdc0->0xfd4340 plan\handler.rs 192B->192B jcc 2->2 | [vote2 2/2] calls {1024: 1, 826: 1}->{784: 1, 778: 1} 0->0
+X 0xef81c0->0x10269c0 plan\handler.rs 338B->345B jcc 10->8 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm cmp 0x27101 4->0; imm cmp 0x3 0->1; imm cmp 0xfa01 4->0; imm op 0x8 0->1; imm op 0xfa00 0->1; calls {}->{1622: 1, 2545: 1} 0->0
+X 0xe635d0->0xfcc330 plan\handler\assign.rs 2347B->3006B jcc 49->49 | [mix·SHIFTED·최다 game-core\src\simulation\map_def.rs] imm op 0x185 1->2; imm op 0x3 3->6; imm op 0x8 18->17; imm op 0xe 1->4; imm op 0xf0 0->1; calls {}->{-1: 2} 0->0
+X 0x1021120->0x100e650 plan\handler\auction.rs 975B->972B jcc 18->23 | [spec·IDENTICAL·최다 game-core\src\utils.rs] imm cmp 0x4 2->0; imm cmp 0xf 1->0; imm op 0x10 1->0; imm op 0x28f5c28f5c28f5c3 1->0; imm op 0x3 2->0; imm op 0x64 5->0; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; vcall- +80 1->0; vcall- +90 1->0; calls {591: 1}->{326: 1, 420: 1} 0->0
+X 0x10365d0->0x117a580 plan\handler\auction.rs 2321B->2497B jcc 45->51 | [spec·SHIFTED·최다 game-core\src\utils.rs] imm op 0x8 1->2; 공통:G goblin_rider 0->1
+X 0x10e8ba0->0x12d0c30 plan\handler\auction.rs 520B->606B jcc 11->10 | [vote2 2/2] imm op 0xf0 0->1; calls {-1: 3}->{-1: 4} 0->0
+X 0x111f8c0->0x10de210 plan\handler\auction.rs 595B->525B jcc 9->6 | [vote2 2/2] imm cmp 0xfffffffffffea071 1->0; imm op 0x100 1->0; calls {384: 2}->{370: 1} 0->0
+X 0xe41a60->0x1218240 plan\handler\engage.rs 626B->644B jcc 14->15 | [spec·IDENTICAL·최다 game-core\src\utils.rs] imm op 0x28f5c28f5c28f5c3 1->0; imm op 0x64 2->0; imm op 0x8 1->0; calls {}->{381: 1} 0->0; 공통:G goblin_rider 0->1
+X 0xe42db0->0xfaa950 plan\handler\engage.rs 547B->556B jcc 19->19 | [spec·SHIFTED·최다 game-core\src\simulation.rs] calls {644: 1, 602: 1, 230: 1}->{230: 1, 710: 1, 770: 1} 0->0
+X 0xed3120->0x114c180 plan\handler\engage.rs 995B->995B jcc 34->34 | [spec·SHIFTED·최다 game-core\src\simulation.rs] calls {-1: 5, 1434: 5, 118: 5}->{-1: 5, 520: 5, 118: 5} 0->0
+X 0xf2f940->0x10de610 plan\handler\engage.rs 348B->334B jcc 10->9 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm op 0x53d1ac100 0->1; imm op 0x9502f9001 1->0; imm op 0xfffffffffff25400 0->2
+X 0xf2faa0->0x11933b0 plan\handler\engage.rs 344B->351B jcc 10->10 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm op 0x9502f9001 0->1; imm op 0xe8d4a5101 1->0
+X 0xf2fc00->0x1193510 plan\handler\engage.rs 344B->347B jcc 10->10 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm op 0x53d1ac101 1->0; imm op 0xe8d4a5101 0->1
+X 0xf2fd60->0x1193670 plan\handler\engage.rs 348B->347B jcc 10->10 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm op 0x490404401 1->0; imm op 0x53d1ac101 0->1
+X 0x114aac0->0xf89190 plan\handler\lane_ops.rs 812B->399B jcc 15->9 | [mix·SHIFTED·최다 game-core\src\utils.rs] imm op 0x1fffffffffffffff 1->0; imm op 0x70 1->0; imm op 0xc0 1->0; imm op 0xe0 1->0; imm op 0xffffffffffffff80 1->0; calls {83: 1}->{563: 1} 0->0
+X 0x114b9a0->0xf8a460 plan\handler\lane_ops.rs 2884B->2444B jcc 66->58 | [mix·EDITED·최다 game-core\src\simulation.rs] imm cmp 0x1000000 3->2; imm cmp 0x4 5->3; imm cmp 0x5 0->1; imm cmp 0xffffff 3->2; imm op 0x210 0->1; imm op 0x3 2->1; imm op 0x64 2->0; imm op 0xfffffffe 3->2; imm op 0xffffffffffffffea 3->2; vcall- +168 1->0; vcall- +28 1->0; vcall- +90 1->0; vcall- +f8 1->0; calls {64: 1, 980: 1, 722: 1}->{523: 1
+X 0xe76d60->0x122e750 plan\handler\relays.rs 573B->662B jcc 16->23 | [spec·SHIFTED·최다 game-core\src\simulation.rs] imm cmp 0x4 0->1; imm cmp 0x5 0->1; imm op 0x10 1->0; imm op 0x1b0 1->0; imm op 0x1c0 1->0; imm op 0x1d0 1->0; imm op 0x1e0 1->0; imm op 0x1f0 1->0; imm op 0x200 1->0; imm op 0x28f5c28f5c28f5c3 1->0; imm op 0x3 0->1; imm op 0x64 1->0; imm op 0x8 1->0; imm op 0xc0 1->0; imm op 0xffffffffffffff80 1->0
+X 0xe77220->0xfe0dd0 plan\handler\relays.rs 878B->1009B jcc 22->28 | [공통:G] [spec·SHIFTED·최다 game-core\src\simulation.rs] 공통:G goblin_rider 0->1

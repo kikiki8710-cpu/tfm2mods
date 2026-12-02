@@ -1,8 +1,11 @@
 use crate::mem;
 
-const REPLAY_SIZE: usize = 0x328;
+// 0.8.0b(G2 재핀): MatchReplayData 0x328→0x358 — 0x78 앞에 0x30 끼어듦(복제 구 0x2de5c10 ↔ 신 0x2cfbbc0 변위 대조).
+// 로스터 0x38~0x58·버전 0x60~0x70·선수 보폭 0x270(+0x60 스탯 유무) 그대로 · id 0x2f8→0x328 · 팀 0x300/0x308→0x330/0x338 · 시드 0x310→0x340 · 틱 0x318→0x348 · 짧은기록 0x321→0x351.
+// ⚠이 파일을 쓰는 「복제 훅」(hook.rs) 자체는 0.8.0b 핸들러에 복제 호출이 없어 설치되지 않는다(symbols.rs 가드 불일치 → Err) — 값만 맞춰 둠.
+const REPLAY_SIZE: usize = 0x358;
 const ATHLETE_STRIDE: usize = 0x270;
-const SEED_OFFSET: usize = 0x310;
+const SEED_OFFSET: usize = 0x340;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Athlete {
@@ -96,13 +99,13 @@ pub(crate) fn read(ptr: usize) -> Option<Replay> {
     let blue = word(&bytes, 0x38);
     let red = word(&bytes, 0x50);
     Some(Replay {
-        id: word(&bytes, 0x2f8),
+        id: word(&bytes, 0x328),
         seed: word(&bytes, SEED_OFFSET),
-        tick: word(&bytes, 0x318),
-        brief: bytes[0x321],
+        tick: word(&bytes, 0x348),
+        brief: bytes[0x351],
         version: read_string(&bytes, 0x68)?,
-        blue_team: word(&bytes, 0x300),
-        red_team: word(&bytes, 0x308),
+        blue_team: word(&bytes, 0x330),
+        red_team: word(&bytes, 0x338),
         blue: read_roster(blue, word(&bytes, 0x40))?,
         red: read_roster(red, word(&bytes, 0x58))?,
         roster_ptrs: [blue, red],

@@ -1,0 +1,410 @@
+##### EDITED
+EDITED 0xe44c70->0xfacb00 plan\handler.rs 85729B->88803B jcc 1587->1625 | imm cmp 0x1000000 3->2; imm cmp 0x27100 1->0; imm cmp 0x29 1->2; imm cmp 0x3 58->59; imm cmp 0x4 35->36; imm cmp 0x5 19->20; imm cmp 0x8 32->33; imm cmp 0xa 17->19; imm cmp 0xc 1->3; imm cmp 0xffffff 3->2; x 00000000000000000000000000000000 0->2; x 0000000000000000c0d4010000000000 0->1; x 0000000000000000f0490200000000
+EDITED 0xe5f3d0->0xfc80e0 plan\handler.rs 565B->708B jcc 18->22 | imm op 0x210 0->1; calls {}->{64: 1, 580: 1} 0->0
+EDITED 0xe67f30->0xf89320 plan\handler\lane_ops.rs 1238B->713B jcc 26->16 | imm cmp 0x3 1->0; imm cmp 0x4 1->0; imm op 0x101 1->0; imm op 0x1018 2->1; imm op 0x1fffffffffffffff 0->1; imm op 0x3 2->0; imm op 0x4 3->0; imm op 0x5ffff 1->0; imm op 0x78 2->1; imm op 0x8 10->1; imm op 0xf0 2->1; calls {505: 1, 1694: 1, 275: 1, 64: 1, 399: 1}->{423: 1} 0->0
+EDITED 0xe6c4c0->0xfa87f0 plan\handler\engage.rs 999B->1024B jcc 29->36 | imm cmp 0x27101 4->0; imm cmp 0x3 0->1; imm cmp 0x3c 0->10; imm cmp 0x4 0->1; imm cmp 0xfa01 4->0; imm op 0x10 0->1; imm op 0x1018 2->0; imm op 0x210 0->1; imm op 0x4 0->1; imm op 0x53d1ac100 0->5; imm op 0x60 1->0; imm op 0x64 0->5; imm op 0x78 1->0; imm op 0x8 0->1; imm op 0xfffffffffff25400 2->0; vcall- +168 1->0; v
+EDITED 0xe6e090->0xfd7970 plan\handler\engage.rs 32735B->33232B jcc 745->743 | imm cmp 0x100 1->2; imm cmp 0x1000000 2->1; imm cmp 0x1d 2->0; imm cmp 0x23 5->0; imm cmp 0x27101 41->40; imm cmp 0x3 6->9; imm cmp 0x4 21->26; imm cmp 0x6 1->0; imm cmp 0x7 3->4; imm cmp 0x9 4->8; imm cmp 0xa 1->3; imm cmp 0xb 1->2; imm cmp 0xd 1->0; imm cmp 0xe 0->1; imm cmp 0xf 0->1; imm cmp 0xfe 3->2; imm cmp 0xfff
+EDITED 0xe7a790->0xfe55d0 plan\handler\auction.rs 32614B->29154B jcc 541->496 | imm cmp 0x3 7->6; imm cmp 0x4 4->2; imm cmp 0x5 4->5; imm cmp 0x8 2->3; imm cmp 0xf 3->5; imm cmp 0xfffffffffffffffc 0->1; imm op 0x119 0->1; imm op 0x18 1->2; imm op 0x1869f 3->4; imm op 0x20 2->3; imm op 0x200 1->0; imm op 0x24 1->0; imm op 0x25 1->0; imm op 0x25b0 1->0; imm op 0x3 14->16; imm op 0x300 1->0; imm op 0
+EDITED 0xe87020->0xff16c0 plan\handler\scene_feedback.rs 2605B->945B jcc 97->35 | imm cmp 0xf 7->1; imm op 0x1018 2->1; imm op 0x210 1->0; imm op 0x4 1->0; imm op 0x78 2->1; vcall- +168 1->0; vcall- +28 1->0; vcall- +f8 7->0; calls {118: 5, 1151: 6, 64: 2}->{2026: 1} 0->0
+EDITED 0xea4dc0->0x111a460 plan\team_plan\obj_contest.rs 543B->542B jcc 15->15 | 
+EDITED 0xea8240->0x111d430 plan\team_plan\obj_contest.rs 1802B->1123B jcc 45->34 | imm cmp 0x10 2->0; imm cmp 0x4 3->2; imm cmp 0x5 0->2; imm cmp 0x8 2->0; imm op 0x10 6->2; imm op 0x3 3->1; imm op 0x4 4->2; imm op 0x5 0->2; imm op 0xfffffffffffffff0 5->1; vcall- +228 5->0; vcall+ +2b8 0->1; calls {1171: 4}->{64: 1, 205: 1} 0->0; 공통:G goblin_rider 0->1
+EDITED 0xea8ba0->0x111dbe0 plan\team_plan\objective_handlers.rs 5109B->6098B jcc 87->103 | imm cmp 0x4 0->1; imm cmp 0xb 0->1; imm op 0x101 1->0; imm op 0x1f 0->1; imm op 0x2000101 0->1; imm op 0x3e8 0->2; imm op 0x4332322132212110 0->1; imm op 0x7 1->3; imm op 0xa 3->2; imm op 0xc 1->2; imm op 0xd 1->0; imm op 0xe 0->1; imm op 0xf 0->2; calls {1095: 1, 64: 1, 230: 1, 223: 1}->{367: 1, 230: 1, 741: 1, -1: 2,
+EDITED 0xeaf300->0x1125970 plan\team_plan\objective_handlers.rs 1759B->1841B jcc 47->47 | vcall- +208 1->0; vcall- +40 1->0
+EDITED 0xeafac0->0x1126190 plan\team_plan\objective_handlers.rs 1719B->1715B jcc 46->46 | 
+EDITED 0xeb2160->0x11288a0 plan\team_plan\cascade.rs 22193B->22214B jcc 467->462 | imm op 0xc0 1->0; imm op 0x17d8 1->0; imm op 0x18b8 1->0; imm op 0x17e0 0->1; imm op 0x18c0 0->1; layout  0->0; calls {1095: 1, 64: 2, 2026: 4}->{2173: 4, 417: 1, 206: 1} 0->0
+EDITED 0xeb7cd0->0x112e420 plan\team_plan\objective_handlers.rs 17574B->18353B jcc 495->504 | imm cmp 0x3 22->20; imm cmp 0x4 2->3; imm cmp 0xa 5->6; imm op 0x101 1->0; imm op 0x1538 2->0; imm op 0x1540 0->2; imm op 0x1618 2->0; imm op 0x1620 0->2; imm op 0x16f8 2->0; imm op 0x1700 0->2; imm op 0x17d8 2->0; imm op 0x17e0 0->2; imm op 0x18b8 2->0; imm op 0x18c0 0->2; imm op 0x1f 0->1; imm op 0x2000101 0->1; imm 
+EDITED 0xebc550->0x1133080 plan\team_plan\objective_handlers.rs 17660B->24201B jcc 401->560 | imm cmp 0x1000000 0->2; imm cmp 0x168 0->1; imm cmp 0x1770 0->2; imm cmp 0x21c 0->1; imm cmp 0x3 3->4; imm cmp 0x31 0->2; imm cmp 0x32 0->5; imm cmp 0x3d 1->2; imm cmp 0x3d091 0->1; imm cmp 0x4 1->4; imm cmp 0x5 3->9; imm cmp 0x51 0->1; imm cmp 0x64 0->2; imm cmp 0x8 23->24; imm cmp 0x9 1->5; imm cmp 0xa 0->6; imm cmp 
+EDITED 0xeeebc0->0x1108e40 finish_race.rs 488B->488B jcc 8->8 | 
+EDITED 0xeeedb0->0x1109030 plan\big_plan\fight_model.rs 486B->486B jcc 11->11 | layout  0->0
+EDITED 0xef00c0->0x110a550 plan\handler\lane_ops.rs 340B->340B jcc 9->9 | 
+EDITED 0xef1b30->0x110c240 plan\big_plan\fight_model.rs 351B->351B jcc 7->7 | layout  0->0
+EDITED 0xef1c90->0x110c3a0 plan\big_plan\fight_model.rs 351B->351B jcc 7->7 | layout  0->0
+EDITED 0xef6650->0x1101890 plan\handler\assign.rs 890B->801B jcc 15->11 | imm cmp 0x5 0->1; imm op 0x1fffffffffffffff 1->0; imm op 0x210 0->1; imm op 0x3 0->1; imm op 0x5 0->1; imm op 0x78 1->0; imm op 0x8 2->0; imm op 0x9502f9001 1->0; imm op 0xf0 1->0; vcall- +208 1->0; calls {}->{1151: 1, 64: 2} 0->0
+EDITED 0xef69d0->0x118be20 plan\handler\assign.rs 399B->258B jcc 16->7 | imm op 0x1018 2->1; imm op 0x78 2->1; imm op 0xc0 1->0; imm op 0xf0 2->1; imm op 0xffffffffffffff80 1->0; calls {64: 1}->{311: 1} 0->0
+EDITED 0xef7240->0x118c610 plan\handler\assign.rs 2298B->1694B jcc 75->41 | imm cmp 0x5 1->0; imm op 0x1018 1->5; imm op 0x210 1->2; imm op 0x3 7->6; imm op 0x5 0->2; calls {1151: 1}->{801: 1, 64: 2} 0->0
+EDITED 0xf02950->0x11c3350 plan\sub_plan\line_defense.rs 4782B->4875B jcc 85->86 | imm cmp 0x18 0->1; imm cmp 0x2d 0->2; imm op 0x2d 0->1; imm op 0x58 1->0; imm op 0x64 15->16; imm op 0x8000000000000000 1->2; imm op 0x8888888888888889 0->1; imm op 0xcccccccccccccccd 0->1; calls {178: 1}->{32: 1, 178: 1, 1148: 1} 0->0
+EDITED 0xf0c0f0->0x12a0cb0 fight_check.rs 1516B->1562B jcc 33->34 | imm cmp 0xe 0->1; calls {}->{2758: 1} 0->0
+EDITED 0xf152b0->0x12aaa00 fight_check.rs 934B->636B jcc 32->20 | imm cmp 0xf 1->0; imm op 0x210 1->0; imm op 0x3 2->1; imm op 0x4 1->0; calls {892: 1, 2352: 1, 64: 2, 178: 2}->{365: 1, 178: 2} 0->0
+EDITED 0xf17000->0x12acbb0 fight_check.rs 948B->1002B jcc 25->27 | layout  0->0
+EDITED 0xf1ae40->0x12b0e30 fight_check.rs 16310B->16395B jcc 370->376 | imm cmp 0x7f 10->9; imm op 0x8 1->0; imm op 0x38 7->0; imm op 0x68 1->0; imm op 0xb0 1->0; imm op 0xe0 2->0; imm op 0x7fffffffffffffc 1->0; imm op 0x6db6db6db6db6db7 1->0; imm op 0xffffffffffffffc8 1->0; imm op 0x40 0->2; imm op 0x70 0->1; imm op 0x100 0->2; imm op 0x170 0->1; imm op 0x3fffffffffffffc 0->1; imm op 0x3f
+EDITED 0xf26450->0x118ccb0 plan\handler\engage.rs 8729B->5847B jcc 171->107 | imm cmp 0x3 1->0; imm cmp 0x4 6->4; imm cmp 0x5 2->0; imm cmp 0xf 9->1; imm cmp 0xfffffffffffffffc 2->0; imm op 0x10 7->5; imm op 0x1090 5->0; imm op 0x110 2->0; imm op 0x18 0->1; imm op 0x1e8 2->0; imm op 0x28 5->3; imm op 0x3 5->4; imm op 0x350 5->0; imm op 0x4 4->2; imm op 0x53d1ac100 3->0; imm op 0x53d1ac101 0->1; 
+EDITED 0xf2da90->0x11b60c0 plan\sub_plan\recall.rs 568B->1080B jcc 2->21 | imm op 0x5 1->2; imm op 0x8 0->1; imm op 0xe8 0->1; imm op 0xf0 2->6; imm op 0xfffffffffffffff3 0->2; calls {573: 1, 407: 2}->{232: 1, 391: 2, -1: 2, 64: 2} 0->0
+EDITED 0xf2f4d0->0x1192b90 plan\handler\engage.rs 698B->1104B jcc 21->29 | imm op 0x1018 1->2; imm op 0xa80 0->1; imm op 0xa88 0->1; vcall- +168 1->0; vcall- +28 1->0; vcall- +f8 1->0; calls {1667: 1}->{1266: 1, 64: 1, -1: 2, 1603: 1, 175: 1} 0->0
+EDITED 0xf3eb40->0x11e9220 plan\sub_plan\line_defense.rs 18628B->19599B jcc 319->336 | imm cmp 0xa 2->4; imm cmp 0xc 0->1; imm op 0x28 1->0; imm op 0x210 1->0; imm op 0x1fffffffffffffff 1->0; imm op 0x5 0->5; imm op 0x8 0->1; imm op 0xc 0->2; imm op 0x70 0->1; imm op 0x78 0->1; imm op 0xe0 0->1; imm op 0xf0 0->8; imm op 0x7d00 0->2; imm op 0xe2900 0->4; imm op 0x1e2cef021 0->1; imm op 0xffffffffffffff10 
+EDITED 0xf44270->0x11eed70 plan\sub_plan\line_defense.rs 6887B->6960B jcc 75->81 | imm op 0xb0 2->0; imm op 0x210 1->0; imm op 0x170 0->2; imm op 0x3b9aca00 0->3; layout  0->0; calls {144: 4, 178: 1}->{64: 4, 632: 2, 178: 1} 0->0
+EDITED 0xf5f320->0x1071f40 path_finder.rs 5427B->18265B jcc 103->317 | imm cmp 0x1000000 0->3; imm cmp 0x17d7841 0->2; imm cmp 0x19 0->3; imm cmp 0x1d 23->37; imm cmp 0x22550 0->3; imm cmp 0x3 0->3; imm cmp 0x31 0->1; imm cmp 0x35a4e9 0->1; imm cmp 0x3d08 0->6; imm cmp 0x3d0900 0->1; imm cmp 0x40 3->4; imm cmp 0x45 2->3; imm cmp 0x46 5->10; imm cmp 0x5f5e100 0->1; imm cmp 0x64 2->4; imm c
+EDITED 0xf60ae0->0x107f1b0 path_finder.rs 5427B->21632B jcc 103->385 | imm cmp 0x1000000 0->6; imm cmp 0x14 0->1; imm cmp 0x15 0->1; imm cmp 0x19 0->3; imm cmp 0x1d 23->39; imm cmp 0x3 0->6; imm cmp 0x35a4e8 0->1; imm cmp 0x35a4e9 0->1; imm cmp 0x3d08 0->6; imm cmp 0x3d0900 0->2; imm cmp 0x3d0901 0->1; imm cmp 0x4 0->1; imm cmp 0x40 3->4; imm cmp 0x45 2->3; imm cmp 0x46 5->11; imm cmp 0x4
+EDITED 0xf65940->0x1089000 path_finder.rs 6376B->17336B jcc 149->338 | imm cmp 0x1000000 0->3; imm cmp 0x15 0->1; imm cmp 0x19 0->3; imm cmp 0x1b 0->1; imm cmp 0x1d 30->46; imm cmp 0x1e 12->24; imm cmp 0x3 0->3; imm cmp 0x33 0->1; imm cmp 0x35a4e9 0->1; imm cmp 0x3d08 0->6; imm cmp 0x3d0900 0->1; imm cmp 0x4 0->2; imm cmp 0x45 2->3; imm cmp 0x46 5->9; imm cmp 0x5f5e100 0->1; imm cmp 0x6 0
+EDITED 0xf6c630->0x1093f00 path_field.rs 2151B->2542B jcc 52->65 | imm cmp 0x10 0->1; imm cmp 0x1d 5->7; imm op 0x10 4->5; imm op 0x12a8 1->0; imm op 0x12b8 0->1; imm op 0x1e 3->1; imm op 0x20 0->1; imm op 0x3c 2->0; imm op 0x78 2->1; imm op 0xffffffffffffffa4 1->0; imm op 0xffffffffffffffa8 0->1; calls {225: 1}->{219: 1, 60: 1, 29: 1, 205: 1} 0->0
+EDITED 0xf6cf40->0x1091890 path_field.rs 2172B->2523B jcc 56->64 | imm cmp 0x10 0->1; imm cmp 0x1d 7->5; imm op 0x10 4->5; imm op 0x12a8 1->0; imm op 0x12c8 0->1; imm op 0x1e 2->3; imm op 0x20 0->1; imm op 0x3c 0->2; imm op 0xffffffffffffffa4 1->0; imm op 0xffffffffffffffac 0->1; imm op 0xffffffffffffffe2 1->0; calls {225: 1}->{219: 1, 60: 1, 29: 1, 205: 1} 0->0
+EDITED 0xf79eb0->0x107ace0 plan\big_plan\passive_jungle.rs 13737B->9912B jcc 302->213 | imm op 0x100 10->0; imm op 0x1018 6->5; imm op 0x1d4c0 0->6; imm op 0x35a4e9000 6->1; imm op 0x3838 1->0; imm op 0x3908 0->1; imm op 0x518 4->5; imm op 0x78 12->3; imm op 0x7d00 1->6; vcall- +168 9->0; vcall- +28 9->0; vcall- +f8 19->0; calls {1199: 1, 917: 1, 772: 1, 1095: 1, 118: 2, 1151: 10, -1: 1, 748: 1, 770: 1, 3
+EDITED 0xf7e4a0->0x1246ca0 plan\big_plan\line_gank\ganker.rs 807B->3157B jcc 31->69 | imm cmp 0x1d 2->4; imm cmp 0x29 2->4; imm cmp 0xc0 0->2; imm op 0x1d 1->2; imm op 0x20 0->2; imm op 0x20c49ba5e353f7d 1->2; imm op 0x210 0->1; imm op 0x24 0->1; imm op 0x25 0->1; imm op 0x26 0->1; imm op 0x27 0->1; imm op 0x2b 0->1; imm op 0x3d090 0->1; imm op 0x4 0->3; imm op 0x5f 0->1; imm op 0x6 0->1; imm op 0x64 1-
+EDITED 0xf7e7d0->0x1247a00 plan\big_plan\line_gank\ganker.rs 13867B->17577B jcc 291->337 | imm cmp 0x1d 4->16; imm cmp 0x27 4->5; imm cmp 0x28 22->19; imm cmp 0x4 1->2; imm cmp 0x6 0->1; imm cmp 0xbf 0->9; imm cmp 0xfffffffffffffffd 0->1; imm op 0x2b 2->0; imm op 0x3 0->1; imm op 0x4 0->2; imm op 0x8 0->4; imm op 0x9 0->1; imm op 0xa 0->2; imm op 0xc 0->1; imm op 0x10 0->1; imm op 0x1d 0->7; imm op 0x28 0->1
+EDITED 0xf8d490->0x1097000 plan\big_plan\passive_jungle.rs 230B->498B jcc 6->11 | imm op 0x1018 0->1; imm op 0x78 0->1; vcall+ +168 0->1; vcall+ +28 0->1; vcall+ +f8 0->1; calls {}->{64: 1} 0->0
+EDITED 0xfa34e0->0x12a1310 fight_check.rs 305B->534B jcc 4->17 | imm cmp 0x4 0->1; imm cmp 0x5 0->4; imm cmp 0xf 0->2; imm op 0x1090 0->1; imm op 0x110 0->1; imm op 0x118 0->1; imm op 0x120 0->1; imm op 0x128 0->1; imm op 0x130 0->1; imm op 0x148 0->1; imm op 0x150 0->1; imm op 0x170 0->1; imm op 0x248 0->1; imm op 0x350 0->1; imm op 0x5 0->4; imm op 0x6 0->1; imm op 0x8 1->0; calls
+EDITED 0xfa49f0->0x11abe00 plan\handler\auction.rs 3821B->4310B jcc 35->48 | imm cmp 0xc 0->1; imm op 0x160 0->1; imm op 0x32 0->4; imm op 0x3939 0->1; imm op 0x98 2->0; imm op 0xb0 0->2; imm op 0xfffffffffffffffc 0->1; x 80ec9b8c20ec96b4eab7b8eba19c20ea 0->1; x b480ebacb820e28692202d3939393939 0->1; x eb92a4eba5bc20ec9ea1ed9e8c20ed83 0->1; vcall+ +208 0->1; calls {520: 1}->{1383: 1, 60: 1, -1:
+EDITED 0xfd3a30->0x1017970 plan\big_plan\defense_nexus.rs 2341B->1454B jcc 59->35 | imm cmp 0x4 1->2; imm cmp 0x5 3->2; imm cmp 0x8 3->0; imm op 0x140 1->0; imm op 0x185 1->0; imm op 0x1ab 1->0; imm op 0x1b1 1->0; imm op 0x30 1->0; imm op 0x4 0->1; imm op 0x5 1->0; imm op 0x8 5->2; imm op 0x80 1->0; imm op 0xa 2->0; imm op 0xc0 1->0; calls {1176: 1, 64: 4, 424: 1}->{} 0->0
+EDITED 0xfdf830->0x1235720 plan\team_plan\obj_contest.rs 823B->823B jcc 21->21 | 
+EDITED 0xfeda40->0x1086350 small_action\around.rs 777B->3262B jcc 5->49 | imm cmp 0x1d 2->12; imm cmp 0x35a4e9 0->1; imm cmp 0x3d08 0->7; imm cmp 0x46 0->2; imm cmp 0x8954400 0->1; imm op 0x118 0->2; imm op 0x1d 1->3; imm op 0x20c49ba5e353f7d 1->3; imm op 0x35a4e9001 0->1; imm op 0x3b9aca00 0->2; imm op 0x3f 0->1; imm op 0x4 0->1; imm op 0x46 0->4; imm op 0x460 0->2; imm op 0x8 0->4; imm op 
+EDITED 0xfee470->0x1087850 small_action\around.rs 1610B->4180B jcc 20->61 | imm cmp 0x1d 2->12; imm cmp 0x35a4e9 0->1; imm cmp 0x3d08 0->6; imm cmp 0x46 0->2; imm cmp 0x8954400 0->1; imm op 0x118 0->2; imm op 0x1d 1->3; imm op 0x20c49ba5e353f7d 2->5; imm op 0x35a4e9001 0->1; imm op 0x3b9aca00 0->1; imm op 0x3f 0->1; imm op 0x4 0->1; imm op 0x46 0->4; imm op 0x460 0->2; imm op 0x8 1->5; imm op 
+EDITED 0x1002770->0x44c7320 small_action\around.rs 473B->748B jcc 9->19 | imm cmp 0x10 1->0; imm cmp 0x1f 0->1; imm cmp 0x4 0->3; imm op 0x1018 0->1; imm op 0x20 1->0; imm op 0x28 0->1; imm op 0x4 0->1; imm op 0x5 0->2; imm op 0x6e8 0->1; imm op 0xa80 0->1; imm op 0xa88 0->1; calls {2542: 1, 60: 1, 29: 1, 205: 1}->{1266: 1, 64: 3, 25: 1, -1: 1} 0->0
+EDITED 0x1004520->0x10949c0 small_action\around.rs 3176B->4661B jcc 91->140 | imm cmp 0x10 2->1; imm cmp 0x1d 0->7; imm cmp 0x1e 4->7; imm cmp 0x383 0->1; imm cmp 0x384 0->2; imm cmp 0x40 0->1; imm cmp 0x48 0->1; imm cmp 0x8 0->2; imm op 0x10 2->5; imm op 0x1e 2->5; imm op 0x20 2->1; imm op 0x22f8 0->1; imm op 0x266c 2->0; imm op 0x267c 0->2; imm op 0x29f0 1->0; imm op 0x2a00 0->2; imm op 0x2d84
+EDITED 0x100dc30->0x11e3700 plan\sub_plan\objective_hunt.rs 17372B->494B jcc 285->12 | imm cmp 0x1000000 6->0; imm cmp 0x13880 1->0; imm cmp 0x15 1->0; imm cmp 0x186a1 1->0; imm cmp 0x1d 9->0; imm cmp 0x24 1->0; imm cmp 0x2c 1->0; imm cmp 0x2ee1 1->0; imm cmp 0x3 2->0; imm cmp 0x32 1->0; imm cmp 0x33 1->0; imm cmp 0x35b60 1->0; imm cmp 0x4 6->0; imm cmp 0x40 1->0; imm cmp 0x4e200 2->0; imm cmp 0x5 15->0;
+EDITED 0x101f350->0x115c240 finish_race.rs 382B->382B jcc 8->8 | 
+EDITED 0x1022350->0x10ab830 small_action\cast.rs 1641B->1656B jcc 37->37 | 
+EDITED 0x10229c0->0x1161aa0 small_action\cast.rs 3819B->548B jcc 66->13 | imm cmp 0x3 2->1; imm cmp 0x3d0900 2->0; imm cmp 0x3d0901 1->0; imm cmp 0x5 3->0; imm cmp 0xa 1->0; imm cmp 0xb4 1->0; imm cmp 0xe 2->0; imm op 0x10 9->0; imm op 0x1018 1->0; imm op 0x178 1->0; imm op 0x210 1->0; imm op 0x2e 1->0; imm op 0x3b9aca00 3->0; imm op 0x3e7 1->0; imm op 0x3f7a0 2->0; imm op 0x7 1->0; imm op 0
+EDITED 0x10246f0->0x1163a90 finish_race.rs 3243B->4848B jcc 97->159 | imm cmp 0x3 1->10; imm cmp 0x8 5->19; imm op 0x10 0->1; imm op 0x185 3->8; imm op 0x1ab 0->3; imm op 0x1b1 0->3; imm op 0x210 1->0; imm op 0x3 0->3; imm op 0x50 1->0; imm op 0x8 5->7; imm op 0x9 1->0; imm op 0xb0 0->2; calls {}->{382: 1, 523: 2, 5862: 1} 0->0
+EDITED 0x1026290->0x1166d30 finish_race.rs 2612B->2784B jcc 52->59 | imm cmp 0x8 1->2; imm op 0x210 0->1; imm op 0x3fffffffffffffff 0->1; layout  0->0
+EDITED 0x1026d50->0x11678a0 finish_race.rs 42917B->38988B jcc 916->843 | imm cmp 0x1d 26->4; imm cmp 0x6 1->2; imm cmp 0xf9 0->1; imm op 0x10 17->11; imm op 0x1000 3->1; imm op 0x10a8 0->2; imm op 0x1458 1->0; imm op 0x1518 0->1; imm op 0x185 5->3; imm op 0x1900 7->1; imm op 0x1d 18->2; imm op 0x20c49ba5e353f7d 18->2; imm op 0x28f5c28f5c28f5c3 16->4; imm op 0x384 6->1; imm op 0x3fffffffffff
+EDITED 0x1037f10->0x117dbf0 tower_discipline.rs 3214B->3286B jcc 57->65 | imm op 0xc 0->2; calls {}->{107: 2} 0->0
+EDITED 0x103bbf0->0x1181dd0 ai_utils.rs 870B->867B jcc 25->25 | imm cmp 0x4 1->2; imm cmp 0x5 1->0
+EDITED 0x1059130->0x10a9100 hit_window.rs 1231B->2372B jcc 18->41 | imm op 0x20c49ba5e353f7cf 4->9; calls {}->{292: 2, 47: 1} 0->0
+EDITED 0x1074780->0xf42100 plan\big_plan\battle.rs 15856B->17139B jcc 292->339 | imm cmp 0x3 24->27; imm cmp 0x300 2->1; imm cmp 0x4 6->8; imm cmp 0xc 0->1; imm cmp 0xf 3->4; imm op 0x4 1->0; imm op 0x151 1->0; imm op 0x210 1->0; imm op 0x383 1->0; imm op 0x390 1->0; imm op 0x3b8 1->0; imm op 0x3db 1->0; imm op 0x3e6 1->0; imm op 0x435 1->0; imm op 0x450 2->0; imm op 0x464 2->0; imm op 0x483 1->0; 
+EDITED 0x107fb60->0xf4be00 plan\big_plan\battle.rs 562B->559B jcc 14->14 | 
+EDITED 0x10945c0->0x126c360 plan\big_plan\fight_model.rs 3746B->3822B jcc 68->70 | imm op 0x1568 1->0; imm op 0x1748 0->1; imm op 0x358 1->0; imm op 0x360 2->0; imm op 0x3a8 0->1; imm op 0x3b0 0->2; imm op 0x3e8 3->2; imm op 0x55a0 1->0; imm op 0x5d20 0->1; calls {27388: 1}->{150: 1} 0->0
+EDITED 0x10af2d0->0x1286c10 plan\sub_plan\line_defense.rs 244B->258B jcc 13->14 | imm op 0x58 1->0
+EDITED 0x10afac0->0x1287520 kit_ledger.rs 719B->719B jcc 15->15 | 
+EDITED 0x10aff20->0x1287980 kit_ledger.rs 817B->817B jcc 14->14 | 
+EDITED 0x10b0480->0x1287ee0 kit_ledger.rs 872B->872B jcc 14->14 | 
+EDITED 0x10c19c0->0x103a520 item_purchase.rs 336B->234B jcc 5->5 | calls {-1: 1}->{} 0->0
+EDITED 0x10c9d20->0xf67fe0 plan\sub_plan\battle.rs 19973B->19549B jcc 362->366 | imm op 0x28 2->3; imm op 0x9502f900 1->0; imm op 0xc 1->5; calls {1583: 2, 1667: 2, 1632: 3, 650: 2, 407: 4, 492: 1}->{869: 1, 107: 4, 1603: 2, 407: 3, 1632: 3, 1317: 2, 659: 2} 0->0; 공통:E eff-helper 0->2
+EDITED 0x10d6370->0x10b6df0 observe.rs 17616B->17774B jcc 315->332 | imm cmp 0x3 3->4; imm cmp 0x5 5->7; imm cmp 0xfffffffffffffffd 1->2; imm op 0x28 1->0; imm op 0xb0 1->0; imm op 0x100 5->0; imm op 0x2990 1->0; imm op 0x2a18 1->0; imm op 0x2a28 2->0; imm op 0x2a30 2->0; imm op 0x2a38 2->0; imm op 0x2c80 1->0; imm op 0x2c88 1->0; imm op 0x2c90 1->0; imm op 0x2e38 1->0; imm op 0x3 0->1;
+EDITED 0x10ec780->0x12d1d90 plan\sub_plan\jungle.rs 10589B->12822B jcc 185->203 | imm cmp 0x3 10->5; imm cmp 0x5 0->1; imm op 0x5a 1->0; imm op 0x78 5->0; imm op 0x100 5->0; imm op 0x350 1->0; imm op 0x1ae8 1->0; imm op 0x53d1ac100 1->0; imm op 0xffffffffffffffc8 1->0; imm op 0x6 0->1; imm op 0x8 0->3; imm op 0x10 0->1; imm op 0xf0 0->2; imm op 0x154 0->1; imm op 0x360 0->1; imm op 0xa80 0->1; imm o
+EDITED 0x11189b0->0x10d49d0 plan\sub_plan\line_wait.rs 690B->1227B jcc 11->24 | imm cmp 0x3 1->2; imm cmp 0x4 0->1; imm cmp 0x5 0->1; imm cmp 0xa 1->3; imm cmp 0xf 0->1; imm op 0x78 0->1; layout  0->0; vcall+ +208 0->1; calls {}->{930: 1, 1148: 1} 0->0
+EDITED 0x1127a30->0x10f9dc0 plan\sub_plan\attack_nexus.rs 6001B->6072B jcc 95->95 | calls {1175: 1, 1632: 3, 407: 6}->{1265: 1, 1622: 3, 139: 1, 407: 6} 0->0
+EDITED 0x112c120->0x12e2d90 plan\sub_plan\hide.rs 6622B->7245B jcc 101->114 | imm cmp 0x40 3->4; imm cmp 0xbfffffff 3->4; imm op 0x25b8 1->0; imm op 0x2540be400 1->0; imm op 0xffffffffffffffcc 1->0; imm op 0x5 0->1; imm op 0x6 0->1; imm op 0x7 0->1; imm op 0x10 0->1; imm op 0xf0 0->2; imm op 0x344 0->1; imm op 0x601 0->1; imm op 0x25a8 0->1; imm op 0x13880 0->1; imm op 0x2540be401 0->1; layout  
+EDITED 0x113a600->0x11f7c20 plan\big_plan\single_line.rs 5728B->5737B jcc 163->166 | calls {1199: 1, 1095: 1}->{234: 1, 216: 1, -1: 1} 0->0
+EDITED 0x113cb40->0x11fb650 plan\big_plan\passive_line.rs 6685B->6341B jcc 195->186 | imm cmp 0x3 5->3; imm cmp 0x32 2->1; imm cmp 0x33 2->4; imm cmp 0x5 2->0; imm cmp 0xf 1->2; imm op 0x210 1->0; imm op 0x53d1ac100 1->0; imm op 0x5 0->1; imm op 0x50 0->1; layout  0->0; calls {1199: 1, 917: 1, 772: 1, 1095: 1, 591: 4}->{234: 1, 216: 1, -1: 1, 496: 1} 0->0
+EDITED 0x1140780->0x11ff5b0 plan\big_plan\passive_line.rs 12212B->12041B jcc 271->285 | imm cmp 0x1000000 2->1; imm cmp 0x18 2->3; imm cmp 0x6 3->4; imm cmp 0xffffff 2->1; imm op 0x8 1->0; imm op 0x10 4->0; imm op 0x18 1->0; imm op 0x64 7->0; imm op 0x78 1->0; imm op 0x1b0 1->0; imm op 0x1c0 1->0; imm op 0x1000 1->0; imm op 0xfffffffe 1->0; imm op 0x28f5c28f5c28f5c3 8->0; imm op 0xffffffffffffffea 1->0; i
+EDITED 0x1143ab0->0x1202930 plan\big_plan\passive_line.rs 3963B->3240B jcc 104->78 | imm cmp 0x3 2->1; imm cmp 0x33 1->0; imm cmp 0x3e8 1->0; imm cmp 0x8 2->0; imm op 0x101 0->2; imm op 0x1018 2->1; imm op 0x160 0->1; imm op 0x1a1 1->0; imm op 0x1ab 1->0; imm op 0x64 1->0; imm op 0x6d70 1->0; imm op 0x78 1->3; imm op 0x8000000000000000 2->1; imm op 0x8000000000000001 2->1; imm op 0x8000000000000002 1->
+EDITED 0x1148ab0->0xf872b0 plan\handler\lane_ops.rs 7990B->7593B jcc 308->239 | imm cmp 0x1d 0->4; imm cmp 0x3 10->5; imm cmp 0x4 7->6; imm cmp 0x5 9->7; imm cmp 0x8 28->16; imm cmp 0x9 12->3; imm cmp 0xc 0->1; imm op 0x10 1->0; imm op 0x1018 20->18; imm op 0x185 13->5; imm op 0x1900 0->1; imm op 0x1ab 11->6; imm op 0x1b1 13->5; imm op 0x1d 0->1; imm op 0x1e2cef021 0->1; imm op 0x1ffffffffffffffe 
+EDITED 0x114ec10->0x1205e40 plan\big_plan\fight_model.rs 38476B->37480B jcc 909->911 | imm cmp 0x3 43->42; imm cmp 0x3e8 2->1; imm cmp 0x4 48->46; imm cmp 0x6 4->5; imm cmp 0x7 0->1; imm cmp 0xf 5->2; imm op 0x3 1->0; imm op 0x6 1->0; imm op 0x38 10->0; imm op 0x64 1->0; imm op 0x68 2->0; imm op 0xe0 2->0; imm op 0x3e8 1->0; imm op 0x588 1->0; imm op 0x590 1->0; imm op 0x598 1->0; imm op 0x5a0 1->0; imm 
+EDITED 0x1158650->0x120f4a0 plan\big_plan\fight_model.rs 17202B->17818B jcc 471->470 | imm cmp 0x6 0->1; imm cmp 0x7 0->1; imm op 0x1fffffffffffffff 7->8; imm op 0x3 13->12; imm op 0x4 14->13; imm op 0x517cc1b727220a95 20->19; imm op 0x94d049bb133111eb 11->20; imm op 0x9e3779b97f4a7c15 20->17; imm op 0xa3d70a3d70a3d70b 20->16; imm op 0xbf58476d1ce4e5b9 16->11; calls {}->{1580: 2} 0->0
+EDITED 0x1160ed0->0x12184d0 plan\big_plan\fight_model.rs 28959B->27388B jcc 569->564 | imm cmp 0x3 26->25; imm cmp 0x4 30->29; imm cmp 0x5 34->35; imm cmp 0xf 5->2; imm op 0x3 1->0; imm op 0x5 1->0; imm op 0x6 1->0; imm op 0x38 10->0; imm op 0x64 1->0; imm op 0x68 2->0; imm op 0xe0 2->0; imm op 0x1e8 1->0; imm op 0x210 1->0; imm op 0x230 1->0; imm op 0x358 1->0; imm op 0x588 1->0; imm op 0x590 1->0; imm 
+EDITED 0x11696c0->0x12206a0 plan\big_plan\fight_model.rs 5213B->4302B jcc 97->69 | imm op 0x10 2->0; imm op 0x138 2->0; imm op 0x140 0->1; imm op 0x18 2->0; imm op 0x5354414e44000000 0->1; imm op 0xe8 1->0; imm op 0xf0 0->1; calls {185: 1}->{178: 1, 407: 1} 0->0
+EDITED 0x1174400->0x12360a0 plan\big_plan\fight_model.rs 606B->606B jcc 14->14 | 
+EDITED 0x1183c30->0x1245430 path_finder.rs 2166B->2166B jcc 46->46 | 
+EDITED 0x11a0d70->0x12bacf0 position_eval.rs 42254B->42881B jcc 795->818 | imm cmp 0xb8 2->3; imm cmp 0xfffffffffffffffb 1->0; imm cmp 0xfffffffffffffffc 0->1; imm op 0x20 1->0; imm op 0x70 1->0; imm op 0x78 1->0; imm op 0x88 1->0; imm op 0x90 1->0; imm op 0x340 1->0; imm op 0x350 1->0; imm op 0x530 2->0; imm op 0x6d60 1->0; imm op 0x18 0->2; imm op 0x28 0->1; imm op 0x58 0->1; imm op 0xd0 0-
+EDITED 0x11acd30->0x12c6f40 position_eval.rs 1958B->1533B jcc 34->28 | imm op 0x210 2->1; imm op 0x8 2->1; imm op 0xa3d70a3d70a3d70b 1->4; calls {382: 1, 2874: 1, 64: 1, -1: 1}->{} 0->0
+EDITED 0x11ad540->0x12c7540 position_eval.rs 5830B->5833B jcc 103->103 | 
+EDITED 0x11c9230->0xf6e960 buff_value.rs 1487B->1292B jcc 32->40 | imm cmp 0xf 0->1; imm op 0x210 1->0; vcall+ +1b0 0->1; vcall+ +208 0->1; calls {}->{64: 1} 0->0; 공통:E eff-helper 0->3
+EDITED 0x11cda80->0xf73280 action_score.rs 3153B->12851B jcc 25->239 | imm cmp 0x1000000 0->3; imm cmp 0x15 0->1; imm cmp 0x28 1->2; imm cmp 0x3 0->4; imm cmp 0x3c 0->1; imm cmp 0x4 0->1; imm cmp 0x5 0->1; imm cmp 0x50 1->2; imm cmp 0x7531 0->1; imm cmp 0xa 0->1; imm cmp 0xa0 0->3; imm cmp 0xc6 0->1; imm cmp 0xc7 0->1; imm cmp 0xf 0->4; imm cmp 0xffffff 0->3; imm cmp 0xfffffffffffffffd 0-
+EDITED 0x11cef10->0xf76cb0 action_score.rs 12646B->4659B jcc 269->122 | imm cmp 0x3 3->2; imm cmp 0x4 8->2; imm cmp 0x5 3->1; imm cmp 0x64 6->0; imm cmp 0xf 4->3; x 2f68702028eb949c20eab080ecb99829 1->0; x 6167652a68705f76616c75652f687020 1->0; x 656e656d793a20746f74616c5f64616d 1->0; x 656e656d793a20eab491ec97adec9cbc 1->0; x 656e656d793a20eb9494ebb284ed9484 1->0; x 656e656d793a20ebb489ec
+EDITED 0x11d86e0->0xf81400 action_score.rs 13426B->13760B jcc 230->226 | imm cmp 0x1d 2->6; imm op 0x38 3->0; imm op 0xe0 1->0; imm op 0xc 0->3; imm op 0x1d 0->1; imm op 0x40 0->1; imm op 0x100 0->1; imm op 0x3e80 0->4; imm op 0x7d00 0->4; imm op 0x20c49ba5e353f7d 0->1; imm op 0xa3d70a3d70a3d70b 0->1; layout  0->0; vcall- +158 1->0; vcall- +70 1->0; vcall- +c0 1->0; vcall+ +1a8 0->1; vcall+
+##### review
+IDENTICAL 0xe43ae0->0x1162e90 fight_check.rs 1145B->1130B jcc 34->35 | imm cmp 0x3 1->6; imm cmp 0x5 1->0; imm cmp 0xf 1->2; imm op 0x210 1->2; imm op 0x28f5c28f5c28f5c3 3->0; imm op 0x4 1->2; imm op 0x64 3->0; imm op 0x90 0->2; imm op 0xfffffffffffffff0 5->1; vcall- +220 1->0; vcall- +228 3->0; vcall- +280 1->0; calls {2758: 1}->{872: 1, 286: 1, 476: 1, -1: 1, 419: 2} 0->0
+SHIFTED 0xe440b0->0xfabeb0 plan\handler.rs 1698B->1704B jcc 24->24 | imm op 0xb0 2->0; imm op 0x1910 1->0; imm op 0x1918 1->0; imm op 0x110 0->1; imm op 0x170 0->1; imm op 0x1940 0->1; imm op 0x1948 0->1; layout  0->0
+SHIFTED 0xe5eb00->0xfc7810 plan\handler.rs 881B->881B jcc 29->29 | imm op 0x124 1->0; imm op 0x2550 1->0; imm op 0x2600 0->1; imm op 0x265 0->1; imm op 0x33 1->0; imm op 0xbb 0->1
+IDENTICAL 0xe64000->0xfcd000 plan\handler\assign.rs 15150B->15043B jcc 278->278 | imm op 0x100 0->1; imm op 0x10000 0->1; imm op 0x1208 1->0; imm op 0x1518 0->1; imm op 0x178 0->7; imm op 0x17f 0->5; imm op 0x182 0->1; imm op 0x183 0->6; imm op 0x185 7->9; imm op 0x2ae 0->1; imm op 0x3af 1->0; imm op 0x4a5 3->0; imm op 0x4e0 1->0; imm op 0x4e5 0->3; imm op 0x520 0->1; imm op 0x8 46->53; imm op 0x88 
+IDENTICAL 0xe68410->0xfd1310 plan\handler\assign.rs 425B->425B jcc 25->25 | calls {801: 1}->{666: 1} 0->0
+SHIFTED 0xe685c0->0xfd14c0 plan\handler\assign.rs 1700B->1636B jcc 59->59 | imm op 0x185 2->4; calls {}->{-1: 2} 0->0
+SHIFTED 0xe68d40->0xfd1c00 plan\handler\lane_ops.rs 425B->373B jcc 20->13 | imm op 0xc0 1->0; imm op 0xffffffffffffff80 1->0; calls {}->{311: 1} 0->0
+IDENTICAL 0xe68ef0->0xfd1d80 plan\handler\assign.rs 4978B->4770B jcc 106->108 | imm op 0x12 4->6; imm op 0x185 1->8; imm op 0x186 0->1; calls {}->{-1: 8} 0->0
+SHIFTED 0xe6a560->0xfd5340 plan\handler\engage.rs 1947B->2024B jcc 44->46 | 
+SHIFTED 0xe76fa0->0xfe0b40 plan\handler\relays.rs 634B->653B jcc 23->24 | calls {}->{1147: 1} 0->0
+SHIFTED 0xe785b0->0xfe21f0 plan\handler\relays.rs 814B->866B jcc 22->23 | calls {}->{1147: 1} 0->0
+SHIFTED 0xe78f90->0xfe2c10 plan\handler\signal.rs 4037B->4098B jcc 94->94 | imm op 0x10 1->0; imm op 0x530 1->0; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {456: 1, 1024: 1}->{474: 1, 210: 1, 778: 1} 0->0
+SHIFTED 0xe83d70->0xfedb30 plan\handler\scene_feedback.rs 10868B->11089B jcc 276->282 | imm cmp 0x3 2->3; imm cmp 0x4 8->9; imm cmp 0x5 10->9; imm cmp 0x6 5->3; imm cmp 0x7 6->7; imm op 0x804020101010101 0->1; imm op 0xb 0->1; imm op 0xc 0->1; calls {248: 1}->{} 0->0
+IDENTICAL 0xe88690->0xff2ee0 plan\handler\obs.rs 967B->984B jcc 25->26 | calls {801: 2}->{666: 2} 0->0
+IDENTICAL 0xea2d90->0x11164c0 fight_check.rs 333B->370B jcc 13->14 | 
+SHIFTED 0xea59f0->0x111b090 plan\team_plan\obj_contest.rs 1544B->1690B jcc 37->37 | imm op 0x210 0->1; imm op 0xe8d4a5101 5->9
+SHIFTED 0xea6240->0x1121b30 ai_utils.rs 1235B->1095B jcc 31->28 | imm cmp 0x4 0->1; imm cmp 0xf 1->2; imm op 0x20c49ba5e353f7cf 0->1; imm op 0x3b9aca00 1->0; imm op 0x3e8 0->1; imm op 0x64 4->5; imm op 0x9c 1->0; imm op 0xc8 4->3; imm op 0xffffffffffffffe 0->1; calls {1516: 1, 484: 1, 363: 2}->{741: 1, 1266: 1, -1: 1} 0->0
+SHIFTED 0xeac130->0x1121f80 plan\team_plan\objective_handlers.rs 1433B->1444B jcc 58->58 | imm op 0x101 1->0; imm op 0x2000101 0->1
+SHIFTED 0xeacdc0->0x1122db0 plan\team_plan\objective_handlers.rs 6664B->6809B jcc 90->90 | imm op 0x5 1->0; imm op 0x100 1->0; imm op 0x101 3->0; imm op 0x1000100 0->1; imm op 0x2000101 0->3; layout  0->0
+SHIFTED 0xeaea80->0x1124c80 finish_race.rs 1703B->2269B jcc 34->48 | imm cmp 0x9 0->1; imm cmp 0xfe 1->2; imm op 0x3fffffffffffffff 1->2; imm op 0xee3 1->0; imm op 0xee6 0->1; vcall+ +108 0->2; vcall+ +e8 0->2; calls {476: 1}->{337: 1, 437: 1, 4848: 1, 1606: 1, 2784: 1, 2800: 1, 481: 1} 0->0
+IDENTICAL 0xecdb10->0x1146060 plan\big_plan\death_battle.rs 17274B->16754B jcc 267->261 | imm op 0x10 7->5; imm op 0x2710 3->2; imm op 0x28f5c28f5c28f5c3 4->0; imm op 0x3a98 2->1; imm op 0x53d1ac100 9->1; imm op 0x64 6->2; imm op 0xfffffffffffffff0 2->0; calls {1309: 1, 1667: 2}->{1247: 1, 1603: 2, 420: 1, 498: 1} 0->0
+SHIFTED 0xed3d90->0x118f390 plan\big_plan\serpen.rs 6918B->6974B jcc 193->193 | imm cmp 0xfffffed5 0->1; imm op 0x12c 1->0; imm op 0x1a8 0->1; imm op 0x35a4e9000 4->3; imm op 0x7c 1->0; imm op 0x7e 1->0; imm op 0xcccd 0->1; imm op 0xccd 1->0; imm op 0xfffffed4 0->1; imm op 0xfffffffe 0->1; vcall+ +168 0->1; vcall+ +28 0->4; vcall+ +f8 0->3
+IDENTICAL 0xed58a0->0x1190ed0 plan\big_plan\serpen.rs 3806B->3389B jcc 91->85 | imm cmp 0x4 2->1; imm cmp 0x5 1->0; imm op 0x20c49ba5e353f7cf 1->0; imm op 0x3 1->0; imm op 0x346dc5d63886594b 1->0; imm op 0x3e8 1->0; imm op 0x5 3->2; imm op 0x64 8->7; imm op 0x6e8 0->1; imm op 0x7fffffffffffffff 1->0; vcall- +208 1->0; vcall- +40 1->0; calls {}->{419: 1} 0->0
+SHIFTED 0xef1340->0x1103970 fight_check.rs 596B->747B jcc 13->21 | imm cmp 0x27100 0->1; imm cmp 0x27101 0->3; imm cmp 0xfa00 0->1; imm cmp 0xfa01 0->3; imm op 0x1340 1->0; imm op 0x1348 0->1; imm op 0x8 0->1; imm op 0xfffffffffff25400 0->2
+SHIFTED 0xef6250->0x118b780 plan\handler\assign.rs 1020B->1020B jcc 33->33 | calls {801: 5}->{666: 5} 0->0
+IDENTICAL 0xef7ca0->0x100aa80 score_parameter.rs 446B->475B jcc 5->13 | calls {}->{32: 1} 0->0; 공통:E eff-helper 0->3
+IDENTICAL 0xefc1c0->0x102a8b0 score_parameter.rs 789B->789B jcc 15->15 | calls {178: 2, 226: 1, 252: 1}->{475: 1, 178: 2, 415: 1} 0->0
+IDENTICAL 0xefcc90->0x102afa0 fight_check.rs 1145B->1622B jcc 34->55 | imm cmp 0xc 0->1; imm op 0x120 0->1; vcall+ +2b0 0->1; 공통:G goblin_rider 0->2
+SHIFTED 0xeff7b0->0x11bf140 plan\sub_plan\line_defense.rs 3477B->3729B jcc 47->53 | imm cmp 0xd 0->1; imm cmp 0xf 1->0; imm op 0x6 0->1; imm op 0xc 0->1; layout  0->0; calls {144: 1, 89: 3}->{139: 1, 144: 1, 107: 1, 89: 3} 0->0
+SHIFTED 0xf00590->0x11c0840 plan\sub_plan\line_defense.rs 2517B->2536B jcc 25->25 | imm op 0xb0 1->0; imm op 0x170 0->1; layout  0->0
+IDENTICAL 0xf042c0->0x102f940 score_parameter.rs 958B->1298B jcc 6->18 | imm op 0x28f5c28f5c28f5c3 1->2; imm op 0x64 4->6; 공통:G goblin_rider 0->1
+IDENTICAL 0xf08290->0x1032100 score_parameter.rs 7316B->9525B jcc 72->155 | imm op 0x64 31->40; vcall+ +2b0 0->1; vcall+ +2b8 0->1; 공통:G goblin_rider 0->14
+IDENTICAL 0xf09f30->0x1029980 score_parameter.rs 8338B->434B jcc 118->10 | imm cmp 0x3 4->1; imm cmp 0x4 12->0; imm cmp 0x5 4->1; imm cmp 0x8 12->0; imm cmp 0x96 14->0; imm op 0x10 34->2; imm op 0x28f5c28f5c28f5c3 20->0; imm op 0x4650 4->0; imm op 0x570 0->1; imm op 0x64 28->0; imm op 0x96 14->0; imm op 0xc350 1->0; imm op 0xfffffffffffffff0 34->2; vcall- +220 14->0; vcall- +228 14->0; vcall-
+IDENTICAL 0xf0ce10->0x12a1c30 fight_check.rs 1563B->1736B jcc 46->53 | imm op 0x28f5c28f5c28f5c3 0->2; imm op 0x64 6->8
+SHIFTED 0xf0d850->0x12a2910 fight_check.rs 2905B->3125B jcc 58->71 | imm op 0x10 3->2; imm op 0x20 0->1; calls {1622: 2, 534: 1, 474: 1}->{1632: 2, 456: 1, 277: 1, 342: 1} 0->0
+IDENTICAL 0xf0f040->0x12cb710 fight_check.rs 1388B->1344B jcc 54->36 | imm op 0x128 0->2; imm op 0x12c08 1->0; imm op 0x160 2->0; imm op 0x168 0->1; imm op 0x170 0->1; imm op 0x1cc0 0->1; imm op 0x2e0 0->1; imm op 0x3b9aca00 1->0; imm op 0x8 0->1; imm op 0xf0 1->0; calls {5885: 1, 144: 1, 1378: 1, 268: 1, 11644: 2, 484: 1, 363: 3}->{517: 1, 2758: 1, -1: 4} 0->0
+SHIFTED 0xf109b0->0x12a5d60 fight_check.rs 11367B->11644B jcc 210->216 | imm op 0x50 1->0; imm op 0x5a0 1->0; imm op 0x4 0->1; imm op 0x64 0->1; imm op 0x618 0->1; imm op 0x28f5c28f5c28f5c3 0->4; layout  0->0; vcall- +a8 1->0; vcall+ +108 0->1; calls {1051: 7, 1603: 8}->{1203: 8, 1130: 7} 0->0
+IDENTICAL 0xf13670->0x12a8bd0 fight_check.rs 6499B->6755B jcc 121->127 | imm op 0x38 4->0; imm op 0x68 1->0; imm op 0xe0 1->0; imm op 0x598 1->0; imm op 0x5a0 1->0; imm op 0x7fffffffffffffc 1->0; imm op 0x6db6db6db6db6db7 1->0; imm op 0xffffffffffffffc8 1->0; imm op 0x40 0->1; imm op 0x64 0->1; imm op 0x70 0->1; imm op 0x100 0->1; imm op 0x618 0->1; imm op 0x3fffffffffffffc 0->1; imm op 0x3
+SHIFTED 0xf173c0->0x12acfa0 fight_check.rs 571B->775B jcc 12->19 | imm cmp 0x27101 0->4; imm cmp 0xfa01 0->4; imm op 0xfffffffffff25400 0->2
+SHIFTED 0xf1a100->0x12b0170 fight_check.rs 2874B->2874B jcc 53->53 | calls {450: 1}->{178: 1} 0->0
+SHIFTED 0xf1f1d0->0x12b52b0 fight_check.rs 2035B->2029B jcc 35->35 | imm op 0x10 1->0; layout  0->0; vcall- +c8 2->0; vcall+ +d0 0->2
+IDENTICAL 0xf21510->0x1041470 fight_check.rs 1421B->1685B jcc 24->34 | imm op 0x28f5c28f5c28f5c3 0->3; imm op 0x64 6->9
+IDENTICAL 0xf21aa0->0x1041b10 score_parameter.rs 1653B->1474B jcc 38->37 | imm op 0x10 4->3; imm op 0x28f5c28f5c28f5c3 2->1; imm op 0x64 2->1; imm op 0xfffffffffffffff0 4->3; vcall- +228 1->0; calls {663: 1}->{377: 1, 409: 1} 0->0
+IDENTICAL 0xf22120->0x1042280 score_parameter.rs 13321B->13337B jcc 237->237 | imm op 0x70 1->0; imm op 0x78 2->1; imm op 0x88 2->1; imm op 0x90 21->20; imm op 0xd0 0->1; imm op 0xd8 0->1; imm op 0xe8 0->1; imm op 0xf0 0->1
+SHIFTED 0xf289a0->0x118e6c0 plan\handler\engage.rs 1265B->1265B jcc 23->23 | imm op 0x8 2->3
+SHIFTED 0xf29660->0x11daa00 action_score.rs 991B->991B jcc 11->11 | calls {416: 1, 4659: 2}->{395: 1, 6588: 2} 0->0
+SHIFTED 0xf2a9c0->0x11dbe00 plan\sub_plan\line_defense.rs 8447B->8480B jcc 180->180 | imm op 0xb0 2->0; imm op 0x110 0->1; imm op 0x170 0->1; layout  0->0; calls {379: 1, 1097: 1, 358: 1, 279: 9, 183: 1}->{379: 1, 279: 9, 1583: 1, 178: 1, 186: 1} 0->0
+IDENTICAL 0xf3dc80->0x10f8ec0 plan\sub_plan\obj_contest.rs 3249B->3317B jcc 41->46 | imm op 0x5 5->6; imm op 0xf0 10->9
+IDENTICAL 0xf46360->0x104ba30 path_finder.rs 6065B->4834B jcc 106->95 | imm cmp 0x4 1->0; imm op 0x3 2->1; imm op 0x3c 1->2; imm op 0x538 0->1; imm op 0x5a8 0->1; imm op 0x64 4->0; imm op 0xc 0->2; vcall- +90 4->0; vcall- +c0 1->0; vcall- +c8 3->0; vcall+ +a8 0->2; vcall+ +d0 0->4; calls {363: 1}->{107: 2, 169: 1, 161: 1} 0->0; 공통:E eff-helper 0->3
+IDENTICAL 0xf47c20->0x104ce20 path_finder.rs 6717B->4310B jcc 120->82 | imm cmp 0x3 4->3; imm cmp 0x4 1->0; imm cmp 0x5 2->0; imm op 0x10 8->6; imm op 0x28 3->2; imm op 0x28f5c28f5c28f5c3 3->1; imm op 0x3 2->1; imm op 0x3c 1->2; imm op 0x5 1->0; imm op 0x64 6->0; imm op 0x8 5->4; imm op 0xfffffffffffffff0 7->5; imm op 0xfffffffffffffffd 3->2; vcall- +210 3->0; vcall- +220 1->0; vcall- +228
+IDENTICAL 0xf4a980->0x104f220 path_finder.rs 2013B->2013B jcc 38->38 | calls {4998: 4, 1200: 1}->{4998: 4, 464: 1} 0->0
+IDENTICAL 0xf51ff0->0x10579b0 path_finder.rs 4966B->4982B jcc 100->101 | imm cmp 0x4 0->1; calls {464: 3, 3509: 1}->{1369: 3, 3509: 1} 0->0
+IDENTICAL 0xf534d0->0x1058ea0 path_finder.rs 4966B->4905B jcc 100->100 | imm cmp 0x40 3->2; imm cmp 0x64 2->1; imm op 0x3 1->0; imm op 0x64 2->1; calls {1225: 3, 3509: 1}->{247: 3, 3509: 1} 0->0
+IDENTICAL 0xf549b0->0x1054fb0 path_finder.rs 4998B->4998B jcc 102->102 | calls {1369: 3, 3509: 1}->{464: 3, 3509: 1} 0->0
+IDENTICAL 0xf55eb0->0x10564b0 path_finder.rs 4998B->4998B jcc 102->102 | calls {247: 3, 3509: 1}->{1225: 3, 3509: 1} 0->0
+IDENTICAL 0xf58af0->0x105ba70 path_finder.rs 5332B->5143B jcc 96->96 | imm cmp 0x4 1->0; imm cmp 0x40 3->2; imm cmp 0x64 3->1; imm op 0x1d 10->9; imm op 0x20c49ba5e353f7d 5->1; imm op 0x3 1->0; imm op 0x64 3->1
+IDENTICAL 0xf5a140->0x105d000 path_finder.rs 4998B->4905B jcc 102->100 | imm cmp 0x4 1->0; imm cmp 0x40 3->2; imm cmp 0x64 3->1; imm op 0x3 1->0; imm op 0x64 3->1
+IDENTICAL 0xf5d920->0x1060500 path_finder.rs 6397B->5053B jcc 113->99 | imm cmp 0x4 1->0; imm op 0x3 1->0; imm op 0x64 4->0; imm op 0x3c 0->1; imm op 0x538 0->1; layout  0->0; vcall- +90 2->0; vcall- +c0 1->0; vcall- +c8 3->0; vcall+ +d0 0->4; calls {}->{169: 1, 161: 1} 0->0; 공통:E eff-helper 0->3
+IDENTICAL 0xf68680->0x1068980 path_field.rs 1022B->996B jcc 26->24 | calls {709: 1}->{247: 1} 0->0
+IDENTICAL 0xf68a80->0x1069720 path_field.rs 1022B->996B jcc 26->24 | calls {709: 1}->{430: 1} 0->0
+IDENTICAL 0xf69ef0->0x1068d70 path_field.rs 1294B->1291B jcc 26->24 | imm cmp 0x64 0->1; imm op 0x3e80 2->0; imm op 0x64 0->1; imm op 0x7d00 2->0; calls {1536: 1, 2173: 1}->{1577: 1} 0->0
+IDENTICAL 0xf6a400->0x1065b00 path_field.rs 1038B->1046B jcc 24->26 | imm cmp 0x64 1->0; imm op 0x64 1->0; calls {1200: 1}->{709: 1} 0->0
+IDENTICAL 0xf6a810->0x1067d00 path_field.rs 1022B->1062B jcc 26->24 | imm cmp 0x64 0->1; imm op 0x64 0->1
+IDENTICAL 0xf6ac10->0x1068130 path_field.rs 1022B->1062B jcc 26->24 | imm cmp 0x64 0->1; imm op 0x64 0->1
+IDENTICAL 0xf6b010->0x1065f20 path_field.rs 1038B->1046B jcc 24->26 | imm cmp 0x64 1->0; imm op 0x64 1->0; calls {1369: 1}->{709: 1} 0->0
+IDENTICAL 0xf6b420->0x1068560 path_field.rs 1038B->1046B jcc 24->26 | imm cmp 0x64 1->0; imm op 0x64 1->0; calls {247: 1}->{1369: 1} 0->0
+IDENTICAL 0xf6b830->0x1069280 path_field.rs 1290B->1172B jcc 24->24 | imm cmp 0x64 1->0; imm op 0x64 1->0; calls {1577: 1}->{806: 1} 0->0
+IDENTICAL 0xf6bd40->0x1067400 path_field.rs 1248B->1220B jcc 24->26 | imm cmp 0x64 1->0; imm op 0x3e80 0->2; imm op 0x64 1->0; imm op 0x7d00 0->2; calls {806: 1}->{1536: 1, 2459: 1} 0->0
+IDENTICAL 0xf6c220->0x10678d0 path_field.rs 1038B->1062B jcc 24->24 | calls {430: 1}->{1200: 1} 0->0
+SHIFTED 0xf75eb0->0x1076d20 plan\big_plan\passive_jungle.rs 4397B->4343B jcc 95->94 | imm op 0x210 0->1; imm op 0xb8 0->1; calls {799: 1, 624: 1, 1270: 1}->{-1: 1, 1837: 1, 140: 1} 0->0
+IDENTICAL 0xf78d20->0x1079ab0 plan\big_plan\passive_jungle.rs 3768B->3928B jcc 92->92 | imm op 0x8 1->0; imm op 0x101 0->2; imm op 0x7ffffffffffffff8 0->1; layout  0->0; calls {29: 2}->{-1: 2} 0->0
+IDENTICAL 0xf855c0->0x107d4a0 path_finder.rs 6535B->6743B jcc 106->115 | imm op 0x500 0->1; calls {139: 1}->{3950: 1, 642: 1} 0->0; 공통:G goblin_rider 0->1
+IDENTICAL 0xf870b0->0x1084c80 path_finder.rs 3474B->3907B jcc 33->51 | imm cmp 0x28 0->1; imm cmp 0x500 1->0; imm op 0x100 1->0; imm op 0x610 1->0; imm op 0x8 0->1; 공통:G goblin_rider 0->3
+SHIFTED 0xf9a7e0->0x119e740 plan\big_plan\battle.rs 743B->640B jcc 18->16 | vcall+ +28 0->1
+SHIFTED 0xf9f280->0xfd5bb0 finish_race.rs 493B->580B jcc 9->12 | imm cmp 0x4 0->1; imm cmp 0xa 0->1; imm op 0x8 3->1; imm op 0xe8d51f220 0->1; vcall+ +108 0->1; vcall+ +e8 0->1; calls {523: 1}->{2784: 1, 378: 1} 0->0
+IDENTICAL 0xfb1c90->0x10a9ca0 fight_check.rs 1145B->1622B jcc 34->55 | imm cmp 0xc 0->1; imm op 0x120 0->1; vcall+ +2b0 0->1; 공통:G goblin_rider 0->2
+SHIFTED 0xfb3aa0->0x10d5840 plan\sub_plan\serpen_poke.rs 3550B->3601B jcc 46->49 | imm op 0xc 0->1; layout  0->0; calls {}->{107: 1} 0->0
+SHIFTED 0xfb4a40->0x11aecc0 finish_race.rs 440B->267B jcc 11->8 | imm cmp 0x15 1->0; imm op 0x8 2->1; calls {511: 1, 314: 1}->{} 0->0
+IDENTICAL 0xfb4cb0->0x102b600 fight_check.rs 366B->370B jcc 13->14 | imm cmp 0x3 1->0; imm op 0x3 2->1
+SHIFTED 0xfbdca0->0x100fd70 plan\sub_plan\line_defense.rs 1898B->2203B jcc 42->52 | imm op 0x68 0->1; imm op 0x8 1->0; calls {}->{2029: 1} 0->0; 공통:G goblin_rider 0->1
+IDENTICAL 0xfc1550->0x102abd0 goal_data.rs 830B->971B jcc 15->21 | imm op 0x28f5c28f5c28f5c3 0->2; imm op 0x64 6->8
+IDENTICAL 0xfc1890->0xf65be0 fight_check.rs 1150B->1632B jcc 34->55 | imm cmp 0xc 0->1; imm op 0x120 0->1; vcall+ +2b0 0->1; 공통:G goblin_rider 0->2
+IDENTICAL 0xfc1d10->0x129a130 fight_check.rs 333B->365B jcc 13->14 | 
+IDENTICAL 0xfc2560->0x102dbe0 goal_data.rs 5765B->5690B jcc 125->124 | imm op 0x100010000 2->1; calls {2732: 1, 450: 1, 3852: 1, 1309: 1}->{86: 1, 1247: 1, 3484: 1} 0->0
+SHIFTED 0xfc4b80->0x12b7f90 game_finish.rs 1196B->1180B jcc 27->27 | imm op 0x8 2->3
+SHIFTED 0xfc6020->0x1038880 lane_economy.rs 3355B->3174B jcc 40->48 | imm cmp 0x9 1->0; imm op 0x8 2->0; imm op 0x10 2->0; imm op 0x64 3->0; imm op 0xb0 1->0; imm op 0x28f5c28f5c28f5c3 3->0; imm op 0xfffffffffffffff0 2->0; imm op 0x4 0->1; imm op 0x5 0->1; imm op 0x170 0->1; layout  0->0; vcall- +228 2->0; vcall+ +168 0->1; vcall+ +28 0->1; vcall+ +80 0->1; vcall+ +90 0->1; vcall+ +f8 0-
+SHIFTED 0xfc7780->0x1039f30 lane_economy.rs 1218B->1261B jcc 25->26 | imm cmp 0xd 2->3; imm cmp 0xf 1->0
+SHIFTED 0xfcc4d0->0x1040f10 abstract_input.rs 1127B->952B jcc 18->16 | imm cmp 0x3 0->3; imm cmp 0x5 1->0; imm op 0x10 4->0; imm op 0x249f0 1->0; imm op 0x28f5c28f5c28f5c3 2->0; imm op 0x4 0->1; imm op 0x5 1->0; imm op 0x64 6->4; imm op 0xfffffffffffffff0 4->0; vcall- +220 1->0; vcall- +228 1->0; vcall- +258 1->0; vcall- +288 1->0; vcall+ +208 0->1; vcall+ +e0 0->1; vcall+ +f0 0->1; calls
+SHIFTED 0xfcc940->0x10404f0 abstract_input.rs 599B->2074B jcc 10->46 | imm cmp 0x3 0->1; imm cmp 0x6 0->1; imm op 0x10 0->1; imm op 0x18 0->1; imm op 0x20 0->1; imm op 0x28 0->2; imm op 0x64 3->4; imm op 0x67726f67 0->1; imm op 0x6e6f 0->1; imm op 0x8 0->1; imm op 0xffffffffffffffd8 0->1; vcall+ +158 0->2; vcall+ +1e0 0->1; vcall+ +208 0->1; vcall+ +238 0->1; vcall+ +e0 0->1; vcall+ +f0 0
+SHIFTED 0xfccda0->0x1040140 abstract_input.rs 609B->940B jcc 10->16 | imm cmp 0x3 1->0; imm cmp 0x5 0->1; imm op 0x10 0->2; imm op 0x249f0 0->1; imm op 0x4 1->0; imm op 0x5 0->1; imm op 0x64 3->5; imm op 0xfffffffffffffff0 0->2; vcall+ +2f8 0->1; vcall+ +330 0->1; calls {276: 1, 466: 1}->{1128: 1, 474: 1, 67: 1} 0->0
+IDENTICAL 0xfcd010->0x1045f20 goal_data.rs 973B->717B jcc 28->25 | imm op 0x210 0->1
+SHIFTED 0xfce5e0->0x1012470 plan\big_plan\defense_nexus.rs 4779B->4317B jcc 128->117 | imm cmp 0x8 2->3; imm op 0x10 4->0; imm op 0x1018 0->1; imm op 0x500 0->1; imm op 0x5851f42d4c957f2d 1->0; imm op 0x6c0 2->0; imm op 0xffffffffffff9400 1->0; imm op 0xfffffffffffff948 1->0; imm op 0xfffffffffffffff0 1->0; calls {377: 1, 476: 1}->{465: 1, 112: 1, 676: 1, 481: 1} 0->0
+SHIFTED 0xfcfb40->0x10137d0 plan\big_plan\defense_nexus.rs 2486B->2468B jcc 58->57 | imm op 0x8 6->7
+IDENTICAL 0xfd4590->0x1016140 plan\big_plan\defense_nexus.rs 2777B->2867B jcc 66->70 | imm op 0xc 0->1; layout  0->0; calls {183: 2}->{465: 1, 107: 1, 186: 2} 0->0
+IDENTICAL 0xfd6910->0x1018ff0 plan\big_plan\defense_nexus.rs 482B->482B jcc 13->13 | calls {344: 2}->{178: 2} 0->0
+IDENTICAL 0xfd6eb0->0x1019590 plan\big_plan\defense_nexus.rs 4405B->1176B jcc 72->32 | imm op 0x210 1->0; 공통:E eff-helper 0->10
+IDENTICAL 0xfd82d0->0x1019d10 plan\big_plan\defense_nexus.rs 796B->799B jcc 23->23 | imm op 0x8 4->5
+SHIFTED 0xfd9540->0x122ca10 plan\big_plan\epic.rs 7287B->7291B jcc 196->196 | imm cmp 0xfffffed5 1->0; imm op 0x12c 0->1; imm op 0x1a8 1->0; imm op 0x7c 0->1; imm op 0x7e 0->1; imm op 0xcccd 1->0; imm op 0xccd 0->1; imm op 0xfffffed4 1->0; imm op 0xfffffffe 1->0
+IDENTICAL 0xfdb520->0x122e9f0 plan\big_plan\epic.rs 3101B->3128B jcc 82->82 | imm cmp 0x3 7->6; imm op 0x249f0 2->3; imm op 0x6e8 0->1; calls {}->{1593: 1} 0->0
+SHIFTED 0xfdebd0->0x1099d90 plan\team_plan\objective_handlers.rs 1452B->1815B jcc 49->57 | imm cmp 0x8 6->8; imm cmp 0xa 0->1; imm cmp 0xfe 1->2; imm op 0x4 1->2; calls {717: 3}->{4848: 1, 2784: 1, 6565: 3} 0->0
+IDENTICAL 0xfe4720->0xf65570 plan\sub_plan\death_battle.rs 602B->621B jcc 20->20 | imm cmp 0x1e 1->0; imm cmp 0x1f 0->1; vcall- +b8 2->0; vcall+ +48 0->1; vcall+ +d8 0->1
+SHIFTED 0xfe7c60->0x11c56b0 rl.rs 12913B->12988B jcc 246->247 | imm op 0x108 0->2; imm op 0x7ffffffffffffff8 6->5; imm op 0x8 62->64; imm op 0xb 1->2; calls {}->{60: 1, 29: 1} 0->0
+IDENTICAL 0xff0350->0x11cbd00 rl.rs 9348B->10196B jcc 139->171 | imm cmp 0x80 0->1; imm cmp 0x98 1->0; imm cmp 0xfffffffffffffffb 1->0; imm cmp 0xfffffffffffffffc 0->1; imm op 0x18 1->0; imm op 0x38 7->0; imm op 0x68 1->0; imm op 0xb0 1->0; imm op 0xc0 1->0; imm op 0xe0 2->0; imm op 0x7530 5->0; imm op 0x7fffffffffffffc 1->0; imm op 0x6db6db6db6db6db7 1->0; imm op 0xffffffffffffffc8
+SHIFTED 0xff3600->0x11cf310 rl.rs 3105B->2959B jcc 83->76 | imm op 0x1c0 10->8
+SHIFTED 0xffa840->0x11d66c0 rl.rs 15715B->5741B jcc 137->91 | imm op 0x10 2->1; imm op 0x118 30->0; imm op 0x1c0 7->5; imm op 0x2bf8 0->1; imm op 0x2d28 1->0; imm op 0x3 1->0; imm op 0x4 11->0; imm op 0x46 20->0; imm op 0x460 30->0; imm op 0x5 1->0; imm op 0x6 3->2; imm op 0x7 1->0; imm op 0x8 13->1; imm op 0x9 2->1; imm op 0xb 1->0; imm op 0xf0 0->1; imm op 0xffff000000000000 11
+SHIFTED 0xfff6a0->0x11d84d0 rl.rs 7973B->8181B jcc 110->116 | imm cmp 0x3 4->5; imm cmp 0x4 3->2; imm op 0x210 2->1; imm op 0x2b68 1->0; imm op 0x2b78 0->1; x 00d87144010000000000000000000000 0->1; x 109f1244010000000000000000000000 1->0; 공통:G goblin_rider 0->1
+SHIFTED 0x1001840->0x10909a0 small_action\around.rs 879B->806B jcc 26->26 | imm op 0x38b8 0->1
+IDENTICAL 0x1001bb0->0x1090cd0 small_action\around.rs 2907B->2907B jcc 46->46 | calls {211: 1}->{178: 1} 0->0
+SHIFTED 0x10067b0->0xf8c700 plan\sub_plan\death_battle.rs 3451B->3483B jcc 85->85 | imm op 0xb0 1->0; imm op 0x8 0->1; imm op 0x170 0->1; layout  0->0
+IDENTICAL 0x1013da0->0x109a970 path_finder.rs 1160B->1200B jcc 38->40 | calls {}->{171: 1} 0->0
+IDENTICAL 0x1014230->0x109ae20 path_finder.rs 1111B->1369B jcc 34->43 | imm cmp 0x1d 4->5; imm op 0x8 2->3; calls {}->{549: 1, 171: 1, 748: 2} 0->0
+IDENTICAL 0x1016910->0xf9fbe0 plan\sub_plan\death_battle.rs 10912B->11431B jcc 153->170 | imm op 0x8 0->3; imm op 0xc 0->2; layout  0->0; calls {1667: 2, 407: 3, 100: 8}->{107: 2, 1603: 2, 407: 3, 100: 8} 0->0; 공통:G goblin_rider 0->2
+IDENTICAL 0x1019740->0xfa2c20 plan\sub_plan\death_battle.rs 3536B->3567B jcc 57->58 | imm op 0x210 1->0; layout  0->0; vcall+ +48 0->1
+SHIFTED 0x101e680->0x117ee50 tower_discipline.rs 476B->642B jcc 9->16 | imm cmp 0x100 0->1; imm cmp 0x1000000 0->1; imm cmp 0x1d4c1 1->0; imm cmp 0x4 0->1; imm cmp 0x8 0->1; imm op 0x1018 1->0; imm op 0x1a1 0->1; imm op 0x1d4c0 1->0; imm op 0x78 1->0; imm op 0x78b30c401 1->0; imm op 0x8 1->0; imm op 0xc350 1->0; vcall- +168 1->0; vcall- +28 1->0; vcall- +f8 1->0; calls {2005: 1}->{1716: 1,
+IDENTICAL 0x1021690->0x11629d0 fight_check.rs 1205B->1203B jcc 35->36 | imm cmp 0x3 1->7; imm cmp 0x5 1->0; imm cmp 0xf 1->2; imm op 0x10 2->3; imm op 0x210 1->2; imm op 0x28f5c28f5c28f5c3 3->0; imm op 0x370 0->2; imm op 0x4 1->2; imm op 0x64 3->0; imm op 0xfffffffffffffff0 5->3; vcall- +220 2->0; vcall- +228 2->0; vcall- +280 1->0; vcall+ +108 0->3; calls {2758: 1}->{817: 1, 420: 1, 556: 
+IDENTICAL 0x1021c50->0x10ab100 small_action.rs 1085B->1197B jcc 16->25 | imm cmp 0x3 1->0; imm cmp 0x4 0->1; imm cmp 0x5 1->0; imm cmp 0x9 0->1; imm cmp 0xb 0->1; imm op 0x1e7 0->1; imm op 0x488 1->0; imm op 0x4c0 1->0; imm op 0x8 1->3; imm op 0xa0 1->0; imm op 0xa8 2->0; imm op 0xb0 2->0; imm op 0xb8 2->1; imm op 0xc0 1->0; imm op 0xc8 1->0; imm op 0xfffffffffffffff0 3->2; imm op 0xfffffff
+SHIFTED 0x1024320->0x11636c0 finish_race.rs 801B->801B jcc 33->33 | imm op 0x8 5->6
+SHIFTED 0x1025810->0x1165570 finish_race.rs 1611B->1606B jcc 39->39 | imm op 0x8 2->3
+SHIFTED 0x1033640->0x11762c0 finish_race.rs 2821B->2800B jcc 64->63 | imm op 0x210 1->0
+IDENTICAL 0x10343e0->0x10d0400 small_action.rs 1486B->1501B jcc 48->48 | calls {1659: 2}->{-1: 2, 1317: 2} 0->0
+SHIFTED 0x1037b50->0x117d710 tower_discipline.rs 303B->303B jcc 1->1 | calls {1317: 1}->{1659: 1} 0->0
+SHIFTED 0x10390a0->0x117f0e0 tower_discipline.rs 1396B->1775B jcc 27->40 | imm cmp 0x4 2->1; imm op 0x8 0->1; 공통:G goblin_rider 0->2
+SHIFTED 0x1039620->0x117d680 tower_discipline.rs 883B->139B jcc 21->4 | imm cmp 0x4 1->0; imm cmp 0x8 1->0; imm op 0x1a1 1->0; imm op 0x210 1->0; imm op 0x28 1->0; calls {591: 2, 1716: 1, 1150: 1, 384: 1, 642: 1, -1: 1, 252: 1}->{3950: 1} 0->0
+IDENTICAL 0x1039bc0->0x117f9f0 ai_utils.rs 1210B->1213B jcc 37->37 | imm op 0x88 1->0; imm op 0x90 1->0; imm op 0xe8 0->1; imm op 0xf0 0->1
+SHIFTED 0x103a760->0x1180940 ai_utils.rs 813B->813B jcc 31->31 | imm op 0x68 0->1
+SHIFTED 0x103e440->0x1184f70 ai_utils.rs 9862B->10035B jcc 217->218 | imm op 0x70 1->0; imm op 0x78 2->0; imm op 0x80 1->0; imm op 0x88 1->0; imm op 0x90 1->0; imm op 0xb0 1->0; imm op 0x2448 1->0; imm op 0x8 0->1; imm op 0xd0 0->1; imm op 0xd8 0->2; imm op 0xe0 0->1; imm op 0x148 0->1; imm op 0x150 0->1; imm op 0x170 0->1; imm op 0x2458 0->1; layout  0->0
+SHIFTED 0x1040dd0->0x11879c0 ai_utils.rs 1959B->2267B jcc 35->42 | imm op 0x28f5c28f5c28f5c3 0->3; imm op 0x64 6->9
+SHIFTED 0x10428f0->0x1189a30 small_action\cast.rs 6341B->6197B jcc 135->146 | calls {1203: 3}->{1781: 3} 0->0; 공통:G goblin_rider 0->2; 공통:E eff-helper 0->1
+IDENTICAL 0x1044220->0x114aab0 plan\lane_positioning.rs 3283B->3317B jcc 55->57 | imm op 0xc 0->1; layout  0->0; calls {1203: 1}->{1632: 1, 107: 1} 0->0
+SHIFTED 0x1045a20->0x101aa40 plan\sub_plan\battle_common.rs 1353B->1353B jcc 23->23 | calls {595: 1, 1667: 2}->{1603: 2, 773: 1} 0->0
+SHIFTED 0x1049df0->0x101eea0 plan\sub_plan\battle_common.rs 2957B->4863B jcc 43->88 | imm cmp 0x6 0->1; imm op 0x10 0->1; imm op 0x1018 0->1; imm op 0x23 1->2; imm op 0x28f5c28f5c28f5c3 0->6; imm op 0x64 26->32; imm op 0x78 1->6; imm op 0x9502f900 0->1; imm op 0xa 1->2; imm op 0xfffffffffffffff0 0->1; vcall+ +168 0->5; vcall+ +28 0->5; vcall+ +2b8 0->1; vcall+ +f8 0->5; 공통:G goblin_rider 0->1
+SHIFTED 0x104b4a0->0x1020cd0 plan\sub_plan\battle_common.rs 5606B->6761B jcc 101->140 | imm cmp 0x27101 0->4; imm cmp 0x3 1->3; imm cmp 0xfa01 0->4; imm op 0x28f5c28f5c28f5c3 12->10; imm op 0x610 0->2; imm op 0xf0 18->14; imm op 0xfffffffffff25400 0->2; vcall+ +d0 0->4; vcall+ +e0 0->4; calls {535: 2, 474: 3, -1: 2}->{456: 3, 100: 2, 342: 2} 0->0; 공통:G goblin_rider 0->3
+SHIFTED 0x104da90->0x114ddd0 plan\team_plan\opportunities.rs 4300B->3503B jcc 114->100 | imm op 0x210 0->2; calls {1151: 5, 164: 5}->{340: 5} 0->0
+IDENTICAL 0x1051740->0x1150760 plan\team_plan\opportunities.rs 606B->606B jcc 14->15 | 
+IDENTICAL 0x105adb0->0xf267f0 plan\big_plan\single_battle.rs 13400B->12740B jcc 255->249 | imm op 0x10 7->5; imm op 0x2710 2->1; imm op 0x28f5c28f5c28f5c3 4->0; imm op 0x3a98 2->1; imm op 0x64 4->0; imm op 0xfffffffffffffff0 2->0; calls {1309: 1, 1667: 1}->{1247: 1, 1603: 1, 420: 1, 498: 1} 0->0
+IDENTICAL 0x105e910->0x129e4b0 plan\big_plan\epic\hunt_and_poke.rs 4288B->4252B jcc 77->74 | imm op 0x8b0 1->0; imm op 0x6e8 0->1; imm op 0x20c49ba5e353f7d 0->3; imm op 0x8000000000000003 0->1; layout  0->0; calls {1199: 1, 917: 1, 772: 1}->{216: 1} 0->0
+SHIFTED 0x105fb60->0xf2b2d0 plan\big_plan\battle.rs 7817B->8880B jcc 132->160 | imm op 0x59 2->0; imm op 0x60 2->0; imm op 0x61 0->3; imm op 0x68 0->6; calls {1781: 6, 2661: 3}->{1667: 6, 709: 4, 2920: 3, 412: 2} 0->0
+SHIFTED 0x106cef0->0xf39b70 plan\big_plan\battle.rs 970B->1172B jcc 25->36 | imm cmp 0x3 0->1; imm cmp 0x4 0->3; imm cmp 0x5 1->0; imm op 0x17 1->0; imm op 0xc52 1->0; imm op 0xc56 1->0; imm op 0xc5b 1->0; imm op 0xd6c 0->1; imm op 0xd70 0->1; imm op 0xd75 0->1; calls {}->{-1: 1} 0->0; 공통:G goblin_rider 0->1
+SHIFTED 0x106e2d0->0xf3b040 plan\big_plan\battle.rs 1581B->2208B jcc 27->49 | imm op 0x10001000000 0->1; imm op 0x640 0->1; imm op 0x8 1->5; imm op 0x8b0 1->0; imm op 0xa80 0->1; imm op 0xdbe 1->0; imm op 0xdc5 1->0; imm op 0xdd1 1->0; imm op 0xdd5 1->0; imm op 0xdd7 1->0; imm op 0xf0a 0->1; imm op 0xf11 0->1; imm op 0xf1d 0->1; imm op 0xf21 0->1; imm op 0xf23 0->1; vcall+ +208 0->1; calls {}->{
+SHIFTED 0x1078730->0xf465c0 plan\big_plan\battle.rs 3455B->4118B jcc 80->98 | imm cmp 0x3 0->1; imm cmp 0x32 1->2; imm cmp 0x4 0->4; imm cmp 0x5 1->0; imm cmp 0x8 0->1; imm op 0x17 1->0; imm op 0x210 1->0; imm op 0x470 0->1; imm op 0xd6e 1->0; imm op 0xd73 1->0; imm op 0xd7f 1->0; imm op 0xeb7 0->1; imm op 0xebc 0->1; imm op 0xec8 0->1; calls {602: 7}->{382: 1, 710: 7, 1657: 1, 231: 1} 0->0
+SHIFTED 0x1079920->0xf47ac0 plan\team_plan.rs 2031B->2050B jcc 94->95 | imm cmp 0x4 2->3
+SHIFTED 0x107bb70->0x103a610 item_purchase.rs 1131B->1199B jcc 27->29 | 
+SHIFTED 0x107cad0->0x103b5b0 item_purchase.rs 310B->1585B jcc 17->51 | imm cmp 0x3 1->2; imm op 0x32 0->1; imm op 0x64 0->1; imm op 0x8 0->4; imm op 0xfffffffffffffff8 0->2; vcall+ +50 0->2; vcall+ +58 0->1; calls {}->{691: 1, 849: 1, 47: 3, 242: 1, 528: 1, 396: 1, 257: 1, 1043: 1} 0->0
+SHIFTED 0x107da40->0x103cb80 item_purchase.rs 1069B->1095B jcc 31->33 | 
+IDENTICAL 0x1082a90->0xf51030 fight_check.rs 2508B->1667B jcc 90->73 | imm cmp 0x5 1->0; imm cmp 0x8 3->0; imm op 0x10 6->0; imm op 0x201 0->1; imm op 0x28f5c28f5c28f5c3 3->0; imm op 0x3 7->5; imm op 0x301 1->0; imm op 0x64 3->0; imm op 0xfffffffffffffff0 6->0; vcall- +220 3->0; vcall- +228 3->0; calls {1441: 1, 741: 3, 2005: 1}->{1535: 1, 641: 2, 594: 5} 0->0
+IDENTICAL 0x1084fc0->0x115ef40 fight_check.rs 2338B->1781B jcc 88->59 | imm cmp 0x4 5->0; imm cmp 0x5 0->1; imm op 0x10 6->2; imm op 0x3 5->2; imm op 0x4 5->1; imm op 0x5 4->0; imm op 0xc 0->1; imm op 0xfffffffffffffff0 6->5; vcall- +220 3->0; vcall- +228 3->0; vcall+ +2b0 0->2; vcall+ +2b8 0->2; vcall+ +328 0->2; calls {1535: 1, 741: 3, 641: 2, 1630: 1}->{107: 1} 0->0; 공통:G goblin_rider 0
+SHIFTED 0x108c390->0xf545e0 plan\big_plan\battle.rs 485B->639B jcc 12->20 | calls {}->{154: 1, 765: 1} 0->0
+SHIFTED 0x1095c40->0x126da40 position_eval.rs 611B->566B jcc 17->17 | calls {182: 1}->{61: 1} 0->0; offset-shift  0->0
+SHIFTED 0x1096fb0->0x126ee10 rl.rs 499B->482B jcc 7->5 | imm op 0x18 0->1; imm op 0x1c0 1->0; calls {129: 1}->{258: 1, 47: 2} 0->0
+SHIFTED 0x1097250->0x126f090 rl.rs 533B->526B jcc 7->5 | imm op 0x18 0->1; imm op 0x1c0 1->0; calls {129: 1}->{258: 1, 47: 2} 0->0
+SHIFTED 0x1099960->0x1271b70 plan\sub_plan\line_defense.rs 385B->395B jcc 12->10 | imm op 0x8 4->5
+SHIFTED 0x1099e80->0x1272090 plan\sub_plan\line_defense.rs 423B->416B jcc 10->9 | imm op 0x38 0->1; imm op 0x8 5->3; calls {}->{107: 1} 0->0
+SHIFTED 0x109a580->0x1272260 plan\sub_plan\line_defense.rs 422B->375B jcc 9->11 | imm op 0x38 1->0; imm op 0x60 0->1; calls {107: 1}->{86: 1} 0->0
+SHIFTED 0x109a7f0->0x1271790 plan\sub_plan\line_defense.rs 432B->354B jcc 11->12 | imm op 0x60 1->0; imm op 0x8 3->4; calls {86: 1}->{} 0->0
+SHIFTED 0x10aec20->0x1286560 plan\big_plan\fight_model.rs 481B->487B jcc 15->16 | imm op 0x138 1->0; imm op 0xffffffffffffff80 1->0
+SHIFTED 0x10b1040->0x1288aa0 fight_check.rs 1103B->805B jcc 18->18 | imm op 0x28 0->1; calls {481: 2}->{359: 1} 0->0
+SHIFTED 0x10b1900->0x1289240 finish_race.rs 688B->696B jcc 8->8 | imm op 0x38 0->1; imm op 0x700 0->2; imm op 0xa08 1->0; imm op 0xe08 0->1
+SHIFTED 0x10b1bd0->0x1289520 finish_race.rs 317B->331B jcc 8->8 | imm op 0x38 0->1; imm op 0x700 0->1; imm op 0xa08 1->0; imm op 0xe08 0->1
+SHIFTED 0x10b1d30->0x1289690 game_finish.rs 1183B->1183B jcc 28->28 | imm op 0x8 5->7
+SHIFTED 0x10b2d70->0x128a6d0 rl.rs 510B->518B jcc 8->9 | 
+SHIFTED 0x10b4190->0x128bb00 plan\big_plan\battle.rs 1441B->1441B jcc 10->10 | calls {2005: 1}->{224: 1} 0->0
+SHIFTED 0x10b4760->0x128c0d0 plan\big_plan\battle.rs 1411B->1535B jcc 8->12 | calls {1630: 1}->{594: 5} 0->0
+IDENTICAL 0x10b6630->0x128f300 tower_discipline.rs 869B->1349B jcc 18->47 | imm op 0x3e80 0->2; imm op 0x7d00 0->2; imm op 0xffffffffffffffe8 2->1; calls {543: 1}->{} 0->0
+IDENTICAL 0x10b6a20->0x128ebf0 tower_discipline.rs 773B->1659B jcc 16->48 | imm cmp 0xc 0->1; imm op 0x1f4 0->4; imm op 0x20c49ba5e353f7cf 0->1; imm op 0x362 0->4; imm op 0x3e8 0->2; imm op 0xfffffffffffffc18 0->2; imm op 0xfffffffffffffc9e 0->4; imm op 0xfffffffffffffe0c 0->4; calls {543: 1}->{911: 1} 0->0
+IDENTICAL 0x10b6db0->0x128e640 tower_discipline.rs 1147B->1317B jcc 17->47 | imm cmp 0xc 1->0; imm op 0x1f4 4->0; imm op 0x20c49ba5e353f7cf 1->0; imm op 0x362 4->0; imm op 0x3e8 2->0; imm op 0xfffffffffffffc18 2->0; imm op 0xfffffffffffffc9e 4->0; imm op 0xfffffffffffffe0c 4->0; calls {911: 1, 543: 1}->{} 0->0
+IDENTICAL 0x10b72c0->0x128e020 tower_discipline.rs 789B->1429B jcc 16->49 | imm op 0x3e80 2->0; imm op 0x7d00 2->0; imm op 0xffffffffffffffe8 1->2; calls {543: 1}->{} 0->0
+IDENTICAL 0x10b7660->0x128f8d0 path_finder.rs 2037B->2150B jcc 63->59 | imm cmp 0x13 4->5; imm cmp 0x3c 2->1; imm cmp 0x4 9->5; imm op 0x6f0 0->1; layout  0->0; 공통:G goblin_rider 0->1
+SHIFTED 0x10b8940->0x1290c20 ai_utils.rs 4293B->4775B jcc 129->147 | imm op 0xc 2->3; calls {}->{107: 1} 0->0; 공통:G goblin_rider 0->3
+SHIFTED 0x10b9a50->0x1291f10 plan\sub_plan\battle.rs 1557B->1619B jcc 31->34 | imm op 0xc 0->1; calls {}->{107: 1} 0->0
+IDENTICAL 0x10c08e0->0xfab700 fight_check.rs 1150B->1632B jcc 34->55 | imm cmp 0xc 0->1; imm op 0x120 0->1; vcall+ +2b0 0->1; 공통:G goblin_rider 0->2
+IDENTICAL 0x10c0fc0->0x10aa760 fight_check.rs 563B->601B jcc 30->31 | 
+SHIFTED 0x10c1840->0x10acb50 item_purchase.rs 377B->398B jcc 6->6 | vcall- +20 1->0; vcall- +28 1->0; calls {-1: 1}->{} 0->0
+SHIFTED 0x10c5880->0x10b10e0 plan_skip.rs 5424B->5619B jcc 83->86 | imm op 0x5 2->3; imm op 0x6 5->4; imm op 0x8 1->3
+SHIFTED 0x10e7b60->0x10d3c10 plan\sub_plan\act_gates.rs 1805B->1479B jcc 32->28 | imm op 0x64 0->1; 공통:E eff-helper 0->1
+SHIFTED 0x10e8660->0x10d45e0 ai_utils.rs 955B->997B jcc 15->17 | 
+SHIFTED 0x1109bc0->0xfa3b70 plan\sub_plan\battle.rs 6308B->6346B jcc 102->101 | layout  0->0; calls {591: 1, 230: 1, 1667: 2, 2108: 1}->{1603: 2, 67: 1, 230: 1, 2480: 1} 0->0
+IDENTICAL 0x11156b0->0x1115e60 fight_check.rs 1145B->1632B jcc 34->55 | imm cmp 0xc 0->1; imm op 0x120 0->1; vcall+ +2b0 0->1; 공통:G goblin_rider 0->2
+IDENTICAL 0x1115b30->0xf66240 fight_check.rs 333B->384B jcc 13->14 | imm cmp 0x3 0->1; imm op 0x3 1->2
+SHIFTED 0x1118c70->0x10d4ea0 plan\sub_plan\line_wait.rs 1813B->1815B jcc 34->34 | calls {1632: 1, 139: 1, 407: 4}->{1622: 1, 642: 1, 407: 4} 0->0
+SHIFTED 0x111d9b0->0xf9cc70 plan\sub_plan\epic_poke.rs 3700B->3811B jcc 47->50 | imm op 0xc 0->1; layout  0->0; calls {100: 3}->{107: 1, 100: 3} 0->0
+IDENTICAL 0x1144a30->0x11bed70 plan\big_plan\active_recall.rs 722B->545B jcc 18->13 | imm cmp 0x4 1->0; imm cmp 0xa 0->1; imm cmp 0xfe 1->0; imm op 0x3fffffffffffffff 1->0; imm op 0x53d1ac1001 1->0; vcall+ +108 0->1; vcall+ +e8 0->1; calls {4848: 1, 1606: 1, 2800: 1}->{459: 1, 378: 1} 0->0
+SHIFTED 0x1145480->0x1162280 fight_check.rs 1769B->1857B jcc 69->65 | imm op 0x10 3->1; imm op 0xfffffffffffffff0 3->1; vcall- +60 3->0; calls {}->{352: 1} 0->0
+IDENTICAL 0x1145b70->0xf4e9d0 fight_check.rs 1215B->1603B jcc 35->70 | imm cmp 0x3 7->0; imm cmp 0xf 2->1; imm op 0x10 3->0; imm op 0x210 2->1; imm op 0x3 2->8; imm op 0x301 0->1; imm op 0x370 2->0; imm op 0x4 2->5; imm op 0x5 0->4; imm op 0xfffffffffffffff0 3->0; vcall- +e0 3->0; calls {817: 1, 420: 1, 556: 1, -1: 2}->{1441: 1, 2758: 1, 641: 6, 224: 1} 0->0
+IDENTICAL 0x1146030->0x12c64a0 fight_check.rs 1076B->1051B jcc 35->28 | imm cmp 0x3 6->1; imm cmp 0x5 0->1; imm cmp 0xb4 0->3; imm cmp 0xf 2->1; imm op 0x10 1->4; imm op 0x210 2->1; imm op 0x4 2->1; imm op 0x90 2->0; imm op 0xdc 0->1; imm op 0xfc 0->1; imm op 0xfffffffe 0->1; imm op 0xfffffffffffffff0 1->3; vcall+ +150 0->1; vcall+ +180 0->3; calls {872: 1, 286: 1, 476: 1, 416: 2}->{365: 3
+SHIFTED 0x114b820->0xf8a250 plan\handler\lane_ops.rs 168B->311B jcc 9->12 | imm op 0x1e2cef020 0->1; imm op 0x70 0->1; imm op 0xc0 1->0; imm op 0xe0 0->1; imm op 0xffffffffffffff80 1->0; calls {}->{83: 1, 563: 1} 0->0
+SHIFTED 0x114d6c0->0x1204b00 plan\big_plan\fight_model.rs 4400B->4078B jcc 67->62 | imm cmp 0xfffffffffffffff7 1->2; imm cmp 0xfffffffffffffff8 1->0; imm op 0x18 4->3; imm op 0x1968 1->0; imm op 0x1b08 1->0; imm op 0x1b90 0->1; imm op 0x1d28 0->1; imm op 0x358 1->0; imm op 0x3a8 0->1; imm op 0x5 1->0; calls {253: 1, 707: 1, 1157: 1}->{408: 1} 0->0
+SHIFTED 0x115efc0->0x12140e0 plan\big_plan\fight_model.rs 1328B->1358B jcc 28->29 | 
+SHIFTED 0x115fba0->0x1217010 plan\big_plan\fight_model.rs 2973B->3236B jcc 62->68 | imm cmp 0x4 6->7; imm cmp 0x5 2->1; imm op 0x100 0->1; imm op 0x20 1->0; imm op 0x38 3->0; imm op 0x40 0->1; imm op 0xe0 1->0; vcall- +a0 1->0; vcall+ +100 0->1; 공통:G goblin_rider 0->1
+SHIFTED 0x1168f40->0x121ff20 plan\big_plan\fight_model.rs 641B->641B jcc 15->15 | calls {669: 2, 178: 2}->{178: 2, 812: 2} 0->0
+SHIFTED 0x11691d0->0x12201b0 plan\team_plan.rs 1157B->1157B jcc 26->26 | calls {527: 1}->{644: 1} 0->0
+SHIFTED 0x116ab60->0x12217b0 plan\team_plan.rs 2538B->2549B jcc 39->39 | calls {527: 2}->{644: 2} 0->0
+SHIFTED 0x11718e0->0x12297f0 plan\big_plan\passive_line.rs 438B->447B jcc 20->20 | imm op 0xb0 1->0; imm op 0x170 0->1; layout  0->0
+IDENTICAL 0x11844d0->0x11b1770 fight_check.rs 1145B->1632B jcc 34->55 | imm cmp 0xc 0->1; imm op 0x120 0->1; vcall+ +2b0 0->1; 공통:G goblin_rider 0->2
+IDENTICAL 0x1184950->0xf53de0 fight_check.rs 333B->410B jcc 13->14 | imm cmp 0x3 0->1; imm op 0x3 1->2
+SHIFTED 0x11879a0->0x129d220 small_action\lane_minion.rs 931B->937B jcc 21->21 | calls {2173: 1, 1659: 1, 474: 1}->{1317: 1, 456: 1, 2459: 1} 0->0
+IDENTICAL 0x1188c20->0xf2a0c0 plan\big_plan\serpen\hunt_and_poke.rs 4175B->4215B jcc 86->83 | imm op 0x8b0 1->0; layout  0->0; calls {1199: 1, 917: 1, 772: 1}->{216: 1} 0->0
+IDENTICAL 0x1191ac0->0x1255a60 small_action\move_actions.rs 11743B->11815B jcc 197->199 | offset-shift  0->0
+SHIFTED 0x11957b0->0x10cc510 buff_value.rs 4273B->3598B jcc 139->122 | imm op 0x10 1->0; imm op 0xd693a401 5->0; imm op 0xfffffffffffffff0 1->0; vcall- +218 1->0
+SHIFTED 0x1196db0->0x10c3c00 buff_value.rs 16718B->17591B jcc 405->437 | imm op 0x28f5c28f5c28f5c3 8->9; imm op 0x64 24->25; imm op 0x7 4->5; imm op 0xa3d70a3d70a3d70b 23->16; imm op 0xc 0->1; calls {1632: 6, 1344: 5}->{1622: 6, 1429: 5, 107: 1} 0->0; 공통:G goblin_rider 0->4
+SHIFTED 0x119d570->0x10cae00 buff_value.rs 2269B->2489B jcc 33->37 | imm op 0x4 1->0; 공통:G goblin_rider 0->1
+IDENTICAL 0x11ac2a0->0x1299ad0 fight_check.rs 1034B->1632B jcc 27->55 | imm cmp 0xb4 3->0; imm cmp 0xc 0->1; imm op 0x10 4->1; imm op 0x120 0->1; imm op 0x28f5c28f5c28f5c3 0->3; imm op 0x64 0->3; imm op 0xdc 1->0; imm op 0xfc 1->0; imm op 0xfffffffe 1->0; imm op 0xfffffffffffffff0 3->5; vcall- +150 3->0; vcall- +f0 1->0; vcall+ +2b0 0->2; vcall+ +2b8 0->3; vcall+ +328 0->1; calls {-1: 2, 4
+SHIFTED 0x11aec50->0x12c8c50 position_eval.rs 548B->569B jcc 21->21 | calls {1632: 3}->{1051: 3} 0->0
+SHIFTED 0x11aef10->0x12c8f20 position_eval.rs 9205B->9359B jcc 232->251 | imm op 0x210 1->0; imm op 0xc 0->1; calls {1632: 3, 410: 3, 183: 1}->{1632: 3, 365: 3, 107: 1, 186: 1} 0->0; 공통:G goblin_rider 0->4; 공통:E eff-helper 0->1
+IDENTICAL 0x11b1670->0x12a42e0 fight_check.rs 1417B->1429B jcc 40->55 | imm op 0x128 2->0; imm op 0x12c08 0->1; imm op 0x160 0->2; imm op 0x168 1->0; imm op 0x170 1->0; imm op 0x1cc0 1->0; imm op 0x2e0 1->0; imm op 0x3b9aca00 0->1; imm op 0x8 1->0; imm op 0xf0 0->1; calls {434: 2, 517: 1, 2758: 1, -1: 4, 553: 1}->{1378: 1, 268: 1, 135: 1, 144: 1, 3367: 2, 11644: 2, 484: 1, 363: 3, 1838: 1}
+IDENTICAL 0x11b3490->0x12cd360 shadow.rs 3057B->2775B jcc 40->36 | imm op 0xb0 1->0; imm op 0x170 0->1; imm op 0x500 0->1; layout  0->0; 공통:E eff-helper 0->1
+SHIFTED 0x11b6130->0x12cfee0 small_action\lane_minion.rs 2736B->3136B jcc 42->60 | layout  0->0; vcall- +c8 2->0; vcall+ +d0 0->2; 공통:G goblin_rider 0->3
+SHIFTED 0x11c3ca0->0x1027630 plan\sub_plan\battle_common.rs 2060B->2029B jcc 46->48 | imm op 0x68 1->0; imm op 0x8 0->1; calls {1898: 1}->{} 0->0; 공통:G goblin_rider 0->1
+SHIFTED 0x11c44b0->0x1027e20 plan\sub_plan\line_defense.rs 2060B->2029B jcc 46->48 | imm op 0x68 1->0; imm op 0x8 0->1; calls {2203: 1}->{} 0->0; 공통:G goblin_rider 0->1
+IDENTICAL 0x11c6a10->0x11be440 fight_check.rs 1145B->1632B jcc 34->55 | imm cmp 0xc 0->1; imm op 0x120 0->1; vcall+ +2b0 0->1; 공통:G goblin_rider 0->2
+IDENTICAL 0x11c6e90->0x10aa5e0 fight_check.rs 346B->370B jcc 13->14 | imm cmp 0x3 1->0; imm op 0x3 2->1
+IDENTICAL 0x11c9f20->0xf6f590 action_score.rs 2280B->2185B jcc 34->34 | imm op 0x10 1->0; imm op 0xfffffffffffffff0 1->0; layout  0->0; vcall- +228 1->0; calls {2480: 1}->{210: 1, 2917: 1} 0->0
+IDENTICAL 0x11cb020->0xf707d0 action_score.rs 10081B->10136B jcc 162->162 | imm op 0x38 3->0; imm op 0xe0 1->0; imm op 0x40 0->1; imm op 0x60 0->1; imm op 0x100 0->1; layout  0->0
+IDENTICAL 0x11d3850->0xf7c1e0 action_score.rs 971B->973B jcc 22->22 | imm op 0x100 0->1; imm op 0x38 3->0; imm op 0x40 0->1; imm op 0xe0 1->0
+IDENTICAL 0x11d4690->0xf7d530 action_score.rs 12927B->12104B jcc 280->267 | imm cmp 0x8 4->2; imm op 0x70 1->0; imm op 0x78 1->0; imm op 0x88 1->0; imm op 0x90 1->0; imm op 0xd0 0->1; imm op 0xd8 0->1; imm op 0xe8 0->1; imm op 0xf0 0->1; layout  0->0; 공통:E eff-helper 0->2
+##### weak
+##### common
+IDENTICAL 0xec8770->0x1140e80 plan\big_plan\death_battle.rs 837B->954B jcc 22->28 | 공통:G goblin_rider 0->1
+SHIFTED 0xefc700->0x11be0e0 plan\sub_plan\line_defense.rs 1410B->854B jcc 27->19 | 공통:E eff-helper 0->2
+SHIFTED 0xf1fa90->0x12b5b60 fight_check.rs 2356B->2500B jcc 57->63 | 공통:G goblin_rider 0->1
+SHIFTED 0xf29f60->0x11db310 plan\sub_plan\line_defense.rs 882B->1024B jcc 16->22 | 공통:G goblin_rider 0->1
+IDENTICAL 0xf89440->0x108e020 path_finder.rs 2158B->2304B jcc 19->25 | 공통:G goblin_rider 0->1
+SHIFTED 0xfb21a0->0x10c24a0 plan\sub_plan\serpen_poke.rs 1169B->1308B jcc 18->24 | layout  0->0; 공통:G goblin_rider 0->1
+SHIFTED 0xfbf000->0x1028ce0 plan\big_plan\fight_model.rs 3675B->1014B jcc 67->35 | 공통:E eff-helper 0->8
+SHIFTED 0xfbfe60->0x10290e0 plan\big_plan\fight_model.rs 3675B->1014B jcc 67->35 | 공통:E eff-helper 0->8
+SHIFTED 0xfcb310->0x103efe0 abstract_input.rs 495B->623B jcc 6->12 | 공통:G goblin_rider 0->1
+SHIFTED 0xfd05c0->0x1014240 plan\big_plan\defense_nexus.rs 864B->307B jcc 13->6 | 공통:E eff-helper 0->2
+SHIFTED 0xfd0920->0x1014380 plan\big_plan\defense_nexus.rs 999B->567B jcc 15->11 | 공통:E eff-helper 0->1
+IDENTICAL 0xfd1be0->0x1015280 plan\big_plan\defense_nexus.rs 7667B->2732B jcc 115->59 | 공통:E eff-helper 0->14
+IDENTICAL 0x1012520->0x11e3210 plan\sub_plan\objective_hunt.rs 1111B->1251B jcc 14->20 | layout  0->0; 공통:G goblin_rider 0->1
+IDENTICAL 0x1023930->0x11611d0 tower_discipline.rs 1115B->1321B jcc 21->26 | 공통:G goblin_rider 0->1
+SHIFTED 0x1036ef0->0x117c620 tower_discipline.rs 1026B->1150B jcc 21->26 | 공통:G goblin_rider 0->1
+SHIFTED 0x1038cd0->0x117ea00 tower_discipline.rs 974B->1096B jcc 16->22 | 공통:G goblin_rider 0->2
+SHIFTED 0x10422f0->0x11893b0 small_action\cast.rs 1532B->1655B jcc 22->28 | 공통:G goblin_rider 0->1
+SHIFTED 0x1057830->0xf233c0 lib.rs 484B->641B jcc 15->21 | 공통:G goblin_rider 0->1
+IDENTICAL 0x1059680->0xf25050 plan\big_plan\single_battle.rs 657B->772B jcc 17->23 | 공통:G goblin_rider 0->1
+SHIFTED 0x10794b0->0xf475e0 plan\big_plan\battle.rs 1133B->1247B jcc 30->36 | 공통:G goblin_rider 0->1
+IDENTICAL 0x10c1b10->0x10acce0 decision_trace.rs 11845B->11573B jcc 170->171 | offset-shift  0->0; 공통:G goblin_rider 0->1; 공통:E eff-helper 0->1
+IDENTICAL 0x10e5540->0x10d1710 plan\sub_plan\act_gates.rs 612B->265B jcc 12->6 | 공통:E eff-helper 0->1
+SHIFTED 0x1117330->0xf6d9d0 plan\sub_plan\epic_poke.rs 1158B->1302B jcc 18->24 | layout  0->0; 공통:G goblin_rider 0->1
+IDENTICAL 0x11c62a0->0xf64ba0 action_score.rs 427B->89B jcc 5->1 | 공통:E eff-helper 0->1
+##### H-review
+H 0xe40ac0->0xfa7b30 no-loc 357B->399B jcc 11->12 | imm op 0x120 1->0; imm op 0x150 0->1; imm op 0x88 1->0; imm op 0x98 0->1; imm op 0xd8 0->1
+H 0xe44760->0xfac560 no-loc 938B->1051B jcc 7->8 | imm op 0x1ba0 1->0; imm op 0x4d1 0->1; imm op 0x4da 0->1; imm op 0x518 2->1; calls {682: 1}->{879: 1} 0->0
+H 0xe87cf0->0xff1d20 no-loc 411B->421B jcc 6->7 | imm cmp 0x7 0->1; imm op 0x8 0->1
+H 0xe92540->0xffcb50 no-loc 5342B->5652B jcc 49->49 | imm op 0x128 1->0; imm op 0x268 0->1; imm op 0x88 0->1; calls {}->{-1: 1} 0->0
+H 0xe93ea0->0xffeef0 no-loc 1390B->1525B jcc 23->23 | imm op 0xf0 0->1; calls {}->{-1: 1} 0->0
+H 0xea2ce0->0x1115db0 no-loc 118B->118B jcc 0->0 | calls {1516: 1}->{589: 1} 0->0
+H 0xea32b0->0x1118300 no-loc 989B->1005B jcc 21->21 | calls {225: 1, 2026: 1}->{2173: 1, 190: 1} 0->0
+H 0xeaccf0->0x111daf0 no-loc 194B->225B jcc 2->2 | imm cmp 0x4 0->1; imm cmp 0x5 0->1; imm op 0x3 0->1; imm op 0x5 1->2
+H 0xec1b30->0x113a100 no-loc 889B->889B jcc 9->9 | calls {462: 1, 682: 1}->{507: 1, 879: 1} 0->0
+H 0xec3140->0x113b710 no-loc 78B->97B jcc 2->3 | calls {}->{1147: 1} 0->0
+H 0xee8150->0x1cba250 no-loc 282B->107B jcc 3->4 | imm op 0x120 0->1; imm op 0x78 1->0; imm op 0x8888888888888889 1->0; imm op 0xfffffffffffffee0 0->1; calls {}->{-1: 1} 0->0
+H 0xeee300->0x11084f0 no-loc 738B->895B jcc 8->14 | imm op 0x8e38e38e38e38e39 0->1; imm op 0x90 1->0; imm op 0xe38e38e38e38e38f 1->0; 공통:G goblin_rider 0->1
+H 0xf04680->0x102fe60 no-loc 1442B->1469B jcc 32->31 | 
+H 0xf0c710->0x12a1530 no-loc 1789B->1789B jcc 21->21 | vcall- +50 1->0; vcall+ +70 0->1
+H 0xf0f630->0x1031ed0 no-loc 1607B->553B jcc 42->4 | imm cmp 0x3 3->0; imm cmp 0x4 1->0; imm cmp 0x5 2->0; imm cmp 0xf 3->0; imm op 0x120 1->0; imm op 0x168 0->1; imm op 0x28 2->0; imm op 0x3 2->0; imm op 0x64 4->0; imm op 0x78 0->1; imm op 0x80 1->0; vcall- +90 3->0; vcall- +a8 3->0; calls {892: 1, 741: 1}->{} 0->0
+H 0xf0fc80->0x1034640 no-loc 3367B->5885B jcc 49->69 | imm cmp 0x3 2->4; imm cmp 0x5 1->4; imm cmp 0x96 0->14; imm op 0x10 0->6; imm op 0x120 2->0; imm op 0x20c49ba5e353f7cf 2->0; imm op 0x28f5c28f5c28f5c3 0->13; imm op 0x3 2->4; imm op 0x3e8 7->0; imm op 0x4 1->0; imm op 0x4650 0->4; imm op 0x64 3->28; imm op 0x96 0->14; imm op 0xc350 0->1; imm op 0xfffffffffffffee0 1->0;
+H 0xf15020->0x12aa680 no-loc 650B->892B jcc 10->19 | imm op 0x590 1->0; imm op 0x64 0->3; imm op 0x618 0->1; imm op 0x28f5c28f5c28f5c3 0->3; layout  0->0
+H 0xf15660->0x12aac80 no-loc 898B->1042B jcc 16->22 | imm op 0x28f5c28f5c28f5c3 0->2; imm op 0x64 7->9
+H 0xf15cf0->0x12ab3a0 no-loc 1503B->1503B jcc 14->14 | calls {1603: 1}->{1203: 1} 0->0
+H 0xf162d0->0x12ab980 no-loc 1654B->1686B jcc 28->33 | imm cmp 0xfffffffffffff85f 0->1; imm cmp 0xfffffffffffff92f 2->0; imm op 0x6c0 4->0; imm op 0x790 0->3; imm op 0xffffffffffff8700 0->2; imm op 0xffffffffffff9400 2->0; imm op 0xfffffffffffff870 0->1; imm op 0xfffffffffffff878 0->2; imm op 0xfffffffffffff940 2->0; imm op 0xfffffffffffff948 2->0; calls {985: 1, 644: 1, 1
+H 0xf17910->0x12ad5d0 no-loc 1029B->1318B jcc 13->22 | vcall+ +100 0->1; vcall+ +d8 0->1; vcall+ +e0 0->1; calls {1622: 1, 425: 1}->{1632: 1, 741: 1, 342: 2, 425: 1} 0->0
+H 0xf17da0->0x12adb80 no-loc 831B->1056B jcc 14->20 | imm cmp 0x3 1->2; vcall+ +d0 0->2; vcall+ +e0 0->2
+H 0xf18160->0x12ae020 no-loc 634B->869B jcc 13->22 | imm op 0x590 1->0; imm op 0x64 0->3; imm op 0x618 0->1; imm op 0x28f5c28f5c28f5c3 0->3; layout  0->0
+H 0xf1adc0->0x12b5210 no-loc 121B->147B jcc 2->3 | vcall+ +48 0->1
+H 0xf6d860->0x11b4d80 path_field.rs 2102B->219B jcc 55->7 | imm cmp 0x1d 7->0; imm cmp 0x1e 3->0; imm cmp 0x383 1->0; imm cmp 0x384 2->0; imm cmp 0x40 1->0; imm cmp 0x48 1->0; imm cmp 0x8 2->0; imm op 0x10 4->0; imm op 0x1298 1->0; imm op 0x1e 3->0; imm op 0x384 3->0; imm op 0x4 1->0; imm op 0x5 2->0; imm op 0x7 2->0; imm op 0x78 2->0; imm op 0x8 4->0; imm op 0x8889 1->0; imm o
+H 0xf824d0->0x11b2540 no-loc 679B->962B jcc 11->23 | imm op 0xc 0->2; vcall- +220 3->0; vcall- +228 3->0; vcall+ +2b0 0->1; vcall+ +2b8 0->1; calls {}->{107: 2} 0->0; 공통:G goblin_rider 0->1
+H 0xf8e010->0x1098650 no-loc 1062B->1062B jcc 12->12 | calls {748: 1, 299: 1}->{2523: 1, 299: 1} 0->0
+H 0xf9ef90->0x10cbf90 no-loc 267B->420B jcc 5->6 | imm op 0x210 0->1; imm op 0x8 2->1; calls {463: 1, 523: 1}->{382: 1, 2874: 1, 64: 1, -1: 1, 267: 1} 0->0
+H 0xfa5bb0->0x11ad200 no-loc 494B->497B jcc 10->10 | imm op 0x100 0->1; imm op 0x18 1->0; imm op 0xe8 3->2
+H 0xfcb1f0->0xf84c10 no-loc 286B->461B jcc 3->10 | vcall+ +2b0 0->1; vcall+ +2b8 0->1; 공통:G goblin_rider 0->1
+H 0xfcdda0->0x1046ba0 goal_data.rs 1026B->1298B jcc 23->35 | imm cmp 0x18 0->2; imm cmp 0x4 7->6; imm op 0x20 0->2; imm op 0x3 5->6; imm op 0x3e8 6->17; imm op 0x64 6->5; imm op 0x8 4->3; imm op 0xfffffffffffffff8 0->1; imm op 0xfffffffffffffffc 0->4; vcall- +90 1->0; calls {591: 1, 32: 1}->{} 0->0
+H 0xfce1b0->0x10470c0 no-loc 373B->420B jcc 10->13 | imm cmp 0x8 1->2
+H 0xff4a70->0x11d06e0 rl.rs 22088B->22611B jcc 345->361 | imm cmp 0x1000000 2->3; imm cmp 0xffffff 2->3; imm cmp 0xfffffffffffffffb 1->0; imm cmp 0xfffffffffffffffc 0->1; imm op 0x1000 2->3; imm op 0x1c0 11->10; imm op 0x20c49ba5e353f7cf 13->11; imm op 0x28 1->2; imm op 0x8 22->21; imm op 0xfffffffe 2->3; imm op 0xffffffffffffffea 2->3; vcall- +c8 1->0; vcall+ +2b0 0->1; vcal
+H 0x1006100->0xf8bce0 no-loc 1712B->2591B jcc 29->47 | imm op 0x10 9->8; imm op 0x64 1->2; imm op 0xfffffffffffffff0 9->12; vcall+ +2b0 0->1; vcall+ +2b8 0->1; calls {}->{741: 2} 0->0; 공통:G goblin_rider 0->3
+H 0x101bd60->0x115a3b0 no-loc 1351B->1530B jcc 41->48 | imm cmp 0xb 1->2; imm op 0x10 1->2; imm op 0x28 1->2
+H 0x1022090->0x10ab5b0 no-loc 704B->638B jcc 14->12 | imm op 0x10 9->11; imm op 0xe0 1->2; calls {232: 1, 251: 1}->{-1: 1, 315: 1, 157: 1, 232: 1} 0->0
+H 0x1023eb0->0x1122c50 no-loc 171B->337B jcc 3->8 | imm cmp 0x10 0->1; imm cmp 0x3 0->2; imm cmp 0x4 0->1; imm cmp 0x8 0->1; imm cmp 0x9 0->1; imm cmp 0xfe 1->0; imm op 0x1018 0->1; imm op 0x3fffffffffffffff 1->0; vcall+ +208 0->1; vcall+ +40 0->1; calls {4848: 1, 1606: 1, 2800: 1}->{64: 1} 0->0
+H 0x1035cd0->0x1179cc0 no-loc 246B->246B jcc 1->1 | calls {1659: 1}->{1317: 1} 0->0
+H 0x1041ff0->0x1188d20 no-loc 767B->912B jcc 14->20 | imm op 0x28f5c28f5c28f5c3 0->2; imm op 0x64 5->7
+H 0x1052000->0x1195000 no-loc 7428B->8148B jcc 78->80 | imm op 0x60 0->2; imm op 0x8 18->19; calls {291: 1, 507: 1, 458: 1}->{291: 1, 60: 1, 26: 1, 1689: 1, 529: 1, 458: 2} 0->0
+H 0x1074380->0xf41ce0 no-loc 967B->1003B jcc 1->1 | d 1.39612e-309 0->1; imm op 0xfffffeff00ff0100 0->1; x 0000000001010000000001ff00fffeff 1->0
+H 0x1083b20->0xf4f4e0 no-loc 2168B->299B jcc 42->14 | imm cmp 0x3 2->0; imm cmp 0x5 2->0; imm op 0x10 7->0; imm op 0x28f5c28f5c28f5c3 12->0; imm op 0x3 0->2; imm op 0x64 12->0; imm op 0xfffffffffffffff0 7->0; vcall- +220 4->0; vcall- +228 4->0; calls {741: 6, 466: 1, 456: 2, 429: 2}->{474: 1, 594: 7} 0->0
+H 0x10846a0->0xf50780 no-loc 2330B->468B jcc 54->27 | imm cmp 0x3 2->0; imm cmp 0x5 2->0; imm op 0x10 8->0; imm op 0x118 0->1; imm op 0x120 0->1; imm op 0x28f5c28f5c28f5c3 12->0; imm op 0x3 0->2; imm op 0x64 12->0; imm op 0xb8 1->0; imm op 0xc0 1->0; imm op 0xfffffffffffffff0 8->0; vcall- +220 6->0; vcall- +228 6->0; calls {741: 6, 456: 2, 429: 1}->{594: 7} 0->0
+H 0x10bb980->0xf57ca0 no-loc 176B->176B jcc 2->2 | calls {595: 1}->{773: 1} 0->0
+H 0x10c0130->0xf64630 no-loc 162B->407B jcc 1->8 | imm op 0x10 1->0; imm op 0x28f5c28f5c28f5c3 1->0; imm op 0x64 1->0; imm op 0xe8 0->2; imm op 0xf0 0->7; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {}->{535: 2, 232: 1, -1: 3} 0->0
+H 0x10c0d60->0x10aa300 no-loc 595B->734B jcc 12->18 | imm op 0x28f5c28f5c28f5c3 0->2; imm op 0x64 6->8
+H 0x10c7210->0x1116a10 no-loc 549B->555B jcc 3->3 | imm op 0x124 1->0; imm op 0x265 0->1; imm op 0x30 1->0; imm op 0xb8 0->1
+H 0x10c7bf0->0x11173f0 no-loc 650B->828B jcc 0->4 | imm op 0x3 1->0; imm op 0x4 1->0; imm op 0x70 0->1; imm op 0x8000000000000003 4->1; imm op 0x8000000000000005 0->1; imm op 0x8000000000000006 0->1; imm op 0x8000000000000007 0->1; imm op 0xe0 0->1; calls {}->{64: 1, 83: 1} 0->0
+H 0x10c9670->0xf67930 no-loc 1480B->1480B jcc 23->23 | calls {595: 1, 232: 1}->{773: 1, 232: 1} 0->0
+H 0x10db5b0->0x10bf1c0 no-loc 396B->399B jcc 0->0 | imm op 0x23 1->0; imm op 0x3b 0->1; imm op 0x9 1->0; imm op 0xa 1->2
+H 0x10ddf10->0x10c1b00 no-loc 546B->686B jcc 9->8 | imm op 0x160 0->3; calls {131: 1}->{-1: 3, 133: 1} 0->0
+H 0x11137b0->0x126a5b0 no-loc 232B->258B jcc 4->6 | imm op 0x1c0 0->1
+H 0x1114480->0x12536e0 no-loc 953B->1004B jcc 26->25 | imm cmp 0xfffffffffffffffd 1->0; imm op 0x555555555555555 1->0; calls {60: 1, 29: 1}->{158: 1} 0->0
+H 0x111b740->0x1261510 no-loc 350B->561B jcc 4->11 | imm cmp 0xfffffffffffea071 0->2; imm op 0x20 3->1
+H 0x113c900->0x11fb050 no-loc 569B->719B jcc 4->4 | imm op 0xf0 0->1; calls {}->{-1: 1} 0->0
+H 0x114cdc0->0x1204170 no-loc 939B->1085B jcc 17->19 | imm op 0x8 4->5; vcall+ +208 0->1; calls {3852: 1, 728: 1}->{3484: 1, 728: 1, 709: 1} 0->0
+H 0x117ef20->0x12a5030 game-core\src\simulation\ai_reactive.rs 135B->3367B jcc 2->49 | imm cmp 0x3 0->2; imm cmp 0x5 0->1; imm op 0x120 0->2; imm op 0x20c49ba5e353f7cf 0->2; imm op 0x3 0->2; imm op 0x3e8 0->7; imm op 0x4 0->1; imm op 0x64 0->3; imm op 0xb 1->0; imm op 0xfffffffffffffee0 0->1; vcall- +18 1->0; vcall- +38 1->0; calls {55: 1, 73: 1}->{1203: 1, 892: 1, 741: 1, -1: 1, 2111: 1} 0->0
+H 0x11bf170->0x100ae00 no-loc 226B->447B jcc 8->13 | calls {444: 1, 447: 1, 527: 1}->{} 0->0; 공통:E eff-helper 0->3
+H 0x11bfde0->0x100bb90 no-loc 245B->379B jcc 8->10 | imm op 0x28 1->0; calls {394: 1, 397: 1, 468: 1}->{} 0->0; 공통:E eff-helper 0->3
+H 0x11c0350->0x100c350 no-loc 224B->441B jcc 8->16 | imm op 0x28 1->0; imm op 0x8 0->3; calls {419: 1, 422: 1, 504: 1}->{} 0->0; 공통:E eff-helper 0->3
+H 0x11c2520->0x100e030 no-loc 660B->896B jcc 11->20 | calls {565: 1}->{430: 1} 0->0; 공통:G goblin_rider 0->1
+H 0x11c3920->0x100fb50 no-loc 890B->530B jcc 23->19 | calls {803: 1}->{440: 1} 0->0; 공통:E eff-helper 0->1
+H 0x11c5070->0x10108e0 no-loc 628B->401B jcc 12->16 | imm op 0x3a98 1->2; imm op 0x68 1->0; imm op 0x8 0->1; calls {556: 1}->{} 0->0; 공통:E eff-helper 0->2
+H 0x11c5420->0x1010bb0 no-loc 745B->605B jcc 15->16 | imm op 0x10 2->1; imm op 0x28f5c28f5c28f5c3 2->1; imm op 0x4e20 4->2; imm op 0x64 2->1; imm op 0x68 0->1; imm op 0xfffffffffffffff0 2->1; vcall- +228 2->0; vcall+ +2b8 0->1; calls {}->{504: 1} 0->0; 공통:G goblin_rider 0->1
+H 0x11d3c20->0xf7c5b0 no-loc 243B->243B jcc 5->5 | imm op 0x100 0->1; imm op 0x38 3->0; imm op 0x40 0->1; imm op 0xe0 1->0; calls {3950: 1}->{2870: 1} 0->0
+H 0x19eb3f0->0x1b85080 no-loc 465B->465B jcc 12->12 | imm op 0x6c0 2->0; imm op 0x790 0->2; imm op 0xffffffffffff8700 0->1; imm op 0xffffffffffff9400 1->0; imm op 0xfffffffffffff878 0->1; imm op 0xfffffffffffff948 1->0
+H 0x1befab0->0xfe4580 no-loc 638B->2173B jcc 17->28 | imm cmp 0x3 0->1; imm op 0x10 0->1; imm op 0x100 0->3; imm op 0x1180 0->1; imm op 0x18 2->0; imm op 0x200 0->1; imm op 0x25 0->1; imm op 0x3 0->1; imm op 0x300 0->1; imm op 0x3b9aca00 0->1; imm op 0x4 0->2; imm op 0x400 0->1; imm op 0x8 0->5; imm op 0xf0 0->1; imm op 0xfffffffffffffc 0->1; imm op 0xffffffffffffff 0->1;
+##### H-common
+H 0xefc4e0->0x11bde30 no-loc 537B->673B jcc 10->17 | 공통:G goblin_rider 0->1
+H 0xf89cb0->0x108e920 no-loc 258B->394B jcc 5->11 | 공통:G goblin_rider 0->1
+H 0x1037c80->0x117d840 no-loc 647B->938B jcc 11->23 | 공통:G goblin_rider 0->2
+H 0x103dd20->0x1184620 no-loc 139B->276B jcc 1->8 | 공통:G goblin_rider 0->1
+H 0x116d490->0x1224090 no-loc 1434B->520B jcc 28->12 | 공통:E eff-helper 0->4
+H 0x1186e90->0x129c850 no-loc 428B->111B jcc 6->2 | 공통:E eff-helper 0->1
+H 0x1ba9f70->0x1fe3e50 no-loc 371B->544B jcc 4->12 | 공통:G goblin_rider 0->1

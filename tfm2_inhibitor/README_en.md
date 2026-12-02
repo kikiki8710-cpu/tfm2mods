@@ -26,7 +26,7 @@ Delete the file to get the defaults back. Main settings:
 - `super_minion` = 1, `super_attack_pct` = 150, `super_hp_pct` = 300, `super_defence` = 40, `super_magic_resist` = 40
 
 ## Notes
-- Built for game 0.7.4. Other game versions disable the mod automatically.
+- Built for game 0.8.0. Other game versions disable the mod automatically.
 - Only 5v5 matches change. 2v2, 3v3 and the tutorial stay vanilla.
 - Works together with Elemental & Elder Serpen.
 - Code mod (native DLL, Windows only).

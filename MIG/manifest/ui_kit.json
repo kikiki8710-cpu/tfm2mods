@@ -96,8 +96,8 @@
  "entries": [
   {
    "name": "DD_SETOPT_RVA",
-   "value": "0x217080",
-   "ver": "0.7.4",
+   "value": "0x2191d0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "ui_kit.rs:939"
@@ -110,8 +110,8 @@
   },
   {
    "name": "RVA_DROP_MAP",
-   "value": "0x352620",
-   "ver": "0.7.4",
+   "value": "0x35ecc0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "training_plan_stable.rs:15"
@@ -123,8 +123,8 @@
   },
   {
    "name": "RVA_DROP_PLAN",
-   "value": "0x364880",
-   "ver": "0.7.4",
+   "value": "0x3727c0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "training_plan_stable.rs:14"
@@ -136,8 +136,8 @@
   },
   {
    "name": "RVA_INSERT",
-   "value": "0xbafe90",
-   "ver": "0.7.4",
+   "value": "0x8864f0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "training_plan_stable.rs:16"
@@ -149,8 +149,8 @@
   },
   {
    "name": "RVA_CLONE",
-   "value": "0x21e78a0",
-   "ver": "0.7.4",
+   "value": "0x24bf4c0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "training_plan_stable.rs:13"
@@ -162,8 +162,8 @@
   },
   {
    "name": "RVA_DROP",
-   "value": "0x26ac240",
-   "ver": "0.7.4",
+   "value": "0x2b83d40",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "team_sync_stable.rs:17",
@@ -176,35 +176,35 @@
   },
   {
    "name": "RVA_SEND",
-   "value": "0x2277890",
-   "ver": "0.7.4",
+   "value": "0x3057200",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "team_sync_stable.rs:16",
     "training_plan_stable.rs:19"
    ],
    "sect": ".text",
-   "bytes": "555657534881ec180f000048",
+   "bytes": "555657534881ec280f000048",
    "method": "0.6.1: repin BYTES_UNIQUE/CG + skel·head·mnem SAME + 정규화 디스어셈 operand-diff 0(SANITIZE 만 state+0x19388→0x1bfb8 내부 disp 2건 = Database 후반부 성장, 호출 계약 불변)",
    "curated": true
   },
   {
    "name": "RVA_BUILD",
-   "value": "0x27d07f0",
-   "ver": "0.7.4",
+   "value": "0x2cae940",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "team_sync_stable.rs:15"
    ],
    "sect": ".text",
-   "bytes": "555657534881ece802000048",
+   "bytes": "555657534881ece808000048",
    "method": "0.6.1: repin BYTES_UNIQUE/CG + skel·head·mnem SAME + 정규화 디스어셈 operand-diff 0(SANITIZE 만 state+0x19388→0x1bfb8 내부 disp 2건 = Database 후반부 성장, 호출 계약 불변)",
    "curated": true
   },
   {
    "name": "RVA_SANITIZE",
-   "value": "0x27eb9c0",
-   "ver": "0.7.4",
+   "value": "0x2ccbd90",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "training_plan_stable.rs:17"
@@ -216,8 +216,8 @@
   },
   {
    "name": "RVA_UPDATE",
-   "value": "0x219a6f0",
-   "ver": "0.7.4",
+   "value": "0x2926c60",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "draft_scene_stable.rs:14"
@@ -229,8 +229,8 @@
   },
   {
    "name": "RVA_RESPONSE",
-   "value": "0x2728a40",
-   "ver": "0.7.4",
+   "value": "0x2be33b0",
+   "ver": "0.8.0b",
    "kind": "FN_START",
    "locs": [
     "training_plan_stable.rs:18"

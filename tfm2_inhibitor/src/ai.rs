@@ -3,7 +3,7 @@
 //!   ① 쌍둥이 Vec(od+0x140+0x20·side ptr / +0x158 len)에서 억제기를 빼고 len = 진짜 쌍둥이 수
 //!      → attack_nexus·fc50e0·본진 위협·방어 관문이 고친 곳 없이 「진짜 쌍둥이 둘 파괴 = 넥서스」가 된다.
 //!   ② 그 라인 2차 슬롯(Top2 +0x1C0 / Mid2 +0x1E0 / Bot2 +0x200, +8·team)이 비었으면 억제기를 넣는다
-//!      → AI 에겐 1차 → 2차 → 억제기 → 쌍둥이 → 넥서스 순서로 보이고, 열린(+0x6B1==1) 억제기를 공격 대상으로 고른다.
+//!      → AI 에겐 1차 → 2차 → 억제기 → 쌍둥이 → 넥서스 순서로 보이고, 열린(can_target==1 · 0.8.0b +0x784) 억제기를 공격 대상으로 고른다.
 //! od 는 호출마다 새로 만드는 스택 지역(단일 스레드) — 제자리 수정이라 일시 상태·복원이 없다.
 #![allow(dead_code)]
 use crate::inhib::{inhib_of, Cfg};
@@ -11,8 +11,8 @@ use crate::mem::*;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
-pub const RVA_AI_BUILDER: usize = 0x19b5420;
-const PRO_BUILDER_TAIL: [u8; 4] = [0x48, 0x81, 0xec, 0xc8];
+pub const RVA_AI_BUILDER: usize = 0x1b3d450;
+const PRO_BUILDER_TAIL: [u8; 4] = [0x48, 0x81, 0xec, 0xe8]; // sub rsp,0xce8 (0.7.4 = 48 81 ec c8) · od 배치는 0.8.0b 그대로
 const OD_TWIN_PTR: usize = 0x140;
 const OD_TWIN_LEN: usize = 0x158;
 const OD_SLOT2: [usize; 3] = [0x1C0, 0x1E0, 0x200];

@@ -1,0 +1,127 @@
+EDITED 0xf7e4a0->0x1246ca0 plan\big_plan\line_gank\ganker.rs 807B->3157B jcc 31->69 | imm cmp 0x1d 2->4; imm cmp 0x29 2->4; imm cmp 0xc0 0->2; imm op 0x1d 1->2; imm op 0x20 0->2; imm op 0x20c49ba5e353f7d 1->2; imm op 0x210 0->1; imm op 0x24 0->1; imm op 0x25 0->1; imm op 0x26 0->1; imm op 0x27 0->1; imm op 0x2b 0->1; imm op 0x3d090 0->1; imm op 0x4 0->3; imm op 0x5f 0->1; imm op 0x6 
+EDITED 0xf7e7d0->0x1247a00 plan\big_plan\line_gank\ganker.rs 13867B->17577B jcc 291->337 | imm cmp 0x1d 4->16; imm cmp 0x27 4->5; imm cmp 0x28 22->19; imm cmp 0x4 1->2; imm cmp 0x6 0->1; imm cmp 0xbf 0->9; imm cmp 0xfffffffffffffffd 0->1; imm op 0x2b 2->0; imm op 0x3 0->1; imm op 0x4 0->2; imm op 0x8 0->4; imm op 0x9 0->1; imm op 0xa 0->2; imm op 0xc 0->1; imm op 0x10 0->1; imm op 0x1d 0-
+EDITED 0xf79eb0->0x107ace0 plan\big_plan\passive_jungle.rs 13737B->9912B jcc 302->213 | imm op 0x100 10->0; imm op 0x1018 6->5; imm op 0x1d4c0 0->6; imm op 0x35a4e9000 6->1; imm op 0x3838 1->0; imm op 0x3908 0->1; imm op 0x518 4->5; imm op 0x78 12->3; imm op 0x7d00 1->6; vcall- +168 9->0; vcall- +28 9->0; vcall- +f8 19->0; calls {1199: 1, 917: 1, 772: 1, 1095: 1, 118: 2, 1151: 10, -1: 
+EDITED 0xf8d490->0x1097000 plan\big_plan\passive_jungle.rs 230B->498B jcc 6->11 | imm op 0x1018 0->1; imm op 0x78 0->1; vcall+ +168 0->1; vcall+ +28 0->1; vcall+ +f8 0->1; calls {}->{64: 1} 0->0
+EDITED 0x113cb40->0x11fb650 plan\big_plan\passive_line.rs 6685B->6341B jcc 195->186 | imm cmp 0x3 5->3; imm cmp 0x32 2->1; imm cmp 0x33 2->4; imm cmp 0x5 2->0; imm cmp 0xf 1->2; imm op 0x210 1->0; imm op 0x53d1ac100 1->0; imm op 0x5 0->1; imm op 0x50 0->1; layout  0->0; calls {1199: 1, 917: 1, 772: 1, 1095: 1, 591: 4}->{234: 1, 216: 1, -1: 1, 496: 1} 0->0
+EDITED 0x1140780->0x11ff5b0 plan\big_plan\passive_line.rs 12212B->12041B jcc 271->285 | imm cmp 0x1000000 2->1; imm cmp 0x18 2->3; imm cmp 0x6 3->4; imm cmp 0xffffff 2->1; imm op 0x8 1->0; imm op 0x10 4->0; imm op 0x18 1->0; imm op 0x64 7->0; imm op 0x78 1->0; imm op 0x1b0 1->0; imm op 0x1c0 1->0; imm op 0x1000 1->0; imm op 0xfffffffe 1->0; imm op 0x28f5c28f5c28f5c3 8->0; imm op 0xffff
+EDITED 0x1143ab0->0x1202930 plan\big_plan\passive_line.rs 3963B->3240B jcc 104->78 | imm cmp 0x3 2->1; imm cmp 0x33 1->0; imm cmp 0x3e8 1->0; imm cmp 0x8 2->0; imm op 0x101 0->2; imm op 0x1018 2->1; imm op 0x160 0->1; imm op 0x1a1 1->0; imm op 0x1ab 1->0; imm op 0x64 1->0; imm op 0x6d70 1->0; imm op 0x78 1->3; imm op 0x8000000000000000 2->1; imm op 0x8000000000000001 2->1; imm op 0x
+EDITED 0xeb2160->0x11288a0 plan\team_plan\cascade.rs 22193B->22214B jcc 467->462 | imm op 0xc0 1->0; imm op 0x17d8 1->0; imm op 0x18b8 1->0; imm op 0x17e0 0->1; imm op 0x18c0 0->1; layout  0->0; calls {1095: 1, 64: 2, 2026: 4}->{2173: 4, 417: 1, 206: 1} 0->0
+EDITED 0xea4dc0->0x111a460 plan\team_plan\obj_contest.rs 543B->542B jcc 15->15 | 
+EDITED 0xea8240->0x111d430 plan\team_plan\obj_contest.rs 1802B->1123B jcc 45->34 | imm cmp 0x10 2->0; imm cmp 0x4 3->2; imm cmp 0x5 0->2; imm cmp 0x8 2->0; imm op 0x10 6->2; imm op 0x3 3->1; imm op 0x4 4->2; imm op 0x5 0->2; imm op 0xfffffffffffffff0 5->1; vcall- +228 5->0; vcall+ +2b8 0->1; calls {1171: 4}->{64: 1, 205: 1} 0->0; 공통:G goblin_rider 0->1
+EDITED 0xfdf830->0x1235720 plan\team_plan\obj_contest.rs 823B->823B jcc 21->21 | 
+EDITED 0xea8ba0->0x111dbe0 plan\team_plan\objective_handlers.rs 5109B->6098B jcc 87->103 | imm cmp 0x4 0->1; imm cmp 0xb 0->1; imm op 0x101 1->0; imm op 0x1f 0->1; imm op 0x2000101 0->1; imm op 0x3e8 0->2; imm op 0x4332322132212110 0->1; imm op 0x7 1->3; imm op 0xa 3->2; imm op 0xc 1->2; imm op 0xd 1->0; imm op 0xe 0->1; imm op 0xf 0->2; calls {1095: 1, 64: 1, 230: 1, 223: 1}->{367: 1, 23
+EDITED 0xeaf300->0x1125970 plan\team_plan\objective_handlers.rs 1759B->1841B jcc 47->47 | vcall- +208 1->0; vcall- +40 1->0
+EDITED 0xeafac0->0x1126190 plan\team_plan\objective_handlers.rs 1719B->1715B jcc 46->46 | 
+EDITED 0xeb7cd0->0x112e420 plan\team_plan\objective_handlers.rs 17574B->18353B jcc 495->504 | imm cmp 0x3 22->20; imm cmp 0x4 2->3; imm cmp 0xa 5->6; imm op 0x101 1->0; imm op 0x1538 2->0; imm op 0x1540 0->2; imm op 0x1618 2->0; imm op 0x1620 0->2; imm op 0x16f8 2->0; imm op 0x1700 0->2; imm op 0x17d8 2->0; imm op 0x17e0 0->2; imm op 0x18b8 2->0; imm op 0x18c0 0->2; imm op 0x1f 0->1; imm op 
+EDITED 0xebc550->0x1133080 plan\team_plan\objective_handlers.rs 17660B->24201B jcc 401->560 | imm cmp 0x1000000 0->2; imm cmp 0x168 0->1; imm cmp 0x1770 0->2; imm cmp 0x21c 0->1; imm cmp 0x3 3->4; imm cmp 0x31 0->2; imm cmp 0x32 0->5; imm cmp 0x3d 1->2; imm cmp 0x3d091 0->1; imm cmp 0x4 1->4; imm cmp 0x5 3->9; imm cmp 0x51 0->1; imm cmp 0x64 0->2; imm cmp 0x8 23->24; imm cmp 0x9 1->5; imm cm
+SHIFTED 0xfc6020->0x1038880 lane_economy.rs 3355B->3174B jcc 40->48 | imm cmp 0x9 1->0; imm op 0x8 2->0; imm op 0x10 2->0; imm op 0x64 3->0; imm op 0xb0 1->0; imm op 0x28f5c28f5c28f5c3 3->0; imm op 0xfffffffffffffff0 2->0; imm op 0x4 0->1; imm op 0x5 0->1; imm op 0x170 0->1; layout  0->0; vcall- +228 2->0; vcall+ +168 0->1; vcall+ +28 0->1; vcall+ +80 0->1; vcall+ +90
+SHIFTED 0xfc7780->0x1039f30 lane_economy.rs 1218B->1261B jcc 25->26 | imm cmp 0xd 2->3; imm cmp 0xf 1->0
+IDENTICAL 0x1144a30->0x11bed70 plan\big_plan\active_recall.rs 722B->545B jcc 18->13 | imm cmp 0x4 1->0; imm cmp 0xa 0->1; imm cmp 0xfe 1->0; imm op 0x3fffffffffffffff 1->0; imm op 0x53d1ac1001 1->0; vcall+ +108 0->1; vcall+ +e8 0->1; calls {4848: 1, 1606: 1, 2800: 1}->{459: 1, 378: 1} 0->0
+IDENTICAL 0xfdb520->0x122e9f0 plan\big_plan\epic.rs 3101B->3128B jcc 82->82 | imm cmp 0x3 7->6; imm op 0x249f0 2->3; imm op 0x6e8 0->1; calls {}->{1593: 1} 0->0
+SHIFTED 0xfd9540->0x122ca10 plan\big_plan\epic.rs 7287B->7291B jcc 196->196 | imm cmp 0xfffffed5 1->0; imm op 0x12c 0->1; imm op 0x1a8 1->0; imm op 0x7c 0->1; imm op 0x7e 0->1; imm op 0xcccd 1->0; imm op 0xccd 0->1; imm op 0xfffffed4 1->0; imm op 0xfffffffe 1->0
+IDENTICAL 0x105e910->0x129e4b0 plan\big_plan\epic\hunt_and_poke.rs 4288B->4252B jcc 77->74 | imm op 0x8b0 1->0; imm op 0x6e8 0->1; imm op 0x20c49ba5e353f7d 0->3; imm op 0x8000000000000003 0->1; layout  0->0; calls {1199: 1, 917: 1, 772: 1}->{216: 1} 0->0
+IDENTICAL 0xf78d20->0x1079ab0 plan\big_plan\passive_jungle.rs 3768B->3928B jcc 92->92 | imm op 0x8 1->0; imm op 0x101 0->2; imm op 0x7ffffffffffffff8 0->1; layout  0->0; calls {29: 2}->{-1: 2} 0->0
+SHIFTED 0xf75eb0->0x1076d20 plan\big_plan\passive_jungle.rs 4397B->4343B jcc 95->94 | imm op 0x210 0->1; imm op 0xb8 0->1; calls {799: 1, 624: 1, 1270: 1}->{-1: 1, 1837: 1, 140: 1} 0->0
+SHIFTED 0x11718e0->0x12297f0 plan\big_plan\passive_line.rs 438B->447B jcc 20->20 | imm op 0xb0 1->0; imm op 0x170 0->1; layout  0->0
+IDENTICAL 0xed58a0->0x1190ed0 plan\big_plan\serpen.rs 3806B->3389B jcc 91->85 | imm cmp 0x4 2->1; imm cmp 0x5 1->0; imm op 0x20c49ba5e353f7cf 1->0; imm op 0x3 1->0; imm op 0x346dc5d63886594b 1->0; imm op 0x3e8 1->0; imm op 0x5 3->2; imm op 0x64 8->7; imm op 0x6e8 0->1; imm op 0x7fffffffffffffff 1->0; vcall- +208 1->0; vcall- +40 1->0; calls {}->{419: 1} 0->0
+SHIFTED 0xed3d90->0x118f390 plan\big_plan\serpen.rs 6918B->6974B jcc 193->193 | imm cmp 0xfffffed5 0->1; imm op 0x12c 1->0; imm op 0x1a8 0->1; imm op 0x35a4e9000 4->3; imm op 0x7c 1->0; imm op 0x7e 1->0; imm op 0xcccd 0->1; imm op 0xccd 1->0; imm op 0xfffffed4 0->1; imm op 0xfffffffe 0->1; vcall+ +168 0->1; vcall+ +28 0->4; vcall+ +f8 0->3
+IDENTICAL 0x1188c20->0xf2a0c0 plan\big_plan\serpen\hunt_and_poke.rs 4175B->4215B jcc 86->83 | imm op 0x8b0 1->0; layout  0->0; calls {1199: 1, 917: 1, 772: 1}->{216: 1} 0->0
+IDENTICAL 0x1044220->0x114aab0 plan\lane_positioning.rs 3283B->3317B jcc 55->57 | imm op 0xc 0->1; layout  0->0; calls {1203: 1}->{1632: 1, 107: 1} 0->0
+SHIFTED 0x1079920->0xf47ac0 plan\team_plan.rs 2031B->2050B jcc 94->95 | imm cmp 0x4 2->3
+SHIFTED 0x11691d0->0x12201b0 plan\team_plan.rs 1157B->1157B jcc 26->26 | calls {527: 1}->{644: 1} 0->0
+SHIFTED 0x116ab60->0x12217b0 plan\team_plan.rs 2538B->2549B jcc 39->39 | calls {527: 2}->{644: 2} 0->0
+SHIFTED 0xea59f0->0x111b090 plan\team_plan\obj_contest.rs 1544B->1690B jcc 37->37 | imm op 0x210 0->1; imm op 0xe8d4a5101 5->9
+SHIFTED 0xeac130->0x1121f80 plan\team_plan\objective_handlers.rs 1433B->1444B jcc 58->58 | imm op 0x101 1->0; imm op 0x2000101 0->1
+SHIFTED 0xeacdc0->0x1122db0 plan\team_plan\objective_handlers.rs 6664B->6809B jcc 90->90 | imm op 0x5 1->0; imm op 0x100 1->0; imm op 0x101 3->0; imm op 0x1000100 0->1; imm op 0x2000101 0->3; layout  0->0
+SHIFTED 0xfdebd0->0x1099d90 plan\team_plan\objective_handlers.rs 1452B->1815B jcc 49->57 | imm cmp 0x8 6->8; imm cmp 0xa 0->1; imm cmp 0xfe 1->2; imm op 0x4 1->2; calls {717: 3}->{4848: 1, 2784: 1, 6565: 3} 0->0
+IDENTICAL 0x1051740->0x1150760 plan\team_plan\opportunities.rs 606B->606B jcc 14->15 | 
+SHIFTED 0x104da90->0x114ddd0 plan\team_plan\opportunities.rs 4300B->3503B jcc 114->100 | imm op 0x210 0->2; calls {1151: 5, 164: 5}->{340: 5} 0->0
+GONE 0xeec330 plan\big_plan\passive_jungle.rs 770B
+GONE 0x104f070 plan\team_plan\opportunities.rs 5466B
+NEW 0x1079340 plan\big_plan\line_gank\ganker.rs 1837B
+NEW 0x1106900 plan\big_plan\line_gank\ganker.rs 561B
+NEW 0x1245020 plan\big_plan\line_gank\ganker.rs 115B
+NEW 0x12450a0 plan\big_plan\line_gank\ganker.rs 95B
+NEW 0x1245cb0 plan\big_plan\line_gank\ganker.rs 140B
+NEW 0x125b860 plan\big_plan\line_gank\ganker.rs 258B
+NEW 0x125b970 plan\big_plan\line_gank\ganker.rs 4323B
+NEW 0x125d5a0 plan\big_plan\line_gank\ganker.rs 3530B
+NEW 0x125e680 plan\big_plan\line_gank\ganker.rs 996B
+NEW 0x11fa1e0 plan\big_plan\passive_line.rs 1483B
+NEW 0x11fb320 plan\big_plan\passive_line.rs 809B
+NEW 0x11fd440 plan\big_plan\passive_line.rs 129B
+NEW 0x1228a00 plan\big_plan\passive_line.rs 3309B
+NEW 0x122b520 plan\big_plan\passive_line.rs 1601B
+NEW 0xf9c0d0 plan\team_plan\gank_gates.rs 495B
+NEW 0x1113190 plan\team_plan\obj_contest.rs 420B
+NEW 0x111cfc0 plan\team_plan\obj_contest.rs 528B
+NEW 0x1113490 plan\team_plan\objective_handlers.rs 9147B
+NEW 0x1120780 plan\team_plan\objective_handlers.rs 459B
+NEW 0x1122c50 plan\team_plan\objective_handlers.rs 337B
+BLIND 0x107baa0->0x103a420 no-loc 201B->247B | 작은즉치 -{} +{('cmp', 0): 1} @호출:plan\big_plan\passive_line.rs
+BLIND 0xf8f1d0->0x125d1e0 plan\big_plan\line_gank\ganker.rs 336B->323B | 작은즉치 -{('cmp', 1): 1} +{} ; 분기 -{'ja': 1} +{'jb': 1}
+H 0xfcdda0->0x1046ba0 goal_data.rs 1026B->1298B jcc 23->35 | imm cmp 0x18 0->2; imm cmp 0x4 7->6; imm op 0x20 0->2; imm op 0x3 5->6; imm op 0x3e8 6->17; imm op 0x64 6->5; imm op 0x8 4->3; imm op 0xfffffffffffffff8 0->1; imm op 0xfffffffffffffffc 0->4; vcall- +90 1->0; calls {591: 1, 32: 1}->{} 0->0 @호출:plan\team_plan\objective_handlers.rs
+H 0x1023eb0->0x1122c50 no-loc 171B->337B jcc 3->8 | imm cmp 0x10 0->1; imm cmp 0x3 0->2; imm cmp 0x4 0->1; imm cmp 0x8 0->1; imm cmp 0x9 0->1; imm cmp 0xfe 1->0; imm op 0x1018 0->1; imm op 0x3fffffffffffffff 1->0; vcall+ +208 0->1; vcall+ +40 0->1; calls {4848: 1, 1606: 1, 2800: 1}->{64: 1} 0->0 @호출:plan\team_plan\objective_handlers.rs
+H 0x1041ff0->0x1188d20 no-loc 767B->912B jcc 14->20 | imm op 0x28f5c28f5c28f5c3 0->2; imm op 0x64 5->7 @호출:plan\big_plan\passive_jungle.rs
+H 0x1083b20->0xf4f4e0 no-loc 2168B->299B jcc 42->14 | imm cmp 0x3 2->0; imm cmp 0x5 2->0; imm op 0x10 7->0; imm op 0x28f5c28f5c28f5c3 12->0; imm op 0x3 0->2; imm op 0x64 12->0; imm op 0xfffffffffffffff0 7->0; vcall- +220 4->0; vcall- +228 4->0; calls {741: 6, 466: 1, 456: 2, 429: 2}->{474: 1, 594: 7} 0->0 @호출:plan\team_plan\obj_contest.rs
+H 0x11c2520->0x100e030 no-loc 660B->896B jcc 11->20 | calls {565: 1}->{430: 1} 0->0; 공통:G goblin_rider 0->1 @호출:lane_economy.rs
+H 0xea2ce0->0x1115db0 no-loc 118B->118B jcc 0->0 | calls {1516: 1}->{589: 1} 0->0 @호출:plan\team_plan\cascade.rs
+H 0xea32b0->0x1118300 no-loc 989B->1005B jcc 21->21 | calls {225: 1, 2026: 1}->{2173: 1, 190: 1} 0->0 @호출:plan\team_plan\objective_handlers.rs
+H 0xeaccf0->0x111daf0 no-loc 194B->225B jcc 2->2 | imm cmp 0x4 0->1; imm cmp 0x5 0->1; imm op 0x3 0->1; imm op 0x5 1->2 @호출:plan\big_plan\serpen.rs
+H 0xec1b30->0x113a100 no-loc 889B->889B jcc 9->9 | calls {462: 1, 682: 1}->{507: 1, 879: 1} 0->0 @호출:plan\team_plan\objective_handlers.rs
+H 0xf8e010->0x1098650 no-loc 1062B->1062B jcc 12->12 | calls {748: 1, 299: 1}->{2523: 1, 299: 1} 0->0 @호출:plan\big_plan\passive_jungle.rs
+H 0xfce1b0->0x10470c0 no-loc 373B->420B jcc 10->13 | imm cmp 0x8 1->2 @호출:plan\team_plan\objective_handlers.rs
+ORPH n 0x1029e40 no-loc 430B callers 1 ['0x1038880'] docs: @호출:lane_economy.rs
+ORPH n 0x103bf00 no-loc 216B callers 6 ['0xf2a0c0', '0x107ace0', '0x10b6df0'] docs: @호출:plan\big_plan\serpen\hunt_and_poke.rs
+ORPH n 0x1070e40 no-loc 351B callers 1 ['0x107ace0'] docs: @호출:plan\big_plan\passive_jungle.rs
+ORPH n 0x1096e10 no-loc 429B callers 1 ['0x107ace0'] docs: @호출:plan\big_plan\passive_jungle.rs
+ORPH n 0x1113340 no-loc 247B callers 1 ['0x111dbe0'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH n 0x11158c0 no-loc 134B callers 1 ['0x111dbe0'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH n 0x1115b90 no-loc 538B callers 1 ['0x112e420'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH n 0x111bf40 no-loc 589B callers 1 ['0x111dbe0'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH n 0x1121ad0 no-loc 93B callers 1 ['0x1133080'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH n 0x1162030 no-loc 193B callers 1 ['0x1133080'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH n 0x119f650 no-loc 219B callers 1 ['0x1113490'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH n 0x11f5740 no-loc 496B callers 1 ['0x11fb650'] docs: @호출:plan\big_plan\passive_line.rs
+ORPH n 0x11fa850 no-loc 89B callers 1 ['0x122ca10'] docs: @호출:plan\big_plan\epic.rs
+ORPH n 0x11fd330 no-loc 257B callers 1 ['0x11ff5b0'] docs: @호출:plan\big_plan\passive_line.rs
+ORPH n 0x1231060 no-loc 189B callers 2 ['0x111dbe0', '0x112e420'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH n 0x1244a70 no-loc 251B callers 1 ['0x1246ca0'] docs: @호출:plan\big_plan\line_gank\ganker.rs
+ORPH n 0x12ac6d0 no-loc 1243B callers 3 ['0xfacb00', '0x1246ca0', '0x1247a00'] docs: @호출:plan\big_plan\line_gank\ganker.rs
+ORPH n 0x1ca7f00 no-loc 559B callers 5 ['0xfab530', '0xff0690', '0x1245020'] docs: @호출:plan\big_plan\line_gank\ganker.rs
+ORPH n 0x4492490 no-loc 107B callers 1 ['0x1133080'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH o 0x1035700 no-loc 343B callers 1 ['0x1140780'] docs: @호출:plan\big_plan\passive_line.rs
+ORPH o 0x103b410 no-loc 183B callers 4 ['0xea4fe0', '0xf2a9c0', '0xfd4590'] docs: @호출:plan\team_plan\obj_contest.rs
+ORPH o 0x104ccd0 no-loc 425B callers 1 ['0xebc550'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH o 0x104d2c0 no-loc 232B callers 1 ['0xebc550'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH o 0x11bf070 no-loc 252B callers 3 ['0xeb7cd0', '0xefc1c0', '0x1039620'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH o 0x3f518c0 no-loc 107B callers 1 ['0xebc550'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH o 0xea2b90 no-loc 326B callers 1 ['0xeb7cd0'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH o 0xeaa110 no-loc 223B callers 2 ['0xea8ba0', '0xeb7cd0'] docs: @호출:plan\team_plan\objective_handlers.rs
+ORPH o 0xf75420 no-loc 310B callers 1 ['0xf79eb0'] docs: @호출:plan\big_plan\passive_jungle.rs
+ORPH o 0xf8c8e0 no-loc 429B callers 1 ['0xf79eb0'] docs: @호출:plan\big_plan\passive_jungle.rs
+ORPH o 0xf97ba0 no-loc 237B callers 1 ['0xeb7cd0'] docs: @호출:plan\team_plan\objective_handlers.rs
+X 0xfbbc70->0x1029e40 lane_economy.rs 565B->430B jcc 7->9 | [vote2 2/2] imm op 0x28f5c28f5c28f5c3 2->1; 공통:G goblin_rider 0->1
+X 0xfdb280->0x11f7080 plan\big_plan\epic.rs 659B->649B jcc 23->17 | [spec·SHIFTED·최다 game-core\src\simulation.rs] imm cmp 0x4 1->0; imm cmp 0x5 1->0; imm op 0x10 0->1; imm op 0x1b0 0->1; imm op 0x1c0 0->1; imm op 0x1d0 0->1; imm op 0x1e0 0->1; imm op 0x1f0 0->1; imm op 0x200 0->1; imm op 0x28f5c28f5c28f5c3 0->1; imm op 0x3 1->0; imm op 0x64 0->1; imm op 0xfffffffffffffff0 0->1; vcall- +40 1->0; vcall+ +2b8 0->1
+X 0xf7e1c0->0x1246900 plan\big_plan\line_gank.rs 682B->879B jcc 13->10 | [vote2 2/2] imm cmp 0xa 1->0; imm cmp 0xd 0->1; imm op 0x18 1->0; imm op 0xa0 0->1; calls {}->{386: 4} 0->0
+X 0xf7d560->0x1245d40 plan\big_plan\line_gank\ganker.rs 3093B->2930B jcc 46->42 | [mix·SHIFTED·최다 game-core\src\utils.rs] imm cmp 0x8 0->1; imm op 0x10 1->0; imm op 0x1f40 2->1; imm op 0x28f5c28f5c28f5c3 2->0; imm op 0x64 2->0; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {967: 1, 546: 1, 348: 1, -1: 1, 208: 1}->{348: 1, 217: 1, 420: 1, 549: 1, -1: 1, 1003: 1} 0->0
+X 0xf75420->0x1070e40 plan\big_plan\passive_jungle.rs 310B->351B jcc 9->10 | [vote2 2/2] 
+X 0xf78500->0x1098b60 plan\big_plan\passive_jungle.rs 2013B->799B jcc 33->14 | [mix·EDITED·최다 game-core\src\utils.rs] imm cmp 0x1e 1->0; imm cmp 0x3 1->0; imm cmp 0x64 1->0; imm cmp 0x8 1->0; imm cmp 0xffffffffffffffd8 1->0; imm op 0x18 1->0; imm op 0x1a1 1->0; imm op 0x6 1->0; imm op 0x64 1->0; imm op 0x79180 2->1; imm op 0x7ffffffffffffff8 0->1; imm op 0xa 1->0; imm op 0xb7980 1->2; vcall- +40 1->0; calls {1213: 
+X 0xf8cad0->0x1097200 plan\big_plan\passive_jungle.rs 231B->238B jcc 9->9 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] layout  0->0; calls {767: 2}->{912: 2} 0->0
+X 0x11376c0->0x1120610 plan\big_plan\passive_line.rs 500B->367B jcc 11->20 | [spec·SHIFTED·최다 game-core\src\simulation.rs] imm cmp 0x4 0->2; imm cmp 0x5 0->1; imm cmp 0x6 0->1; imm cmp 0x8 0->3; imm cmp 0x9 0->1; imm op 0x10 1->0; imm op 0x185 0->2; imm op 0x1ab 0->1; imm op 0x1b0 1->0; imm op 0x1b1 0->1; imm op 0x1c0 1->0; imm op 0x1d0 1->0; imm op 0x1e0 1->0; imm op 0x1f0 1->0; imm op 0x200 1->0; imm op 0x28f5c28f5c28
+X 0x113e900->0xf669a0 plan\big_plan\passive_line.rs 1303B->1317B jcc 51->25 | [spec·SHIFTED·최다 game-core\src\simulation.rs] imm cmp 0x3 0->1; imm cmp 0x64 0->1; imm cmp 0xf 5->0; imm op 0x1018 1->0; imm op 0x1d4c0 0->1; imm op 0x20c49ba5e353f7cf 0->1; imm op 0x210 1->0; imm op 0x5 0->1; imm op 0x64 0->2; imm op 0x78 5->0; vcall- +168 5->0; vcall- +28 5->0; vcall- +f8 10->0; vcall+ +208 0->2; calls {1151: 5}->{1249: 2, 64
+X 0x113ee20->0x11fda10 plan\big_plan\passive_line.rs 3771B->4036B jcc 70->82 | [공통:G] [mix·SHIFTED·최다 game-core\src\utils.rs] layout  0->0; 공통:G goblin_rider 0->2
+X 0x113fd70->0x1b7de00 plan\big_plan\passive_line.rs 2567B->2500B jcc 58->72 | [spec·IDENTICAL·최다 game-core\src\utils.rs] imm cmp 0x1000000 2->1; imm cmp 0x249f0 1->0; imm cmp 0x28 3->2; imm cmp 0x3 0->1; imm cmp 0x4 2->0; imm cmp 0x6 4->1; imm cmp 0xa 0->10; imm cmp 0xf 2->0; imm cmp 0xffffff 2->1; imm op 0x10 2->0; imm op 0x120 0->2; imm op 0x18 1->0; imm op 0x2710 0->1; imm op 0x28 0->3; imm op 0x3 2->0; imm op 0x31
+X 0x1172520->0x122a6a0 plan\big_plan\passive_line.rs 3371B->3021B jcc 53->49 | [mix·SHIFTED·최다 game-core\src\utils.rs] imm cmp 0x1000000 2->1; imm cmp 0xffffff 2->1; imm op 0x10 2->1; imm op 0x1000 2->1; imm op 0x28f5c28f5c28f5c3 3->2; imm op 0x64 7->5; imm op 0x8 3->2; imm op 0xfffffffe 2->1; imm op 0xffffffffffffffea 2->1; imm op 0xfffffffffffffff0 2->1; vcall- +228 2->0; vcall+ +2b8 0->1; calls {64: 1, 32: 1, 348
+X 0x1174a60->0x11a8600 plan\big_plan\passive_line.rs 323B->347B jcc 9->9 | [spec·SHIFTED·최다 game-core\src\simulation\entity.rs] imm cmp 0x27101 4->0; imm cmp 0x5f5e1 0->1; imm cmp 0xfa01 4->0; imm op 0x53d1ac100 1->0; imm op 0x8 0->3; imm op 0xfffffffffff25400 2->0; calls {}->{523: 1} 0->0
+X 0xfa04a0->0x122b390 plan\big_plan\passive_line.rs 267B->395B jcc 5->8 | [vote2 2/2] imm cmp 0x1000000 0->1; imm cmp 0x4 0->1; imm cmp 0xffffff 0->1; imm op 0x1000 0->1; imm op 0x3 0->1; imm op 0x6 0->1; imm op 0x64 0->2; imm op 0x8 2->0; imm op 0xfffffffe 0->1; imm op 0xffffffffffffffea 0->1; vcall+ +80 0->1; calls {347: 1, 523: 1}->{64: 1, 32: 1} 0->0
+X 0x1160cc0->0x17a82a0 plan\team_plan.rs 516B->527B jcc 9->15 | [spec·IDENTICAL·최다 game-core\src\utils.rs] imm cmp 0xf 0->1; imm op 0x10 1->0; imm op 0xfffffffffffffff0 1->0; vcall- +228 1->0; calls {381: 1}->{465: 2} 0->0
+X 0xec3730->0x113bd20 plan\team_plan\audit.rs 18763B->19049B jcc 380->382 | [mix·SHIFTED·최다 game-core\src\utils.rs] imm cmp 0x8 7->8; imm op 0x328 1->0; imm op 0x1018 1->0; imm op 0xd0 0->1; imm op 0x1a1 0->1; imm op 0x210 0->2; layout  0->0
+X 0xfdc500->0xf9c410 plan\team_plan\gank_gates.rs 1648B->466B jcc 29->10 | [mix·IDENTICAL·최다 game-core\src\utils.rs] imm cmp 0x1000000 2->1; imm cmp 0x4 1->0; imm cmp 0xffffff 2->1; imm op 0x1000 2->1; imm op 0x120 1->0; imm op 0x150 1->0; imm op 0x180 1->0; imm op 0x1b0 1->0; imm op 0x2af80 2->0; imm op 0x30 1->0; imm op 0x3e800 2->0; imm op 0x46500 2->0; imm op 0x55b18 2->0; imm op 0x60 1->0; imm op 0x6d600 2->0
+X 0xea6000->0x111b730 plan\team_plan\obj_contest.rs 496B->496B jcc 11->11 | [spec·SHIFTED·최다 game-core\src\simulation.rs] calls {290: 1, 1026: 1, 373: 1}->{1298: 1, 420: 1, 290: 1} 0->0
+X 0xea67f0->0x111bbe0 plan\team_plan\obj_contest.rs 752B->752B jcc 12->12 | [약함] [mix·SHIFTED·최다 game-core\src\utils.rs] imm cmp 0x3 0->1; imm cmp 0x4 1->0
+X 0xea6b50->0x1118780 plan\team_plan\obj_contest.rs 2031B->1516B jcc 51->45 | [mix·EDITED·최다 game-core\src\utils.rs] imm op 0x1a0 1->0; imm op 0x1d0 1->0; imm op 0x210 0->1; imm op 0x4 1->0; imm op 0x5 2->1; imm op 0x64 1->0; imm op 0x8 1->2; imm op 0x80 0->1; imm op 0x90 1->0; imm op 0xc0 1->0; vcall- +208 1->0; vcall- +40 1->0; calls {4083: 1, 311: 1, 61: 1, 373: 1}->{523: 1} 0->0
+X 0xeaa330->0x111f870 plan\team_plan\obj_contest.rs 3319B->3339B jcc 95->95 | [spec·SHIFTED·최다 game-core\src\utils.rs] calls {1516: 1, -1: 1, 453: 1, 373: 1}->{420: 1, 589: 1, 453: 1, -1: 1} 0->0
+X 0xeab240->0x1120ad0 plan\team_plan\objective_handlers.rs 3817B->4083B jcc 102->112 | [spec·SHIFTED·최다 game-core\src\simulation.rs] imm op 0x210 0->1; imm op 0x218 0->1; imm op 0x238 0->1; imm op 0x260 0->1; imm op 0x78 1->3; calls {-1: 1}->{569: 1, -1: 1} 0->0
+X 0xeb0390->0xff26f0 plan\team_plan\objective_handlers.rs 2052B->2026B jcc 51->72 | [spec·EDITED·최다 game-core\src\simulation.rs] imm cmp 0xf 0->6; imm op 0x4 0->1; imm op 0x64 10->0; imm op 0x78 5->6; imm op 0xc88 0->1; imm op 0xe8d4a5100 6->0; vcall+ +168 0->6; vcall+ +28 0->6; vcall+ +f8 0->12; calls {83: 1}->{1151: 6, 64: 1} 0->0
+X 0xea2950->0x1115950 plan\team_plan\opportunities.rs 493B->493B jcc 10->10 | [spec·SHIFTED·최다 game-core\src\simulation.rs] imm op 0x8 3->4

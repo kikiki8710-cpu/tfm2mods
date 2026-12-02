@@ -1,0 +1,100 @@
+함수 0x1ba9f70-0x1baa0e3 371B
+1ba9f70  push r15
+1ba9f72  push r14
+1ba9f74  push r13
+1ba9f76  push r12
+1ba9f78  push rsi
+1ba9f79  push rdi
+1ba9f7a  push rbp
+1ba9f7b  push rbx
+1ba9f7c  sub rsp, 0x38
+1ba9f80  mov qword ptr [rsp + 0x28], r9
+1ba9f85  mov rdi, rdx
+1ba9f88  cmp dword ptr [rcx + 0x30], 0
+1ba9f8c  mov qword ptr [rsp + 0x30], r8
+1ba9f91  je 0x141ba9f98
+1ba9f93  xor r15d, r15d
+1ba9f96  jmp 0x141ba9fd1
+1ba9f98  movsxd rax, dword ptr [rdi + 0x468]
+1ba9f9f  test rax, rax
+1ba9fa2  je 0x141ba9fca
+1ba9fa4  add rax, 0x64
+1ba9fa8  imul rax, qword ptr [rdi + 0x678]
+1ba9fb0  shr rax, 2
+1ba9fb4  movabs rdx, 0x28f5c28f5c28f5c3
+1ba9fbe  mul rdx
+1ba9fc1  mov r15, rdx
+1ba9fc4  shr r15, 2
+1ba9fc8  jmp 0x141ba9fd1
+1ba9fca  mov r15, qword ptr [rdi + 0x678]
+1ba9fd1  mov r12, qword ptr [rsp + 0xb0]
+1ba9fd9  mov rsi, qword ptr [rsp + 0xa8]
+1ba9fe1  mov r13, qword ptr [rcx + 0x10]
+1ba9fe5  mov r14, qword ptr [rdi + 0x430]
+1ba9fec  mov rbx, qword ptr [rdi + 0x5c0]
+1ba9ff3  dec rbx
+1ba9ff6  imul rbx, qword ptr [rcx + 0x18]
+1ba9ffb  mov rax, qword ptr [rcx]
+1ba9ffe  mov rbp, qword ptr [rcx + 8]
+1baa002  mov rcx, qword ptr [rbp + 0x10]
+1baa006  dec rcx
+1baa009  and rcx, 0xfffffffffffffff0
+1baa00d  add rcx, rax
+1baa010  add rcx, 0x10
+1baa014  mov qword ptr [rsp + 0x20], rcx
+1baa019  mov rdx, rdi
+1baa01c  call qword ptr [rbp + 0x228]
+1baa022  mov rcx, rax
+1baa025  mov r8, qword ptr [rsp + 0x30]
+1baa02a  movsxd rax, dword ptr [r8 + 0x468]
+1baa031  test rax, rax
+1baa034  je 0x141baa059
+1baa036  add rax, 0x64
+1baa03a  imul rax, qword ptr [r8 + 0x678]
+1baa042  shr rax, 2
+1baa046  movabs rdx, 0x28f5c28f5c28f5c3
+1baa050  mul rdx
+1baa053  shr rdx, 2
+1baa057  jmp 0x141baa060
+1baa059  mov rdx, qword ptr [r8 + 0x678]
+1baa060  add r15, qword ptr [rsp + 0xb8]
+1baa068  add r13, r14
+1baa06b  add r13, r15
+1baa06e  add r13, rbx
+1baa071  add r13, rdx
+1baa074  add r13, rcx
+1baa077  mov rcx, qword ptr [rsp + 0x28]
+1baa07c  mov rax, rcx
+1baa07f  sub rax, rsi
+1baa082  sub rsi, rcx
+1baa085  cmovb rsi, rax
+1baa089  mov rcx, qword ptr [rsp + 0xa0]
+1baa091  mov rax, rcx
+1baa094  sub rax, r12
+1baa097  sub r12, rcx
+1baa09a  cmovb r12, rax
+1baa09e  imul rsi, rsi
+1baa0a2  imul r12, r12
+1baa0a6  add r12, rsi
+1baa0a9  mov rcx, r13
+1baa0ac  imul rcx, r13
+1baa0b0  mov al, 1
+1baa0b2  cmp r12, rcx
+1baa0b5  jbe 0x141baa0d2
+1baa0b7  mov rcx, qword ptr [rsp + 0x20]
+1baa0bc  mov rdx, rdi
+1baa0bf  call qword ptr [rbp + 0x220]
+1baa0c5  add rax, r13
+1baa0c8  imul rax, rax
+1baa0cc  cmp r12, rax
+1baa0cf  setbe al
+1baa0d2  add rsp, 0x38
+1baa0d6  pop rbx
+1baa0d7  pop rbp
+1baa0d8  pop rdi
+1baa0d9  pop rsi
+1baa0da  pop r12
+1baa0dc  pop r13
+1baa0de  pop r14
+1baa0e0  pop r15
+1baa0e2  ret 

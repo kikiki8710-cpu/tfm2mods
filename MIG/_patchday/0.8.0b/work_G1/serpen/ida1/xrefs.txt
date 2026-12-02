@@ -1,0 +1,15 @@
+## xrefs_to 0x260d6d0
+  from 0xe86a2a  func 0xe868f0  type 17
+  from 0x23fdb94  func 0x23fd640  type 17
+  from 0x5ad30e8  func -  type 1
+  from 0x6027164  func -  type 1
+## xrefs_to 0xe868f0
+  from 0xeb89c7  func 0xeab780  type 17
+  from 0x57b03e0  func -  type 1
+  from 0x5f67d04  func -  type 1
+## xrefs_to 0x23fd640
+  from 0x24217d0  func 0x24217d0  type 19
+  from 0x487e970  func -  type 1
+  from 0x487e978  func -  type 1
+  from 0x5a79dbc  func -  type 1
+  from 0x6014858  func -  type 1

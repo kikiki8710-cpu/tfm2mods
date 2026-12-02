@@ -210,16 +210,16 @@ const DEFAULT_EXE: &str = r"C:\Program Files (x86)\Steam\steamapps\common\Teamfi
 const EXPECT_SIZE: u64 = 94_511_104; // 0.7.4
 
 // ── 0.7.4 RVA (re\syms_0.7.4.json) ──
-const SIMVT_HOST: usize = 0x4385b90;
-const FIELD_VISIT_LEAF: usize = 0x3503580;
-const SAVE_DECODE: usize = 0x137b580; // save_container__decode
-const DB_DECODE: usize = 0x1380490; // Database__decode_from_bytes
-// ── Database(0x180d0) 오프셋 ──
-const DB_SIZE: usize = 0x180d0;
-const DB_REPLAYS: usize = 0x17b30; // LinkedHashMap: +0x18 items · +0x20 head 센티넬
+const SIMVT_HOST: usize = 0x499c078;
+const FIELD_VISIT_LEAF: usize = 0x3a41840;
+const SAVE_DECODE: usize = 0x14ba0b0; // save_container__decode
+const DB_DECODE: usize = 0x14c0be0; // Database__decode_from_bytes
+// ── Database 오프셋 (0.8.0b: 크기 0x180d0→0x19ac8 = 신 DB_DECODE 끝 블록 0xff04+0x9bc4) ──
+const DB_SIZE: usize = 0x19ac8;
+const DB_REPLAYS: usize = 0x19468; // 0.8.0b(구 0x17b30) LinkedHashMap: +0x18 items · +0x20 head 센티넬
 // ── MatchReplayData 오프셋 (02 §3) / 노드 ──
-const NODE_PREV: usize = 0x330;
-const NODE_KEY: usize = 0x338;
+const NODE_PREV: usize = 0x360; // 0.8.0b 노드 0x340→0x370(삽입 함수 구 0xd453f0 ↔ 신 0xdc8210)
+const NODE_KEY: usize = 0x368;
 
 type FieldVisit = unsafe extern "win64" fn(out: *mut [u8; 16], s: *const u8, len: usize) -> *mut [u8; 16];
 type SaveDecode = unsafe extern "win64" fn(out: *mut [u64; 4], data: *const u8, len: usize, label: *const u8, label_len: usize) -> *mut [u64; 4];
@@ -272,7 +272,7 @@ fn run(save: Option<String>, exe: String) -> bool {
     // ② 함수표
     let sz: u64 = unsafe { rd(base + SIMVT_HOST) };
     let tick = unsafe { rd::<usize>(base + SIMVT_HOST + 8) }.wrapping_sub(base);
-    let ok2 = sz == 720 && tick == 0x35119f0;
+    let ok2 = sz == 720 && tick == 0x3a0b850;
     println!("{} ② SimVtableV1_host size={sz} tick 슬롯=+0x{tick:x}", if ok2 { "OK" } else { "FAIL" });
     // ③ leaf
     let f: FieldVisit = unsafe { std::mem::transmute(base + FIELD_VISIT_LEAF) };
@@ -362,18 +362,18 @@ fn run(save: Option<String>, exe: String) -> bool {
     let mut shown = 0usize;
     while n != head && count < 1_000_000 {
         count += 1;
-        let is_brief: u8 = unsafe { rd(n + 0x321) };
+        let is_brief: u8 = unsafe { rd(n + 0x351) };
         if is_brief != 0 { brief += 1; }
         if shown < 3 || (shown < 6 && is_brief == 0) {
             shown += 1;
             unsafe {
                 let id: usize = rd(n + NODE_KEY);
-                let rid: usize = rd(n + 0x2f8);
-                let seed: u64 = rd(n + 0x310);
-                let tick: usize = rd(n + 0x318);
-                let win: u8 = rd(n + 0x320);
-                let bt: usize = rd(n + 0x300);
-                let rt: usize = rd(n + 0x308);
+                let rid: usize = rd(n + 0x328);
+                let seed: u64 = rd(n + 0x340);
+                let tick: usize = rd(n + 0x348);
+                let win: u8 = rd(n + 0x350);
+                let bt: usize = rd(n + 0x330);
+                let rt: usize = rd(n + 0x338);
                 let blen: usize = rd(n + 0x40);
                 let rlen: usize = rd(n + 0x58);
                 let ver = rstr(n + 0x60);
@@ -444,13 +444,13 @@ fn run(save: Option<String>, exe: String) -> bool {
     // LAB_ADD="경로|경로" : .data_champion 을 게임 파서로 읽어 항목 추가 · LAB_REPLACE=1 : 같은 이름 항목을 새 정의로 통째 교체 · LAB_PATCH=1 : 행동 패치 채움
     unsafe {
         let sheets = || -> Vec<(String, usize)> {
-            let mut v = vec![("live".to_string(), db + 0x9308)];
-            let pp = db + 0x17cb0;
+            let mut v = vec![("live".to_string(), db + 0x9738)];
+            let pp = db + 0x195e8;
             let (ctrl, mask): (usize, usize) = (rd(pp), rd(pp + 8));
-            if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { let b = ctrl - (i + 1) * 0x9030; v.push((rstr(b), b + 0x18 + 0x1538)); } } }
+            if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { let b = ctrl - (i + 1) * 0x9070; v.push((rstr(b), b + 0x18 + 0x1578)); } } }
             v
         };
-        let find = |ci: usize, id: &str| -> usize { let (ptr, len): (usize, usize) = (rd(ci + 8), rd(ci + 16)); for i in 0..len { let e = ptr + i * 0xb38; if rstr(e + 0x10) == id { return e; } } 0 };
+        let find = |ci: usize, id: &str| -> usize { let (ptr, len): (usize, usize) = (rd(ci + 8), rd(ci + 16)); for i in 0..len { let e = ptr + i * 0xf38; if rstr(e + 0x10) == id { return e; } } 0 };
         let zalloc = |n: usize| std::alloc::alloc_zeroed(std::alloc::Layout::from_size_align(n, 16).unwrap()) as usize;
         let halloc = |n: usize| { #[link(name = "kernel32")] extern "system" { fn GetProcessHeap() -> usize; fn HeapAlloc(h: usize, f: u32, n: usize) -> usize; } HeapAlloc(GetProcessHeap(), 8, n) };
         if let Ok(list) = std::env::var("LAB_ADD") {
@@ -458,9 +458,9 @@ fn run(save: Option<String>, exe: String) -> bool {
             for path in list.split('|') {
                 let mut raw = std::fs::read(path).expect("read data_champion");
                 if raw.starts_with(&[0xef, 0xbb, 0xbf]) { raw.drain(..3); }
-                let out = zalloc(0x9f0);
+                let out = zalloc(0xe00);
                 let sr: [usize; 3] = [raw.as_ptr() as usize, raw.len(), 0];
-                let parse: unsafe extern "system" fn(usize, usize) -> usize = std::mem::transmute(base + 0x3ce990);
+                let parse: unsafe extern "system" fn(usize, usize) -> usize = std::mem::transmute(base + 0x3e78a0);
                 parse(out, sr.as_ptr() as usize);
                 if rd::<i64>(out) == -1 {
                     let eb: usize = rd(out + 8);
@@ -469,27 +469,27 @@ fn run(save: Option<String>, exe: String) -> bool {
                     continue;
                 }
                 let id = rstr(out + 0x10);
-                let arc = halloc(0xa00);
+                let arc = halloc(0xe10);
                 *(arc as *mut usize) = 1 << 20; *((arc + 8) as *mut usize) = 1; // strong 넉넉히 = 해제 안 됨
-                std::ptr::copy_nonoverlapping(out as *const u8, (arc + 0x10) as *mut u8, 0x9f0);
-                let d = arc + 0x10; let vt = base + 0x42440d0;
-                let conv: unsafe extern "system" fn(usize, usize, usize, usize) -> usize = std::mem::transmute(base + 0x1dd65d0);
-                let fill: unsafe extern "system" fn(usize, usize) = std::mem::transmute(base + 0x1dd7720);
-                let grow: unsafe extern "system" fn(usize) = std::mem::transmute(base + 0x3fb4a20);
-                let push = |ci: usize| { let tmp = zalloc(0xb38); conv(tmp, d, arc, vt);
+                std::ptr::copy_nonoverlapping(out as *const u8, (arc + 0x10) as *mut u8, 0xe00);
+                let d = arc + 0x10; let vt = base + 0x4810358;
+                let conv: unsafe extern "system" fn(usize, usize, usize, usize) -> usize = std::mem::transmute(base + 0x1ebb000);
+                let fill: unsafe extern "system" fn(usize, usize) = std::mem::transmute(base + 0x1ebc150);
+                let grow: unsafe extern "system" fn(usize) = std::mem::transmute(base + 0x44c87f0);
+                let push = |ci: usize| { let tmp = zalloc(0xf38); conv(tmp, d, arc, vt);
                     let (cap, len): (usize, usize) = (rd(ci), rd(ci + 16)); if cap == len { grow(ci); }
-                    std::ptr::copy_nonoverlapping(tmp as *const u8, (rd::<usize>(ci + 8) + len * 0xb38) as *mut u8, 0xb38); *((ci + 16) as *mut usize) = len + 1; };
+                    std::ptr::copy_nonoverlapping(tmp as *const u8, (rd::<usize>(ci + 8) + len * 0xf38) as *mut u8, 0xf38); *((ci + 16) as *mut usize) = len + 1; };
                 for (tag, ci) in sheets() {
                     if !replace && tag != "live" { continue; }
                     let e = find(ci, &id);
-                    let act = if e == 0 { push(ci); "push" } else if replace { let tmp = zalloc(0xb38); conv(tmp, d, arc, vt); std::ptr::copy_nonoverlapping(tmp as *const u8, e as *mut u8, 0xb38); "replace" }
-                        else { fill(e, d); if rd::<u8>(e + 0xb34) == 0 { *((e + 0x9a0) as *mut usize) = arc; *((e + 0x9a8) as *mut usize) = vt; } "fill" };
+                    let act = if e == 0 { push(ci); "push" } else if replace { let tmp = zalloc(0xf38); conv(tmp, d, arc, vt); std::ptr::copy_nonoverlapping(tmp as *const u8, e as *mut u8, 0xf38); "replace" }
+                        else { fill(e, d); if rd::<u8>(e + 0xf34) == 0 { *((e + 0xda0) as *mut usize) = arc; *((e + 0xda8) as *mut usize) = vt; } "fill" };
                     let f = find(ci, &id);
-                    let (a, v) = sim::call3_ret2(base + 0x1dc1a30, ci, id.as_ptr() as usize, id.len());
-                    println!("ADD {id:?} {tag}: {act} len={} +9a0={} 조회={} vt=+0x{:x}", rd::<usize>(ci + 16), rd::<usize>(f + 0x9a0) != 0, a != 0, v.wrapping_sub(base));
+                    let (a, v) = sim::call3_ret2(base + 0x1ea60a0, ci, id.as_ptr() as usize, id.len());
+                    println!("ADD {id:?} {tag}: {act} len={} +da0={} 조회={} vt=+0x{:x}", rd::<usize>(ci + 16), rd::<usize>(f + 0xda0) != 0, a != 0, v.wrapping_sub(base));
                 }
                 if !replace {
-                    let past: unsafe extern "system" fn(usize, usize) = std::mem::transmute(base + 0x13b5280);
+                    let past: unsafe extern "system" fn(usize, usize) = std::mem::transmute(base + 0x14f7f60);
                     past(db, d);
                     let n = sheets().iter().filter(|(t, ci)| t != "live" && find(*ci, &id) != 0).count();
                     println!("ADD {id:?} 과거 버전 시트 {n}개에 존재");
@@ -497,13 +497,13 @@ fn run(save: Option<String>, exe: String) -> bool {
             }
         }
         if std::env::var("LAB_PATCH").is_ok() {
-            let pm = db + 0x17c80;
+            let pm = db + 0x195b8;
             println!("PATCH 현행 맵 items={}", rd::<usize>(pm + 0x18));
-            let f1: unsafe extern "system" fn(usize, usize) = std::mem::transmute(base + 0x1dd57b0);
-            let f2: unsafe extern "system" fn(usize, usize) = std::mem::transmute(base + 0x13dbf30);
-            f1(db + 0x9308, pm); f2(db + 0x17cb0, pm);
+            let f1: unsafe extern "system" fn(usize, usize) = std::mem::transmute(base + 0x1eb9e20);
+            let f2: unsafe extern "system" fn(usize, usize) = std::mem::transmute(base + 0x151f400);
+            f1(db + 0x9738, pm); f2(db + 0x195e8, pm);
             for (tag, ci) in sheets() { let (ptr, len): (usize, usize) = (rd(ci + 8), rd(ci + 16));
-                let n = (0..len).filter(|i| rd::<usize>(ptr + i * 0xb38 + 0x9b0) != 0).count();
+                let n = (0..len).filter(|i| rd::<usize>(ptr + i * 0xf38 + 0xdb0) != 0).count();
                 println!("PATCH {tag}: 항목 {len} 중 +9b0 채움 {n}"); }
         }
     }
@@ -512,29 +512,29 @@ fn run(save: Option<String>, exe: String) -> bool {
             let show = |tag: &str, ci: usize| {
                 let (cap, ptr, len): (usize, usize, usize) = (rd(ci), rd(ci + 8), rd(ci + 16));
                 println!("MODCHAMP {tag} cap={cap} len={len}");
-                if len < 4096 { for i in 0..len { let e = ptr + i * 0xb38;
-                    println!("   [{i}] id={:?} +0={} +8={:x} +9a0={:x} +9b0={:x}", rstr(e + 0x10), rd::<u64>(e), rd::<u64>(e + 8), rd::<u64>(e + 0x9a0), rd::<u64>(e + 0x9b0));
+                if len < 4096 { for i in 0..len { let e = ptr + i * 0xf38;
+                    println!("   [{i}] id={:?} +0={} +8={:x} +da0={:x} +db0={:x}", rstr(e + 0x10), rd::<u64>(e), rd::<u64>(e + 8), rd::<u64>(e + 0xda0), rd::<u64>(e + 0xdb0));
                     if tag == "live" { let id = rstr(e + 0x10);
-                        let (arc, vt) = sim::call3_ret2(base + 0x1dc1a30, ci, id.as_ptr() as usize, id.len());
+                        let (arc, vt) = sim::call3_ret2(base + 0x1ea60a0, ci, id.as_ptr() as usize, id.len());
                         println!("   LOOKUP {id:?} {} vt=+0x{:x}", if arc == 0 { "NULL" } else { "FOUND" }, vt.wrapping_sub(base)); } } }
             };
-            show("live", db + 0x9308);
-            let pp = db + 0x17cb0;
+            show("live", db + 0x9738);
+            let pp = db + 0x195e8;
             let (ctrl, mask): (usize, usize) = (rd(pp), rd(pp + 8));
-            if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { let b = ctrl - (i + 1) * 0x9030; show(&rstr(b), b + 0x18 + 0x1538); } } }
+            if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { let b = ctrl - (i + 1) * 0x9070; show(&rstr(b), b + 0x18 + 0x1578); } } }
         }
     }
     // LAB_VERS=1 → pre_patch_data 키 목록 + 리플레이 버전 문자열 분포
     if std::env::var("LAB_VERS").is_ok() {
         unsafe {
-            let pp = db + 0x17cb0;
+            let pp = db + 0x195e8;
             let (ctrl, mask, items): (usize, usize, usize) = (rd(pp), rd(pp + 8), rd(pp + 0x18));
             let mut keys = Vec::new();
-            if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { keys.push(rstr(ctrl - (i + 1) * 0x9030)); } } }
+            if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { keys.push(rstr(ctrl - (i + 1) * 0x9070)); } } }
             println!("VERS pre_patch_data items={items} 키={keys:?}");
             let mut hist: std::collections::BTreeMap<String, (usize, usize)> = Default::default();
             let mut m: usize = rd(head + NODE_PREV);
-            while m != head { let e = hist.entry(rstr(m + 0x60)).or_default(); if rd::<u8>(m + 0x321) == 0 { e.0 += 1 } else { e.1 += 1 }; m = rd(m + NODE_PREV); }
+            while m != head { let e = hist.entry(rstr(m + 0x60)).or_default(); if rd::<u8>(m + 0x351) == 0 { e.0 += 1 } else { e.1 += 1 }; m = rd(m + NODE_PREV); }
             for (v, (full, brief)) in hist { println!("VERS 리플레이 version={v:?} 재생가능 {full} · 요약 {brief}"); }
         }
     }
@@ -548,8 +548,8 @@ fn run(save: Option<String>, exe: String) -> bool {
             let mut m: usize = rd(head + NODE_PREV);
             let mut ticks: Vec<usize> = Vec::new();
             while m != head {
-                if rd::<u8>(m + 0x321) == 0 {
-                    let tick: usize = rd(m + 0x318);
+                if rd::<u8>(m + 0x351) == 0 {
+                    let tick: usize = rd(m + 0x348);
                     ticks.push(tick);
                     for vec_off in [0x30usize, 0x48] {
                         let ptr: usize = rd(m + vec_off + 8);
@@ -582,7 +582,7 @@ fn run(save: Option<String>, exe: String) -> bool {
         let mut m: usize = unsafe { rd(head + NODE_PREV) };
         while m != head {
             unsafe {
-                if rd::<u8>(m + 0x321) == 0 {
+                if rd::<u8>(m + 0x351) == 0 {
                     let k = |p: usize| (0..5).map(|i| rd::<u64>(p + 0x50 + i * 8)).sum::<u64>();
                     let champs = |off: usize| -> String {
                         let ptr: usize = rd(m + off + 8); let len: usize = rd(m + off + 16);
@@ -590,8 +590,8 @@ fn run(save: Option<String>, exe: String) -> bool {
                         v.sort(); v.into_iter().map(|x| x.1).collect::<Vec<_>>().join(",")
                     };
                     println!("LIST key={} 팀 {}vs{} seed=0x{:016x} tick={} blue_win={} 킬 {}:{} | {} | {}",
-                        rd::<usize>(m + NODE_KEY), rd::<usize>(m + 0x300), rd::<usize>(m + 0x308), rd::<u64>(m + 0x310),
-                        rd::<usize>(m + 0x318), rd::<u8>(m + 0x320), k(m + 0xa8), k(m + 0x1a0), champs(0x30), champs(0x48));
+                        rd::<usize>(m + NODE_KEY), rd::<usize>(m + 0x330), rd::<usize>(m + 0x338), rd::<u64>(m + 0x340),
+                        rd::<usize>(m + 0x348), rd::<u8>(m + 0x350), k(m + 0xd8), k(m + 0x1d0), champs(0x30), champs(0x48));
                 }
                 m = rd(m + NODE_PREV);
             }
@@ -606,7 +606,7 @@ fn run(save: Option<String>, exe: String) -> bool {
     let mut done = 0usize;
     let mut agree = 0usize;
     while n != head && done < sim_n {
-        let brief: u8 = unsafe { rd(n + 0x321) };
+        let brief: u8 = unsafe { rd(n + 0x351) };
         // LAB_KEYS=1769,1770 → 그 키만
         let keys: Option<Vec<usize>> = std::env::var("LAB_KEYS").ok().map(|s| s.split(',').filter_map(|x| x.trim().parse().ok()).collect());
         let key_ok = keys.as_ref().map_or(true, |ks| ks.contains(&unsafe { rd::<usize>(n + NODE_KEY) }));
@@ -614,15 +614,15 @@ fn run(save: Option<String>, exe: String) -> bool {
             done += 1;
             unsafe {
                 let key: usize = rd(n + NODE_KEY);
-                let rec_tick: usize = rd(n + 0x318);
-                let rec_win: u8 = rd(n + 0x320);
+                let rec_tick: usize = rd(n + 0x348);
+                let rec_win: u8 = rd(n + 0x350);
                 // MatchTeamPerformance(0xf8) 추정 배치: kills[5] @+0x50 · total_kills @+0xd0 — kills 합으로 자가검증
                 let perf = |p: usize| -> (u64, u64) {
                     let s: u64 = (0..5).map(|i| rd::<u64>(p + 0x50 + i * 8)).sum();
                     (s, rd::<u64>(p + 0xd0))
                 };
-                let (bk_sum, bk) = perf(n + 0xa8);
-                let (rk_sum, rk) = perf(n + 0x1a0);
+                let (bk_sum, bk) = perf(n + 0xd8);
+                let (rk_sum, rk) = perf(n + 0x1d0);
                 println!("  ⑦ 리플레이 key={key} 기록: game_tick={rec_tick} blue_win={rec_win} 킬 {bk}:{rk} (kills 배열 합 {bk_sum}:{rk_sum} {})",
                     if bk_sum == bk && rk_sum == rk { "배치 확인" } else { "⚠배치 불일치" });
                 let repeat: usize = std::env::var("LAB_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(1);

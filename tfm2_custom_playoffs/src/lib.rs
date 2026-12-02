@@ -291,7 +291,8 @@ impl StableServerExtension for Server {
 fn init(host: &StableHost) -> StableMod {
     let mut module = StableMod::new(MOD_ID);
     let version = host.game_version();
-    if (version.major, version.minor, version.patch) == (0, 7, 4) {
+    // ★0.8.0b(2026-12-03): 게임 버전 게이트 (0,7,4) → (0,8,0) — 0.8.0b 마이그 때 native.rs 만 재핀하고 이 줄을 놓쳐 기능 전체가 꺼졌다(deploy-verify FAIL)
+    if (version.major, version.minor, version.patch) == (0, 8, 0) {
         let bridge = Arc::new(Mutex::new(Bridge::default()));
         module.set_extension(ui::Editor::new(bridge.clone()));
         module.set_server_extension(Server(bridge));

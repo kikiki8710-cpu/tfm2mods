@@ -1,28 +1,28 @@
 use mod_api_stable::{ClientCtxV1, ServerCtxV1, StableClient, StableServerCtx, UiVtableV1};
 use std::{ffi::c_void, mem, ptr};
 
-const MATCH_GET: usize = 0x354c100;
-const MATCH_SET: usize = 0x354ccc0;
-const MATCH_LOOKUP: usize = 0x86ae90;
-const MATCH_INSERT: usize = 0x13d9a20;
+const MATCH_GET: usize = 0x3a936c0;
+const MATCH_SET: usize = 0x3a94280;
+const MATCH_LOOKUP: usize = 0xa5bd80;
+const MATCH_INSERT: usize = 0x151ce90;
 const ADD_DAYS: usize = 0x54f20;
-const MATCH_TABLE: usize = 0x17af8;
-const MATCH_ID: usize = 0x17b28;
-const GAME_DATE: usize = 0x180c0;
-const IMAGE_STAMP: u32 = 0x6b065ac0;
-const IMAGE_SIZE: u32 = 0x5a31000;
-const YEAR_LIST: usize = 0x17bf8;
-const CUP_DRAW_CALL: usize = 0x131e571;
-const CUP_DRAW: usize = 0x17befc0;
-const STOCK_CUP_CALL: [u8; 5] = [0xe8, 0x4a, 0x0a, 0x4a, 0x00];
-const UI_FIND: usize = 0x1e42f0;
-const DROPDOWN_SET: usize = 0x217080;
-const UI_VTABLE: usize = 0x43734b8;
-const UI_STATE_GET: usize = 0x34a0490;
+const MATCH_TABLE: usize = 0x19430; // 0.8.0b(0.7.4=0x17af8 · MATCH_INSERT `lea rax,[rsi+0x19430]`)
+const MATCH_ID: usize = 0x19460; // 0.8.0b(0.7.4=0x17b28 · MATCH_INSERT `inc qword [rsi+0x19460]`)
+const GAME_DATE: usize = 0x19ab8; // 0.8.0b(0.7.4=0x180c0 · disp 쌍 243표 · 0x1748dc0 `mov r15d,[r12+0x19ab8]`)
+const IMAGE_STAMP: u32 = 0x6b0f74cf; // 0.8.0b PE TimeDateStamp(0.7.4=0x6b065ac0)
+const IMAGE_SIZE: u32 = 0x6149000; // 0.8.0b SizeOfImage(0.7.4=0x5a31000)
+const YEAR_LIST: usize = 0x19530; // 0.8.0b(0.7.4=0x17bf8 · 0x1748dc0 `mov rax,[r12+0x19530]; mov r8,[rax+0x48]` 노드 꼴 동일)
+const CUP_DRAW_CALL: usize = 0x1454551;
+const CUP_DRAW: usize = 0x1b24070;
+const STOCK_CUP_CALL: [u8; 5] = [0xe8, 0x1a, 0xfb, 0x6c, 0x00]; // 0.8.0b call 0x1b24070 @0x1454551 (0.7.4 = e8 4a 0a 4a 00)
+const UI_FIND: usize = 0x1c4310;
+const DROPDOWN_SET: usize = 0x2191d0;
+const UI_VTABLE: usize = 0x49a4d60;
+const UI_STATE_GET: usize = 0x3a60cd0;
 // Database.international_seed_cache: Vec<InternationalSeedCacheEntry> {cap, ptr, len}.
 // Entry 0x58B = cm/ce/cw Vec<SeedSlotEntry>{cap, ptr, len} @0/0x18/0x30, year @0x48, season u8 @0x50.
 // SeedSlotEntry 24B = region_id @0, slots @8, rating i32 @0x10 (RE 2026-12-02 · 0.7.4).
-const SEED_CACHE: usize = 0x169a0;
+const SEED_CACHE: usize = 0x16e50; // 0.8.0b(0.7.4=0x169a0 · 0x1b2b900 `mov rdi,[rsi+0x16e58]; imul rdx,rdx,0x58` 엔트리 0x58·year@0x48·season@0x50 동일)
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -217,7 +217,7 @@ impl Game {
             || u32_at(base + header + 8) != Some(IMAGE_STAMP)
             || u32_at(base + header + 80) != Some(IMAGE_SIZE)
             || read::<24>(base + MATCH_INSERT)
-                != Some([0x56,0x57,0x53,0x48,0x81,0xec,0x60,0x01,0,0,0x48,0x89,0xce,0x80,0xb9,0x3a,0x07,0,0,0x02,0x75,0x1e,0x80,0xba])
+                != Some([0x56,0x57,0x53,0x48,0x81,0xec,0x60,0x01,0,0,0x48,0x89,0xce,0x80,0xb9,0x3b,0x07,0,0,0x02,0x75,0x1e,0x80,0xba]) // 0.8.0b: cmp byte [rcx+0x73b],2 (GameModeKind 0x73a→0x73b)
             || read::<16>(base + ADD_DAYS)
                 != Some([0x56,0x57,0x55,0x53,0x48,0x83,0xec,0x28,0x41,0x89,0xca,0x41,0xc1,0xea,0x04,0x41])
             || read::<16>(base + MATCH_LOOKUP)

@@ -26,7 +26,7 @@
 - `super_minion` = 1, `super_attack_pct` = 150, `super_hp_pct` = 300, `super_defence` = 40, `super_magic_resist` = 40
 
 ## 참고
-- 게임 0.7.4 전용. 다른 버전에서는 게임이 모드를 자동으로 끈다.
+- 게임 0.8.0 전용. 다른 버전에서는 게임이 모드를 자동으로 끈다.
 - 5대5 경기만 바뀐다. 2대2, 3대3, 튜토리얼은 원래대로.
 - 원소 서펜트 모드(Elemental & Elder Serpen)와 같이 켜도 된다.
 - dll 모드라 윈도우에서만 된다.

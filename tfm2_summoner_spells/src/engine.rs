@@ -145,8 +145,8 @@ fn slot_ok(a: &P, k: usize, b: &P) -> bool {
 fn slot_ok_raw(a: &P, k: usize, b: &P) -> bool {
     let base = crate::hooks::GAME_BASE.load(std::sync::atomic::Ordering::Relaxed);
     if base == 0 || a.ep == 0 || b.ep == 0 { return false; }
-    let f: unsafe extern "win64" fn(usize, usize, usize) -> u8 = unsafe { std::mem::transmute(base + 0x1b68e60) };
-    unsafe { f(a.ep + 0x488 + k * 0x38 + 0x28, a.ep, b.ep) & 1 != 0 }
+    let f: unsafe extern "win64" fn(usize, usize, usize) -> u8 = unsafe { std::mem::transmute(base + 0x17f1750) };
+    unsafe { f(a.ep + 0x500 + k * 0x38 + 0x28, a.ep, b.ep) & 1 != 0 }
 }
 /// 막힘 지도로 그 좌표가 지나갈 수 있는 칸인가(칸 = min(좌표 ÷ 32000, 29)) — 지도 = LAB_MAP 파일(900자 0/1)
 /// 12-01: 거리표 입구 f25c30 의 rcx(지도 구조체 +0x78)를 훅으로 잡아 세 경기에서 같음(벽 90칸)을 확인하고 파일로 둠. 월드에서 고정 포인터는 못 찾음
@@ -158,15 +158,15 @@ fn walkable(g: &[u8], x: i64, y: i64) -> bool {
 }
 fn load_map() -> Vec<u8> { crate::hooks::mod_file("map.txt").and_then(|p| std::fs::read_to_string(p).ok()).map(|t| t.trim().bytes().map(|b| (b == b'1') as u8).collect()).filter(|v: &Vec<u8>| v.len() == 900).unwrap_or_default() }
 /// 몸집 = +0x678 × (100 + radius_mult +0x468) / 100 (+0x468 == 0 이면 +0x678) — 명세 1045170
-fn radius(tw: bool, ep: usize) -> i64 { let r0 = re(tw, ep + 0x678) as i64; let m = re(tw, ep + 0x468) as u32 as i32 as i64; if m == 0 { r0 } else { r0 * (100 + m) / 100 } }
+fn radius(tw: bool, ep: usize) -> i64 { let r0 = re(tw, ep + 0x708) as i64; let m = re(tw, ep + 0x4e0) as u32 as i32 as i64; if m == 0 { r0 } else { r0 * (100 + m) / 100 } }
 /// 칸 k(0 평타 · 1 스킬1 · 2 스킬2 · 3 궁)로 대상에게 닿는 거리 — 명세 1045170/1088170 의 식에서 칸 함수 두 항(vt+0x228·vt+0x220)만 뺀 근사
 /// = range(+0x10) + growth(+0x18)×(레벨−1) + 사거리 버프(+0x430) + 대상 몸집 + (대상 지정형(casting 0)이면) 시전자 몸집
 fn slot_reach(a: &P, k: usize, b: &P) -> Option<i64> {
     if a.ep == 0 || b.ep == 0 { return None; }
-    let base = a.ep + 0x488 + k * 0x38;
+    let base = a.ep + 0x500 + k * 0x38;
     let casting = re(a.tw, base + 0x30) as u32;
     if casting == u32::MAX || (k == 2 && a.lv < 3) || (k == 3 && a.lv < 5) { return None; }
-    Some(re(a.tw, base + 0x10) as i64 + re(a.tw, base + 0x18) as i64 * (a.lv - 1) + re(a.tw, a.ep + 0x430) as i64 + radius(b.tw, b.ep) + if casting == 0 { radius(a.tw, a.ep) } else { 0 })
+    Some(re(a.tw, base + 0x10) as i64 + re(a.tw, base + 0x18) as i64 * (a.lv - 1) + re(a.tw, a.ep + 0x4a8) as i64 + radius(b.tw, b.ep) + if casting == 0 { radius(a.tw, a.ep) } else { 0 })
 }
 /// a 가 b 에게 「곧(1초 안) 쓸 수 있는」 칸으로 닿는 최대 거리 — 준비 기준 = 명세 ef5810/1057bf0(남은 쿨 ≤ TPS, 평타는 늘)
 /// 디버그: reach 가 고른 칸 번호
@@ -193,7 +193,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         let (hp, mx) = if e != 0 { sm.hp(e).unwrap_or((0, 1)) } else { (0, 1) };
         let ep = crate::hooks::ent(k);
         P { h: *h, e, team: eng.teams.get(k).copied().unwrap_or_else(|| sm.team_of(*h)), x: x as i64, y: y as i64, hp: hp as i64, mx: (mx as i64).max(1), alive: e != 0 && sm.alive(e) && hp > 0,
-            ep, lv: if ep != 0 { (rf(ep + 0x5c0) as i64).clamp(1, 60) } else { 1 }, cd: sm.cds(*h).unwrap_or([0; 4]), ms: if ep != 0 { rf(ep + 0x638) as i64 } else { 0 }, ix: k, tw: false }
+            ep, lv: if ep != 0 { (rf(ep + 0x648) as i64).clamp(1, 60) } else { 1 }, cd: sm.cds(*h).unwrap_or([0; 4]), ms: if ep != 0 { rf(ep + 0x6c0) as i64 } else { 0 }, ix: k, tw: false }
     }).collect();
     t0 = pf(0, t0);
     // 사거리 재현 대조: 같은 틱에 AI 가 1082a90 으로 낸 값과 내 식(쿨 무시 · 칸 있음만) — 12-02: LAB_SPELLDBG 일 때만
@@ -208,7 +208,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
     let st = &st[..];
     if t >= eng.tw_at { eng.tw_at = t + 30; eng.tw = sm.towers().into_iter().filter(|t| t.2).map(|(h, team, _)| { let ep = sm.ent_ptr(h); let (x, y) = sm.pos(h).unwrap_or((0, 0));
         // 12-02 가볍게: 지금 막 살아 있는 개체 표에서 받은 포인터라 직접 읽기(뒤의 flash_to 에서 다시 읽을 땐 그사이 부서졌을 수 있어 안전 읽기 유지)
-        P { h, e: h, team, x: x as i64, y: y as i64, hp: 1, mx: 1, alive: true, ep, lv: if ep != 0 { (rf(ep + 0x5c0) as i64).clamp(1, 60) } else { 1 }, cd: [0; 4], ms: 0, ix: usize::MAX, tw: true } }).collect(); }
+        P { h, e: h, team, x: x as i64, y: y as i64, hp: 1, mx: 1, alive: true, ep, lv: if ep != 0 { (rf(ep + 0x648) as i64).clamp(1, 60) } else { 1 }, cd: [0; 4], ms: 0, ix: usize::MAX, tw: true } }).collect(); }
     for i in 0..n { eng.phist[i][t % 64] = (st[i].x, st[i].y); }
     // 점멸 확인(12-01): 1틱·30틱 뒤 실제 위치
     let mut keepf = vec![];
@@ -325,21 +325,21 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         if i >= n || !st[i].alive { continue; }
         match rva {
             // 탈출 중 맞을 피해 합(v0) ≥ HP(v1): 이대로 걸어 나가면 죽는다고 AI 가 본 순간 → 버틸 만큼만 막을 수 있으면 방어막·회복, 아니면 점멸·유체화
-            0x10365d0 => {
+            0x117a580 => {
                 let (sum, hp, mx) = (v[0], v[1].max(1), v[2].max(1));
                 if !cf.lethal_on { continue; }
                 if hp * 100 >= mx * cf.lethal_min_hp { save(eng, sm, st, i, sum - hp, t, out, "escape_lethal", true); }
                 exhaust_for(eng, sm, st, i, t, out, "ally_escape_lethal");
             }
             // 그냥 도망(RunAway): HP 35% 미만이고 적이 3.5칸 안이면 점멸, 아니면 유체화
-            0xe76400 => {
+            0xfdff00 => {
                 if !cf.runaway_on { continue; }
                 let close = near(st, i, cf.runaway_enemy_range);
                 if st[i].hp * 100 < st[i].mx * cf.runaway_hp_below && close && eng.ready(i, Sp::Flash, t) && flash(eng, sm, st, i, t, false, out) {}
                 else if eng.ready(i, Sp::Ghost, t) && close { ghost(eng, sm, st, i, i, t, out, "runaway"); }
             }
             // 도망치는 적(v1)을 못 따라잡음: 점화(대상 HP 35% 이하) → 유체화(40% 미만) → 점멸(15% 미만)
-            0x116b920 => {
+            0x1222580 => {
                 if !cf.chase_on { continue; }
                 let j = v[1]; if j < 0 || j as usize >= n { continue; } let j = j as usize; if !st[j].alive { continue; }
                 let dist2 = d2(&st[i], &st[j]);
@@ -352,7 +352,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
                 }
             }
             // AI 가 「지금 싸움을 걸면 잡을 만한 적」(v1 = 대상 id)으로 골랐을 때: 대상 HP 50% 이하·6칸 안이면 점화(싸움 확정 시점)
-            0xf26450 => {
+            0x118ccb0 => {
                 // 12-01(사용자): 잡을 만한 적은 적 챔피언만. AI 가 챔피언이 아닌 대상을 새로 고르면 그 전 기억을 지운다(낡은 기억으로 점멸한 10607틱 사례)
                 let id = v[1]; let Some(j) = (0..n).find(|&j| st[j].e != 0 && (st[j].e as i64 - 1 == id)) else { eng.unmapped += 1; eng.commit[i] = (usize::MAX, 0); continue };
                 if st[j].team == st[i].team || !st[j].alive { eng.commit[i] = (usize::MAX, 0); continue; }

@@ -1,13 +1,13 @@
 {
  "mod": "tfm2_custom_playoffs",
- "game_ver": "0.7.4",
+ "game_ver": "0.8.0b",
  "fns": {
   "0x54f20": {
    "name": "ADD_DAYS",
    "size": 453,
    "offs": {}
   },
-  "0x1e42f0": {
+  "0x1c4310": {
    "name": "UI_FIND",
    "size": 150,
    "offs": {
@@ -16,7 +16,7 @@
     "0x10": 2
    }
   },
-  "0x217080": {
+  "0x2191d0": {
    "name": "DROPDOWN_SET",
    "size": 315,
    "offs": {
@@ -30,20 +30,20 @@
     "0x10": 2
    }
   },
-  "0x86ae90": {
+  "0xa5bd80": {
    "name": "MATCH_LOOKUP",
    "size": 191,
    "offs": {
     "0x18": 1
    }
   },
-  "0x13d9a20": {
+  "0x151ce90": {
    "name": "MATCH_INSERT",
    "size": 275,
    "offs": {
-    "0x73a": 1,
+    "0x73b": 1,
     "0x9f": 1,
-    "0x73e": 1,
+    "0x73f": 1,
     "0x9e": 1,
     "0x70": 1,
     "0x60": 1,
@@ -56,7 +56,7 @@
     "0x98": 1
    }
   },
-  "0x17befc0": {
+  "0x1b24070": {
    "name": "CUP_DRAW",
    "size": 7779,
    "offs": {
@@ -78,14 +78,14 @@
     "0xe0": 2,
     "0xd0": 2,
     "0xc0": 2,
-    "0x73a": 3,
-    "0x73e": 3,
+    "0x73b": 3,
+    "0x73f": 3,
     "0x28": 13,
     "0x58": 1,
     "0x48": 1
    }
   },
-  "0x34a0490": {
+  "0x3a60cd0": {
    "name": "UI_STATE_GET",
    "size": 2707,
    "offs": {
@@ -106,14 +106,14 @@
     "0x1810": 1
    }
   },
-  "0x354c100": {
+  "0x3a936c0": {
    "name": "MATCH_GET",
    "size": 2921,
    "offs": {
     "0x10": 12
    }
   },
-  "0x354ccc0": {
+  "0x3a94280": {
    "name": "MATCH_SET",
    "size": 4552,
    "offs": {

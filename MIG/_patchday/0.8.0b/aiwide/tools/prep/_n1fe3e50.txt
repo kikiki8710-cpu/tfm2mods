@@ -1,0 +1,138 @@
+함수 0x1fe3e50-0x1fe4070 544B
+1fe3e50  push r15
+1fe3e52  push r14
+1fe3e54  push r13
+1fe3e56  push r12
+1fe3e58  push rsi
+1fe3e59  push rdi
+1fe3e5a  push rbp
+1fe3e5b  push rbx
+1fe3e5c  sub rsp, 0x38
+1fe3e60  mov qword ptr [rsp + 0x28], r9
+1fe3e65  mov rdi, rdx
+1fe3e68  cmp dword ptr [rcx + 0x30], 0
+1fe3e6c  je 0x141fe3e86
+1fe3e6e  xor ebx, ebx
+1fe3e70  mov rsi, qword ptr [rdi + 0x4a8]
+1fe3e77  test rsi, rsi
+1fe3e7a  mov qword ptr [rsp + 0x30], r8
+1fe3e7f  jne 0x141fe3ecf
+1fe3e81  jmp 0x141fe3f5d
+1fe3e86  movsxd rax, dword ptr [rdi + 0x4e0]
+1fe3e8d  test rax, rax
+1fe3e90  je 0x141fe3f41
+1fe3e96  add rax, 0x64
+1fe3e9a  imul rax, qword ptr [rdi + 0x708]
+1fe3ea2  shr rax, 2
+1fe3ea6  movabs rdx, 0x28f5c28f5c28f5c3
+1fe3eb0  mul rdx
+1fe3eb3  mov rbx, rdx
+1fe3eb6  shr rbx, 2
+1fe3eba  mov rsi, qword ptr [rdi + 0x4a8]
+1fe3ec1  test rsi, rsi
+1fe3ec4  mov qword ptr [rsp + 0x30], r8
+1fe3ec9  je 0x141fe3f5d
+1fe3ecf  cmp dword ptr [rcx + 0x2c], 0
+1fe3ed3  je 0x141fe3f3a
+1fe3ed5  mov rdx, qword ptr [rdi + 0x358]
+1fe3edc  test rdx, rdx
+1fe3edf  je 0x141fe3f3a
+1fe3ee1  mov rax, qword ptr [rdi + 0x350]
+1fe3ee8  shl rdx, 5
+1fe3eec  lea r8, [rdx + rdx*8]
+1fe3ef0  xor edx, edx
+1fe3ef2  movabs r9, 0x725f6e696c626f67
+1fe3efc  jmp 0x141fe3f0c
+1fe3efe  nop 
+1fe3f00  add rdx, 0x120
+1fe3f07  cmp r8, rdx
+1fe3f0a  je 0x141fe3f3a
+1fe3f0c  cmp dword ptr [rax + rdx], 0xc
+1fe3f10  jne 0x141fe3f00
+1fe3f12  mov r10, qword ptr [rax + rdx + 4]
+1fe3f17  xor r10, r9
+1fe3f1a  mov r11d, dword ptr [rax + rdx + 0xc]
+1fe3f1f  xor r11, 0x72656469
+1fe3f26  or r11, r10
+1fe3f29  jne 0x141fe3f00
+1fe3f2b  xor r8d, r8d
+1fe3f2e  sub rsi, qword ptr [rax + rdx + 0xc8]
+1fe3f36  cmovb rsi, r8
+1fe3f3a  mov qword ptr [rsp + 0x20], rsi
+1fe3f3f  jmp 0x141fe3f66
+1fe3f41  mov rbx, qword ptr [rdi + 0x708]
+1fe3f48  mov rsi, qword ptr [rdi + 0x4a8]
+1fe3f4f  test rsi, rsi
+1fe3f52  mov qword ptr [rsp + 0x30], r8
+1fe3f57  jne 0x141fe3ecf
+1fe3f5d  mov qword ptr [rsp + 0x20], 0
+1fe3f66  mov r13, qword ptr [rsp + 0xb0]
+1fe3f6e  mov r14, qword ptr [rsp + 0xa8]
+1fe3f76  mov r12, qword ptr [rcx + 0x10]
+1fe3f7a  mov rsi, qword ptr [rdi + 0x648]
+1fe3f81  dec rsi
+1fe3f84  imul rsi, qword ptr [rcx + 0x18]
+1fe3f89  mov rax, qword ptr [rcx]
+1fe3f8c  mov rbp, qword ptr [rcx + 8]
+1fe3f90  mov rcx, qword ptr [rbp + 0x10]
+1fe3f94  dec rcx
+1fe3f97  and rcx, 0xfffffffffffffff0
+1fe3f9b  lea r15, [rax + rcx]
+1fe3f9f  add r15, 0x10
+1fe3fa3  mov rcx, r15
+1fe3fa6  mov rdx, rdi
+1fe3fa9  call qword ptr [rbp + 0x2b8]
+1fe3faf  mov rcx, rax
+1fe3fb2  mov r8, qword ptr [rsp + 0x30]
+1fe3fb7  movsxd rax, dword ptr [r8 + 0x4e0]
+1fe3fbe  test rax, rax
+1fe3fc1  je 0x141fe3fe6
+1fe3fc3  add rax, 0x64
+1fe3fc7  imul rax, qword ptr [r8 + 0x708]
+1fe3fcf  shr rax, 2
+1fe3fd3  movabs rdx, 0x28f5c28f5c28f5c3
+1fe3fdd  mul rdx
+1fe3fe0  shr rdx, 2
+1fe3fe4  jmp 0x141fe3fed
+1fe3fe6  mov rdx, qword ptr [r8 + 0x708]
+1fe3fed  add rbx, qword ptr [rsp + 0xb8]
+1fe3ff5  add rbx, qword ptr [rsp + 0x20]
+1fe3ffa  add rbx, r12
+1fe3ffd  add rbx, rsi
+1fe4000  add rbx, rdx
+1fe4003  add rbx, rcx
+1fe4006  mov rcx, qword ptr [rsp + 0x28]
+1fe400b  mov rax, rcx
+1fe400e  sub rax, r14
+1fe4011  sub r14, rcx
+1fe4014  cmovb r14, rax
+1fe4018  mov rcx, qword ptr [rsp + 0xa0]
+1fe4020  mov rax, rcx
+1fe4023  sub rax, r13
+1fe4026  sub r13, rcx
+1fe4029  cmovb r13, rax
+1fe402d  imul r14, r14
+1fe4031  imul r13, r13
+1fe4035  add r13, r14
+1fe4038  mov rcx, rbx
+1fe403b  imul rcx, rbx
+1fe403f  mov al, 1
+1fe4041  cmp r13, rcx
+1fe4044  jbe 0x141fe405f
+1fe4046  mov rcx, r15
+1fe4049  mov rdx, rdi
+1fe404c  call qword ptr [rbp + 0x2b0]
+1fe4052  add rax, rbx
+1fe4055  imul rax, rax
+1fe4059  cmp r13, rax
+1fe405c  setbe al
+1fe405f  add rsp, 0x38
+1fe4063  pop rbx
+1fe4064  pop rbp
+1fe4065  pop rdi
+1fe4066  pop rsi
+1fe4067  pop r12
+1fe4069  pop r13
+1fe406b  pop r14
+1fe406d  pop r15
+1fe406f  ret 

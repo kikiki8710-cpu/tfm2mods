@@ -6,8 +6,8 @@ use std::cell::RefCell;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
 pub static GAME_BASE: AtomicUsize = AtomicUsize::new(0);
-pub const RVAS: [usize; 7] = [0xe76400, 0x10365d0, 0x116b920, 0xf26450, 0x1be33f0, 0x1bd3560, 0x1be1e80]; // 12-02: 뒤 3개 = 시전 개시(스킬1·스킬2·궁 — 점멸 회피)
-pub fn is_cast(rva: usize) -> bool { matches!(rva, 0x1be33f0 | 0x1bd3560 | 0x1be1e80) }
+pub const RVAS: [usize; 7] = [0xfdff00, 0x117a580, 0x1222580, 0x118ccb0, 0x1ca75f0, 0x1c979a0, 0x1ca68e0]; // 12-02: 뒤 3개 = 시전 개시(스킬1·스킬2·궁 — 점멸 회피)
+pub fn is_cast(rva: usize) -> bool { matches!(rva, 0x1ca75f0 | 0x1c979a0 | 0x1ca68e0) }
 pub static AIREACH: [[AtomicUsize; 16]; 16] = [const { [const { AtomicUsize::new(0) }; 16] }; 16]; // 계산기 진단용(게임에선 안 씀)
 pub static AIREACH_T: [[AtomicUsize; 16]; 16] = [const { [const { AtomicUsize::new(usize::MAX) }; 16] }; 16];
 static MOD_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
@@ -106,7 +106,7 @@ extern "C" fn ssp_det_enter(slot: usize, regs: usize) -> usize {
             if !crate::spcfg::c().dodge_on { return; }
             let known = T.try_with(|t| t.try_borrow().map_or(false, |t| e != 0 && t.ents.contains(&e))).unwrap_or(false);
             if !known { return; }
-            (rd::<usize>(e + 0x70), rd::<usize>(e + 0x2b0))
+            (rd::<usize>(e + 0xd0), rd::<usize>(e + 0x310))
         } else { (rd(rsp + 0x28), rd(rsp + 0x30)) };
         let f = Fr { slot, ret: rd(rsp), rsp, a: [r(0x18), r(0x10), r(0x8), r(0), a4, a5] };
         let ok = T.try_with(|t| { let Ok(mut t) = t.try_borrow_mut() else { return false }; if t.stk.len() >= 1024 { return false; } t.stk.push(f); true }).unwrap_or(false);
@@ -131,10 +131,10 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize) {
     let b = (rax & 0xff) != 0;
     let ok_ptr = |p: usize| p >= 0x10000 && p < (1 << 47);
     let (i, hit, v): (Option<usize>, bool, [i64; 4]) = match RVAS[f.slot] {
-        0xe76400 => (pidx(f.a[1]), rax == 3, [rax as i64, 0, 0, 0]),
-        0x10365d0 => { let c = f.a[3]; let (hp, mx): (usize, usize) = if ok_ptr(c) { (rd(c + 0x668), rd(c + 0x620)) } else { (0, 1) }; (pidx(f.a[1]), hp > 0 && rax >= hp, [rax as i64, hp as i64, mx as i64, 0]) }
-        0x116b920 => (eidx(f.a[2]), !b, [b as i64, eidx(f.a[3]).map_or(-1, |x| x as i64), 0, 0]),
-        0xf26450 => { let s = f.a[0]; let (tag, id) = if ok_ptr(s) { (rd::<usize>(s) as u32, rd::<usize>(s + 8)) } else { (0, 0) }; (pidx(f.a[3]), tag == 1, [tag as i64, id as i64, 0, 0]) }
+        0xfdff00 => (pidx(f.a[1]), rax == 3, [rax as i64, 0, 0, 0]),
+        0x117a580 => { let c = f.a[3]; let (hp, mx): (usize, usize) = if ok_ptr(c) { (rd(c + 0x6f0), rd(c + 0x6a8)) } else { (0, 1) }; (pidx(f.a[1]), hp > 0 && rax >= hp, [rax as i64, hp as i64, mx as i64, 0]) }
+        0x1222580 => (eidx(f.a[2]), !b, [b as i64, eidx(f.a[3]).map_or(-1, |x| x as i64), 0, 0]),
+        0x118ccb0 => { let s = f.a[0]; let (tag, id) = if ok_ptr(s) { (rd::<usize>(s) as u32, rd::<usize>(s + 8)) } else { (0, 0) }; (pidx(f.a[3]), tag == 1, [tag as i64, id as i64, 0, 0]) }
         r if is_cast(r) => { if let Some(i) = eidx(f.a[0]) { cast_done(f, r, i); } (None, false, [0; 4]) }
         _ => (None, false, [0; 4]),
     };
@@ -148,30 +148,30 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize) {
 pub struct Cast { pub t: usize, pub i: usize, pub k: usize, pub ct: u32, pub kind: u32, pub a: u64, pub b: u64, pub fire: usize, pub shape: [u64; 4], pub margin: u8, pub form: u8, pub got_shape: bool, pub range: u64 }
 unsafe fn cast_done(f: Fr, rva: usize, i: usize) {
     let e = f.a[0];
-    let k = match rva { 0x1be33f0 => 1, 0x1bd3560 => 2, _ => 3 };
+    let k = match rva { 0x1ca75f0 => 1, 0x1c979a0 => 2, _ => 3 };
     let (s0, q0) = (f.a[4], f.a[5]);
-    let s1: usize = rd(e + 0x70); let el: usize = rd(e + 0x78); let q1: usize = rd(e + 0x2b0);
+    let s1: usize = rd(e + 0xd0); let el: usize = rd(e + 0xd8); let q1: usize = rd(e + 0x310);
     let norm = s0 <= 2 && (4..=6).contains(&s1) && el == 0;
     let inst = q1 == q0.wrapping_add(1);
     if !norm && !inst { return; }
-    let slot = e + 0x488 + k * 0x38;
+    let slot = e + 0x500 + k * 0x38;
     let ct: u32 = rd(slot + 0x30);
     let (kind, a, b, fire) = if norm {
-        let den: usize = rd::<usize>(e + 0x80).max(1); let st: usize = rd(slot + 0x20);
-        (rd::<u32>(e + 0x88), rd::<u64>(e + 0x90), rd::<u64>(e + 0x98), st * 100 / den)
+        let den: usize = rd::<usize>(e + 0xe0).max(1); let st: usize = rd(slot + 0x20);
+        (rd::<u32>(e + 0xe8), rd::<u64>(e + 0xf0), rd::<u64>(e + 0xf8), st * 100 / den)
     } else {
-        let q = rd::<usize>(e + 0x2a8); if q < 0x10000 || q >= (1 << 47) { return; }
+        let q = rd::<usize>(e + 0x308); if q < 0x10000 || q >= (1 << 47) { return; }
         let it = q + (q1 - 1) * 0x38;
         (rd::<u32>(it + 0x20), rd::<u64>(it + 0x28), rd::<u64>(it + 0x30), rd::<usize>(it + 0x10))
     };
-    let lv: u64 = rd::<u64>(e + 0x5c0).max(1); let range = rd::<u64>(slot + 0x10).wrapping_add(rd::<u64>(slot + 0x18).wrapping_mul(lv - 1)).wrapping_add(rd::<u64>(e + 0x430));
+    let lv: u64 = rd::<u64>(e + 0x648).max(1); let range = rd::<u64>(slot + 0x10).wrapping_add(rd::<u64>(slot + 0x18).wrapping_mul(lv - 1)).wrapping_add(rd::<u64>(e + 0x4a8));
     let mut c = Cast { t: tick(), i, k, ct, kind, a, b, fire, range, ..Default::default() };
     // 모양 명세 getter: 효과 vtable +0x278 (rcx = out 0x28B, rdx = 효과 객체 = Arc + 정렬 머리 + 0x10) — 계산기 1,600판에서 문제 없음
     let arc: usize = rd(slot); let vt: usize = rd(slot + 8);
     if arc >= 0x10000 && arc < (1 << 47) && vt >= 0x10000 && vt < (1 << 47) {
         let align: usize = rd::<usize>(vt + 0x10).max(1);
         let obj = arc + ((align - 1) & !0xF) + 0x10;
-        let fp: usize = rd(vt + 0x278);
+        let fp: usize = rd(vt + 0x318);
         if fp >= 0x10000 && fp < (1 << 47) {
             let g: extern "C" fn(*mut u8, usize) = std::mem::transmute(fp);
             let mut out = [0u8; 0x28];

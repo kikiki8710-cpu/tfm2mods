@@ -1,8 +1,8 @@
 {
  "mod": "banpick_view_plus",
- "game_ver": "0.7.4",
+ "game_ver": "0.8.0b",
  "fns": {
-  "0x158fa0": {
+  "0x159820": {
    "name": "RVA_ASSET_GET",
    "size": 441,
    "offs": {
@@ -13,7 +13,7 @@
     "0x18": 1
    }
   },
-  "0x1c7f70": {
+  "0x1d09f0": {
    "name": "RVA_SUBMIT",
    "size": 510,
    "offs": {
@@ -22,7 +22,7 @@
     "0x10": 3
    }
   },
-  "0x1c81f0": {
+  "0x1d0c70": {
    "name": "RVA_SUBMIT_TEXT",
    "size": 583,
    "offs": {
@@ -31,14 +31,14 @@
     "0x10": 4
    }
   },
-  "0x1c8c00": {
+  "0x1d1680": {
    "name": "RVA_TEXT_BUILD",
    "size": 1297,
    "offs": {
     "0x10": 1
    }
   },
-  "0x1c9570": {
+  "0x1d1ff0": {
    "name": "RVA_IMG_UV",
    "size": 401,
    "offs": {
@@ -61,7 +61,7 @@
     "0x84": 2
    }
   },
-  "0x1c9710": {
+  "0x1d2190": {
    "name": "RVA_IMG_BUILD",
    "size": 633,
    "offs": {
@@ -89,7 +89,7 @@
     "0x58": 1
    }
   },
-  "0x1c9a30": {
+  "0x1d24b0": {
    "name": "RVA_IMG_FLAG",
    "size": 385,
    "offs": {
@@ -112,7 +112,7 @@
     "0x92": 1
    }
   },
-  "0x1cb030": {
+  "0x1d3ab0": {
    "name": "RVA_IMG_SHADER",
    "size": 4853,
    "offs": {
@@ -151,7 +151,7 @@
     "0xbc": 2
    }
   },
-  "0x2a67970": {
+  "0x2ecd4e0": {
    "name": "RVA_IMG_COLOR",
    "size": 2107,
    "offs": {
@@ -162,7 +162,7 @@
     "0x20": 8,
     "0x8c": 6,
     "0x28": 10,
-    "0x38": 10,
+    "0x38": 8,
     "0x48": 8,
     "0x58": 6,
     "0xac": 2,
@@ -190,7 +190,7 @@
     "0xbc": 2
    }
   },
-  "0x2622f0": {
+  "0x264830": {
    "name": "RVA_ANIM_GET",
    "size": 441,
    "offs": {
@@ -201,7 +201,7 @@
     "0x18": 1
    }
   },
-  "0x20d0200": {
+  "0x284b0f0": {
    "name": "RVA_FX_SET",
    "size": 1460,
    "offs": {
@@ -225,7 +225,7 @@
     "0x3bc": 1
    }
   },
-  "0x20e5640": {
+  "0x28604b0": {
    "name": "RVA_CARD_DRAW",
    "size": 2997,
    "offs": {
@@ -234,14 +234,14 @@
     "0x48": 1
    }
   },
-  "0x2145b90": {
+  "0x28bbfc0": {
    "name": "RVA_NAME_GET",
    "size": 331,
    "offs": {
     "0x10": 2
    }
   },
-  "0x214b060": {
+  "0x28c1c40": {
    "name": "RVA_SPRITE_CALC",
    "size": 1405,
    "offs": {
@@ -253,7 +253,7 @@
     "0x20": 1
    }
   },
-  "0x2125460": {
+  "0x3285b70": {
    "name": "RVA_ILLUST_GET",
    "size": 617,
    "offs": {
@@ -266,7 +266,7 @@
     "0x24": 1
    }
   },
-  "0x366b180": {
+  "0x3babbf0": {
    "name": "RVA_GAME_ALLOC",
    "size": 60,
    "offs": {}

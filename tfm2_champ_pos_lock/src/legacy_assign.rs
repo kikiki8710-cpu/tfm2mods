@@ -14,8 +14,12 @@ use crate::config::{self, MASK_ALL};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-const RVA_POS_MASK: usize = 0x18f3e20; // 0.6.0 (MIG\manifest\tfm2_champ_pos_lock.json)
-const PROL_POS_MASK: [u8; 12] = [0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53];
+const RVA_POS_MASK: usize = 0x1a5aff0; // 0.6.0 (MIG\manifest\tfm2_champ_pos_lock.json)
+// ★0.8.0b: 마스크 산출기가 0x1a5aff0(757B)으로 바뀌며 진입이 push5 + `sub rsp,0xb0`(7B) 이 됐다 → 명령 경계 = **13B**
+//   (41 56 | 56 | 57 | 55 | 53 | 48 81 ec b0 00 00 00). 12B 로 자르면 sub 명령 한복판 = 즉사. 구0.7.4 = push8 12B(41 57 41 56 41 55 41 54 56 57 55 53).
+//   근거 RE = mods_report\tfm2_champ_pos_lock\RE\2026-12-02_0.8.0b-재핀판정.md
+const PROL_POS_MASK: [u8; 13] = [0x41, 0x56, 0x56, 0x57, 0x55, 0x53, 0x48, 0x81, 0xec, 0xb0, 0x00, 0x00, 0x00];
+const PROL_LEN: usize = 13;
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -69,15 +73,16 @@ extern "C" fn pos_mask_detour(rcx: usize, rdx: usize, r8: usize, r9: usize) -> u
 }
 
 unsafe fn build_tramp(fn_addr: usize) -> Result<usize, &'static str> {
-    let mut cur = [0u8; 12];
-    core::ptr::copy_nonoverlapping(fn_addr as *const u8, cur.as_mut_ptr(), 12);
+    let mut cur = [0u8; PROL_LEN];
+    core::ptr::copy_nonoverlapping(fn_addr as *const u8, cur.as_mut_ptr(), PROL_LEN);
     let chained = cur[0] == 0x48 && cur[1] == 0xb8 && cur[10] == 0xff && cur[11] == 0xe0;
     if !chained && cur != PROL_POS_MASK { return Err("prologue mismatch"); }
     let stub = VirtualAlloc(0, 64, MEM_CR, RWX);
     if stub == 0 { return Err("VirtualAlloc"); }
     let mut s: Vec<u8> = Vec::with_capacity(32);
-    s.extend_from_slice(&cur);
-    if !chained { s.extend_from_slice(&[0x49, 0xbb]); s.extend_from_slice(&(fn_addr + 12).to_le_bytes()); s.extend_from_slice(&[0x41, 0xff, 0xe3]); }
+    // 체인(외부훅 12B movabs+jmp)이면 그 12B 만, 아니면 원본 13B(명령 경계)를 옮긴다.
+    if chained { s.extend_from_slice(&cur[..12]); } else { s.extend_from_slice(&cur); }
+    if !chained { s.extend_from_slice(&[0x49, 0xbb]); s.extend_from_slice(&(fn_addr + PROL_LEN).to_le_bytes()); s.extend_from_slice(&[0x41, 0xff, 0xe3]); }
     core::ptr::copy_nonoverlapping(s.as_ptr(), stub as *mut u8, s.len());
     Ok(stub)
 }

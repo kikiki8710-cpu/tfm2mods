@@ -77,7 +77,7 @@ struct WState {
     first_tick: u64,
     managed: bool,          // 억제기를 만들었거나(신규) 이미 있는 것을 찾았음(복제 World)
     decided: bool,          // managed 판정 끝
-    template: [usize; 2],   // 팀별 억제기 템플릿 엔티티(0x6B8, 누수 보관 — Arc refcount 만 남음)
+    template: [usize; 2],   // 팀별 억제기 템플릿 엔티티(ENT_STRIDE, 누수 보관 — Arc refcount 만 남음)
     dead_since: [[u64; 3]; 2], // u64::MAX = 살아 있음
     inhib_dead: [[bool; 3]; 2],
     super_tick: [[u64; 3]; 2],   // 마지막 슈퍼미니언 예약 틱(+1 저장 — 0 = 없음)
@@ -420,7 +420,7 @@ unsafe fn post_tick_fast(w: usize, ctx: usize) {
 }
 
 /// MOBATICK 원본 **전**(틱 사이). 생성·재생성(삽입)은 여기서만 한다:
-///   add_entity 가 +0x670 = 현재 틱을 쓰고, 같은 MOBATICK 의 EntityInfo 스캔(+0x670 == 틱)이 뷰 개체를 만든다.
+///   add_entity 가 E_SPAWN_TICK = 현재 틱을 쓰고, 같은 MOBATICK 의 EntityInfo 스캔(E_SPAWN_TICK == 틱)이 뷰 개체를 만든다.
 ///   (post 에서 넣으면 틱 증가 위치에 따라 화면에 안 나올 수 있다 — RE AI·뷰 §4)
 unsafe fn pre_tick_slow(w: usize, ctx: usize) {
     let c = cfg();

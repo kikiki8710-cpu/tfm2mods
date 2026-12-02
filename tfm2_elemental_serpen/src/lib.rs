@@ -38,16 +38,16 @@ const MOD_ID: &str = "tfm2_elemental_serpen";
 // ── 세르펜 per-tick 핸들러 (0.5.0_3, RVA = abs − 0x140000000) ──
 //   FUN_1422bdda0. 프롤로그 12B(PUSH 8개)=온전한 경계, relocatable OK, 재진입=+0xc(SUB RSP).
 //   시그니처 = extern "win64" fn(rcx,rdx,r8,r9,a5,a6) → void. rcx≠엔티티(world/sim 핸들).
-const SERPEN_RVA: usize = 0x1be5aa0; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x1328950 → 신 0x16be600 (kind6). 확정 = 함수+0x73 `cmp [rax+0x68],6`(신 동일) + 단일콜러 clone컨테이너 0x114c2a0(kind4/5/6 3연속 콜사이트) + head-unique. (구0.5.4=0x1328950/구0.5.3=0x1535810) ★clone 함정: kind5 후보=0x16b7e70(+0x7a cmp,5).
+const SERPEN_RVA: usize = 0x1b63c70; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x1328950 → 신 0x16be600 (kind6). 확정 = 함수+0x73 `cmp [rax+0x68],6`(신 동일) + 단일콜러 clone컨테이너 0x114c2a0(kind4/5/6 3연속 콜사이트) + head-unique. (구0.5.4=0x1328950/구0.5.3=0x1535810) ★clone 함정: kind5 후보=0x16b7e70(+0x7a cmp,5).
 // ★0.5.3 확증: 프롤로그 12B 바이트 완전동일 + 함수 +77 명령이 `mov rax,[rbx+0x1c8]`(0.5.2는 +0x1b8)로
 //   1:1 대응, 간접 call 19건의 함수내 오프셋이 +1098까지 완전일치. 크기 3863→3938.
 // ★0.5.2 kind6 확증: 스켈레톤 L1 UNIQUE(크기 0xf17 동일, 전 mem-disp/imm 일치) + 함수 내 상대오프셋
 //   +0x73 에 `cmp dword ptr [rax+0x68], 6` 존재(구/신 동일 위치). 엔티티오프셋 참조 15개 전부 일치.
 const SERPEN_PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
-const ENTITY_KIND_OFF: usize = 0x68; // ★0.6.3 <2 → 세르펜 (~~0.6.2 ==6~~)
-const SERPEN_KIND_LT: u32 = 2; // ★0.6.3: 구 `==6` → `(u32)<2` (niche 인코딩). ~~0.6.2 SERPEN_KIND=6~~
-const O_ENTITY_ID: usize = 0x5b8;  // ★0.6.3 엔티티 0x240↑ −8(DMGA·챔프빌더 정렬) // 0.5.5: 구 0x5a8 → 신 0x5c0 (+0x18). 엔티티 ≥0x5a8 대역 +0x18 시프트(≤0x258 불변). DMGA 직접 `mov rdi,[rsi+0x5a8]`→`[r15+0x5c0]`.
-const O_CUR_HP: usize = 0x668;  // ★0.6.3 −8 // 0.5.5: 구 0x658 → 신 0x670 (+0x18). DMGA 직접 `mov [rsi+0x658],r8`→`[r15+0x670]`.
+const ENTITY_KIND_OFF: usize = 0xc8; // ★0.8.0b 0x68→0xc8(엔티티 앞대역 Δ+0x60 · SERPEN 0x1b63c70 +0x66 `mov rcx,[rax+0xc8]; cmp rcx,2; jae` = 구 +0x5f `[rax+0x68]` · DMGA 0x1ca5de0 `[rcx+0xc8]` cmp 0xf · MOBATICK 12/DMGB 6 위치대조) // ★0.6.3 <2 → 세르펜 (~~0.6.2 ==6~~)
+const SERPEN_KIND_LT: u32 = 2; // ★0.8.0b 불변(SERPEN `cmp rcx,2; jae` 그대로) // ★0.6.3: 구 `==6` → `(u32)<2` (niche 인코딩). ~~0.6.2 SERPEN_KIND=6~~
+const O_ENTITY_ID: usize = 0x640;  // ★0.8.0b 0x5b8→0x640(Δ+0x88 · DMGA 0x1ca5de0 +0x7b `cmp r11,[rsi+0x640]` = 구 `cmp r10,[r12+0x5b8]` · DMGB 1:1) // ★0.6.3 엔티티 0x240↑ −8(DMGA·챔프빌더 정렬) // 0.5.5: 구 0x5a8 → 신 0x5c0 (+0x18). 엔티티 ≥0x5a8 대역 +0x18 시프트(≤0x258 불변). DMGA 직접 `mov rdi,[rsi+0x5a8]`→`[r15+0x5c0]`.
+const O_CUR_HP: usize = 0x6f0;  // ★0.8.0b 0x668→0x6f0(Δ+0x88 · HP 감산이 DMGA 밖 0x1c99c20 으로 아웃라인 `mov [rsi+0x6f0],rdx` · 0x1c9aca0 `mov rax,[rcx+0x6f0]` · MOBATICK 3/DMGB 3/SERPEN 1 위치대조) // ★0.6.3 −8 // 0.5.5: 구 0x658 → 신 0x670 (+0x18). DMGA 직접 `mov [rsi+0x658],r8`→`[r15+0x670]`.
 // ★0.5.3 이동 확정(2026-07-29): SERPEN 함수 +77 에서 `mov rax,[rbx+0x1b8]` → `[rbx+0x1c8]` 로 바뀜
 //   (앞뒤 명령 문맥 동일 = 같은 명령의 disp만 변경). DMGB 콜러 사상에서도 +0x10 일치.
 //   ⚠이 값은 읽어서 **함수포인터로 호출**하므로 틀리면 즉시 크래시 — 엔티티 구조체 나머지는 전부 불변.
@@ -55,16 +55,16 @@ const O_CUR_HP: usize = 0x668;  // ★0.6.3 −8 // 0.5.5: 구 0x658 → 신 0x6
 //   ⟹ SEED_OFF(0xec90)·SIM_TICK_OFF(0xec98) 은 경계 아래라 **불변**이다. 일괄 +0x38 금지.
 //   엔티티 저대역(0x5c0/0x670/0x628/0x688/0x738/0x750/0x858/0x930/0x9c8/0x9d0/스트라이드) 도 불변.
 //   도구 = MIG\posdiff.py (같은 명령 인덱스끼리 disp 비교) · 축 검사 = MIG\offsets.py
-const O_ENTITY_ACCESSOR: usize = 0x208;  // ★0.6.3 리졸버 표 +0x18(SERPEN 0x19bcdb0 `call [rdx+0x28]`계열 정렬) // ★0.5.8: WorldOps 표 Δ+0x10 (SERPEN_RVA 0x14a263d `[rbx+0x1e0]` -> 0x14448ad `[rbx+0x1f0]` 위치대조). ~~0.5.7=0x1e0~~ ⚠이 값을 함수포인터로 읽어 호출한다 = 틀리면 즉시 AV(0.5.8 크래시 원인) // 0.5.5: 구 0.5.3~0.5.4 ~~0x1c8~~ → **0x1e0** (+0x18, 정정 2026-08-12 인게임결함).
+const O_ENTITY_ACCESSOR: usize = 0x208;  // ★0.8.0b 불변(SERPEN 0x1b63c70 +0x47 `mov rax,[rbx+0x208]; call rax` · DMGB `[rsi+0x208]` — 리졸버 표는 안 움직였다) // ★0.6.3 리졸버 표 +0x18(SERPEN 0x19bcdb0 `call [rdx+0x28]`계열 정렬) // ★0.5.8: WorldOps 표 Δ+0x10 (SERPEN_RVA 0x14a263d `[rbx+0x1e0]` -> 0x14448ad `[rbx+0x1f0]` 위치대조). ~~0.5.7=0x1e0~~ ⚠이 값을 함수포인터로 읽어 호출한다 = 틀리면 즉시 AV(0.5.8 크래시 원인) // 0.5.5: 구 0.5.3~0.5.4 ~~0x1c8~~ → **0x1e0** (+0x18, 정정 2026-08-12 인게임결함).
 //   ★근거(ghidra 직접 대조): 0.5.5 SERPEN 0x16be600 @+0x4d `mov rax,[rbx+0x1e0]; call rax`(rbx=rdx) ↔
 //   0.5.4 0x1328950 디컴 `pcStack_98 = *(param_2+0x1c8); (*pcStack_98)(param_1,param_5)` — 같은 자리 +0x18.
 //   리졸버 테이블(rdx) 슬롯 전역 +0x18 이동(0x1d0→0x1e8 등 동반 관측). 08-12 재핀이 "0x1c8 불변"으로 오판한
 //   원인 = 엔티티 **필드** 0x1c8 센서스와 이 **리졸버 슬롯**을 혼동(둘은 다른 구조체). 이 값이 틀리면
 //   잘못된 슬롯을 함수포인터로 호출/조기반환 → 속성 배정 전면 무동작(0.5.5 "세르펜 안 나옴" 결함의 근본원인).
 //   (구0.5.2/0.5.1=0x1b8) rdx+O_ENTITY_ACCESSOR = id→entity 리졸버 함수포인터
-const O_SERPEN_TEMPLATE: usize = 0xa8;  // ★0.6.3 `add rdx,0xa8`+memcpy 0x120 // 세르펜 엔티티+0xb0 = 처치 시 뿌릴 이펙트 템플릿(0x120)
-const O_SPRITE_NAME_PTR: usize = 0x248;  // ★0.6.3 −8 // 세르펜 엔티티+0x250 = 스프라이트 이름 (ptr, len@+0x258) "serpen_monster"
-const O_SPRITE_NAME_LEN: usize = 0x250;  // ★0.6.3 −8
+const O_SERPEN_TEMPLATE: usize = 0x108;  // ★0.8.0b 0xa8→0x108(Δ+0x60 · MOBATICK 0x1ba2ab0 +0x322b `lea rdx,[r13+0x108]; …; mov r8d,0x120` = 구 +0x2fd8 `lea rdx,[rbx+0xa8]` · 템플릿 크기 0x120 그대로 ⟹ TMPL_STAT_OFF 자동 0x160) // ★0.6.3 `add rdx,0xa8`+memcpy 0x120 // 세르펜 엔티티+0xb0 = 처치 시 뿌릴 이펙트 템플릿(0x120)
+const O_SPRITE_NAME_PTR: usize = 0x2a8;  // ★0.8.0b 0x248→0x2a8(Δ+0x60 · MOBATICK 위치대조 1) // ★0.6.3 −8 // 세르펜 엔티티+0x250 = 스프라이트 이름 (ptr, len@+0x258) "serpen_monster"
+const O_SPRITE_NAME_LEN: usize = 0x2b0;  // ★0.8.0b 0x250→0x2b0(Δ+0x60 · MOBATICK 위치대조 2) // ★0.6.3 −8
 
 static SERPEN_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static SERPEN_HOOK_INSTALLED: AtomicBool = AtomicBool::new(false);
@@ -154,7 +154,7 @@ unsafe fn stat_read(base: usize, i: usize) -> Option<i32> {
 //   SIM_TICK 은 사용함수 11개 중 10개가 +0x40 확증(+0 은 0개) = 단독으로도 결정적.
 //   ⚠ 그 아래 대역(엔티티 0x40~0x400 n=4852 / World 슬롯맵 0x400~0x1000 n=1024 / db·Game)은 **전부 불변**
 //     ⇒ 0x40 삽입 지점은 0xe000~0xea00 사이. 저역까지 같이 밀지 말 것.
-const SEED_OFF: usize = 0x142f8;  // ★0.7.2 World +0x5670(구0.7.1=0xec88 · seed 쓰기 `mov [rsi+0x142f8],rax` · RE 2026-11-11_0.7.2-재핀판정) // ★0.6.3 World −8(sim init mov [rsi+0xec88],rax) // 0.5.5: 구 0xeb28 → 신 0xec90 (+0x168). provider 상위대역 3패치 연속 이동(0.5.2→3 +0x40, 3→4 +0x30, 4→5 +0x168). 직접근거=seedctor 0x14c2380 @0xecd `mov [rsi+0xec90],rax`(구 0.5.4 0x14e16d0 @0xecd `[rsi+0xeb28]`와 동일 명령위치).
+const SEED_OFF: usize = 0x143c8;  // ★0.8.0b World 고대역 Δ+0xd0(seedctor 0x1b3ab90 `mov [rsi+0x143c8],rax` = 구 0x19b2bf0 `[rsi+0x142f8]` · 정렬 1.000) // ★0.7.2 World +0x5670(구0.7.1=0xec88 · seed 쓰기 `mov [rsi+0x142f8],rax` · RE 2026-11-11_0.7.2-재핀판정) // ★0.6.3 World −8(sim init mov [rsi+0xec88],rax) // 0.5.5: 구 0xeb28 → 신 0xec90 (+0x168). provider 상위대역 3패치 연속 이동(0.5.2→3 +0x40, 3→4 +0x30, 4→5 +0x168). 직접근거=seedctor 0x14c2380 @0xecd `mov [rsi+0xec90],rax`(구 0.5.4 0x14e16d0 @0xecd `[rsi+0xeb28]`와 동일 명령위치).
 
 // config key → 이펙트 스탯블록 i32 인덱스 (엔트리+0x58 기준, idx*4)
 const STAT_KEYS: &[(&str, usize)] = &[
@@ -228,7 +228,7 @@ struct WorldState {
 //   이라 **죽은 선수가 지문에서 빠져** 시각마다 fp 가 달라졌다(실측: 웨이브#0 8b19 ≠ 웨이브#1 b5d7 → 웨이브#0 처치가 다른 파티션에 묻혀 툴팁 "(없음)").
 //   0.5.8 도 같은 결함이나 fp 캐시가 첫 값을 붙들어 숨어 있었다. 이제 **Player+0xa00(team) + Player+0x4e0/0x4e8(챔피언 이름 String, 엔티티 이름의 원천 ·
 //   생사 무관 상주)** 만 해시한다 = 시간불변. 미배정 = len 0. (엔티티 경로 상수들은 다른 곳에서 계속 쓰므로 유지.)
-const P_CHAMP_NAME_PTR: usize = 0x300;  // ★0.6.5 Player +0x20 (MOBATICK `mov rax,[r14+0x300]` 2/2 · RE 2026-10-21_0.6.5-재핀판정-serpen_ui_kit_view_plus) // ★0.6.4 0x2e0 // ★0.6.3 Player 재배치(Box<Player>) // Player+0x4e0 ptr / +0x4e8 len (챔프 엔티티 빌더 FUN_1416f68a0 이 여기서 복사 · 0.6.0 Δ 대역(≥0x928) 밖이라 0.5.8 과 동일)
+const P_CHAMP_NAME_PTR: usize = 0x300;  // ★0.8.0b 불변(MOBATICK 0x1ba8e93 `mov rax,[rdi+0x300]`·0x1bad9b6 2/2 · LEN 0x308 2/2 — Player 앞대역은 안 움직임, 0x820↑ 만 +0x60) // ★0.6.5 Player +0x20 (MOBATICK `mov rax,[r14+0x300]` 2/2 · RE 2026-10-21_0.6.5-재핀판정-serpen_ui_kit_view_plus) // ★0.6.4 0x2e0 // ★0.6.3 Player 재배치(Box<Player>) // Player+0x4e0 ptr / +0x4e8 len (챔프 엔티티 빌더 FUN_1416f68a0 이 여기서 복사 · 0.6.0 Δ 대역(≥0x928) 밖이라 0.5.8 과 동일)
 const P_CHAMP_NAME_LEN: usize = 0x308;  // ★0.6.5 Player +0x20 (`mov rsi,[r14+0x308]` 2/2) // ★0.6.4 0x2e8 // ★0.6.3 〃
 static FP_NAME_LOGGED: AtomicBool = AtomicBool::new(false);
 unsafe fn world_fingerprint(w: usize) -> Option<u64> {
@@ -381,13 +381,13 @@ fn pick_live<'a>(m: &'a HashMap<(u64, u64), WorldState>, ls: u64) -> Option<&'a 
 //   웨이브가 매 틱 폭증 → elder_after 초과 → 전부 장로 → 색 깨짐. 재시도 금지.
 // ★sim tick = provider+0xeac0 (seed +0xeab8 바로 옆. GameCtx::tick()이 읽는 그 필드 — 단 vtable
 //   호출은 detour서 AV라 raw read만). 0.5.1 유효(인접 seed가 실증됨).
-const SIM_TICK_OFF: usize = 0x14300;  // ★0.7.2 World +0x5670(구0.7.1=0xec90) // ★0.6.3 World −8 // 0.5.5: 구 0xeb30 → 신 0xec98 (+0x168). seedctor @0xed4 `mov [rsi+0xec98],0`(구 @0xed4 `[rsi+0xeb30]`).
+const SIM_TICK_OFF: usize = 0x143d0;  // ★0.8.0b Δ+0xd0(MOBATICK 0x1ba2ab0 `[+0x143d0]` 16=16 · seedctor 1:1) // ★0.7.2 World +0x5670(구0.7.1=0xec90) // ★0.6.3 World −8 // 0.5.5: 구 0xeb30 → 신 0xec98 (+0x168). seedctor @0xed4 `mov [rsi+0xec98],0`(구 @0xed4 `[rsi+0xeb30]`).
 // ★★2026-07-17 행단위 RE 정본 (0.5.1 실측) — 추측 heuristic 전면 대체.
 //   provider = `World`(0xeaf0) + 인라인 `MobaMode`(@+0xeaf0). 아래는 전부 provider(=detour rcx) 기준.
 //   세르펜 캠프 = JungleCampState(0x30) @ +0xecb8 (jungle_runner 10슬롯 중 serpen, ty=5).
 //   ⇒ 세르펜은 **경기당 정확히 1마리**(ty5 스폰좌표 1개로 정적 확증) → "여러 마리" 가정 불필요.
-const CAMP_SPAWN_TICK: usize = 0x148e0;  // ★0.7.2 MobaMode 대역 +0x5688(구0.7.1=0xf258 · ⚠SEED/TICK 의 +0x5670 과 다름 — 신 0x146e8 에 0x18 필드 신설) // ★0.6.3 World 고대역 +0x378 // ★0.5.8: World 고대역 Δ+0x38 (MOBATICK 0x10bb195 `[r12+0xeea8]` -> 0x185db75 `[r12+0xeee0]`). ~~0.5.7=0xeea8~~ // 0.5.5: 구 0xed40 → 신 0xeea8 (+0x168). next_respawn_tick(웨이브 스폰 tick). MOBATICK +0x168 정렬 확인.
-const CAMP_WAVE_IDX: usize = 0x148e8;  // ★0.7.2 +0x5688(구0.7.1=0xf260) // ★0.6.3 +0x378(MED·대역 추론) // ★0.5.8: World 고대역 Δ+0x38. ~~0.5.7=0xeeb0~~ (이웃 0xeea8·0xeec0 이 둘 다 +0x38)   // 0.5.5: 구 0xed48 → 신 0xeeb0 (+0x168). respawn_count = 웨이브 인덱스(0-based).
+const CAMP_SPAWN_TICK: usize = 0x149b0;  // ★0.8.0b Δ+0xd0(World init 0x1b1ba10 `mov [rsi+0x149b0],rax; mov [rsi+0x149b8],0` = 구 0x1bb7920 `[0x148e0]·[0x148e8]` 쌍 · MOBATICK `mov r10,[r14+0x149b0]`) // ★0.7.2 MobaMode 대역 +0x5688(구0.7.1=0xf258 · ⚠SEED/TICK 의 +0x5670 과 다름 — 신 0x146e8 에 0x18 필드 신설) // ★0.6.3 World 고대역 +0x378 // ★0.5.8: World 고대역 Δ+0x38 (MOBATICK 0x10bb195 `[r12+0xeea8]` -> 0x185db75 `[r12+0xeee0]`). ~~0.5.7=0xeea8~~ // 0.5.5: 구 0xed40 → 신 0xeea8 (+0x168). next_respawn_tick(웨이브 스폰 tick). MOBATICK +0x168 정렬 확인.
+const CAMP_WAVE_IDX: usize = 0x149b8;  // ★0.8.0b Δ+0xd0(World init 0x1b1ba10 `mov [rsi+0x149b8],0` 1:1) // ★0.7.2 +0x5688(구0.7.1=0xf260) // ★0.6.3 +0x378(MED·대역 추론) // ★0.5.8: World 고대역 Δ+0x38. ~~0.5.7=0xeeb0~~ (이웃 0xeea8·0xeec0 이 둘 다 +0x38)   // 0.5.5: 구 0xed48 → 신 0xeeb0 (+0x168). respawn_count = 웨이브 인덱스(0-based).
 // 처치 로그: serpen_logs[i] = **웨이브 i의 죽음**(1:1) → 처치↔웨이브 순서 매칭 로직 불필요.
 //   entry 16B { team:u64, tick:u64 }, tick 축 = World.tick(+0xeac0) = played_tick과 1:1.
 // ★★장로 처형 (2026-07-17 RE). 게임의 처형 = 전용 kill 함수 없이 **entity+0x658 = 0** raw write.
@@ -396,19 +396,19 @@ const CAMP_WAVE_IDX: usize = 0x148e8;  // ★0.7.2 +0x5688(구0.7.1=0xf260) // �
 //   ★킬 크레딧: 처형 자체엔 없다. 데미지 적용(0x1f147e0)이 남기는 **entity+0x670 + team*8 = 180틱
 //   윈도우**가 원천 → "그 팀이 최근 때렸을 때만" 처형해야 킬/골드가 그 팀에 정상 귀속된다
 //   (= 게임 계약 "처형은 가해자의 데미지 기록 뒤에 온다" + LoL 장로 시맨틱과도 일치).
-const O_EXEC_MAXHP: usize = 0x620;  // ★0.6.3 −8 // 0.5.5: 구 0x610 → 신 0x628 (+0x18). 처형 판정 기준 HP. 엔티티 +0x18 대역(0x5c0~0x670 사이 강체 시프트).
+const O_EXEC_MAXHP: usize = 0x6a8;  // ★0.8.0b Δ+0x88(0x1c9aca0 +0x16 `mov r8,[rcx+0x6a8]; mov rax,[rcx+0x6f0]` = 구 DMGA `mov r8,[r12+0x620]; mov rax,[r12+0x668]` · MOBATICK 1:1) // ★0.6.3 −8 // 0.5.5: 구 0x610 → 신 0x628 (+0x18). 처형 판정 기준 HP. 엔티티 +0x18 대역(0x5c0~0x670 사이 강체 시프트).
 //   ★HP write만으론 부족했던 필드 ①: baseHP를 안 깎으면 regen/재계산이 curHP를 되살려 사망 무효화.
 //   ★HP write만으론 부족했던 필드 ②: 죽음 pass가 "이번 틱 피격됨" 마커로 소비. 누락=무한 재시뮬.
-const O_DMG_WINDOW: usize = 0x680;  // ★0.6.3 −8 // 0.5.5: 구 0x670 → 신 0x688 (+0x18). +team*8, 0이 아니면 그 팀이 최근 180틱 내 피해. DMGA 직접 `mov [rsi+rcx*8+0x670],0xb4`→`[r15+rcx*8+0x688],0xb4`(0xb4=180).
-const CHAMP_KIND: u64 = 0xf;  // ★0.6.3 엔티티 kind +2(MOBATICK cmp 0xd→0xf)
+const O_DMG_WINDOW: usize = 0x738;  // ★0.8.0b Δ+0xb8(⚠다른 필드보다 큼 · DMGA 0x1ca5de0 +0xe9 `mov qword [rsi+rcx*8+0x738],0xb4` = 구 `[r12+rcx*8+0x680],0xb4` · 전 exe 0xb4 기록 사이트 유일) // ★0.6.3 −8 // 0.5.5: 구 0x670 → 신 0x688 (+0x18). +team*8, 0이 아니면 그 팀이 최근 180틱 내 피해. DMGA 직접 `mov [rsi+rcx*8+0x670],0xb4`→`[r15+rcx*8+0x688],0xb4`(0xb4=180).
+const CHAMP_KIND: u64 = 0xf;  // ★0.8.0b 불변(DMGA `cmp dword [rsi+0xc8],0xf`) // ★0.6.3 엔티티 kind +2(MOBATICK cmp 0xd→0xf)
 // World 슬롯맵 (0.5.1 확정, find_player 0x21f7570 근거)
-const W_CHAMP_DENSE: usize = 0x730;  // ★0.6.3 −8 // 0.5.5: 구 0x720 → 신 0x738 (+0x18). ptr / +8 len (stride 0x6c0). 챔프루프 `mov rcx,[rdx+0x738]` 직접.
-const W_CHAMP_SLOTS: usize = 0x748;  // ★0.6.3 −8 · ★원소 = u32 dense 인덱스(stride 4, −1=빈칸) // 0.5.5: 구 0x738 → 신 0x750 (+0x18). ptr / +8 len (stride 0x10). MOBATICK 0x750/0x758 정렬.
-const W_PLAYER_DENSE: usize = 0x850;  // ★0.6.3 −8 · ★원소 = Box<Player> 포인터(8B) // 0.5.5: 구 0x840 → 신 0x858 (+0x18). ptr / +8 len (stride 0x9e0). 플레이어루프 `mov rax,[rbx+0x858]` 직접.
-const P_TEAM: usize = 0x820;  // ★0.6.5 Player +0x20 (MOBATICK 0x820 24회 · fnpair 11표 · DMGB 동일) // ★0.6.4 0x800 // ★0.6.3 Box<Player> 기준(MOBATICK [r9+0x800] 23회) // ★0.6.0: Player ≥0x928 대역 Δ+0xd0 (MOBATICK 0x930(7)→0xa00(7)·DMGB 동일). ~~0.5.8=0x930~~ // 0.5.5: 구 0x810 → 신 0x930 (+0x120). player struct 대폭 성장. 플레이어루프 `mov rcx,[rax+r8+0x930]; cmp rcx,2` 직접 1:1.
-const P_CHAMP_TAG: usize = 0x8b8;  // ★0.6.5 Player +0x20 (fnpair 9표) // ★0.6.4 0x898 // ★0.6.3 〃 17회 // ★0.6.0: Δ+0xd0 (MOBATICK 플레이어루프 정렬 0x9c8→0xa98). ~~0.5.8=0x9c8~~ // 0.5.5: 구 0x8a8 → 신 0x9c8 (+0x120). Option tag(0=챔피언 없음). 앵커쌍 5/6 확인.
-const P_CHAMP_KEY: usize = 0x8c0;  // ★0.6.5 Player +0x20 (fnpair 7표) // ★0.6.4 0x8a0 // ★0.6.3 〃 // ★0.6.0: Δ+0xd0 (MOBATICK 0x9d0(7)→0xaa0(6)). ~~0.5.8=0x9d0~~ // 0.5.5: 구 0x8b0 → 신 0x9d0 (+0x120). champion slotmap key.
-const CHAMP_STRIDE: usize = 0x6b8;  // ★0.6.3 엔티티 −8 // 0.5.5: 구 0x6a8 → 신 0x6c0 (+0x18). MOBATICK 챔프루프 `imul rax,rax,0x6c0` 직접.
+const W_CHAMP_DENSE: usize = 0x800;  // ★0.8.0b World 저대역 Δ+0xd0(MOBATICK `add rcx,[rdi+0x800]` 뒤 `imul ..,0x788` · 위치대조 5 · seedctor 0x728~0x8a8 전부 +0xd0) // ★0.6.3 −8 // 0.5.5: 구 0x720 → 신 0x738 (+0x18). ptr / +8 len (stride 0x6c0). 챔프루프 `mov rcx,[rdx+0x738]` 직접.
+const W_CHAMP_SLOTS: usize = 0x818;  // ★0.8.0b Δ+0xd0(MOBATICK 0x748→0x818 5 · len 0x750→0x820 7) // ★0.6.3 −8 · ★원소 = u32 dense 인덱스(stride 4, −1=빈칸) // 0.5.5: 구 0x738 → 신 0x750 (+0x18). ptr / +8 len (stride 0x10). MOBATICK 0x750/0x758 정렬.
+const W_PLAYER_DENSE: usize = 0x920;  // ★0.8.0b Δ+0xd0(MOBATICK 0x850→0x920 4 · len 0x858→0x928 3) // ★0.6.3 −8 · ★원소 = Box<Player> 포인터(8B) // 0.5.5: 구 0x840 → 신 0x858 (+0x18). ptr / +8 len (stride 0x9e0). 플레이어루프 `mov rax,[rbx+0x858]` 직접.
+const P_TEAM: usize = 0x880;  // ★0.8.0b Player Δ+0x60(MOBATICK 위치대조 14 · DMGB 1) // ★0.6.5 Player +0x20 (MOBATICK 0x820 24회 · fnpair 11표 · DMGB 동일) // ★0.6.4 0x800 // ★0.6.3 Box<Player> 기준(MOBATICK [r9+0x800] 23회) // ★0.6.0: Player ≥0x928 대역 Δ+0xd0 (MOBATICK 0x930(7)→0xa00(7)·DMGB 동일). ~~0.5.8=0x930~~ // 0.5.5: 구 0x810 → 신 0x930 (+0x120). player struct 대폭 성장. 플레이어루프 `mov rcx,[rax+r8+0x930]; cmp rcx,2` 직접 1:1.
+const P_CHAMP_TAG: usize = 0x918;  // ★0.8.0b Δ+0x60(MOBATICK `cmp qword [r8+0x918],0` 등 10) // ★0.6.5 Player +0x20 (fnpair 9표) // ★0.6.4 0x898 // ★0.6.3 〃 17회 // ★0.6.0: Δ+0xd0 (MOBATICK 플레이어루프 정렬 0x9c8→0xa98). ~~0.5.8=0x9c8~~ // 0.5.5: 구 0x8a8 → 신 0x9c8 (+0x120). Option tag(0=챔피언 없음). 앵커쌍 5/6 확인.
+const P_CHAMP_KEY: usize = 0x920;  // ★0.8.0b Δ+0x60(MOBATICK `cmp [r8+0x920],rbx` 등 9) // ★0.6.5 Player +0x20 (fnpair 7표) // ★0.6.4 0x8a0 // ★0.6.3 〃 // ★0.6.0: Δ+0xd0 (MOBATICK 0x9d0(7)→0xaa0(6)). ~~0.5.8=0x9d0~~ // 0.5.5: 구 0x8b0 → 신 0x9d0 (+0x120). champion slotmap key.
+const CHAMP_STRIDE: usize = 0x788;  // ★0.8.0b 엔티티 크기 +0xd0(MOBATICK `imul ..,0x788` 33 = 구 0x6b8 33) // ★0.6.3 엔티티 −8 // 0.5.5: 구 0x6a8 → 신 0x6c0 (+0x18). MOBATICK 챔프루프 `imul rax,rax,0x6c0` 직접.
 const PLAYER_STRIDE: usize = 8;  // ★0.6.3 Vec<Box<Player>> — imul 0xab0 0회(구 38) · 원소=포인터 → player_at() 로 역참조 // ★0.6.0: MOBATICK `imul ..,0xab0` 39곳(구 0x9e0 41곳) — Player 구조체 +0xd0(2026-09-16 fieldmap). ~~0.5.8=0x9e0~~ // 0.5.5: 구 0x8c0 → 신 0x9e0 (+0x120). MOBATICK 플레이어루프 `imul rdx,rcx,0x9e0` 직접(1:1).
 /// ★0.6.3: World 플레이어 배열 = `Vec<Box<Player>>` → 원소(8B)를 역참조해야 Player 본체.
 #[inline]
@@ -423,21 +423,21 @@ unsafe fn player_at(base: usize, i: usize) -> Option<usize> {
 //   두 exe 각각 **유일**(0.5.2=0x230c290 / 0.5.3=0xeeeac0) ②콜그래프 전파투표 43표(2위 21)
 //   ③provider 오프셋 교차검증 — 이 후보만 0xed2x/0xed3x/0xed5x 대역을 참조(다른 후보는 0건).
 //   프롤로그 12B 바이트 동일(chkstk imm만 0x19c8→0x1b08). 크기 48761→42668.
-const MOBATICK_RVA: usize = 0x1c1ca30; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x13ee0a0 → 신 0x14f7e40. 투표 35표(2위 22)+head-unique+문자열 `game_core::simulation::game` xref. 본문 41740→51450(+23%). (구0.5.3=0xeeeac0)
+const MOBATICK_RVA: usize = 0x1ba2ab0; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x13ee0a0 → 신 0x14f7e40. 투표 35표(2위 22)+head-unique+문자열 `game_core::simulation::game` xref. 본문 41740→51450(+23%). (구0.5.3=0xeeeac0)
 const MOBATICK_PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
-const KILLS_BLUE_OFF: usize = 0x14960;  // ★0.7.2 +0x5688(구0.7.1=0xf2d8 · `inc qword [r13+rcx*8+0x14960]`) // ★0.6.3 +0x378 // ★0.5.8: Δ+0x38 (MOBATICK 0x10b7d8e 위치대조). ~~0.5.7=0xef28~~  // 0.5.5: 구 0xedc0 → 신 0xef28 (+0x168). serpen_count[0]
-const KILLS_RED_OFF: usize = 0x14968;  // ★0.7.2 +0x5688(구0.7.1=0xf2e0) // ★0.6.3 +0x378 // ★0.5.8: Δ+0x38 (MOBATICK 0x10b7d95 위치대조). ~~0.5.7=0xef30~~   // 0.5.5: 구 0xedc8 → 신 0xef30 (+0x168). serpen_count[1]
+const KILLS_BLUE_OFF: usize = 0x14a30;  // ★0.8.0b Δ+0xd0(MOBATICK 0x1ba679e `inc qword [r9+rcx*8+0x14a30]` 뒤 tick 0x143d0·len 0x14a08 = 구 0x1c207ee 블록 1:1) // ★0.7.2 +0x5688(구0.7.1=0xf2d8 · `inc qword [r13+rcx*8+0x14960]`) // ★0.6.3 +0x378 // ★0.5.8: Δ+0x38 (MOBATICK 0x10b7d8e 위치대조). ~~0.5.7=0xef28~~  // 0.5.5: 구 0xedc0 → 신 0xef28 (+0x168). serpen_count[0]
+const KILLS_RED_OFF: usize = 0x14a38;  // ★0.8.0b Δ+0xd0(MOBATICK `mov r12d,[r14+0x14a30]; sub r12d,[r14+0x14a38]`) // ★0.7.2 +0x5688(구0.7.1=0xf2e0) // ★0.6.3 +0x378 // ★0.5.8: Δ+0x38 (MOBATICK 0x10b7d95 위치대조). ~~0.5.7=0xef30~~   // 0.5.5: 구 0xedc8 → 신 0xef30 (+0x168). serpen_count[1]
 // ★db → 화면 경기 provider 정석 3-deref (db 128KB 스캔 폐기: VEH 폴트 25만의 주범이었음)
 // ⬜0.5.2 정적 미검증(값 유지) — ClientDatabase raw 오프셋군. disp 센서스로는 판정 불가(위 SEED_OFF 주석).
 //   런타임 불변식으로 자기검증됨: 0 ≤ PLAYED_TICK ≤ events.len(EV_LEN_OFF). 어긋나면 조용히 미채택.
 //   ★교차확인 권장: crm·Spectator_Chat 이 같은 ClientDatabase 오프셋군을 쓰므로 그쪽 0.5.2 마이그 결과와 대조.
-const GAME_PROVIDER_OFF: usize = 0x1b40; // ★0.7.1 Game Δ−0x60(RUNNER_CTOR mov [rsi+0x1b40],rax) // ★0.6.3 런타임 자동스캔 확정(10-07 라이브: "Game+0x1ba0 → prov, SEED_OFF=0xec88" · 0x48a0 틀림) // Game + 0x48a0 = provider data ptr (== detour rcx) ★0.6.0 런타임 자동스캔 확정(09-19 replay: 소스 0x1dc0 틀림 → 폴백 스캔이 0x48a0 적중·SEED_OFF=0xec90). 0.5.x = 0x1dc0
+const GAME_PROVIDER_OFF: usize = 0x1b40; // ★0.8.0b 불변(RUNNER_CTOR 0x1ff4a60·LAUNCHER 0x1ff3220 `[+0x1b40]` 위치대조 1=1) // ★0.7.1 Game Δ−0x60(RUNNER_CTOR mov [rsi+0x1b40],rax) // ★0.6.3 런타임 자동스캔 확정(10-07 라이브: "Game+0x1ba0 → prov, SEED_OFF=0xec88" · 0x48a0 틀림) // Game + 0x48a0 = provider data ptr (== detour rcx) ★0.6.0 런타임 자동스캔 확정(09-19 replay: 소스 0x1dc0 틀림 → 폴백 스캔이 0x48a0 적중·SEED_OFF=0xec90). 0.5.x = 0x1dc0
 // ★게임이 직접 관리하는 세르펜 처치 이력 (ghidra-re 0.5.1 확정, 리워드 배포 FUN@0x21fcf90 분석):
 //   provider + 0xed18/0xed20/0xed28 = Vec<{team:u64, tick:u64}> 의 cap/ptr/len. team 0=blue 1=red.
 //   처치 tick이 함께 저장되므로 played_tick 이하만 집계하면 sim 선행·뒤로감기가 자동 정합된다.
 //   (+0xed50/+0xed58 = 팀별 처치수, +0xed30/+0xed38 = 팀별 버프 잔여틱)
-const KILLS_PTR_OFF: usize = 0x14930;  // ★0.7.2 +0x5688(구0.7.1=0xf2a8 · 킬 기록 push 코드) // ★0.6.3 +0x378 // ★0.5.8: Δ+0x38 (MOBATICK 0x10b3803 위치대조) · cap = 0xef28. ~~0.5.7=0xeef8(cap 0xeef0)~~ // 0.5.5: 구 0xed90 → 신 0xeef8 (+0x168) — cap=0xeef0
-const KILLS_LEN_OFF: usize = 0x14938;  // ★0.7.2 +0x5688(구0.7.1=0xf2b0) // ★0.6.3 +0x378 // ★0.5.8: Δ+0x38 (MOBATICK 0x10b37df 위치대조). ~~0.5.7=0xef00~~ // 0.5.5: 구 0xed98 → 신 ~~0xf000~~ **0xef00** (+0x168 정정 2026-08-12 인게임결함). 0xed98+0x168=0xef00이고 Vec{cap 0xeef0, ptr 0xeef8, len 0xef00} 인접 8B 정합 — 08-12 재핀 때 0xf000으로 오기입(+0x268)돼 kills len이 항상 쓰레기 → track_kills/장로버프/툴팁 전멸이었다.
+const KILLS_PTR_OFF: usize = 0x14a00;  // ★0.8.0b Δ+0xd0(MOBATICK `mov rax,[rdx+0x14a00]; shl rcx,4` 16B 항목 기록) // ★0.7.2 +0x5688(구0.7.1=0xf2a8 · 킬 기록 push 코드) // ★0.6.3 +0x378 // ★0.5.8: Δ+0x38 (MOBATICK 0x10b3803 위치대조) · cap = 0xef28. ~~0.5.7=0xeef8(cap 0xeef0)~~ // 0.5.5: 구 0xed90 → 신 0xeef8 (+0x168) — cap=0xeef0
+const KILLS_LEN_OFF: usize = 0x14a08;  // ★0.8.0b Δ+0xd0(MOBATICK `mov rsi,[r9+0x14a08]; cmp rsi,[r9+0x149f8]`(cap)) // ★0.7.2 +0x5688(구0.7.1=0xf2b0) // ★0.6.3 +0x378 // ★0.5.8: Δ+0x38 (MOBATICK 0x10b37df 위치대조). ~~0.5.7=0xef00~~ // 0.5.5: 구 0xed98 → 신 ~~0xf000~~ **0xef00** (+0x168 정정 2026-08-12 인게임결함). 0xed98+0x168=0xef00이고 Vec{cap 0xeef0, ptr 0xeef8, len 0xef00} 인접 8B 정합 — 08-12 재핀 때 0xf000으로 오기입(+0x268)돼 kills len이 항상 쓰레기 → track_kills/장로버프/툴팁 전멸이었다.
 // ★실측 확정(2026-07-16): played_tick과 sim tick은 **같은 축(1:1)**.
 //   근거: 첫 웨이브 sim_tick=7200 → played=7281에 화면에 세르펜이 보였고(유저 확인), 다음 웨이브
 //   16185는 아직 안 보였음. sim_tick=16382가 played=7281보다 앞선 건 sim이 재생을 앞질러 계산하기 때문.
@@ -519,7 +519,7 @@ static MAIN_TID: AtomicU32 = AtomicU32::new(0);
 //   라이브(관전) sim 전용 스레드 스폰 클로저: 0x473040(lineup)/0x4724a0(variant). rcx=env.
 //   env+0x10=ArcInner(Arc<RwLock<Game>>), Game=inner+0x20, provider=*(Game+0x1660).
 //   세르펜 detour rcx(=provider) == LIVE_PROVIDER면 관전 경기 → CURRENT_ATTR 세팅.
-const SPAWN_HOOKS: [usize; 2] = [0xb85330, 0xb84490]; // 0.5.5: 구 0xb31bb0/0xb30f90 → 신 0xb34440/0xb33820. skel-unique·프롤로그 14B 동일. (구0.5.3=0xabdf60/0xabd340)
+const SPAWN_HOOKS: [usize; 2] = [0x861e70, 0x861130]; // 0.5.5: 구 0xb31bb0/0xb30f90 → 신 0xb34440/0xb33820. skel-unique·프롤로그 14B 동일. (구0.5.3=0xabdf60/0xabd340)
 const SPAWN_PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
 static LIVE_PROVIDER: AtomicUsize = AtomicUsize::new(0);
 // ★★★재생할 경기를 "고르는 지점" = Game 런처 0x20588a0 (2026-07-17 RE, 유저 착안).
@@ -531,7 +531,7 @@ static LIVE_PROVIDER: AtomicUsize = AtomicUsize::new(0);
 // ★0.5.3 확정(2026-07-29, 독립 2방법 일치): 씬빌더(0x74d510→0x997740)에서 **정확히 2회** +
 //   리플레이핸들러(0x1554930→0x229a410)에서 **1회** 불리는 타깃이 0.5.3 전체에서 0xeb8810 **유일**.
 //   ghidra 별도 검증도 동일(콜사이트 총 9곳 = 0.5.2와 동수·동성격). 프롤로그 12B 바이트 동일.
-const LAUNCHER_RVA: usize = 0x19a3370; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x13b53d0 → 신 0x14ac3e0. 투표 15표(2위 9)+콜사이트 9/9 컨테이너 지문 완전대응+head-unique+Game band[0x1dc0~] 36/36 동일. (구0.5.3=0xeb8810)
+const LAUNCHER_RVA: usize = 0x1ff3220; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x13b53d0 → 신 0x14ac3e0. 투표 15표(2위 9)+콜사이트 9/9 컨테이너 지문 완전대응+head-unique+Game band[0x1dc0~] 36/36 동일. (구0.5.3=0xeb8810)
 const LAUNCHER_PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
 // ★RET_A/B 재도출 방식 주의(0.5.2): 컨테이너 0x722ca0→0x74d510 은 본문이 84명령어 줄어(14769→14685)
 //   **단순 컨테이너+오프셋 델타도, 콜 서수(ordinal) 매핑도 둘 다 오답**을 낸다(각각 0x759d72 / 0x759fc1).
@@ -540,14 +540,14 @@ const LAUNCHER_PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0
 // ★0.5.3 재도출(2026-07-29): 위 확정 런처의 xref 콜사이트를 씬빌더 본문에서 직접 열거해 얻음
 //   (컨테이너+오프셋 델타나 콜 서수 매핑을 쓰지 말 것 — 0.5.2 때 둘 다 오답이었다).
 //   자기일치 확인: 세 사이트의 E8 타깃이 전부 LAUNCHER_RVA(0xeb8810)로 재계산됨.
-const LAUNCHER_RET_A: usize = 0x995be0; // ★0.6.0 재핀(2026-09-16): 런처(0x16d9180) 콜사이트 전수 9/9 대응, 씬빌더 0x887980→0x81ba60 첫 콜사이트 0x828673+5. 0.5.8=0x893c41. // ★0.5.8 재핀(2026-09-04): 구 0x893cb9 는 **콜사이트가 아니었다**(그 앞이 call 아님).
+const LAUNCHER_RET_A: usize = 0xe4b930; // ★0.6.0 재핀(2026-09-16): 런처(0x16d9180) 콜사이트 전수 9/9 대응, 씬빌더 0x887980→0x81ba60 첫 콜사이트 0x828673+5. 0.5.8=0x893c41. // ★0.5.8 재핀(2026-09-04): 구 0x893cb9 는 **콜사이트가 아니었다**(그 앞이 call 아님).
                                         // 콜사이트 0x893c3c, 오너 씬빌더 0x887980 +0xc2bc (0.5.5 기록 +0xc154 대응). // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x9e2079 → 신 0x763329. 콜사이트 0x763324+5 (씬빌더 0x7571d0 +0xc154, 구와 동일 오프셋·크기 91975). (구0.5.3=0x9a3287)
-const LAUNCHER_RET_B: usize = 0x99a3e8; // ★0.6.0 재핀(2026-09-16): 같은 씬빌더 두 번째 콜사이트 0x82d732+5. 0.5.8=0x898be9. // ★0.5.8 재핀(2026-09-04): 구 0x898c0b 틀림. 콜사이트 0x898be4,
+const LAUNCHER_RET_B: usize = 0xe50506; // ★0.6.0 재핀(2026-09-16): 같은 씬빌더 두 번째 콜사이트 0x82d732+5. 0.5.8=0x898be9. // ★0.5.8 재핀(2026-09-04): 구 0x898c0b 틀림. 콜사이트 0x898be4,
                                         // 오너 씬빌더 0x887980 +0x11264 (0.5.5 기록 +0x110c6 대응). 런타임 retaddr 실측치와 일치. // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x9e6feb → 신 0x76829b. 콜사이트 0x768296+5 (씬빌더 0x7571d0 +0x110c6, 동일). (구0.5.3=0x9a7b03)
 // ★리플레이(다시보기) 진입 경로 C — pause 메뉴 replay_match_slot 매치런치 핸들러(entry 0x1554930)의
 //   런처 콜사이트 0x1555210 + 5(E8 rel32) = retaddr. 이 게이트로 리플레이도 화면 경기 seed를 확정한다.
 //   (ghidra-re 2026-07-26: World 생성은 런처 0x1d96870을 반드시 경유·간접호출 전무 → 콜사이트+5=retaddr)
-const LAUNCHER_RET_C: usize = 0x2d70c9f; // ★0.6.0 재핀(2026-09-16): 리플레이핸들러 0x1c4fd80→0x20002e0(콜리 사영 11/15·소거법) 콜사이트 0x2000bef+5. 0.5.8=0x1c50714. // ★0.5.8 재핀(2026-09-04): 구 0x1c50704 틀림. 콜사이트 0x1c5070f,
+const LAUNCHER_RET_C: usize = 0x260dec9; // ★0.6.0 재핀(2026-09-16): 리플레이핸들러 0x1c4fd80→0x20002e0(콜리 사영 11/15·소거법) 콜사이트 0x2000bef+5. 0.5.8=0x1c50714. // ★0.5.8 재핀(2026-09-04): 구 0x1c50704 틀림. 콜사이트 0x1c5070f,
                                          // 오너 리플레이핸들러 0x1c4fd80 +0x98f (0.5.5 기록 +0x97f 대응). // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x1d147e4 → 신 0x1da7d54. 리플레이 = 콜사이트 0x1da7d4f+5 (핸들러 0x1da73d0 +0x97f, 크기 5272 동일). (구0.5.3=0x229ad94)
 // ★comp_test(조합테스트) 다시보기 경로 D — comp_test는 정규 리플레이 핸들러(0x1d13e60)를 타지 않고
 //   전용 재생 빌더 0x2323aa0(training_ui.rs, CompTestHistoryEntry의 seed로 재시뮬)을 탄다.
@@ -555,7 +555,7 @@ const LAUNCHER_RET_C: usize = 0x2d70c9f; // ★0.6.0 재핀(2026-09-16): 리플�
 //   (ghidra-re 2026-08-08: 런처 콜사이트 exe 바이트스캔 전수 9건 중 유일한 comp_test 화면 재생 경로.
 //    ⚠0x235c382는 comp_test 백그라운드 sim 본체 추정 = 화이트리스트 금지.
 //    전문 = REPORT\tfm2_elemental_serpen\RE\2026-08-08_comptest-다시보기-런처콜사이트.md)
-const LAUNCHER_RET_D: usize = 0x209b82a; // ★0.5.8 검증(2026-09-04): **불변**. 콜사이트 0x23aafc9, comp_test 재생빌더 0x23aaa70 +0x559 완전일치. // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x2323ffe → 신 0x1aa88ce. comp_test 다시보기 = 콜사이트 0x1aa88c9+5 (재생 빌더 0x1aa8370 +0x559, 구 크기 3085→3078 동일오프셋).
+const LAUNCHER_RET_D: usize = 0x2817edd; // ★0.5.8 검증(2026-09-04): **불변**. 콜사이트 0x23aafc9, comp_test 재생빌더 0x23aaa70 +0x559 완전일치. // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x2323ffe → 신 0x1aa88ce. comp_test 다시보기 = 콜사이트 0x1aa88c9+5 (재생 빌더 0x1aa8370 +0x559, 구 크기 3085→3078 동일오프셋).
 static RENDER_SEED: AtomicU64 = AtomicU64::new(0);   // ★화면 경기 seed (이게 정답 게이트)
 static LAUNCH_N: AtomicU64 = AtomicU64::new(0);      // 런처 총 발화수
 static LAUNCH_HIT: AtomicU64 = AtomicU64::new(0);    // 그중 화면 경기(retaddr 일치)
@@ -654,15 +654,15 @@ static TIP_NODE_LIVE: AtomicBool = AtomicBool::new(false); // 주입된 serpen_t
 //   재도출한 **0x2e1550**(0.5.3에서 30-copy 군집의 그 copy). 0.5.2에 같은 방법을 돌리면 0x5ac950 이
 //   그대로 재현되어(ingame 13회·main 17회) 방법 자체가 검증됨. 콜러 사상 투표도 독립적으로 193/194 로 동일 결론.
 //   ⇒ 자동매칭 값을 그냥 썼으면 **엉뚱한 copy를 훅해 UI 주입이 조용히 미발화**했을 것(소스가 경고한 그 함정).
-const UILOADER_RVA: usize = 0x3b4100; // 0.5.6 재핀(구값→신값)  // 0.5.5: 구 0x2e35d0 → 신 0x2e42d0. 제네릭 asset-get(main/ingame). 문자열-xref(layout/main·ingame). ⚠item_tactics 등과 공유 → 체이닝 필수. (구0.5.3=0x2e1550)
-const UIPARSER_RVA: usize = 0x1fedb0; // 0.5.6 재핀(구값→신값)  // 0.5.5: 구 0x1a3ce0 → 신 0x1a3e70. skel-unique. .ui 텍스트 → NodeTemplate. (구0.5.3=0x1a6530)
+const UILOADER_RVA: usize = 0xc96080; // 0.5.6 재핀(구값→신값)  // 0.5.5: 구 0x2e35d0 → 신 0x2e42d0. 제네릭 asset-get(main/ingame). 문자열-xref(layout/main·ingame). ⚠item_tactics 등과 공유 → 체이닝 필수. (구0.5.3=0x2e1550)
+const UIPARSER_RVA: usize = 0x1f0020; // 0.5.6 재핀(구값→신값)  // 0.5.5: 구 0x1a3ce0 → 신 0x1a3e70. skel-unique. .ui 텍스트 → NodeTemplate. (구0.5.3=0x1a6530)
 // ★★0.5.3: 2인자 alloc(size, align) shim 이 **LTO 인라인으로 소멸**했다(0.5.2 0x25c4d30 의 어떤 부분열도
 //   0.5.3 이미지에 0회 등장 / 실할당자 참조 함수가 5개 → 10,644개로 폭증 = 호출처마다 인라인).
 //   ⇒ shim 이 align<=0x10 에서 tail-jmp 하던 **실할당자를 직접 호출**한다(의미 완전 동일).
 //   실할당자 = GetProcessHeap() → HeapAlloc(rcx=heap, rdx=flags, r8=size) thunk.
 //   0.5.2 0x25d9640 과 **바이트 동일**(rip-rel 델타만 차이)이고 HeapAlloc IAT 참조 유일 코드라 오인 불가.
 //   ⚠인자 3개다 — 2인자 그대로 두면 rdx=8=HEAP_ZERO_MEMORY·r8=미초기화가 되어 랜덤 크래시.
-const UIALLOC_RVA: usize = 0x366b180; // 0.5.6 재핀(구값→신값)  // 0.5.5: 구 0x29bb920 → 신 0x2a9bf30. skel-unique. 실할당자 직접 호출(rcx무시, rdx=flags, r8=size). (구0.5.3=0x28f7df0)
+const UIALLOC_RVA: usize = 0x3babbf0; // 0.5.6 재핀(구값→신값)  // 0.5.5: 구 0x29bb920 → 신 0x2a9bf30. skel-unique. 실할당자 직접 호출(rcx무시, rdx=flags, r8=size). (구0.5.3=0x28f7df0)
 const NT_SIZE: usize = 0x90;
 // ★장로 버프 표시 — 게임의 `#blue_morgard_buff:color`(ingame.ui:187)를 그대로 베낌.
 //   원본: x:380 y:9 210x32 / visible:false / ignore_event:true / back_color #1f2230 / color #4a4c56
@@ -957,9 +957,9 @@ fn launcher_install_tick() {
 //   을 갱신. game_time 라벨이 읽는 그 값. ClientData의 game_view 3개(활성 1 + 유휴 2)가 각각 렌더되는데,
 //   활성(화면) 뷰의 +0x258이 진짜 화면 tick. 유휴 뷰는 tick이 ~6/18로 작다 → 프레임 최대값이 활성 뷰.
 //   (2026-07-18: 고정 오프셋 뷰 3개 전부 유휴/리플레이라 실패 → 렌더 시점에만 활성 뷰를 알 수 있음.)
-const RENDER_STEP_RVA: usize = 0xd24e80; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0xaa06c0 → 신 0x964350. skel-unique·프롤로그 14B 동일·VIEW_TICK_REL(+0x258) 6/6 불변. (구0.5.3=0x960df0)
+const RENDER_STEP_RVA: usize = 0x98bcb0; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0xaa06c0 → 신 0x964350. skel-unique·프롤로그 14B 동일·VIEW_TICK_REL(+0x258) 6/6 불변. (구0.5.3=0x960df0)
 const RENDER_STEP_PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
-const VIEW_TICK_REL: usize = 0x290; // ★0.6.2: RENDER_STEP `[r15+0x260]` 6/6 → `[r15+0x290]` 6/6 (game_view 앞부분 +0x30). ~~★0.6.0: RENDER_STEP `[r15+0x258]` 6/6 → `[r15+0x260]` 6/6 (game_view 구조체 +8 · 2026-09-16 fieldmap). ~~0.5.5~0.5.8=0x258~~ // game_view.played_tick
+const VIEW_TICK_REL: usize = 0x2d0; // ★0.8.0b game_view Δ+0x40(RENDER_STEP 0x98bcb0 `[r15+0x2d0]` 6/6 = 구 `[r15+0x290]` 6/6 · 예보 Δ+0x40 일치) // ★0.6.2: RENDER_STEP `[r15+0x260]` 6/6 → `[r15+0x290]` 6/6 (game_view 앞부분 +0x30). ~~★0.6.0: RENDER_STEP `[r15+0x258]` 6/6 → `[r15+0x260]` 6/6 (game_view 구조체 +8 · 2026-09-16 fieldmap). ~~0.5.5~0.5.8=0x258~~ // game_view.played_tick
 static RENDER_TICK: AtomicU64 = AtomicU64::new(0); // 프레임 내 최대 뷰 tick(= 활성 뷰). post_update가 swap(0)로 소비.
 static RENDER_STEP_INSTALLED: AtomicBool = AtomicBool::new(false);
 static RENDER_HOOK_N: AtomicU64 = AtomicU64::new(0);
@@ -984,7 +984,7 @@ fn install_render_step_hook() {
 }
 // runner_ctor FUN_1419c9470(0x19c9470): 화면 경기(관전+직접플레이) sim Game 생성 시만 발화(배경 리그 제외).
 //   rcx=out슬롯=sim Game. provider=*(Game+0x1660). item_tactics 검증 지점.
-const RUNNER_CTOR_RVA: usize = 0x19a4aa0; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x13b7050 → 신 0x14ae060. 투표 12표(2위 9)+콜사이트 6/6 컨테이너 지문 완전대응+head-unique·프롤로그 14B 동일. (구0.5.3=0xeba490)
+const RUNNER_CTOR_RVA: usize = 0x1ff4a60; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x13b7050 → 신 0x14ae060. 투표 12표(2위 9)+콜사이트 6/6 컨테이너 지문 완전대응+head-unique·프롤로그 14B 동일. (구0.5.3=0xeba490)
 const RUNNER_PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
 static RCTOR_N: AtomicU64 = AtomicU64::new(0);
 
@@ -2027,10 +2027,10 @@ static CFG_EXECUTE: AtomicBool = AtomicBool::new(true);
 //   A ABI(9인자): rcx=대상엔티티, rdx=tick, r8=공격자정보{id@+0, disc@+8(MAX=없음/홀수=팀무효),
 //     team:u32@+0x10}, r9d=타입(0물리/1마법/3실드무시/4DoT/5존), p5(2=평타), ★p6=최종데미지(u64),
 //     p7=실드무시, p8=크리, p9=이벤트싱크. B ABI(12인자): rcx=PRNG, rdx=ctx, r8=World, r9=싱글턴, ...
-const DMGA_RVA: usize = 0x1be1110; // 0.5.6 재핀(구값→신값)   // 0.5.5: 구 0x10670a0 → 신 0x11596a0. 최종 HP 감산 어플라이어. 콜사이트 소형컨테이너 3/5(263/+0xfd·360/+0xfa·360/+0x151) 지문일치+엔티티 필드 5개 +0x18 명령 완전대응(0x5a8→0x5c0·0x658→0x670·0x670→0x688 등)·프롤로그 12B 동일. 본문 811→1175. (구0.5.3=0xfdbbb0)
+const DMGA_RVA: usize = 0x1ca5de0; // 0.5.6 재핀(구값→신값)   // 0.5.5: 구 0x10670a0 → 신 0x11596a0. 최종 HP 감산 어플라이어. 콜사이트 소형컨테이너 3/5(263/+0xfd·360/+0xfa·360/+0x151) 지문일치+엔티티 필드 5개 +0x18 명령 완전대응(0x5a8→0x5c0·0x658→0x670·0x670→0x688 등)·프롤로그 12B 동일. 본문 811→1175. (구0.5.3=0xfdbbb0)
                                      //   판정: L1=0.9945·L2/L3 UNIQUE·크기 0x32b 동일·프롤로그 동일(imm 극소변경만).
-const DMGA_PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53]; // ★0.7.2 다시 0.7.0 형(push rbp 선두 · sub rsp,0x68 · RE 2026-11-11_0.7.2-재핀판정) // ★0.7.1 이벤트 기록 아웃라인으로 프레임 0.6.5 형 복귀(push rbp 뒤로 · RE 2026-11-04_0.7.1-재핀판정) // ★0.7.0 push rbp 선두로(rbp 프레임 신설 · RE 2026-10-28_0.7.0-재핀판정) // ~0.6.5 = 41 57 41 56 41 55 41 54 56 57 55 53
-const DMGB_RVA: usize = 0x19e46d0; // 0.5.6 재핀(구값→신값)   // 0.5.5: 구 0x14eaef0 → 신 0x14d6400. 딜 파이프라인(r8=World) TLS world 캡처. 투표 20표+콜러 지문 18/20 완전일치·프롤로그 12B 동일. (구0.5.3=0x12c3bb0)
+const DMGA_PROLOGUE: [u8; 12] = [0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x58, 0x48, 0x89, 0xCE]; // ★0.8.0b push r14/rsi/rdi/rbx; sub rsp,0x58; mov rsi,rcx (명령 경계 12B 정확 · 879B — 실드 흡수 루프·HP 감산이 0x1c9aca0·0x1c99c20 으로 아웃라인, ABI 9인자·p6=피해 그대로 · RE 2026-12-02_0.8.0b-재핀판정) // ~~0.7.4 = 55 41 57 41 56 41 55 41 54 56 57 53~~ // ★0.7.2 다시 0.7.0 형(push rbp 선두 · sub rsp,0x68 · RE 2026-11-11_0.7.2-재핀판정) // ★0.7.1 이벤트 기록 아웃라인으로 프레임 0.6.5 형 복귀(push rbp 뒤로 · RE 2026-11-04_0.7.1-재핀판정) // ★0.7.0 push rbp 선두로(rbp 프레임 신설 · RE 2026-10-28_0.7.0-재핀판정) // ~0.6.5 = 41 57 41 56 41 55 41 54 56 57 55 53
+const DMGB_RVA: usize = 0x1b66ac0; // 0.5.6 재핀(구값→신값)   // 0.5.5: 구 0x14eaef0 → 신 0x14d6400. 딜 파이프라인(r8=World) TLS world 캡처. 투표 20표+콜러 지문 18/20 완전일치·프롤로그 12B 동일. (구0.5.3=0x12c3bb0)
 const DMGB_PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
 // 실드 = Vec (2026-07-18 완전해부 RE 확정): +0x268=요소버퍼 ptr(빈 Vec=dangling 8),
 //   +0x270=len, 요소 stride 0x28, 실드량=요소+0x18(u64). A가 HP보다 먼저 흡수(제자리 차감).
@@ -2047,7 +2047,9 @@ static AMP_FIRE_N: AtomicU64 = AtomicU64::new(0);  // 진단: 증폭(처형) 발
 static AMP_CALL_N: AtomicU64 = AtomicU64::new(0);  // 진단: A훅 호출 총수
 static AMP_SAMPLE_N: AtomicU64 = AtomicU64::new(0);// 진단: 히트 샘플 로그 수
 type DmgAFn = extern "win64" fn(u64, u64, u64, u64, u64, u64, u64, u64, u64) -> u64;
-type DmgBFn = extern "win64" fn(u64, u64, u64, u64, u64, u64, u64, u64, u64, u64, u64, u64) -> u64;
+// ★0.8.0b DMGB 가 **13인자**로 늘었다(콜러 0x1a87d00·0x1b04ca0 가 `mov [rsp+0x60],..` 까지 채움 · 본문 `[rbp+0x210]`(=a13) 13회 사용).
+//   12인자로 두면 원본에 a13 자리 쓰레기가 넘어가 즉시 오동작/크래시 → 타입·detour 둘 다 13인자. (~~0.7.4 = 12인자 · 콜러 [rsp+0x58] 까지~~)
+type DmgBFn = extern "win64" fn(u64, u64, u64, u64, u64, u64, u64, u64, u64, u64, u64, u64, u64) -> u64;
 thread_local! {
     // B가 캡처한 World — A는 같은 스레드에서 B 내부에서 호출된다(정적 콜그래프 확증).
     //   DoT/존 등 B를 안 거치는 A 진입은 TLS가 직전 경기로 stale일 수 있음 → dense 검증이 방어.
@@ -2182,11 +2184,11 @@ extern "win64" fn dmga_detour(rcx: u64, rdx: u64, r8: u64, r9: u64, p5: u64, p6:
     }
     r
 }
-extern "win64" fn dmgb_detour(a1: u64, a2: u64, a3: u64, a4: u64, a5: u64, a6: u64, a7: u64, a8: u64, a9: u64, a10: u64, a11: u64, a12: u64) -> u64 {
+extern "win64" fn dmgb_detour(a1: u64, a2: u64, a3: u64, a4: u64, a5: u64, a6: u64, a7: u64, a8: u64, a9: u64, a10: u64, a11: u64, a12: u64, a13: u64) -> u64 {
     let t = DMGB_TRAMP.load(Ordering::Relaxed);
     if t == 0 { return 0; }
-    TL_WORLD.with(|c| c.set(a3)); // r8 = World (딜 파이프라인 진입마다 갱신, 패닉 여지 없음)
-    unsafe { core::mem::transmute::<usize, DmgBFn>(t)(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12) }
+    TL_WORLD.with(|c| c.set(a3)); // r8 = World (딜 파이프라인 진입마다 갱신, 패닉 여지 없음) — ★0.8.0b 확인: `mov rdi,r8` → `call [r9+0x208](rdi, ..)`
+    unsafe { core::mem::transmute::<usize, DmgBFn>(t)(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13) }
 }
 // 공용 12B 트램폴린 설치 (프롤로그 검증 → 스텁 → movabs jmp 패치)
 
@@ -2224,7 +2226,7 @@ extern "win64" fn dmgb_detour(a1: u64, a2: u64, a3: u64, a4: u64, a5: u64, a6: u
 //   **ABI·시맨틱 불변**: rcx=out String(→rsi), rdx=엔티티, 반환 rax=rsi=out. 진입/복귀열 동일.
 //   바닐라 베이스키 "asset/base/aseprite_resources/ingame/serpen" = 0.5.2에서도 **43자·3회 등장**
 //   ⇒ 제자리 치환(키 ≤43자) 제약 그대로 유효.
-const KEYRES_RVA: usize = 0x238b840; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x218be90 → 신 0x1be3ad0. skel-unique·프롤로그 14B 완전동일(KEYRES_PROLOGUE 무수정). (구0.5.3=0x1b0aba0)
+const KEYRES_RVA: usize = 0x2f1d7a0; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x218be90 → 신 0x1be3ad0. skel-unique·프롤로그 14B 완전동일(KEYRES_PROLOGUE 무수정). (구0.5.3=0x1b0aba0)
 const KEYRES_PROLOGUE: [u8; 12] = [0x55, 0x56, 0x57, 0x48, 0x83, 0xEC, 0x70, 0x48, 0x8D, 0x6C, 0x24, 0x70]; // ★0.6.0: 프레임 0x60→0x70(09-19 Ghidra 0x206a9e0 실측 · 본문 = tower/nexus/minion/monster 키 리졸버 동일 · ABI 불변). 0.5.x = 0x60. ⚠이 12B 가 안 맞으면 "생산자seam 미설치" = 세르펜 색(속성 스프라이트) 교체 전멸
 const VAN_BASE_KEY: &[u8] = b"asset/base/aseprite_resources/ingame/serpen";
 static KEYRES_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -2676,11 +2678,15 @@ unsafe fn capture_live_from_db(ctx: &StableClient<'_>, in_match: bool) {
     // ★재생 커서 읽기: 리플레이/다시보기 = db.game_view(Some) 의 played_tick, 라이브 = InGame 씬 raw.
     //   ⚠라이브 raw는 frames(events)가 준비되기 전엔 played가 쓰레기값이라 반드시 검증.
     //   ⚠PLAYED_TICK 정본 = post_update 의 game_time 라벨 / 렌더스텝 훅. 여기 값은 진단·정밀 후보만.
+    // ★0.8.0b(G1): game_view None 판정 = 게임과 같은 **dword** -1 비교(게임 `cmp dword [db+0xa58],-1` 25곳 · 0.7.4 도 dword 23곳).
+    //   OFF_REPLAY_PLAYED 는 0.8.0b 추정값(MED)이라 렌더스텝 정밀값(PLAYED_SRC 8)이 이 프레임에 있으면 덮어쓰지 않는다.
     let gv = safe_read_u64(dbp + cdb::OFF_GAME_VIEW).unwrap_or(u64::MAX);
-    if gv != u64::MAX {
+    if (gv as u32) != u32::MAX {
         if let Some(pt) = safe_read_u64(dbp + cdb::OFF_REPLAY_PLAYED) {
-            PLAYED_TICK.store(pt, Ordering::Relaxed); // 리플레이 경로(구 SDK game_view.client.view.played_tick)
-            PLAYED_SRC.store(1, Ordering::Relaxed);
+            if PLAYED_SRC.load(Ordering::Relaxed) != 8 && pt < 10_000_000 {
+                PLAYED_TICK.store(pt, Ordering::Relaxed); // 리플레이 경로(구 SDK game_view.client.view.played_tick)
+                PLAYED_SRC.store(1, Ordering::Relaxed);
+            }
         }
     } else {
         let tag = safe_read_u64(dbp + SCENE_TAG_OFF).unwrap_or(u64::MAX);
@@ -2796,7 +2802,7 @@ fn build_tooltip_text(team: u64) -> String {
 //   ②"Stats" 를 LEA한 직후 호출하는 지점이 두 exe 각각 1곳뿐인데 그 콜 타깃이 0x1228a90.
 //   진입 15B가 0.5.2와 바이트 동일(push×6=8B + sub rsp,0x88=7B) ⇒ 아래 15B 재배치 로직 무수정.
 //   ⚠쌍둥이 후보 0x1e7610(engine_ui)·0x1a2ed40(effect view)은 오답 — 훅해도 조용히 미발화.
-const ARG_STR_RVA: usize = 0x1d9e400; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x16a31e0 → 신 0x12e74f0. skel-MULTI 2클론(둘 다 size359) 중 콜러수로 판별(0x12e74f0=186콜러 ≈구 183 / 오답 0x1e9350=2콜러). 투표 121표. 프롤로그 15B 동일. (구0.5.3=0x1228a90)
+const ARG_STR_RVA: usize = 0x2ecc820; // 0.5.6 재핀(구값→신값) // 0.5.5: 구 0x16a31e0 → 신 0x12e74f0. skel-MULTI 2클론(둘 다 size359) 중 콜러수로 판별(0x12e74f0=186콜러 ≈구 183 / 오답 0x1e9350=2콜러). 투표 121표. 프롤로그 15B 동일. (구0.5.3=0x1228a90)
 static ARG_STR_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static ARG_STR_HOOKED: AtomicBool = AtomicBool::new(false);
 static CFG_TOOLTIP: AtomicBool = AtomicBool::new(true); // 툴팁 스택 표시 = 항상 on(복구)

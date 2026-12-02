@@ -15,13 +15,15 @@ pub const OFF_LIVE_PLAYED: usize = 0x1658;  // ★0.6.3 [r8+0x1670] — ⚠0.6.2
 pub const OFF_LIVE_EV_CAP: usize = 0x1730;  // ★0.6.3 +0x90 — ⚠0.6.2 에서 이미 이동(0.6.2 마이그 누락 · db=RcBox+0x18, 게임 disp−0x18)
 pub const OFF_LIVE_EV_PTR: usize = 0x1738;  // ★0.6.3 [r8+0x1750] — ⚠0.6.2 에서 이미 이동(0.6.2 마이그 누락 · db=RcBox+0x18, 게임 disp−0x18)
 pub const OFF_LIVE_EV_LEN: usize = 0x1740;  // ★0.6.3 [r8+0x1758] — ⚠0.6.2 에서 이미 이동(0.6.2 마이그 누락 · db=RcBox+0x18, 게임 disp−0x18)
-pub const OFF_GAME_VIEW: usize = 0x948;
-pub const OFF_REPLAY_PLAYED: usize = 0xbd8;  // ★0.6.3 [r8+0xbf0] — ⚠0.6.2 에서 이미 이동(0.6.2 마이그 누락 · db=RcBox+0x18, 게임 disp−0x18)
+pub const OFF_GAME_VIEW: usize = 0xa40;  // ★0.8.0b(G1·serpen 몫) 0x948→0xa40 — 게임 disp 0x960→0xa58: 0x976bf0↔0xe28910 `mov [rax+0x10],-1; lea rcx,[rax+0x960]→[rax+0xa58]; call` 같은 꼴 + 신 `cmp dword [rax+0xa58],-1`(Option None) · 구0.7.4=0x948
+pub const OFF_REPLAY_PLAYED: usize = 0xd10;  // ★0.8.0b(G1) 추정 MED 0xbd8→0xd10 = GAME_VIEW + view.played_tick(serpen VIEW_TICK_REL 0x290→0x2d0) — 0.7.4 항등 0x948+0x290=0xbd8 로 도출(직접 쓰기 명령 대조는 못 함 · serpen 은 렌더스텝 값이 있으면 이 값을 안 씀) // ~~0.7.4=0xbd8~~ // ★0.6.3 [r8+0xbf0] — ⚠0.6.2 에서 이미 이동(0.6.2 마이그 누락 · db=RcBox+0x18, 게임 disp−0x18)
 pub const OFF_REPLAY_EV_CAP: usize = 0xcb0;  // ★0.6.3 +0x30 — ⚠0.6.2 에서 이미 이동(0.6.2 마이그 누락 · db=RcBox+0x18, 게임 disp−0x18)
 pub const OFF_REPLAY_EV_PTR: usize = 0xcb8;  // ★0.6.3 [r8+0xcd0] — ⚠0.6.2 에서 이미 이동(0.6.2 마이그 누락 · db=RcBox+0x18, 게임 disp−0x18)
 pub const OFF_REPLAY_EV_LEN: usize = 0xcc0;  // ★0.6.3 [r8+0xcd8] — ⚠0.6.2 에서 이미 이동(0.6.2 마이그 누락 · db=RcBox+0x18, 게임 disp−0x18)
-pub const OFF_PLAYER_TEAM: usize = 0xf3c8; // ★0.7.0 +0x2e0(0.6.4~0.6.5=0xf0e8 · game disp 0xf100→0xf3e0 57표 · RE champion_exclude 2026-10-28) // ★0.6.4 −0x138(0.6.2~0.6.3=0xf220) // ★0.6.2(0.6.1=0xf178) +0xa8 · 153/155 함수 정렬 투표
+pub const OFF_PLAYER_TEAM: usize = 0xfba8; // ★0.8.0b +0x7e0(game disp 0xf3e0→0xfbc0 · player_team_id 구현 0x3a5f3c0 `mov rcx,[rcx+0xfbc0]` · 전역 disp 쌍 52표 · 구0.7.4=0xf3c8) // ★0.7.0 +0x2e0(0.6.4~0.6.5=0xf0e8 · game disp 0xf100→0xf3e0 57표 · RE champion_exclude 2026-10-28) // ★0.6.4 −0x138(0.6.2~0.6.3=0xf220) // ★0.6.2(0.6.1=0xf178) +0xa8 · 153/155 함수 정렬 투표
 const OFF_CTX_STATE: usize = 0x30;
+/// 앱 씬 태그(state+0x68 → Scene enum 판별자) InGame. ★0.8.0b 6→7 — 게임 stable player_team_id 구현 0x3a5f3c0(103B) `cmp dword [rcx],7`(구0.7.4 0x349e880 `cmp dword [rcx],6`) · 같은 꼴 4함수 전부 6→7
+const SCENE_APP_INGAME: u32 = 7;
 
 #[link(name = "kernel32")]
 extern "system" { fn VirtualQuery(addr: *const core::ffi::c_void, buf: *mut MemBasicInfo, len: usize) -> usize; }
@@ -47,7 +49,7 @@ pub fn client_db(ctx: &StableClient<'_>) -> Option<usize> {
         if !readable(raw, 0x38) { return None; }
         let state = rd_u64(raw + OFF_CTX_STATE)? as usize;
         let scene = rd_u64(state + 0x68)? as usize;
-        if rd_u32(scene)? != 6 { return None; }
+        if rd_u32(scene)? != SCENE_APP_INGAME { return None; }
         let q = rd_u64(scene + 0x38)? as usize;
         let borrow = rd_u64(q + 0x10)? as i64;
         if borrow < 0 { return None; }
@@ -80,7 +82,7 @@ pub fn play_cursor(ctx: &StableClient<'_>) -> Option<PlayCursor> {
 ///   ⚠**왜 필요한가**: stable `ctx.champion_names()` 는 모드 챔피언이 늘수록 급격히 느려진다
 ///   (09-28 실측 60종 1.6ms → 98종 577ms). 밴픽 진입·주기 점검에서 부르면 그만큼 프레임이 멈춘다 → 이 raw 읽기(≈0.3ms)로 대체.
 ///   레이아웃 stale 가드: len ≤ 4096 · 문자열 1..=64B · 유효 UTF-8·제어문자/공백 없음(모드 챔프 id 에 비ASCII 가능). 하나라도 어긋나면 None(호출측이 champion_names 로 폴백).
-pub const OFF_AVAIL_CHAMPS: usize = 0xe8d8; // ★0.7.0 +0x228(0.6.4~0.6.5=0xe6b0 · 0xe6b0..0xe6d8 대역 일괄 · RE champion_exclude 2026-10-28) // ★0.6.4 −0x138(0.6.2~0.6.3=0xe7e8 · 신 ptr/len 0xe6b8/0xe6c0 정렬 4/4) // ★0.6.2(0.6.1=0xe740) +0xa8 · cap/ptr/len 0xe7e8/0xe7f0/0xe7f8 투표 19/32/39
+pub const OFF_AVAIL_CHAMPS: usize = 0xefd8; // ★0.8.0b +0x700(game cap/ptr/len 0xe8f0/0xe8f8/0xe900→0xeff0/0xeff8/0xf000 · 0x2064e00→0x27e2030·0x228fdf0→0x30bfc30 등 20표 일관 · 구0.7.4=0xe8d8) // ★0.7.0 +0x228(0.6.4~0.6.5=0xe6b0 · 0xe6b0..0xe6d8 대역 일괄 · RE champion_exclude 2026-10-28) // ★0.6.4 −0x138(0.6.2~0.6.3=0xe7e8 · 신 ptr/len 0xe6b8/0xe6c0 정렬 4/4) // ★0.6.2(0.6.1=0xe740) +0xa8 · cap/ptr/len 0xe7e8/0xe7f0/0xe7f8 투표 19/32/39
 pub fn available_champion_ids(ctx: &StableClient<'_>) -> Option<Vec<String>> {
     let db = client_db(ctx)?;
     unsafe {
