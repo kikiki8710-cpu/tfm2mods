@@ -11,7 +11,8 @@ import os, re, shutil, subprocess, sys
 SRC = os.path.join('F:' + os.sep, 'claude', 'tfm2mods')
 DST = sys.argv[1]
 MODS = ['tfm2_level_cap', 'tfm2_champion_exclude', 'tfm2_comptest_unlock', 'tfm2_elemental_serpen', 'tfm2_champ_pos_lock',
-        'tfm2_transfer_fix', 'tfm2_mod_order', 'tfm2_detail_tactics', 'tfm2_inhibitor', 'banpick_view_plus', 'daram2_view_plus']
+        'tfm2_transfer_fix', 'tfm2_mod_order', 'tfm2_detail_tactics', 'tfm2_inhibitor', 'banpick_view_plus', 'daram2_view_plus',
+        'tfm2_summoner_spells', 'tfm2_custom_playoffs']
 PARTS = {'daram2_view_plus': ['training_view_plus', 'facility_view_plus', 'custom_tier_assignment', 'roster_view_plus',
                               'coaching_staff_view_plus', 'recruitment_view_plus']}
 SKIP_DIRS = {'sim', 'tools', 'art', 'art_minion', 'aseprite_resources', 'target'}
@@ -70,6 +71,8 @@ def fix_rs(text, orig_file, new_file):
 def fix_toml(text, depth):
     up = '../' * depth
     text = re.sub(r'path\s*=\s*"\.\./sdk_0\d+_stable/mod-api-stable"', 'path = "%smod-api-stable"' % up, text)
+    # tfm2_custom_playoffs: build.ps1 이 게임 SDK 를 .sdk\ 로 복사해 쓴다 → 레포 루트 mod-api-stable (2026-12-02)
+    text = re.sub(r'path\s*=\s*"\.sdk/mod-api-stable"', 'path = "%smod-api-stable"' % up, text)
     return text
 
 
