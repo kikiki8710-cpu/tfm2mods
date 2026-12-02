@@ -10,6 +10,8 @@ mod loader;
 mod park;
 mod prof;
 mod cap;
+mod jobtrace;
+mod reserve;
 use mod_api_stable::{declare_stable_mod, LogLevel, StableClient, StableExtension, StableHost, StableMod};
 use std::collections::HashMap;
 use std::io::Write;
@@ -597,6 +599,8 @@ fn try_install() -> bool {
     }
     INSTALLED.store(true, Ordering::SeqCst);
     log(&format!("설치: {} base={:x} IAT {:?} → 공유={}", SR_DLL, base, r, SHARE.load(Ordering::Relaxed)));
+    { let m = catch_unwind(AssertUnwindSafe(|| reserve::install(base))).unwrap_or_else(|_| "reserve 패닉".into()); if !m.is_empty() { log(&m); } }
+    if jobtrace::ON.load(Ordering::Relaxed) { let m = catch_unwind(AssertUnwindSafe(|| jobtrace::install(base, mod_dir()))).unwrap_or_else(|_| "jobtrace 패닉".into()); log(&m); }
     std::thread::Builder::new().name("sr_core_share_scan".into()).spawn(scanner).ok();
     true
 }
@@ -692,6 +696,8 @@ fn init(host: &StableHost) -> StableMod {
                     "heapacct" => HEAPACCT.store(val == "1", Ordering::SeqCst),
                     "prof" => prof::ON.store(val == "1", Ordering::SeqCst),
                     "capprobe" => cap::PROBE.store(val == "1", Ordering::SeqCst),
+                    "jobtrace" => jobtrace::ON.store(val == "1", Ordering::SeqCst),
+                    "sr_reserve_workers" => if let Ok(n) = val.parse::<usize>() { reserve::N.store(n, Ordering::SeqCst); },
                     "cap_idle_always" => cap::IDLE_ALWAYS.store(val == "1", Ordering::SeqCst),
                     "cap_idle_min" => if let Ok(n) = val.parse::<usize>() { cap::IDLE_MIN.store(n, Ordering::SeqCst); },
                     "park_age_ms" => if let Ok(n) = val.parse::<u64>() { PARK_AGE_MS.store(n.max(1000), Ordering::SeqCst); },
@@ -706,6 +712,7 @@ fn init(host: &StableHost) -> StableMod {
     log(&format!("INIT sr_core_share 0.2.3 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={} · 힙회계={} · 내보내기감시={}", v.major, v.minor, v.patch, host.abi_level(),
         SHARE.load(Ordering::Relaxed), PARK_ON.load(Ordering::Relaxed), PARK_AGE_MS.load(Ordering::Relaxed), DIAG_ON.load(Ordering::Relaxed), HEAPACCT.load(Ordering::Relaxed), prof::ON.load(Ordering::Relaxed)));
     if !cap_msg.is_empty() { log(&cap_msg); }
+    if let Some(d) = mod_dir() { cap::start_dump(format!(r"{}\cap_dump.log", d)); }
     host.log(LogLevel::Info, "sr_core_share 0.2.3 (시험)");
     let _ = catch_unwind(AssertUnwindSafe(try_install));
     let mut d = StableMod::new(MOD_ID);

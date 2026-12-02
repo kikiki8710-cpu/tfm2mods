@@ -153,6 +153,42 @@ pub fn brief() -> Option<String> {
     Some(format!("CAPS cap={} 미종료 {}/{}/{} · 리그[{}] 대회[{}] 솔랭[{}]", cap, o1, o2, o3, ks(&k1), ks(&k2), ks(&k3)))
 }
 
+/// 원소 덤프: 미종료 원소 전체 바이트(0x208)를 2초마다 별도 파일에 — 바닐라·협곡 비교로 「무엇을 기다리는지」 필드 찾기용.
+/// 협곡 없이도(바닐라) 돌도록 init 에서 따로 시작한다. 읽기만.
+pub fn start_dump(path: String) {
+    if !PROBE.load(Relaxed) { return; }
+    let _ = std::thread::Builder::new().name("sr_cap_dump".into()).spawn(move || {
+        let t0 = std::time::Instant::now();
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(2000));
+            let _ = std::panic::catch_unwind(|| {
+                let cell = STATE_CELL.load(Relaxed);
+                if cell == 0 { return; }
+                let st = unsafe { std::ptr::read_volatile(cell as *const u64) } as usize;
+                if st == 0 { return; }
+                let mut s = String::new();
+                let cap = map_items(st, 0x1318);
+                s.push_str(&format!("T {} cap {}\n", t0.elapsed().as_millis(), cap));
+                for (tag, off) in [("L", 0xa70usize), ("T", 0xad0), ("S", 0xb00)] {
+                    let (Some(ctrl), Some(mask)) = (rd64(st + off), rd64(st + off + 8)) else { continue };
+                    let (ctrl, n) = (ctrl as usize, mask as usize + 1);
+                    if ctrl < 0x10000 || n > 1 << 16 { continue; }
+                    let Some(cb) = rd(ctrl, n) else { continue };
+                    for (i, &c) in cb.iter().enumerate() {
+                        if c & 0x80 != 0 { continue; }
+                        let e = ctrl.wrapping_sub((i + 1) * 0x208);
+                        let Some(b) = rd(e, 0x208) else { continue };
+                        if b[0x200] != 0 { continue; }
+                        let hex: String = b.iter().map(|x| format!("{:02x}", x)).collect();
+                        s.push_str(&format!("E {} {}\n", tag, hex));
+                    }
+                }
+                if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) { use std::io::Write; let _ = f.write_all(s.as_bytes()); }
+            });
+        }
+    });
+}
+
 /// SCAN 줄에 붙일 기록
 pub fn report() -> String {
     if !PROBE.load(Relaxed) { return String::new(); }
