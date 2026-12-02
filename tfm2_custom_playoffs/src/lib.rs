@@ -28,6 +28,7 @@ struct SavedFormat {
     qualifiers: Vec<tournament::CupSeed>,
     play_in: Option<tournament::PlayIn>,
     queued: bool,
+    free: bool,
 }
 
 #[derive(Clone)]
@@ -37,6 +38,7 @@ struct Competition {
     capacity: u8,
     saved: Option<SavedFormat>,
     timing: Timing,
+    berths: Option<tournament::Berths>,
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -95,6 +97,7 @@ fn catalog(ctx: &StableServerCtx<'_>, player_team: Option<usize>) -> Vec<Competi
                             qualifiers: vec![],
                             play_in: None,
                             queued: false,
+                            free: true,
                         });
                     let fixtures = today.and_then(|today| {
                         season::fixture_timing(
@@ -119,6 +122,7 @@ fn catalog(ctx: &StableServerCtx<'_>, player_team: Option<usize>) -> Vec<Competi
                         qualifiers: rule.entrants,
                         play_in: rule.play_in,
                         queued: rule.applied.is_none(),
+                        free: rule.free,
                     });
                     let timing = match (today, latest) {
                         (Some(today), Some(competition)) => {
@@ -153,12 +157,17 @@ fn catalog(ctx: &StableServerCtx<'_>, player_team: Option<usize>) -> Vec<Competi
                 }
                 _ => unreachable!(),
             };
+            let berths = match target {
+                Target::Cup(id) => tournament::berths(ctx, id),
+                Target::League(_) => None,
+            };
             entries.push(Competition {
                 target,
                 name,
                 capacity,
                 saved,
                 timing,
+                berths,
             });
         }
     }
@@ -185,6 +194,7 @@ struct Request {
     format: format::Format,
     qualifiers: Vec<tournament::CupSeed>,
     play_in: Option<tournament::PlayIn>,
+    free: bool,
 }
 
 #[derive(Default)]
@@ -262,7 +272,7 @@ impl StableServerExtension for Server {
             let result = match request.target {
                 Target::League(id) => season::apply(ctx, id, request.format),
                 Target::Cup(id) => {
-                    tournament::apply(ctx, id, request.format, request.qualifiers, request.play_in)
+                    tournament::apply(ctx, id, request.format, request.qualifiers, request.play_in, request.free)
                 }
             };
             let refreshed = result.is_ok().then(|| catalog(ctx, team));

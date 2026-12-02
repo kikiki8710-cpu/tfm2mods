@@ -80,6 +80,13 @@
    "ver": "0.7.4",
    "src": "src/native.rs:168",
    "verify": "MATCH_INSERT가 받는 경기 구조체와 MATCH_LOOKUP이 반환하는 템플릿을 대조한다. TeamSource 태그 0~3도 확인한다."
+  },
+  {
+   "name": "Database.international_seed_cache (Vec cap/ptr/len)",
+   "value": "0x169a0 · entry 0x58 = cm/ce/cw Vec@0/0x18/0x30, year@0x48, season u8@0x50 · SeedSlotEntry 24B region@0 slots@8",
+   "ver": "0.7.4",
+   "src": "src/native.rs SEED_CACHE · Game::seed_cache",
+   "verify": "TournamentCompetition::create(0.7.4 0x17c73d0) 의 mov rdx,[rsi+0x169b0] / mov rdi,[rsi+0x169a8] 와 캐시 채우는 곳(0x2b8b5a0 안 push 0x2b8d48c) 확인 · 근거 REPORT tfm2_custom_playoffs RE 2026-12-02_0.7.4_국제대회_진출배정"
   }
  ],
  "entries": [

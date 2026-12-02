@@ -25,6 +25,120 @@ pub struct Rule {
     pub play_in: Option<PlayIn>,
     pub applied: Option<usize>,
     pub skip: Option<usize>,
+    /// false = 게임 기준(게임이 정한 진출 자리 안에서만) · true = 자유 지정.
+    /// v0.2.2 이전 규칙에는 이 필드가 없고 자유 지정으로 동작했으므로 기본값은 true.
+    #[serde(default = "legacy_free")]
+    pub free: bool,
+}
+
+fn legacy_free() -> bool {
+    true
+}
+
+/// 게임이 이 국제대회에 배정한 (리그, 리그 안 순위) 자리 — 게임의 시드 순서(순위, 지역 레이팅 순)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Berths {
+    pub slots: Vec<(usize, Seed)>,
+    pub source: BerthSource,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BerthSource {
+    /// 이번 대회 대진이 이미 만들어져 실제 진출팀이 정해짐
+    Drawn,
+    /// 게임이 이번 시즌 배정을 이미 계산해 둠(시즌 개막 직전)
+    Season { year: usize, season: u8 },
+    /// 이번 시즌 배정이 아직 없어 가장 최근 배정으로 짐작함
+    Estimate { year: usize, season: u8 },
+}
+
+fn first_division_leagues(ctx: &StableServerCtx<'_>) -> BTreeMap<usize, usize> {
+    let mut regions = BTreeMap::new();
+    for id in ctx.record_ids(Kind::League) {
+        let Ok(record) = get::<Value>(ctx, Kind::League, id, "") else {
+            continue;
+        };
+        let number = |key: &str| record.get(key).and_then(Value::as_u64);
+        if number("division") != Some(0) {
+            continue;
+        }
+        if let Some(region) = number("region").or_else(|| number("region_id")) {
+            regions.entry(region as usize).or_insert(id);
+        }
+    }
+    regions
+}
+
+pub fn berths(ctx: &StableServerCtx<'_>, tournament: usize) -> Option<Berths> {
+    let ty = cup_type(ctx, tournament).ok()?;
+    if let Some(competition) = latest_competition(ctx, tournament).ok().flatten() {
+        let record: Value = get(ctx, Kind::TournamentCompetition, competition, "").ok()?;
+        if record.get("finalized").and_then(Value::as_bool) == Some(false) {
+            let original = season::original_cup_seeds(ctx, competition);
+            if let Some(seeds) = original.as_ref().or_else(|| record.get("team_seeds")) {
+                if let Ok(roster) = cup_roster(ctx, seeds) {
+                    if !roster.is_empty() {
+                        return Some(Berths {
+                            slots: roster.into_iter().map(|(_, rank, league)| (league, rank)).collect(),
+                            source: BerthSource::Drawn,
+                        });
+                    }
+                }
+            }
+        }
+    }
+    let game = Game::open(ctx).ok()?;
+    let year = (game.date()? >> 13) as usize;
+    let cache = game.seed_cache()?;
+    let wanted = if ty < 2 {
+        Some(ty)
+    } else {
+        cache.iter().filter(|entry| entry.year == year).map(|entry| entry.season).max()
+    };
+    let exact = wanted.and_then(|season| {
+        cache.iter().find(|entry| entry.year == year && entry.season == season)
+    });
+    let (entry, source) = match exact {
+        Some(entry) => (entry, BerthSource::Season { year, season: entry.season }),
+        None => {
+            let entry = cache
+                .iter()
+                .filter(|entry| wanted.is_none_or(|season| entry.season == season))
+                .max_by_key(|entry| (entry.year, entry.season))
+                .or_else(|| cache.iter().max_by_key(|entry| (entry.year, entry.season)))?;
+            (entry, BerthSource::Estimate { year: entry.year, season: entry.season })
+        }
+    };
+    let leagues = first_division_leagues(ctx);
+    let group = match ty {
+        0 | 1 => 0,
+        2 => 1,
+        _ => 2,
+    };
+    let mut slots = vec![];
+    for (order, slot) in entry.groups[group].iter().enumerate() {
+        let Some(&league) = leagues.get(&slot.region) else {
+            continue;
+        };
+        // Challengers take the ranks right after that region's Champions·Masters berths.
+        let offset = if group == 0 {
+            0
+        } else {
+            entry.groups[0]
+                .iter()
+                .find(|cm| cm.region == slot.region)
+                .map_or(0, |cm| cm.slots)
+        };
+        for rank in offset + 1..=offset + slot.slots {
+            let rank = Seed::try_from(rank).ok().filter(|rank| (1..=16).contains(rank))?;
+            slots.push((rank, order, league));
+        }
+    }
+    slots.sort();
+    (!slots.is_empty()).then(|| Berths {
+        slots: slots.into_iter().map(|(rank, _, league)| (league, rank)).collect(),
+        source,
+    })
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -307,6 +421,7 @@ pub fn apply(
     format: Format,
     entrants: Vec<CupSeed>,
     play_in: Option<PlayIn>,
+    free: bool,
 ) -> Result<String, String> {
     cup_type(ctx, id)?;
     let mut rule = Rule {
@@ -315,6 +430,7 @@ pub fn apply(
         play_in,
         applied: None,
         skip: None,
+        free,
     };
     rule.validate()?;
     let message = match try_schedule(ctx, id, &rule)? {

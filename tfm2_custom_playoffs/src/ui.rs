@@ -39,6 +39,7 @@ enum Field {
     PlayInMode,
     PlayInTeams,
     PlayInSeed,
+    SeedMode,
 }
 
 #[derive(Clone)]
@@ -58,6 +59,7 @@ enum Choice {
     PlayInMode(Option<bool>),
     PlayInTeams(Seed),
     PlayInSeed(Seed),
+    SeedMode(bool),
 }
 
 struct Dropdown {
@@ -73,9 +75,58 @@ struct Draft {
     format: Format,
     qualifiers: Vec<CupSeed>,
     play_in: Option<PlayIn>,
+    /// 자유 지정이면 true, 게임 기준이면 false
+    free: bool,
+    /// 게임이 이 대회에 배정한 (리그, 순위) 자리 · 모르면 None
+    berths: Option<Vec<(usize, Seed)>>,
 }
 
 impl Draft {
+    /// 게임 기준이고 게임 배정을 알 때 그 자리 목록
+    fn game_berths(&self) -> Option<&[(usize, Seed)]> {
+        if self.free || !matches!(self.target, Target::Cup(_)) {
+            return None;
+        }
+        self.berths.as_deref().filter(|berths| !berths.is_empty())
+    }
+
+    /// 게임 기준으로 바꿀 때: 게임 배정 밖 자리를 아직 안 쓴 배정 자리로 바꾼다.
+    fn fit_to_berths(&mut self) {
+        let Some(berths) = self.game_berths().map(<[_]>::to_vec) else {
+            return;
+        };
+        let inside = |seed: &CupSeed| match *seed {
+            CupSeed::League { id, rank } => berths.contains(&(id, rank)),
+            CupSeed::Default(_) => false,
+        };
+        let mut used: Vec<CupSeed> = vec![];
+        for index in 0..self.qualifiers.len() {
+            let current = self.qualifiers[index];
+            let current = match current {
+                CupSeed::Default(n) => berths
+                    .get(usize::from(n).wrapping_sub(1))
+                    .map(|&(id, rank)| CupSeed::League { id, rank })
+                    .unwrap_or(current),
+                _ => current,
+            };
+            let keep = inside(&current) && !used.contains(&current);
+            let pick = if keep {
+                current
+            } else {
+                match berths
+                    .iter()
+                    .map(|&(id, rank)| CupSeed::League { id, rank })
+                    .find(|seed| !used.contains(seed) && !self.qualifiers[index + 1..].contains(seed))
+                {
+                    Some(seed) => seed,
+                    None => current,
+                }
+            };
+            used.push(pick);
+            self.qualifiers[index] = pick;
+        }
+    }
+
     fn with_format(&mut self, format: Format) {
         self.format = format;
         if let Some(stage) = &mut self.play_in {
@@ -87,6 +138,17 @@ impl Draft {
     fn resize_qualifiers(&mut self) {
         let count = entrant_count(&self.format, self.play_in.as_ref());
         self.qualifiers.truncate(count);
+        if let Some(berths) = self.game_berths().map(<[_]>::to_vec) {
+            for (id, rank) in berths {
+                if self.qualifiers.len() == count {
+                    break;
+                }
+                let berth = CupSeed::League { id, rank };
+                if !self.qualifiers.contains(&berth) {
+                    self.qualifiers.push(berth);
+                }
+            }
+        }
         for seed in 1..=MAX_CUP_ENTRANTS {
             if self.qualifiers.len() == count {
                 break;
@@ -118,6 +180,18 @@ impl Draft {
         self.format.validate()?;
         if let Some(stage) = &self.play_in {
             stage.validate(self.format.entrants())?;
+        }
+        if let Some(berths) = self.game_berths() {
+            let outside = self.qualifiers.iter().any(|seed| match *seed {
+                CupSeed::League { id, rank } => !berths.contains(&(id, rank)),
+                CupSeed::Default(_) => true,
+            });
+            if self.qualifiers.len() > berths.len() || outside {
+                return Err(format!(
+                    "게임이 정한 진출 자리는 {}개입니다. 참가 자리를 줄이거나 선발 방식을 자유 지정으로 바꾸세요.",
+                    berths.len()
+                ));
+            }
         }
         Ok(())
     }
@@ -211,8 +285,11 @@ impl State {
             format: format.clone(),
             qualifiers,
             play_in: entry.saved.as_ref().and_then(|saved| saved.play_in.clone()),
+            free: entry.saved.as_ref().is_some_and(|saved| saved.free),
+            berths: entry.berths.as_ref().map(|berths| berths.slots.clone()),
         };
         draft.with_format(format);
+        draft.fit_to_berths();
         if self.dirty() {
             if let Some(draft) = self.draft.take() {
                 self.drafts.push((draft, self.undo.take()));
@@ -349,6 +426,11 @@ fn popup_source() -> String {
         source += &label(&format!("{id}_label"), x, 179, 250, 24, 14, title);
         source += &dropdown(id, x, 206, 250, 38);
     }
+    source += &label("seed_mode_label", 24, 179, 250, 24, 14, "참가팀 선발 방식");
+    source += &dropdown("seed_mode", 24, 206, 250, 38);
+    for line in 0..3 {
+        source += &label(&format!("seed_info{line}"), 291, 180 + line * 24, 795, 24, 14, "");
+    }
     for (id, x, value) in [
         ("qualifiers", 24, "참가팀"),
         ("play_in", 294, "플레이인"),
@@ -436,6 +518,62 @@ fn qualifier_caption(state: &State, qualifier: CupSeed) -> String {
                 .map_or("리그", |entry| entry.name.as_str())
         ),
     }
+}
+
+fn league_name(state: &State, id: usize) -> String {
+    state
+        .entry(Target::League(id))
+        .map_or_else(|| format!("리그 {id}"), |entry| entry.name.clone())
+}
+
+fn seed_mode_caption(free: bool) -> &'static str {
+    if free { "자유 지정" } else { "게임 기준" }
+}
+
+/// 참가팀 탭 위쪽 세 줄: 선발 방식 설명 + 게임이 정한 진출 자리 요약
+fn berth_summary(state: &State, draft: &Draft) -> [String; 3] {
+    use crate::tournament::BerthSource;
+    if draft.free {
+        return [
+            "자유 지정: 어느 리그·순위든 넣을 수 있습니다.".into(),
+            "게임이 정한 리그별 진출 수를 따르지 않습니다.".into(),
+            String::new(),
+        ];
+    }
+    let Some(berths) = state.entry(draft.target).and_then(|entry| entry.berths.as_ref()) else {
+        return [
+            "게임 기준: 게임이 뽑은 진출팀 순서(기본 시드)로 채웁니다.".into(),
+            "이 세이브에서 게임의 리그별 진출 배정을 읽지 못했습니다.".into(),
+            String::new(),
+        ];
+    };
+    let season = |season: u8| if season == 0 { "봄" } else { "여름" };
+    let head = match berths.source {
+        BerthSource::Drawn => "게임 기준 · 이번 대회 진출팀".to_string(),
+        BerthSource::Season { year, season: s } => format!("게임 기준 · {year} {} 시즌 배정", season(s)),
+        BerthSource::Estimate { year, season: s } => {
+            format!("게임 기준 · 이번 시즌 배정 전 — 최근 배정({year} {})으로 추정", season(s))
+        }
+    };
+    let mut parts: Vec<(usize, Seed, Seed)> = vec![];
+    for &(id, rank) in &berths.slots {
+        match parts.iter_mut().find(|part| part.0 == id) {
+            Some(part) => {
+                part.1 = part.1.min(rank);
+                part.2 = part.2.max(rank);
+            }
+            None => parts.push((id, rank, rank)),
+        }
+    }
+    let text: Vec<String> = parts
+        .iter()
+        .map(|&(id, low, high)| {
+            let name = league_name(state, id);
+            if low == high { format!("{name} {low}위") } else { format!("{name} {low}~{high}위") }
+        })
+        .collect();
+    let half = text.len().div_ceil(2);
+    [head, text[..half].join(" · "), text[half..].join(" · ")]
 }
 
 fn slot_caption(state: &State, draft: &Draft, slot: Slot, play_in: bool) -> String {
@@ -687,11 +825,23 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
         ));
     }
     let playing_in = state.view == View::PlayIn;
-    let controls = if playing_in {
+    let qualifying = cup && state.view == View::Qualifiers;
+    let controls = if playing_in || qualifying {
         vec![]
     } else {
         settings(&draft.format)
     };
+    visible(client, "seed_mode", qualifying);
+    visible(client, "seed_mode_label", qualifying);
+    let info = if qualifying { berth_summary(state, draft) } else { [String::new(), String::new(), String::new()] };
+    for (line, value) in info.iter().enumerate() {
+        let id = format!("seed_info{line}");
+        visible(client, &id, qualifying && !value.is_empty());
+        text(client, &id, value);
+    }
+    if qualifying {
+        fields.push(("seed_mode".into(), Field::SeedMode, seed_mode_caption(draft.free).into()));
+    }
     for index in 0..4 {
         let id = format!("setting{index}");
         let label = format!("{id}_label");
@@ -779,7 +929,8 @@ fn render(client: &mut StableClient<'_>, state: &mut State) {
             ["경기", "참가팀 1", "참가팀 2", "경기 길이"],
         ),
         View::Qualifiers => (
-            if stage.is_some() { "본선 직행팀과 플레이인 참가팀을 고르세요. 본선 빈자리는 플레이인 우승팀이 채웁니다." }
+            if draft.game_berths().is_some() { "게임이 정한 진출 자리 안에서 자리만 바꿉니다. 이미 배정된 자리를 고르면 서로 바뀝니다." }
+            else if stage.is_some() { "본선 직행팀과 플레이인 참가팀을 고르세요. 본선 빈자리는 플레이인 우승팀이 채웁니다." }
             else { "리그와 순위를 지정하면 해당 팀을 먼저 배정하고, 나머지는 게임이 뽑은 팀으로 채웁니다." },
             ["참가 자리", "리그 · 선발 기준", "순위 · 시드", ""],
         ),
@@ -1105,6 +1256,36 @@ fn options_for(state: &State, field: Field) -> Vec<(String, Choice)> {
             choices
         }
         Field::Setting(field) => setting_options(&draft.format, field),
+        Field::Region(_) if !draft.free => match draft.game_berths() {
+            Some(berths) => {
+                let mut leagues: Vec<usize> = vec![];
+                for &(id, _) in berths {
+                    if !leagues.contains(&id) {
+                        leagues.push(id);
+                    }
+                }
+                leagues
+                    .into_iter()
+                    .map(|id| (league_name(state, id), Choice::Region(Some(id))))
+                    .collect()
+            }
+            None => vec![("게임 기본 선발".into(), Choice::Region(None))],
+        },
+        Field::Rank(index) if draft.game_berths().is_some() => {
+            let berths = draft.game_berths().unwrap_or_default();
+            match draft.qualifiers[index] {
+                CupSeed::League { id, .. } => berths
+                    .iter()
+                    .filter(|&&(league, _)| league == id)
+                    .map(|&(_, rank)| (format!("{rank}위 팀"), Choice::Rank(rank)))
+                    .collect(),
+                CupSeed::Default(_) => vec![],
+            }
+        }
+        Field::SeedMode => [false, true]
+            .into_iter()
+            .map(|free| (seed_mode_caption(free).into(), Choice::SeedMode(free)))
+            .collect(),
         Field::Region(_) => std::iter::once(("게임 기본 선발".into(), Choice::Region(None)))
             .chain(state.catalog.iter().filter_map(|entry| {
                 if let Target::League(id) = entry.target {
@@ -1333,6 +1514,7 @@ fn selected(draft: &Draft, field: Field, choice: &Choice) -> bool {
             .play_in
             .as_ref()
             .is_some_and(|stage| stage.main_seed == *seed),
+        Choice::SeedMode(free) => draft.free == *free,
     }
 }
 
@@ -1402,12 +1584,28 @@ fn choose(state: &mut State, field: Field, choice: Choice) {
         }
         Choice::Region(id) => {
             if let Field::Region(index) = field {
-                let pick = id.map_or(CupSeed::Default(index as u8 + 1), |id| CupSeed::League {
-                    id,
-                    rank: 1,
+                let berth = |used: bool| {
+                    draft.game_berths().and_then(|berths| {
+                        berths
+                            .iter()
+                            .map(|&(league, rank)| CupSeed::League { id: league, rank })
+                            .find(|seed| {
+                                matches!(seed, CupSeed::League { id: league, .. } if Some(*league) == id)
+                                    && (used || !draft.qualifiers.contains(seed))
+                            })
+                    })
+                };
+                let pick = berth(false).or_else(|| berth(true)).unwrap_or_else(|| {
+                    id.map_or(CupSeed::Default(index as u8 + 1), |id| CupSeed::League { id, rank: 1 })
                 });
                 draft.change_qualifier(index, pick);
             }
+        }
+        Choice::SeedMode(free) => {
+            draft.free = free;
+            draft.fit_to_berths();
+            draft.resize_qualifiers();
+            state.page = 0;
         }
         Choice::Rank(rank) => {
             if let Field::Rank(index) = field {
@@ -1509,6 +1707,7 @@ fn submit(state: &mut State, bridge: &Mutex<Bridge>) {
         format: draft.format.clone(),
         qualifiers: draft.qualifiers.clone(),
         play_in: draft.play_in.clone(),
+        free: draft.free,
     });
     bridge.reply = None;
     state.queued = Some(nonce);
@@ -1861,6 +2060,8 @@ mod tests {
             format: format::grouped(8, 2, 2, 1, 3),
             qualifiers: vec![],
             play_in: None,
+            free: true,
+            berths: None,
         });
         choose(&mut state, Field::Group(0, 0), Choice::Seed(2));
         let format = state.draft.unwrap().format;
@@ -1878,6 +2079,8 @@ mod tests {
             format: Preset::Group8.format(),
             qualifiers: vec![],
             play_in: None,
+            free: true,
+            berths: None,
         };
         draft.with_format(Preset::Group8.format());
         let explicit = CupSeed::League { id: 0, rank: 2 };
@@ -1894,6 +2097,8 @@ mod tests {
                 format: Preset::WorldsSwiss.format(),
                 qualifiers: (1..=16).map(CupSeed::Default).collect(),
                 play_in: None,
+                free: true,
+                berths: None,
             }),
             ..State::default()
         };
@@ -1918,6 +2123,98 @@ mod tests {
         assert_eq!(state.draft.as_ref().unwrap().qualifiers.len(), 16);
     }
 
+    fn cup_with_berths() -> State {
+        // 게임 배정 예: 리그 10 1~4위, 리그 20 1~4위, 리그 30 1~3위, 리그 40 1~3위, 리그 50·60 1위
+        let mut slots = vec![];
+        for rank in 1..=4u8 {
+            for (league, top) in [(10, 4), (20, 4), (30, 3), (40, 3), (50, 1), (60, 1)] {
+                if rank <= top {
+                    slots.push((league, rank));
+                }
+            }
+        }
+        assert_eq!(slots.len(), 16);
+        State {
+            catalog: vec![Competition {
+                target: Target::Cup(2),
+                name: "Cup".into(),
+                capacity: 16,
+                saved: None,
+                timing: Timing::Future,
+                berths: Some(crate::tournament::Berths {
+                    slots,
+                    source: crate::tournament::BerthSource::Season { year: 2026, season: 0 },
+                }),
+            }],
+            ..State::default()
+        }
+    }
+
+    #[test]
+    fn game_mode_offers_only_the_games_berths_and_swaps_inside_them() {
+        let mut state = cup_with_berths();
+        state.select(Target::Cup(2));
+        choose(&mut state, Field::Preset, Choice::Preset(Preset::WorldsSwiss.format()));
+        let draft = state.draft.as_ref().unwrap();
+        assert!(!draft.free);
+        assert_eq!(draft.qualifiers.len(), 16);
+        assert!(draft.validate().is_ok());
+        assert!(draft.qualifiers.iter().all(|seed| matches!(seed, CupSeed::League { .. })));
+        // 리그 목록 = 게임이 자리를 준 리그 6개뿐, 순위 = 그 리그가 받은 순위뿐
+        let regions = options_for(&state, Field::Region(0));
+        assert_eq!(regions.len(), 6);
+        let first = draft.qualifiers[0];
+        let CupSeed::League { id, .. } = first else { panic!() };
+        let ranks = options_for(&state, Field::Rank(0));
+        let expected = draft.berths.as_ref().unwrap().iter().filter(|b| b.0 == id).count();
+        assert_eq!(ranks.len(), expected);
+        // 다른 리그를 고르면 그 리그의 자리와 서로 바뀐다(중복 없음 · 여전히 게임 자리 안)
+        choose(&mut state, Field::Region(0), Choice::Region(Some(60)));
+        let draft = state.draft.as_ref().unwrap();
+        assert_eq!(draft.qualifiers[0], CupSeed::League { id: 60, rank: 1 });
+        assert!(draft.qualifiers.contains(&first));
+        assert!(draft.validate().is_ok());
+        // 플레이인으로 자리가 19개가 되면 게임 기준으로는 못 채운다 → 자유 지정이면 된다
+        choose(&mut state, Field::PlayInMode, Choice::PlayInMode(Some(true)));
+        assert!(state.draft.as_ref().unwrap().validate().is_err());
+        choose(&mut state, Field::SeedMode, Choice::SeedMode(true));
+        assert!(state.draft.as_ref().unwrap().validate().is_ok());
+        assert_eq!(options_for(&state, Field::Region(0))[0].0, "게임 기본 선발");
+    }
+
+    #[test]
+    fn switching_back_to_game_mode_replaces_outside_picks() {
+        let mut state = cup_with_berths();
+        state.select(Target::Cup(2));
+        choose(&mut state, Field::Preset, Choice::Preset(Preset::WorldsSwiss.format()));
+        choose(&mut state, Field::SeedMode, Choice::SeedMode(true));
+        // 자유 지정에서 게임 배정에 없는 리그 10 의 9위를 넣고
+        let draft = state.draft.as_mut().unwrap();
+        draft.change_qualifier(3, CupSeed::League { id: 10, rank: 9 });
+        choose(&mut state, Field::SeedMode, Choice::SeedMode(false));
+        let draft = state.draft.as_ref().unwrap();
+        assert!(draft.validate().is_ok());
+        assert!(!draft.qualifiers.contains(&CupSeed::League { id: 10, rank: 9 }));
+        let unique: std::collections::BTreeSet<_> = draft.qualifiers.iter().collect();
+        assert_eq!(unique.len(), 16);
+    }
+
+    #[test]
+    fn rules_saved_before_seed_modes_read_as_free() {
+        let rule = crate::tournament::Rule {
+            format: Preset::Group8.format(),
+            entrants: (1..=8).map(CupSeed::Default).collect(),
+            play_in: None,
+            applied: None,
+            skip: None,
+            free: false,
+        };
+        let mut json: serde_json::Value = serde_json::to_value(&rule).unwrap();
+        json.as_object_mut().unwrap().remove("free");
+        let old: crate::tournament::Rule = serde_json::from_value(json).unwrap();
+        assert!(old.free);
+    }
+
     #[test]
     fn revisiting_a_draft_keeps_edits_and_undo_without_rebuilding_same_format() {
         let league = Target::League(0);
@@ -1930,6 +2227,7 @@ mod tests {
                     capacity: 8,
                     saved: None,
                     timing: Timing::Current,
+                    berths: None,
                 },
                 Competition {
                     target: cup,
@@ -1937,6 +2235,7 @@ mod tests {
                     capacity: 16,
                     saved: None,
                     timing: Timing::Future,
+                    berths: None,
                 },
             ],
             ..State::default()

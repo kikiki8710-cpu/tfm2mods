@@ -19,6 +19,10 @@ const UI_FIND: usize = 0x1e42f0;
 const DROPDOWN_SET: usize = 0x217080;
 const UI_VTABLE: usize = 0x43734b8;
 const UI_STATE_GET: usize = 0x34a0490;
+// Database.international_seed_cache: Vec<InternationalSeedCacheEntry> {cap, ptr, len}.
+// Entry 0x58B = cm/ce/cw Vec<SeedSlotEntry>{cap, ptr, len} @0/0x18/0x30, year @0x48, season u8 @0x50.
+// SeedSlotEntry 24B = region_id @0, slots @8, rating i32 @0x10 (RE 2026-12-02 · 0.7.4).
+const SEED_CACHE: usize = 0x169a0;
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -190,6 +194,20 @@ pub struct Game {
     db: usize,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub struct SeedSlot {
+    pub region: usize,
+    pub slots: usize,
+}
+
+/// groups = [Champions·Masters, Challengers Eastern, Challengers Western]
+#[derive(Clone, Debug)]
+pub struct SeedEntry {
+    pub year: usize,
+    pub season: u8,
+    pub groups: [Vec<SeedSlot>; 3],
+}
+
 impl Game {
     pub fn open(ctx: &StableServerCtx<'_>) -> Result<Self, String> {
         let failed = "현재 실행 파일의 경기 데이터 구조를 확인할 수 없습니다.".to_string();
@@ -240,6 +258,41 @@ impl Game {
 
     pub fn next_match_id(&self) -> Option<usize> {
         usize_at(self.db + MATCH_ID).filter(|id| (1..usize::MAX - 1000).contains(id))
+    }
+
+    /// The game's per-season international berth allocation (filled just before each regular season starts).
+    pub fn seed_cache(&self) -> Option<Vec<SeedEntry>> {
+        let vec = |address: usize, limit: usize| -> Option<(usize, usize)> {
+            let cap = usize_at(address)?;
+            let data = usize_at(address + 8)?;
+            let len = usize_at(address + 16)?;
+            let pointer_ok = len == 0 || (0x10000..1 << 48).contains(&data);
+            (len <= cap && len <= limit && pointer_ok).then_some((data, len))
+        };
+        let (data, len) = vec(self.db + SEED_CACHE, 64)?;
+        let mut entries = Vec::with_capacity(len);
+        for i in 0..len {
+            let entry = data + i * 0x58;
+            let mut groups: [Vec<SeedSlot>; 3] = Default::default();
+            for (group, slots) in groups.iter_mut().enumerate() {
+                let (items, count) = vec(entry + group * 0x18, 16)?;
+                for k in 0..count {
+                    let region = usize_at(items + k * 24)?;
+                    let berths = usize_at(items + k * 24 + 8)?;
+                    if region >= 64 || berths > 16 {
+                        return None;
+                    }
+                    slots.push(SeedSlot { region, slots: berths });
+                }
+            }
+            let year = usize_at(entry + 0x48)?;
+            let season = read::<1>(entry + 0x50)?[0];
+            if !(2000..=3000).contains(&year) || season > 1 {
+                return None;
+            }
+            entries.push(SeedEntry { year, season, groups });
+        }
+        Some(entries)
     }
 
     pub fn date_after(&self, date: u32, days: u32) -> Option<u32> {
