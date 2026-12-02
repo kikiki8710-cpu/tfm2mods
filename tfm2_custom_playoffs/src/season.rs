@@ -802,9 +802,17 @@ fn bracket_view(
     for &id in &chronological {
         records.insert(id, load_match(ctx, id)?.0);
     }
-    // 플레이오프가 시작됐으면 정규시즌 순위는 끝난 것 — 그때부터 「정규 N위」 자리에 팀 이름을 보인다(모드 근사 순위).
+    // 정규시즌이 끝났으면(마지막 정규 경기일이 지남 · 또는 플레이오프 시작) 「정규 N위」 자리에 팀 이름을 보인다(모드 근사 순위).
+    // 게임 기본 대진표도 경기 전부터 팀 이름을 보인다(메인 PC 12-03). 정규 경기 전부를 읽으니 끝난 시즌은 한 번만 확인해 기억한다.
+    static REGULAR_DONE: std::sync::Mutex<BTreeSet<Id>> = std::sync::Mutex::new(BTreeSet::new());
     let started = today.is_some_and(|today| records.values().any(|m| Day::read(&m.date).is_some_and(|day| day <= today)));
-    let regular = if started { crate::tournament::regular_positions(ctx, plan.competition).unwrap_or_default() } else { vec![] };
+    let done = started || REGULAR_DONE.lock().unwrap_or_else(|e| e.into_inner()).contains(&plan.competition) || today.is_some_and(|today| {
+        regular_season(ctx, plan.competition).is_ok_and(|(last, _)| last < today)
+    });
+    if done {
+        REGULAR_DONE.lock().unwrap_or_else(|e| e.into_inner()).insert(plan.competition);
+    }
+    let regular = if done { crate::tournament::regular_positions(ctx, plan.competition).unwrap_or_default() } else { vec![] };
     let logo = |team: Id| get::<String>(ctx, Kind::Team, team, "logo").ok();
     let won_by = |id: Id, winner: bool| -> Option<Id> {
         let (a, b, _, _, w) = match_result(records.get(&id)?)?;

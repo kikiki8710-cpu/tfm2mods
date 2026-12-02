@@ -147,6 +147,11 @@ fn shown(client: &StableClient<'_>) -> Option<usize> {
     if client.ui_visible(RANK) != Some(true) {
         return None;
     }
+    // 게임은 리그 플레이오프를 그릴 때 정규시즌 표(`league`)를 숨긴다(RE create 0x354d466). 표가 보이면 정규시즌 화면 —
+    // 저장 뒤처럼 썽크를 거치지 않고 화면이 바뀌어 기록한 선택이 낡은 경우를 거른다(메인 PC 12-03 실측).
+    if client.ui_visible(&format!("{RANK}.league")) != Some(false) {
+        return None;
+    }
     match crate::native::rank_selection()? {
         (1, competition) => Some(competition),
         _ => None,
