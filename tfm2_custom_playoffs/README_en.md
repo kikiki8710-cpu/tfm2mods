@@ -17,6 +17,8 @@ Edit domestic league playoffs and international events in Teamfight Manager 2 (g
 
 Domestic rules can be applied before the first playoff match day. International rules apply immediately if the bracket exists and has not started, otherwise when the next bracket is drawn. **Undo Last Change** reverts one step, and edits are kept while you switch between competitions. Save and reload to see a new bracket on the game's schedule screen (round names there follow the original league format).
 
+Final standings of a changed playoff (used for international qualifiers, trophies and team history) rank teams by how late they were eliminated; teams knocked out in the same round are ordered by regular-season rank. The season history shows the winner and runner-up of the final.
+
 Presets: 6-team single elimination, LCK Cup 6-team semi-double, LCK 2025 6-team double, MSI 8-team double, 8-team Swiss, Worlds 16-team Swiss, 8-team group stage, Worlds 2022 16-team groups. 16-team presets need a league with at least 16 teams.
 
 ## Custom rules (JSON)

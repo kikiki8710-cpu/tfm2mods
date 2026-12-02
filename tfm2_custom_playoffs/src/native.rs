@@ -1,28 +1,81 @@
 use mod_api_stable::{ClientCtxV1, ServerCtxV1, StableClient, StableServerCtx, UiVtableV1};
 use std::{ffi::c_void, mem, ptr};
 
-const MATCH_GET: usize = 0x3a936c0;
-const MATCH_SET: usize = 0x3a94280;
-const MATCH_LOOKUP: usize = 0xa5bd80;
-const MATCH_INSERT: usize = 0x151ce90;
-const ADD_DAYS: usize = 0x54f20;
-const MATCH_TABLE: usize = 0x19430; // 0.8.0b(0.7.4=0x17af8 · MATCH_INSERT `lea rax,[rsi+0x19430]`)
-const MATCH_ID: usize = 0x19460; // 0.8.0b(0.7.4=0x17b28 · MATCH_INSERT `inc qword [rsi+0x19460]`)
-const GAME_DATE: usize = 0x19ab8; // 0.8.0b(0.7.4=0x180c0 · disp 쌍 243표 · 0x1748dc0 `mov r15d,[r12+0x19ab8]`)
-const IMAGE_STAMP: u32 = 0x6b0f74cf; // 0.8.0b PE TimeDateStamp(0.7.4=0x6b065ac0)
-const IMAGE_SIZE: u32 = 0x6149000; // 0.8.0b SizeOfImage(0.7.4=0x5a31000)
-const YEAR_LIST: usize = 0x19530; // 0.8.0b(0.7.4=0x17bf8 · 0x1748dc0 `mov rax,[r12+0x19530]; mov r8,[rax+0x48]` 노드 꼴 동일)
-const CUP_DRAW_CALL: usize = 0x1454551;
-const CUP_DRAW: usize = 0x1b24070;
-const STOCK_CUP_CALL: [u8; 5] = [0xe8, 0x1a, 0xfb, 0x6c, 0x00]; // 0.8.0b call 0x1b24070 @0x1454551 (0.7.4 = e8 4a 0a 4a 00)
-const UI_FIND: usize = 0x1c4310;
-const DROPDOWN_SET: usize = 0x2191d0;
-const UI_VTABLE: usize = 0x49a4d60;
-const UI_STATE_GET: usize = 0x3a60cd0;
-// Database.international_seed_cache: Vec<InternationalSeedCacheEntry> {cap, ptr, len}.
-// Entry 0x58B = cm/ce/cw Vec<SeedSlotEntry>{cap, ptr, len} @0/0x18/0x30, year @0x48, season u8 @0x50.
-// SeedSlotEntry 24B = region_id @0, slots @8, rating i32 @0x10 (RE 2026-12-02 · 0.7.4).
-const SEED_CACHE: usize = 0x16e50; // 0.8.0b(0.7.4=0x169a0 · 0x1b2b900 `mov rdi,[rsi+0x16e58]; imul rdx,rdx,0x58` 엔트리 0x58·year@0x48·season@0x50 동일)
+/// ★v0.2.5(12-03) 게임 빌드별 주소. 한 소스로 0.7.4·0.8.0b 를 모두 빌드한다(실행 파일 TimeDateStamp·SizeOfImage 로 고름).
+pub struct Layout {
+    stamp: u32,
+    size: u32,
+    match_get: usize,
+    match_set: usize,
+    match_lookup: usize,
+    match_insert: usize,
+    /// MATCH_INSERT 진입부 `cmp byte [rcx+0x73?],2` 의 변위 하위 바이트(GameModeKind 오프셋)
+    insert_mode: u8,
+    add_days: usize,
+    match_table: usize,
+    match_id: usize,
+    game_date: usize,
+    year_list: usize,
+    cup_draw_call: usize,
+    cup_draw: usize,
+    stock_cup_call: [u8; 5],
+    ui_find: usize,
+    dropdown_set: usize,
+    ui_vtable: usize,
+    ui_state_get: usize,
+    // Database.international_seed_cache: Vec<InternationalSeedCacheEntry> {cap, ptr, len}.
+    // Entry 0x58B = cm/ce/cw Vec<SeedSlotEntry>{cap, ptr, len} @0/0x18/0x30, year @0x48, season u8 @0x50.
+    // SeedSlotEntry 24B = region_id @0, slots @8, rating i32 @0x10 (RE 2026-12-02 · 0.7.4).
+    seed_cache: usize,
+    // ★v0.2.5(12-03) 결승 칸 패치(RE 2026-12-03_0.8.0b_결승칸패치_순위훅_설계). 각각 5바이트 `mov reg,[ptr+len*8-8]`(= last()).
+    /// 연도별 기록 서버 빌더의 리그 플레이오프 last() 읽기
+    league_last: usize,
+    /// 같은 빌더의 국제대회판 knockout last() 읽기
+    cup_last: usize,
+    /// 국제대회 참가팀 순위 기준 시즌 선택 클로저의 last() 읽기
+    season_last: usize,
+    /// get_final_team_for_rank_with_matches game_core 판과 그 호출 지점(get_real_id)
+    rank_core: usize,
+    rank_core_calls: &'static [usize],
+    /// 같은 함수의 game_view 판(팀 역사 화면 league_final_rank)과 호출 지점
+    rank_view: usize,
+    rank_view_calls: &'static [usize],
+}
+
+static LAYOUTS: [Layout; 2] = [
+    // 0.8.0 베타 (exe sha256 2EAC6113…)
+    Layout {
+        stamp: 0x6b0f74cf, size: 0x6149000,
+        match_get: 0x3a936c0, match_set: 0x3a94280, match_lookup: 0xa5bd80, match_insert: 0x151ce90,
+        insert_mode: 0x3b, // GameModeKind 0x73a→0x73b
+        add_days: 0x54f20,
+        match_table: 0x19430, // MATCH_INSERT `lea rax,[rsi+0x19430]`
+        match_id: 0x19460,    // MATCH_INSERT `inc qword [rsi+0x19460]`
+        game_date: 0x19ab8,   // 0x1748dc0 `mov r15d,[r12+0x19ab8]`
+        year_list: 0x19530,   // 0x1748dc0 `mov rax,[r12+0x19530]; mov r8,[rax+0x48]`
+        cup_draw_call: 0x1454551, cup_draw: 0x1b24070, stock_cup_call: [0xe8, 0x1a, 0xfb, 0x6c, 0x00],
+        ui_find: 0x1c4310, dropdown_set: 0x2191d0, ui_vtable: 0x49a4d60, ui_state_get: 0x3a60cd0,
+        seed_cache: 0x16e50, // 0x1b2b900 `mov rdi,[rsi+0x16e58]; imul rdx,rdx,0x58`
+        league_last: 0x2c22aac, // in 0x2c22920
+        cup_last: 0x2c2411c,    // in 0x2c23f90
+        season_last: 0x1af8b51, // in 0x1af89c0
+        rank_core: 0x1adf710, rank_core_calls: &[0x1ff7ede],
+        rank_view: 0x31e31b0, rank_view_calls: &[0x270093a, 0x2700976],
+    },
+    // 0.7.4 — 동결 표(MIG 스캔 제외)
+    include!("layout_074.rs"),
+];
+
+/// 지금 실행 파일에 맞는 주소 표. 모르는 빌드면 None(모드 기능을 켜지 않는다).
+fn layout(base: usize) -> Option<&'static Layout> {
+    let header = u32_at(base + 0x3c)? as usize;
+    if header >= 0x1000 {
+        return None;
+    }
+    let stamp = u32_at(base + header + 8)?;
+    let size = u32_at(base + header + 80)?;
+    LAYOUTS.iter().find(|l| l.stamp == stamp && l.size == size)
+}
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -68,31 +121,30 @@ const _: () = assert!(mem::size_of::<DropdownItem>() == 0xf8);
 
 pub struct Dropdowns {
     base: usize,
+    l: &'static Layout,
     root: usize,
 }
 
 impl Dropdowns {
     pub fn open(client: &StableClient<'_>) -> Option<Self> {
         let base = unsafe { GetModuleHandleW(ptr::null()) };
-        let header = u32_at(base + 0x3c)? as usize;
-        if header >= 0x1000 || u32_at(base + header + 8) != Some(IMAGE_STAMP)
-            || u32_at(base + header + 80) != Some(IMAGE_SIZE)
-            || read::<16>(base + UI_FIND) != Some([0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x53,0x48,0x83,0xec,0x20,0x48])
-            || read::<16>(base + DROPDOWN_SET) != Some([0x55,0x41,0x57,0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xec,0x58,0x48,0x8d,0x6c,0x24])
+        let l = layout(base)?;
+        if read::<16>(base + l.ui_find) != Some([0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x53,0x48,0x83,0xec,0x20,0x48])
+            || read::<16>(base + l.dropdown_set) != Some([0x55,0x41,0x57,0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xec,0x58,0x48,0x8d,0x6c,0x24])
             || mem::size_of::<StableClient<'_>>() != mem::size_of::<usize>()
         {
             return None;
         }
         let raw = usize_at(client as *const StableClient<'_> as usize)?;
         let ui = usize_at(raw + mem::offset_of!(ClientCtxV1, ui))?;
-        if ui != base + UI_VTABLE
-            || usize_at(ui + mem::offset_of!(UiVtableV1, state_get_json)) != Some(base + UI_STATE_GET)
+        if ui != base + l.ui_vtable
+            || usize_at(ui + mem::offset_of!(UiVtableV1, state_get_json)) != Some(base + l.ui_state_get)
         {
             return None;
         }
         let state = usize_at(raw + mem::offset_of!(ClientCtxV1, state))?;
         let root = usize_at(state + 0x70)?;
-        (root != 0).then_some(Self { base, root })
+        (root != 0).then_some(Self { base, l, root })
     }
 
     pub fn set(&self, client: &StableClient<'_>, path: &str, labels: &[String], selected: usize) -> bool {
@@ -101,7 +153,7 @@ impl Dropdowns {
         }
         let segments: Vec<_> = path.split('.').map(|p| [p.as_ptr() as usize, p.len()]).collect();
         let find: unsafe extern "system" fn(usize, *const [usize; 2], usize) -> usize =
-            unsafe { mem::transmute(self.base + UI_FIND) };
+            unsafe { mem::transmute(self.base + self.l.ui_find) };
         let node = unsafe { find(self.root, segments.as_ptr(), segments.len()) };
         let Some(runner) = usize_at(node + 0x230).filter(|&runner| runner != 0) else { return false; };
         unsafe {
@@ -129,7 +181,7 @@ impl Dropdowns {
             }
             let input = [labels.len(), items as usize, labels.len()];
             let set: unsafe extern "system" fn(usize, usize, *const [usize; 3]) =
-                mem::transmute(self.base + DROPDOWN_SET);
+                mem::transmute(self.base + self.l.dropdown_set);
             set(runner, selected, &input);
         }
         true
@@ -191,6 +243,7 @@ impl NewMatch {
 
 pub struct Game {
     base: usize,
+    l: &'static Layout,
     db: usize,
 }
 
@@ -212,15 +265,12 @@ impl Game {
     pub fn open(ctx: &StableServerCtx<'_>) -> Result<Self, String> {
         let failed = crate::lang::l("현재 실행 파일의 경기 데이터 구조를 확인할 수 없습니다.", "Cannot verify the match data layout of this game build.").to_string();
         let base = unsafe { GetModuleHandleW(ptr::null()) };
-        let header = u32_at(base + 0x3c).ok_or_else(|| failed.clone())? as usize;
-        if header >= 0x1000
-            || u32_at(base + header + 8) != Some(IMAGE_STAMP)
-            || u32_at(base + header + 80) != Some(IMAGE_SIZE)
-            || read::<24>(base + MATCH_INSERT)
-                != Some([0x56,0x57,0x53,0x48,0x81,0xec,0x60,0x01,0,0,0x48,0x89,0xce,0x80,0xb9,0x3b,0x07,0,0,0x02,0x75,0x1e,0x80,0xba]) // 0.8.0b: cmp byte [rcx+0x73b],2 (GameModeKind 0x73a→0x73b)
-            || read::<16>(base + ADD_DAYS)
+        let l = layout(base).ok_or_else(|| failed.clone())?;
+        if read::<24>(base + l.match_insert)
+                != Some([0x56,0x57,0x53,0x48,0x81,0xec,0x60,0x01,0,0,0x48,0x89,0xce,0x80,0xb9,l.insert_mode,0x07,0,0,0x02,0x75,0x1e,0x80,0xba])
+            || read::<16>(base + l.add_days)
                 != Some([0x56,0x57,0x55,0x53,0x48,0x83,0xec,0x28,0x41,0x89,0xca,0x41,0xc1,0xea,0x04,0x41])
-            || read::<16>(base + MATCH_LOOKUP)
+            || read::<16>(base + l.match_lookup)
                 != Some([0x56,0x48,0x83,0x79,0x18,0,0x0f,0x84,0x9f,0,0,0,0x48,0xb8,0xc5,0xa9])
         {
             return Err(failed);
@@ -236,14 +286,14 @@ impl Game {
         let vtable = usize_at(raw + mem::offset_of!(ServerCtxV1, vtable)).ok_or_else(|| failed.clone())?;
         let get = mem::offset_of!(mod_api_stable::ServerVtableV1, record_get_json);
         let set = mem::offset_of!(mod_api_stable::ServerVtableV1, record_set_json);
-        if usize_at(vtable + get) != Some(base + MATCH_GET)
-            || usize_at(vtable + set) != Some(base + MATCH_SET)
+        if usize_at(vtable + get) != Some(base + l.match_get)
+            || usize_at(vtable + set) != Some(base + l.match_set)
         {
             return Err(failed);
         }
         let state = usize_at(raw + mem::offset_of!(ServerCtxV1, state)).ok_or_else(|| failed.clone())?;
         let db = usize_at(state + 0x10).ok_or_else(|| failed.clone())?;
-        let game = Self { base, db };
+        let game = Self { base, l, db };
         if game.date().is_none() || game.next_match_id().is_none() {
             return Err(failed);
         }
@@ -251,13 +301,13 @@ impl Game {
     }
 
     pub fn date(&self) -> Option<u32> {
-        u32_at(self.db + GAME_DATE).filter(|&date| {
+        u32_at(self.db + self.l.game_date).filter(|&date| {
             (2000..=3000).contains(&(date >> 13)) && (1..=366).contains(&((date >> 4) & 0x1ff))
         })
     }
 
     pub fn next_match_id(&self) -> Option<usize> {
-        usize_at(self.db + MATCH_ID).filter(|id| (1..usize::MAX - 1000).contains(id))
+        usize_at(self.db + self.l.match_id).filter(|id| (1..usize::MAX - 1000).contains(id))
     }
 
     /// The game's per-season international berth allocation (filled just before each regular season starts).
@@ -269,7 +319,7 @@ impl Game {
             let pointer_ok = len == 0 || (0x10000..1 << 48).contains(&data);
             (len <= cap && len <= limit && pointer_ok).then_some((data, len))
         };
-        let (data, len) = vec(self.db + SEED_CACHE, 64)?;
+        let (data, len) = vec(self.db + self.l.seed_cache, 64)?;
         let mut entries = Vec::with_capacity(len);
         for i in 0..len {
             let entry = data + i * 0x58;
@@ -297,14 +347,14 @@ impl Game {
 
     pub fn date_after(&self, date: u32, days: u32) -> Option<u32> {
         // Native chrono::NaiveDate plus Days. Zero is the None niche.
-        let add: unsafe extern "C" fn(u32, u64) -> u32 = unsafe { mem::transmute(self.base + ADD_DAYS) };
+        let add: unsafe extern "C" fn(u32, u64) -> u32 = unsafe { mem::transmute(self.base + self.l.add_days) };
         let date = unsafe { add(date, u64::from(days)) };
         (date != 0).then_some(date)
     }
 
     pub fn cup_deadline(&self, cup: u8) -> Option<u32> {
         let today = self.date()?;
-        let head = usize_at(self.db + YEAR_LIST)?;
+        let head = usize_at(self.db + self.l.year_list)?;
         let mut node = usize_at(head.checked_add(72)?)?;
         for _ in 0..256 {
             if node == head { return None; }
@@ -333,7 +383,7 @@ impl Game {
 
     pub fn prepare_cup_draw(&self) -> Result<(), String> {
         let mut guard = CUP_HOOK.lock().unwrap_or_else(|error| error.into_inner());
-        if guard.is_none() { *guard = Some(CupHook::install(self.base)?); }
+        if guard.is_none() { *guard = Some(CupHook::install(self.base, self.l)?); }
         Ok(())
     }
 
@@ -351,8 +401,8 @@ impl Game {
 
     pub fn template(&self, id: usize) -> Option<NewMatch> {
         let lookup: unsafe extern "C" fn(usize, usize) -> usize =
-            unsafe { mem::transmute(self.base + MATCH_LOOKUP) };
-        let value = unsafe { lookup(self.db + MATCH_TABLE, id) };
+            unsafe { mem::transmute(self.base + self.l.match_lookup) };
+        let value = unsafe { lookup(self.db + self.l.match_table, id) };
         let bytes: [u8; 0xa0] = read(usize_at(value)?)?;
         let word = |offset| usize::from_le_bytes(bytes[offset..offset + 8].try_into().unwrap());
         if word(0) != 0 || word(0x68) != 0 || word(0x70) != 8
@@ -366,18 +416,19 @@ impl Game {
     pub fn insert(&self, mut record: NewMatch) -> usize {
         // Calls the engine path that assigns the id and advances its match counter.
         let insert: unsafe extern "C" fn(usize, *mut u8) -> usize =
-            unsafe { mem::transmute(self.base + MATCH_INSERT) };
+            unsafe { mem::transmute(self.base + self.l.match_insert) };
         unsafe { insert(self.db, record.0.as_mut_ptr()) }
     }
 }
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
 static CUP_HOOK: Mutex<Option<CupHook>> = Mutex::new(None);
 
 struct CupHook {
     call: usize,
+    stock: [u8; 5],
     thunk: usize,
     original: usize,
     db: usize,
@@ -407,11 +458,11 @@ fn write_call(address: usize, data: [u8; 5]) -> bool {
 }
 
 impl CupHook {
-    fn install(base: usize) -> Result<Self, String> {
+    fn install(base: usize, l: &'static Layout) -> Result<Self, String> {
         let error = || crate::lang::l("국제대회 대진 생성 경로를 확인할 수 없습니다.", "Cannot verify the international draw code of this game build.").to_string();
-        let call = base + CUP_DRAW_CALL;
-        if read::<5>(call) != Some(STOCK_CUP_CALL) { return Err(error()); }
-        let tail = (base + IMAGE_SIZE as usize).next_multiple_of(0x10000);
+        let call = base + l.cup_draw_call;
+        if read::<5>(call) != Some(l.stock_cup_call) { return Err(error()); }
+        let tail = (base + l.size as usize).next_multiple_of(0x10000);
         let thunk = (0..0x4000).find_map(|i| {
             let target = tail + i * 0x10000;
             i32::try_from(target as i64 - (call + 5) as i64).ok()?;
@@ -428,14 +479,59 @@ impl CupHook {
             FlushInstructionCache(GetCurrentProcess(), thunk, stub.len());
             executable
         };
-        let mut replacement = STOCK_CUP_CALL;
+        let mut replacement = l.stock_cup_call;
         replacement[1..].copy_from_slice(&((thunk as i64 - (call + 5) as i64) as i32).to_le_bytes());
         if !executable || !write_call(call, replacement) {
             unsafe { VirtualFree(thunk, 0, 0x8000); }
             return Err(error());
         }
-        Ok(Self { call, thunk, original: base + CUP_DRAW, db: 0, competitions: BTreeSet::new() })
+        Ok(Self { call, stock: l.stock_cup_call, thunk, original: base + l.cup_draw, db: 0, competitions: BTreeSet::new() })
     }
+}
+
+/// ★v0.2.5(12-03) 모드가 바꾼 리그 시즌의 최종 순위. 순위 훅이 읽는다(season::publish_rankings 가 채움).
+pub struct Ranking {
+    /// 모드가 만든 playoffs 경기 수 — 훅이 받은 LC 가 그 시즌이 맞는지 대조한다(LC+0x28)
+    pub matches: usize,
+    /// 플레이오프 참가 팀 수 = 정규시즌 1..=entrants위
+    pub entrants: usize,
+    /// 플레이오프가 다 끝났으면 1위부터 entrants위까지
+    pub placed: Option<Vec<usize>>,
+    /// 정규시즌 순서(모드 근사 — 승·세트 득실·팀 id). entrants < 6 일 때 (entrants, 6]위에만 쓴다.
+    pub regular: Vec<usize>,
+}
+
+static RANKINGS: Mutex<BTreeMap<usize, Ranking>> = Mutex::new(BTreeMap::new());
+
+pub fn finished_rankings() -> BTreeSet<usize> {
+    RANKINGS.lock().unwrap_or_else(|error| error.into_inner())
+        .iter().filter(|(_, ranking)| ranking.placed.is_some()).map(|(&id, _)| id).collect()
+}
+
+pub fn publish_rankings(fresh: BTreeMap<usize, Ranking>) {
+    RANKINGS.lock().unwrap_or_else(|error| error.into_inner()).extend(fresh);
+}
+
+pub fn reset_rankings() {
+    RANKINGS.lock().unwrap_or_else(|error| error.into_inner()).clear();
+}
+
+/// 리그 시즌 `competition` 의 `rank`위 팀. None = 게임 원래 함수에 맡긴다, Some(None) = 아직 안 정해짐.
+fn ranked_team(competition: usize, playoff_len: usize, rank: usize) -> Option<Option<usize>> {
+    // 게임 스레드에서 불린다 — 서버 틱이 표를 갈아 끼우는 중이면 원래 함수로 넘긴다.
+    let table = RANKINGS.try_lock().ok()?;
+    let ranking = table.get(&competition)?;
+    if rank == 0 || playoff_len != ranking.matches {
+        return None;
+    }
+    if rank <= ranking.entrants {
+        return Some(ranking.placed.as_ref().and_then(|placed| placed.get(rank - 1).copied()));
+    }
+    // 원래 함수는 7위 이하를 정규시즌 표로 답한다 — 그 범위는 게임 값(동률 처리 포함)을 그대로 쓴다.
+    if rank > 6 {
+        return None;
+    }
+    Some(ranking.regular.get(rank - 1).copied())
 }
 
 pub fn reset_cups() {
@@ -447,8 +543,174 @@ pub fn reset_cups() {
 pub fn unload_cups() {
     let mut guard = CUP_HOOK.lock().unwrap_or_else(|error| error.into_inner());
     if let Some(hook) = guard.as_ref() {
-        if write_call(hook.call, STOCK_CUP_CALL) {
+        if write_call(hook.call, hook.stock) {
             unsafe { VirtualFree(hook.thunk, 0, 0x8000); }
+            *guard = None;
+        }
+    }
+}
+
+// ───────────── ★v0.2.5(12-03) 결승 칸·최종 순위 패치 ─────────────
+// 게임이 플레이오프 「결승」을 세 가지로 읽는다(RE 2026-12-03): last() / min(len-1,7) / 순위 함수의 고정 칸.
+// 모드는 결승을 [7](국제대회 [13])에 두므로 last() 3곳을 결승 칸으로 돌리고, 순위 함수는 모드 순위표로 답한다.
+// 원래 대진(리그 ≤8 · 국제대회 ≤14 경기)에서는 패치 전과 결과가 같다.
+
+/// 모듈에서 rel32 로 닿는 곳에 실행 페이지 하나를 잡는다.
+fn alloc_near(base: usize, l: &Layout) -> Option<usize> {
+    let tail = (base + l.size as usize).next_multiple_of(0x10000);
+    (0..0x4000).find_map(|i| {
+        let target = tail + i * 0x10000;
+        i32::try_from(target as i64 - base as i64).ok()?;
+        let allocated = unsafe { VirtualAlloc(target, 4096, 0x3000, 0x04) };
+        (allocated != 0).then_some(allocated)
+    })
+}
+
+fn rel32(from_end: usize, to: usize) -> Option<[u8; 4]> {
+    i32::try_from(to as i64 - from_end as i64).ok().map(i32::to_le_bytes)
+}
+
+/// 순위 썽크가 부르는 판정. 0 = 원래 함수, 1 = None, 2 = Some(*out).
+extern "C" fn decide_rank(lc: usize, rank: usize, out: *mut usize) -> u32 {
+    std::panic::catch_unwind(|| {
+        // LeagueCompetition: playoffs len +0x28, id +0xc8 (0.7.4·0.8.0b 같음)
+        let (Some(id), Some(len)) = (usize_at(lc.wrapping_add(0xc8)), usize_at(lc.wrapping_add(0x28))) else { return 0 };
+        match ranked_team(id, len, rank) {
+            None => 0,
+            Some(team) => {
+                unsafe { out.write(team.unwrap_or(0)); }
+                if team.is_some() { 2 } else { 1 }
+            }
+        }
+    }).unwrap_or(0)
+}
+
+/// call 지점용 썽크: 인자(rcx·rdx·r8·r9·스택 2개)를 보존한 채 decide_rank 를 묻고,
+/// 답이 있으면 rax=태그 0/1 · rdx=팀(Rust ScalarPair 반환)으로 돌아가고, 없으면 원래 함수로 그대로 점프한다.
+fn rank_thunk(original: usize) -> Vec<u8> {
+    let mut code = vec![
+        0x51, 0x52, 0x41, 0x50, 0x41, 0x51, // push rcx/rdx/r8/r9
+        0x48, 0x83, 0xec, 0x38,             // sub rsp,0x38 (그림자 0x20 + out 슬롯 · 16B 정렬)
+        0x4c, 0x8d, 0x44, 0x24, 0x20,       // lea r8,[rsp+0x20]
+        0x48, 0xb8,                         // mov rax, decide_rank
+    ];
+    code.extend_from_slice(&(decide_rank as *const () as usize).to_le_bytes());
+    code.extend_from_slice(&[
+        0xff, 0xd0,                         // call rax
+        0x85, 0xc0,                         // test eax,eax
+        0x74, 0x0c,                         // je original
+        0x48, 0x8b, 0x54, 0x24, 0x20,       // mov rdx,[rsp+0x20]
+        0x48, 0x83, 0xc4, 0x58,             // add rsp,0x58
+        0xff, 0xc8,                         // dec eax (1→0 None · 2→1 Some)
+        0xc3,                               // ret
+        0x48, 0x83, 0xc4, 0x38,             // original: add rsp,0x38
+        0x41, 0x59, 0x41, 0x58, 0x5a, 0x59, // pop r9/r8/rdx/rcx
+        0x48, 0xb8,                         // mov rax, original
+    ]);
+    code.extend_from_slice(&original.to_le_bytes());
+    code.extend_from_slice(&[0xff, 0xe0]); // jmp rax
+    code
+}
+
+struct FinalPatch {
+    page: usize,
+    /// (주소, 원래 5바이트)
+    sites: Vec<(usize, [u8; 5])>,
+}
+
+static FINAL_PATCH: Mutex<Option<FinalPatch>> = Mutex::new(None);
+
+/// 결승 칸·순위 패치를 한 번 설치한다. 하나라도 바이트가 예상과 다르면 아무것도 바꾸지 않는다.
+pub fn install_final_patches() -> Result<(), String> {
+    let mut guard = FINAL_PATCH.lock().unwrap_or_else(|error| error.into_inner());
+    if guard.is_some() {
+        return Ok(());
+    }
+    let error = || crate::lang::l("연도별 기록·최종 순위 보정 코드를 이 게임 빌드에서 확인할 수 없습니다.", "Cannot verify the season-record and final-ranking code of this game build.").to_string();
+    let base = unsafe { GetModuleHandleW(ptr::null()) };
+    let l = layout(base).ok_or_else(error)?;
+    // ① 모든 지점 대조
+    const LEAGUE: [u8; 9] = [0x48, 0x8b, 0x50, 0x20, 0x48, 0x8b, 0x4c, 0xca, 0xf8]; // mov rdx,[rax+0x20]; mov rcx,[rdx+rcx*8-8]
+    const SEASON: [u8; 9] = [0x4c, 0x8b, 0x53, 0x20, 0x4b, 0x8b, 0x5c, 0xf2, 0xf8]; // mov r10,[rbx+0x20]; mov rbx,[r10+r14*8-8]
+    const PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
+    for (site, expected) in [(l.league_last, LEAGUE), (l.cup_last, LEAGUE), (l.season_last, SEASON)] {
+        if read::<9>(base + site - 4) != Some(expected) {
+            return Err(error());
+        }
+    }
+    let calls_to = |target: usize, sites: &[usize]| {
+        read::<12>(base + target) == Some(PROLOGUE)
+            && sites.iter().all(|&site| read::<5>(base + site).is_some_and(|b| {
+                b[0] == 0xe8 && (base + site + 5).wrapping_add(i32::from_le_bytes([b[1], b[2], b[3], b[4]]) as isize as usize) == base + target
+            }))
+    };
+    if !calls_to(l.rank_core, l.rank_core_calls) || !calls_to(l.rank_view, l.rank_view_calls) {
+        return Err(error());
+    }
+    // ② 동굴·썽크를 한 페이지에 조립
+    let page = alloc_near(base, l).ok_or_else(error)?;
+    let mut code: Vec<u8> = vec![];
+    let mut sites: Vec<(usize, [u8; 5])> = vec![];
+    let cave = |code: &mut Vec<u8>, site: usize, body: &[u8]| -> Option<[u8; 5]> {
+        let start = page + code.len();
+        code.extend_from_slice(body);
+        let back = rel32(page + code.len() + 5, base + site + 5)?;
+        code.push(0xe9);
+        code.extend_from_slice(&back);
+        let jump = rel32(base + site + 5, start)?;
+        Some([0xe9, jump[0], jump[1], jump[2], jump[3]])
+    };
+    let mut planned: Vec<(usize, [u8; 5])> = vec![];
+    // 리그: rcx=len rdx=ptr → rcx = ptr[min(len-1,7)] (r8 = scratch)
+    let league_body = [0x4c, 0x8d, 0x41, 0xff, 0x49, 0x83, 0xf8, 0x07, 0x76, 0x06, 0x41, 0xb8, 0x07, 0, 0, 0, 0x4a, 0x8b, 0x0c, 0xc2];
+    // 국제대회: rcx=len rdx=ptr → rcx = ptr[min(len,14)-1]
+    let cup_body = [0x41, 0xb8, 0x0e, 0, 0, 0, 0x4c, 0x39, 0xc1, 0x4c, 0x0f, 0x42, 0xc1, 0x4a, 0x8b, 0x4c, 0xc2, 0xf8];
+    // 시즌 선택: r14=len r10=ptr → rbx = ptr[min(len-1,7)] (r15 = scratch)
+    let season_body = [0x4d, 0x8d, 0x7e, 0xff, 0x49, 0x83, 0xff, 0x07, 0x76, 0x06, 0x41, 0xbf, 0x07, 0, 0, 0, 0x4b, 0x8b, 0x1c, 0xfa];
+    for (site, body) in [(l.league_last, &league_body[..]), (l.cup_last, &cup_body[..]), (l.season_last, &season_body[..])] {
+        let patch = cave(&mut code, site, body).ok_or_else(error)?;
+        planned.push((site, patch));
+    }
+    for (target, calls) in [(l.rank_core, l.rank_core_calls), (l.rank_view, l.rank_view_calls)] {
+        while code.len() % 16 != 0 { code.push(0xcc); }
+        let start = page + code.len();
+        code.extend(rank_thunk(base + target));
+        for &site in calls {
+            let rel = rel32(base + site + 5, start).ok_or_else(error)?;
+            planned.push((site, [0xe8, rel[0], rel[1], rel[2], rel[3]]));
+        }
+    }
+    let mut old = 0;
+    let executable = code.len() <= 4096 && unsafe {
+        ptr::copy_nonoverlapping(code.as_ptr(), page as *mut u8, code.len());
+        let ok = VirtualProtect(page, 4096, 0x20, &mut old) != 0;
+        FlushInstructionCache(GetCurrentProcess(), page, code.len());
+        ok
+    };
+    if !executable {
+        unsafe { VirtualFree(page, 0, 0x8000); }
+        return Err(error());
+    }
+    // ③ 지점 덮어쓰기(실패하면 덮은 것을 되돌린다)
+    for (site, patch) in planned {
+        let address = base + site;
+        let original = read::<5>(address).ok_or_else(error)?;
+        if !write_call(address, patch) {
+            for &(done, bytes) in sites.iter().rev() { write_call(done, bytes); }
+            unsafe { VirtualFree(page, 0, 0x8000); }
+            return Err(error());
+        }
+        sites.push((address, original));
+    }
+    *guard = Some(FinalPatch { page, sites });
+    Ok(())
+}
+
+pub fn unload_final_patches() {
+    let mut guard = FINAL_PATCH.lock().unwrap_or_else(|error| error.into_inner());
+    if let Some(patch) = guard.as_ref() {
+        if patch.sites.iter().rev().all(|&(site, bytes)| write_call(site, bytes)) {
+            unsafe { VirtualFree(patch.page, 0, 0x8000); }
             *guard = None;
         }
     }

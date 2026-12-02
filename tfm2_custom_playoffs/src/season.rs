@@ -744,6 +744,58 @@ pub fn refresh(ctx: &mut StableServerCtx<'_>) -> Result<(), Error> {
     }
 }
 
+/// ★v0.2.5(12-03) 바뀐 리그 플레이오프의 최종 순위(1위부터 참가 팀 수까지). 경기가 하나라도 안 끝났으면 None.
+/// 게임 순위 함수는 원래 대진의 고정 칸([2]·[3]·[5]·[6]·[7])을 읽으므로 커스텀 대진에선 3~6위가 틀리고
+/// 6·7경기 대진이면 1~6위를 못 낸다(RE 2026-12-03). 순서: 늦은 라운드에서 마지막 경기를 한 팀이 위,
+/// 같은 라운드면 그 경기를 이긴 팀이 위, 그래도 같으면 정규시즌 순위가 높은 팀이 위.
+fn placement(ctx: &StableServerCtx<'_>, plan: &Plan, regular: &[Id]) -> Result<Option<Vec<Id>>, Error> {
+    let lead_rounds = plan.lead.len();
+    let lead = plan.lead.iter().enumerate().flat_map(|(i, ids)| ids.iter().map(move |&id| (i, id)));
+    let knockout = plan.knockout.iter().zip(&plan.format.bracket().matches)
+        .map(|(&id, fixture)| (lead_rounds + usize::from(fixture.round), id));
+    let mut last: BTreeMap<Id, (usize, bool)> = BTreeMap::new();
+    for (order, id) in lead.chain(knockout) {
+        let state: Value = get(ctx, Kind::Match, id, "running_state")?;
+        let Some(end) = state.get("End") else { return Ok(None) };
+        let team = |name| end.get(name).and_then(Value::as_u64).map(|team| team as Id)
+            .ok_or_else(|| crate::tr!("종료 경기 {id}의 {name} 값을 읽을 수 없습니다.", "Cannot read {name} of finished match {id}."));
+        for (team, won) in [(team("winner")?, true), (team("loser")?, false)] {
+            let entry = last.entry(team).or_insert((order, won));
+            if order >= entry.0 {
+                *entry = (order, won);
+            }
+        }
+    }
+    let seed = |team: Id| regular.iter().position(|&t| t == team).unwrap_or(usize::MAX);
+    let mut teams: Vec<_> = last.into_iter().collect();
+    teams.sort_by_key(|&(team, (order, won))| (std::cmp::Reverse(order), std::cmp::Reverse(won), seed(team), team));
+    Ok(Some(teams.into_iter().map(|(team, _)| team).collect()))
+}
+
+/// 세이브에 규칙이 있는 리그 시즌마다 순위표를 만들어 native 순위 훅에 넘긴다. 끝난 시즌은 한 번만 계산한다.
+/// 읽지 못한 시즌은 건너뛴다(그 시즌은 게임 원래 순위 함수가 답한다).
+pub fn publish_rankings(ctx: &StableServerCtx<'_>) {
+    let done = crate::native::finished_rankings();
+    let mut fresh = BTreeMap::new();
+    for key in ctx.save_keys().iter().filter(|key| key.starts_with(PLAN_PREFIX)) {
+        let Some(plan) = ctx.save_get_string(key).and_then(|s| serde_json::from_str::<Plan>(&s).ok()) else { continue };
+        if plan.cup || done.contains(&plan.competition) {
+            continue;
+        }
+        let result = crate::tournament::regular_positions(ctx, plan.competition)
+            .and_then(|regular| placement(ctx, &plan, &regular).map(|placed| crate::native::Ranking {
+                matches: plan.lead.iter().map(Vec::len).sum::<usize>() + plan.knockout.len(),
+                entrants: usize::from(plan.format.entrants()),
+                placed,
+                regular,
+            }));
+        if let Ok(ranking) = result {
+            fresh.insert(plan.competition, ranking);
+        }
+    }
+    crate::native::publish_rankings(fresh);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -990,6 +1042,51 @@ mod tests {
         let format: Format = serde_json::from_str(include_str!("../playoffs.example.json")).unwrap();
         format.validate().unwrap();
         assert_eq!(format.bracket().matches[0].slots, [Slot::Seed(3), Slot::Seed(5)]);
+    }
+
+    /// 대진을 끝까지 진행한다 — 시드 번호가 작은(정규시즌 순위가 높은) 팀이 항상 이긴다.
+    fn play_out(records: &mut Records, plan: &Plan) {
+        let mut results: Vec<(Id, Id)> = vec![];
+        for (&id, fixture) in plan.knockout.iter().zip(&plan.format.bracket().matches) {
+            let [a, b] = fixture.slots.map(|slot| match slot {
+                Slot::Seed(seed) => 100 + usize::from(seed),
+                Slot::Winner(from) => results[from - 1].0,
+                Slot::Loser(from) => results[from - 1].1,
+            });
+            let (winner, loser) = (a.min(b), a.max(b));
+            results.push((winner, loser));
+            records.matches.get_mut(&id).unwrap()["running_state"] = json!({"End": {"winner": winner, "loser": loser}});
+        }
+    }
+
+    #[test]
+    fn custom_bracket_placement_follows_elimination_round_then_regular_rank() {
+        for (preset, teams) in [(Preset::Knockout6, 6), (Preset::LckCup, 6), (Preset::Lck2025, 6), (Preset::Msi, 8)] {
+            let (mut records, plan) = simulated(preset.format());
+            let regular: Vec<Id> = (101..=100 + teams).collect();
+            records.context(|ctx| assert_eq!(placement(ctx, &plan, &regular).unwrap(), None));
+            play_out(&mut records, &plan);
+            let placed = {
+                let mut out = None;
+                records.context(|ctx| out = placement(ctx, &plan, &regular).unwrap());
+                out.unwrap()
+            };
+            // 늘 상위 시드가 이기면 최종 순위 = 정규시즌 순위
+            assert_eq!(placed, regular, "{}", preset.label());
+        }
+    }
+
+    #[test]
+    fn upset_champion_and_runner_up_come_from_the_final() {
+        let (mut records, plan) = simulated(Preset::Knockout6.format());
+        play_out(&mut records, &plan);
+        let final_id = *plan.knockout.last().unwrap();
+        // 결승을 뒤집는다: 2번 시드 우승
+        records.matches.get_mut(&final_id).unwrap()["running_state"] = json!({"End": {"winner": 102, "loser": 101}});
+        let regular: Vec<Id> = (101..=106).collect();
+        let mut placed = None;
+        records.context(|ctx| placed = placement(ctx, &plan, &regular).unwrap());
+        assert_eq!(placed.unwrap()[..2], [102, 101]);
     }
 
     #[test]

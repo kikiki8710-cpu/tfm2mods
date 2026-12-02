@@ -221,7 +221,7 @@ fn latest_competition(
     Ok(competitions.last().copied())
 }
 
-fn regular_positions(ctx: &StableServerCtx<'_>, competition: usize) -> Result<Vec<usize>, String> {
+pub(crate) fn regular_positions(ctx: &StableServerCtx<'_>, competition: usize) -> Result<Vec<usize>, String> {
     let standings: BTreeMap<usize, BTreeMap<String, i64>> =
         get(ctx, Kind::LeagueCompetition, competition, "standings")?;
     let mut standings: Vec<_> = standings.into_iter().collect();

@@ -1,0 +1,17 @@
+// 0.7.4 (exe sha256 C74955E1…) 주소 표 — native.rs LAYOUTS 에 include! 로 들어간다.
+// ★MIG 매니페스트(현행 0.8.0b 단일 버전)의 스캔에서 제외(manifest "exclude")된 동결 표다. 0.7.4 지원을 끊을 때 이 파일과 include! 한 줄만 지운다.
+Layout {
+        stamp: 0x6b065ac0, size: 0x5a31000,
+        match_get: 0x354c100, match_set: 0x354ccc0, match_lookup: 0x86ae90, match_insert: 0x13d9a20,
+        insert_mode: 0x3a,
+        add_days: 0x54f20,
+        match_table: 0x17af8, match_id: 0x17b28, game_date: 0x180c0, year_list: 0x17bf8,
+        cup_draw_call: 0x131e571, cup_draw: 0x17befc0, stock_cup_call: [0xe8, 0x4a, 0x0a, 0x4a, 0x00],
+        ui_find: 0x1e42f0, dropdown_set: 0x217080, ui_vtable: 0x43734b8, ui_state_get: 0x34a0490,
+        seed_cache: 0x169a0,
+        league_last: 0x275486c, // in 0x27546e0
+        cup_last: 0x27566fc,    // in 0x2756570
+        season_last: 0x177e831, // in 0x177e6a0
+        rank_core: 0x1cfbe80, rank_core_calls: &[0x17eb651],
+        rank_view: 0x308a5d0, rank_view_calls: &[0x267d58a, 0x267d5c9],
+    }
