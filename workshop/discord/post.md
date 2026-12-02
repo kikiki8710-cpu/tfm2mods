@@ -83,3 +83,18 @@ All 13 of my mods and tools are now on the Steam Workshop, built for **0.7.4**. 
 
 *AI 사용 고지: 이 모드들과 설명, 이 글은 AI(LLM) 도구의 도움을 받아 만들었습니다.*
 ```
+
+## 6. 2026-12-02 갱신 (15개 · 유저 지시)
+- 제목 → `[0.7.4] SUB's Mods - 15 Workshop items` (포스트 수정하기 → 제목 칸 → 변경사항 저장하기).
+- 첫 메시지 수정: 「All 13」 → 「All 15」, 「Details for every mod are in the attached notes.」 → 「Details are on each Workshop page and in the attached notes.」(첨부 md 는 12개 시절 그대로라서), 목록에 두 줄 추가 — 첨부 5개는 그대로 유지.
+  - Match & Gameplay 끝: `- [Summoner Spells (SUB)](<https://steamcommunity.com/sharedfiles/filedetails/?id=3849511197>)`
+  - Management 끝: `- [Playoff & International Format Editor](<https://steamcommunity.com/sharedfiles/filedetails/?id=3849517702>)`
+- 알림 메시지(스레드에 새 글 · id 1577621687959289927):
+```
+Added 2 new mods, so the list is now 15:
+- [Summoner Spells (SUB)](<https://steamcommunity.com/sharedfiles/filedetails/?id=3849511197>) - Flash, Ghost, Heal, Barrier, Ignite, Exhaust and Cleanse. Your players cast them on their own during matches, and you pick two per player on the Team Tactics screen.
+- [Playoff & International Format Editor](<https://steamcommunity.com/sharedfiles/filedetails/?id=3849517702>) - double elimination, Swiss, group stages and play-ins for league playoffs and international events. International entrants can stay within the berths the game gives each league, or be picked freely.
+Both are built for 0.7.4 and follow the game language (English / Korean).
+```
+- 방법 메모: 디스코드 수정 칸은 `selectAll` 이 안 먹어 ctrl+a(키 입력) 뒤 paste 이벤트로 넣었다. 「…」 메뉴가 열려 있으면 Enter 가 입력창에 안 간다 — 입력창을 한 번 눌러 닫고 보낸다.
+- ⬜GitHub 레포(tfm2-sub-mods)·첨부 md(SUB_MODS_0.7.4.md)에는 두 모드가 아직 없다.
