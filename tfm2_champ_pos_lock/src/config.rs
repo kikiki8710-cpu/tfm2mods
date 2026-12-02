@@ -40,6 +40,8 @@ pub struct Cfg {
     pub swap_auto: bool,
     /// AI 픽 차단 (DraftScoreHook)
     pub ai_pick_gate: bool,
+    /// ★12-02 AI 밴: 상대 팀이 규칙상 고를 수 없는 챔피언은 밴하지 않는다(draft.rs score_ban/decide_ban)
+    pub ai_ban_gate: bool,
     /// AI 배정 마스크 강제 (hookA) — ★0.6.4 「폐지」 시도 후 복구(AI 픽 단계 포지션 적합도에 필요)
     pub ai_assign_mask: bool,
     /// 유저 픽 차단 (hookC — 피어리스처럼 회색+클릭불가)
@@ -64,6 +66,7 @@ impl Cfg {
             swap_force: 1,
             swap_auto: true,
             ai_pick_gate: true,
+            ai_ban_gate: true,
             ai_assign_mask: true,
             user_pick_block: true,
             enforce_lineup: false,
@@ -716,6 +719,7 @@ pub fn load() {
                         "swap_force" => c.swap_force = v.trim().parse().unwrap_or(0),
                         "swap_auto" => c.swap_auto = on(v),
                         "ai_pick_gate" => c.ai_pick_gate = on(v),
+                        "ai_ban_gate" => c.ai_ban_gate = on(v),
                         "ai_observe_only" => c.ai_observe_only = on(v),
                         "ai_assign_mask" => c.ai_assign_mask = on(v),
                         "user_pick_block" => c.user_pick_block = on(v),
@@ -914,6 +918,9 @@ const DEFAULT_CFG: &str = "\
     # Restrict AI teams too (their picks and their position assignment).\r\n\
     ai_pick_gate=1\r\n\
     ai_assign_mask=1\r\n\
+    # AI bans skip champions the other team can no longer pick under these rules\r\n\
+    #   (e.g. after you pick Top, Jungle and Mid, the AI won't ban Top-only champions).\r\n\
+    ai_ban_gate=1\r\n\
     # In your own draft, grey out champions that would break the position assignment\r\n\
     #   (like fearless does). Automatically lifted when nothing legal is left.\r\n\
     user_pick_block=1\r\n\
