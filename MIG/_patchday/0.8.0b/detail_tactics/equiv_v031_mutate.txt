@@ -1,0 +1,19 @@
+sites 0.8.0 · 창 242 · 전술표 106
+일치 224 · 불일치(값·출구·메모리) 17 · 플래그만 다름 0 · 표본 부족 0 · 제외 1
+✗ extra_c005@0x1077c1f gank_travel_deadline gank_deadline v=12 40/40 ['r15 0x1cc8≠0xc0600'] val 0xc0600
+✗ extra_c019@0x117c5af basic_trade_hp_divisor trade_hp_divisor_rdx v=4 40/40 ['rdx 0x74ff≠0x34bf'] val 0xbd8
+✗ extra_c025@0x1076d75 gank_reevaluate_seconds gank_recheck v=3 40/40 ['r8 0x2efbc≠0x3c7bc'] val 0x3c7bc
+✗ extra_c037@0x11bef06 active_recall_slack_profile finish_seconds3 v=3 40/40 ['rax 0xfc5d≠0x4d4c'] val 0x4d4c
+✗ extra_c037@0x11bef00 active_recall_slack_profile finish_increment2 v=3 40/40 ['rax 0x1c338≠0x204e2'] val 0x12346
+✗ extra_c041@0x12c8b4e wave_position_risk_divisor wave_risk_divisor v=4 40/40 ['rax 0x3721≠0x360b'] val 0x360b
+✗ extra_c045@0x107a052 camp_time_margin_profile camp_survival_margin v=100 40/40 ['rax 0x1cfd5≠0x17ef5'] val 0x3840
+✗ extra_c045@0x107a58b camp_time_margin_profile camp_survival_margin v=100 40/40 ['rax 0xb808≠0x6728'] val 0x3840
+✗ extra_c048@0xf68653 battle_risk_retreat_threshold risk_retreat_pressure v=10 40/40 ['rdx 0x17868≠0x2c380'] val 0x2c380
+✗ extra_c049@0xf81c35 unseen_self_risk_divisor unseen_risk_divisor v=3 40/40 ['r15 0x6965≠0x5e94'] val 0x5e94
+✗ extra_c050@0xf68d1d battle_reposition_distance_scale relocate_mid_result v=100 40/40 ['rax 0x228fc≠0x1e41a'] val 0x1e41a
+✗ extra_c052@0xf826e0 forward_damage_credit_percent forward_credit_percent v=50 40/40 ['rax 0x14b7e≠0x114bc', 'rdi 0x1438≠0x4afa'] val 0x4afa
+✗ extra_c053@0xfa2d67 battle_move_candidate_penalty move_penalty_result_rsi v=6 40/40 ['rbx 0x170cb≠0x50b7'] val 0x50b7
+✗ extra_c054@0x11e9ddb lane_attack_move_allowance lane_range_b v=30 40/40 ['rdi 0x26046c≠0x2703ac'] val 0x298c80
+✗ extra_c054@0x10d5433 lane_attack_move_allowance lane_range_c v=30 40/40 ['r14 0xbd7a4≠0x2a1924'] val 0x2ae340
+✗ extra_c058@0x125d254 lane_call_travel_seconds lane_call_cap v=10 31/31 ['rcx 0x578f0≠0x13790'] val 0x13790
+✗ extra_n009@0xfa4aa2 tracked_target_chase_bonus combat_rsi_add v=10 40/40 ['rcx 0x84cd≠0x129b5'] val 0x129b5

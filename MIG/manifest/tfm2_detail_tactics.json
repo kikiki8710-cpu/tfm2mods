@@ -3,7 +3,7 @@
   "game_ver": "0.8.0",
   "build": "powershell -NoProfile -ExecutionPolicy Bypass -File F:/claude/tfm2mods/tfm2_detail_tactics/build_local.ps1 -RunTests",
   "notes": [
-    "2026-11-25 0.7.4 재생성(MIG/_patchday/0.7.4/detail_tactics/regen_manifest_074.py — 0.6.5 큐레이션과 같은 스키마로 sites.rs 에서 기계 생성). 실제 소스 생성물 103전술(미지원 1 = extra_n011) 236창 + Caller 반환주소 + 재배치 분기 목적지. game EXE SHA256 고정.",
+    "2026-11-11 0.7.2 재생성(MIG/_patchday/0.7.2/detail_tactics/regen_manifest_072.py — 0.6.5 큐레이션과 같은 스키마로 sites.rs 에서 기계 생성). 실제 소스 생성물 105전술(미지원 -5 = extra_n011) 242창 + Caller 반환주소 + 재배치 분기 목적지. game EXE SHA256 고정.",
     "정본 수정 순서: tools/targets/knobs/subjects/extra_* 원천 → gen_sites.py → 이 매니페스트 재생성. sites만 수동 재핀하면 다음 생성에서 소실된다.",
     "MIG 기본 MODS 목록 편입은 별도 작업이다. 현재 check/coverage는 모드명을 명시해야 이 파일을 검사한다.",
     "12B PASS는 명령/소유자/구조체 계약 불변이나 런타임 효과 검증이 아니다. offsets 별도 검증 필요. 고정 구조체 오프셋은 source_contracts와 원천 JSON/RE에서 회수한다."
@@ -1504,6 +1504,68 @@
       ]
     },
     {
+      "name": "extra_e005@0xf87ea1",
+      "value": "0xf87ea1",
+      "ver": "0.8.0",
+      "kind": "PATCH_SITE",
+      "locs": [
+        "src/sites.rs:482"
+      ],
+      "sect": ".text",
+      "bytes": "48b821f0cee2010000004839",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "PATCH_SITE"
+      ],
+      "contracts": [
+        {
+          "name": "extra_e005@0xf87ea1",
+          "rva": "0xf87ea1",
+          "length": 10,
+          "bytes": "48 b8 21 f0 ce e2 01 00 00 00",
+          "first_len": 10,
+          "function": [
+            "0xf872b0",
+            "0xf89059"
+          ],
+          "src": "Src::Mem(5, 0xf0)",
+          "team_chk": "Src::Mem(5, 0x198)"
+        }
+      ]
+    },
+    {
+      "name": "extra_e005@0xf8a33a",
+      "value": "0xf8a33a",
+      "ver": "0.8.0",
+      "kind": "PATCH_SITE",
+      "locs": [
+        "src/sites.rs:484"
+      ],
+      "sect": ".text",
+      "bytes": "48ba20f0cee2010000004839",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "PATCH_SITE"
+      ],
+      "contracts": [
+        {
+          "name": "extra_e005@0xf8a33a",
+          "rva": "0xf8a33a",
+          "length": 10,
+          "bytes": "48 ba 20 f0 ce e2 01 00 00 00",
+          "first_len": 10,
+          "function": [
+            "0xf8a250",
+            "0xf8a387"
+          ],
+          "src": "Src::Caller(0x48, &[Caller { ret_rva: 0xfb6eda, src: Src::StackMem(0x28, 0x32f0) }, Caller { ret_rva: 0x118bef0, src: Src::StackMem(0x28, 0x32f0) }, Caller { ret_rva: 0xfd0f28, src: Src::Stack(0x40) }, Caller { ret_rva: 0xfcd5f5, src: Src::StackMem(0x28, 0x1500) }, Caller { ret_rva: 0xfcdc26, src: Src::StackMem(0x28, 0x1500) }])",
+          "team_chk": "Src::Reg(14)"
+        }
+      ]
+    },
+    {
       "name": "extra_c035@0xf9d8b2",
       "value": "0xf9d8b2",
       "ver": "0.8.0",
@@ -2282,6 +2344,29 @@
       ]
     },
     {
+      "name": "CALLER_RETURN_0xfb6eda",
+      "value": "0xfb6eda",
+      "ver": "0.8.0",
+      "kind": "RETURN_SITE",
+      "locs": [
+        "src/sites.rs:484"
+      ],
+      "sect": ".text",
+      "bytes": "9034014080f7014020c7488b",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "RETURN_SITE"
+      ],
+      "contracts": [
+        {
+          "site": "extra_e005@0xf8a33a",
+          "return_rva": "0xfb6eda",
+          "owner_filter": "해당 sites 행의 Src::Caller 중첩 계약을 그대로 참조"
+        }
+      ]
+    },
+    {
       "name": "CALLER_RETURN_0xfb9757",
       "value": "0xfb9757",
       "ver": "0.8.0",
@@ -2485,6 +2570,52 @@
       ]
     },
     {
+      "name": "CALLER_RETURN_0xfcd5f5",
+      "value": "0xfcd5f5",
+      "ver": "0.8.0",
+      "kind": "RETURN_SITE",
+      "locs": [
+        "src/sites.rs:484"
+      ],
+      "sect": ".text",
+      "bytes": "9031c984c00f94c134018885",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "RETURN_SITE"
+      ],
+      "contracts": [
+        {
+          "site": "extra_e005@0xf8a33a",
+          "return_rva": "0xfcd5f5",
+          "owner_filter": "해당 sites 행의 Src::Caller 중첩 계약을 그대로 참조"
+        }
+      ]
+    },
+    {
+      "name": "CALLER_RETURN_0xfcdc26",
+      "value": "0xfcdc26",
+      "ver": "0.8.0",
+      "kind": "RETURN_SITE",
+      "locs": [
+        "src/sites.rs:484"
+      ],
+      "sect": ".text",
+      "bytes": "9084c00f84ce0e0000488d95",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "RETURN_SITE"
+      ],
+      "contracts": [
+        {
+          "site": "extra_e005@0xf8a33a",
+          "return_rva": "0xfcdc26",
+          "owner_filter": "해당 sites 행의 Src::Caller 중첩 계약을 그대로 참조"
+        }
+      ]
+    },
+    {
       "name": "CALLER_RETURN_0xfcebad",
       "value": "0xfcebad",
       "ver": "0.8.0",
@@ -2620,6 +2751,29 @@
         {
           "site": "extra_c033@0x129e438",
           "return_rva": "0xfd0e1b",
+          "owner_filter": "해당 sites 행의 Src::Caller 중첩 계약을 그대로 참조"
+        }
+      ]
+    },
+    {
+      "name": "CALLER_RETURN_0xfd0f28",
+      "value": "0xfd0f28",
+      "ver": "0.8.0",
+      "kind": "RETURN_SITE",
+      "locs": [
+        "src/sites.rs:484"
+      ],
+      "sect": ".text",
+      "bytes": "84c0740c0fb6af351e0000e9",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "RETURN_SITE"
+      ],
+      "contracts": [
+        {
+          "site": "extra_e005@0xf8a33a",
+          "return_rva": "0xfd0f28",
           "owner_filter": "해당 sites 행의 Src::Caller 중첩 계약을 그대로 참조"
         }
       ]
@@ -8344,6 +8498,29 @@
       ]
     },
     {
+      "name": "CALLER_RETURN_0x118bef0",
+      "value": "0x118bef0",
+      "ver": "0.8.0",
+      "kind": "RETURN_SITE",
+      "locs": [
+        "src/sites.rs:484"
+      ],
+      "sect": ".text",
+      "bytes": "3401eb994881c1f0000000b0",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "RETURN_SITE"
+      ],
+      "contracts": [
+        {
+          "site": "extra_e005@0xf8a33a",
+          "return_rva": "0x118bef0",
+          "owner_filter": "해당 sites 행의 Src::Caller 중첩 계약을 그대로 참조"
+        }
+      ]
+    },
+    {
       "name": "CALLER_RETURN_0x1191435",
       "value": "0x1191435",
       "ver": "0.8.0",
@@ -8757,6 +8934,37 @@
       ]
     },
     {
+      "name": "extra_e005@0x11ec4ab",
+      "value": "0x11ec4ab",
+      "ver": "0.8.0",
+      "kind": "PATCH_SITE",
+      "locs": [
+        "src/sites.rs:480"
+      ],
+      "sect": ".text",
+      "bytes": "48b921f0cee2010000004839",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "PATCH_SITE"
+      ],
+      "contracts": [
+        {
+          "name": "extra_e005@0x11ec4ab",
+          "rva": "0x11ec4ab",
+          "length": 10,
+          "bytes": "48 b9 21 f0 ce e2 01 00 00 00",
+          "first_len": 10,
+          "function": [
+            "0x11e9220",
+            "0x11edeaf"
+          ],
+          "src": "Src::Mem(5, 0x740)",
+          "team_chk": "Src::Mem(5, 0x698)"
+        }
+      ]
+    },
+    {
       "name": "base_defense_hold_dmg_ratio_49@0x11f0f16",
       "value": "0x11f0f16",
       "ver": "0.8.0",
@@ -9000,6 +9208,37 @@
       ]
     },
     {
+      "name": "extra_e006@0x11fb7cf",
+      "value": "0x11fb7cf",
+      "ver": "0.8.0",
+      "kind": "PATCH_SITE",
+      "locs": [
+        "src/sites.rs:486"
+      ],
+      "sect": ".text",
+      "bytes": "80b950020000010f85f90000",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "PATCH_SITE"
+      ],
+      "contracts": [
+        {
+          "name": "extra_e006@0x11fb7cf",
+          "rva": "0x11fb7cf",
+          "length": 7,
+          "bytes": "80 b9 50 02 00 00 01",
+          "first_len": 7,
+          "function": [
+            "0x11fb650",
+            "0x11fcf15"
+          ],
+          "src": "Src::Reg(7)",
+          "team_chk": "Src::Reg(3)"
+        }
+      ]
+    },
+    {
       "name": "lane_retreat_final_50@0x11fcd74",
       "value": "0x11fcd74",
       "ver": "0.8.0",
@@ -9054,6 +9293,37 @@
       ]
     },
     {
+      "name": "extra_e006@0x11fd444",
+      "value": "0x11fd444",
+      "ver": "0.8.0",
+      "kind": "PATCH_SITE",
+      "locs": [
+        "src/sites.rs:488"
+      ],
+      "sect": ".text",
+      "bytes": "4180b850020000017558498b",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "PATCH_SITE"
+      ],
+      "contracts": [
+        {
+          "name": "extra_e006@0x11fd444",
+          "rva": "0x11fd444",
+          "length": 8,
+          "bytes": "41 80 b8 50 02 00 00 01",
+          "first_len": 8,
+          "function": [
+            "0x11fd440",
+            "0x11fd4c1"
+          ],
+          "src": "Src::Reg(9)",
+          "team_chk": "Src::None"
+        }
+      ]
+    },
+    {
       "name": "CALLER_RETURN_0x11ff60c",
       "value": "0x11ff60c",
       "ver": "0.8.0",
@@ -9073,6 +9343,37 @@
           "site": "lane_retreat_final_50@0x11fcd74",
           "return_rva": "0x11ff60c",
           "owner_filter": "해당 sites 행의 Src::Caller 중첩 계약을 그대로 참조"
+        }
+      ]
+    },
+    {
+      "name": "extra_e006@0x12029b9",
+      "value": "0x12029b9",
+      "ver": "0.8.0",
+      "kind": "PATCH_SITE",
+      "locs": [
+        "src/sites.rs:490"
+      ],
+      "sect": ".text",
+      "bytes": "83b8c80000000f750983b8d0",
+      "method": "현행 EXE 12B 및 .pdata/호출자/원천 JSON 대조. 패치 시 tools/targets 원천을 먼저 재탐색하고 gen_sites.py로 다시 생성.",
+      "curated": true,
+      "roles": [
+        "PATCH_SITE"
+      ],
+      "contracts": [
+        {
+          "name": "extra_e006@0x12029b9",
+          "rva": "0x12029b9",
+          "length": 7,
+          "bytes": "83 b8 c8 00 00 00 0f",
+          "first_len": 7,
+          "function": [
+            "0x1202930",
+            "0x12035d8"
+          ],
+          "src": "Src::Reg(7)",
+          "team_chk": "Src::None"
         }
       ]
     },
@@ -10886,17 +11187,17 @@
   ],
   "source_contracts": {
     "exe_sha256": "2EAC6113C30D17C0DA875035F2C0F3F7DC2167C06F3869DF857377E529EC5DA3",
-    "tactics": 104,
-    "supported_tactics": 103,
-    "patch_sites": 236,
-    "unique_caller_returns": 82,
-    "caller_uses": 195,
+    "tactics": 100,
+    "supported_tactics": 105,
+    "patch_sites": 242,
+    "unique_caller_returns": 87,
+    "caller_uses": 200,
     "unique_branch_targets": 42,
     "branch_uses": 53,
     "input_sha256": {
-      "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\src\\sites.rs": "b45d42bfa85e24a9e3784b41f91f6e10948137a1d5d28e491a0e0d70e41e663c",
+      "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\src\\sites.rs": "2f7181e804b49a66d74df3d98077e38bb2ab2e60987d4371733a904f51b14360",
       "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\gen_sites.py": "7696b56ab10fe93d747484fe77e0ec9f756e0edae0f4d8c4ed30a8431440e80b",
-      "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\gen_extras.py": "dc2bfe63057c558923b3cbf1b1f8807aed20388f687268edb62ffc05cdd497e0",
+      "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\gen_extras.py": "206cd1e0d77a042690d4a238676f7b81de731240b3fd63f565dde4da5a1ecf88",
       "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\promote_verified.py": "0536813903b22863b2de90d1a82d15e4c3dd4001ff3aeceb793fc4b39dae14cc",
       "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\src\\verified_candidates.rs": "9dab6762b9fb01344bfdd41bae5fda9cbbde954d01a5ad68aa0693c19c78a347",
       "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\targets\\knobs_0.8.0.json": "2d47b9a2ff3a4be2c4a44f75aafa9826669ee1e6700eb206a79d50f4296a74bd",
@@ -10904,7 +11205,7 @@
       "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\targets\\extra_lane_0.8.0.json": "141fb8254a5c68b78ca3f3f5671862a0ffd6971bfae53a7eeea576beb39ec851",
       "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\targets\\extra_combat_0.8.0.json": "c891d83baaad7961204483cc9040c37977d100cd9b07452d7315c49498e814d8",
       "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\targets\\extra_ops_0.8.0.json": "309bfecdbfcde950523a06b2cb9d1edffdf3e330253a4504291f5aab6ba41dd7",
-      "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\targets\\extra_verified_0.8.0.json": "dd256c9e8ea45ec1760f049008e98bf729a2b0616b5b9e24a1658be2b6ee224c"
+      "F:\\claude\\tfm2mods\\tfm2_detail_tactics\\tools\\targets\\extra_verified_0.8.0.json": "b493571d813d54e2b1ee998aba841c6d3b8675b33ee3df3721423728dc6bdae8"
     }
   }
 }
