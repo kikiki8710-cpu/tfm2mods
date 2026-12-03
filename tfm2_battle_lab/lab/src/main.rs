@@ -1,11 +1,11 @@
-//! battle_lab_host 0.0.2 — 게임 exe 를 라이브러리로 불러오는 시제품 (0.7.4 · 2026-11-23)
+//! battle_lab_host 0.0.2 — 게임 exe를 라이브러리로 불러오는 0.8.0 베타 계산기
 //!
 //! 단계(02_구현정보 검증표):
 //!   V2a  ① exe 올리기 ② 함수표 제자리 ③ 전역 상태 없는 leaf 실행
 //!   V3   ④ TLS 슬롯 확인 ⑤ 게임 세이브 로더로 세이브 → Database ⑥ match_replays 순회·필드 판독
 //!
 //! 사용: battle_lab_host [세이브 경로] [exe 경로]
-//! 주소는 0.7.4 RVA — 정본 = `re\syms_0.7.4.json`. exe 크기가 다르면 아무것도 부르지 않는다.
+//! 0.8.0 베타 빌드의 PE 크기와 타임스탬프를 확인한 뒤 게임 함수를 부른다.
 //! 세이브는 읽기만 한다(게임 로더에 바이트만 넘김 · 파일 쓰기 없음).
 mod sim;
 mod lab;
@@ -92,7 +92,7 @@ unsafe fn resolve_imports(base: usize, game_dir: &str) -> Result<(usize, usize),
 pub static SNAP: std::sync::Mutex<Option<modhost::Snap>> = std::sync::Mutex::new(None);
 pub static MOD_DLLS: std::sync::Mutex<Vec<(String, usize)>> = std::sync::Mutex::new(Vec::new());
 static GAME_BASE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-const GAME_IMAGE_SIZE: usize = 0x5a31000;
+const GAME_IMAGE_SIZE: usize = 0x6149000;
 
 /// 스택 끝을 넘을 수 있는 주소를 안전하게 읽는다(못 읽으면 None). 진단기가 스택 끝을 넘어 읽다 프로세스를 죽인 사고(2026-11-25 · 세그폴트 139 · VEH 무기록) 방지.
 pub fn read_word(a: usize) -> Option<usize> {
@@ -207,9 +207,10 @@ unsafe fn detach_game_tls() {
 const LOAD_WITH_ALTERED_SEARCH_PATH: u32 = 0x8;
 
 const DEFAULT_EXE: &str = r"C:\Program Files (x86)\Steam\steamapps\common\Teamfight Manager2\TeamfightManager2.exe";
-const EXPECT_SIZE: u64 = 94_511_104; // 0.7.4
+const EXPECT_SIZE: u64 = 101_949_952; // 0.8.0 beta
+const EXPECT_STAMP: u32 = 0x6b0f74cf;
 
-// ── 0.7.4 RVA (re\syms_0.7.4.json) ──
+// ── 0.8.0 베타 RVA ──
 const SIMVT_HOST: usize = 0x499c078;
 const FIELD_VISIT_LEAF: usize = 0x3a41840;
 const SAVE_DECODE: usize = 0x14ba0b0; // save_container__decode
@@ -252,7 +253,7 @@ fn run(save: Option<String>, exe: String) -> bool {
     let size = std::fs::metadata(&exe).map(|m| m.len()).unwrap_or(0);
     println!("exe = {exe}\nsize = {size}");
     if size != EXPECT_SIZE {
-        println!("STOP: exe 크기가 0.7.4 기대값({EXPECT_SIZE})과 다르다 — 주소표를 다시 만들 것");
+        println!("STOP: exe 크기가 0.8.0 베타 기대값({EXPECT_SIZE})과 다르다 — 주소표를 다시 만들 것");
         return false;
     }
     // ① 불러오기
@@ -260,6 +261,11 @@ fn run(save: Option<String>, exe: String) -> bool {
     let base = unsafe { LoadLibraryExW(w.as_ptr(), 0, LOAD_WITH_ALTERED_SEARCH_PATH) };
     if base == 0 {
         println!("FAIL ① LoadLibraryExW 실패 GetLastError={}", unsafe { GetLastError() });
+        return false;
+    }
+    let pe = base + unsafe { rd::<u32>(base + 0x3c) } as usize;
+    if unsafe { rd::<u32>(pe + 8) } != EXPECT_STAMP {
+        println!("STOP: exe가 지원하는 0.8.0 베타 빌드와 다릅니다");
         return false;
     }
     println!("OK ① loaded base = 0x{base:x}");
@@ -283,6 +289,7 @@ fn run(save: Option<String>, exe: String) -> bool {
         ok3 &= out[0] == 0 && out[1] == want;
     }
     println!("{} ③ field_visit leaf 3건", if ok3 { "OK" } else { "FAIL" });
+    if !ok2 || !ok3 { return false; }
     // ④ TLS — 로더가 준 인덱스를 먼저 보고(진단), 이 스레드에 게임 전용 블록을 붙인다.
     let idx0: u32 = unsafe { rd(tls_dir(base).2) };
     println!("    로더가 남긴 게임 _tls_index = {idx0} (0 = 호스트 칸과 겹침 = 미할당)");

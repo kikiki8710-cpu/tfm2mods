@@ -1,20 +1,12 @@
-//! sim — 게임의 리플레이 재생 핸들러(0x2d70330)가 하는 일을 그대로 따라 해 경기를 재시뮬한다 (0.7.4).
-//! 근거 = mods_report\tfm2_battle_lab\RE\2026-11-23_리플레이재생경로-런처-ctrl-오라클-헤드리스-0.7.3.md
-//!
-//! 순서: AI 팩토리 등록 → 버전 자산 4종 Arc 포장 → 런처(ctrl) → 로스터 blue/red(포지션 정렬 → 챔피언 조회 → 참가자 조립 → 추가)
-//!       → 전략 세터 ×2 → 오라클(1틱) 반복(out[0]==-1 = 종료) → World 결과 판독.
-//! ⚠소유권: Database 의 값을 비트 복사해 넘긴 것(전략 24B 등)은 Database 와 힙 포인터를 공유한다 — 이 프로세스는
-//!   ctrl·Database 를 일부러 해제하지 않는다(누수 = 의도). Arc 는 strong=2 로 만들어 게임이 0 까지 내리지 못하게 한다.
+//! 0.8.0 베타 리플레이 생성기와 틱 실행기.
 use crate::{rd, rstr};
 
-// ── 0.7.4 RVA ──
+// ── 0.8.0 베타 RVA ──
 const AI_FACTORY_FN_SLOT: usize = 0x5dfc620;
 const AI_FACTORY_STATE: usize = 0x5dfc628;
 const AI_FACTORY: usize = 0x10fecf0;
-const LAUNCHER: usize = 0x1ff3220;
-const CHAMP_LOOKUP: usize = 0x1ea60a0;
-const PART_ASSEMBLE: usize = 0x2c26bf0;
-const ADD_PART: usize = 0x19a5ed0;
+const PREPARE_REPLAY: usize = 0x260d6d0;
+const HASH_KEY: usize = 0x1ce7a0;
 const ORACLE: usize = 0x1feba80;
 const FRAME_DROP: usize = 0x24e9db0;
 const ORACLE_SENTINEL: usize = 0x5dfc008;
@@ -26,7 +18,6 @@ const DB_MAP_SETTING: usize = 0x13cc0; // 0x58 (구 0x13810)
 const DB_ITEM_SETTING: usize = 0x13d18; // 0x3040 (구 0x13868)
 const DB_PRE_PATCH: usize = 0x195e8; // HashMap<String, PrePatchData> 버킷 0x9070 (구 0x17cb0 · 버킷 0x9030 — 신 0x151f400 imul)
 // ── World / ctrl ──
-const CTRL_SIZE: usize = 0x1e10;
 const CTRL_WORLD: usize = 0x1b40;
 const CTRL_WORLD_VT: usize = 0x1b48;
 const W_SEED: usize = 0x143c8; // 0.8.0b World Δ+0xd0(moba vt +0x20/+0x28/+0x258/+0x2b0 게터 대조)
@@ -34,19 +25,15 @@ const W_TICK: usize = 0x143d0;
 const W_KILL0: usize = 0x143d8;
 const W_KILL1: usize = 0x143e0;
 const WVT_IS_END: usize = 0x138;
-const WVT_SET_STRATEGY: usize = 0x198;
 const ATH_STRIDE: usize = 0x270;
 const ATH_POS: usize = 0x268;
 const ATH_ID: usize = 0x238;
-const PART_SIZE: usize = 0x8b8;
 const FRAME_SIZE: usize = 0x128;
 
-type Launcher = unsafe extern "win64" fn(out: *mut u8, mode: u8, seed: u64, flag: u8, a5: usize, a6: usize, a7: usize, a8: usize) -> *mut u8;
-type Assemble = unsafe extern "win64" fn(out: *mut u8, ath: usize, name: *const u8, name_len: usize, team: u64, arc: usize, vt: usize) -> *mut u8;
-type AddPart = unsafe extern "win64" fn(ctrl: *mut u8, part: *mut u8);
+type PrepareReplay = unsafe extern "win64" fn(*mut u8, usize, usize, usize, usize, usize);
+type HashKey = unsafe extern "win64" fn(*const u64, *const usize) -> u64;
 type Oracle = unsafe extern "win64" fn(out: *mut u8, ctrl: *mut u8, ctx: *mut u8, rec: u8, b: u8) -> *mut u8;
 type Drop1 = unsafe extern "win64" fn(p: *mut u8);
-type SetStrategy = unsafe extern "win64" fn(world: usize, idx: u32, strat: *mut u8);
 type WorldBool = unsafe extern "win64" fn(world: usize) -> u8;
 
 fn alloc16(size: usize) -> *mut u8 {
@@ -71,15 +58,6 @@ pub unsafe fn call3_ret2(f: usize, a: usize, b: usize, c: usize) -> (usize, usiz
         clobber_abi("win64"),
     );
     (r0, r1)
-}
-
-/// ArcInner{strong, weak, data} 를 프로세스 힙(게임과 같은 할당자)에 만든다. strong=2 → 게임이 해제하지 못함.
-unsafe fn make_arc(src: usize, size: usize) -> usize {
-    let p = alloc16(0x10 + size) as usize;
-    *(p as *mut usize) = 2;
-    *((p + 8) as *mut usize) = 1;
-    std::ptr::copy_nonoverlapping(src as *const u8, (p + 0x10) as *mut u8, size);
-    p
 }
 
 /// pre_patch_data 에서 버전 키를 찾는다 → (GameSetting*, ChampionInfo*) · 없으면 None.
@@ -212,146 +190,166 @@ impl Game {
     pub fn ctrl_addr(&self) -> usize { self.ctrl as usize }
     pub unsafe fn blue_win(&self) -> bool { self.winner() == 1 }
 }
+// The 16 hashbrown control bytes follow the backwards-growing buckets.
+struct ReplayMap {
+    words: Vec<u64>,
+    stride: usize,
+    count: usize,
+}
+
+impl ReplayMap {
+    const BUCKETS: usize = 16;
+
+    fn new(stride: usize) -> Self {
+        let mut words = vec![0; (Self::BUCKETS * stride + 32) / 8];
+        let end = words.len();
+        words[end - 4..].fill(u64::MAX);
+        Self { words, stride, count: 0 }
+    }
+
+    fn controls(&mut self) -> *mut u8 {
+        unsafe { self.words.as_mut_ptr().cast::<u8>().add(Self::BUCKETS * self.stride) }
+    }
+
+    unsafe fn insert(&mut self, hash_key: HashKey, id: usize) -> Result<*mut u8, String> {
+        let hash = hash_key([0u64; 2].as_ptr(), &id);
+        let ctrl = self.controls();
+        let mask = Self::BUCKETS - 1;
+        let tag = (hash >> 57) as u8;
+        for step in 0..Self::BUCKETS {
+            let index = (hash as usize).wrapping_add(step) & mask;
+            let bucket = ctrl.sub((index + 1) * self.stride);
+            if *ctrl.add(index) == u8::MAX {
+                *ctrl.add(index) = tag;
+                // Mirror the control bytes for grouped lookups that wrap.
+                *ctrl.add(index + Self::BUCKETS) = tag;
+                bucket.cast::<usize>().write(id);
+                self.count += 1;
+                return Ok(bucket.add(8));
+            }
+            if bucket.cast::<usize>().read() == id { return Ok(bucket.add(8)); }
+        }
+        Err("리플레이 선수 표의 용량을 넘었습니다".into())
+    }
+
+    unsafe fn write_header(&mut self, dest: usize) {
+        let ptr = dest as *mut usize;
+        ptr.write(self.controls() as usize);
+        ptr.add(1).write(Self::BUCKETS - 1);
+        ptr.add(2).write(Self::BUCKETS - self.count);
+        ptr.add(3).write(self.count);
+        // The remaining two words hold the zero keys used by HashKey.
+    }
+}
+
 pub unsafe fn start(base: usize, db: usize, mrd: usize, mode: u8, keep: &[(u64, u32)]) -> Result<Game, String> {
+    start_replay(base, db, mrd, mode, keep, None)
+}
+
+unsafe fn start_replay(
+    base: usize, db: usize, mrd: usize, mode: u8, keep: &[(u64, u32)], swaps: Option<&str>,
+) -> Result<Game, String> {
+    let (gs, ci) = pre_patch_lookup(db, &rstr(mrd + 0x60))
+        .unwrap_or((db + DB_GAME_SETTING, db + DB_CHAMP_INFO));
+
+    let mut replay_map = ReplayMap::new(0x360);
+    let mut athlete_map = ReplayMap::new(0x7f8);
+    let hash_key: HashKey = std::mem::transmute(base + HASH_KEY);
+    let key = rd(mrd + crate::NODE_KEY);
+    let replay = replay_map.insert(hash_key, key)? as usize;
+    std::ptr::copy_nonoverlapping(mrd as *const u8, replay as *mut u8, 0x358);
+
+    let mut names = Vec::new();
+    let mut rosters = [Vec::<u64>::new(), Vec::<u64>::new()];
+    for (team, off) in [0x30usize, 0x48].into_iter().enumerate() {
+        let (ptr, len): (usize, usize) = (rd(mrd + off + 8), rd(mrd + off + 16));
+        if len > 5 { return Err(format!("팀 {team} 선수 수 {len}")); }
+        let mut players: Vec<usize> = (0..len).map(|i| ptr + i * ATH_STRIDE).collect();
+        players.sort_by_key(|p| rd::<u32>(*p + ATH_POS));
+        let roster = &mut rosters[team];
+        for player in players {
+            let pos: u32 = rd(player + ATH_POS);
+            if !keep.is_empty() && !keep.contains(&(team as u64, pos)) { continue; }
+            let id: usize = rd(player + ATH_ID);
+            let entry = athlete_map.insert(hash_key, id)?.cast::<usize>();
+            names.push(format!("athlete_{id}"));
+            let name = names.last().unwrap();
+            // The replay builder clones the display name at Athlete +0x30.
+            entry.add(6).write(0);
+            entry.add(7).write(name.as_ptr() as usize);
+            entry.add(8).write(name.len());
+
+            let start = roster.len();
+            roster.resize(start + ATH_STRIDE / 8, 0);
+            std::ptr::copy_nonoverlapping(player as *const u64, roster.as_mut_ptr().add(start), ATH_STRIDE / 8);
+            if let Some(champ) = swaps.into_iter().flat_map(|s| s.split(';')).find_map(|row| {
+                let mut fields = row.split(',');
+                let (t, p, c) = (fields.next()?, fields.next()?, fields.next()?);
+                (t.parse() == Ok(team) && p.parse() == Ok(pos) && fields.next().is_none()).then_some(c)
+            }) {
+                roster[start..start + 3].copy_from_slice(&[0, champ.as_ptr() as u64, champ.len() as u64]);
+            }
+        }
+        let count = roster.len() * 8 / ATH_STRIDE;
+        ((replay + off) as *mut [usize; 3]).write([count, roster.as_ptr() as usize, count]);
+    }
+
+    // The native builder clones the borrowed settings and scenario fields.
+    let mut client = vec![0u64; 0xfbb0 / 8];
+    let cd = client.as_mut_ptr() as usize;
+    *((cd + 0x74b) as *mut u8) = mode;
+    *((cd + 0x750) as *mut u8) = 3; // spectator
+    for (src, dest, size) in [
+        (ci, 0x2a70, 0x7a98),
+        (gs, 0xa508, 0x1578),
+        (db + DB_MAP_SETTING, 0xba80, 0x58),
+        (db + DB_ITEM_SETTING, 0xbad8, 0x3040),
+    ] {
+        std::ptr::copy_nonoverlapping(src as *const u8, (cd + dest) as *mut u8, size);
+    }
+    replay_map.write_header(cd + 0xf7e0);
+    athlete_map.write_header(cd + 0xf870);
+
     *((base + AI_FACTORY_FN_SLOT) as *mut usize) = base + AI_FACTORY;
     *((base + AI_FACTORY_STATE) as *mut u32) = 0;
-    let ver = rstr(mrd + 0x60);
-    let (gs, ci) = match pre_patch_lookup(db, &ver) { Some((g, c)) => (g, c), None => (db + DB_GAME_SETTING, db + DB_CHAMP_INFO) };
-    let (a_gs, a_map, a_item, a_ci) = (make_arc(gs, 0x1578), make_arc(db + DB_MAP_SETTING, 0x58), make_arc(db + DB_ITEM_SETTING, 0x3040), make_arc(ci, 0x7a98));
-    let seed: u64 = rd(mrd + 0x340);
-    let ctrl = alloc16(CTRL_SIZE);
-    let launcher: Launcher = std::mem::transmute(base + LAUNCHER);
-    launcher(ctrl, mode, seed, 0, a_gs, a_map, a_item, a_ci);
+    let ctrl = alloc16(0x1e90);
+    let prepare: PrepareReplay = std::mem::transmute(base + PREPARE_REPLAY);
+    prepare(ctrl, cd, key, 0, 0, 0);
+    if rd::<u64>(ctrl as usize) == u64::MAX {
+        return Err(format!("리플레이 {key}의 참가자나 챔피언을 조립하지 못했습니다"));
+    }
     let (world, wvt): (usize, usize) = (rd(ctrl as usize + CTRL_WORLD), rd(ctrl as usize + CTRL_WORLD_VT));
-    if world == 0 || wvt == 0 { return Err("런처가 World 를 만들지 않았다".into()); }
-    let assemble: Assemble = std::mem::transmute(base + PART_ASSEMBLE);
-    let add: AddPart = std::mem::transmute(base + ADD_PART);
-    for (team, vec_off) in [(0u64, 0x30usize), (1, 0x48)] {
-        let (ptr, len): (usize, usize) = (rd(mrd + vec_off + 8), rd(mrd + vec_off + 16));
-        let mut aths: Vec<usize> = (0..len).map(|i| ptr + i * ATH_STRIDE).collect();
-        aths.sort_by_key(|a| rd::<u32>(a + ATH_POS));
-        for a in aths {
-            if !keep.is_empty() && !keep.contains(&(team, rd::<u32>(a + ATH_POS))) { continue; }
-            let champ = rstr(a);
-            let (arc, vt) = call3_ret2(base + CHAMP_LOOKUP, ci, champ.as_ptr() as usize, champ.len());
-            if arc == 0 { return Err(format!("챔피언 조회 실패 {champ:?}")); }
-            let name = format!("athlete_{}", rd::<usize>(a + ATH_ID));
-            let part = alloc16(PART_SIZE + 0x40);
-            assemble(part, a, name.as_ptr(), name.len(), team, arc, vt);
-            if rd::<u64>(part as usize) == u64::MAX { return Err(format!("참가자 조립 실패 team={team} {champ:?}")); }
-            add(ctrl, part);
-        }
-    }
-    let set_strat: SetStrategy = std::mem::transmute(rd::<usize>(wvt + WVT_SET_STRATEGY));
-    for (idx, off) in [(0u32, 0xa8usize), (1, 0xc0)] {
-        let st = alloc16(0x20);
-        std::ptr::copy_nonoverlapping((mrd + off) as *const u8, st, 0x18);
-        set_strat(world, idx, st);
-    }
+    let setting: usize = rd(ctrl as usize + 0x1dd0);
+    if world == 0 || wvt == 0 || setting == 0 { return Err("리플레이 World 생성 실패".into()); }
     let ctx = alloc16(0x40);
     *((ctx as usize + 0x10) as *mut usize) = base + ORACLE_SENTINEL;
-    Ok(Game { base, ctrl, ctx, out: alloc16(FRAME_SIZE + 0x40), world, wvt, gs, mode })
+    Ok(Game { base, ctrl, ctx, out: alloc16(FRAME_SIZE + 0x40), world, wvt, gs: setting + 0x10, mode })
 }
 
 /// 리플레이 노드(MatchReplayData*) 1건을 재시뮬.
 pub unsafe fn simulate(base: usize, db: usize, mrd: usize, log: bool) -> Result<SimResult, String> {
-    // ① AI 팩토리(main 이 하던 등록)
-    *((base + AI_FACTORY_FN_SLOT) as *mut usize) = base + AI_FACTORY;
-    *((base + AI_FACTORY_STATE) as *mut u32) = 0;
-    let obs: u8 = rd(base + OBSERVER_FLAG);
-    // ② 버전 자산
-    let ver = rstr(mrd + 0x60);
-    let (gs, ci, src) = match pre_patch_lookup(db, &ver) {
-        Some((g, c)) => (g, c, "pre_patch_data"),
-        None => (db + DB_GAME_SETTING, db + DB_CHAMP_INFO, "live"),
-    };
-    let a_gs = make_arc(gs, 0x1578);
-    let a_map = make_arc(db + DB_MAP_SETTING, 0x58);
-    let a_item = make_arc(db + DB_ITEM_SETTING, 0x3040);
-    let a_ci = make_arc(ci, 0x7a98);
-    if log { println!("    자산 출처={src} (version {ver:?}) · observer_flag={obs}"); }
-    // ③ 런처
+    let swaps = std::env::var("LAB_SWAP").ok();
+    let g = start_replay(base, db, mrd, 0, &[], swaps.as_deref())?;
+    let (world, wvt) = (g.world, g.wvt);
     let seed: u64 = rd(mrd + 0x340);
-    let ctrl = alloc16(CTRL_SIZE);
-    let launcher: Launcher = std::mem::transmute(base + LAUNCHER);
-    launcher(ctrl, 0, seed, 0, a_gs, a_map, a_item, a_ci);
-    let world: usize = rd(ctrl as usize + CTRL_WORLD);
-    let wvt: usize = rd(ctrl as usize + CTRL_WORLD_VT);
-    if world == 0 || wvt == 0 { return Err("런처가 World 를 만들지 않았다".into()); }
     let wseed: u64 = rd(world + W_SEED);
-    if log { println!("    런처 OK · World vt = game+0x{:x} (MOBA 기대 0x41cd8b8) · World seed 0x{wseed:016x}", wvt - base); }
-    // ④ 로스터
-    let assemble: Assemble = std::mem::transmute(base + PART_ASSEMBLE);
-    let add: AddPart = std::mem::transmute(base + ADD_PART);
-    for (team, vec_off) in [(0u64, 0x30usize), (1, 0x48)] {
-        let ptr: usize = rd(mrd + vec_off + 8);
-        let len: usize = rd(mrd + vec_off + 16);
-        let mut aths: Vec<usize> = (0..len).map(|i| ptr + i * ATH_STRIDE).collect();
-        aths.sort_by_key(|a| rd::<u32>(a + ATH_POS));
-        for a in aths {
-            // LAB_SWAP="team,pos,champ;..." : 이 프로세스 안 사본의 챔피언 이름만 바꾼다(파일은 안 건드림)
-            if let Ok(sw) = std::env::var("LAB_SWAP") {
-                for one in sw.split(';') {
-                    let f: Vec<&str> = one.split(',').collect();
-                    if f.len() == 3 && f[0].parse() == Ok(team) && f[1].parse() == Ok(rd::<u32>(a + ATH_POS)) {
-                        let b: &'static str = Box::leak(f[2].to_string().into_boxed_str());
-                        println!("    SWAP team{team} pos{} {:?} -> {b:?}", f[1], rstr(a));
-                        *(a as *mut usize) = 0; *((a + 8) as *mut usize) = b.as_ptr() as usize; *((a + 16) as *mut usize) = b.len();
-                    }
-                }
-            }
-            let champ = rstr(a);
-
-            let (arc, vt) = call3_ret2(base + CHAMP_LOOKUP, ci, champ.as_ptr() as usize, champ.len());
-            if arc == 0 { return Err(format!("챔피언 조회 실패 {champ:?}")); }
-            // 이름 = 라이브 DB 의 선수 이름(게임은 CD 선수 맵에서) — 여기선 id 문자열(⚠sim 영향 없음 = 추정)
-            let name = format!("athlete_{}", rd::<usize>(a + ATH_ID));
-            let part = alloc16(PART_SIZE + 0x40);
-
-            assemble(part, a, name.as_ptr(), name.len(), team, arc, vt);
-
-            if rd::<u64>(part as usize) == u64::MAX { return Err(format!("참가자 조립 실패 team={team} {champ:?}")); }
-            add(ctrl, part);
-        }
-    }
-    if log { WORLD_VT.with(|c| c.set(wvt)); dump_builds(mrd, world); }
-    let fat: [usize; 2] = [world, wvt]; // SimVtableV1 state = &dyn AbstractGame
-    let strat_before = if log { [strategy_json(base, &fat, 0), strategy_json(base, &fat, 1)] } else { [None, None] };
-    // ⑤ 전략
-    let set_strat: SetStrategy = std::mem::transmute(rd::<usize>(wvt + WVT_SET_STRATEGY));
-    for (idx, off) in [(0u32, 0xa8usize), (1, 0xc0)] {
-        let s = alloc16(0x20);
-        std::ptr::copy_nonoverlapping((mrd + off) as *const u8, s, 0x18);
-        set_strat(world, idx, s);
-    }
     if log {
-        for t in 0..2 {
-            let after = strategy_json(base, &fat, t);
-            let b = strat_before[t].clone().unwrap_or_default();
-            let a = after.clone().unwrap_or_default();
-            println!("      [팀전술] team{t} 주입 전 {}B / 후 {}B · {}", b.len(), a.len(), if a == b { "⚠변화 없음" } else { "바뀜" });
-            println!("        전: {}", b.chars().take(600).collect::<String>());
-            println!("        후: {}", a.chars().take(2000).collect::<String>());
-            let raw: Vec<String> = (0..3).map(|k| format!("0x{:x}", rd::<u64>(mrd + if t == 0 { 0xa8 } else { 0xc0 } + k * 8))).collect();
-            println!("        기록 24B = {}", raw.join(" "));
+        println!("    World vt = game+0x{:x} · seed 0x{wseed:016x} · observer_flag={}", wvt - base, rd::<u8>(base + OBSERVER_FLAG));
+        WORLD_VT.with(|c| c.set(wvt));
+        dump_builds(mrd, world);
+        let fat = [world, wvt];
+        for team in 0..2 {
+            let strategy = strategy_json(base, &fat, team).unwrap_or_default();
+            println!("      [팀전술] team{team} {}B: {}", strategy.len(), strategy.chars().take(600).collect::<String>());
         }
     }
-    // ⑥ 틱 루프 (헤드리스 0x22518e0 과 같은 상한 0x927bf)
-    let oracle: Oracle = std::mem::transmute(base + ORACLE);
-    let fdrop: Drop1 = std::mem::transmute(base + FRAME_DROP);
-    let ctx = alloc16(0x40);
-    *((ctx as usize + 0x10) as *mut usize) = base + ORACLE_SENTINEL;
-    let out = alloc16(FRAME_SIZE + 0x40);
     let t0 = std::time::Instant::now();
     let mut n = 0usize;
     while n <= 0x927bf {
-        oracle(out, ctrl, ctx, 0, 1);
-        if rd::<u64>(out as usize) == u64::MAX { break; }
-        fdrop(out);
+        let Some(frame) = g.step(0) else { break; };
+        g.drop_frame(frame);
         n += 1;
     }
-    let is_end: WorldBool = std::mem::transmute(rd::<usize>(wvt + WVT_IS_END));
-    let _ = is_end(world);
     // 선수별 킬 합(기록 performance.kills 와 같은 기준) — SimVtableV1 player_count(+192)/player_at(+200)/player_team(+248)/player_kills(+272)
     let fat2: [usize; 2] = [world, wvt];
     let st = fat2.as_ptr() as *const u8;

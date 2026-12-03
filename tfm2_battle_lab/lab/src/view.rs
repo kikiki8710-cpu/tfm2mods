@@ -55,7 +55,7 @@ unsafe fn leagues(db: usize, replays: &[(usize, usize, usize)]) -> (HashMap<usiz
         out.insert(key, v);
     }
     println!("INSPECT 경기 종류: 대회 경기 {named} · 연습 {practice} · 리플레이 연결 key {by_key} / id {by_id} / 솔랭 {by_solo} / 모름 {none} (솔랭 표 {})", solo.len());
-    let teams = table(db, T_TEAMS, 0x5d8).iter().map(|&(n, k)| (k, rstr(n + 0xf8))).collect();
+    let teams = table(db, T_TEAMS, 0x6a8).iter().map(|&(n, k)| (k, rstr(n + 0xf8))).collect();
     (out, teams)
 }
 

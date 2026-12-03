@@ -1,4 +1,4 @@
-//! lab — 임의 경기 실험실(시제품, 0.7.4).
+//! 0.8.0 베타 임의 경기 실험실.
 //! 시나리오 파일(줄 단위)을 읽어 세이브의 리플레이 하나를 틀로 삼고, 선수 챔피언·스탯·아이템·시드·새 챔피언 파일·틱별 개입을 얹어 게임 코드로 돌린다.
 //! 출력 = NDJSON (틱 표본 · 행동 시작 · 이펙트 · 마지막 통계).
 //!
@@ -254,13 +254,13 @@ impl Sim {
             "dmg" => { slot!(self, 304, unsafe extern "C" fn(*mut u8, usize, usize, usize, usize, u32))(self.stm(), self.ent(pn(1)) as usize - 1, self.ent(pn(2)) as usize - 1, n(3) as usize, n(4) as usize, 0); true }
             "end" => { slot!(self, 472, unsafe extern "C" fn(*mut u8, bool))(self.stm(), n(1) == 1); true }
             "strat" => { let (p, j) = (w.get(2).cloned().unwrap_or_default(), w[3.min(w.len())..].join(" ")); slot!(self, 544, unsafe extern "C" fn(*mut u8, usize, *const u8, usize, *const u8, usize) -> bool)(self.stm(), n(1) as usize, p.as_ptr(), p.len(), j.as_ptr(), j.len()) }
-            // level <선수#> <레벨> : 게임의 경험치 함수(0x19e6980)로 올린다(스킬 해금·스탯·체력까지 게임이 처리)
+            // level <선수#> <레벨> : 게임의 경험치 함수로 올린다(스킬 해금·스탯·체력까지 게임이 처리)
             "level" => { let h = pn(1); if h == 0 { false } else {
                 // 0.8.0b: 인자 바뀜 (world, vt, &Context, player, exp, 4, &ev) → (world, vt, &GameSetting, mode u8, player, exp, 4u8, &ev) — 신 0x1b68d60 머리 · 신 MOBATICK 호출부(포크 A 확인)
                 let give: unsafe extern "win64" fn(usize, usize, usize, u8, usize, usize, u8, usize) = std::mem::transmute(self.base + 0x1b68d60);
-                let sink: usize = 0; // &Option<&mut Vec<이벤트>> = None
+                let sink = 0; // 0.8.0 베타에서는 이벤트 Vec 포인터를 직접 받는다.
                 let want = n(2);
-                for k in 0..64 { if self.pget(224, h) >= want { break; } give(self.fat[0], self.fat[1], self.ctx[1], self.ctx[7] as u8, h as usize - 1, if k == 0 { 200_000 } else { 0 }, 4, &sink as *const usize as usize); }
+                for k in 0..64 { if self.pget(224, h) >= want { break; } give(self.fat[0], self.fat[1], self.ctx[1], self.ctx[7] as u8, h as usize - 1, if k == 0 { 200_000 } else { 0 }, 4, sink); }
                 let p = self.player_mut(h); if p != 0 { *((p + 0x8d0) as *mut usize) = 0; } // 0.8.0b Player 경험치 +0x870→+0x8d0
                 self.pget(224, h) == want } }
             // useult <시전자#> <주인#> [target#] : 「주인」 엔티티 궁 슬롯의 효과를 시전자 이름으로 대기열(World vt+0x260)에 넣는다(0.7.4 · 강탈 시험)
@@ -337,14 +337,20 @@ fn set_frozen(i: usize, on: bool) {
 }
 fn esc(s: &str) -> String { s.replace(char::from(92), "/").replace('"', "'") }
 
-/// i 번째 선수의 기록 챔피언(팀별 포지션 순 = 조립 순서)
-unsafe fn champ_of(mrd: usize, i: usize, n: usize) -> String {
-    let half = n / 2;
-    let (o, k) = if i < half { (0x30usize, i) } else { (0x48, i - half) };
-    let (p, l): (usize, usize) = (rd(mrd + o + 8), rd(mrd + o + 16));
-    let mut v: Vec<usize> = (0..l).map(|j| p + j * 0x270).collect();
-    v.sort_by_key(|a| rd::<u32>(a + 0x268));
-    v.get(k).map(|a| rstr(*a)).unwrap_or_default()
+/// 참가 필터를 적용한 팀별 포지션 순서는 리플레이 조립 순서와 같다.
+unsafe fn scenario_champions(mrd: usize, keep: &[(u64, u32)]) -> Vec<String> {
+    let mut names = Vec::new();
+    for (team, off) in [0x30usize, 0x48].into_iter().enumerate() {
+        let (ptr, len): (usize, usize) = (rd(mrd + off + 8), rd(mrd + off + 16));
+        let mut roster: Vec<(u32, usize)> = (0..len).filter_map(|index| {
+            let player = ptr + index * 0x270;
+            let pos = rd(player + 0x268);
+            (keep.is_empty() || keep.contains(&(team as u64, pos))).then_some((pos, player))
+        }).collect();
+        roster.sort_by_key(|(pos, _)| *pos);
+        names.extend(roster.into_iter().map(|(_, player)| rstr(player)));
+    }
+    names
 }
 /// 판단 기록 1건(0x410B)을 문자열까지 풀어 한 줄 JSON 으로. String{cap,ptr,len} 로 보이는 8B 정렬 3워드를 전부 찾아 (오프셋, 내용) 으로.
 unsafe fn dump_rec(out: &mut String, tick: usize, r: usize) {
@@ -372,9 +378,6 @@ unsafe fn load_mods(base: usize, db: usize) -> Vec<crate::modhost::Ext> {
     let mut exts = vec![];
     let dlls = crate::MOD_DLLS.lock().unwrap().clone();
     if dlls.is_empty() { return exts; }
-    let gv: [u32; 4] = [1, 0, 7, 4]; // 모드에 알려 주는 게임 버전(패치 때 바꿀 것)
-    let setv: unsafe extern "win64" fn(*const u32) = std::mem::transmute(base + 0x3fdca8d);
-    setv(gv.as_ptr());
     let loader: unsafe extern "win64" fn(usize, *const usize, usize, usize, usize) -> usize = std::mem::transmute(base + 0x3a9ceb0);
     for (path, h) in &dlls {
         let out = za(0xc0);
@@ -519,18 +522,19 @@ pub unsafe fn run(base: usize, db: usize, head: usize, path: &str) -> bool {
     sm.ctx[1] = g.gs; sm.ctx[7] = g.mode as usize; // Context{+8 GameSetting, +0x38 mode}
     let mut out = String::new();
     let ps = sm.players();
+    let champions = scenario_champions(mrd, &s.keep);
     // 선수 개체는 첫 틱 뒤에 생긴다 — head 는 1틱 진행 뒤에 쓴다.
     let _ = sm.tick();
     crate::arm_hw_bp(base);
     { let t: usize = crate::read_word(g.gs + 0x12F8).unwrap_or(0); if (10..=1000).contains(&t) { crate::probe::TPS.store(t, std::sync::atomic::Ordering::Relaxed); } println!("LAB TPS {t}"); }
     let probe_on = crate::probe::ON.load(std::sync::atomic::Ordering::Relaxed) != 0;
     let mut eng = crate::spells::Eng::new(ps.len(), crate::probe::TPS.load(std::sync::atomic::Ordering::Relaxed));
-    eng.champs = (0..ps.len()).map(|i| champ_of(mrd, i, ps.len())).collect();
+    eng.champs = champions.clone();
     if eng.gmap.len() == 900 { println!("LAB 막힘 지도 {} 칸(LAB_MAP)", eng.gmap.iter().filter(|&&x| x == 1).count()); }
     if eng.on { crate::probe::SPELLS.store(1, std::sync::atomic::Ordering::Relaxed); eng.setup(&sm, &ps, &mut out); println!("LAB 소환사 주문 엔진 켬"); }
     let mut ents: Vec<u64> = vec![0; ps.len()];
     let _ = write!(out, "{{\"t\":\"head\",\"seed\":{},\"players\":[", rd::<u64>(mrd + 0x340));
-    for (i, h) in ps.iter().enumerate() { let t = sm.pget(248, *h); let _ = write!(out, "{}{{\"i\":{i},\"team\":{t},\"champ\":\"{}\"}}", if i > 0 { "," } else { "" }, champ_of(mrd, i, ps.len())); }
+    for (i, h) in ps.iter().enumerate() { let t = sm.pget(248, *h); let _ = write!(out, "{}{{\"i\":{i},\"team\":{t},\"champ\":\"{}\"}}", if i > 0 { "," } else { "" }, esc(champions.get(i).map_or("", String::as_str))); }
     out.push_str("]}\n");
     let trace = std::env::var("LAB_TRACE").is_ok();
     if trace { *((g.ctrl_addr() + 0x1dfe) as *mut u8) = 1; println!("LAB 판단기록 켬 (ctrl+0x1dfe)"); }

@@ -1,13 +1,13 @@
 [package]
 name = "tfm2_ingame_lab"
-version = "0.7.2"
+version = "0.7.3"
 edition = "2021"
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
-mod-api-stable = { path = "../sdk_073_stable/mod-api-stable" }
+mod-api-stable = { path = "../sdk_080_stable/mod-api-stable" }
 
 [features]
 sylas-showcase = []

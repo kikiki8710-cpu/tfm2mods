@@ -1,7 +1,7 @@
 // 0.7.4 syms_0.7.4.json 및 해당 exe의 호출부/프롤로그에서 생성.
 // ⚠0.8.0b(2026-12-02 G2): 리플레이 핸들러(신 0x23fd640)는 MatchReplayData 를 더 복제하지 않는다(구 +0x51e `call 0x2de5c10` 자리 →
 //   신 +0x4ec `call 0x1fe7a70`(짧은기록·스탯 검사) 뒤 0x260d6d0 에 원본 포인터를 넘김). 아래 CLONE_* 는 0.7.4 값 그대로 두어
-//   hook::install·native_replay::valid_layout 의 가드가 일부러 실패하게 한다(= 복제 훅·네이티브 리플레이 선택 꺼짐). 재설계 전엔 고치지 말 것.
+//   0.7.4 복제 훅 전용으로 유지한다. 0.8.0b Arena 리플레이 선택기는 native_replay.rs에서 새 생성기 호출부를 검증한다.
 pub const REPLAY_PLAY_HANDLER_RVA: usize = 0x23fd640;
 pub const CLONE_CALL_OFFSET: usize = 0x51e;
 pub const CLONE_CALL_SITE: [u8; 15] = [0xe8, 0xbd, 0x53, 0x07, 0x00, 0x90, 0xb3, 0x01, 0x80, 0xbd, 0xc1, 0xe7, 0x01, 0x00, 0x00];

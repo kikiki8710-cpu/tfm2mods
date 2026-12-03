@@ -1,4 +1,4 @@
-use crate::{arena_ui, log, mem, native, symbols};
+use crate::{arena_ui, log, mem, native};
 use mod_api_stable::{ClientCtxV1, ClientSceneKindV1, SceneKindV1, StableClient};
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -192,7 +192,7 @@ fn pause_length(owner: usize) -> Option<usize> { native::word(owner + PAUSE_STAC
 fn valid_layout() -> bool {
     let base = native::image_base();
     base != 0 && native::matches(base + GROW_PAUSE_STACK, b"\x56\x57\x48\x83\xec\x48\x48\x89\xce\x48\x8b\x11")
-        && native::matches(base + symbols::REPLAY_PLAY_HANDLER_RVA + symbols::CLONE_CALL_OFFSET, &symbols::CLONE_CALL_SITE)
+        && native::matches(base + 0x23fdb94, b"\xe8\x37\xfb\x20\x00\x90\x48\x83\xbd\x40\x1e\x00")
 }
 
 fn show_match(owner: usize, event: Match) -> bool {

@@ -553,15 +553,15 @@ pub(crate) fn grant_level(seed: u64, player: usize, level: usize) -> bool {
         return false;
     };
     // 0.8.0b: 경험치 함수 인자가 바뀜 — 구 (world, vt, &Context{+8 GameSetting, +0x38 mode}, player, exp, 4u8, &events)
-    //   → 신 (world, vt, &GameSetting, mode u8, player, exp, 4u8, &events). 근거 = 신 0x1b68d60 머리(r8 직접 [r8+0xd08] · r9d=mode)
+    //   → 신 (world, vt, &GameSetting, mode u8, player, exp, 4u8, events_ptr). 근거 = 신 0x1b68d60 머리(r8 직접 [r8+0xd08] · r9d=mode)
     //   + 신 MOBATICK 0x1ba2ab0 호출부(@1ba6f37~1ba6f5e: [rsp+0x20]=선수 · +0x28=경험치 · +0x30=byte 4 · +0x38=이벤트).
     type Grant = unsafe extern "C-unwind" fn(usize, usize, usize, u8, usize, usize, u8, *const usize);
     let grant: Grant = unsafe { std::mem::transmute(BASE.load(Ordering::Acquire) + EXPERIENCE) };
-    let no_events = 0;
+    let no_events = std::ptr::null();
     // The game processes one level per award, including accumulated experience.
     for step in 0..thresholds {
         unsafe { grant(sim.world, sim.vtable, sim.setting, 0, player,
-            if step == 0 { total } else { 0 }, 4, &no_events); }
+            if step == 0 { total } else { 0 }, 4, no_events); }
     }
     log(format_args!("arena experience awarded player={player} target_level={level} exp={total}"));
     true

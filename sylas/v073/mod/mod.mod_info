@@ -1,0 +1,14 @@
+{
+  "mod_id": "sylas",
+  "name": "사일러스 0.8.0 베타 검증판",
+  "author": "tfm2mods",
+  "version": "2.0.0",
+  "description": "0.8.0 베타용 사일러스 챔피언. 대상의 궁극기를 훔쳐 보관하고, 원래 주인의 능력치를 기준으로 다시 시전합니다.",
+  "dependencies": [
+    {
+      "version": ">=0.8.0, <0.8.1",
+      "mod_id": "base"
+    }
+  ],
+  "last_updated": "2026-12-04"
+}
