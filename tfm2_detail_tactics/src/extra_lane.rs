@@ -42,3 +42,8 @@ pub(crate) fn tactical_roam_self_hp(f:&Frame,v:i64)->Option<u64>{
     let hp=f.scalar(Src::Mem(14,0x6f0))?; let max=f.scalar(Src::Mem(14,0x6a8))?.max(1);
     Some(if hp.wrapping_mul(100)/max<v as u64 {0} else {e})
 }
+// 0.8.0b 신설 E005 lane_pressure_wait_radius (NEW_B N11)
+fn lane_press(v:i64)->Option<u64>{if !(25..=400).contains(&v){return None;}let r=90000u64*v as u64/100+1;Some(r*r)} // 0.8.0b 라인 압박: 상대 선두 유닛↔우리 라인 대기점 거리² < (R+1)²
+pub(crate) fn lane_press_reach(_f:&Frame,v:i64)->Option<u64>{lane_press(v)} // 0x11ec4ab·0xf87ea1
+// 0.8.0b 신설 E005 lane_pressure_wait_radius (NEW_B N11)
+pub(crate) fn lane_press_reach_le(_f:&Frame,v:i64)->Option<u64>{Some(lane_press(v)?-1)} // 0xf8a33a 거리² ≤ (R+1)²−1

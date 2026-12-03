@@ -204,6 +204,8 @@ PORT = {k: opt(x) for k, x in {
     'pregank_enemy_radius_alt': lambda f, v: (150000 * v // 100) ** 2 if 25 <= v <= 400 else None,
     'combat_rsi_add': lambda f, v: f.reg(12) + n(v, 0, 1000),
     'combat_negative': lambda f, v: -n(v, 0, 1000),
+    'lane_press_reach': lambda f, v: (90000 * v // 100 + 1) ** 2 if 25 <= v <= 400 else None,
+    'lane_press_reach_le': lambda f, v: (90000 * v // 100 + 1) ** 2 - 1 if 25 <= v <= 400 else None,
 }.items()}
 # 원본에 없던 검사를 더하는 창 — 기본값 등가가 성립할 이유가 없다(값 미설정이면 dispatch 가 원본으로 보낸다)
 EXEMPT = {'tactical_roam_self_hp'}
@@ -330,7 +332,7 @@ def main():
     import track_update as T
     ver, sha, patches = T.parse_sites((MOD / 'src' / 'sites.rs').read_text(encoding='utf-8'))
     tacs = parse_defaults()
-    assert len(tacs) == 104, len(tacs)   # 100 + 0.7.2 신설 E001~E004
+    assert len(tacs) == 106, len(tacs)   # 100 + 0.7.2 신설 E001~E004
     print('sites %s · 창 %d · 전술표 %d' % (ver, len(patches), len(tacs)))
 
     rnd = random.Random(20261104)

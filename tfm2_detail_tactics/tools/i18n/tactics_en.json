@@ -415,6 +415,14 @@
   "pre_gank_enemy_check_range": {
    "name": "Solo Kill Enemy Check Range (%)",
    "desc": "Outside fights, a solo kill is considered only with a seen enemy in range (100 = 250000). Lower = tries less. Above 100 no effect."
+  },
+  "lane_pressure_wait_radius": {
+   "name": "Lane Push Detection Range (%)",
+   "desc": "Enemy wave lead within this range of our lane wait spot counts as lane pressure and draws a defender (100 = 90000). Higher = earlier."
+  },
+  "recall_channel_guard": {
+   "name": "Protect Recall Channel",
+   "desc": "On (default): retreat checks and sub-plans keep a laner recall going (new in 0.8.0). Off: other decisions may cancel it, as in 0.7.4."
   }
  },
  "note": "게임 UI 영어 용어를 따른다(넥서스 = Relic · 0.7.2 i18n en 실측 Nexus 0회/Relic 8회). 생성 = tools/gen_lang_en.py → src/lang_en.rs"

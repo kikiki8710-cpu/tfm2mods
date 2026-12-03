@@ -1,7 +1,7 @@
 //! UI 분류와 표시 포지션. 저장·AI에서 사용하는 TACTICS 순서는 바꾸지 않는다.
 use crate::tactics;
 
-pub const ROWS: usize = 17;
+pub const ROWS: usize = 18;
 pub struct Category {
     pub name: &'static str,
     pub ids: &'static [&'static str],
@@ -41,6 +41,7 @@ pub const CATEGORIES: &[Category] = &[
         "same_lane_partner_radius",
         "support_zero_net_penalty",
         "lane_opportunity_enemy_limit",
+        "lane_pressure_wait_radius",
     ] },
     Category { name: "정글", ids: &[
         "jg_gank_hp_start",
@@ -68,6 +69,7 @@ pub const CATEGORIES: &[Category] = &[
         "tower_tank_hits",
         "nexus_finish_start_range",
         "weak_team_finish_caution",
+        "recall_channel_guard",
     ] },
     Category { name: "기지 방어", ids: &[
         "base_defense_min_enemies",
@@ -170,6 +172,8 @@ pub fn player_visible(id: &str, col: usize) -> bool {
         "weak_team_finish_caution" => return 31 & (1 << col) != 0,
         "enemy_approach_engage_range" => return 31 & (1 << col) != 0,
         "pre_gank_enemy_check_range" => return 31 & (1 << col) != 0,
+        "lane_pressure_wait_radius" => return 31 & (1 << col) != 0,
+        "recall_channel_guard" => return 31 & (1 << col) != 0,
         _ => {}
     }
     // END EXTRA VISIBILITY
@@ -198,7 +202,7 @@ mod tests {
             }
             assert_eq!(tactic_at(tab, category.ids.len()), None);
         }
-        assert_eq!(seen.iter().filter(|x| **x).count(), 63); // 59 + 0.7.2 신설 4종
+        assert_eq!(seen.iter().filter(|x| **x).count(), 65); // 59 + 0.7.2 신설 4종 + 0.8.0b 신설 2종
         // 숨김은 저장 카탈로그 삭제가 아니다. 기존32종은 뺀 전술(RETIRED)을 빼고 모두 남는다.
         for t in 0..32 { assert_eq!(seen[t], !tactics::retired(t), "{}", tactics::TACTICS[t].id); }
         for id in tactics::RETIRED { assert!(!seen[tactics::index_of(id).unwrap()]); }
@@ -208,7 +212,7 @@ mod tests {
         for id in ["gank_call_rng", "support_roam_adc_min_hp", "defense_leave_hp"] {
             assert!(!seen[tactics::index_of(id).unwrap()]);
         }
-        assert_eq!(tactics::N, 104);
+        assert_eq!(tactics::N, 106);
         assert_eq!(tactic_at(CATEGORIES.len(), 0), None);
     }
 }

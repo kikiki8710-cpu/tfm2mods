@@ -106,6 +106,8 @@ pub fn name(id: &str) -> Option<&'static str> {
         "weak_team_finish_caution" => "Low Judgement Finish Caution (%)",
         "enemy_approach_engage_range" => "Enemy Approach Fight Request Range (%)",
         "pre_gank_enemy_check_range" => "Solo Kill Enemy Check Range (%)",
+        "lane_pressure_wait_radius" => "Lane Push Detection Range (%)",
+        "recall_channel_guard" => "Protect Recall Channel",
         _ => return None,
     })
 }
@@ -215,6 +217,8 @@ pub fn desc(id: &str) -> Option<&'static str> {
         "weak_team_finish_caution" => "Lower team judgement = more careful to start a Relic finish (100 = game default, up to 1.9x). 0 = ignores judgement.",
         "enemy_approach_engage_range" => "At 60%+ HP, considers a fight if a seen enemy is in range (100 = 250000). Lower = fights less. Above 100 a later check cancels it.",
         "pre_gank_enemy_check_range" => "Outside fights, a solo kill is considered only with a seen enemy in range (100 = 250000). Lower = tries less. Above 100 no effect.",
+        "lane_pressure_wait_radius" => "Enemy wave lead within this range of our lane wait spot counts as lane pressure and draws a defender (100 = 90000). Higher = earlier.",
+        "recall_channel_guard" => "On (default): retreat checks and sub-plans keep a laner recall going (new in 0.8.0). Off: other decisions may cancel it, as in 0.7.4.",
         _ => return None,
     })
 }
