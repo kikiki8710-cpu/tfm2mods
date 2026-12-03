@@ -1,18 +1,18 @@
-// tfm2_vr_bridge — 게임이 만든 그리기 명령을 읽기만 한다(게임 0.7.4).
-// 프레임 처리 0xfc7e0(rcx=renderer, rdx=assets, r8=프레임 입력) 진입에서 r8 을 읽고 원본을 그대로 부른다.
+// tfm2_vr_bridge — 게임이 만든 그리기 명령을 읽기만 한다(게임 0.8.0b).
+// 프레임 처리 0xfd060(rcx=renderer, rdx=assets, r8=프레임 입력) 진입에서 r8 을 읽고 원본을 그대로 부른다.
 // r8: 층 Vec @0(원소 112B) · 이름→크기 표 ctrl@+72 mask@+80 items@+96 · 이름→명령 Vec 표 ctrl@+120 mask@+128 items@+144(원소 48B, ctrl 앞으로 쌓임)
 // 뷰어가 만든 공유 메모리 Local\tfm2_vr_frame_v2 가 있을 때만 일한다. 텍스처는 %LOCALAPPDATA%\tfm2_vr\live\tex_*.bin.
 // 시험: mods\tfm2_vr_bridge\probe\req.txt 에 "<프레임 수> <간격>" 을 쓰면 그만큼 probe\frame_*.bin 으로 쓴다.
 use mod_api_stable::{declare_stable_mod, LogLevel, StableHost, StableMod};
 use std::{collections::HashMap, fs, io::Write, path::PathBuf, sync::{Mutex, OnceLock, atomic::{AtomicU64, AtomicUsize, Ordering::{Acquire, Relaxed, Release}}}, time::Instant};
 
-const RVA: usize = 0xfc7e0;
+const RVA: usize = 0xfd060;
 const PROLOGUE: [u8; 32] = [0x55,0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x53,0x48,0x81,0xec,0xd8,0x03,0,0,0x48,0x8d,0xac,0x24,0x80,0,0,0,0x66,0x44,0x0f,0x7f,0xbd];
-const RVA_LOOKUP: usize = 0xf4f20; // (렌더러, 자산, 키 ptr, 길이) -> SkImage*(참조 +1). 키가 # 로 시작하지 않으면 렌더러를 읽지 않는다
-const RVA_UNREF: usize = 0x3f4bb30;
+const RVA_LOOKUP: usize = 0xf4fe0; // (렌더러, 자산, 키 ptr, 길이) -> SkImage*(참조 +1). 키가 # 로 시작하지 않으면 렌더러를 읽지 않는다
+const RVA_UNREF: usize = 0x448c700;
 const LOOKUP_BYTES: [u8; 12] = [0x55,0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x53];
 const UNREF_BYTES: [u8; 10] = [0xb8,0xff,0xff,0xff,0xff,0xf0,0x0f,0xc1,0x41,0x08];
-const VT_LAZY: usize = 0x4eb35f0;
+const VT_LAZY: usize = 0x54d56f0;
 const TEX_BUDGET: usize = 24 << 20;
 static ORIGINAL: AtomicUsize = AtomicUsize::new(0);
 static FRAMES: AtomicU64 = AtomicU64::new(0);

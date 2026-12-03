@@ -8,7 +8,7 @@ crate-type = ["cdylib"]
 path = "src/lib.rs"
 
 [dependencies]
-mod-api-stable = { path = "../../sdk_073_stable/mod-api-stable" }
+mod-api-stable = { path = "../../sdk_080_stable/mod-api-stable" }
 
 [workspace]
 

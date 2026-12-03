@@ -36,14 +36,17 @@
 #[path="viewer/live_capture.rs"] mod live_capture;
 #[path="viewer/play/mod.rs"] mod play;
 #[path="viewer/lang.rs"] mod lang;
+#[path="viewer/crash.rs"] mod crash;
 use anyhow::Result;
 use source::FrameSource;
 pub struct Prepared{pub source:std::sync::Arc<dyn source::FrameSource>,pub assets:assets::Assets}
 fn load_async(generated:bool)->std::sync::mpsc::Receiver<Result<Prepared>>{let legacy=std::env::args().any(|a|a=="--legacy-data");let(tx,rx)=std::sync::mpsc::sync_channel(1);std::thread::spawn(move||{let result=(||{let cache=log::root().join("_cache");let source=std::sync::Arc::new(if legacy{source::SavedMatch::load_named(&cache,"replay")?}else{source::SavedMatch::load(&cache)?});let assets=assets::Assets::load(&cache,source.manifest(),generated)?;Ok(Prepared{source,assets})})();let _=tx.send(result);});rx}
 fn main(){
  let log=match log::Log::named("native_viewer"){Ok(l)=>l,Err(e)=>{eprintln!("뷰어 로그 생성 실패: {e:#}");std::process::exit(1)}};
+ crash::install();
  let result:Result<()>=(||{
   let args:Vec<String>=std::env::args().collect();let mode=args.get(1).map(String::as_str).unwrap_or("");
+  if mode=="--crash-test"{log.line("충돌 기록 시험: 일부러 접근 위반");unsafe{std::ptr::write_volatile(8usize as *mut u8,1);}}
   if mode=="--desktop"{return desktop::run(&log,&args);}
   lang::init(&log);
   if mode=="--play"{return play::xr::run(&log,&args);}

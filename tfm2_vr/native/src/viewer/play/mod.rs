@@ -81,7 +81,7 @@ impl Play {
         if let Some(h) = self.hwnd { if self.covered.elapsed() > Duration::from_millis(500) { self.covered = Instant::now(); if self.cover.is_none() { self.cover = game::Cover::new(); } if let Some(c) = &mut self.cover { c.follow(h); } } } else { self.cover = None; }
         if let Some(rx) = &self.making {
             match rx.try_recv() {
-                Ok(Made(h, Ok(c))) => { self.making = None; if self.hwnd.is_some() { if self.hwnd != Some(h) { self.hwnd = Some(h); if let Some(m) = &mut self.mouse { m.retarget(h); } } self.capture = Some(c); self.capture_seen = Instant::now(); self.log.line("게임 화면 받기 시작"); } }
+                Ok(Made(h, Ok(c))) => { self.making = None; if self.hwnd.is_some() { if self.hwnd != Some(h) { self.hwnd = Some(h); if let Some(m) = &mut self.mouse { m.retarget(h); } } self.capture = Some(c); self.capture_seen = Instant::now(); self.log.line(format!("게임 화면 받기 시작 · 캡처 DLL 고정={}", capture::pinned())); } }
                 Ok(Made(_, Err(e))) => { self.making = None; self.failed = Instant::now(); self.log.line(format!("게임 화면 받기 실패: {e:#}")); }
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => { self.making = None; self.failed = Instant::now(); }
                 Err(_) => {}
