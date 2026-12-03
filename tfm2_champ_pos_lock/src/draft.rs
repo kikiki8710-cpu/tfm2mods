@@ -127,8 +127,10 @@ fn decide(ctx: &StableDraftContext<'_>) -> Option<usize> {
 //     → 강등 값을 **-inf** 로(필터에서 빠짐 · 남는 게 없으면 None → 보통 top-K 로 넘어감 = 패닉 없음, 정적 확인).
 //   ② 게임은 **decide_ban 을 score_ban 보다 먼저** 부른다 → v0.7.9 의 decide_ban 은 이번 결정 점수를 못 봤다
 //     (「원래 1순위」 로그 0회의 원인). 직접 고를 때는 직전에 본 같은 챔프의 원점수를 대용으로 쓴다.
-//   ③ 방어: decide_ban 판정(쓸모 후보)을 스레드로컬에 저장하고 score_ban 은 같은 결정(같은 밴 목록)이면 그것을 쓴다.
-//     0.8.0b 는 두 ctx 가 같아(RE) 결과 동일 — 0.5.8 처럼 score_ban ctx 픽이 비어 오는 버전에서도 듣게 하려는 것.
+//   ③ ★실제 원인: score_ban 이 받는 ctx 는 **상대 픽이 0개**로 온다(1호기 0.8.0b 런타임 97/97회 ·
+//     「score_ban ctx 상대 픽 0개 (decide_ban ctx 상대 픽 3개)」 · 정적 RE 의 「두 ctx 같음」은 런타임으로 반증).
+//     v0.7.9 는 score_ban 이 자기 ctx 로 쓸모 후보를 다시 계산해 「전부 쓸모 있음 → 강등 0」이었다.
+//     → decide_ban 판정(쓸모 후보)을 스레드로컬에 저장하고 score_ban 은 같은 결정(같은 밴 목록)이면 그것을 쓴다.
 pub static CNT_BAN_DEMOTE: AtomicU64 = AtomicU64::new(0);
 pub static CNT_BAN_DECIDE: AtomicU64 = AtomicU64::new(0);
 const TOPK_MAX: usize = 6;
