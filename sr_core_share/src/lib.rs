@@ -123,7 +123,7 @@ fn short(s: &str) -> &str { s.rsplit('\\').next().unwrap_or(s) }
 // ───────── 가로채기 ─────────
 /// core 경로를 뷰로 올려 본다. None = 원래 LoadLibraryW 로 가라.
 fn try_view(path: &str) -> Option<usize> {
-    if !SHARE.load(Ordering::Relaxed) { return None; }
+    if !INSTALLED.load(Ordering::Acquire) || !SHARE.load(Ordering::Relaxed) { return None; }
     let key = path.to_ascii_lowercase();
     // 이미 올린 같은 경로 = 참조 +1 (LoadLibrary 의미 그대로)
     if let Some(b) = st(|s| { let b = s.by_path.get(&key).copied(); if let Some(b) = b { if let Some(v) = s.views.get_mut(&b) { v.refs += 1; } } b }) { return Some(b); }
@@ -683,7 +683,23 @@ fn mod_dir() -> Option<String> {
         p.rfind('\\').map(|i| p[..i].to_string())
     }
 }
-fn init(host: &StableHost) -> StableMod {
+fn own_base() -> usize {
+    let mut h = 0usize;
+    unsafe { GetModuleHandleExW(0x4 | 0x2, mod_dir as *const u16, &mut h); }
+    h
+}
+/// 한 프로세스에 sr_core_share 가 둘(별도 모드 폴더 + 협곡 폴더 내장 `.dat`) 올라와도 IAT 는 한 사본만 바꾼다.
+/// 먼저 설치하는 사본이 자기 모듈 주소를 환경 변수에 적고, 나중 사본은 쉰다(체인 후킹 금지).
+const OWNER_ENV: &str = "SR_CORE_SHARE_OWNER";
+fn claim_owner() -> bool {
+    let me = format!("{:x}", own_base());
+    match std::env::var(OWNER_ENV) {
+        Ok(v) if v != me => { log(&format!("다른 sr_core_share 사본({})이 이미 설치됨 → 이 사본({})은 쉰다", v, me)); false }
+        Ok(_) => true,
+        Err(_) => { std::env::set_var(OWNER_ENV, &me); true }
+    }
+}
+fn load_cfg() {
     T0.store(unsafe { GetTickCount64() }, Ordering::Relaxed);
     if let Some(d) = mod_dir() {
         *LOG_PATH.lock().unwrap_or_else(|e| e.into_inner()) = Some(format!(r"{}\sr_core_share.log", d));
@@ -709,14 +725,37 @@ fn init(host: &StableHost) -> StableMod {
             }
         }
     }
-    let v = host.game_version();
+}
+/// cfg 읽은 뒤 공통 시작(진단 패치·기록). `who` = 기록용 진입 경로 설명.
+fn start_common(who: &str) {
     if prof::ON.load(Ordering::Relaxed) { prof::init(); }
     let cap_msg = if cap::PROBE.load(Ordering::Relaxed) || cap::IDLE_ALWAYS.load(Ordering::Relaxed) || cap::IDLE_MIN.load(Ordering::Relaxed) >= 5 { catch_unwind(AssertUnwindSafe(cap::install)).unwrap_or_else(|_| "cap 패치 패닉".into()) } else { String::new() };
-    log(&format!("INIT sr_core_share 0.2.3 · game {}.{}.{} abi={} · 공유={} · 접어두기={} (나이 {}ms) · 진단={} · 힙회계={} · 내보내기감시={}", v.major, v.minor, v.patch, host.abi_level(),
+    let version = env!("CARGO_PKG_VERSION");
+    log(&format!("INIT sr_core_share {} · {} · 공유={} · 접어두기={} (나이 {}ms) · 진단={} · 힙회계={} · 내보내기감시={}", version, who,
         SHARE.load(Ordering::Relaxed), PARK_ON.load(Ordering::Relaxed), PARK_AGE_MS.load(Ordering::Relaxed), DIAG_ON.load(Ordering::Relaxed), HEAPACCT.load(Ordering::Relaxed), prof::ON.load(Ordering::Relaxed)));
     if !cap_msg.is_empty() { log(&cap_msg); }
     if let Some(d) = mod_dir() { cap::start_dump(format!(r"{}\cap_dump.log", d)); }
-    host.log(LogLevel::Info, "sr_core_share 0.2.3 (시험)");
+}
+static EMBED_STARTED: AtomicBool = AtomicBool::new(false);
+/// 협곡 폴더 내장판 진입: 협곡 dll 진입(`tfm2_mod_entry_stable`) 앞에 붙인 코드가 같은 폴더의 `sr_core_share.dat` 를
+/// LoadLibraryW 한 뒤 이 함수를 부른다(모드 폴더에 .dll 이 둘이면 게임이 그 모드를 통째로 거부하므로 확장자 .dat).
+/// 호스트 없이 돈다 — 협곡 dll 은 이미 올라와 있으니 바로 설치한다. 여러 번 불려도 한 번만.
+#[no_mangle]
+pub extern "C" fn sr_core_share_start() {
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        if EMBED_STARTED.swap(true, Ordering::SeqCst) { return; }
+        load_cfg();
+        start_common("협곡 폴더 내장(.dat)");
+        if !claim_owner() { INSTALLED.store(true, Ordering::SeqCst); return; }
+        if !try_install() { log("내장 시작: 협곡 dll 을 못 찾음 → 설치 안 함"); }
+    }));
+}
+fn init(host: &StableHost) -> StableMod {
+    load_cfg();
+    let v = host.game_version();
+    start_common(&format!("별도 모드 · game {}.{}.{} abi={}", v.major, v.minor, v.patch, host.abi_level()));
+    host.log(LogLevel::Info, &format!("sr_core_share {} (시험)", env!("CARGO_PKG_VERSION")));
+    if !claim_owner() { INSTALLED.store(true, Ordering::SeqCst); }
     let _ = catch_unwind(AssertUnwindSafe(try_install));
     let mut d = StableMod::new(MOD_ID);
     d.set_extension(Ext);

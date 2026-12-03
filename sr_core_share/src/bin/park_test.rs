@@ -46,7 +46,12 @@ fn main() {
 
     // 새 방식
     let c1 = commit_mb();
-    let pages = [0usize, 100, 1000, 2500, 3000, 4200, 5000, (dsz / 0x1000) - 1];
+    let mut offsets: Vec<_> = [0usize, 100, 1000, 2500, 3000, 4200, 5000, (dsz / 0x1000) - 1]
+        .into_iter().map(|p| dva + p * 0x1000 + 64).collect();
+    for sec in loader::writable_sections(t).filter(|s| s.va != dva) {
+        offsets.extend([sec.va, sec.va + sec.vsize - 8]);
+    }
+    let offsets = Arc::new(offsets);
     let mut bases = Vec::new();
     for _ in 0..n {
         let v = loader::ph_create(t, api, &pdata).expect("ph_create");
@@ -54,12 +59,12 @@ fn main() {
         park::add(v).expect("slot");
         bases.push(b);
     }
-    let expected: Arc<Vec<AtomicU64>> = Arc::new((0..n * pages.len()).map(|_| AtomicU64::new(0)).collect());
+    let expected: Arc<Vec<AtomicU64>> = Arc::new((0..n * offsets.len()).map(|_| AtomicU64::new(0)).collect());
     for (j, &b) in bases.iter().enumerate() {
-        for (k, &p) in pages.iter().enumerate() {
+        for (k, &offset) in offsets.iter().enumerate() {
             let v = 0x1000_0000 + (j * 100 + k) as u64;
-            unsafe { std::ptr::write_volatile((b + dva + p * 0x1000 + 64) as *mut u64, v); }
-            expected[j * pages.len() + k].store(v, SeqCst);
+            unsafe { std::ptr::write_volatile((b + offset) as *mut u64, v); }
+            expected[j * offsets.len() + k].store(v, SeqCst);
         }
     }
     let f_off = t.exports["nav_context_size"] as usize;
@@ -76,7 +81,7 @@ fn main() {
     let bases = Arc::new(bases);
     let mut hs = Vec::new();
     for th in 0..8usize {
-        let (expected, bad, ops, bases, pages) = (expected.clone(), bad.clone(), ops.clone(), bases.clone(), pages);
+        let (expected, bad, ops, bases, offsets) = (expected.clone(), bad.clone(), ops.clone(), bases.clone(), offsets.clone());
         hs.push(std::thread::spawn(move || {
             let mut r = Rng(0x9e3779b97f4a7c15 ^ (th as u64 + 1) * 0x1234567);
             for _ in 0..iters {
@@ -85,15 +90,15 @@ fn main() {
                 match r.next() % 3 {
                     0 => { let f: extern "C" fn() -> usize = unsafe { std::mem::transmute(b + f_off) }; if f() != 136 { bad.fetch_add(1, SeqCst); } }
                     1 if j % 8 == th => {
-                        let k = (r.next() as usize) % pages.len();
-                        let got = unsafe { std::ptr::read_volatile((b + dva + pages[k] * 0x1000 + 64) as *const u64) };
-                        if got != expected[j * pages.len() + k].load(SeqCst) { bad.fetch_add(1, SeqCst); }
+                        let k = (r.next() as usize) % offsets.len();
+                        let got = unsafe { std::ptr::read_volatile((b + offsets[k]) as *const u64) };
+                        if got != expected[j * offsets.len() + k].load(SeqCst) { bad.fetch_add(1, SeqCst); }
                     }
                     2 if j % 8 == th => {
-                        let k = (r.next() as usize) % pages.len();
+                        let k = (r.next() as usize) % offsets.len();
                         let v = r.next();
-                        unsafe { std::ptr::write_volatile((b + dva + pages[k] * 0x1000 + 64) as *mut u64, v); }
-                        expected[j * pages.len() + k].store(v, SeqCst);
+                        unsafe { std::ptr::write_volatile((b + offsets[k]) as *mut u64, v); }
+                        expected[j * offsets.len() + k].store(v, SeqCst);
                     }
                     _ => {}
                 }
@@ -111,9 +116,9 @@ fn main() {
     park::park_idle(0);
     let mut final_bad = 0;
     for (j, &b) in bases.iter().enumerate() {
-        for (k, &p) in pages.iter().enumerate() {
-            let got = unsafe { std::ptr::read_volatile((b + dva + p * 0x1000 + 64) as *const u64) };
-            if got != expected[j * pages.len() + k].load(SeqCst) { final_bad += 1; }
+        for (k, &offset) in offsets.iter().enumerate() {
+            let got = unsafe { std::ptr::read_volatile((b + offset) as *const u64) };
+            if got != expected[j * offsets.len() + k].load(SeqCst) { final_bad += 1; }
         }
     }
     park::park_idle(0);

@@ -93,9 +93,10 @@ pub fn build(file: &[u8]) -> Result<Template, String> {
         let vsize = u32at(file, o + 8).ok_or("vs")? as usize; let va = u32at(file, o + 12).ok_or("va")? as usize;
         let rsz = u32at(file, o + 16).ok_or("rs")? as usize; let rptr = u32at(file, o + 20).ok_or("rp")? as usize;
         let chars = u32at(file, o + 36).ok_or("ch")?;
-        if va + vsize.max(rsz.min(vsize)) > image_size { return Err("섹션이 이미지 밖".into()); }
+        if va + vsize.max(rsz) > image_size { return Err("섹션이 이미지 밖".into()); }
+        if rsz != 0 && rptr + rsz > file.len() { return Err("섹션이 파일 밖".into()); }
         secs.push(Sec { name, va, vsize, chars });
-        raw.push((va, rptr, rsz.min(vsize.max(rsz))));
+        raw.push((va, rptr, rsz));
     }
     // 재배치(DIR64 만 허용)
     let (rrva, rsize) = dd(5);
@@ -146,8 +147,7 @@ pub fn build(file: &[u8]) -> Result<Template, String> {
         std::ptr::copy_nonoverlapping(file.as_ptr(), v, header_size.min(file.len()));
         for (va, off, rs) in &raw {
             if *rs == 0 { continue; }
-            let n = (*rs).min(file.len().saturating_sub(*off));
-            std::ptr::copy_nonoverlapping(file.as_ptr().add(*off), v.add(*va), n);
+            std::ptr::copy_nonoverlapping(file.as_ptr().add(*off), v.add(*va), *rs);
         }
         UnmapViewOfFile(v);
     }
@@ -326,7 +326,12 @@ pub fn export(t: &Template, base: usize, name: &str) -> usize {
     t.exports.get(name).map_or(0, |r| base + *r as usize)
 }
 
-/// 쓰기 가능 섹션(.data) 범위 (RVA, 크기)
+/// 큰 복사를 계측하는 주 데이터 섹션 범위 (RVA, 크기)
 pub fn data_range(t: &Template) -> Option<(usize, usize)> {
-    t.secs.iter().filter(|s| s.chars & 0x8000_0000 != 0).max_by_key(|s| s.vsize).map(|s| (s.va, s.vsize))
+    writable_sections(t).max_by_key(|s| s.vsize).map(|s| (s.va, s.vsize))
+}
+
+/// COW 뷰에서 상태가 바뀌는 섹션. 0.8.0b 협곡은 .data와 .srstate를 쓴다.
+pub fn writable_sections(t: &Template) -> impl Iterator<Item = &Sec> {
+    t.secs.iter().filter(|s| s.vsize != 0 && s.chars & 0xa000_0000 == 0x8000_0000)
 }

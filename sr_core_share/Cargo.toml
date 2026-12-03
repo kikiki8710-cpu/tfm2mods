@@ -1,6 +1,6 @@
 [package]
 name = "sr_core_share"
-version = "0.2.3"
+version = "0.2.5"
 edition = "2021"
 
 # 시험용(개인 · 2026-12-02): Summoner's Rift(Rin) 의 맵 엔진 사본(core-N.dll)을 「템플릿 공유 + 쓰기 시 복사 뷰」로 대신 올리고,
@@ -28,7 +28,7 @@ name = "los_test"
 path = "src/bin/los_test.rs"
 
 [dependencies]
-mod-api-stable = { path = "../sdk_073_stable/mod-api-stable" }
+mod-api-stable = { path = "../sdk_080_stable/mod-api-stable" }
 
 [workspace]
 

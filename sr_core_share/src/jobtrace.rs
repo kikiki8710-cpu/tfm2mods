@@ -1,6 +1,6 @@
-//! jobtrace — 협곡 바깥 dll 의 작업 보내기/받기 훅 지점에 기록을 끼운다 (cfg `jobtrace=1` · 진단 전용 · 2026-12-02 · 협곡 이식판 dll 4DC087E1 전용)
+//! jobtrace — 협곡 바깥 dll 의 작업 보내기/받기 훅 지점에 기록을 끼운다 (cfg `jobtrace=1` · 진단 전용 · 협곡 32번째 빌드)
 //! - `SR+0x1aa27 jmp sub_1E340`  = 게임이 작업을 채널로 보낼 때(협곡 send 훅) — rdx = 작업 포인터([작업+0] = 종류)
-//! - `SR+0x1aa7c call sub_1DAB0` = 워커가 작업을 꺼낼 때(협곡 begin 훅) — rcx = 작업 포인터 · dl = 채널 태그 · r8 = 워커 id
+//! - `SR+0x1aa7c call sub_1DAB0` = 워커가 작업을 꺼낼 때(협곡 begin 훅) — rcx = 작업 포인터 · dl = 베타 채널 태그 · r8 = 워커 id
 //! 두 rel32 의 목적지를 우리 썽크(협곡 dll ±2GB 안에 할당)로 바꾸고, 썽크는 기록 후 원래 목적지로 jmp. 결과는 바뀌지 않는다.
 //! 기록 = 고리 버퍼(64K) → 2초마다 `jobtrace.log` 에 「ms tid 종류(S=보냄/B=시작) 작업종류 태그 워커」.
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::*};

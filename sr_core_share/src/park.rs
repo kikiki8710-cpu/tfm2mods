@@ -20,7 +20,7 @@ pub struct Slot {
     pub base: AtomicUsize,
     pub state: AtomicU32,
     pub last_ms: AtomicU64,
-    store: AtomicUsize,      // 접을 때 남긴 페이지: [u32 쪽번호][4096B] 반복 (Box<[u8]> 를 leak 한 포인터)
+    store: AtomicUsize,      // 접을 때 남긴 페이지: [u32 이미지 RVA][4096B] 반복 (Box<[u8]> 를 leak 한 포인터)
     store_len: AtomicUsize,
     store_used: AtomicBool,  // 되살릴 때 다 썼다 → 다음 정리 때 해제
     pdata: AtomicUsize,      // 뷰별 예외표 사본(Box<[u8]> leak)
@@ -34,8 +34,6 @@ static HIGH: AtomicUsize = AtomicUsize::new(0);
 static TMPL: AtomicUsize = AtomicUsize::new(0);   // &'static Template
 static API: AtomicUsize = AtomicUsize::new(0);    // &'static PhApi
 static TVIEW: AtomicUsize = AtomicUsize::new(0);  // 읽기 전용 템플릿 뷰(비교 기준)
-static DVA: AtomicUsize = AtomicUsize::new(0);
-static DSZ: AtomicUsize = AtomicUsize::new(0);
 static SIZE: AtomicUsize = AtomicUsize::new(0);
 static VEH_ON: AtomicBool = AtomicBool::new(false);
 
@@ -118,7 +116,6 @@ fn api() -> Option<&'static PhApi> { let p = API.load(Acquire); if p == 0 { None
 
 /// 한 번: 템플릿·API·비교 기준 뷰를 등록하고 예외 처리기를 맨 앞에 건다.
 pub fn init(t: &'static Template, a: &'static PhApi, tview: usize) {
-    if let Some((dva, dsz)) = loader::data_range(t) { DVA.store(dva, Relaxed); DSZ.store(dsz, Relaxed); }
     SIZE.store(t.image_size, Relaxed);
     TVIEW.store(tview, Relaxed);
     API.store(a as *const PhApi as usize, Release);
@@ -185,12 +182,11 @@ fn restore(i: usize) -> bool {
     let b = s.base.load(Acquire);
     if !loader::ph_attach(t, a, b) { N_RESTORE_FAIL.fetch_add(1, Relaxed); return false; }
     let p = s.store.load(Acquire); let n = s.store_len.load(Acquire);
-    let dva = DVA.load(Relaxed);
     if p != 0 {
         let mut o = 0usize;
         while o + 4 + PG <= n {
-            let pg = unsafe { std::ptr::read_unaligned((p + o) as *const u32) } as usize;
-            unsafe { std::ptr::copy_nonoverlapping((p + o + 4) as *const u8, (b + dva + pg * PG) as *mut u8, PG); }
+            let rva = unsafe { std::ptr::read_unaligned((p + o) as *const u32) } as usize;
+            unsafe { std::ptr::copy_nonoverlapping((p + o + 4) as *const u8, (b + rva) as *mut u8, PG); }
             o += 4 + PG;
         }
         s.store_used.store(true, Release);
@@ -277,10 +273,8 @@ unsafe extern "system" fn veh(ep: *mut ExcPointers) -> i32 {
 /// age_ms 이상 되살린 적 없는 ACTIVE 뷰를 접는다. 반환 = (이번에 접은 수, 남긴 바이트). 정리 스레드에서만 부른다.
 pub fn park_idle(age_ms: u64) -> (usize, usize) {
     let (Some(t), Some(a)) = (tmpl(), api()) else { return (0, 0) };
-    let (dva, dsz, tv) = (DVA.load(Relaxed), DSZ.load(Relaxed), TVIEW.load(Relaxed));
-    if tv == 0 || dsz == 0 { return (0, 0); }
-    let _ = t;
-    let npg = (dsz + PG - 1) / PG;
+    let tv = TVIEW.load(Relaxed);
+    if tv == 0 || loader::writable_sections(t).next().is_none() { return (0, 0); }
     let t_now = now();
     let (mut n, mut bytes) = (0usize, 0usize);
     for i in 0..HIGH.load(Acquire) {
@@ -291,25 +285,41 @@ pub fn park_idle(age_ms: u64) -> (usize, usize) {
         if s.state.compare_exchange(ACTIVE, PARKING, AcqRel, Acquire).is_err() { continue; }
         let b = s.base.load(Acquire);
         let mut old = 0u32;
-        // 1) 쓰기를 막는다(이후 쓰기는 예외 처리기에서 PARKING 끝날 때까지 기다림)
-        if unsafe { VirtualProtect((b + dva) as *mut u8, dsz, 0x02, &mut old) } == 0 { s.state.store(ACTIVE, Release); continue; }
+        // 모든 쓰기 섹션을 보호한 다음 비교한다. 쓰기 예외는 접기가 끝날 때까지 기다린다.
+        let mut frozen = 0;
+        for sec in loader::writable_sections(t) {
+            if unsafe { VirtualProtect((b + sec.va) as *mut u8, sec.vsize, 0x02, &mut old) } == 0 { break; }
+            frozen += 1;
+        }
+        if frozen != loader::writable_sections(t).count() {
+            for sec in loader::writable_sections(t).take(frozen) {
+                unsafe { VirtualProtect((b + sec.va) as *mut u8, sec.vsize, 0x08, &mut old); }
+            }
+            s.state.store(ACTIVE, Release);
+            continue;
+        }
         // 2) 템플릿과 다른 쪽만 남긴다
         if s.store_used.load(Acquire) { free_store(s); }
         let mut buf: Vec<u8> = Vec::new();
-        for p in 0..npg {
-            let len = (dsz - p * PG).min(PG);
-            let x = unsafe { std::slice::from_raw_parts((b + dva + p * PG) as *const u8, len) };
-            let y = unsafe { std::slice::from_raw_parts((tv + dva + p * PG) as *const u8, len) };
-            if x != y {
-                buf.extend_from_slice(&(p as u32).to_le_bytes());
-                buf.extend_from_slice(x);
-                if len < PG { buf.extend(std::iter::repeat(0u8).take(PG - len)); }
+        for sec in loader::writable_sections(t) {
+            for off in (0..sec.vsize).step_by(PG) {
+                let rva = sec.va + off;
+                let len = (sec.vsize - off).min(PG);
+                let x = unsafe { std::slice::from_raw_parts((b + rva) as *const u8, len) };
+                let y = unsafe { std::slice::from_raw_parts((tv + rva) as *const u8, len) };
+                if x != y {
+                    buf.extend_from_slice(&(rva as u32).to_le_bytes());
+                    buf.extend_from_slice(x);
+                    buf.resize(buf.len() + PG - len, 0);
+                }
             }
         }
         let blen = buf.len();
         // 3) 뷰를 내린다(주소 자리 유지)
         if !loader::ph_detach(a, b) {
-            unsafe { VirtualProtect((b + dva) as *mut u8, dsz, 0x08, &mut old); }
+            for sec in loader::writable_sections(t) {
+                unsafe { VirtualProtect((b + sec.va) as *mut u8, sec.vsize, 0x08, &mut old); }
+            }
             s.state.store(ACTIVE, Release);
             continue;
         }
