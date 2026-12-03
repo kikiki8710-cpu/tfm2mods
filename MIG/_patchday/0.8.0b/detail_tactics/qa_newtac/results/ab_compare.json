@@ -1,0 +1,2751 @@
+[
+ {
+  "label": "Q80_A1",
+  "id": "baseline",
+  "scope": "",
+  "level": "",
+  "value": "",
+  "default": "",
+  "file": "results\\replay_ab\\Q80_A1\\capture-1-37332-1.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 37330,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "592dcdbaaeb81471",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474750,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_A1",
+  "id": "baseline",
+  "scope": "",
+  "level": "",
+  "value": "",
+  "default": "",
+  "file": "results\\replay_ab\\Q80_A1\\capture-2-208123-38.json",
+  "run": 2,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 208121,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "2b92c33f3b7d9e56",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 475000,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_A2",
+  "id": "baseline",
+  "scope": "",
+  "level": "",
+  "value": "",
+  "default": "",
+  "file": "results\\replay_ab\\Q80_A2\\capture-1-43635-2.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 43633,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "a8b9c71359277e79",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474819,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_A3",
+  "id": "baseline",
+  "scope": "",
+  "level": "",
+  "value": "",
+  "default": "",
+  "file": "results\\replay_ab\\Q80_A3\\capture-1-48106-3.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 48104,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "087e1f20c58fafb8",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474795,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F001_H",
+  "id": "lane_ambush_min_hp",
+  "scope": "Player",
+  "level": "H",
+  "value": 55,
+  "default": 41,
+  "file": "results\\replay_ab\\Q80_F001_H\\capture-1-52890-4.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 52888,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "3ab08cf743caa24a",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474657,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F001_L",
+  "id": "lane_ambush_min_hp",
+  "scope": "Player",
+  "level": "L",
+  "value": 30,
+  "default": 41,
+  "file": "results\\replay_ab\\Q80_F001_L\\capture-1-57369-5.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 57367,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "c202d8a9daf15d14",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474792,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F002_H",
+  "id": "lane_ambush_same_lane_retry_seconds",
+  "scope": "Player",
+  "level": "H",
+  "value": 14,
+  "default": 10,
+  "file": "results\\replay_ab\\Q80_F002_H\\capture-1-61845-6.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 61843,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "bb8a980f768a5cb1",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474662,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F002_L",
+  "id": "lane_ambush_same_lane_retry_seconds",
+  "scope": "Player",
+  "level": "L",
+  "value": 6,
+  "default": 10,
+  "file": "results\\replay_ab\\Q80_F002_L\\capture-1-66305-7.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 66303,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "0c8254fba643659e",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474792,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F003_H",
+  "id": "lane_ambush_counter_target_min_hp",
+  "scope": "Player",
+  "level": "H",
+  "value": 50,
+  "default": 40,
+  "file": "results\\replay_ab\\Q80_F003_H\\capture-1-70782-8.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 70780,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "5ecd5ce5ca37511d",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474622,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F003_L",
+  "id": "lane_ambush_counter_target_min_hp",
+  "scope": "Player",
+  "level": "L",
+  "value": 30,
+  "default": 40,
+  "file": "results\\replay_ab\\Q80_F003_L\\capture-1-75250-9.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 75248,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "c4fcfdf9c0c70459",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474705,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F004_H",
+  "id": "regen_gap_gank_open_score",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F004_H\\capture-1-79712-10.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 79710,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "ad9e6bac720b2f91",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 111,
+  "tactic_mine": 61,
+  "tactic_applied": 61,
+  "tactic_reject": 0,
+  "all_mine": 474781,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F004_L",
+  "id": "regen_gap_gank_open_score",
+  "scope": "Player",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F004_L\\capture-1-84169-11.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 84167,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "e0e7e807e487fe24",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 111,
+  "tactic_mine": 61,
+  "tactic_applied": 61,
+  "tactic_reject": 0,
+  "all_mine": 474345,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F005_H",
+  "id": "regen_gap_gank_score_floor",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F005_H\\capture-1-88626-12.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 88624,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "7798c48a424db4fa",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 1,
+  "tactic_mine": 1,
+  "tactic_applied": 1,
+  "tactic_reject": 0,
+  "all_mine": 474779,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F005_L",
+  "id": "regen_gap_gank_score_floor",
+  "scope": "Player",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F005_L\\capture-1-93101-13.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 93099,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "2870d49e2b68d5a0",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 1,
+  "tactic_mine": 1,
+  "tactic_applied": 1,
+  "tactic_reject": 0,
+  "all_mine": 474781,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F006_H",
+  "id": "economy_lead_bonus_scale",
+  "scope": "Team",
+  "level": "H",
+  "value": 150,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F006_H\\capture-1-97565-14.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 97563,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "b5214d7aec8a3fcd",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 10276,
+  "tactic_mine": 80,
+  "tactic_applied": 80,
+  "tactic_reject": 24,
+  "all_mine": 474787,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F006_L",
+  "id": "economy_lead_bonus_scale",
+  "scope": "Team",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F006_L\\capture-1-102038-15.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 102036,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "b89435b545cbd8a2",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 10276,
+  "tactic_mine": 80,
+  "tactic_applied": 80,
+  "tactic_reject": 24,
+  "all_mine": 474781,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F007_OFF",
+  "id": "objective_economy_multiplier",
+  "scope": "Team",
+  "level": "OFF",
+  "value": 0,
+  "default": 1,
+  "file": "results\\replay_ab\\Q80_F007_OFF\\capture-1-106515-16.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 106513,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "40d1233fe8fff775",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 10545,
+  "tactic_mine": 3992,
+  "tactic_applied": 3992,
+  "tactic_reject": 1336,
+  "all_mine": 474715,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F008_H",
+  "id": "recall_cancel_nexus_range",
+  "scope": "Player",
+  "level": "H",
+  "value": 150,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F008_H\\capture-1-110989-17.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 110987,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "0bfe29408386e9c0",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474776,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F008_L",
+  "id": "recall_cancel_nexus_range",
+  "scope": "Player",
+  "level": "L",
+  "value": 70,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F008_L\\capture-1-115454-18.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 115452,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "5a900f13dfceae30",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 475949,
+  "all_reject": 123546,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F009_H",
+  "id": "siege_base_front_radius",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F009_H\\capture-1-119900-19.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 119898,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "993fdf0baae69b9f",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474419,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F009_L",
+  "id": "siege_base_front_radius",
+  "scope": "Player",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F009_L\\capture-1-124364-20.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 124362,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "03cbb364e5beb4cf",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474457,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F010_H",
+  "id": "lane_pressure_wait_radius",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F010_H\\capture-1-128835-21.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 128833,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "2c20b740b09f00e5",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 1,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474781,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F010_L",
+  "id": "lane_pressure_wait_radius",
+  "scope": "Player",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F010_L\\capture-1-133303-22.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 133301,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "57b0b0a8beed14af",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 1,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474757,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F011_H",
+  "id": "lane_wait_minion_attack_margin",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F011_H\\capture-1-137770-23.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 137768,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "79a2047b11497107",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 117527,
+  "tactic_mine": 1,
+  "tactic_applied": 1,
+  "tactic_reject": 117517,
+  "all_mine": 474776,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F011_L",
+  "id": "lane_wait_minion_attack_margin",
+  "scope": "Player",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F011_L\\capture-1-142235-24.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 142233,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "838d4ccc73d758cb",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 117527,
+  "tactic_mine": 1,
+  "tactic_applied": 1,
+  "tactic_reject": 117517,
+  "all_mine": 474792,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F012_H",
+  "id": "tower_lasthit_safe_hp_margin",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F012_H\\capture-1-146701-25.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 146699,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "ff55f9b47009645f",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 3,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474821,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F012_L",
+  "id": "tower_lasthit_safe_hp_margin",
+  "scope": "Player",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F012_L\\capture-1-151165-26.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 151163,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "85dd4bff6b5c17cb",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 3,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474651,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F013_H",
+  "id": "finish_engine_attacker_radius",
+  "scope": "Team",
+  "level": "H",
+  "value": 150,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F013_H\\capture-1-155646-27.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 155644,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "2dc73839b18fee5d",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474794,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F013_L",
+  "id": "finish_engine_attacker_radius",
+  "scope": "Team",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F013_L\\capture-1-160114-28.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 160112,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "3456adcab0a15cea",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474654,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F014_H",
+  "id": "self_skill_enemy_area_cap",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F014_H\\capture-1-164596-29.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 164594,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "6ac56c0f94a610aa",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474367,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F014_L",
+  "id": "self_skill_enemy_area_cap",
+  "scope": "Player",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F014_L\\capture-1-169048-30.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 169046,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "eea3268c57478ab4",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474304,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F015_H",
+  "id": "self_skill_slow_cleanse_cap",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F015_H\\capture-1-173518-31.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 173516,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "999778b2cb387be4",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474399,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F015_L",
+  "id": "self_skill_slow_cleanse_cap",
+  "scope": "Player",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F015_L\\capture-1-177988-32.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 177986,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "8323d84afd4aa762",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474718,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F016_H",
+  "id": "rewind_refuse_penalty",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F016_H\\capture-1-182449-33.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 182447,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "5460f2d18334d600",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474622,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F016_L",
+  "id": "rewind_refuse_penalty",
+  "scope": "Player",
+  "level": "L",
+  "value": 0,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80_F016_L\\capture-1-186918-34.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 186916,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "a876433ed13e77f8",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 474795,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F017_OFF",
+  "id": "finish_race_min_margin_gate",
+  "scope": "Team",
+  "level": "OFF",
+  "value": 0,
+  "default": 1,
+  "file": "results\\replay_ab\\Q80_F017_OFF\\capture-1-191390-35.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "07:26",
+   "frame": 191388,
+   "seconds": 446,
+   "teams": [
+    {
+     "gold": "26.0K",
+     "kill": "4",
+     "morgard": "0",
+     "name": "Rapid Storm",
+     "serpen": "0",
+     "tower": "0"
+    },
+    {
+     "gold": "40.7K",
+     "kill": "17",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "7"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "df62116ac376f8c0",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 2566,
+  "tactic_mine": 1997,
+  "tactic_applied": 1997,
+  "tactic_reject": 0,
+  "all_mine": 474793,
+  "all_reject": 123496,
+  "end_short": "tick 26778 kill 4:17 score -13",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80_F018_OFF",
+  "id": "recall_channel_guard",
+  "scope": "Player",
+  "level": "OFF",
+  "value": 0,
+  "default": 1,
+  "file": "results\\replay_ab\\Q80_F018_OFF\\capture-1-196892-36.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "11:53",
+   "frame": 196890,
+   "seconds": 713,
+   "teams": [
+    {
+     "gold": "55.9K",
+     "kill": "13",
+     "morgard": "2",
+     "name": "Rapid Storm",
+     "serpen": "3",
+     "tower": "7"
+    },
+    {
+     "gold": "45.3K",
+     "kill": "7",
+     "morgard": "0",
+     "name": "Cyber Vanguard",
+     "serpen": "1",
+     "tower": "2"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "15c46b4460833eef",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 25782,
+  "tactic_mine": 12276,
+  "tactic_applied": 12276,
+  "tactic_reject": 0,
+  "all_mine": 848970,
+  "all_reject": 202117,
+  "end_short": "tick 42825 kill 13:7 score 6",
+  "same_as_A1": false,
+  "diff": [
+   "tick 26778→42825",
+   "score -13→6",
+   "kills_log 21→20",
+   "p0 (0, 4, 210, True)→(3, 1, 1621, True)",
+   "p1 (2, 1, 145, False)→(4, 1, 750, True)",
+   "p2 (1, 2, 164, False)→(1, 0, 1073, True)",
+   "p3 (1, 3, 274, False)→(3, 1, 1097, True)",
+   "p4 (0, 7, 413, True)→(2, 4, 1632, True)",
+   "p5 (6, 1, 1238, False)→(0, 4, 1531, False)",
+   "p6 (4, 1, 2262, True)→(2, 1, 208, True)",
+   "p7 (2, 0, 2368, True)→(3, 4, 787, True)",
+   "p8 (4, 0, 2110, True)→(2, 2, 1930, False)",
+   "p9 (1, 2, 1413, True)→(0, 2, 1029, True)"
+  ]
+ },
+ {
+  "label": "Q80_F018_OFF",
+  "id": "recall_channel_guard",
+  "scope": "Player",
+  "level": "OFF",
+  "value": 0,
+  "default": 1,
+  "file": "results\\replay_ab\\Q80_F018_OFF\\capture-2-203338-37.json",
+  "run": 2,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "11:53",
+   "frame": 203336,
+   "seconds": 713,
+   "teams": [
+    {
+     "gold": "55.9K",
+     "kill": "13",
+     "morgard": "2",
+     "name": "Rapid Storm",
+     "serpen": "3",
+     "tower": "7"
+    },
+    {
+     "gold": "45.3K",
+     "kill": "7",
+     "morgard": "0",
+     "name": "Cyber Vanguard",
+     "serpen": "1",
+     "tower": "2"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "eb9c775309b3dce7",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 25780,
+  "tactic_mine": 12276,
+  "tactic_applied": 12276,
+  "tactic_reject": 0,
+  "all_mine": 848970,
+  "all_reject": 202117,
+  "end_short": "tick 42825 kill 13:7 score 6",
+  "same_as_A1": false,
+  "diff": [
+   "tick 26778→42825",
+   "score -13→6",
+   "kills_log 21→20",
+   "p0 (0, 4, 210, True)→(3, 1, 1621, True)",
+   "p1 (2, 1, 145, False)→(4, 1, 750, True)",
+   "p2 (1, 2, 164, False)→(1, 0, 1073, True)",
+   "p3 (1, 3, 274, False)→(3, 1, 1097, True)",
+   "p4 (0, 7, 413, True)→(2, 4, 1632, True)",
+   "p5 (6, 1, 1238, False)→(0, 4, 1531, False)",
+   "p6 (4, 1, 2262, True)→(2, 1, 208, True)",
+   "p7 (2, 0, 2368, True)→(3, 4, 787, True)",
+   "p8 (4, 0, 2110, True)→(2, 2, 1930, False)",
+   "p9 (1, 2, 1413, True)→(0, 2, 1029, True)"
+  ]
+ },
+ {
+  "label": "Q80S2_A1",
+  "id": "baseline",
+  "scope": "",
+  "level": "",
+  "value": "",
+  "default": "",
+  "file": "results\\replay_ab\\Q80S2_A1\\capture-1-216060-39.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 216058,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "ac1ac23cdbfa2629",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924416,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_A1",
+  "id": "baseline",
+  "scope": "",
+  "level": "",
+  "value": "",
+  "default": "",
+  "file": "results\\replay_ab\\Q80S2_A1\\capture-2-354273-57.json",
+  "run": 2,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 354271,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "95b94dddaedf173f",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924765,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_A2",
+  "id": "baseline",
+  "scope": "",
+  "level": "",
+  "value": "",
+  "default": "",
+  "file": "results\\replay_ab\\Q80S2_A2\\capture-1-223737-40.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 223735,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "ed598d5871bb3365",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924687,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F001_H",
+  "id": "lane_ambush_min_hp",
+  "scope": "Player",
+  "level": "H",
+  "value": 55,
+  "default": 41,
+  "file": "results\\replay_ab\\Q80S2_F001_H\\capture-1-231402-41.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 231400,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "0a8d9dda7c77fb0c",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924456,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F002_H",
+  "id": "lane_ambush_same_lane_retry_seconds",
+  "scope": "Player",
+  "level": "H",
+  "value": 14,
+  "default": 10,
+  "file": "results\\replay_ab\\Q80S2_F002_H\\capture-1-239069-42.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 239067,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "3eef8eb448e20fcb",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924768,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F003_H",
+  "id": "lane_ambush_counter_target_min_hp",
+  "scope": "Player",
+  "level": "H",
+  "value": 50,
+  "default": 40,
+  "file": "results\\replay_ab\\Q80S2_F003_H\\capture-1-246736-43.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 246734,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "321b39057b051fe0",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924694,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F005_H",
+  "id": "regen_gap_gank_score_floor",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F005_H\\capture-1-254401-44.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 254399,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "135c8b85a359895e",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 1,
+  "tactic_mine": 1,
+  "tactic_applied": 1,
+  "tactic_reject": 0,
+  "all_mine": 924666,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F008_H",
+  "id": "recall_cancel_nexus_range",
+  "scope": "Player",
+  "level": "H",
+  "value": 150,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F008_H\\capture-1-262105-45.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 262103,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "8d7010a2b0ed8a34",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 7,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924773,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F009_H",
+  "id": "siege_base_front_radius",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F009_H\\capture-1-269749-46.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 269747,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "0437185153585c0d",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924493,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F010_H",
+  "id": "lane_pressure_wait_radius",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F010_H\\capture-1-277359-47.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "12:48",
+   "frame": 277357,
+   "seconds": 768,
+   "teams": [
+    {
+     "gold": "63.5K",
+     "kill": "19",
+     "morgard": "2",
+     "name": "Rapid Storm",
+     "serpen": "2",
+     "tower": "10"
+    },
+    {
+     "gold": "50.0K",
+     "kill": "10",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "1",
+     "tower": "2"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "2029995c2ee4d63e",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 17,
+  "tactic_mine": 14,
+  "tactic_applied": 14,
+  "tactic_reject": 0,
+  "all_mine": 875347,
+  "all_reject": 181650,
+  "end_short": "tick 46106 kill 19:10 score 9",
+  "same_as_A1": false,
+  "diff": [
+   "tick 50347→46106",
+   "score -10→9",
+   "kills_log 32→29",
+   "p0 (8, 2, 1525, True)→(12, 0, 1828, True)",
+   "p1 (0, 7, 412, False)→(2, 4, 2215, True)",
+   "p2 (2, 3, 117, True)→(4, 2, 1470, True)",
+   "p3 (1, 3, 1293, True)→(1, 1, 1656, True)",
+   "p4 (0, 6, 1573, False)→(0, 3, 2366, True)",
+   "p5 (3, 1, 2285, True)→(2, 3, 2678, True)",
+   "p6 (7, 3, 2687, True)→(4, 3, 1735, True)",
+   "p7 (4, 5, 2073, True)→(0, 6, 176, False)",
+   "p8 (4, 2, 3565, True)→(2, 3, 648, False)",
+   "p9 (3, 0, 3382, True)→(2, 4, 1046, False)"
+  ]
+ },
+ {
+  "label": "Q80S2_F010_H",
+  "id": "lane_pressure_wait_radius",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F010_H\\capture-2-331669-54.json",
+  "run": 2,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "12:48",
+   "frame": 331667,
+   "seconds": 768,
+   "teams": [
+    {
+     "gold": "63.5K",
+     "kill": "19",
+     "morgard": "2",
+     "name": "Rapid Storm",
+     "serpen": "2",
+     "tower": "10"
+    },
+    {
+     "gold": "50.0K",
+     "kill": "10",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "1",
+     "tower": "2"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "2f3e89d92ff71ffe",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 17,
+  "tactic_mine": 14,
+  "tactic_applied": 14,
+  "tactic_reject": 0,
+  "all_mine": 875465,
+  "all_reject": 181650,
+  "end_short": "tick 46106 kill 19:10 score 9",
+  "same_as_A1": false,
+  "diff": [
+   "tick 50347→46106",
+   "score -10→9",
+   "kills_log 32→29",
+   "p0 (8, 2, 1525, True)→(12, 0, 1828, True)",
+   "p1 (0, 7, 412, False)→(2, 4, 2215, True)",
+   "p2 (2, 3, 117, True)→(4, 2, 1470, True)",
+   "p3 (1, 3, 1293, True)→(1, 1, 1656, True)",
+   "p4 (0, 6, 1573, False)→(0, 3, 2366, True)",
+   "p5 (3, 1, 2285, True)→(2, 3, 2678, True)",
+   "p6 (7, 3, 2687, True)→(4, 3, 1735, True)",
+   "p7 (4, 5, 2073, True)→(0, 6, 176, False)",
+   "p8 (4, 2, 3565, True)→(2, 3, 648, False)",
+   "p9 (3, 0, 3382, True)→(2, 4, 1046, False)"
+  ]
+ },
+ {
+  "label": "Q80S2_F011_H",
+  "id": "lane_wait_minion_attack_margin",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F011_H\\capture-1-285081-48.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 285079,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "b9a821569b282655",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 225101,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 225036,
+  "all_mine": 924357,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F012_H",
+  "id": "tower_lasthit_safe_hp_margin",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F012_H\\capture-1-292754-49.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 292752,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "ac86f9dc3f709a98",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 2,
+  "tactic_mine": 2,
+  "tactic_applied": 2,
+  "tactic_reject": 0,
+  "all_mine": 924843,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F013_H",
+  "id": "finish_engine_attacker_radius",
+  "scope": "Team",
+  "level": "H",
+  "value": 150,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F013_H\\capture-1-300446-50.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 300444,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "a83d790bf6a8d603",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 1775,
+  "tactic_mine": 206,
+  "tactic_applied": 206,
+  "tactic_reject": 0,
+  "all_mine": 924779,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F014_H",
+  "id": "self_skill_enemy_area_cap",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F014_H\\capture-1-308112-51.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 308110,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "ba757639c44f0cbe",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924737,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F015_H",
+  "id": "self_skill_slow_cleanse_cap",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F015_H\\capture-1-315784-52.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 315782,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "b9d017343112b98e",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924627,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F016_H",
+  "id": "rewind_refuse_penalty",
+  "scope": "Player",
+  "level": "H",
+  "value": 200,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F016_H\\capture-1-323460-53.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 323458,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "5a36b2573cfd0834",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 0,
+  "tactic_mine": 0,
+  "tactic_applied": 0,
+  "tactic_reject": 0,
+  "all_mine": 924380,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F010_L",
+  "id": "lane_pressure_wait_radius",
+  "scope": "Player",
+  "level": "L",
+  "value": 50,
+  "default": 100,
+  "file": "results\\replay_ab\\Q80S2_F010_L\\capture-1-339413-55.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:59",
+   "frame": 339411,
+   "seconds": 839,
+   "teams": [
+    {
+     "gold": "56.8K",
+     "kill": "11",
+     "morgard": "1",
+     "name": "Rapid Storm",
+     "serpen": "1",
+     "tower": "6"
+    },
+    {
+     "gold": "66.3K",
+     "kill": "21",
+     "morgard": "2",
+     "name": "Cyber Vanguard",
+     "serpen": "3",
+     "tower": "8"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "f9cb8d9b794e22c8",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 15,
+  "tactic_mine": 8,
+  "tactic_applied": 8,
+  "tactic_reject": 0,
+  "all_mine": 924289,
+  "all_reject": 233583,
+  "end_short": "tick 50347 kill 11:21 score -10",
+  "same_as_A1": true,
+  "diff": []
+ },
+ {
+  "label": "Q80S2_F018_OFF",
+  "id": "recall_channel_guard",
+  "scope": "Player",
+  "level": "OFF",
+  "value": 0,
+  "default": 1,
+  "file": "results\\replay_ab\\Q80S2_F018_OFF\\capture-1-346472-56.json",
+  "run": 1,
+  "end_blocks": 1,
+  "ui_last": {
+   "clock": "13:01",
+   "frame": 346470,
+   "seconds": 781,
+   "teams": [
+    {
+     "gold": "60.3K",
+     "kill": "10",
+     "morgard": "2",
+     "name": "Rapid Storm",
+     "serpen": "2",
+     "tower": "9"
+    },
+    {
+     "gold": "54.0K",
+     "kill": "15",
+     "morgard": "1",
+     "name": "Cyber Vanguard",
+     "serpen": "2",
+     "tower": "6"
+    }
+   ]
+  },
+  "from_start": true,
+  "fp": "d2a353204ffbeae3",
+  "selection_unchanged": true,
+  "value_config_unchanged": true,
+  "tactic_calls": 28750,
+  "tactic_mine": 14516,
+  "tactic_applied": 14516,
+  "tactic_reject": 0,
+  "all_mine": 912315,
+  "all_reject": 207994,
+  "end_short": "tick 46891 kill 10:15 score -5",
+  "same_as_A1": false,
+  "diff": [
+   "tick 50347→46891",
+   "score -10→-5",
+   "kills_log 32→25",
+   "p0 (8, 2, 1525, True)→(1, 2, 1807, True)",
+   "p1 (0, 7, 412, False)→(7, 2, 293, False)",
+   "p2 (2, 3, 117, True)→(2, 1, 681, True)",
+   "p3 (1, 3, 1293, True)→(0, 4, 839, True)",
+   "p4 (0, 6, 1573, False)→(0, 6, 115, True)",
+   "p5 (3, 1, 2285, True)→(2, 1, 2693, True)",
+   "p6 (7, 3, 2687, True)→(1, 3, 361, True)",
+   "p7 (4, 5, 2073, True)→(1, 2, 1941, True)",
+   "p8 (4, 2, 3565, True)→(8, 2, 399, True)",
+   "p9 (3, 0, 3382, True)→(3, 2, 186, True)"
+  ]
+ }
+]

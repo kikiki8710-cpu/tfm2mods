@@ -1,9 +1,10 @@
-﻿[Console]::OutputEncoding = [Text.Encoding]::UTF8
-# 1호기: mig080b 시험 폴더에 상세전술 QA 빌드(0.3.0-qa1 · 기존 236창 + 새 전술 후보 42창 · replay_ab 켬)를 설치/원복한다.
+﻿# 1호기: mig080b 시험 폴더에 상세전술 QA 빌드(0.3.0-qa1 · 기존 236창 + 새 전술 후보 42창 · replay_ab 켬)를 설치/원복한다.
 # 사용(1호기에서): powershell -File pc1_qa_install.ps1 -Mode install|restore
 # 전제: 패키지 = C:\tfm2_stage\mig080b\qa_dt080\pkg\(dll·mod.mod_info·README.md·detail_tactics_values.cfg) — 메인 PC 에서 scp.
 # 설치본 0.7.4·sr080b·다른 세션 세이브는 건드리지 않는다. 원복 = mods.json 원본 복구 + QA 폴더 이름을 바꿔 치움(삭제 안 함).
 param([Parameter(Mandatory = $true)][ValidateSet('install', 'restore')][string]$Mode)
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+# (12-03 QA 실행 세션: param 앞에 실행문이 있으면 param 이 명령으로 해석돼 $Mode 가 빈 채 restore 로 빠졌다 → 이 줄을 param 뒤로 옮김)
 $ErrorActionPreference = 'Stop'
 $st = 'C:\tfm2_stage\mig080b'
 $qa = "$st\qa_dt080"

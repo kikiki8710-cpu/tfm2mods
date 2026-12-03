@@ -1,0 +1,57 @@
+Q80_A1         r1  baseline                                       tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_A1         r2  baseline                                       tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_A2         r1  baseline                                       tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_A3         r1  baseline                                       tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F001_H     r1  lane_ambush_min_hp                   H   55    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F001_L     r1  lane_ambush_min_hp                   L   30    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F002_H     r1  lane_ambush_same_lane_retry_seconds  H   14    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F002_L     r1  lane_ambush_same_lane_retry_seconds  L   6     tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F003_H     r1  lane_ambush_counter_target_min_hp    H   50    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F003_L     r1  lane_ambush_counter_target_min_hp    L   30    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F004_H     r1  regen_gap_gank_open_score            H   200   tick 26778 kill 4:17 score -13 동일    applied=61     mine=61     rej=0      from_start=True sel_ok=True 
+Q80_F004_L     r1  regen_gap_gank_open_score            L   50    tick 26778 kill 4:17 score -13 동일    applied=61     mine=61     rej=0      from_start=True sel_ok=True 
+Q80_F005_H     r1  regen_gap_gank_score_floor           H   200   tick 26778 kill 4:17 score -13 동일    applied=1      mine=1      rej=0      from_start=True sel_ok=True 
+Q80_F005_L     r1  regen_gap_gank_score_floor           L   50    tick 26778 kill 4:17 score -13 동일    applied=1      mine=1      rej=0      from_start=True sel_ok=True 
+Q80_F006_H     r1  economy_lead_bonus_scale             H   150   tick 26778 kill 4:17 score -13 동일    applied=80     mine=80     rej=24     from_start=True sel_ok=True 
+Q80_F006_L     r1  economy_lead_bonus_scale             L   50    tick 26778 kill 4:17 score -13 동일    applied=80     mine=80     rej=24     from_start=True sel_ok=True 
+Q80_F007_OFF   r1  objective_economy_multiplier         OFF 0     tick 26778 kill 4:17 score -13 동일    applied=3992   mine=3992   rej=1336   from_start=True sel_ok=True 
+Q80_F008_H     r1  recall_cancel_nexus_range            H   150   tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F008_L     r1  recall_cancel_nexus_range            L   70    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F009_H     r1  siege_base_front_radius              H   200   tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F009_L     r1  siege_base_front_radius              L   50    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F010_H     r1  lane_pressure_wait_radius            H   200   tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F010_L     r1  lane_pressure_wait_radius            L   50    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F011_H     r1  lane_wait_minion_attack_margin       H   200   tick 26778 kill 4:17 score -13 동일    applied=1      mine=1      rej=117517 from_start=True sel_ok=True 
+Q80_F011_L     r1  lane_wait_minion_attack_margin       L   50    tick 26778 kill 4:17 score -13 동일    applied=1      mine=1      rej=117517 from_start=True sel_ok=True 
+Q80_F012_H     r1  tower_lasthit_safe_hp_margin         H   200   tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F012_L     r1  tower_lasthit_safe_hp_margin         L   50    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F013_H     r1  finish_engine_attacker_radius        H   150   tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F013_L     r1  finish_engine_attacker_radius        L   50    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F014_H     r1  self_skill_enemy_area_cap            H   200   tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F014_L     r1  self_skill_enemy_area_cap            L   50    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F015_H     r1  self_skill_slow_cleanse_cap          H   200   tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F015_L     r1  self_skill_slow_cleanse_cap          L   50    tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F016_H     r1  rewind_refuse_penalty                H   200   tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F016_L     r1  rewind_refuse_penalty                L   0     tick 26778 kill 4:17 score -13 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80_F017_OFF   r1  finish_race_min_margin_gate          OFF 0     tick 26778 kill 4:17 score -13 동일    applied=1997   mine=1997   rej=0      from_start=True sel_ok=True 
+Q80_F018_OFF   r1  recall_channel_guard                 OFF 0     tick 42825 kill 13:7 score 6 변화    applied=12276  mine=12276  rej=0      from_start=True sel_ok=True tick 26778→42825; score -13→6; kills_log 21→20; p0 (0, 4, 210, True)→(3, 1, 1621, True)
+Q80_F018_OFF   r2  recall_channel_guard                 OFF 0     tick 42825 kill 13:7 score 6 변화    applied=12276  mine=12276  rej=0      from_start=True sel_ok=True tick 26778→42825; score -13→6; kills_log 21→20; p0 (0, 4, 210, True)→(3, 1, 1621, True)
+Q80S2_A1       r1  baseline                                       tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_A1       r2  baseline                                       tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_A2       r1  baseline                                       tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_F001_H   r1  lane_ambush_min_hp                   H   55    tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_F002_H   r1  lane_ambush_same_lane_retry_seconds  H   14    tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_F003_H   r1  lane_ambush_counter_target_min_hp    H   50    tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_F005_H   r1  regen_gap_gank_score_floor           H   200   tick 50347 kill 11:21 score -10 동일    applied=1      mine=1      rej=0      from_start=True sel_ok=True 
+Q80S2_F008_H   r1  recall_cancel_nexus_range            H   150   tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_F009_H   r1  siege_base_front_radius              H   200   tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_F010_H   r1  lane_pressure_wait_radius            H   200   tick 46106 kill 19:10 score 9 변화    applied=14     mine=14     rej=0      from_start=True sel_ok=True tick 50347→46106; score -10→9; kills_log 32→29; p0 (8, 2, 1525, True)→(12, 0, 1828, True)
+Q80S2_F010_H   r2  lane_pressure_wait_radius            H   200   tick 46106 kill 19:10 score 9 변화    applied=14     mine=14     rej=0      from_start=True sel_ok=True tick 50347→46106; score -10→9; kills_log 32→29; p0 (8, 2, 1525, True)→(12, 0, 1828, True)
+Q80S2_F011_H   r1  lane_wait_minion_attack_margin       H   200   tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=225036 from_start=True sel_ok=True 
+Q80S2_F012_H   r1  tower_lasthit_safe_hp_margin         H   200   tick 50347 kill 11:21 score -10 동일    applied=2      mine=2      rej=0      from_start=True sel_ok=True 
+Q80S2_F013_H   r1  finish_engine_attacker_radius        H   150   tick 50347 kill 11:21 score -10 동일    applied=206    mine=206    rej=0      from_start=True sel_ok=True 
+Q80S2_F014_H   r1  self_skill_enemy_area_cap            H   200   tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_F015_H   r1  self_skill_slow_cleanse_cap          H   200   tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_F016_H   r1  rewind_refuse_penalty                H   200   tick 50347 kill 11:21 score -10 동일    applied=0      mine=0      rej=0      from_start=True sel_ok=True 
+Q80S2_F010_L   r1  lane_pressure_wait_radius            L   50    tick 50347 kill 11:21 score -10 동일    applied=8      mine=8      rej=0      from_start=True sel_ok=True 
+Q80S2_F018_OFF r1  recall_channel_guard                 OFF 0     tick 46891 kill 10:15 score -5 변화    applied=14516  mine=14516  rej=0      from_start=True sel_ok=True tick 50347→46891; score -10→-5; kills_log 32→25; p0 (8, 2, 1525, True)→(1, 2, 1807, True)

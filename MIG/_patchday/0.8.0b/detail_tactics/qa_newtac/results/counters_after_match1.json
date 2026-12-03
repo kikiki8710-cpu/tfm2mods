@@ -1,0 +1,3258 @@
+{
+ "frame": 23400,
+ "rows": [
+  {
+   "no": 1,
+   "id": "combat_retreat_hp",
+   "knob": "combat_retreat_hp_35",
+   "kind": "v",
+   "windows": 3,
+   "calls": 2934117,
+   "mine": 93777,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "combat_retreat_hp_35@0xf71f82": {
+     "calls": 528134,
+     "mine": 18100,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "combat_retreat_hp_35@0xf70acc": {
+     "calls": 2282853,
+     "mine": 71776,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "combat_retreat_hp_35@0xf7c437": {
+     "calls": 123130,
+     "mine": 3901,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 2,
+   "id": "line_chase_retreat_hp",
+   "knob": "line_chase_retreat_hp_45",
+   "kind": "v",
+   "windows": 2,
+   "calls": 2517886,
+   "mine": 84627,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "line_chase_retreat_hp_45@0x10d048d": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "line_chase_retreat_hp_45@0x10d04a2": {
+     "calls": 2517886,
+     "mine": 84627,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 3,
+   "id": "line_chase_target_guard_hp",
+   "knob": "line_chase_target_guard_hp_65",
+   "kind": "v",
+   "windows": 1,
+   "calls": 2429145,
+   "mine": 81941,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "line_chase_target_guard_hp_65@0x10d091a": {
+     "calls": 2429145,
+     "mine": 81941,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 4,
+   "id": "lane_retreat_final",
+   "knob": "lane_retreat_final_50",
+   "kind": "v",
+   "windows": 2,
+   "calls": 875351,
+   "mine": 27073,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "lane_retreat_final_50@0x11f90cb": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "lane_retreat_final_50@0x11fcd74": {
+     "calls": 875351,
+     "mine": 27073,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 5,
+   "id": "crowd_retreat_weight",
+   "knob": "crowd_retreat_weight_plus2_300",
+   "kind": "v",
+   "windows": 1,
+   "calls": 327663,
+   "mine": 10502,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "crowd_retreat_weight_plus2_300@0xf72962": {
+     "calls": 327663,
+     "mine": 10502,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 6,
+   "id": "combat_avoid_hp",
+   "knob": "combat_avoid_hp_41",
+   "kind": "v",
+   "windows": 1,
+   "calls": 856,
+   "mine": 6,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "combat_avoid_hp_41@0xf6ab7c": {
+     "calls": 856,
+     "mine": 6,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 7,
+   "id": "combat_avoid_count_margin",
+   "knob": "combat_avoid_count_margin_2",
+   "kind": "v",
+   "windows": 1,
+   "calls": 730,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "combat_avoid_count_margin_2@0xf6ab86": {
+     "calls": 730,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 8,
+   "id": "self_risk_ignore_hp",
+   "knob": "self_risk_ignore_hp_35",
+   "kind": "v",
+   "windows": 2,
+   "calls": 931272,
+   "mine": 26872,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "self_risk_ignore_hp_35@0xf815e9": {
+     "calls": 781418,
+     "mine": 22682,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "self_risk_ignore_hp_35@0xf6f1fd": {
+     "calls": 149854,
+     "mine": 4190,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 9,
+   "id": "jg_gank_hp_start",
+   "knob": "jg_gank_hp_start_50",
+   "kind": "v",
+   "windows": 2,
+   "calls": 80936,
+   "mine": 3638,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "jg_gank_hp_start_50@0x1076fd5": {
+     "calls": 76909,
+     "mine": 3315,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "jg_gank_hp_start_50@0x10779cd": {
+     "calls": 4027,
+     "mine": 323,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 10,
+   "id": "jg_gank_hp_floor",
+   "knob": "jg_gank_hp_floor_40",
+   "kind": "v",
+   "windows": 2,
+   "calls": 78860,
+   "mine": 3428,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "jg_gank_hp_floor_40@0x1076e7d": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "jg_gank_hp_floor_40@0x1076ea3": {
+     "calls": 78860,
+     "mine": 3428,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 11,
+   "id": "gank_abort_hp",
+   "knob": "gank_abort_hp_41",
+   "kind": "v",
+   "windows": 2,
+   "calls": 13677,
+   "mine": 366,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "gank_abort_hp_41@0x1246e4e": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "gank_abort_hp_41@0x12470ab": {
+     "calls": 13677,
+     "mine": 366,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 12,
+   "id": "gank_abort_tower",
+   "knob": "gank_abort_tower_reason9",
+   "kind": "t",
+   "windows": 1,
+   "calls": 196,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "gank_abort_tower_reason9@0x124731b": {
+     "calls": 196,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 13,
+   "id": "gank_call_accept_hp",
+   "knob": "gank_call_accept_hp_60",
+   "kind": "v",
+   "windows": 1,
+   "calls": 113,
+   "mine": 2,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "gank_call_accept_hp_60@0xfe4009": {
+     "calls": 113,
+     "mine": 2,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 14,
+   "id": "jungle_safe_radius",
+   "knob": "jungle_safe_radius_150000",
+   "kind": "v",
+   "windows": 1,
+   "calls": 472,
+   "mine": 36,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "jungle_safe_radius_150000@0x10983cc": {
+     "calls": 472,
+     "mine": 36,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 15,
+   "id": "jungle_stop_hp",
+   "knob": "jungle_stop_hp_41",
+   "kind": "v",
+   "windows": 4,
+   "calls": 1268188,
+   "mine": 55201,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "jungle_stop_hp_41@0x1099b19": {
+     "calls": 172817,
+     "mine": 9935,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "jungle_stop_hp_41@0x1099b0d": {
+     "calls": 173595,
+     "mine": 9937,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "jungle_stop_hp_41@0x1099a59": {
+     "calls": 459817,
+     "mine": 17641,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "jungle_stop_hp_41@0x1099a51": {
+     "calls": 461959,
+     "mine": 17688,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 16,
+   "id": "minion_damage_ratio",
+   "knob": "minion_damage_ratio_49",
+   "kind": "v",
+   "windows": 4,
+   "calls": 128334,
+   "mine": 4035,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "minion_damage_ratio_49@0x12cd12c": {
+     "calls": 97161,
+     "mine": 3034,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "minion_damage_ratio_49@0x12cd138": {
+     "calls": 22947,
+     "mine": 791,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "minion_damage_ratio_49@0x12cd144": {
+     "calls": 6435,
+     "mine": 178,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "minion_damage_ratio_49@0x12cd150": {
+     "calls": 1791,
+     "mine": 32,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 17,
+   "id": "lane_assign_hp",
+   "knob": "lane_assign_hp_30",
+   "kind": "v",
+   "windows": 1,
+   "calls": 424810,
+   "mine": 11907,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "lane_assign_hp_30@0xf6535e": {
+     "calls": 424810,
+     "mine": 11907,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 18,
+   "id": "lane_opportunity_own_min",
+   "knob": "lane_opportunity_own_min_2",
+   "kind": "v",
+   "windows": 1,
+   "calls": 3233,
+   "mine": 132,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "lane_opportunity_own_min_2@0x114efa4": {
+     "calls": 3233,
+     "mine": 132,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 19,
+   "id": "support_minion_block",
+   "knob": "support_minion_block_role_4",
+   "kind": "t",
+   "windows": 1,
+   "calls": 838564,
+   "mine": 22941,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "support_minion_block_role_4@0x12cfb92": {
+     "calls": 838564,
+     "mine": 22941,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 20,
+   "id": "bot_duo_partner",
+   "knob": "bot_duo_partner_required",
+   "kind": "t",
+   "windows": 1,
+   "calls": 82,
+   "mine": 1,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "bot_duo_partner_required@0x125d277": {
+     "calls": 82,
+     "mine": 1,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 21,
+   "id": "liner_roam_self_hp",
+   "knob": "liner_roam_self_hp_41",
+   "kind": "v",
+   "windows": 2,
+   "calls": 96077,
+   "mine": 3328,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "liner_roam_self_hp_41@0xfc0ffc": {
+     "calls": 81870,
+     "mine": 3328,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "liner_roam_self_hp_41@0xfb3d45": {
+     "calls": 14207,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 22,
+   "id": "liner_roam_lane_healthy_hp",
+   "knob": "liner_roam_lane_healthy_hp_41",
+   "kind": "v",
+   "windows": 5,
+   "calls": 1394,
+   "mine": 45,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "liner_roam_lane_healthy_hp_41@0xff254a": {
+     "calls": 245,
+     "mine": 3,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "liner_roam_lane_healthy_hp_41@0xff25b0": {
+     "calls": 166,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "liner_roam_lane_healthy_hp_41@0xff2613": {
+     "calls": 519,
+     "mine": 33,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "liner_roam_lane_healthy_hp_41@0xff2676": {
+     "calls": 206,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "liner_roam_lane_healthy_hp_41@0xff268f": {
+     "calls": 258,
+     "mine": 9,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 23,
+   "id": "liner_roam_call_chance",
+   "knob": "liner_roam_call_chance_700",
+   "kind": "v",
+   "windows": 1,
+   "calls": 243,
+   "mine": 3,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "liner_roam_call_chance_700@0xfc1e0b": {
+     "calls": 243,
+     "mine": 3,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 24,
+   "id": "hazard_avoid_padding",
+   "knob": "hazard_avoid_padding_6000",
+   "kind": "v",
+   "windows": 1,
+   "calls": 4464743,
+   "mine": 161904,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "hazard_avoid_padding_6000@0x103f9aa": {
+     "calls": 4464743,
+     "mine": 161904,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 25,
+   "id": "push_sustain_min_healthy",
+   "knob": "push_sustain_min_healthy_3",
+   "kind": "v",
+   "windows": 1,
+   "calls": 531287,
+   "mine": 18838,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "push_sustain_min_healthy_3@0x1136539": {
+     "calls": 531287,
+     "mine": 18838,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 26,
+   "id": "push_sustain_margin",
+   "knob": "push_sustain_margin_2",
+   "kind": "v",
+   "windows": 1,
+   "calls": 531287,
+   "mine": 18838,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "push_sustain_margin_2@0x11364ff": {
+     "calls": 531287,
+     "mine": 18838,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 27,
+   "id": "tower_chase_own_hp",
+   "knob": "tower_chase_own_hp_35",
+   "kind": "v",
+   "windows": 3,
+   "calls": 42105,
+   "mine": 1101,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "tower_chase_own_hp_35@0x1227d4b": {
+     "calls": 14035,
+     "mine": 367,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "tower_chase_own_hp_35@0x1227d5e": {
+     "calls": 14035,
+     "mine": 367,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "tower_chase_own_hp_35@0x1227d6f": {
+     "calls": 14035,
+     "mine": 367,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 28,
+   "id": "base_defense_min_enemies",
+   "knob": "base_defense_min_enemies_6",
+   "kind": "v",
+   "windows": 3,
+   "calls": 201099,
+   "mine": 5892,
+   "applied": 579,
+   "subject_reject": 0,
+   "per_window": {
+    "base_defense_min_enemies_6@0x1013f1c": {
+     "calls": 61623,
+     "mine": 1742,
+     "applied": 579,
+     "subject_reject": 0
+    },
+    "base_defense_min_enemies_6@0x1013fdc": {
+     "calls": 85076,
+     "mine": 2754,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "base_defense_min_enemies_6@0x10140ac": {
+     "calls": 54400,
+     "mine": 1396,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 29,
+   "id": "base_defense_hold_retreat_hp",
+   "knob": "base_defense_hold_retreat_hp_45",
+   "kind": "v",
+   "windows": 1,
+   "calls": 2547,
+   "mine": 77,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "base_defense_hold_retreat_hp_45@0x11f0fdd": {
+     "calls": 2547,
+     "mine": 77,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 30,
+   "id": "base_defense_hold_nexus_hp",
+   "knob": "base_defense_hold_nexus_hp_50",
+   "kind": "v",
+   "windows": 2,
+   "calls": 29820,
+   "mine": 864,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "base_defense_hold_nexus_hp_50@0x11f0fa2": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "base_defense_hold_nexus_hp_50@0x11f0fc7": {
+     "calls": 29820,
+     "mine": 864,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 31,
+   "id": "base_defense_hold_dmg_ratio",
+   "knob": "base_defense_hold_dmg_ratio_49",
+   "kind": "v",
+   "windows": 1,
+   "calls": 17973,
+   "mine": 435,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "base_defense_hold_dmg_ratio_49@0x11f0f16": {
+     "calls": 17973,
+     "mine": 435,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 32,
+   "id": "lowhp_ult_bonus_low",
+   "knob": "lowhp_ult_bonus_low_14",
+   "kind": "v",
+   "windows": 1,
+   "calls": 6520,
+   "mine": 280,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "lowhp_ult_bonus_low_14@0x101af09": {
+     "calls": 6520,
+     "mine": 280,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 33,
+   "id": "gank_call_rng",
+   "knob": "extra_c001",
+   "kind": "v",
+   "windows": 1,
+   "calls": 44,
+   "mine": 1,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c001@0xfe4045": {
+     "calls": 44,
+     "mine": 1,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 34,
+   "id": "pickoff_hp_bands",
+   "knob": "extra_c002",
+   "kind": "v",
+   "windows": 2,
+   "calls": 274,
+   "mine": 10,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c002@0x1138127": {
+     "calls": 137,
+     "mine": 5,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c002@0x1138133": {
+     "calls": 137,
+     "mine": 5,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 35,
+   "id": "structure_retreat_keep_hp",
+   "knob": "extra_c003",
+   "kind": "v",
+   "windows": 1,
+   "calls": 47,
+   "mine": 21,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c003@0x11b3e52": {
+     "calls": 47,
+     "mine": 21,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 36,
+   "id": "pre_gank_engage_profile",
+   "knob": "extra_c004",
+   "kind": "v",
+   "windows": 6,
+   "calls": 50561,
+   "mine": 1205,
+   "applied": 0,
+   "subject_reject": 20261,
+   "per_window": {
+    "extra_c004@0xfd4fec": {
+     "calls": 4473,
+     "mine": 155,
+     "applied": 0,
+     "subject_reject": 1889
+    },
+    "extra_c004@0xfd50b4": {
+     "calls": 1195,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 399
+    },
+    "extra_c004@0xfd5178": {
+     "calls": 9463,
+     "mine": 251,
+     "applied": 0,
+     "subject_reject": 3683
+    },
+    "extra_c004@0xfd523c": {
+     "calls": 5071,
+     "mine": 92,
+     "applied": 0,
+     "subject_reject": 2030
+    },
+    "extra_c004@0xfd52fc": {
+     "calls": 4359,
+     "mine": 44,
+     "applied": 0,
+     "subject_reject": 1812
+    },
+    "extra_c004@0xfd4ecd": {
+     "calls": 26000,
+     "mine": 663,
+     "applied": 0,
+     "subject_reject": 10448
+    }
+   }
+  },
+  {
+   "no": 37,
+   "id": "gank_travel_deadline",
+   "knob": "extra_c005",
+   "kind": "v",
+   "windows": 1,
+   "calls": 139,
+   "mine": 7,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c005@0x1077c1f": {
+     "calls": 139,
+     "mine": 7,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 38,
+   "id": "battle_call_response_seconds",
+   "knob": "extra_c006",
+   "kind": "v",
+   "windows": 3,
+   "calls": 33403,
+   "mine": 980,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c006@0xfe31b4": {
+     "calls": 852,
+     "mine": 26,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c006@0xfe33ab": {
+     "calls": 15324,
+     "mine": 449,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c006@0xfe3532": {
+     "calls": 17227,
+     "mine": 505,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 39,
+   "id": "objective_power_allowance",
+   "knob": "extra_c007",
+   "kind": "v",
+   "windows": 1,
+   "calls": 18035,
+   "mine": 331,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c007@0x1121f59": {
+     "calls": 18035,
+     "mine": 331,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 40,
+   "id": "same_lane_gank_retry_seconds",
+   "knob": "extra_c008",
+   "kind": "v",
+   "windows": 1,
+   "calls": 276,
+   "mine": 6,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c008@0xfb3922": {
+     "calls": 276,
+     "mine": 6,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 41,
+   "id": "chase_speed_ratio",
+   "knob": "extra_c010",
+   "kind": "v",
+   "windows": 2,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c010@0xf292c5": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c010@0x1148b94": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 42,
+   "id": "tower_tank_hits",
+   "knob": "extra_c011",
+   "kind": "v",
+   "windows": 1,
+   "calls": 239103,
+   "mine": 1927,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c011@0x11789b3": {
+     "calls": 239103,
+     "mine": 1927,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 43,
+   "id": "kill_bonus_cap",
+   "knob": "extra_c013",
+   "kind": "v",
+   "windows": 6,
+   "calls": 9154,
+   "mine": 180,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c013@0xf78b4a": {
+     "calls": 4007,
+     "mine": 73,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c013@0xf78bf1": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c013@0xf78c0a": {
+     "calls": 905,
+     "mine": 10,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c013@0xf78cd3": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c013@0xf78db2": {
+     "calls": 4242,
+     "mine": 97,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c013@0xf78e6c": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 44,
+   "id": "ally_spacing_radius",
+   "knob": "extra_c014",
+   "kind": "v",
+   "windows": 5,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c014@0xfa020b": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c014@0xfa022b": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c014@0xfa04bf": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c014@0xfa04da": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c014@0xfa0513": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 45,
+   "id": "near_ally_link_margin",
+   "knob": "extra_c015",
+   "kind": "v",
+   "windows": 1,
+   "calls": 55053,
+   "mine": 1514,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c015@0xf23d51": {
+     "calls": 55053,
+     "mine": 1514,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 46,
+   "id": "line_defense_approval_profile",
+   "knob": "extra_c016",
+   "kind": "v",
+   "windows": 3,
+   "calls": 202546,
+   "mine": 4986,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c016@0x11bf948": {
+     "calls": 101273,
+     "mine": 2493,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c016@0x11bf963": {
+     "calls": 92444,
+     "mine": 2402,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c016@0x11bf9df": {
+     "calls": 8829,
+     "mine": 91,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 47,
+   "id": "base_battle_call_range",
+   "knob": "extra_c017",
+   "kind": "v",
+   "windows": 1,
+   "calls": 216,
+   "mine": 12,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c017@0xfde0b4": {
+     "calls": 216,
+     "mine": 12,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 48,
+   "id": "shared_battle_role_markers",
+   "knob": "extra_c018",
+   "kind": "v",
+   "windows": 2,
+   "calls": 64446,
+   "mine": 1966,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c018@0xf16eb6": {
+     "calls": 6588,
+     "mine": 147,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c018@0xf16f6c": {
+     "calls": 57858,
+     "mine": 1819,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 49,
+   "id": "basic_trade_hp_divisor",
+   "knob": "extra_c019",
+   "kind": "v",
+   "windows": 2,
+   "calls": 3729,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 3583,
+   "per_window": {
+    "extra_c019@0x117c5af": {
+     "calls": 3306,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 3177
+    },
+    "extra_c019@0x117be0e": {
+     "calls": 423,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 406
+    }
+   }
+  },
+  {
+   "no": 50,
+   "id": "support_cap_multiplier",
+   "knob": "extra_c020",
+   "kind": "v",
+   "windows": 4,
+   "calls": 408022,
+   "mine": 13124,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c020@0xf83b36": {
+     "calls": 14900,
+     "mine": 343,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c020@0xf83b4f": {
+     "calls": 14900,
+     "mine": 343,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c020@0xf735ee": {
+     "calls": 189111,
+     "mine": 6219,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c020@0xf73607": {
+     "calls": 189111,
+     "mine": 6219,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 51,
+   "id": "buff_arrival_value_seconds",
+   "knob": "extra_c021",
+   "kind": "v",
+   "windows": 1,
+   "calls": 6898,
+   "mine": 121,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c021@0xf83fd8": {
+     "calls": 6898,
+     "mine": 121,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 52,
+   "id": "push_start_base",
+   "knob": "extra_c022",
+   "kind": "v",
+   "windows": 1,
+   "calls": 18524,
+   "mine": 555,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c022@0x114eaff": {
+     "calls": 18524,
+     "mine": 555,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 53,
+   "id": "other_lane_collapse_profile",
+   "knob": "extra_c023",
+   "kind": "v",
+   "windows": 6,
+   "calls": 19748,
+   "mine": 865,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c023@0x114d805": {
+     "calls": 6774,
+     "mine": 235,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c023@0x114d80f": {
+     "calls": 210,
+     "mine": 22,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c023@0x114d839": {
+     "calls": 5945,
+     "mine": 310,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c023@0x114d843": {
+     "calls": 399,
+     "mine": 27,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c023@0x114d877": {
+     "calls": 6099,
+     "mine": 266,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c023@0x114d881": {
+     "calls": 321,
+     "mine": 5,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 54,
+   "id": "gank_reevaluate_seconds",
+   "knob": "extra_c025",
+   "kind": "v",
+   "windows": 1,
+   "calls": 83975,
+   "mine": 3609,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c025@0x1076d75": {
+     "calls": 83975,
+     "mine": 3609,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 55,
+   "id": "gank_candidate_margin",
+   "knob": "extra_c026",
+   "kind": "v",
+   "windows": 1,
+   "calls": 2407,
+   "mine": 232,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c026@0x1077ac1": {
+     "calls": 2407,
+     "mine": 232,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 56,
+   "id": "ambush_engage_radius",
+   "knob": "extra_c027",
+   "kind": "v",
+   "windows": 2,
+   "calls": 38957,
+   "mine": 1325,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c027@0x12e3b6e": {
+     "calls": 24592,
+     "mine": 810,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c027@0x110416c": {
+     "calls": 14365,
+     "mine": 515,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 57,
+   "id": "objective_lane_pressure_profile",
+   "knob": "extra_c028",
+   "kind": "v",
+   "windows": 9,
+   "calls": 64391,
+   "mine": 2171,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c028@0x1232dfd": {
+     "calls": 39068,
+     "mine": 1132,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c028@0x1232e0b": {
+     "calls": 15422,
+     "mine": 661,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c028@0x1232e14": {
+     "calls": 9901,
+     "mine": 378,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c028@0x1232e69": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c028@0x1232e73": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c028@0x1232e7c": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c028@0x1232ea9": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c028@0x1232eb6": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c028@0x1232ebf": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 58,
+   "id": "roam_retry_extra_seconds",
+   "knob": "extra_c029",
+   "kind": "v",
+   "windows": 1,
+   "calls": 88429,
+   "mine": 3328,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c029@0xfc0f15": {
+     "calls": 88429,
+     "mine": 3328,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 59,
+   "id": "defense_leave_hp",
+   "knob": "extra_c030",
+   "kind": "v",
+   "windows": 2,
+   "calls": 96299,
+   "mine": 2172,
+   "applied": 0,
+   "subject_reject": 30421,
+   "per_window": {
+    "extra_c030@0x1015ead": {
+     "calls": 54086,
+     "mine": 1940,
+     "applied": 0,
+     "subject_reject": 17854
+    },
+    "extra_c030@0x1015eb8": {
+     "calls": 42213,
+     "mine": 232,
+     "applied": 0,
+     "subject_reject": 12567
+    }
+   }
+  },
+  {
+   "no": 60,
+   "id": "structure_skill_bonus",
+   "knob": "extra_c031",
+   "kind": "v",
+   "windows": 2,
+   "calls": 408,
+   "mine": 24,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c031@0x10fbb26": {
+     "calls": 308,
+     "mine": 24,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c031@0x10fbb87": {
+     "calls": 100,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 61,
+   "id": "epic_final_allies_min",
+   "knob": "extra_c032",
+   "kind": "v",
+   "windows": 1,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c032@0x122e567": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 62,
+   "id": "boss_respawn_wait_seconds",
+   "knob": "extra_c033",
+   "kind": "v",
+   "windows": 2,
+   "calls": 813,
+   "mine": 120,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c033@0x129e438": {
+     "calls": 50,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c033@0xf2a045": {
+     "calls": 763,
+     "mine": 120,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 63,
+   "id": "boss_reposition_improvement",
+   "knob": "extra_c034",
+   "kind": "v",
+   "windows": 1,
+   "calls": 1821,
+   "mine": 100,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c034@0x11e237e": {
+     "calls": 1821,
+     "mine": 100,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 64,
+   "id": "boss_poke_damage_factor",
+   "knob": "extra_c035",
+   "kind": "v",
+   "windows": 4,
+   "calls": 684,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c035@0xf6de11": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c035@0x10c28f2": {
+     "calls": 451,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c035@0xf9d8b2": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c035@0x10d640c": {
+     "calls": 233,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 65,
+   "id": "active_recall_slack_profile",
+   "knob": "extra_c037",
+   "kind": "v",
+   "windows": 2,
+   "calls": 75134,
+   "mine": 2857,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c037@0x11bef06": {
+     "calls": 32840,
+     "mine": 713,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c037@0x11bef00": {
+     "calls": 42294,
+     "mine": 2144,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 66,
+   "id": "position_isolation_risk_percent",
+   "knob": "extra_c038",
+   "kind": "v",
+   "windows": 1,
+   "calls": 364307,
+   "mine": 14060,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c038@0x12c2af4": {
+     "calls": 364307,
+     "mine": 14060,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 67,
+   "id": "front_ally_risk_scale",
+   "knob": "extra_c039",
+   "kind": "v",
+   "windows": 3,
+   "calls": 9680017,
+   "mine": 279456,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c039@0x12c43b0": {
+     "calls": 2061274,
+     "mine": 51314,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c039@0x12c43c1": {
+     "calls": 2061274,
+     "mine": 51314,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c039@0x12c4434": {
+     "calls": 5557469,
+     "mine": 176828,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 68,
+   "id": "battle_skill_safety_margin",
+   "knob": "extra_c040",
+   "kind": "v",
+   "windows": 4,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c040@0x12c96a1": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c040@0x12c993a": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c040@0x12c9bc7": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c040@0x12c9e4f": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 69,
+   "id": "wave_position_risk_divisor",
+   "knob": "extra_c041",
+   "kind": "v",
+   "windows": 1,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c041@0x12c8b4e": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 70,
+   "id": "movement_skill_period_margin",
+   "knob": "extra_c042",
+   "kind": "v",
+   "windows": 12,
+   "calls": 230416,
+   "mine": 4399,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c042@0x104c22d": {
+     "calls": 50502,
+     "mine": 1115,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x104c667": {
+     "calls": 14603,
+     "mine": 847,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x1060e2a": {
+     "calls": 7761,
+     "mine": 94,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x1061133": {
+     "calls": 916,
+     "mine": 12,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x1075bbc": {
+     "calls": 58976,
+     "mine": 1180,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x1075ed6": {
+     "calls": 22096,
+     "mine": 614,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x1080404": {
+     "calls": 24365,
+     "mine": 158,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x10806e3": {
+     "calls": 3462,
+     "mine": 213,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x1083a23": {
+     "calls": 44576,
+     "mine": 81,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x1083d4b": {
+     "calls": 3159,
+     "mine": 85,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x108c8ff": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c042@0x108cc2c": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 71,
+   "id": "early_gank_target_min_hp",
+   "knob": "extra_c044",
+   "kind": "v",
+   "windows": 2,
+   "calls": 100,
+   "mine": 1,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c044@0x1106f19": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c044@0x1106f29": {
+     "calls": 100,
+     "mine": 1,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 72,
+   "id": "camp_time_margin_profile",
+   "knob": "extra_c045",
+   "kind": "v",
+   "windows": 3,
+   "calls": 76615,
+   "mine": 3323,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c045@0x107a052": {
+     "calls": 75839,
+     "mine": 3279,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c045@0x107a58b": {
+     "calls": 226,
+     "mine": 9,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c045@0x107a8e2": {
+     "calls": 550,
+     "mine": 35,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 73,
+   "id": "battle_risk_retreat_threshold",
+   "knob": "extra_c048",
+   "kind": "v",
+   "windows": 3,
+   "calls": 412867,
+   "mine": 12694,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c048@0xf68483": {
+     "calls": 384731,
+     "mine": 11256,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c048@0xf6862d": {
+     "calls": 23747,
+     "mine": 1238,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c048@0xf68653": {
+     "calls": 4389,
+     "mine": 200,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 74,
+   "id": "unseen_self_risk_divisor",
+   "knob": "extra_c049",
+   "kind": "v",
+   "windows": 1,
+   "calls": 761355,
+   "mine": 22252,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c049@0xf81c35": {
+     "calls": 761355,
+     "mine": 22252,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 75,
+   "id": "battle_reposition_distance_scale",
+   "knob": "extra_c050",
+   "kind": "v",
+   "windows": 7,
+   "calls": 376982,
+   "mine": 11771,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c050@0xf6c2a5": {
+     "calls": 8504,
+     "mine": 214,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c050@0xf6b392": {
+     "calls": 312576,
+     "mine": 8989,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c050@0xf68d05": {
+     "calls": 11716,
+     "mine": 542,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c050@0xf68d1d": {
+     "calls": 11716,
+     "mine": 542,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c050@0xf68d25": {
+     "calls": 11716,
+     "mine": 542,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c050@0xf68de1": {
+     "calls": 10377,
+     "mine": 471,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c050@0xf68e08": {
+     "calls": 10377,
+     "mine": 471,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 76,
+   "id": "candidate_move_budget_margin",
+   "knob": "extra_c051",
+   "kind": "v",
+   "windows": 3,
+   "calls": 6727152,
+   "mine": 220812,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c051@0x12a2cc8": {
+     "calls": 2902495,
+     "mine": 94492,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c051@0x12a3088": {
+     "calls": 3699949,
+     "mine": 122289,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c051@0x12a325e": {
+     "calls": 124708,
+     "mine": 4031,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 77,
+   "id": "forward_damage_credit_percent",
+   "knob": "extra_c052",
+   "kind": "v",
+   "windows": 1,
+   "calls": 230399,
+   "mine": 6066,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c052@0xf826e0": {
+     "calls": 230399,
+     "mine": 6066,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 78,
+   "id": "battle_move_candidate_penalty",
+   "knob": "extra_c053",
+   "kind": "v",
+   "windows": 2,
+   "calls": 7912,
+   "mine": 203,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c053@0xfa3f23": {
+     "calls": 7912,
+     "mine": 203,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c053@0xfa2d67": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 79,
+   "id": "lane_attack_move_allowance",
+   "knob": "extra_c054",
+   "kind": "v",
+   "windows": 3,
+   "calls": 2123316,
+   "mine": 61038,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c054@0x12d0457": {
+     "calls": 1072794,
+     "mine": 30796,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c054@0x11e9ddb": {
+     "calls": 1000051,
+     "mine": 28412,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c054@0x10d5433": {
+     "calls": 50471,
+     "mine": 1830,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 80,
+   "id": "lane_defense_support_margin",
+   "knob": "extra_c055",
+   "kind": "v",
+   "windows": 1,
+   "calls": 1022323,
+   "mine": 28966,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c055@0x10d2c03": {
+     "calls": 1022323,
+     "mine": 28966,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 81,
+   "id": "lane_exchange_advantage_ticks",
+   "knob": "extra_c056",
+   "kind": "v",
+   "windows": 1,
+   "calls": 27347,
+   "mine": 268,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c056@0xf86ec3": {
+     "calls": 27347,
+     "mine": 268,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 82,
+   "id": "lane_superiority_profile",
+   "knob": "extra_c057",
+   "kind": "v",
+   "windows": 3,
+   "calls": 26858,
+   "mine": 1204,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c057@0x113151f": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c057@0x113179f": {
+     "calls": 26463,
+     "mine": 1204,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c057@0x1131a61": {
+     "calls": 395,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 83,
+   "id": "lane_call_travel_seconds",
+   "knob": "extra_c058",
+   "kind": "v",
+   "windows": 2,
+   "calls": 123,
+   "mine": 1,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c058@0x125d254": {
+     "calls": 83,
+     "mine": 1,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c058@0xfe4110": {
+     "calls": 40,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 84,
+   "id": "mia_notice_caution_profile",
+   "knob": "extra_c060",
+   "kind": "v",
+   "windows": 4,
+   "calls": 66756074,
+   "mine": 2392023,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c060@0x113ee03": {
+     "calls": 28430230,
+     "mine": 1023925,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c060@0x113ee2e": {
+     "calls": 26848244,
+     "mine": 957476,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c060@0x113ee42": {
+     "calls": 7287785,
+     "mine": 264615,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_c060@0x113ee64": {
+     "calls": 4189815,
+     "mine": 146007,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 85,
+   "id": "relay_undying_limit_centiseconds",
+   "knob": "extra_c061",
+   "kind": "v",
+   "windows": 1,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_c061@0xfe0d75": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 86,
+   "id": "gank_lane_tower_wave_profile",
+   "knob": "extra_d001",
+   "kind": "v",
+   "windows": 4,
+   "calls": 79739,
+   "mine": 3083,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_d001@0x107866c": {
+     "calls": 7620,
+     "mine": 260,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_d001@0x10786ba": {
+     "calls": 24953,
+     "mine": 993,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_d001@0x107861a": {
+     "calls": 31874,
+     "mine": 1242,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_d001@0x10786c9": {
+     "calls": 15292,
+     "mine": 588,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 87,
+   "id": "lane_wait_front_minion_distance",
+   "knob": "extra_d002",
+   "kind": "v",
+   "windows": 2,
+   "calls": 32777,
+   "mine": 1377,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_d002@0x10fc446": {
+     "calls": 18357,
+     "mine": 792,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_d002@0x10fcb88": {
+     "calls": 14420,
+     "mine": 585,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 88,
+   "id": "support_roam_adc_min_hp",
+   "knob": "extra_d004",
+   "kind": "v",
+   "windows": 1,
+   "calls": 10651,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_d004@0xff19d8": {
+     "calls": 10651,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 89,
+   "id": "purchase_recall_walk_ticks",
+   "knob": "extra_n001",
+   "kind": "v",
+   "windows": 2,
+   "calls": 33133,
+   "mine": 1090,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n001@0x117fc16": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_n001@0x117fc70": {
+     "calls": 33133,
+     "mine": 1090,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 90,
+   "id": "purchase_recall_threat_radius",
+   "knob": "extra_n002",
+   "kind": "v",
+   "windows": 1,
+   "calls": 30590,
+   "mine": 1079,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n002@0x117fcc8": {
+     "calls": 30590,
+     "mine": 1079,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 91,
+   "id": "purchase_recall_threat_memory",
+   "knob": "extra_n003",
+   "kind": "v",
+   "windows": 1,
+   "calls": 2834,
+   "mine": 81,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n003@0x117fd93": {
+     "calls": 2834,
+     "mine": 81,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 92,
+   "id": "same_lane_partner_radius",
+   "knob": "extra_n004",
+   "kind": "v",
+   "windows": 5,
+   "calls": 235640,
+   "mine": 9428,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n004@0x118b854": {
+     "calls": 82255,
+     "mine": 2926,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_n004@0x118b909": {
+     "calls": 21314,
+     "mine": 1012,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_n004@0x118b9be": {
+     "calls": 73933,
+     "mine": 2727,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_n004@0x118ba73": {
+     "calls": 42291,
+     "mine": 2212,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_n004@0x118bb1c": {
+     "calls": 15847,
+     "mine": 551,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 93,
+   "id": "support_zero_net_penalty",
+   "knob": "extra_n005",
+   "kind": "v",
+   "windows": 2,
+   "calls": 204011,
+   "mine": 6562,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n005@0xf84812": {
+     "calls": 14900,
+     "mine": 343,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_n005@0xf762a0": {
+     "calls": 189111,
+     "mine": 6219,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 94,
+   "id": "camp_deadline_arrival_seconds",
+   "knob": "extra_n006",
+   "kind": "v",
+   "windows": 1,
+   "calls": 507615,
+   "mine": 1821,
+   "applied": 0,
+   "subject_reject": 470619,
+   "per_window": {
+    "extra_n006@0x1095f75": {
+     "calls": 507615,
+     "mine": 1821,
+     "applied": 0,
+     "subject_reject": 470619
+    }
+   }
+  },
+  {
+   "no": 95,
+   "id": "enemy_base_allies_radius",
+   "knob": "extra_n007",
+   "kind": "v",
+   "windows": 1,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n007@0x12b7dcd": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 96,
+   "id": "ambush_wait_accept_radius",
+   "knob": "extra_n008",
+   "kind": "v",
+   "windows": 2,
+   "calls": 5198,
+   "mine": 110,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n008@0x12e327e": {
+     "calls": 69,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_n008@0x12e3784": {
+     "calls": 5129,
+     "mine": 110,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 97,
+   "id": "tracked_target_chase_bonus",
+   "knob": "extra_n009",
+   "kind": "v",
+   "windows": 1,
+   "calls": 113722,
+   "mine": 3139,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n009@0xfa4aa2": {
+     "calls": 113722,
+     "mine": 3139,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 98,
+   "id": "champion_ultimate_waste_penalty",
+   "knob": "extra_n010",
+   "kind": "v",
+   "windows": 2,
+   "calls": 2874,
+   "mine": 60,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n010@0xfa5301": {
+     "calls": 1437,
+     "mine": 30,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_n010@0xfa52ed": {
+     "calls": 1437,
+     "mine": 30,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 99,
+   "id": "lane_opportunity_enemy_limit",
+   "knob": "extra_n011",
+   "kind": "v",
+   "windows": 0,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {}
+  },
+  {
+   "no": 100,
+   "id": "skill_arrival_prediction_margin",
+   "knob": "extra_n012",
+   "kind": "v",
+   "windows": 1,
+   "calls": 49248,
+   "mine": 857,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_n012@0x1189743": {
+     "calls": 49248,
+     "mine": 857,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 101,
+   "id": "nexus_finish_start_range",
+   "knob": "extra_e001",
+   "kind": "v",
+   "windows": 2,
+   "calls": 34878,
+   "mine": 676,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_e001@0x111f687": {
+     "calls": 26955,
+     "mine": 597,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e001@0x111f6b1": {
+     "calls": 7923,
+     "mine": 79,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 102,
+   "id": "weak_team_finish_caution",
+   "knob": "extra_e002",
+   "kind": "v",
+   "windows": 2,
+   "calls": 189443,
+   "mine": 3542,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_e002@0x116360f": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e002@0x1163645": {
+     "calls": 189443,
+     "mine": 3542,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 103,
+   "id": "enemy_approach_engage_range",
+   "knob": "extra_e003",
+   "kind": "v",
+   "windows": 11,
+   "calls": 2026924,
+   "mine": 65313,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_e003@0xfdc854": {
+     "calls": 21074,
+     "mine": 1161,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdcfa6": {
+     "calls": 10881,
+     "mine": 641,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdd080": {
+     "calls": 3522,
+     "mine": 137,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdd15a": {
+     "calls": 10396,
+     "mine": 738,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdd234": {
+     "calls": 11284,
+     "mine": 631,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdd30a": {
+     "calls": 10349,
+     "mine": 564,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdcc04": {
+     "calls": 543215,
+     "mine": 18224,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdcca4": {
+     "calls": 229721,
+     "mine": 7746,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdcd44": {
+     "calls": 471874,
+     "mine": 14323,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdcde4": {
+     "calls": 398314,
+     "mine": 12097,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e003@0xfdce8c": {
+     "calls": 316294,
+     "mine": 9051,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 104,
+   "id": "pre_gank_enemy_check_range",
+   "knob": "extra_e004",
+   "kind": "v",
+   "windows": 2,
+   "calls": 4580014,
+   "mine": 152372,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_e004@0xfde1f0": {
+     "calls": 2290007,
+     "mine": 76186,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_e004@0xfde1fa": {
+     "calls": 2290007,
+     "mine": 76186,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 105,
+   "id": "lane_ambush_min_hp",
+   "knob": "extra_f001",
+   "kind": "v",
+   "windows": 3,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f001@0xfb9191": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f001@0x1246ddf": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f001@0x1246ea6": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 106,
+   "id": "lane_ambush_same_lane_retry_seconds",
+   "knob": "extra_f002",
+   "kind": "v",
+   "windows": 1,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f002@0xfc003e": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 107,
+   "id": "lane_ambush_counter_target_min_hp",
+   "knob": "extra_f003",
+   "kind": "v",
+   "windows": 4,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f003@0x1248781": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f003@0x124887e": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f003@0x1106a7b": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f003@0x1106a8c": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 108,
+   "id": "regen_gap_gank_open_score",
+   "knob": "extra_f004",
+   "kind": "v",
+   "windows": 2,
+   "calls": 10994,
+   "mine": 439,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f004@0x1079685": {
+     "calls": 8212,
+     "mine": 317,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f004@0x107981d": {
+     "calls": 2782,
+     "mine": 122,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 109,
+   "id": "regen_gap_gank_score_floor",
+   "knob": "extra_f005",
+   "kind": "v",
+   "windows": 1,
+   "calls": 155,
+   "mine": 4,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f005@0x10797d4": {
+     "calls": 155,
+     "mine": 4,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 110,
+   "id": "economy_lead_bonus_scale",
+   "knob": "extra_f006",
+   "kind": "v",
+   "windows": 2,
+   "calls": 1017424,
+   "mine": 27508,
+   "applied": 0,
+   "subject_reject": 99860,
+   "per_window": {
+    "extra_f006@0x114c8fb": {
+     "calls": 508712,
+     "mine": 13754,
+     "applied": 0,
+     "subject_reject": 49930
+    },
+    "extra_f006@0x114c926": {
+     "calls": 508712,
+     "mine": 13754,
+     "applied": 0,
+     "subject_reject": 49930
+    }
+   }
+  },
+  {
+   "no": 111,
+   "id": "objective_economy_multiplier",
+   "knob": "extra_f007",
+   "kind": "t",
+   "windows": 5,
+   "calls": 1053072,
+   "mine": 32857,
+   "applied": 0,
+   "subject_reject": 129045,
+   "per_window": {
+    "extra_f007@0x1121e38": {
+     "calls": 18035,
+     "mine": 331,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f007@0x1126d80": {
+     "calls": 916712,
+     "mine": 29479,
+     "applied": 0,
+     "subject_reject": 129045
+    },
+    "extra_f007@0x111e741": {
+     "calls": 57142,
+     "mine": 2050,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f007@0x1130e0a": {
+     "calls": 34112,
+     "mine": 610,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f007@0x111409c": {
+     "calls": 27071,
+     "mine": 387,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 112,
+   "id": "recall_cancel_nexus_range",
+   "knob": "extra_f008",
+   "kind": "v",
+   "windows": 4,
+   "calls": 316,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f008@0xfd92a6": {
+     "calls": 174,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f008@0xfd92da": {
+     "calls": 42,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f008@0xfd5d3d": {
+     "calls": 55,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f008@0xfd5d6b": {
+     "calls": 45,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 113,
+   "id": "siege_base_front_radius",
+   "knob": "extra_f009",
+   "kind": "v",
+   "windows": 2,
+   "calls": 213,
+   "mine": 4,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f009@0x11207e2": {
+     "calls": 134,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f009@0x1120907": {
+     "calls": 79,
+     "mine": 4,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 114,
+   "id": "lane_pressure_wait_radius",
+   "knob": "extra_f010",
+   "kind": "v",
+   "windows": 3,
+   "calls": 2603,
+   "mine": 60,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f010@0x11ec4ab": {
+     "calls": 414,
+     "mine": 15,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f010@0xf87ea1": {
+     "calls": 681,
+     "mine": 5,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f010@0xf8a33a": {
+     "calls": 1508,
+     "mine": 40,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 115,
+   "id": "lane_wait_minion_attack_margin",
+   "knob": "extra_f011",
+   "kind": "v",
+   "windows": 1,
+   "calls": 13530140,
+   "mine": 18,
+   "applied": 0,
+   "subject_reject": 13527705,
+   "per_window": {
+    "extra_f011@0x1178fdb": {
+     "calls": 13530140,
+     "mine": 18,
+     "applied": 0,
+     "subject_reject": 13527705
+    }
+   }
+  },
+  {
+   "no": 116,
+   "id": "tower_lasthit_safe_hp_margin",
+   "knob": "extra_f012",
+   "kind": "v",
+   "windows": 1,
+   "calls": 423,
+   "mine": 1,
+   "applied": 0,
+   "subject_reject": 17,
+   "per_window": {
+    "extra_f012@0x117be07": {
+     "calls": 423,
+     "mine": 1,
+     "applied": 0,
+     "subject_reject": 17
+    }
+   }
+  },
+  {
+   "no": 117,
+   "id": "finish_engine_attacker_radius",
+   "knob": "extra_f013",
+   "kind": "v",
+   "windows": 1,
+   "calls": 135070,
+   "mine": 2426,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f013@0x11a6038": {
+     "calls": 135070,
+     "mine": 2426,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 118,
+   "id": "self_skill_enemy_area_cap",
+   "knob": "extra_f014",
+   "kind": "v",
+   "windows": 3,
+   "calls": 746,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f014@0xf75a2f": {
+     "calls": 714,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f014@0xf761bf": {
+     "calls": 16,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f014@0xf761d6": {
+     "calls": 16,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 119,
+   "id": "self_skill_slow_cleanse_cap",
+   "knob": "extra_f015",
+   "kind": "v",
+   "windows": 1,
+   "calls": 1,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f015@0xf73905": {
+     "calls": 1,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 120,
+   "id": "rewind_refuse_penalty",
+   "knob": "extra_f016",
+   "kind": "v",
+   "windows": 1,
+   "calls": 0,
+   "mine": 0,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f016@0xf75bad": {
+     "calls": 0,
+     "mine": 0,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 121,
+   "id": "finish_race_min_margin_gate",
+   "knob": "extra_f017",
+   "kind": "t",
+   "windows": 4,
+   "calls": 363612,
+   "mine": 12754,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f017@0x11bef15": {
+     "calls": 106789,
+     "mine": 3696,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f017@0xfb609d": {
+     "calls": 79726,
+     "mine": 2735,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f017@0xfd5c91": {
+     "calls": 88071,
+     "mine": 3091,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f017@0xfd91ed": {
+     "calls": 89026,
+     "mine": 3232,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  },
+  {
+   "no": 122,
+   "id": "recall_channel_guard",
+   "knob": "extra_f018",
+   "kind": "t",
+   "windows": 3,
+   "calls": 2110303,
+   "mine": 66221,
+   "applied": 0,
+   "subject_reject": 0,
+   "per_window": {
+    "extra_f018@0x11fb7cf": {
+     "calls": 917077,
+     "mine": 28696,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f018@0x11fd444": {
+     "calls": 1123808,
+     "mine": 35228,
+     "applied": 0,
+     "subject_reject": 0
+    },
+    "extra_f018@0x12029b9": {
+     "calls": 69418,
+     "mine": 2297,
+     "applied": 0,
+     "subject_reject": 0
+    }
+   }
+  }
+ ]
+}
