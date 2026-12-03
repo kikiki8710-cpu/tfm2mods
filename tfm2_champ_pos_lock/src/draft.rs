@@ -1,14 +1,15 @@
 //! draft — AI/코치 픽 게이트 (`StableDraftHook`).
 //! 규칙(클래식과 동일): 후보 마스크 cand 가 "내 팀이 이미 픽한 마스크(pinned) + cand" 로도 서로 다른 포지션 배정이 되면 허용,
 //!   아니면 (자유 슬롯이 남아 있으면 허용) 아니면 차단. 어떤 후보도 합법이 아니면 fail-open(개입 없음).
-//! 개입 방식: `score_pick` 은 점수를 캡처만 하고(Pass), `decide_pick` 에서 게임이 고를 후보(점수 최대)가 불법일 때만
-//!   **합법 후보 중 게임 점수 최대**를 돌려준다. (클래식 09-13 2차 수정과 같은 원칙 — 정렬 첫 챔프 폴백 금지.)
-//!   ⚠`score_pick` 의 Replace(-1e9) 는 top-K 랜덤 때문에 배제가 아니라 확률 감소일 뿐(RE 09-15) → decide 가 정본.
+//! 개입 방식: ~~`score_pick` 은 점수를 캡처만 하고(Pass), `decide_pick` 에서 게임이 고를 후보(점수 최대)가 불법일 때만
+//!   합법 후보 중 게임 점수 최대를 돌려준다~~ → ★v0.7.11: `decide_pick`(게임이 먼저 부름)이 합법 후보를 계산·저장,
+//!   `score_pick` 이 불법 후보를 -inf 로 강등, 합법 후보 < 6 이면 `decide_pick` 이 직접 고름(파일 중간 「v0.7.11」 주석).
+//!   ⚠`score_pick` 의 Replace 는 top-K 랜덤 때문에 합법 후보가 K 이상일 때만 배제와 같다(RE 09-15) → 적으면 decide.
 //! 인덱스 = ctx 의 챔피언 id(모델 공간) → `champion_name(id)` 로 이름을 얻어 마스크 조회(클래식 인덱스 공간 불일치 문제 원천 제거).
 //! 밴 단계: ★v0.7.9(12-02) 상대 팀이 규칙상 고를 수 없는 챔피언은 AI 밴 후보에서 뺀다(`score_ban`/`decide_ban` — 파일 끝 「밴 게이트」).
 use crate::assign;
 use crate::config::{self, MASK_ALL};
-use mod_api_stable::{DraftPhaseV1, StableDraftContext, StableDraftDecision, StableDraftHook};
+use mod_api_stable::{DifficultyV1, DraftPhaseV1, StableDraftContext, StableDraftDecision, StableDraftHook};
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
@@ -25,11 +26,7 @@ pub fn drain_logs() {
     for l in v { config::dlog(&l); }
 }
 
-thread_local! {
-    /// 이번 결정의 (후보 id, 게임 점수) — score_pick 이 채우고 decide_pick 이 소비. 스레드로컬 = 같은 스레드에서 연속 호출.
-    static SCORES: RefCell<Vec<(usize, f32)>> = RefCell::new(Vec::new());
-    static SCORE_KEY: RefCell<u64> = RefCell::new(0);
-}
+// ~~thread_local SCORES/SCORE_KEY(score_pick 이 채우고 decide_pick 이 소비)~~ → v0.7.11 폐지: decide_pick 이 먼저 불려 늘 직전 결정 점수였다.
 fn ctx_key(ctx: &StableDraftContext<'_>) -> u64 {
     // 같은 결정인지 식별: 픽/밴 수 + 가용 수 (결정마다 바뀜)
     ((ctx.ally_picks().len() as u64) << 48) | ((ctx.enemy_picks().len() as u64) << 40) | ((ctx.ally_bans().len() as u64) << 32) | (ctx.available_champions().len() as u64)
@@ -56,10 +53,8 @@ impl StableDraftHook for PosLockDraft {
         CNT_SCORE.fetch_add(1, Ordering::Relaxed);
         let _s = crate::perf::sec(crate::perf::SCORE);
         publish_model(ctx);
-        let key = ctx_key(ctx);
-        SCORE_KEY.with(|k| { let mut k = k.borrow_mut(); if *k != key { *k = key; SCORES.with(|s| s.borrow_mut().clear()); } });
-        SCORES.with(|s| { let mut s = s.borrow_mut(); if let Some(e) = s.iter_mut().find(|e| e.0 == candidate) { e.1 = base_score; } else if s.len() < 512 { s.push((candidate, base_score)); } });
-        StableDraftDecision::Pass
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| pick_score(ctx, candidate, base_score)));
+        r.unwrap_or(StableDraftDecision::Pass)
     }
     fn decide_pick(&self, ctx: &StableDraftContext<'_>) -> Option<usize> {
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| decide(ctx)));
@@ -81,9 +76,37 @@ impl StableDraftHook for PosLockDraft {
     }
 }
 
-fn decide(ctx: &StableDraftContext<'_>) -> Option<usize> {
-    CNT_DECIDE.fetch_add(1, Ordering::Relaxed);
-    let _s = crate::perf::sec(crate::perf::DECIDE);
+// ★v0.7.11(12-03 · 0.8.0b): 픽 게이트를 밴 게이트(v0.7.10)와 같은 구조로 다시 짰다.
+//   v0.7.10 까지: score_pick 은 점수만 모으고(Pass) decide_pick 이 「모아 둔 점수의 1위가 불법이면 합법 1위로 교체」.
+//   그런데 게임은 decide_pick 을 score_pick 보다 **먼저** 부른다(픽 드라이버 0x2cf0a30 · RE 2026-12-03) →
+//   decide 시점의 점수표는 **직전 결정**의 것 → 키(픽·밴·가용 수)가 다르면 개입 0, 우연히 같으면 남의 점수로 판단
+//   (1호기 0.8.0b 로그 전체 `decide:` 3회뿐). ⟹ 지금: decide_pick 이 합법 후보를 계산해 저장 → score_pick 이
+//   불법 후보를 -inf 로 강등(게임 판단·랜덤 유지 · 탐색 표본 is_finite 필터에서도 빠짐). 합법 후보 < ~~6~~ 난이도별
+//   top-K(Easy 6/Normal 4/Hard 2)일 때만 decide_pick 이 직접 고른다(decide() 끝 주석).
+//   합법 후보 0 = fail-open(개입 없음) · 전부 합법 = 개입 없음.
+struct PickGate {
+    key: u64,
+    avail: Vec<usize>,
+    /// 합법 후보. None = 이 결정엔 개입 안 함.
+    legal: Option<Vec<usize>>,
+    picks_at_decide: usize,
+    /// 이 결정의 top-K(직접 결정 기준·누수 경고 기준)
+    k: usize,
+    scored: u32,
+    demoted: u32,
+    scores: Vec<(usize, f32)>,
+}
+thread_local! {
+    static PICK_GATE: RefCell<Option<PickGate>> = RefCell::new(None);
+    /// (팀 id, 챔프, 마지막 게임 픽 원점수) — 직접 고를 때의 대용. 스레드로컬 · 1024 상한.
+    static PICK_LAST: RefCell<Vec<(usize, usize, f32)>> = RefCell::new(Vec::new());
+}
+/// 같은 픽 결정 식별 = 양 팀 밴 목록 + 가용 수 (decide_pick 직후 같은 스레드에서 score_pick 이 이어진다).
+fn pick_key(ctx: &StableDraftContext<'_>) -> u64 {
+    bans_key(ctx) ^ 0x9C3_0000_0000 ^ (ctx.available_champions().len() as u64)
+}
+
+fn pick_legal(ctx: &StableDraftContext<'_>) -> Option<Vec<usize>> {
     let cfg = config::get();
     if !cfg.enabled || !cfg.ai_pick_gate || !config::any_restricted() { return None; }
     if ctx.phase() != Some(DraftPhaseV1::Pick) { return None; }
@@ -93,24 +116,72 @@ fn decide(ctx: &StableDraftContext<'_>) -> Option<usize> {
     let team = 5usize;
     if pinned_all.len() >= team { return None; }
     let pool: Vec<u8> = avail.iter().map(|&i| mask_of_id(ctx, i)).collect();
-    let key = ctx_key(ctx);
-    let scores: Vec<(usize, f32)> = SCORE_KEY.with(|k| if *k.borrow() == key { SCORES.with(|s| s.borrow().clone()) } else { Vec::new() });
-    // 게임이 고를 후보(점수 최대). 점수를 못 봤으면 개입 근거가 없다 → 그대로.
-    let Some(&(top, top_score)) = scores.iter().max_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal)) else { return None };
-    let legal = |id: usize| assign::pick_allowed(&pinned_all, &pool, team, mask_of_id(ctx, id)).0;
-    if legal(top) { return None; }
-    // 합법 후보 중 점수 최대(점수표에 있는 것 우선, 없으면 가용 순서 첫 합법)
-    let mut best: Option<(usize, f32)> = None;
-    for &(id, sc) in &scores { if avail.contains(&id) && legal(id) && best.map(|b| sc > b.1).unwrap_or(true) { best = Some((id, sc)); } }
-    if best.is_none() { if let Some(&id) = avail.iter().find(|&&id| legal(id)) { best = Some((id, f32::NEG_INFINITY)); } }
-    match best {
-        Some((id, sc)) => {
-            CNT_REPLACE.fetch_add(1, Ordering::Relaxed);
-            if cfg.debug { qlog(format!("decide: {}({:.3}) 불법 → {}({:.3}) | ally={:?}", ctx.champion_name(top).unwrap_or("?"), top_score, ctx.champion_name(id).unwrap_or("?"), sc, ctx.ally_picks().iter().map(|&i| ctx.champion_name(i).unwrap_or("?")).collect::<Vec<_>>())); }
-            if cfg.ai_observe_only { None } else { Some(id) }
-        }
-        None => { CNT_FAILOPEN.fetch_add(1, Ordering::Relaxed); None } // 합법 후보 0 = fail-open
+    let legal: Vec<usize> = avail.iter().zip(&pool).filter(|(_, &m)| assign::pick_allowed(&pinned_all, &pool, team, m).0).map(|(&i, _)| i).collect();
+    if legal.is_empty() { CNT_FAILOPEN.fetch_add(1, Ordering::Relaxed); return None; } // 합법 후보 0 = fail-open
+    if legal.len() == avail.len() { return None; }
+    if cfg.debug {
+        let names = |v: &[usize]| v.iter().map(|&i| ctx.champion_name(i).unwrap_or("?").to_string()).collect::<Vec<_>>();
+        let illegal: Vec<usize> = avail.iter().copied().filter(|i| !legal.contains(i)).collect();
+        qlog(format!("pick: 팀 {:?} 아군 픽 {:?} → 후보 {} 중 불법 {}개 {:?}", ctx.ally_team(), names(ctx.ally_picks()), avail.len(), illegal.len(), names(&illegal)));
     }
+    Some(legal)
+}
+
+fn pick_summary(ctx: &StableDraftContext<'_>, g: &PickGate) {
+    let Some(l) = g.legal.as_ref() else { return };
+    let top = g.scores.iter().max_by(by_score);
+    let top_s = top.map(|&(i, sc)| format!("{}({:.3}){}", ctx.champion_name(i).unwrap_or("?"), sc, if l.contains(&i) { "" } else { " = 불법 → 강등" })).unwrap_or_else(|| "-".into());
+    let left = g.scored.saturating_sub(g.demoted) as usize;
+    let warn = if g.demoted > 0 && left < g.k { " ⚠남은 후보 < top-K = 누수 가능" } else { "" };
+    qlog(format!("pick: 직전 결정 score_pick {}회 · 강등 {}회 · 원점수 1위 {}{}", g.scored, g.demoted, top_s, warn));
+}
+
+fn pick_score(ctx: &StableDraftContext<'_>, candidate: usize, base_score: f32) -> StableDraftDecision {
+    let team = ctx.ally_team().unwrap_or(usize::MAX);
+    PICK_LAST.with(|s| { let mut s = s.borrow_mut(); if let Some(e) = s.iter_mut().find(|e| e.0 == team && e.1 == candidate) { e.2 = base_score; } else { if s.len() >= 1024 { s.remove(0); } s.push((team, candidate, base_score)); } });
+    let key = pick_key(ctx);
+    let dbg = config::get().debug;
+    let illegal = PICK_GATE.with(|g| {
+        let mut g = g.borrow_mut();
+        let Some(gt) = g.as_mut().filter(|gt| gt.key == key) else { return false };
+        if dbg && gt.scored == 0 && gt.legal.is_some() {
+            qlog(format!("pick: score_pick ctx 아군 픽 {}개·가용 {} (decide_pick ctx 아군 픽 {}개·가용 {}) → decide_pick 판정 사용",
+                ctx.ally_picks().len(), ctx.available_champions().len(), gt.picks_at_decide, gt.avail.len()));
+        }
+        gt.scored += 1;
+        if gt.scores.len() < 512 { gt.scores.push((candidate, base_score)); }
+        let bad = match gt.legal.as_ref() { Some(l) => gt.avail.contains(&candidate) && !l.contains(&candidate), None => false };
+        if bad { gt.demoted += 1; }
+        bad
+    });
+    if !illegal { return StableDraftDecision::Pass; }
+    CNT_REPLACE.fetch_add(1, Ordering::Relaxed);
+    if config::get().ai_observe_only { StableDraftDecision::Pass } else { StableDraftDecision::Replace(f32::NEG_INFINITY) }
+}
+
+fn decide(ctx: &StableDraftContext<'_>) -> Option<usize> {
+    CNT_DECIDE.fetch_add(1, Ordering::Relaxed);
+    let _s = crate::perf::sec(crate::perf::DECIDE);
+    publish_model(ctx);
+    let cfg = config::get();
+    if let Some(prev) = PICK_GATE.with(|g| g.borrow_mut().take()) { if cfg.debug { pick_summary(ctx, &prev); } }
+    let legal = pick_legal(ctx);
+    let k = topk_pick(ctx);
+    PICK_GATE.with(|g| *g.borrow_mut() = Some(PickGate {
+        key: pick_key(ctx), avail: ctx.available_champions().to_vec(), legal: legal.clone(),
+        picks_at_decide: ctx.ally_picks().len(), k, scored: 0, demoted: 0, scores: Vec::new(),
+    }));
+    // 직접 결정은 「합법 후보 < 난이도별 K」일 때만(★0.8.0b 실측 12-03):
+    //   게임이 score_pick 에 넘기는 후보 벡터는 대개 이미 포지션으로 걸러져 오지만(점수 받은 결정 대부분 강등 0)
+    //   **항상은 아니다** — 후보 7 중 불법 4 가 그대로 오고 원점수 1위가 불법인 결정이 있었다(강등이 막음).
+    //   합법이 K 이상이면 -inf 강등만으로 배제와 같으므로 게임 판단을 그대로 둔다. ~~6 고정~~ 은 1차 시험에서
+    //   직접 결정 180회 = 남의 점수로 덮기라 난이도별 K 로 줄였다. 대용 점수 = 같은 팀이 전에 받은 같은 챔프 원점수.
+    let l = legal?;
+    if l.len() >= k { return None; }
+    let team = ctx.ally_team().unwrap_or(usize::MAX);
+    let best = PICK_LAST.with(|s| s.borrow().iter().filter(|e| e.0 == team && l.contains(&e.1)).max_by(|a, b| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal)).map(|e| e.1)).or_else(|| l.first().copied())?;
+    if cfg.debug { qlog(format!("decide: 합법 후보 {}개 < top-K {}({:?}) → 직접 {} | ally={:?}", l.len(), k, ctx.difficulty(), ctx.champion_name(best).unwrap_or("?"), ctx.ally_picks().iter().map(|&i| ctx.champion_name(i).unwrap_or("?")).collect::<Vec<_>>())); }
+    if cfg.ai_observe_only { None } else { Some(best) }
 }
 
 // ── 밴 게이트(v0.7.9 · 2026-12-02 · 사용자 요청: 「포지션 제한 쓰면 내가 탑·정글·미드를 먼저 뽑았을 때
@@ -134,6 +205,15 @@ fn decide(ctx: &StableDraftContext<'_>) -> Option<usize> {
 pub static CNT_BAN_DEMOTE: AtomicU64 = AtomicU64::new(0);
 pub static CNT_BAN_DECIDE: AtomicU64 = AtomicU64::new(0);
 const TOPK_MAX: usize = 6;
+/// ★v0.7.11: 게임 top-K = max(1, min(6-2*난이도, n)) (Easy 6 / Normal 4 / Hard 2 · 0.5.8 IR · 0.8.0b RE 0x2cf2920 L898~).
+///   합법(쓸모) 후보가 K 이상이면 -inf 강등만으로 배제와 같다 → 그보다 적을 때만 decide 가 직접 고른다
+///   (v0.7.10 은 6 고정 → 25챔프 세이브 4·5픽에서 직접 결정이 너무 잦았다 · 직접 결정은 남의 결정 점수 대용이라 품질↓).
+///   ctx 난이도를 모르면 6(보수). 일부 모드는 게임이 난이도를 Hard 로 고정(K=2)하는데 그건 K 를 줄일 뿐이라 안전.
+fn topk_pick(ctx: &StableDraftContext<'_>) -> usize {
+    match ctx.difficulty() { Some(DifficultyV1::Hard) => 2, Some(DifficultyV1::Normal) => 4, _ => TOPK_MAX }
+}
+/// 밴: 상대모델 경로(A)의 band top-K 가 난이도와 무관하게 최대 4 라 최소 4.
+fn topk_ban(ctx: &StableDraftContext<'_>) -> usize { topk_pick(ctx).max(4) }
 
 /// decide_ban 이 본 한 번의 밴 결정. score_ban 이 같은 결정(같은 밴 목록)에서 읽는다.
 struct BanGate {
@@ -142,6 +222,8 @@ struct BanGate {
     /// 쓸모 있는(상대가 고를 수 있는) 후보. None = 이 결정엔 개입 안 함.
     useful: Option<Vec<usize>>,
     picks_at_decide: usize,
+    /// 이 결정의 top-K(직접 결정 기준·누수 경고 기준)
+    k: usize,
     scored: u32,
     demoted: u32,
     /// (후보, 게임 원점수) — 디버그 요약용
@@ -208,7 +290,7 @@ fn ban_summary(ctx: &StableDraftContext<'_>, g: &BanGate) {
     let top_s = top.map(|&(i, sc)| format!("{}({:.3}){}", ctx.champion_name(i).unwrap_or("?"), sc, if u.contains(&i) { "" } else { " = 상대가 못 고름 → 강등" })).unwrap_or_else(|| "-".into());
     // 남은(강등 안 된) 후보가 top-K(≤6) 보다 적으면 보통 선택에서 -inf 후보가 섞일 수 있다(후보 벡터가 available 보다 작을 때).
     let left = g.scored.saturating_sub(g.demoted) as usize;
-    let warn = if g.demoted > 0 && left < TOPK_MAX { " ⚠남은 후보 < top-K = 누수 가능" } else { "" };
+    let warn = if g.demoted > 0 && left < g.k { " ⚠남은 후보 < top-K = 누수 가능" } else { "" };
     qlog(format!("ban: 직전 결정 score_ban {}회 · 강등 {}회 · 원점수 1위 {}{}", g.scored, g.demoted, top_s, warn));
 }
 
@@ -248,16 +330,17 @@ fn ban_decide(ctx: &StableDraftContext<'_>) -> Option<usize> {
     // 직전 결정 정리(+디버그 요약). 이 결정 판정은 decide_ban ctx(픽이 보이는 쪽)로만 계산한다.
     if let Some(prev) = BAN_GATE.with(|g| g.borrow_mut().take()) { if cfg.debug { ban_summary(ctx, &prev); } }
     let useful = ban_useful(ctx);
+    let k = topk_ban(ctx);
     BAN_GATE.with(|g| *g.borrow_mut() = Some(BanGate {
         key: bans_key(ctx), avail: ctx.available_champions().to_vec(), useful: useful.clone(),
-        picks_at_decide: ctx.enemy_picks().len(), scored: 0, demoted: 0, scores: Vec::new(),
+        picks_at_decide: ctx.enemy_picks().len(), k, scored: 0, demoted: 0, scores: Vec::new(),
     }));
     let u = useful?;
-    if u.len() >= TOPK_MAX { return None; } // score_ban 강등으로 충분(게임 top-K 랜덤 유지)
+    if u.len() >= k { return None; } // score_ban 강등으로 충분(게임 top-K 랜덤 유지)
     // 이번 결정의 게임 점수는 아직 없다(decide_ban 이 먼저) → 직전에 본 같은 챔프의 원점수 중 최대, 없으면 첫 후보.
     let best = BAN_LAST.with(|s| s.borrow().iter().filter(|e| u.contains(&e.0)).max_by(by_score).map(|e| e.0)).or_else(|| u.first().copied())?;
     CNT_BAN_DECIDE.fetch_add(1, Ordering::Relaxed);
-    if cfg.debug { qlog(format!("ban: 쓸모 있는 후보 {}개 < {} → 직접 {}", u.len(), TOPK_MAX, ctx.champion_name(best).unwrap_or("?"))); }
+    if cfg.debug { qlog(format!("ban: 쓸모 있는 후보 {}개 < top-K {}({:?}) → 직접 {}", u.len(), k, ctx.difficulty(), ctx.champion_name(best).unwrap_or("?"))); }
     if cfg.ai_observe_only { None } else { Some(best) }
 }
 
