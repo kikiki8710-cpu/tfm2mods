@@ -1299,6 +1299,14 @@ mod tests {
                         assert!(!(cross_x && cross_y), "{} 선 {s:?} 이 {}경기 칸을 가로지름", preset.label(), g + 1);
                     }
                 }
+                // 선끼리 「+」 로 엇갈리지 않는다(가로 토막이 세로 토막의 끝이 아닌 가운데를 지남 — 1호기 12-03 LCK컵 5경기 앞)
+                for h in segs.iter().filter(|s| s.h == 1 && s.w > 1) {
+                    for v in segs.iter().filter(|s| s.w == 1 && s.h > 1) {
+                        let inside_x = v.x > h.x && v.x < h.x + h.w - 1;
+                        let inside_y = h.y > v.y && h.y < v.y + v.h - 1;
+                        assert!(!(inside_x && inside_y), "{} 선 교차: 가로 {h:?} × 세로 {v:?}", preset.label());
+                    }
+                }
                 // 끝난 판이면 초록 선이 있다
                 assert_eq!(played, segs.iter().any(|s| s.won), "{}", preset.label());
                 let enters = |g: usize, side: usize| {

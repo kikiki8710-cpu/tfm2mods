@@ -82,6 +82,7 @@ pub fn layout(view: &View) -> Layout {
     // 더블 엘리미네이션은 승자조를 위, 패자조를 아래 띠에 둔다(열마다 승자조·패자조가 섞여 선이 엇갈리던 것 — 1호기 12-03 사진 03·04).
     // 패자를 받는 경기와 그 뒤를 잇는 경기 = 패자조, 양쪽에서 받는 경기(그랜드 파이널) = 가운데. 패자조가 없으면 전체가 한 띠.
     let band = bands(view);
+    let order = bracket_order(view);
     let count_in = |b: Band| {
         view.columns.iter().map(|c| c.games.iter().filter(|&&g| band[g] == b).count()).max().unwrap_or(0) as i32
     };
@@ -93,10 +94,7 @@ pub fn layout(view: &View) -> Layout {
             let game = &view.games[g];
             (0..2).filter(|&s| !game.from_loser[s]).filter_map(|s| game.feeds[s]).filter_map(|f| centre.get(f).copied().flatten()).collect()
         };
-        let mut loose: Vec<(i32, usize)> = column.games.iter().filter(|&&g| fed(g).is_empty()).map(|&g| {
-            let order = view.games[g].feeds.iter().flatten().filter_map(|&f| centre.get(f).copied().flatten()).min().unwrap_or(0);
-            (order, g)
-        }).collect();
+        let mut loose: Vec<(usize, usize)> = column.games.iter().filter(|&&g| fed(g).is_empty()).map(|&g| (order[g], g)).collect();
         loose.sort();
         let mut wanted: Vec<(i32, usize)> = column
             .games
@@ -114,7 +112,9 @@ pub fn layout(view: &View) -> Layout {
                 (want, g)
             })
             .collect();
-        wanted.sort_by_key(|&(want, g)| (want, g));
+        // 위아래 순서는 결승에서 거꾸로 따라간 대진 순서(위 자리를 넘겨주는 경기가 위) — 「넘겨주는 칸 가운데」 순으로 정하면
+        // 아래 자리로 가는 경기가 위에 놓여 두 선이 엇갈린다(1호기 12-03 LCK컵: 4경기가 3경기 위 → 5경기 앞에서 「+」 교차).
+        wanted.sort_by_key(|&(_, g)| (order[g], g));
         // 겹치지 않게 위에서부터 밀어 내리고, 아래로 넘치면 위로 당긴다
         let mut tops: Vec<i32> = vec![];
         let mut floor = 0;
@@ -140,6 +140,51 @@ pub fn layout(view: &View) -> Layout {
         }
     }
     Layout { box_w, box_h, column_x, boxes }
+}
+
+/// 경기마다 위아래 순서 열쇠. 승자를 넘겨받는 선만 따라 결승(어디로도 승자를 안 넘기는 경기)에서 거꾸로 내려가며
+/// 「위 자리 쪽 → 자기 → 아래 자리 쪽」 순으로 번호를 매긴다(트리 중위 순회) — 같은 열 안 경기를 이 순서로 쌓으면 승자 선이 서로 엇갈리지 않는다.
+/// 선으로 이어지지 않은 경기(스위스·조별 앞 단계)는 원래 순서대로 자기 차례에 번호를 받는다.
+fn bracket_order(view: &View) -> Vec<usize> {
+    let n = view.games.len();
+    let mut sends_winner = vec![false; n];
+    for game in &view.games {
+        for s in 0..2 {
+            if let Some(f) = game.feeds[s].filter(|&f| f < n && !game.from_loser[s]) {
+                sends_winner[f] = true;
+            }
+        }
+    }
+    fn visit(view: &View, g: usize, order: &mut Vec<usize>, next: &mut usize) {
+        if order[g] != usize::MAX {
+            return;
+        }
+        order[g] = usize::MAX - 1; // 방문 중(순환 방지)
+        let game = &view.games[g];
+        let feeder = |s: usize| game.feeds[s].filter(|&f| f < view.games.len() && !game.from_loser[s]);
+        if let Some(f) = feeder(0) {
+            visit(view, f, order, next);
+        }
+        order[g] = *next;
+        *next += 1;
+        if let Some(f) = feeder(1) {
+            visit(view, f, order, next);
+        }
+    }
+    let mut order = vec![usize::MAX; n];
+    let mut next = 0;
+    for g in 0..n {
+        if !sends_winner[g] {
+            visit(view, g, &mut order, &mut next);
+        }
+    }
+    for g in 0..n {
+        if order[g] >= usize::MAX - 1 {
+            order[g] = next;
+            next += 1;
+        }
+    }
+    order
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
