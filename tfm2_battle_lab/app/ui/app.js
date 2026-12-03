@@ -95,6 +95,8 @@ async function loadRun(id) {
   for (const l of nd.split('\n')) {
     if (!l) continue; const o = JSON.parse(l);
     if (o.t === 'head') run.head = o; else if (o.t === 'ent') run.ents[o.id] = o; else if (o.t === 'pl') (run.plEnt[o.i] ||= []).push([o.ent]);
+    else if (o.t === 'spell') (run.spells ||= []).push(o); else if (o.t === 'loadout') (run.loadout ||= {})[o.i] = o.sp; // 12-01 소환사 주문 엔진(계산기 LAB_SPELLS)
+    else if (o.t === 'spellcfg') run.spcfg = o.v; // 12-02 그 경기에 쓴 주문 설정(쿨타임·지속시간 표시를 맞춘다)
     else if (o.t === 'cast') run.casts.push(o); else if (o.t === 'fx') run.fx.push(o); else if (o.t === 'an') (run.an[o.e] ||= []).push([o.tick, o.n, o.k]); else if (o.t === 'st') (run.st[o.i] ||= []).push([o.tick, o.b, o.c]); else if (o.t === 'rg') (run.rg[o.i] ||= []).push([o.tick, o]); else if (o.t === 'cmd') run.cmds.push(o);
     else if (o.t === 'tr') run.traces.push(o); else if (o.t === 'projnames') run.proj = o.names; else if (o.t === 'end') run.end = o; else if (o.t === 'castfail') run.fails.push(o);
   }
@@ -215,7 +217,7 @@ function bodyAnim(e, sk, f, moving) {
   const an = sheet(sk).an, l = last(V.run.an[e.id], f.tick); if (!an || !l) return null;
   const [t, n, kind] = l, age = (f.tick - t) * 1000 / 60;
   if (n === 'idle' || n === 'run') return null;
-  if (!an[n]) return kind === 3 ? null : [n, age, true, age < 1500]; // 시트에 없는 이름: 시전(3)은 무시, 궁 중(13)은 게임에서도 몸이 안 그려진다
+  if (!an[n]) { if (kind !== 3 && age < 1500) e._miss = n; return kind === 3 ? null : [n, age, true, age < 1500]; } // 시트에 없는 이름: 시전(3)은 무시, 궁 중(13)은 게임에서도 몸이 안 그려진다
   if (/^run.+idle$/.test(n)) return [n, age, false]; // 대기·달리기가 덮지 않는 이름(변신 색판) — 다음 동작이 올 때까지 유지
   const loop = /(loop|idle|run)$/.test(n), tot = an[n].frames.reduce((a, x) => a + x.duration, 0) * 1000;
   const st = last(V.run.st[V.run.entPl[e.id]], f.tick), held = st ? (st[2] || []).some(c => c.startsWith('10:')) : false; // 동작 상태(CC)가 남아 있으면 마지막 프레임을 붙든다(게임과 같게)
@@ -247,11 +249,13 @@ function draw(now) {
   cx.translate(W / 2, H / 2); cx.scale(V.zoom, V.zoom); cx.translate(-V.cx, -V.cy);
   drawMap(V.run.mode);
   const tms = f.tick * 1000 / 60, pf = {}; if (i > 0) for (const q of frame(i - 1).es) if (q.kind === 0) pf[q.id] = q; // 그림 시각 = 경기 시각(멈추면 그림도 멈춘다)
-  drawProj(f, tms, true); const order = [...f.es].sort((a, b) => a.y - b.y);
+  MISS.length = 0; drawProj(f, tms, true); const order = [...f.es].sort((a, b) => a.y - b.y);
   if (selEnt && selEnt.alive && selEnt.hp > 0) drawRange(last(V.run.rg[V.sel], f.tick)?.[1], selEnt.x, selEnt.y);
+  drawSpellFx(f, true); // 12-02 소환사 주문: 바닥·궤적
   for (const e of order) {
     if (!e.alive && e.kind !== 5) continue; if (e.hp <= 0 && e.kind === 0) continue;
-    const X = mp(e.x), Y = mp(e.y); let sk = spriteKey(e, V.run), tags = ['idle'], flip = false, at = tms;
+    const lift = e.kind === 0 ? airLift(V.run.entPl[e.id], f.tick) : 0; if (lift > 1) { cx.fillStyle = '#0006'; cx.beginPath(); cx.ellipse(mp(e.x), mp(e.y) + 2, 7, 3, 0, 0, 7); cx.fill(); }
+    const X = mp(e.x), Y = mp(e.y) - lift; let sk = spriteKey(e, V.run), tags = ['idle'], flip = false, at = tms; e._miss = null;
     if (e.kind === 0) {
       const pl = V.run.entPl[e.id], c = lastCast(pl, f.tick), p = pf[e.id]; flip = !!flipOf[e.id];
       if (p && p.alive && (Math.abs(p.x - e.x) > 60 || Math.abs(p.y - e.y) > 60)) { tags = ['run', 'idle']; if (p.x !== e.x) flip = e.x < p.x; }
@@ -261,31 +265,166 @@ function draw(now) {
       for (const [bn, k2, t2] of OWNFX[nm0] || []) if (bl.includes(bn)) drawAnim(k2, [t2], tms, X, Y - MID, flip, 1, { mid: 1 });
       for (const bn of bl) { const a = art('buff', bn); if (a) drawAnim(a.k, a.t, tms, X, Y - MID, flip, 1, { mid: 1 }); }
       if (b) { tags = [b[0]]; at = b[1]; e._once = b[2]; e._gone = b[3]; }
+      else if (ccHit(V.run.entPl[e.id], f.tick)) tags = ['hit', 'idle']; // 에어본·기절 중엔 게임처럼 맞는 동작
       else if (!V.run.an[e.id] && c && f.tick - c.tick < 40) { tags = [...ANIM[c.slot], 'attack']; at = (f.tick - c.tick) * 1000 / 60; }
       e._tag = tags[0];
       flipOf[e.id] = flip;
     }
-    if (!e._gone && !(sk && drawAnim(sk, tags, at, X, e.kind === 0 ? Y - MID : Y, flip, 1, { mid: e.kind === 0, once: e._once }))) { cx.beginPath(); cx.fillStyle = e.kind === 1 ? (e.team === 0 ? '#4c86d8' : '#c65353') : e.kind === 0 ? (e.team === 0 ? '#5aa2ff' : '#ff6b6b') : '#8d9a5b'; cx.arc(X, Y, e.kind === 0 ? 7 : 4, 0, 7); cx.fill(); }
+    const drew = !e._gone && sk && drawAnim(sk, tags, at, X, e.kind === 0 ? Y - MID : Y, flip, 1, { mid: e.kind === 0, once: e._once });
+    if (V.run.showcase) MISS.push(e._miss ? [X, Y - 4, '⚠ 그림 없는 동작: ' + e._miss, '#ff8a8a'] : !drew && !e._gone && e.kind !== 0 && e.kind !== 5 && e.kind !== 6 ? [X, Y + 10, '실험실 그림 없음: ' + (V.run.ents[e.id]?.name || '?'), '#ffd37a'] : null);
+    if (!drew && !e._gone) { cx.beginPath(); cx.fillStyle = e.kind === 1 ? (e.team === 0 ? '#4c86d8' : '#c65353') : e.kind === 0 ? (e.team === 0 ? '#5aa2ff' : '#ff6b6b') : '#8d9a5b'; cx.arc(X, Y, e.kind === 0 ? 7 : 4, 0, 7); cx.fill(); }
     const w = e.kind === 0 ? (V.run.showcase ? 24 : 34) : e.kind === 1 ? 12 : 26, top = Y - (e.kind === 0 ? 42 : 24);
     if (e.kind !== 1 || e.hp < e.mx) { cx.fillStyle = '#000a'; cx.fillRect(X - w / 2 - 1, top - 1, w + 2, 5); cx.fillStyle = e.team === 0 ? '#4d9bff' : e.team === 1 ? '#ff5d5d' : '#d6c24a'; cx.fillRect(X - w / 2, top, w * Math.max(0, Math.min(1, e.hp / (e.mx || 1))), 3); }
     if (e.kind === 0) { const pl = V.run.entPl[e.id]; if (pl === V.sel) { cx.strokeStyle = '#f2c14e'; cx.lineWidth = 1.5; cx.strokeRect(X - w / 2 - 3, top - 3, w + 6, 9); } cx.fillStyle = '#fff'; cx.font = (V.zoom > 1.4 ? 13 / V.zoom : 10) + 'px "Malgun Gothic"'; cx.textAlign = 'center'; { const cn = V.run.ents[e.id]?.name || ''; cx.fillText(V.run.showcase ? (cn === 'sylas' ? '사일러스' : S.names[cn] || cn) : cn, X, top - 3); } if (V.run.showcase && pl === 0 && e._tag) { cx.fillStyle = '#ffd37a'; cx.font = 15 / V.zoom + 'px "Malgun Gothic"'; cx.fillText(e._tag, X, Y + 14); } }
   }
   drawMapFront(V.run.mode);
   drawProj(f, tms, false);
+  drawMiss();
   for (const x of V.run.fx) {
     const d = f.tick - x.tick; if (d < 0 || d > 60) continue; let px, py;
     if (x.k === 2) { px = mp(x.x); py = mp(x.y); } else { const e = f.es.find(q => q.id === (x.k ? x.c : x.target - 1)); if (!e) continue; px = mp(e.x); py = mp(e.y); }
     const a = art('fx', x.name); let ok = false;
     if (a) { const sh = sheet(a.k), tg = sh.an && a.t.find(t => sh.an[t]), tot = tg ? sh.an[tg].frames.reduce((q, z) => q + z.duration, 0) * 60 : 45; if (d > Math.max(6, tot)) continue; ok = drawAnim(a.k, a.t, d * 1000 / 60, px, py - MID, false, 1, { mid: 1, once: 1 }); }
-    if (!ok && !a && d < 24) { const al = 1 - d / 24; cx.strokeStyle = 'rgba(255,210,110,' + al + ')'; cx.lineWidth = 1; cx.beginPath(); cx.arc(px, py - 6, 5 + d * .7, 0, 7); cx.stroke(); if (V.run.showcase) { cx.fillStyle = 'rgba(255,210,110,' + al + ')'; cx.font = 11 / V.zoom + 'px sans-serif'; cx.textAlign = 'center'; cx.fillText(x.name, px, py - 16 - d * .3); } }
+    if (!ok && !a && d < 24) { const al = 1 - d / 24; cx.strokeStyle = 'rgba(255,210,110,' + al + ')'; cx.lineWidth = 1; cx.beginPath(); cx.arc(px, py - 6, 5 + d * .7, 0, 7); cx.stroke(); if (V.run.showcase) { cx.fillStyle = 'rgba(255,210,110,' + al + ')'; cx.font = 11 / V.zoom + 'px sans-serif'; cx.textAlign = 'center'; cx.fillText('실험실 그림 없음: ' + x.name, px, py - 16 - d * .3); } }
   }
+  drawSpellFx(f, false); // 12-02 소환사 주문: 몸에 씌우는 이펙트
+  drawSpells(f);
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawSpellHud(f, W, H); // 12-02 선수별 쿨타임(위치 임시)
   const sec = Math.floor(f.tick / 60); $('#clock').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0') + T(' (틱 ') + f.tick + ')';
   drawInfo(f);
 }
+// 소환사 주문 표시(12-01): 쓴 선수 머리 위에 이름·고리, 대상이 있으면 선, 점멸은 착지점 고리 — 1.5초 동안
+const SPN = { Flash: ['점멸', '#ffe14d'], Heal: ['회복', '#5fe08a'], Barrier: ['방어막', '#ffd37a'], Ignite: ['점화', '#ff7a3d'], Exhaust: ['탈진', '#b58cff'], Cleanse: ['정화', '#7fe3ff'], Ghost: ['유체화', '#9fd0ff'] };
+const SPW = { escape_lethal: '못 빠짐', burst: '폭딜', kill_commit: '잡으러', chase: '추격', chase_finish: '마무리', runaway: '도망', hard_cc: 'CC', ally_escape_lethal: '아군 구조', escape_away: '빠짐', escape_ally: '아군 쪽', low_hp: '반피 이하' };
+function drawSpells(f) {
+  const L = V.run.spells; if (!L || !L.length) return;
+  const posOf = pl => { const e = f.es.find(q => q.kind === 0 && V.run.entPl[q.id] === pl); return e ? [mp(e.x), mp(e.y) - MID] : null; };
+  cx.textAlign = 'center';
+  for (const s of L) {
+    const d = f.tick - s.tick; if (d < 0 || d > 90) continue;
+    const al = 1 - d / 90, [nm, col] = SPN[s.s] || [s.s, '#fff'], me = posOf(s.i); if (!me) continue;
+    const c = col + Math.round(al * 255).toString(16).padStart(2, '0');
+    const Z = 1 / Math.min(V.zoom, 1.5); // 12-02: 고리·점선은 이펙트(drawSpellFx)로 바뀌어 뺐다 — 글자(주문 · 이유)만 남김
+    cx.font = 'bold ' + 15 / V.zoom + 'px "Malgun Gothic"'; cx.fillStyle = '#000' + Math.round(al * 170).toString(16).padStart(2, '0');
+    const txt = nm + (SPW[s.why] ? ' · ' + SPW[s.why] : ''); const ty = me[1] - (30 + d * 0.2) * Z; cx.fillText(txt, me[0] + Z, ty + Z); cx.fillStyle = c; cx.fillText(txt, me[0], ty);
+  }
+}
+// ── 소환사 주문 이펙트·쿨타임(12-02) ──
+// 쿨타임(초) = 계산기 spells.rs cd_s 와 같게 · 이펙트 길이(틱, 60틱 = 1초) = 효과 지속(점화 5초 · 방어막 2.5초 · 탈진 3초 · 유체화 6초)
+const SPCD = { Flash: 100, Heal: 80, Barrier: 70, Ignite: 70, Exhaust: 70, Cleanse: 70, Ghost: 70 };
+const SPDUR = { Flash: 75, Heal: 90, Barrier: 150, Ignite: 300, Exhaust: 180, Cleanse: 180, Ghost: 360 };
+// 12-02: 경기 기록에 설정(spellcfg)이 있으면 그 값 — 옛 기록은 위 기본값
+const spCd = sp => { const v = Number(V.run?.spcfg?.['cooldown.' + sp.toLowerCase()]); return v > 0 ? v : (SPCD[sp] || 70); };
+const spDur = sp => { const c = V.run?.spcfg, n = k => Number(c?.[k]); if (!c) return SPDUR[sp] || 60;
+  const s = { Ignite: n('ignite.pulses') * n('ignite.interval_s'), Barrier: n('barrier.duration_s'), Exhaust: n('exhaust.duration_s'), Ghost: n('ghost.duration_s'), Cleanse: n('cleanse.duration_s') }[sp];
+  return s > 0 ? Math.round(s * 60) : (SPDUR[sp] || 60); };
+// 그림 = assets/spellfx/manifest.json { 이름: { file, fw, fh, n, fps, loop, blend, dy } } — 없으면 임시 입자로 그린다
+const SPFX = { m: null, img: {} };
+fetch('/asset/spellfx/manifest.json?' + Date.now()).then(r => r.ok ? r.json() : null).then(m => { if (!m) return; SPFX.m = m; for (const [k, v] of Object.entries(m)) { const i = new Image(); i.src = '/asset/spellfx/' + v.file + '?' + (v.v || Date.now()); SPFX.img[k] = i; } }).catch(() => {});
+const fxHas = n => { const im = SPFX.img[n]; return !!(SPFX.m?.[n] && im && imgOk(im)); };
+// 시트 한 칸 그리기: d = 지난 틱(one-shot 은 끝 프레임에서 멈춤, loop 는 돌림)
+function fxSprite(n, d, x, y, al = 1, flip = false) {
+  if (!fxHas(n)) return false; const m = SPFX.m[n], im = SPFX.img[n], per = 60 / (m.fps || 12);
+  if (!m.loop && d >= m.n * per) return true; // 한 번 재생이 끝났으면 더 안 그린다(임시 입자로 넘어가지도 않게)
+  const k = m.loop ? Math.floor(d / per) % m.n : Math.floor(d / per);
+  cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, al)); cx.globalCompositeOperation = m.blend || 'source-over';
+  cx.translate(Math.round(x), Math.round(y + (m.dy || 0))); if (flip) cx.scale(-1, 1);
+  cx.drawImage(im, k * m.fw, 0, m.fw, m.fh, -m.fw / 2, -m.fh / 2, m.fw, m.fh); cx.restore(); return true;
+}
+const rnd = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+// 도트 입자: 정수 좌표 정사각형(게임 도트 크기와 맞게 1~2px)
+function dot(x, y, s, col, al) { if (al <= 0) return; cx.globalAlpha = Math.min(1, al); cx.fillStyle = col; cx.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s); cx.globalAlpha = 1; }
+// 반짝이(십자 모양 5칸)
+function twinkle(x, y, col, al, big) { dot(x, y, 1, '#ffffff', al); dot(x - 1, y, 1, col, al * .8); dot(x + 1, y, 1, col, al * .8); dot(x, y - 1, 1, col, al * .8); dot(x, y + 1, 1, col, al * .8); if (big) { dot(x - 2, y, 1, col, al * .4); dot(x + 2, y, 1, col, al * .4); dot(x, y - 2, 1, col, al * .4); dot(x, y + 2, 1, col, al * .4); } }
+function plBody(f, pl) { const e = f.es.find(q => q.kind === 0 && V.run.entPl[q.id] === pl && q.alive && q.hp > 0); return e ? { x: mp(e.x), y: mp(e.y) - MID, flip: !!flipOf[e.id] } : null; }
+// under = 캐릭터보다 먼저(바닥·궤적) · 아니면 캐릭터 위(씌우기)
+function drawSpellFx(f, under) {
+  const L = V.run.spells; if (!L || !L.length) return;
+  cx.save();
+  for (const s of L) {
+    const d = f.tick - s.tick, dur = spDur(s.s); if (d < 0 || d > dur) continue;
+    const fade = Math.min(1, (dur - d) / 30), seed = s.tick * 31 + s.i;
+    if (s.s === 'Flash') {
+      const a = s.from ? [mp(s.from[0]), mp(s.from[1]) - MID] : null, bw = s.at || s.to, b = bw ? [mp(bw[0]), mp(bw[1]) - MID] : null; if (!a || !b) continue;
+      if (under) {
+        // 떠난 자리: 빛이 살짝 남는다(바닥 빛 + 떠다니는 빛 입자)
+        const g = Math.max(0, 1 - d / 75); cx.globalCompositeOperation = 'lighter';
+        for (let r = 0; r < 3; r++) dot(a[0], a[1] + 12, 10 - r * 3, '#ffe9a0', g * (.10 + r * .08));
+        for (let k = 0; k < 7; k++) { const t0 = rnd(seed, k) * 20, age = d - t0; if (age < 0) continue; const ax = a[0] + (rnd(seed, k + 50) - .5) * 16, ay = a[1] + (rnd(seed, k + 90) - .5) * 14 - age * .12; twinkle(ax, ay, '#ffd84d', (1 - age / 60) * (0.6 + 0.4 * Math.sin(age * .5 + k)), k < 2); }
+        // 지나간 궤도: 빛 입자가 선을 따라 남았다 사라진다
+        const n = 12; for (let k = 0; k <= n; k++) { const t = k / n, jx = (rnd(seed, k + 200) - .5) * 5, jy = (rnd(seed, k + 300) - .5) * 5, life = 30 + rnd(seed, k + 400) * 30, age = d - t * 4; if (age < 0 || age > life) continue; const px = a[0] + (b[0] - a[0]) * t + jx, py = a[1] + (b[1] - a[1]) * t + jy - age * .08; twinkle(px, py, '#fff2b0', (1 - age / life) * .9, false); }
+        cx.globalCompositeOperation = 'source-over';
+      } else {
+        // 터지는 빛: 떠난 자리와 도착한 자리
+        if (!fxSprite('flash', d, a[0], a[1], 1)) flashBurst(a[0], a[1], d);
+        const me = plBody(f, s.i), bx = me && d < 20 ? me : { x: b[0], y: b[1] };
+        if (!fxSprite('flash', d, bx.x, bx.y, 1)) flashBurst(bx.x, bx.y, d);
+      }
+      continue;
+    }
+    // 나머지: 챔피언 몸에 씌운다(대상이 움직이면 따라간다)
+    // 회복 = 실제로 받은 선수 전부(쓴 사람 + 아군 한 명 · 기록 "to") — 옛 기록엔 "to" 가 없어 쓴 사람·기록 대상만
+    const who = s.s === 'Ignite' || s.s === 'Exhaust' ? [s.tgt] : s.s === 'Heal' ? [...new Set(s.to || [s.i, s.tgt])] : [s.i];
+    for (const pl of who) {
+      if (pl === undefined) continue; const p = plBody(f, pl); if (!p) continue;
+      if (s.s === 'Ghost') { if (under && !fxSprite('ghost', d, p.x, p.y, fade, p.flip)) ghostWisp(p, d, seed, fade); continue; }
+      if (under) continue;
+      const nm = s.s.toLowerCase();
+      // 시작 애니(있으면 먼저 한 번 · 예: 탈진 = 넓은 고리가 좁아져 기둥에 갇힘) → 끝나면 반복 그림
+      if (fxHas(nm + '_in')) { const mi = SPFX.m[nm + '_in'], inD = mi.n * 60 / (mi.fps || 12); if (d < inD) { fxSprite(nm + '_in', d, p.x, p.y, 1); continue; } }
+      if (fxSprite(nm, d, p.x, p.y, nm === 'heal' ? 1 : fade)) continue;
+      ({ Ignite: igniteFlames, Heal: healRise, Barrier: barrierDome, Exhaust: exhaustCloud, Cleanse: cleanseBurst }[s.s] || (() => {}))(p, d, seed, fade);
+    }
+  }
+  cx.restore();
+}
+// ── 임시 입자 그림(시트가 없을 때) ──
+function flashBurst(x, y, d) { if (d > 24) return; const al = 1 - d / 24, r = 2 + d * .6; cx.globalCompositeOperation = 'lighter'; dot(x, y, Math.max(1, 6 - d / 3), '#ffffff', al); for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4; twinkle(x + Math.cos(an) * r * (k % 2 ? .7 : 1), y + Math.sin(an) * r * (k % 2 ? .7 : 1), '#ffd84d', al, k % 2 === 0); } cx.globalCompositeOperation = 'source-over'; }
+function igniteFlames(p, d, seed, al) { for (let k = 0; k < 9; k++) { const ph = (d * .9 + rnd(seed, k) * 20) % 20, x = p.x + (rnd(seed, k + 9) - .5) * 16, y = p.y + 12 - ph * .9; const col = ph < 6 ? '#fff07a' : ph < 12 ? '#ff9a2e' : '#d8402a'; dot(x, y, ph < 12 ? 2 : 1, col, al * (1 - ph / 20)); } if (d % 12 < 6) dot(p.x + (rnd(seed, d >> 3) - .5) * 10, p.y - 10, 1, '#5a4a4a', al * .6); }
+function healRise(p, d, seed, al) { const t = d / 60; cx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { const x = p.x + (rnd(seed, k) - .5) * 18, y = p.y + 10 - t * 26 - rnd(seed, k + 7) * 6, a = (1 - t) * al; dot(x, y, 1, '#c8ffb0', a); dot(x - 1, y, 1, '#5fe08a', a); dot(x + 1, y, 1, '#5fe08a', a); dot(x, y - 1, 1, '#5fe08a', a); dot(x, y + 1, 1, '#5fe08a', a); } cx.globalCompositeOperation = 'source-over'; }
+function barrierDome(p, d, seed, al) { const rx = 13, ry = 17, n = 40; for (let k = 0; k < n; k++) { const an = k / n * Math.PI * 2, g = (Math.sin(an * 2 - d * .12) + 1) / 2; dot(p.x + Math.cos(an) * rx, p.y + 2 + Math.sin(an) * ry, 1, g > .8 ? '#fff6c8' : '#ffd24a', al * (.55 + .45 * g)); } }
+function exhaustCloud(p, d, seed, al) { for (let k = 0; k < 10; k++) { const x = p.x + (rnd(seed, k) - .5) * 16 + Math.sin(d * .08 + k) * 1.5, y = p.y - 18 + rnd(seed, k + 10) * 4; dot(x, y, 2, k % 3 ? '#6b4a8c' : '#3b2b4f', al * .85); } for (let k = 0; k < 4; k++) { const ph = (d * .5 + k * 7) % 28, x = p.x + (k - 1.5) * 6; dot(x, p.y - 12 + ph, 1, '#b58cff', al * (1 - ph / 28)); dot(x - 1, p.y - 13 + ph, 1, '#b58cff', al * (1 - ph / 28)); dot(x + 1, p.y - 13 + ph, 1, '#b58cff', al * (1 - ph / 28)); } }
+function cleanseBurst(p, d, seed, al) { const t = d / 45; cx.globalCompositeOperation = 'lighter'; if (d < 12) for (let y = -20; y < 12; y += 2) dot(p.x, p.y + y, 2, '#ffffff', 1 - d / 12); for (let k = 0; k < 10; k++) { const an = k / 10 * Math.PI * 2, r = 4 + t * 18; twinkle(p.x + Math.cos(an) * r, p.y + Math.sin(an) * r * .6 - t * 8, '#7fe3ff', 1 - t, k % 3 === 0); } cx.globalCompositeOperation = 'source-over'; }
+function ghostWisp(p, d, seed, al) { const dir = p.flip ? 1 : -1; cx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 8; k++) { const ph = (d * .7 + rnd(seed, k) * 24) % 24, x = p.x + dir * (4 + ph * .9), y = p.y + 4 + (rnd(seed, k + 8) - .5) * 14; dot(x, y, 1, '#bfe4ff', al * (1 - ph / 24) * .8); dot(x + dir, y, 1, '#7fb8ff', al * (1 - ph / 24) * .5); } cx.globalCompositeOperation = 'source-over'; }
+// 선수별 쿨타임(화면 고정 · 위치는 임시: 왼쪽 위 블루 · 오른쪽 위 레드)
+function drawSpellHud(f, W, H) {
+  const r = V.run, lo = r.loadout; if (!lo) return;
+  const by = r.spBy ||= (() => { const o = {}; for (const s of r.spells || []) ((o[s.i] ||= {})[s.s] ||= []).push(s.tick); return o; })();
+  const names = r.plName ||= Object.fromEntries(Object.entries(r.plEnt || {}).map(([i, l]) => [i, l.map(([e]) => r.ents[e]?.name).find(Boolean) || ''])); // 선수 → 챔피언(경기 기록에서)
+  const IC = 20, ord = SPFX.m?.icons?.order || [];
+  cx.save(); cx.font = '11px "Malgun Gothic"'; cx.textBaseline = 'middle';
+  for (const [k, raw] of Object.entries(lo)) {
+    const i = +k, list = String(raw).replace(/[\[\]\s]/g, '').split(',').filter(Boolean), red = i >= 5, row = i % 5;
+    const x0 = red ? W - 8 - 150 : 8, y0 = 8 + row * (IC + 6) + (red ? 0 : 0);
+    cx.fillStyle = '#000a'; cx.fillRect(x0, y0 - 2, 150, IC + 4);
+    cx.fillStyle = red ? '#ff6b6b' : '#5aa2ff'; cx.fillRect(red ? x0 + 147 : x0, y0 - 2, 3, IC + 4);
+    const nm = names[i] || '', label = (S.names?.[nm] || nm || '선수 ' + i).slice(0, 7);
+    cx.fillStyle = '#e8eef6'; cx.textAlign = 'left'; cx.fillText(label, x0 + 8, y0 + IC / 2);
+    list.forEach((sp, j) => {
+      const x = x0 + 150 - 8 - (list.length - j) * (IC + 4), y = y0, ts = (by[i]?.[sp] || []).filter(t => t <= f.tick), lastT = ts.length ? ts[ts.length - 1] : null;
+      const rem = lastT === null ? 0 : Math.max(0, lastT + spCd(sp) * 60 - f.tick), [knm, col] = SPN[sp] || [sp, '#ccc'];
+      const ii = ord.indexOf(sp), im = SPFX.img.icons;
+      if (ii >= 0 && im && imgOk(im)) { const m = SPFX.m.icons; cx.imageSmoothingEnabled = !!m.smooth; cx.imageSmoothingQuality = 'high'; cx.drawImage(im, ii * m.fw, 0, m.fw, m.fh, x, y, IC, IC); cx.imageSmoothingEnabled = false; } // 롤 원래 아이콘(64px)은 부드럽게 줄인다
+      else { cx.fillStyle = col; cx.fillRect(x, y, IC, IC); cx.fillStyle = '#111'; cx.textAlign = 'center'; cx.font = 'bold 11px "Malgun Gothic"'; cx.fillText(knm[0], x + IC / 2, y + IC / 2 + 1); cx.font = '11px "Malgun Gothic"'; }
+      if (rem > 0) {
+        const frac = rem / (spCd(sp) * 60); cx.fillStyle = '#000b'; cx.beginPath(); cx.moveTo(x + IC / 2, y + IC / 2); cx.arc(x + IC / 2, y + IC / 2, IC * .75, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2); cx.closePath(); cx.save(); cx.beginPath(); cx.rect(x, y, IC, IC); cx.clip(); cx.beginPath(); cx.moveTo(x + IC / 2, y + IC / 2); cx.arc(x + IC / 2, y + IC / 2, IC * .75, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2); cx.closePath(); cx.fill(); cx.restore();
+        cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.font = 'bold 10px "Malgun Gothic"'; cx.fillText(String(Math.ceil(rem / 60)), x + IC / 2, y + IC / 2 + 1); cx.font = '11px "Malgun Gothic"';
+      } else if (lastT !== null && f.tick - lastT - spCd(sp) * 60 < 30) { cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.strokeRect(x - .5, y - .5, IC + 1, IC + 1); } // 막 돌아옴
+    });
+  }
+  cx.restore();
+}
 const GROUND = /road|area|ground|cloud|field|zone|circle|knight_ult$|guardian_spirit_ult|shadowmancer_ult_end|icemage_skill2/; // 바닥에 깔리는 것은 몸보다 먼저
+// 실험실 사일러스 구경: 그림이 없어 못 그린 것을 글자로 (빨강 = 사일러스 시트에 없는 몸 동작 = 게임에서도 몸이 안 보임 · 노랑 = 실험실에 그림이 없을 뿐)
+const MISS = [];
+function drawMiss() { const seen = new Set(); cx.font = 11 / V.zoom + 'px "Malgun Gothic"'; cx.textAlign = 'center'; for (const m of MISS) { if (!m || seen.has(m[2])) continue; seen.add(m[2]); cx.lineWidth = 3 / V.zoom; cx.strokeStyle = '#000c'; cx.strokeText(m[2], m[0], m[1]); cx.fillStyle = m[3]; cx.fillText(m[2], m[0], m[1]); } }
+// 에어본(CC 0): 걸린 동안 몸을 포물선으로 띄운다(게임 화면처럼 · 높이는 눈대중 22px) · 기절(CC 1)·에어본 중엔 맞는 동작
+function ccSpans(pl, k) { const r = V.run; r.cc ||= {}; const key = pl + ':' + k; if (r.cc[key]) return r.cc[key]; const sp = []; let s = null; for (const [t, , c] of r.st[pl] || []) { const a = (c || []).some(x => x.startsWith(k + ':')); if (a && s === null) s = t; else if (!a && s !== null) { sp.push([s, t]); s = null; } } if (s !== null) sp.push([s, 1e9]); return (r.cc[key] = sp); }
+function airLift(pl, t) { if (pl === undefined) return 0; for (const [s, e] of ccSpans(pl, 0)) if (t >= s && t < e) { const d = Math.min(e - s, 120); return t - s < d ? Math.sin(Math.PI * (t - s) / d) * 22 : 0; } return 0; }
+function ccHit(pl, t) { if (pl === undefined) return false; return [0, 1].some(k => ccSpans(pl, k).some(([s, e]) => t >= s && t < e)); }
 function drawProj(f, tms, under) {
-  for (const p of f.ps) { if (GROUND.test(p.n) !== under) continue; const X = mp(p.x), Y = mp(p.y), a = art('proj', p.n); if (!(a && drawAnim(a.k, a.t, tms, X, Y - 8, false, 1, { mid: 1 }))) { cx.beginPath(); cx.fillStyle = p.team === 0 ? '#9cc7ff' : '#ffb0b0'; cx.arc(X, Y, 3, 0, 7); cx.fill(); } }
+  for (const p of f.ps) { if (GROUND.test(p.n) !== under) continue; const X = mp(p.x), Y = mp(p.y), a = art('proj', p.n); if (!(a && drawAnim(a.k, a.t, tms, X, Y - 8, false, 1, { mid: 1 }))) { if (V.run.showcase && p.n) MISS.push([X, Y + 8, '실험실 그림 없음: ' + p.n, '#ffd37a']); cx.beginPath(); cx.fillStyle = p.team === 0 ? '#9cc7ff' : '#ffb0b0'; cx.arc(X, Y, 3, 0, 7); cx.fill(); } }
 }
 function lastCast(pl, tick) { let b = null; const a = V.run.castBy ||= byPlayer(V.run.casts); const l = a[pl] || []; for (const c of l) { if (c.tick > tick) break; b = c; } return b; }
 function byPlayer(l) { const o = {}; for (const c of l) (o[c.i] ||= []).push(c); return o; }
