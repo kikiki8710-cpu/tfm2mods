@@ -40,7 +40,7 @@ pub mod draft_scene;
 pub mod dd;
 
 pub const MOD_ID: &str = "tfm2_champ_pos_lock";
-pub const VERSION: &str = "0.7.9";
+pub const VERSION: &str = "0.7.10";
 
 #[link(name = "kernel32")]
 extern "system" { fn GetModuleFileNameW(module: usize, buf: *mut u16, size: u32) -> u32; fn GetModuleHandleExW(flags: u32, addr: *const u16, h: *mut usize) -> i32; }
