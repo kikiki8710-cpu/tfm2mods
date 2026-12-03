@@ -29,6 +29,8 @@ pub struct Game {
     pub sides: [Side; 2],
     /// 각 자리가 받는 앞 경기(`View::games` 인덱스) — 연결선
     pub feeds: [Option<usize>; 2],
+    /// 각 자리가 앞 경기 **패자**를 받는가(더블 엘리미네이션 패자조) — 겹치는 패자 선을 빼는 데 쓴다
+    pub from_loser: [bool; 2],
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -77,17 +79,38 @@ pub fn layout(view: &View) -> Layout {
     let pitch = LABEL_H + box_h + 10;
     let mut boxes = vec![(0, 0); view.games.len()];
     let mut centre = vec![None::<i32>; view.games.len()];
+    // 더블 엘리미네이션은 승자조를 위, 패자조를 아래 띠에 둔다(열마다 승자조·패자조가 섞여 선이 엇갈리던 것 — 1호기 12-03 사진 03·04).
+    // 패자를 받는 경기와 그 뒤를 잇는 경기 = 패자조, 양쪽에서 받는 경기(그랜드 파이널) = 가운데. 패자조가 없으면 전체가 한 띠.
+    let band = bands(view);
+    let count_in = |b: Band| {
+        view.columns.iter().map(|c| c.games.iter().filter(|&&g| band[g] == b).count()).max().unwrap_or(0) as i32
+    };
+    let (upper_n, lower_n) = (count_in(Band::Upper) + count_in(Band::Join), count_in(Band::Lower));
+    let split = if lower_n == 0 { DATA_H } else { DATA_H * upper_n.max(1) / (upper_n.max(1) + lower_n) };
     for (c, column) in view.columns.iter().enumerate() {
-        let count = column.games.len() as i32;
-        // 앞 경기에서 넘어오는 칸은 넘겨주는 칸들의 가운데에, 나머지는 열 안에 고르게
+        // 앞 경기 승자를 받는 칸은 넘겨주는 칸들의 가운데에, 나머지는 자기 띠 안에 고르게(패자 자리는 위치를 끌지 않는다)
+        let fed = |g: usize| -> Vec<i32> {
+            let game = &view.games[g];
+            (0..2).filter(|&s| !game.from_loser[s]).filter_map(|s| game.feeds[s]).filter_map(|f| centre.get(f).copied().flatten()).collect()
+        };
+        let mut loose: Vec<(i32, usize)> = column.games.iter().filter(|&&g| fed(g).is_empty()).map(|&g| {
+            let order = view.games[g].feeds.iter().flatten().filter_map(|&f| centre.get(f).copied().flatten()).min().unwrap_or(0);
+            (order, g)
+        }).collect();
+        loose.sort();
         let mut wanted: Vec<(i32, usize)> = column
             .games
             .iter()
-            .enumerate()
-            .map(|(k, &g)| {
-                let even = DATA_H * (2 * k as i32 + 1) / (2 * count.max(1));
-                let fed: Vec<i32> = view.games[g].feeds.iter().flatten().filter_map(|&f| centre[f]).collect();
-                let want = if fed.is_empty() { even } else { fed.iter().sum::<i32>() / fed.len() as i32 };
+            .map(|&g| {
+                let feeders = fed(g);
+                let want = if feeders.is_empty() {
+                    let (lo, hi) = if band[g] == Band::Lower { (split, DATA_H) } else { (0, split) };
+                    let same: Vec<usize> = loose.iter().map(|l| l.1).filter(|&h| (band[h] == Band::Lower) == (band[g] == Band::Lower)).collect();
+                    let k = same.iter().position(|&h| h == g).unwrap_or(0) as i32;
+                    lo + (hi - lo) * (2 * k + 1) / (2 * same.len().max(1) as i32)
+                } else {
+                    feeders.iter().sum::<i32>() / feeders.len() as i32
+                };
                 (want, g)
             })
             .collect();
@@ -107,6 +130,7 @@ pub fn layout(view: &View) -> Layout {
             tops.iter_mut().for_each(|t| *t -= lift);
             if floor - 10 - lift > DATA_H {
                 // 그래도 넘치면 고르게
+                let count = column.games.len() as i32;
                 tops = (0..count).map(|k| k * DATA_H / count.max(1)).collect();
             }
         }
@@ -116,6 +140,33 @@ pub fn layout(view: &View) -> Layout {
         }
     }
     Layout { box_w, box_h, column_x, boxes }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Band {
+    Upper,
+    Lower,
+    Join,
+}
+
+/// 경기마다 승자조(위)·패자조(아래)·합류(가운데). 앞 경기를 뒤 인덱스가 받는 순서(시간순)라 한 번 훑으면 된다.
+fn bands(view: &View) -> Vec<Band> {
+    let mut band = vec![Band::Upper; view.games.len()];
+    for (g, game) in view.games.iter().enumerate() {
+        if game.from_loser.iter().any(|&l| l) {
+            band[g] = Band::Lower;
+            continue;
+        }
+        let from: Vec<Band> = game.feeds.iter().flatten().filter(|&&f| f < g).map(|&f| band[f]).collect();
+        let lower = from.iter().any(|&b| b == Band::Lower);
+        let upper = from.iter().any(|&b| b != Band::Lower);
+        band[g] = match (upper, lower) {
+            (true, true) => Band::Join,
+            (false, true) => Band::Lower,
+            _ => Band::Upper,
+        };
+    }
+    band
 }
 
 // ───────────── 클라이언트 그리기 ─────────────
@@ -194,8 +245,166 @@ fn label(id: &str, x: i32, y: i32, w: i32, h: i32, size: i32, color: &str, align
     )
 }
 
-fn line(id: &str, x: i32, y: i32, w: i32, h: i32) -> String {
-    format!("#{id}:image {{ source:\"asset/base/sprite/white\"; ignore_event:true; x:{x}px; y:{y}px; width:{w}px; height:{h}px; color:{LINE}; }}\n")
+fn line(id: &str, seg: &Segment) -> String {
+    let color = if seg.won { WIN } else { LINE };
+    format!(
+        "#{id}:image {{ source:\"asset/base/sprite/white\"; ignore_event:true; x:{}px; y:{}px; width:{}px; height:{}px; color:{color}; }}\n",
+        seg.x, seg.y, seg.w, seg.h
+    )
+}
+
+/// 연결선 한 토막(1px 가로 또는 세로 막대). won = 끝난 경기 승자가 지나는 길(초록).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Segment {
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+    pub won: bool,
+}
+
+fn hseg(x1: i32, x2: i32, y: i32, won: bool) -> Segment {
+    Segment { x: x1.min(x2), y, w: (x2 - x1).abs() + 1, h: 1, won }
+}
+
+fn vseg(x: i32, y1: i32, y2: i32, won: bool) -> Segment {
+    Segment { x, y: y1.min(y2), w: 1, h: (y2 - y1).abs() + 1, won }
+}
+
+/// 연결선 경로 — 게임 기본 대진표(순위 화면 리그 플레이오프, 1호기·메인 PC 사진)를 따른다:
+/// ① 보내는 칸의 두 팀 줄에서 짧은 선이 나와 「]」로 모이고 ② 가운데에서 가로로 나가 ③ **받는 칸 바로 앞 틈**에서 세로로 꺾어
+/// ④ 받는 자리 줄로 들어간다. 끝난 경기는 승자 줄부터 다음 칸까지 초록.
+/// 더블 엘리미네이션 패자 선은 바로 다음 열로 갈 때만, 그 경기 승자가 같은 열로 가지 않을 때만, 다른 칸에서 나온 선과
+/// 엇갈리지 않을 때만 그린다(승자·패자가 같은 다음 열 두 칸으로 갈라지면 한 틈의 세로줄을 같이 써서 어디로 가는지 못 읽는다 — 1호기 12-03 사진 02·03).
+/// 그리지 않은 자리는 칸 글자(「N경기 패자」)가 알려 준다. 여러 열을 건너는 선은 사이 열 칸을 피해 지나가고, 가능하면 다른 선과 덜 엇갈리는 높이로 간다.
+pub fn segments(view: &View, l: &Layout) -> Vec<Segment> {
+    let mut column_of = vec![usize::MAX; view.games.len()];
+    for (c, column) in view.columns.iter().enumerate() {
+        for &g in &column.games {
+            if g < column_of.len() {
+                column_of[g] = c;
+            }
+        }
+    }
+    let gap = |c: usize| -> i32 {
+        match (l.column_x.get(c), l.column_x.get(c + 1)) {
+            (Some(&a), Some(&b)) => (b - a - l.box_w).max(6),
+            _ => 24,
+        }
+    };
+    let row_y = |g: usize, side: usize| l.boxes[g].1 + l.box_h / 4 + side as i32 * (l.box_h / 2);
+    let centre = |g: usize| l.boxes[g].1 + l.box_h / 2;
+    // (보내는 경기, 받는 경기, 받는 자리, 패자 선인가)
+    let mut links: Vec<(usize, usize, usize, bool)> = vec![];
+    for (g, game) in view.games.iter().enumerate() {
+        for side in 0..2 {
+            let Some(f) = game.feeds[side] else { continue };
+            if f >= view.games.len() || column_of[f] == usize::MAX || column_of[g] == usize::MAX || column_of[f] >= column_of[g] {
+                continue;
+            }
+            links.push((f, g, side, game.from_loser[side]));
+        }
+    }
+    // ②~④ 경로 한 줄의 토막들(가로 높이 yr 를 고르면 정해진다)
+    let route = |f: usize, g: usize, side: usize, yr: i32, won: bool| -> Vec<Segment> {
+        let xe = l.boxes[f].0 + l.box_w + gap(column_of[f]) / 3;
+        let tx = l.boxes[g].0;
+        let xb = tx - gap(column_of[g] - 1) / 3;
+        let (ys, yt) = (centre(f), row_y(g, side));
+        let mut v = vec![];
+        if yr != ys {
+            v.push(vseg(xe, ys, yr, won));
+        }
+        v.push(hseg(xe, xb, yr, won));
+        if yr != yt {
+            v.push(vseg(xb, yr, yt, won));
+        }
+        v.push(hseg(xb, tx, yt, won));
+        v
+    };
+    // 가로 높이 후보: 보내는 칸 높이 → 받는 자리 높이 → 사이 열 칸들 위 → 아래 (사이 열 칸·라벨을 가로지르지 않는 것만)
+    let heights = |f: usize, g: usize, side: usize| -> Vec<i32> {
+        let (cf, cg) = (column_of[f], column_of[g]);
+        let blockers: Vec<(i32, i32)> = (0..view.games.len())
+            .filter(|&h| column_of[h] > cf && column_of[h] < cg && column_of[h] != usize::MAX)
+            .map(|h| (l.boxes[h].1 - LABEL_H - 3, l.boxes[h].1 + l.box_h + 3))
+            .collect();
+        let clear = |y: i32| y >= 0 && y <= DATA_H && blockers.iter().all(|&(top, bottom)| y < top || y > bottom);
+        let above = blockers.iter().map(|b| b.0).min().map(|t| t - 6);
+        let below = blockers.iter().map(|b| b.1).max().map(|b| b + 6);
+        let mut c: Vec<i32> = [Some(centre(f)), Some(row_y(g, side)), above, below].into_iter().flatten().filter(|&y| clear(y)).collect();
+        if c.is_empty() {
+            c.push(centre(f));
+        }
+        c
+    };
+    let touches = |a: &Segment, b: &Segment| {
+        a.x <= b.x + b.w - 1 && b.x <= a.x + a.w - 1 && a.y <= b.y + b.h - 1 && b.y <= a.y + a.h - 1
+    };
+    // 다른 칸에서 나온 선과 닿는 횟수(같은 칸에서 나온 선끼리는 출구를 같이 쓰니 셈하지 않는다)
+    let crossings = |placed: &[(usize, Segment)], f: usize, segs: &[Segment]| {
+        segs.iter().map(|s| placed.iter().filter(|(pf, p)| *pf != f && touches(s, p)).count()).sum::<usize>()
+    };
+    let mut placed: Vec<(usize, Segment)> = vec![];
+    let mut drawn: Vec<(usize, usize, usize, bool)> = vec![];
+    // 승자 선은 전부 — 높이 후보 중 덜 엇갈리는 것
+    for &(f, g, side, loser) in links.iter().filter(|d| !d.3) {
+        let won = view.games[f].sides.iter().any(|s| s.won);
+        let best = heights(f, g, side)
+            .into_iter()
+            .map(|y| route(f, g, side, y, won))
+            .min_by_key(|segs| crossings(&placed, f, segs))
+            .unwrap_or_default();
+        placed.extend(best.into_iter().map(|s| (f, s)));
+        drawn.push((f, g, side, loser));
+    }
+    // 패자 선은 바로 다음 열이고, 그 경기 승자가 같은 열로 가지 않고, 다른 선과 엇갈리지 않을 때만.
+    // 한 칸이 받는 패자 선은 다 그리거나 다 빼거나(한 자리만 선이 있으면 짝이 안 맞아 보인다 — 미리보기 MSI 6경기).
+    let mut targets: Vec<usize> = links.iter().filter(|d| d.3).map(|d| d.1).collect();
+    targets.dedup();
+    for g in targets {
+        let mut trial = placed.clone();
+        let mut add = vec![];
+        let mut ok = true;
+        // 패자를 받는 자리 전부(같은 열 안이라 선이 없는 자리도 포함)
+        for side in (0..2).filter(|&s| view.games[g].from_loser[s] && view.games[g].feeds[s].is_some()) {
+            let Some(&(f, _, _, loser)) = links.iter().find(|d| d.1 == g && d.2 == side) else { ok = false; break };
+            let next = column_of[g] == column_of[f] + 1;
+            let winner_same_column = links.iter().any(|&(f2, g2, _, l2)| f2 == f && !l2 && column_of[g2] == column_of[g]);
+            let clean = (next && !winner_same_column)
+                .then(|| heights(f, g, side).into_iter().map(|y| route(f, g, side, y, false)).find(|segs| crossings(&trial, f, segs) == 0))
+                .flatten();
+            let Some(segs) = clean else { ok = false; break };
+            trial.extend(segs.into_iter().map(|s| (f, s)));
+            add.push((f, g, side, loser));
+        }
+        if ok {
+            placed = trial;
+            drawn.extend(add);
+        }
+    }
+    let mut out: Vec<Segment> = placed.into_iter().map(|(_, s)| s).collect();
+    // ① 「]」 출구 — 선이 하나라도 나가는 칸마다 한 번
+    let mut sources: Vec<usize> = drawn.iter().map(|d| d.0).collect();
+    sources.sort_unstable();
+    sources.dedup();
+    for &f in &sources {
+        let x1 = l.boxes[f].0 + l.box_w;
+        let xe = x1 + gap(column_of[f]) / 3;
+        let c = centre(f);
+        // 승자 선이 실제로 나갈 때만 승자 줄 출구를 초록으로(패자 선만 나가는 칸은 회색)
+        let winner_out = drawn.iter().any(|d| d.0 == f && !d.3);
+        let winner = view.games[f].sides.iter().position(|s| s.won).filter(|_| winner_out);
+        for side in 0..2 {
+            let y = row_y(f, side);
+            let won = winner == Some(side);
+            out.push(hseg(x1, xe, y, won));
+            out.push(vseg(xe, y, c, won));
+        }
+    }
+    // 초록이 회색 위에 그려지도록 뒤로
+    out.sort_by_key(|s| s.won);
+    out
 }
 
 fn source(view: &View, l: &Layout) -> String {
@@ -214,24 +423,8 @@ fn source(view: &View, l: &Layout) -> String {
     }
     s += &format!("#data:empty {{ y:{HEADER_H}px; width:{AREA_W}px; height:{DATA_H}px;\n");
     // 연결선(칸 아래에 깔리도록 먼저)
-    let mut k = 0;
-    for (g, game) in view.games.iter().enumerate() {
-        let (tx, ty) = l.boxes[g];
-        for (side, feed) in game.feeds.iter().enumerate() {
-            let Some(f) = *feed else { continue };
-            let (fx, fy) = l.boxes[f];
-            if fx >= tx {
-                continue;
-            }
-            let x1 = fx + l.box_w;
-            let y1 = fy + l.box_h / 2;
-            let y2 = ty + l.box_h / 4 + side as i32 * (l.box_h / 2);
-            let xm = x1 + (tx - x1) / 2;
-            s += &line(&format!("l{k}a"), x1, y1, xm - x1 + 1, 1);
-            s += &line(&format!("l{k}b"), xm, y1.min(y2), 1, (y1 - y2).abs() + 1);
-            s += &line(&format!("l{k}c"), xm, y2, tx - xm, 1);
-            k += 1;
-        }
+    for (k, seg) in segments(view, l).iter().enumerate() {
+        s += &line(&format!("l{k}"), seg);
     }
     let row = l.box_h / 2;
     // 좁은 칸(열이 많을 때)은 로고를 빼고 글자를 줄여 팀 이름이 한 줄에 들어가게 한다(MSI 8팀 더블 = 8열 → 칸 176px · 1차 인게임에서 이름이 두 줄로 꺾임)
@@ -389,7 +582,7 @@ mod tests {
     }
 
     fn game(feeds: [Option<usize>; 2]) -> Game {
-        Game { label: String::new(), sides: [side(Some(1)), side(Some(2))], feeds }
+        Game { label: String::new(), sides: [side(Some(1)), side(Some(2))], feeds, from_loser: [false; 2] }
     }
 
     #[test]

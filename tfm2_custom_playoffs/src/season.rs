@@ -875,13 +875,17 @@ fn bracket_view(
             }),
             None => [None, None],
         };
+        let from_loser = match fixture {
+            Some(f) => f.slots.map(|slot| matches!(slot, Slot::Loser(_))),
+            None => [false, false],
+        };
         let n = index + 1;
         let label = if index == final_index && fixture.is_some() {
             crate::lang::l("결승전", "Final").to_string()
         } else {
             crate::tr!("{n}경기", "Match {n}")
         };
-        games.push(Cell { label, sides, feeds });
+        games.push(Cell { label, sides, feeds, from_loser });
     }
     let stage = match &plan.format {
         Format::Swiss { .. } => crate::lang::l("스위스", "Swiss"),
@@ -1269,6 +1273,86 @@ mod tests {
         assert!(view.games[first_knockout].sides[0].caption.ends_with("번 시드"), "{:?}", view.games[first_knockout].sides[0]);
         let l = crate::bracket::layout(&view);
         assert!(l.boxes.iter().all(|&(x, y)| x >= 0 && y >= 0 && y + l.box_h <= crate::bracket::DATA_H));
+    }
+
+    /// 연결선이 다른 경기 칸(라벨 포함)을 가로지르지 않고, 승자·패자가 같은 다음 열로 갈라지는 패자 선은 빠지는가
+    #[test]
+    fn bracket_lines_avoid_boxes_and_drop_overlapping_loser_lines() {
+        crate::lang::set_ko(true);
+        for preset in [Preset::Knockout6, Preset::LckCup, Preset::Lck2025, Preset::Msi, Preset::Swiss8, Preset::Group8] {
+            let (mut records, plan) = simulated(preset.format());
+            for played in [false, true] {
+                if played {
+                    play_out(&mut records, &plan);
+                }
+                let mut view = None;
+                records.context(|ctx| view = Some(bracket_view(ctx, &plan, None).unwrap()));
+                let view = view.unwrap();
+                let l = crate::bracket::layout(&view);
+                let segs = crate::bracket::segments(&view, &l);
+                for s in &segs {
+                    assert!(s.w == 1 || s.h == 1, "{s:?}");
+                    for (g, &(bx, by)) in l.boxes.iter().enumerate() {
+                        let (top, bottom) = (by - 22, by + l.box_h);
+                        let cross_x = s.x < bx + l.box_w && s.x + s.w - 1 > bx;
+                        let cross_y = s.y < bottom && s.y + s.h - 1 > top;
+                        assert!(!(cross_x && cross_y), "{} 선 {s:?} 이 {}경기 칸을 가로지름", preset.label(), g + 1);
+                    }
+                }
+                // 끝난 판이면 초록 선이 있다
+                assert_eq!(played, segs.iter().any(|s| s.won), "{}", preset.label());
+                let enters = |g: usize, side: usize| {
+                    let (tx, ty) = l.boxes[g];
+                    let y = ty + l.box_h / 4 + side as i32 * (l.box_h / 2);
+                    segs.iter().any(|s| s.h == 1 && s.y == y && s.x + s.w - 1 == tx)
+                };
+                if matches!(preset, Preset::LckCup) && !played {
+                    // 3·4경기 패자전은 선 없이 글자만, 5경기 패자 → 7경기는 선(승자는 결승으로 다른 열)
+                    let losers = view.games.iter().position(|g| g.sides[0].caption == "3경기 패자").unwrap();
+                    assert!(!enters(losers, 0) && !enters(losers, 1));
+                    let drop = view.games.iter().position(|g| g.sides[0].caption == "5경기 패자").unwrap();
+                    assert!(enters(drop, 0) && enters(drop, 1));
+                }
+            }
+        }
+    }
+
+    /// 눈으로 볼 미리보기: `CPO_SVG_DIR=<폴더> cargo test bracket_svg -- --ignored` → 프리셋별 SVG
+    #[test]
+    #[ignore]
+    fn bracket_svg() {
+        crate::lang::set_ko(true);
+        let dir = std::env::var("CPO_SVG_DIR").expect("CPO_SVG_DIR");
+        for preset in [Preset::LckCup, Preset::Lck2025, Preset::Msi, Preset::Swiss8, Preset::Group8, Preset::Knockout6] {
+            for played in [false, true] {
+                let (mut records, plan) = simulated(preset.format());
+                if played {
+                    play_out(&mut records, &plan);
+                }
+                let mut view = None;
+                records.context(|ctx| view = Some(bracket_view(ctx, &plan, None).unwrap()));
+                let view = view.unwrap();
+                let l = crate::bracket::layout(&view);
+                let mut svg = format!("<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='880' style='background:#161721'>\n");
+                for s in crate::bracket::segments(&view, &l) {
+                    let c = if s.won { "#3ed2b6" } else { "#8890a0" };
+                    svg += &format!("<rect x='{}' y='{}' width='{}' height='{}' fill='{c}'/>\n", s.x, s.y + 10, s.w, s.h);
+                }
+                for (g, &(x, y)) in l.boxes.iter().enumerate() {
+                    svg += &format!("<rect x='{x}' y='{}' width='{}' height='{}' rx='8' fill='#1d1f2c'/>\n", y + 10, l.box_w, l.box_h);
+                    svg += &format!("<text x='{x}' y='{}' fill='#e8e8e8' font-size='14'>{}</text>\n", y + 4, view.games[g].label);
+                    for t in 0..2 {
+                        let side = &view.games[g].sides[t];
+                        let text = if side.team.is_some() { format!("팀{} {}", side.team.unwrap() % 100, side.score.map_or("-".into(), |n| n.to_string())) } else { side.caption.clone() };
+                        let fill = if side.won { "#3ed2b6" } else { "#c8c8c8" };
+                        svg += &format!("<text x='{}' y='{}' fill='{fill}' font-size='14'>{text}</text>\n", x + 10, y + 10 + l.box_h / 4 + t as i32 * l.box_h / 2 + 5);
+                    }
+                }
+                svg += "</svg>\n";
+                let name = format!("{}_{}.svg", preset.label().replace(['/', ' '], "_"), if played { "played" } else { "fresh" });
+                std::fs::write(std::path::Path::new(&dir).join(name), svg).unwrap();
+            }
+        }
     }
 
     #[test]
