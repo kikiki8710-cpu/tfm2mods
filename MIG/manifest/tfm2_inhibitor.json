@@ -529,6 +529,20 @@
    "method": "repin plan → 후보 진입 16B 를 소스 PRO_MINIMAP(push×8 + 48 81 ec 58) 과 대조 · 꼬리(sub rsp imm) 바뀌면 timer.rs PRO_MINIMAP·lib.rs install_one 꼬리 4B 함께 갱신 · 앵커 = 문자열 \"asset/base/aseprite_resources/ingame/minimap_icons\"·\"asset/base/setting/game_setting\" 를 쓰는 거대 함수(0x23a18c0~0x23a78fb)",
    "note": "v0.2.0 부활 타이머: 바닐라 미니맵 렌더 덩어리 src_gv_view_game_L2210 진입 훅(읽기만). fn(rcx=sret Vec<0xE8>, rdx=GameView, r8=GV+0x320, r9=뷰 옵션 *(GV+0x3E0)+0x18, [rsp+28]=Assets, [rsp+30]/[rsp+38]=측정 ctx/vtbl, [rsp+40]=u8) → rcx. 12B 재배치·복귀 0x23a18cc. 콜사이트 11곳(9e8550 8곳·d86680·df30c0 2곳) = 진입부가 점유됐을 때의 대안. RE = REPORT\\tfm2_inhibitor\\RE\\2026-12-02_미니맵렌더-23a18c0-훅사양.md",
    "curated": true
+  },
+  {
+   "name": "RVA_MINION_RANGE_GATE",
+   "value": "0x1b62517",
+   "ver": "0.8.0b",
+   "kind": "PATCH_SITE",
+   "locs": [
+    "src/game.rs:19"
+   ],
+   "sect": ".text",
+   "bytes": "48b90140787d010000004939ca0f83",
+   "method": "15B 시그(mov rcx,imm64=80000^2+1 · cmp r10,rcx · jae) exe 전역 유일검색(0.8.0b 1히트) → 못 찾으면 Minion::run_action(0.8.0b 0x1b61ab0) 안 같은 imm 을 ghidra-re",
+   "note": "v0.2.2 모르가드 대포: run_action 의 「대상 중심거리 ≤ 80000 이어야 사거리 판정」 관문 · 모드가 +2 의 imm64 만 (80000+가산+반지름 가산)^2+1 로 바꾼다 · 런타임 가드 = GATE_ORIG 15B 불일치면 건너뜀(status 'SKIP') · 근거 REPORT RE 2026-12-04 §5",
+   "curated": true
   }
  ]
 }

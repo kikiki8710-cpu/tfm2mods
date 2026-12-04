@@ -160,6 +160,12 @@ def build_cannon():
                 c.paste(im, (0, 0))
                 frames.append(c)
                 order.append((team, anim, i))
+                # 모르가드판(12-04 · 36x30 · 기준점 (18,29) · 분홍 외곽선) — 접지점을 일반판과 맞춤: (30+11)/2 + 9.5 ≈ 30
+                im = Image.open(os.path.join(A, f"cannon_{team}_morgard_{anim}_{i}.png")).convert("RGBA")
+                c = Image.new("RGBA", (im.width, im.height + PAD_BOTTOM_CANNON + 2), (0, 0, 0, 0))
+                c.paste(im, (0, 0))
+                frames.append(c)
+                order.append((team, "morgard_" + anim, i))
         for i in range(3):  # 포탄 9x9 — 바닐라 {team}_projectile 과 같은 크기(투사체가 이 시트를 쓸 때만 보인다)
             frames.append(Image.open(os.path.join(A, f"cannon_{team}_projectile_{i}.png")).convert("RGBA"))
             order.append((team, "projectile", i))
@@ -168,11 +174,10 @@ def build_cannon():
     replaced = []
     for team in ["blue", "red"]:
         for anim, n, dur in plan:
-            fr = [{"duration": dur, "data": rmap[(team, anim, i)]} for i in range(n)]
-            for name in (f"range_{team}_{anim}", f"range_{team}_morgard_{anim}"):
+            for name, key in ((f"range_{team}_{anim}", anim), (f"range_{team}_morgard_{anim}", "morgard_" + anim)):
                 if name not in fa["anims"]:
                     raise SystemExit("바닐라 minion fanim 에 없는 애니: " + name)
-                fa["anims"][name] = {"frames": fr}
+                fa["anims"][name] = {"frames": [{"duration": dur, "data": rmap[(team, key, i)]} for i in range(n)]}
                 replaced.append(name)
         name = f"{team}_projectile"
         old = fa["anims"][name]["frames"]

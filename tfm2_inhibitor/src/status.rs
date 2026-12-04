@@ -274,6 +274,15 @@ pub fn render(frame: u64) -> String {
     s.push_str(&format!("cannon minions: on={} spawned={} every={}/{}/{} waves (from min {}/{})\n",
         c.cannon_minion as u8, crate::inhib::N_CANNON.load(r), c.cannon_every[0], c.cannon_every[1], c.cannon_every[2],
         c.cannon_mid_ticks / 3600, c.cannon_late_ticks / 3600));
+    {
+        use crate::inhib::*;
+        let gs = match GATE_STATE.load(r) { 1 => "patched", 2 => "SKIP (bytes differ)", 3 => "off", 4 => "FAIL (write)", _ => "not tried" };
+        let tr = TOWER_RADIUS.load(r);
+        s.push_str(&format!("morgard cannon: extra_range={} on={} off={} | attack gate: {} {}->{} | tower radius={} cast_tag={}\n",
+            c.cannon_morgard_range, N_MORGARD_ON.load(r), N_MORGARD_OFF.load(r), gs, crate::game::GATE_VANILLA, GATE_VALUE.load(r),
+            if tr == u64::MAX { "?".to_string() } else { tr.to_string() },
+            if TOWER_CAST_TAG.load(r) == u64::MAX { "?".to_string() } else { TOWER_CAST_TAG.load(r).to_string() }));
+    }
     s.push_str(&format!("art: inhibitor={} super_minion={} cannon_minion={}\n", crate::view::art_inhib(), crate::view::art_super(), crate::view::art_cannon()));
     s.push_str(&format!("respawn timer: {}\n", crate::timer::stats()));
     s.push_str("\n[loaded code mods]\n");

@@ -45,6 +45,8 @@ pub struct Cfg {
     pub cannon_every: [u32; 3],  // 몇 웨이브마다(초반·중반·후반) — 롤 = 3·2·1
     pub cannon_mid_ticks: u64,   // 중반 시작(롤 15분)
     pub cannon_late_ticks: u64,  // 후반 시작(롤 25분)
+    // v0.2.2 모르가드 대포 — 모르가드(epic_minion_buff)를 받은 동안 사거리 가산(포탑 75000 보다 멀리). 0 = 끔
+    pub cannon_morgard_range: u64,
 }
 impl Default for Cfg {
     fn default() -> Self {
@@ -52,7 +54,8 @@ impl Default for Cfg {
               super_minion: true, super_attack_mult: 150, super_hp_mult: 300, super_defence: 40, super_mr: 40, super_radius_mult: 30,
               super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false, respawn_timer: true,
               cannon_minion: true, cannon_attack_mult: 80, cannon_hp_mult: 200, cannon_defence: 20, cannon_mr: 20, cannon_radius_mult: 20,
-              cannon_every: [3, 2, 1], cannon_mid_ticks: 15 * 3600, cannon_late_ticks: 25 * 3600 }
+              cannon_every: [3, 2, 1], cannon_mid_ticks: 15 * 3600, cannon_late_ticks: 25 * 3600,
+              cannon_morgard_range: 50000 }
     }
 }
 /// 설정은 init 에서 한 번 정한다(매 틱·포탑마다 읽으므로 잠금 없이).
@@ -70,6 +73,12 @@ pub static N_LOCKW: AtomicU64 = AtomicU64::new(0);
 pub static N_ERR: AtomicU64 = AtomicU64::new(0);
 pub static N_ADOPT: AtomicU64 = AtomicU64::new(0);
 pub static N_TICKS: AtomicU64 = AtomicU64::new(0);
+pub static N_MORGARD_ON: AtomicU64 = AtomicU64::new(0);  // 대포 사거리 가산을 켠 횟수
+pub static N_MORGARD_OFF: AtomicU64 = AtomicU64::new(0);
+pub static GATE_STATE: AtomicU64 = AtomicU64::new(0);    // 0 안 함 · 1 패치됨 · 2 원본 바이트 다름(건너뜀) · 3 꺼짐(cfg) · 4 쓰기 실패
+pub static GATE_VALUE: AtomicU64 = AtomicU64::new(0);    // 패치한 관문 거리
+pub static TOWER_RADIUS: AtomicU64 = AtomicU64::new(u64::MAX); // 실측(포탑 +0x708) — 관문값 검증용 · MAX = 아직 못 봄
+pub static TOWER_CAST_TAG: AtomicU64 = AtomicU64::new(u64::MAX);
 
 // ── 게임 함수 주소(설치 시 채움) ───────────────────────────────────────────
 pub static FN_CLONE: AtomicUsize = AtomicUsize::new(0);
@@ -303,6 +312,84 @@ pub unsafe fn pre_tick(w: usize, ctx: usize) {
 }
 pub unsafe fn post_tick(w: usize, ctx: usize) {
     if cfg().fast_path { post_tick_fast(w, ctx) } else { post_tick_slow(w, ctx) }
+    morgard_tick(w);
+}
+
+// ── v0.2.2 모르가드 대포 ─────────────────────────────────────────────────
+/// 관문 거리: 바닐라 80000 은 원거리 미니언(35000 + 자기 반지름 10000 + 대상 반지름)에 대상 반지름 35000 까지 여유를 준다.
+/// 대포는 사거리 가산 + 커진 반지름만큼 늘려 같은 여유를 유지한다(대상 반지름이 그보다 큰 경우만 바닐라와 달라짐).
+pub fn gate_for(c: &Cfg) -> u64 {
+    let extra = (10000i64 * c.cannon_radius_mult.max(0) as i64 / 100) as u64;
+    GATE_VANILLA + c.cannon_morgard_range + extra
+}
+pub fn morgard_on(c: &Cfg) -> bool { c.enabled && c.cannon_minion && c.cannon_morgard_range != 0 }
+
+/// 설치 때 1회: run_action 의 80000 관문 imm64 를 바꾼다. 원본 바이트가 다르면(패치·다른 모드) 손대지 않는다.
+pub unsafe fn patch_range_gate(c: &Cfg) {
+    if !morgard_on(c) { GATE_STATE.store(3, Ordering::Relaxed); return; }
+    let a = crate::hook::exe_base() + RVA_MINION_RANGE_GATE;
+    let mut cur = [0u8; 15];
+    if !rd_bytes(a, &mut cur) || cur != GATE_ORIG {
+        GATE_STATE.store(2, Ordering::Relaxed);
+        crate::log(&format!("GATE SKIP: bytes {:02x?}", cur));
+        return;
+    }
+    let g = gate_for(c);
+    let v = g.saturating_mul(g).saturating_add(1);
+    if crate::hook::patch_code(a + 2, &v.to_le_bytes()) {
+        GATE_VALUE.store(g, Ordering::Relaxed);
+        GATE_STATE.store(1, Ordering::Relaxed);
+        crate::log(&format!("GATE OK: {} -> {}", GATE_VANILLA, g));
+    } else { GATE_STATE.store(4, Ordering::Relaxed); }
+}
+
+unsafe fn name_is(it: usize, name: &[u8]) -> bool {
+    if rd_u32(it + B_NAME_LEN) != Some(name.len() as u32) { return false; }
+    let mut b = [0u8; 32];
+    let n = name.len().min(32);
+    rd_bytes(it + B_NAME, &mut b[..n]) && &b[..n] == name
+}
+
+/// MOBATICK 뒤(5틱마다): 대포 미니언의 버프 목록을 보고 모르가드(epic_minion_buff)가 있으면 우리 대포 버프 항목의 사거리를
+/// cannon_morgard_range 로, 없으면 0 으로 맞춘다. 합산값(+0x4A8)도 같은 차이만큼 고쳐 「다음 합산이 낼 값」과 늘 같게 한다
+/// → 게임이 언제 다시 합산하든 결과가 같다(버프를 새로 붙이거나 떼지 않으니 버프가 쌓이지 않는다).
+unsafe fn morgard_tick(w: usize) {
+    let c = cfg();
+    if !morgard_on(&c) || !ptr_ok(w) { return; }
+    let Some(tick) = rd_u64(w + W_TICK) else { return };
+    if tick % 5 != 0 { return; }
+    if !with_state(w, |s| s.managed) { return; }
+    let Some((dp, dn)) = dense(w) else { return };
+    let probe = TOWER_RADIUS.load(Ordering::Relaxed) == u64::MAX;
+    for i in 0..dn {
+        let e = dp + i * ENT_STRIDE;
+        let Some(kind) = rd_u32(e + E_KIND) else { return };
+        if probe && kind == KIND_TOWER && TOWER_RADIUS.load(Ordering::Relaxed) == u64::MAX {
+            if let (Some(r), Some(t)) = (rd_u64(e + E_RADIUS), rd_u32(e + E_ATK_CAST_TAG)) {
+                TOWER_RADIUS.store(r, Ordering::Relaxed);
+                TOWER_CAST_TAG.store(t as u64, Ordering::Relaxed);
+                crate::log(&format!("tower radius={} cast_tag={} (gate {})", r, t, GATE_VALUE.load(Ordering::Relaxed)));
+            }
+        }
+        if kind != KIND_MINION || rd_u8(e + E_MN_IS_RANGE).unwrap_or(0) == 0 { continue; }
+        let (Some(bp), Some(bl)) = (rd_u64(e + E_BUF_PTR), rd_u64(e + E_BUF_LEN)) else { continue };
+        if bl == 0 || bl > 64 || !ptr_ok(bp as usize) { continue; }
+        let (mut mine, mut epic) = (0usize, false);
+        for k in 0..bl as usize {
+            let it = bp as usize + k * BUFF_SIZE;
+            if name_is(it, CANNON_BUFF_NAME) { mine = it; } else if name_is(it, EPIC_MINION_BUFF) { epic = true; }
+        }
+        if mine == 0 { continue; }
+        let want = if epic { c.cannon_morgard_range } else { 0 };
+        let (Some(cur), Some(agg)) = (rd_u64(mine + B_RANGE), rd_u64(e + E_RANGE_BONUS)) else { continue };
+        if cur == want { continue; }
+        if wr_u64(mine + B_RANGE, want) {
+            wr_u64(e + E_RANGE_BONUS, agg.wrapping_add(want).wrapping_sub(cur));
+            if epic { N_MORGARD_ON.fetch_add(1, Ordering::Relaxed); } else { N_MORGARD_OFF.fetch_add(1, Ordering::Relaxed); }
+            crate::log(&format!("world {:#x} tick {}: cannon id {} morgard range {} -> {} (sum {} -> {})", w, tick,
+                rd_u64(e + E_ID).unwrap_or(0), cur, want, agg, agg.wrapping_add(want).wrapping_sub(cur)));
+        }
+    }
 }
 
 /// 포탑·넥서스 id 목록만 훑는 스캔(엔티티 전체 대신 ~24개). 목록이 이상하면 None → 호출자가 전체 스캔으로 폴백.

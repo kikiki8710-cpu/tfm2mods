@@ -12,6 +12,7 @@ League of Legends-style inhibitors for Teamfight Manager 2 5v5 matches.
 - Cannon minions, like League of Legends: every 3rd minion wave brings one extra cannon cart
   (every 2nd wave from 15:00, every wave from 25:00 · 1.8x attack, 3x health over a ranged minion).
   Where the enemy inhibitor is down, the super minion takes the cannon's place.
+  With the Morgard buff a cannon turns pink and gets +50000 range (towers reach 75000), so it can hit towers from outside their range.
 - Destroyed inhibitors come back after 5 minutes. That lane then stops spawning super minions.
 - The AI sieges inhibitors after the second tower and goes for the nexus once both nexus towers are down.
 
@@ -28,7 +29,7 @@ Delete the file to get the defaults back. Main settings:
 - `lock_twin` / `lol_nexus` = 1 (0 = vanilla rules)
 - `super_minion` = 1, `super_attack_pct` = 150, `super_hp_pct` = 300, `super_defence` = 40, `super_magic_resist` = 40
 - `cannon_minion` = 1, `cannon_every_early` / `_mid` / `_late` = 3 / 2 / 1 waves, `cannon_mid_min` = 15, `cannon_late_min` = 25,
-  `cannon_attack_pct` = 80, `cannon_hp_pct` = 200 (older settings files get these lines added on the next start)
+  `cannon_attack_pct` = 80, `cannon_hp_pct` = 200, `cannon_morgard_range` = 50000 (older settings files get these lines added on the next start)
 
 ## Notes
 - Built for game 0.8.0. Other game versions disable the mod automatically.

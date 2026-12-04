@@ -25,7 +25,7 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.2.1";
+pub const VERSION: &str = "0.2.2";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
 /// v0.1.6~(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
 pub const LOG_ENABLED: bool = false;
@@ -147,6 +147,11 @@ cannon_magic_resist = 20\n\
 # Collision size bonus in percent.\n\
 # 충돌 크기를 몇 % 더.\n\
 cannon_size_pct = 20\n\
+# Extra attack range of a cannon minion while it has the Morgard buff (towers reach 75000, ranged minions 35000).\n\
+#   The default 50000 lets an empowered cannon hit towers from outside their range, like LoL's Baron siege minions. 0 = off.\n\
+# 모르가드 버프를 받은 대포 미니언의 사거리 가산 (포탑 75000, 원거리 미니언 35000).\n\
+#   기본 50000 = 포탑 사거리 밖에서 포탑을 칠 수 있다(롤 바론 버프 대포처럼). 0 = 끔.\n\
+cannon_morgard_range = 50000\n\
 \n\
 # ── Diagnostics (leave as is) / 진단 (그대로 둘 것) ──\n\
 # fast_path = 1 uses the optimized code path (cached positions, updates only when something changes).\n\
@@ -195,6 +200,13 @@ fn load_cfg() -> inhib::Cfg {
                 let _ = f.write_all(format!("\n{}", &CFG_DEFAULT[a..b]).as_bytes());
             }
         }
+    } else if !text.lines().any(|l| l.trim_start().starts_with("cannon_morgard_range")) {
+        // v0.2.1 cfg(대포 절은 있고 모르가드 줄만 없음) — 그 줄과 설명만 덧붙인다
+        if let (Some(a), Some(b)) = (CFG_DEFAULT.find("# Extra attack range of a cannon"), CFG_DEFAULT.find("# ── Diagnostics")) {
+            if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
+                let _ = f.write_all(format!("\n{}", &CFG_DEFAULT[a..b]).as_bytes());
+            }
+        }
     }
     for line in text.trim_start_matches('\u{feff}').lines() {
         let line = line.split('#').next().unwrap_or("").trim();
@@ -230,6 +242,7 @@ fn load_cfg() -> inhib::Cfg {
             "cannon_defence" => c.cannon_defence = n.clamp(-1000, 10000) as i32,
             "cannon_magic_resist" => c.cannon_mr = n.clamp(-1000, 10000) as i32,
             "cannon_size_pct" => c.cannon_radius_mult = n.clamp(-50, 200) as i32,
+            "cannon_morgard_range" => c.cannon_morgard_range = n.clamp(0, 200000) as u64,
             "fast_path" => c.fast_path = n != 0,
             "perf_log" => c.perf_log = n != 0,
             "respawn_timer" => c.respawn_timer = n != 0,
@@ -364,6 +377,8 @@ fn setup() {
         install_one("TOWER_UPDATE", RVA_TOWER_UPDATE, &PRO_TOWER_TAIL, tower_detour as *const () as usize, &NEXT_TOWER);
         install_one("SPAWN_MINION", RVA_SPAWN_MINION, &PRO_SPAWN_TAIL, spawn_detour as *const () as usize, &NEXT_SPAWN);
         ai::install(c);
+        // v0.2.2 모르가드 대포: 미니언 공격 관문(80000) 늘리기 — 대포가 사거리 가산을 받아도 이 관문이 막는다(RE 2026-12-04 §5)
+        inhib::patch_range_gate(&c);
         // v0.2.0 부활 타이머: 바닐라 미니맵 렌더 덩어리 진입 훅(뷰 스레드 · 읽기만) — 진입 16B = push×8 + sub rsp,0xC58
         if c.respawn_timer {
             install_one("MINIMAP", timer::RVA_MINIMAP, &[0x48, 0x81, 0xec, 0x58], timer::minimap_detour as *const () as usize, &timer::NEXT);
@@ -396,8 +411,9 @@ impl StableExtension for Ext {
                 log(&format!("stats worlds={} adopt={} created={} respawn={} super={} skip_atk={} lockw={} ticks={} err={} panics={} seh={} | {}",
                     N_WORLDS.load(r), N_ADOPT.load(r), N_CREATED.load(r), N_RESPAWN.load(r), N_SUPER.load(r), N_SKIP_ATK.load(r),
                     N_LOCKW.load(r), N_TICKS.load(r), N_ERR.load(r), PANICS.load(r), mem::SEH_FAULTS.load(r), ai::stats()));
-                log(&format!("cannon={} | view swap inhib={} super={} cannon={} | fast={} post run={} skip={} list_fallback={}",
-                    inhib::N_CANNON.load(r), view::N_SWAP_INHIB.load(r), view::N_SWAP_SUPER.load(r), view::N_SWAP_CANNON.load(r), cfg_fast(), N_POST_RUN.load(r), N_POST_SKIP.load(r), N_LIST_FALLBACK.load(r)));
+                log(&format!("cannon={} morgard on={} off={} gate={}/{} tower_radius={} | view swap inhib={} super={} cannon={} | fast={} post run={} skip={} list_fallback={}",
+                    inhib::N_CANNON.load(r), N_MORGARD_ON.load(r), N_MORGARD_OFF.load(r), GATE_STATE.load(r), GATE_VALUE.load(r), TOWER_RADIUS.load(r) as i64,
+                    view::N_SWAP_INHIB.load(r), view::N_SWAP_SUPER.load(r), view::N_SWAP_CANNON.load(r), cfg_fast(), N_POST_RUN.load(r), N_POST_SKIP.load(r), N_LIST_FALLBACK.load(r)));
                 log(&perf::report());
             }
         }));
@@ -453,6 +469,7 @@ mod tests {
                 "cannon_defence" => c.cannon_defence = v.parse().unwrap(),
                 "cannon_magic_resist" => c.cannon_mr = v.parse().unwrap(),
                 "cannon_size_pct" => c.cannon_radius_mult = v.parse().unwrap(),
+                "cannon_morgard_range" => c.cannon_morgard_range = v.parse().unwrap(),
                 _ => {}
             }
         }
@@ -461,6 +478,24 @@ mod tests {
                    (d.lanes, d.respawn_ticks, d.hp_pct, d.super_attack_mult, d.super_hp_mult));
         assert_eq!((c.cannon_every, c.cannon_mid_ticks, c.cannon_late_ticks, c.cannon_attack_mult, c.cannon_hp_mult, c.cannon_defence, c.cannon_mr, c.cannon_radius_mult),
                    (d.cannon_every, d.cannon_mid_ticks, d.cannon_late_ticks, d.cannon_attack_mult, d.cannon_hp_mult, d.cannon_defence, d.cannon_mr, d.cannon_radius_mult));
+        assert_eq!(c.cannon_morgard_range, d.cannon_morgard_range);
+    }
+    #[test]
+    fn morgard_cannon_outranges_towers() {
+        // 포탑이 대포를 치는 거리 = 75000 + 대포 반지름(+ 포탑 반지름) · 대포가 포탑을 치는 거리 = 35000 + 가산 + 대포 반지름(+ 포탑 반지름)
+        let c = inhib::Cfg::default();
+        let r_cannon = 10000 * (100 + c.cannon_radius_mult as u64) / 100;
+        let tower_reach = 75000 + r_cannon;
+        let cannon_reach = 35000 + c.cannon_morgard_range + r_cannon;
+        assert!(cannon_reach >= tower_reach + 10000, "여유 1만 이상");
+        // 관문은 대포가 실제로 쏘는 거리(포탑 반지름 35000 까지)를 막지 않아야 한다 — 바닐라 원거리 미니언과 같은 여유
+        assert!(inhib::gate_for(&c) >= cannon_reach + 35000);
+        assert_eq!(inhib::gate_for(&inhib::Cfg { cannon_morgard_range: 0, cannon_radius_mult: 0, ..c }), 80000);
+    }
+    #[test]
+    fn old_cfg_gets_the_morgard_line() {
+        let (a, b) = (CFG_DEFAULT.find("# Extra attack range of a cannon").unwrap(), CFG_DEFAULT.find("# ── Diagnostics").unwrap());
+        assert!(a < b && CFG_DEFAULT[a..b].contains("cannon_morgard_range = 50000") && !CFG_DEFAULT[a..b].contains("cannon_minion ="));
     }
     #[test]
     fn cannon_waves_follow_lol() {

@@ -14,6 +14,11 @@ pub const RVA_ADD_ENTITY: usize = 0x1b97630;   // World::add_entity(World, &mut 
 pub const RVA_ADD_BUFF: usize = 0x1ca6eb0;     // Entity::add_buff(&mut Entity, &BuffState 0x120)
 pub const RVA_RECALC: usize = 0x1c9b7b0;       // 계산 스탯 재계산(+0x780 dirty 일 때만)
 pub const RVA_VT_MOBA_A: usize = 0x479dc50;    // Moba World vtable(내부 &dyn) — 타워 update rdx 대조 (+0x1A8 add_entity · +0x1C0 MOBATICK · +0x208 get)
+/// v0.2.2 Minion::run_action(0x1b61ab0) 안 「대상 중심거리² < imm 이어야 사거리 판정으로 간다」 관문 — `mov rcx,imm64`(80000²+1)
+/// · `cmp r10,rcx` · `jae` (RE 2026-12-04 §5 · exe 전역 1히트). imm64 만 바꾼다(모르가드 대포가 포탑 밖에서 쏘게).
+pub const RVA_MINION_RANGE_GATE: usize = 0x1b62517;
+pub const GATE_ORIG: [u8; 15] = [0x48, 0xb9, 0x01, 0x40, 0x78, 0x7d, 0x01, 0x00, 0x00, 0x00, 0x49, 0x39, 0xca, 0x0f, 0x83];
+pub const GATE_VANILLA: u64 = 80000;
 /// 위 세 진입 훅 공통 원본 12B (push rbp,r15,r14,r13,r12,rsi,rdi,rbx — rip 상대 없음)
 pub const PRO_PUSH8: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
 pub const PRO_MOBATICK_TAIL: [u8; 4] = [0xb8, 0x78, 0x1e, 0x00]; // mov eax,0x1e78 (0.7.4 = b8 d8 1b 00)
@@ -65,6 +70,11 @@ pub const E_POS_X: usize = 0x6E0;   // (0.7.4 0x658)
 pub const E_POS_Y: usize = 0x6E8;   // (0.7.4 0x660)
 pub const E_HP: usize = 0x6F0;      // (0.7.4 0x668)
 pub const E_SPAWN_TICK: usize = 0x700; // (0.7.4 0x670)
+pub const E_BUF_PTR: usize = 0x350;  // 버프 목록 Vec<BuffState 0x120> (cap +0x348 · len +0x358)
+pub const E_BUF_LEN: usize = 0x358;
+pub const E_RANGE_BONUS: usize = 0x4A8; // 버프 합산 사거리(합산 0x1c986b0 이 버프 추가·제거 때 Σ BuffState.range 로 덮어씀)
+pub const E_ATK_CAST_TAG: usize = 0x530; // 공격 효과 casting tag(0 = 자기 반지름 더함)
+pub const E_RADIUS: usize = 0x708;  // 충돌 반지름(미니언 10000)
 pub const E_DMG_WIN: usize = 0x738; // +team*8 (0x738/0x740), +0x748/+0x750(block) (0.7.4 0x680)
 pub const E_ATK_TYPE: usize = 0x778; // (0.7.4 0x6A8)
 pub const E_DIRTY: usize = 0x780;    // (0.7.4 0x6B0)
@@ -87,7 +97,9 @@ pub const B_DEFENCE: usize = 0x68;
 pub const B_HP: usize = 0x70;
 pub const B_MR: usize = 0x78;
 pub const B_HP_MULT: usize = 0x84;
+pub const B_RANGE: usize = 0xC8;    // u64 사거리 가산(RE 2026-12-04 §1)
 pub const B_RADIUS_MULT: usize = 0x100;
+pub const EPIC_MINION_BUFF: &[u8] = b"epic_minion_buff"; // 모르가드(Minion::update_buff 0x1b63370 가 30틱마다 붙였다 뗌)
 
 /// 미니언 스폰점(하드코딩 · MapDef lanes 를 안 봄) [team][line] = (x, y)
 pub const MINION_SPAWN: [[(u64, u64); 3]; 2] = [

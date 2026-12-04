@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_inhibitor"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 
 # stable ABI shell (mod-api-stable) + exe RE (0.7.4). 설계·RE = F:\claude\tfm2\mods_report\tfm2_inhibitor\

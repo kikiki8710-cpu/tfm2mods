@@ -74,6 +74,17 @@ mod tests {
     }
 }
 
+/// 코드 바이트 덮어쓰기(실행 권한 유지 = 0x40 — 다른 스레드가 그 페이지를 실행 중이어도 안전).
+pub unsafe fn patch_code(addr: usize, data: &[u8]) -> bool {
+    let mut old = 0u32;
+    if VirtualProtect(addr, data.len(), 0x40, &mut old) == 0 { return false; }
+    core::ptr::copy_nonoverlapping(data.as_ptr(), addr as *mut u8, data.len());
+    let mut o2 = 0u32;
+    VirtualProtect(addr, data.len(), old, &mut o2);
+    FlushInstructionCache(GetCurrentProcess(), addr, data.len());
+    true
+}
+
 /// 설치. 성공 시 next(호출할 원본/외부 훅 주소) 반환.
 pub unsafe fn install(rva: usize, prologue: &[u8], detour: usize) -> Result<(usize, String), String> {
     if prologue.len() < 12 { return Err("prologue < 12".into()); }

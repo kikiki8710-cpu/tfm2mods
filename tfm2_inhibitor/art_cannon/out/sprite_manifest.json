@@ -712,5 +712,305 @@
         ]
       }
     ]
+  },
+  "cannon_blue_morgard_idle_0.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_run_0.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_run_1.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_run_2.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_run_3.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_attack_0.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_attack_1.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_attack_2.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_attack_3.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_dead_0.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_dead_1.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_dead_2.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_blue_morgard_projectile_0.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_blue_morgard_projectile_1.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_blue_morgard_projectile_2.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_red_morgard_idle_0.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_run_0.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_run_1.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_run_2.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_run_3.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_attack_0.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_attack_1.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_attack_2.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_attack_3.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_dead_0.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_dead_1.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_dead_2.png": {
+    "size": [
+      36,
+      30
+    ],
+    "anchor": [
+      18,
+      29
+    ]
+  },
+  "cannon_red_morgard_projectile_0.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_red_morgard_projectile_1.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_red_morgard_projectile_2.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
   }
 }
