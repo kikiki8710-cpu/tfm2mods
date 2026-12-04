@@ -1,4 +1,4 @@
-TFM2 VR 0.1.1 - Teamfight Manager 2 in a PC VR headset
+TFM2 VR 0.1.2 - Teamfight Manager 2 in a PC VR headset
 ========================================================
 
 TFM2 VR shows Teamfight Manager 2 inside a PC VR headset.
