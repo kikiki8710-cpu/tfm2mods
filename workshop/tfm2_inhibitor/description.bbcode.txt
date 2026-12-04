@@ -9,6 +9,7 @@ Every lane gets an inhibitor behind its second tower. Break one and that lane st
 [*]Once both nexus towers are destroyed, the nexus can be attacked, even if inhibitors are alive again.
 [*][b]Super minions[/b] - while an inhibitor is down, every enemy minion wave in that lane brings one extra super minion: a big armored knight with its own sprite, 2.5x attack, 4x health and +40 defense / magic resist over a melee minion. Normal minions still spawn as usual.
 [*][b]Respawn[/b] - destroyed inhibitors come back after 5 minutes. That lane then stops spawning super minions, and once all of a team's inhibitors are back, its nexus towers are locked again.
+[*][b]Respawn countdown[/b] - the time left until a destroyed inhibitor comes back is shown on the minimap at the inhibitor and under each team's scoreboard (for example "Inhib TOP 2:31").
 [*]The AI understands the new rules: it sieges inhibitors after the second tower and goes for the nexus once both nexus towers are down.
 [*]Applies to every 5v5 match, including other teams' matches simulated in the background.
 [/list]
@@ -23,6 +24,7 @@ All settings are in [b]config/inhibitor.cfg[/b] in the mod folder (plain text, c
 [tr][td]enabled[/td][td]1[/td][td]0 = whole mod off (vanilla matches)[/td][/tr]
 [tr][td]lanes[/td][td]all[/td][td]Lanes that get an inhibitor: all, or any of top, mid, bot (e.g. lanes = mid). A lane without an inhibitor works like vanilla.[/td][/tr]
 [tr][td]respawn_sec[/td][td]300[/td][td]Inhibitor respawn time in seconds. 0 = never respawn.[/td][/tr]
+[tr][td]respawn_timer[/td][td]1[/td][td]Show the respawn countdown on the minimap and under the scoreboards (0 = hide)[/td][/tr]
 [tr][td]hp_pct[/td][td]100[/td][td]Inhibitor health as % of a nexus tower[/td][/tr]
 [tr][td]position_pct[/td][td]50[/td][td]Where it stands: 0 = at the second tower, 100 = at the minion spawn point[/td][/tr]
 [tr][td]lock_twin[/td][td]1[/td][td]Nexus towers need an inhibitor down (0 = vanilla rule)[/td][/tr]
@@ -37,9 +39,10 @@ All settings are in [b]config/inhibitor.cfg[/b] in the mod folder (plain text, c
 [list]
 [*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's match code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Only 5v5 matches change. 2v2, 3v3 and the tutorial stay vanilla.
-[*]Works together with [b]Elemental & Elder Serpen[/b].
+[*]Works together with [b]Elemental & Elder Serpen[/b] and with most other mods that hook the same match functions: it chains its hooks after theirs instead of overwriting them.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
-[*]No in-game text, so it works with any game language.
+[*]The only in-game text is the respawn countdown, shown in Korean when the game language is Korean and in English otherwise.
+[*]If inhibitors do not appear, open [b]inhibitor_status.txt[/b] in the mod folder: it names the reason (for example another mod that patched the same game function in a way that cannot be chained).
 [/list]
 
 [h2]Notes[/h2]
