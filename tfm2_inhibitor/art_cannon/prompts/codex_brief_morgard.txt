@@ -1,0 +1,23 @@
+You are continuing game art for a Teamfight Manager 2 mod. Work only inside the current folder (F:\claude\tfm2mods\tfm2_inhibitor\art_cannon). Write your final summary in Korean.
+
+## Context
+This folder already holds a finished CANNON (siege) MINION: out\cannon_<team>_<anim>_<i>.png (team = blue/red, anim = idle 1, run 4, attack 4, dead 3; all 34x28 native, bottom-centre anchor (17,27)) and out\cannon_<team>_projectile_<i>.png (9x9). See out\README.md, out\sprite_manifest.json and out\anim_preview.png. Do NOT change any of those files.
+
+The game has a "MORGARD" variant of every minion: minions empowered by the Morgard buff (the game's Baron-like objective) are drawn with different frames — rows "morgard" in refs\ref_minions_x8.png (native rects in refs\minion_anims.json: melee_<team>_morgard_* and range_<team>_morgard_*). Compare range_blue_idle with range_blue_morgard_idle (and the melee pair) pixel by pixel: the morgard version is the same character with a 1-native-pixel PINK glow outline around the whole silhouette, a slightly larger body, and a pink/purple tint on the armour.
+
+## What to make
+A MORGARD CANNON MINION for both teams = the existing cannon minion transformed the same way the game transforms its own minions into morgard minions. In the mod, the morgard cannon also fires from much longer range (outranging towers), so it may look a bit more powerful: e.g. a longer barrel or a pink glowing barrel band — but keep the same design, wheel, helmet and pixel language.
+
+Preferred method: DETERMINISTIC Pillow processing of the existing cannon frames, learning the transformation from the vanilla normal→morgard pairs (outline colour(s), how the inner palette shifts, how far the outline grows). Only if that clearly looks wrong, you may use the paid OpenAI Images API to redesign: key file F:\claude\tfm2mods\sylas\.openai_key (read in code, NEVER print/log/copy it), Python ..\art\py310\python.exe -X utf8 only, endpoint https://api.openai.com/v1/images/edits with model "gpt-image-2", flat #FF00FF background, at most 4 calls (example multipart code: F:\claude\tfm2mods\sylas\gen_sprite.py gen_openai — read, don't run).
+
+Also make a MORGARD CANNONBALL (9x9, same canvas as the normal one): the same ball with a pink glow pixel ring or pink glint.
+
+## Output (native, Pillow, deterministic, 1-bit alpha, <= 24 colours)
+- out\cannon_<team>_morgard_<anim>_<i>.png for the same animations and frame counts as the normal cannon. All frames of one animation share one canvas size and the same bottom-centre anchor; if the outline makes it bigger than 34x28, use one larger canvas (e.g. 36x30) for ALL morgard frames and record the anchor.
+- out\cannon_<team>_morgard_projectile_<i>.png (9x9).
+- out\morgard_preview.png = x8 on grass green (70,110,60): per team, vanilla range idle, vanilla range morgard idle, cannon idle, morgard cannon idle, bottoms aligned. out\morgard_anim_preview.png = x8 of all morgard cannon frames under the normal cannon frames.
+- Add the new files to out\sprite_manifest.json (size + anchor) without changing the existing entries.
+- out\README_morgard.md (Korean): what transformation you learned from the vanilla pairs, canvas size/anchor, colour count, whether you used any API calls (how many).
+- Save any helper script you write as tools_morgard.py in this folder.
+
+Do not touch anything outside this folder except reading the files named above and running ..\art\py310\python.exe. Do not run git. When finished, reply with the Korean summary.
