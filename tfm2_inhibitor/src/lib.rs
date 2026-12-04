@@ -25,7 +25,7 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.2.2";
+pub const VERSION: &str = "0.2.3";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
 /// v0.1.6~(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
 pub const LOG_ENABLED: bool = false;
@@ -142,15 +142,21 @@ super_gap_sec = 10\n\
 # 1 = 롤처럼 일부 미니언 웨이브에 대포 미니언이 1마리 더 나온다. 0 = 끔.\n\
 #   상대 억제기가 깨진 라인에서는 대포 대신 슈퍼미니언이 나온다(롤 규칙).\n\
 cannon_minion = 1\n\
-# A cannon comes every N waves: before cannon_mid_min minutes, until cannon_late_min, and after that.\n\
-#   LoL = every 3rd wave, every 2nd wave from 15:00, every wave from 25:00. 0 = never in that phase.\n\
-# 몇 웨이브마다 나올지: cannon_mid_min 분 전 / cannon_late_min 분 전 / 그 뒤.\n\
-#   롤 = 3웨이브마다, 15분부터 2웨이브마다, 25분부터 매 웨이브. 0 = 그 구간엔 안 나옴.\n\
+# A cannon comes every N waves: before cannon_mid_min minutes (match clock), until cannon_late_min, and after that.\n\
+#   0 = never in that phase. Minutes may have decimals (e.g. 4.5).\n\
+#   Defaults = every 3rd wave, every 2nd wave from 5:00, every wave from 8:00.\n\
+#   LoL uses 15:00 / 25:00, but a Teamfight Manager 2 match usually ends in 6-12 minutes,\n\
+#   so those times would almost never come. Set 15 and 25 here for the exact LoL timing.\n\
+# 몇 웨이브마다 나올지: cannon_mid_min 분(경기 시계) 전 / cannon_late_min 분 전 / 그 뒤.\n\
+#   0 = 그 구간엔 안 나옴. 분은 소수도 된다(예: 4.5).\n\
+#   기본 = 3웨이브마다, 5분부터 2웨이브마다, 8분부터 매 웨이브.\n\
+#   롤은 15분 / 25분이지만 팀파매2 경기는 보통 6~12분에 끝나 그 시각까지 거의 가지 않는다.\n\
+#   롤과 똑같이 하려면 여기를 15 와 25 로.\n\
 cannon_every_early = 3\n\
 cannon_every_mid = 2\n\
 cannon_every_late = 1\n\
-cannon_mid_min = 15\n\
-cannon_late_min = 25\n\
+cannon_mid_min = 5\n\
+cannon_late_min = 8\n\
 # Attack / health bonus over a ranged minion, in percent (80 = 1.8x, 200 = 3x).\n\
 # 원거리 미니언보다 공격력·체력을 몇 % 더 (80 = 1.8배, 200 = 3배).\n\
 cannon_attack_pct = 80\n\
@@ -177,6 +183,40 @@ fast_path = 1\n\
 # perf_log = 1 이면 시간 측정을 로그에 쓴다. 배포판은 로그가 꺼져 있어 아무것도 안 나온다.\n\
 perf_log = 0\n";
 
+/// v0.2.1·v0.2.2 cfg 의 대포 시각 설명(롤 15분/25분 기본) — 이 4줄이 그대로 있으면 v0.2.3 설명으로 바꾼다.
+const OLD_CANNON_TIMING_NOTE: [&str; 4] = [
+    "# A cannon comes every N waves: before cannon_mid_min minutes, until cannon_late_min, and after that.",
+    "#   LoL = every 3rd wave, every 2nd wave from 15:00, every wave from 25:00. 0 = never in that phase.",
+    "# 몇 웨이브마다 나올지: cannon_mid_min 분 전 / cannon_late_min 분 전 / 그 뒤.",
+    "#   롤 = 3웨이브마다, 15분부터 2웨이브마다, 25분부터 매 웨이브. 0 = 그 구간엔 안 나옴.",
+];
+
+/// 옛 판(v0.2.1·v0.2.2)이 만든 cfg 를 v0.2.3 기본(5분·8분)으로 올린다. 바꿀 게 없으면 None.
+/// - 옛 설명 4줄이 연달아 그대로 있으면 새 설명(한·영)으로 바꾼다.
+/// - 그때 `cannon_mid_min = 15` · `cannon_late_min = 25`(옛 기본값 그대로)면 5 · 8 로 바꾼다.
+///   옛 판에선 기본값과 「일부러 롤 시각을 고른 것」을 구분할 수 없어 기본값으로 본다 — 새 설명이 15·25 로 되돌리는 법을 알려 준다.
+/// - 값을 다른 수로 고쳐 둔 사람의 값은 건드리지 않는다. 설명이 이미 새 것이면 아무것도 안 한다(한 번만 일어남).
+fn upgrade_cannon_timing(text: &str) -> Option<String> {
+    let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let lines: Vec<&str> = text.split(nl).collect();
+    let i = (0..lines.len()).find(|&i| i + 4 <= lines.len() && (0..4).all(|j| lines[i + j].trim_end() == OLD_CANNON_TIMING_NOTE[j]))?;
+    let (a, b) = (CFG_DEFAULT.find("# A cannon comes every N waves")?, CFG_DEFAULT.find("cannon_every_early =")?);
+    let new_note: Vec<&str> = CFG_DEFAULT[a..b].trim_end_matches('\n').split('\n').collect();
+    let mid = lines.iter().position(|l| l.trim() == "cannon_mid_min = 15");
+    let late = lines.iter().position(|l| l.trim() == "cannon_late_min = 25");
+    let mut out: Vec<String> = Vec::with_capacity(lines.len() + 8);
+    for (k, l) in lines.iter().enumerate() {
+        if k == i { out.extend(new_note.iter().map(|s| s.to_string())); }
+        if k >= i && k < i + 4 { continue; }
+        if let (Some(m), Some(t)) = (mid, late) {
+            if k == m { out.push("cannon_mid_min = 5".into()); continue; }
+            if k == t { out.push("cannon_late_min = 8".into()); continue; }
+        }
+        out.push(l.to_string());
+    }
+    Some(out.join(nl))
+}
+
 /// `lanes = all | top,mid,bot` → 비트(1 탑·2 미드·4 봇). 못 읽으면 None(기본값 유지).
 fn parse_lanes(v: &str) -> Option<u8> {
     let mut m = 0u8;
@@ -198,10 +238,17 @@ fn load_cfg() -> inhib::Cfg {
     let Some(d) = mod_dir() else { return c };
     let dir = format!("{}\\config", d);
     let p = format!("{}\\inhibitor.cfg", dir);
-    let text = match std::fs::read_to_string(&p) {
+    let mut text = match std::fs::read_to_string(&p) {
         Ok(t) => t,
         Err(_) => { let _ = std::fs::create_dir_all(&dir); let _ = std::fs::write(&p, CFG_DEFAULT); CFG_DEFAULT.to_string() }
     };
+    // v0.2.1·v0.2.2 cfg — 대포 시각 설명·옛 기본값(15분/25분)을 v0.2.3 것으로(덧붙이기보다 먼저: 파일 전체를 다시 쓰므로)
+    if let Some(new) = upgrade_cannon_timing(&text) {
+        match std::fs::write(&p, new.as_bytes()) {
+            Ok(()) => { log("cfg: 대포 시각 설명·옛 기본값(15/25분)을 v0.2.3 기본(5/8분)으로 바꿈"); text = new; }
+            Err(e) => log(&format!("cfg: 대포 시각 갱신 쓰기 실패 {} — 이번엔 파일 값 그대로", e)),
+        }
+    }
     // 옛 판(v0.1.3 이전)이 만든 cfg 에는 lanes 줄이 없다 — 보이게 덧붙인다(값은 기본 all · 다른 줄은 건드리지 않음)
     if !text.lines().any(|l| l.trim_start().starts_with("lanes")) {
         if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
@@ -231,6 +278,17 @@ fn load_cfg() -> inhib::Cfg {
             match parse_lanes(v) { Some(m) => c.lanes = m, None => log(&format!("cfg: lanes = '{}' 를 못 읽음 — 기본(all) 유지", v)) }
             continue;
         }
+        // 분 단위 문턱은 소수도 받는다(예: 4.5) — 틱 = 분 × 3600(60틱/초)
+        if k == "cannon_mid_min" || k == "cannon_late_min" {
+            match v.parse::<f64>() {
+                Ok(m) if m.is_finite() => {
+                    let t = (m.clamp(0.0, 600.0) * 3600.0).round() as u64;
+                    if k == "cannon_mid_min" { c.cannon_mid_ticks = t } else { c.cannon_late_ticks = t }
+                }
+                _ => log(&format!("cfg: {} = '{}' 를 못 읽음 — 기본값 유지", k, v)),
+            }
+            continue;
+        }
         let n: i64 = match v.parse() { Ok(n) => n, Err(_) => continue };
         match k {
             "enabled" => c.enabled = n != 0,
@@ -250,8 +308,6 @@ fn load_cfg() -> inhib::Cfg {
             "cannon_every_early" => c.cannon_every[0] = n.clamp(0, 100) as u32,
             "cannon_every_mid" => c.cannon_every[1] = n.clamp(0, 100) as u32,
             "cannon_every_late" => c.cannon_every[2] = n.clamp(0, 100) as u32,
-            "cannon_mid_min" => c.cannon_mid_ticks = (n.clamp(0, 600) as u64) * 3600,
-            "cannon_late_min" => c.cannon_late_ticks = (n.clamp(0, 600) as u64) * 3600,
             "cannon_attack_pct" => c.cannon_attack_mult = n.clamp(-90, 1000) as i32,
             "cannon_hp_pct" => c.cannon_hp_mult = n.clamp(-90, 1000) as i32,
             "cannon_defence" => c.cannon_defence = n.clamp(-1000, 10000) as i32,
@@ -477,8 +533,8 @@ mod tests {
                 "cannon_every_early" => c.cannon_every[0] = v.parse().unwrap(),
                 "cannon_every_mid" => c.cannon_every[1] = v.parse().unwrap(),
                 "cannon_every_late" => c.cannon_every[2] = v.parse().unwrap(),
-                "cannon_mid_min" => c.cannon_mid_ticks = v.parse::<u64>().unwrap() * 3600,
-                "cannon_late_min" => c.cannon_late_ticks = v.parse::<u64>().unwrap() * 3600,
+                "cannon_mid_min" => c.cannon_mid_ticks = (v.parse::<f64>().unwrap() * 3600.0).round() as u64,
+                "cannon_late_min" => c.cannon_late_ticks = (v.parse::<f64>().unwrap() * 3600.0).round() as u64,
                 "cannon_attack_pct" => c.cannon_attack_mult = v.parse().unwrap(),
                 "cannon_hp_pct" => c.cannon_hp_mult = v.parse().unwrap(),
                 "cannon_defence" => c.cannon_defence = v.parse().unwrap(),
@@ -517,9 +573,14 @@ mod tests {
         let c = inhib::Cfg::default();
         let early: Vec<u32> = (1..=10).filter(|&n| inhib::cannon_wave(&c, n, 60)).collect();
         assert_eq!(early, vec![3, 6, 9]);
-        let mid: Vec<u32> = (1..=6).filter(|&n| inhib::cannon_wave(&c, n, 16 * 3600)).collect();
+        let mid: Vec<u32> = (1..=6).filter(|&n| inhib::cannon_wave(&c, n, 6 * 3600)).collect();
         assert_eq!(mid, vec![2, 4, 6]);
-        assert!((1..=5).all(|n| inhib::cannon_wave(&c, n, 26 * 3600)));
+        assert!((1..=5).all(|n| inhib::cannon_wave(&c, n, 9 * 3600)));
+        // 기본 문턱 = 5분·8분(경기 시계 · 60틱/초)
+        assert_eq!((c.cannon_mid_ticks, c.cannon_late_ticks), (5 * 3600, 8 * 3600));
+        assert!(!inhib::cannon_wave(&c, 1, 5 * 3600 - 1) && !inhib::cannon_wave(&c, 2, 5 * 3600 - 1));
+        assert!(inhib::cannon_wave(&c, 2, 5 * 3600));
+        assert!(inhib::cannon_wave(&c, 1, 8 * 3600));
         let off = inhib::Cfg { cannon_every: [0, 0, 0], ..c };
         assert!(!(1..=10).any(|n| inhib::cannon_wave(&off, n, 60)));
     }
@@ -527,5 +588,33 @@ mod tests {
     fn old_cfg_gets_the_cannon_block() {
         let (a, b) = (CFG_DEFAULT.find("# ── Cannon minions").unwrap(), CFG_DEFAULT.find("# ── Diagnostics").unwrap());
         assert!(a < b && CFG_DEFAULT[a..b].contains("cannon_minion = 1"));
+    }
+    fn old_022_cfg(nl: &str, mid: &str, late: &str) -> String {
+        let mut v: Vec<String> = vec!["enabled = 1".into(), "cannon_minion = 1".into()];
+        v.extend(OLD_CANNON_TIMING_NOTE.iter().map(|s| s.to_string()));
+        v.extend(["cannon_every_early = 3", "cannon_every_mid = 2", "cannon_every_late = 1"].iter().map(|s| s.to_string()));
+        v.push(format!("cannon_mid_min = {}", mid));
+        v.push(format!("cannon_late_min = {}", late));
+        v.push("cannon_morgard_range = 50000".into());
+        v.join(nl) + nl
+    }
+    #[test]
+    fn old_cannon_timing_is_upgraded_once() {
+        for nl in ["\n", "\r\n"] {
+            let up = upgrade_cannon_timing(&old_022_cfg(nl, "15", "25")).expect("옛 기본 cfg 는 바뀌어야");
+            assert!(up.contains(&format!("cannon_mid_min = 5{}", nl)) && up.contains(&format!("cannon_late_min = 8{}", nl)));
+            assert!(up.contains("Minutes may have decimals") && up.contains("분은 소수도 된다"));
+            assert!(!up.contains("LoL = every 3rd wave") && up.contains("cannon_morgard_range = 50000"));
+            assert!(nl == "\n" || !up.replace("\r\n", "").contains('\n'), "줄바꿈 섞이지 않음");
+            assert!(upgrade_cannon_timing(&up).is_none(), "두 번째엔 아무것도 안 함");
+            // 바뀐 설명의 정본 블록이 CFG_DEFAULT 와 같은지
+            let (a, b) = (CFG_DEFAULT.find("# A cannon comes every N waves").unwrap(), CFG_DEFAULT.find("cannon_late_min = 8").unwrap());
+            assert!(up.replace("\r\n", "\n").contains(&CFG_DEFAULT[a..b]));
+        }
+        // 값을 손댄 사람 — 설명만 바뀌고 값은 그대로
+        let up = upgrade_cannon_timing(&old_022_cfg("\n", "12", "25")).unwrap();
+        assert!(up.contains("cannon_mid_min = 12\n") && up.contains("cannon_late_min = 25\n"));
+        // 새 cfg 는 건드리지 않음
+        assert!(upgrade_cannon_timing(CFG_DEFAULT).is_none());
     }
 }

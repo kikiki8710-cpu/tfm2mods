@@ -10,7 +10,9 @@ League of Legends-style inhibitors for Teamfight Manager 2 5v5 matches.
 - While an inhibitor is down, every enemy minion wave in that lane brings one extra super minion
   (a big armored knight: 2.5x attack, 4x health, +40 defense / magic resist over a melee minion).
 - Cannon minions, like League of Legends: every 3rd minion wave brings one extra cannon cart
-  (every 2nd wave from 15:00, every wave from 25:00 · 1.8x attack, 3x health over a ranged minion).
+  (every 2nd wave from 5:00, every wave from 8:00 · 1.8x attack, 3x health over a ranged minion).
+  LoL uses 15:00 / 25:00, but a Teamfight Manager 2 match usually ends in 6-12 minutes, so the defaults are shorter.
+  All of it can be changed in the settings file (set 15 and 25 for the exact LoL timing).
   Where the enemy inhibitor is down, the super minion takes the cannon's place.
   With the Morgard buff a cannon turns pink and gets +50000 range (towers reach 75000), so it can hit towers from outside their range.
 - Destroyed inhibitors come back after 5 minutes. That lane then stops spawning super minions.
@@ -28,8 +30,12 @@ Delete the file to get the defaults back. Main settings:
 - `hp_pct` = 100 (% of a nexus tower)
 - `lock_twin` / `lol_nexus` = 1 (0 = vanilla rules)
 - `super_minion` = 1, `super_attack_pct` = 150, `super_hp_pct` = 300, `super_defence` = 40, `super_magic_resist` = 40
-- `cannon_minion` = 1, `cannon_every_early` / `_mid` / `_late` = 3 / 2 / 1 waves, `cannon_mid_min` = 15, `cannon_late_min` = 25,
-  `cannon_attack_pct` = 80, `cannon_hp_pct` = 200, `cannon_morgard_range` = 50000 (older settings files get these lines added on the next start)
+- `cannon_minion` = 1, `cannon_every_early` / `_mid` / `_late` = 3 / 2 / 1 waves (0 = none in that phase),
+  `cannon_mid_min` = 5, `cannon_late_min` = 8 (match clock, decimals allowed such as 4.5; 15 and 25 = LoL timing),
+  `cannon_attack_pct` = 80, `cannon_hp_pct` = 200, `cannon_defence` = 20, `cannon_magic_resist` = 20, `cannon_size_pct` = 20,
+  `cannon_morgard_range` = 50000 (0 = no extra range)
+- Older settings files get the missing lines added on the next start. If yours still has the old untouched
+  15 / 25 minute cannon timing, it is switched to 5 / 8 once; numbers you changed yourself are kept.
 
 ## Notes
 - Built for game 0.8.0. Other game versions disable the mod automatically.

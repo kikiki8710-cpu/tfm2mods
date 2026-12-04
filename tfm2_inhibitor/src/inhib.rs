@@ -43,8 +43,8 @@ pub struct Cfg {
     pub cannon_mr: i32,
     pub cannon_radius_mult: i32, // %
     pub cannon_every: [u32; 3],  // 몇 웨이브마다(초반·중반·후반) — 롤 = 3·2·1
-    pub cannon_mid_ticks: u64,   // 중반 시작(롤 15분)
-    pub cannon_late_ticks: u64,  // 후반 시작(롤 25분)
+    pub cannon_mid_ticks: u64,   // 중반 시작(기본 5분 · 롤은 15분 — 팀파매2 경기가 6~12분이라 v0.2.3 에서 줄임)
+    pub cannon_late_ticks: u64,  // 후반 시작(기본 8분 · 롤은 25분)
     // v0.2.2 모르가드 대포 — 모르가드(epic_minion_buff)를 받은 동안 사거리 가산(포탑 75000 보다 멀리). 0 = 끔
     pub cannon_morgard_range: u64,
 }
@@ -54,7 +54,7 @@ impl Default for Cfg {
               super_minion: true, super_attack_mult: 150, super_hp_mult: 300, super_defence: 40, super_mr: 40, super_radius_mult: 30,
               super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false, respawn_timer: true,
               cannon_minion: true, cannon_attack_mult: 80, cannon_hp_mult: 200, cannon_defence: 20, cannon_mr: 20, cannon_radius_mult: 20,
-              cannon_every: [3, 2, 1], cannon_mid_ticks: 15 * 3600, cannon_late_ticks: 25 * 3600,
+              cannon_every: [3, 2, 1], cannon_mid_ticks: 5 * 3600, cannon_late_ticks: 8 * 3600,
               cannon_morgard_range: 50000 }
     }
 }
