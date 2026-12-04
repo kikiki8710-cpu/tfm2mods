@@ -286,7 +286,8 @@ fn sheet_entry(e: &Value) -> SheetEntry {
     SheetEntry { stat: e.get("stat").map(stat6).unwrap_or_default(), growth: e.get("growth").map(stat6).unwrap_or_default(), cooltime: e.get("attack").and_then(|a| a.get("cooltime")).and_then(|x| x.as_f64()).unwrap_or(0.0) as f32, range: e.get("attack").and_then(|a| a.get("range")).and_then(|x| x.as_f64()).unwrap_or(0.0) as f32 }
 }
 /// 로컬 `<게임>\mods\*` → 워크샵 `content\3009300\*` 순으로 `*.data_champion` 을 찾아 시트에 없는 id 만 넣는다.
-///   켜진 모드만 고르지 않는다 — 워크샵 mod_info 엔 자기 mod_id 가 없는 경우가 많아 대조가 안 되고, 조회는 게임에 실제 있는 챔프 id 로만 하니 남는 항목은 무해.
+///   켜진 모드만 고르지 않는다 — 조회는 게임에 실제 있는 챔프 id 로만 하니 꺼진 모드의 항목이 남아도 무해하고, 폴더 전체 훑기가 mods.json↔워크샵 폴더 대조보다 단순하다.
+///   (~~워크샵 mod_info 엔 자기 mod_id 가 없다~~ — 12-04 잘못 본 것: 정규식이 의존성 `base` 를 먼저 잡았다. Leef 3743143109 = `leefs_variety2` 있음.)
 ///   정션·심볼릭 링크는 따라가지 않는다(`_MOVED_TO_E` 류 보관 정션). 깊이 4단 · 게임 실행당 1회(SHEET 캐시).
 fn load_mod_champions(out: &mut HashMap<String, SheetEntry>, dir: String) {
     let roots = [format!(r"{}\mods", dir), format!(r"{}\..\..\workshop\content\3009300", dir)];
