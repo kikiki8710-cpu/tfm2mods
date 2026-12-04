@@ -59,7 +59,20 @@ static LAST_DONE: Mutex<Vec<(bool, usize)>> = Mutex::new(Vec::new());
 static DONE_CHANGED_AT: AtomicU64 = AtomicU64::new(0);
 const TICK_EVERY: u64 = 4;
 
+/// ★v0.7.12(12-04 · 0.7.4): 밴픽 화면 카드 스캔(캐시)에서 본 **내 팀(사람) 픽** id(소문자).
+///   0.7.4 호스트는 밴 단계 ctx 에 픽 목록을 비워서 준다(1호기 런타임 decide_ban 2,240회 전부 빔) →
+///   상대가 사람 팀일 때 draft.rs 밴 게이트가 이걸로 상대 픽을 안다. 화면 밖·진영 미상이면 None.
+///   ⚠캐시라 세트가 바뀐 직후엔 옛 값일 수 있다 → 쓰는 쪽(draft.rs)이 「지금 픽된 챔프 집합」 안의 것만 받는다.
+pub fn player_picks() -> Option<Vec<String>> {
+    let side = MY_SIDE.load(Ordering::Relaxed);
+    if side < 0 { return None; }
+    let g = SCAN_CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    let (_, picked, _) = g.as_ref()?;
+    Some(picked.iter().filter(|(b, _)| (*b && side == 0) || (!*b && side == 1)).map(|(_, id)| id.clone()).collect())
+}
+
 pub fn reset() {
+    *SCAN_CACHE.lock().unwrap_or_else(|e| e.into_inner()) = None;
     SWAP_ACTIVE.store(false, Ordering::Relaxed);
     *SWAP_SEL.lock().unwrap_or_else(|e| e.into_inner()) = None;
     *REGISTERED.lock().unwrap_or_else(|e| e.into_inner()) = None;
@@ -83,6 +96,8 @@ pub fn tick(ctx: &mut StableClient<'_>) {
         MY_PICK_TURN.store(false, Ordering::Relaxed);
         crate::pick_click_hook::set_block(&HashSet::new());
         BAN_CNT_SEEN.store(0, Ordering::Relaxed); // 다음 밴픽 화면(세트)에서 관측 로그 재출력용
+        // ★v0.7.12: 세트가 바뀌면 옛 카드 스캔(픽)을 버린다 — draft.rs 밴 게이트가 player_picks() 로 읽는다.
+        { let mut sc = SCAN_CACHE.lock().unwrap_or_else(|e| e.into_inner()); if sc.is_some() { *sc = None; } }
         return;
     }
     let f = crate::FRAME.load(Ordering::Relaxed);
