@@ -10,6 +10,7 @@
 //!   · 레이더 = `post_render` 에서 `draw_line/circle/text/sprite("UI", …)`
 //!   · 이름 색 = 카드 `name` 라벨 color. 픽 슬롯 챔피언 = `done.name` 텍스트 → 표시명→id 맵(i18n)
 //!   · 버프/너프·레이더 축 = 현재 `champion_brief` vs 번들 `champion_info` 시트(기본값) — 사거리/공속 축은 현재값 없음 → 0
+//!     모드 챔프 기준 = 모드 폴더 `*.data_champion`(0.6.5 · 번들 시트에 없는 id 만)
 //! 설정 = mods\banpick_view_plus\banpick_view_plus.cfg / 스플래시 선택 = splash.cfg
 #![allow(dead_code)]
 #![cfg_attr(feature = "embedded", allow(unused_imports))] // 통합판 빌드: declare_stable_mod 미사용
@@ -271,11 +272,48 @@ fn load_sheet() -> HashMap<String, SheetEntry> {
         if path == b"asset/base/setting/champion_info" { let mut b = vec![0u8; bl as usize]; if f.read_exact(&mut b).is_ok() { body = Some(b); } break; }
         if f.seek(SeekFrom::Current(bl as i64)).is_err() { break; }
     }
-    let Some(b) = body else { return out };
-    let Ok(v) = serde_json::from_slice::<Value>(&b) else { return out };
-    let mut push = |name: &str, e: &Value| { out.insert(name.to_string(), SheetEntry { stat: e.get("stat").map(stat6).unwrap_or_default(), growth: e.get("growth").map(stat6).unwrap_or_default(), cooltime: e.get("attack").and_then(|a| a.get("cooltime")).and_then(|x| x.as_f64()).unwrap_or(0.0) as f32, range: e.get("attack").and_then(|a| a.get("range")).and_then(|x| x.as_f64()).unwrap_or(0.0) as f32 }); };
-    if let Some(m) = v.as_object() { for (k, e) in m { if k == "mod_champions" { if let Some(arr) = e.as_array() { for e in arr { if let Some(id) = e.get("id").and_then(|x| x.as_str()) { push(id, e); } } } } else if e.is_object() { push(k, e); } } }
+    if let Some(v) = body.and_then(|b| serde_json::from_slice::<Value>(&b).ok()) {
+        let mut push = |name: &str, e: &Value| { out.insert(name.to_string(), sheet_entry(e)); };
+        if let Some(m) = v.as_object() { for (k, e) in m { if k == "mod_champions" { if let Some(arr) = e.as_array() { for e in arr { if let Some(id) = e.get("id").and_then(|x| x.as_str()) { push(id, e); } } } } else if e.is_object() { push(k, e); } } }
+    }
+    // ★12-04 모드 챔프 기준(seaway 제보 「모드 챔프는 버프/너프 색이 안 바뀐다」): 번들 시트엔 기본 챔프만 있어
+    //   모드 챔프는 NO_SHEET → 축 0 → 늘 흰색이었다. 모드 챔프의 기본 스탯은 각 모드 폴더 `champion\<id>.data_champion`
+    //   (번들 시트와 같은 stat·growth·attack 모양)에 있으니 그걸 기준으로 더한다. 번들에 있는 id 는 덮지 않는다.
+    load_mod_champions(&mut out, dir);
     out
+}
+fn sheet_entry(e: &Value) -> SheetEntry {
+    SheetEntry { stat: e.get("stat").map(stat6).unwrap_or_default(), growth: e.get("growth").map(stat6).unwrap_or_default(), cooltime: e.get("attack").and_then(|a| a.get("cooltime")).and_then(|x| x.as_f64()).unwrap_or(0.0) as f32, range: e.get("attack").and_then(|a| a.get("range")).and_then(|x| x.as_f64()).unwrap_or(0.0) as f32 }
+}
+/// 로컬 `<게임>\mods\*` → 워크샵 `content\3009300\*` 순으로 `*.data_champion` 을 찾아 시트에 없는 id 만 넣는다.
+///   켜진 모드만 고르지 않는다 — 워크샵 mod_info 엔 자기 mod_id 가 없는 경우가 많아 대조가 안 되고, 조회는 게임에 실제 있는 챔프 id 로만 하니 남는 항목은 무해.
+///   정션·심볼릭 링크는 따라가지 않는다(`_MOVED_TO_E` 류 보관 정션). 깊이 4단 · 게임 실행당 1회(SHEET 캐시).
+fn load_mod_champions(out: &mut HashMap<String, SheetEntry>, dir: String) {
+    let roots = [format!(r"{}\mods", dir), format!(r"{}\..\..\workshop\content\3009300", dir)];
+    let mut added = 0usize;
+    for root in roots {
+        let Ok(rd) = std::fs::read_dir(&root) else { continue };
+        let mut items: Vec<std::path::PathBuf> = rd.flatten().filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false)).map(|e| e.path()).collect();
+        items.sort();
+        for item in items { scan_champ_files(&item, 0, out, &mut added); }
+    }
+    log(&format!("sheet: mod champions +{}", added));
+}
+fn scan_champ_files(p: &std::path::Path, depth: u32, out: &mut HashMap<String, SheetEntry>, added: &mut usize) {
+    if depth > 3 { return; }
+    let Ok(rd) = std::fs::read_dir(p) else { return };
+    for e in rd.flatten() {
+        let Ok(ft) = e.file_type() else { continue };
+        let path = e.path();
+        if ft.is_dir() { scan_champ_files(&path, depth + 1, out, added); continue; }
+        if !ft.is_file() || path.extension().and_then(|x| x.to_str()) != Some("data_champion") { continue; }
+        let Ok(t) = std::fs::read_to_string(&path) else { continue };
+        let Ok(v) = serde_json::from_str::<Value>(t.trim_start_matches('\u{feff}')) else { continue };
+        let Some(id) = v.get("id").and_then(|x| x.as_str()) else { continue };
+        if v.get("stat").is_none() || out.contains_key(id) { continue; }
+        out.insert(id.to_string(), sheet_entry(&v));
+        *added += 1;
+    }
 }
 fn sheet() -> HashMap<String, SheetEntry> { SHEET.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(load_sheet).clone() }
 /// 축 8개 = [attack, magic, hp, def, mr, move, range, atkspeed] 상대변화(원작 compute_radar). 사거리·공속은 현재값 API 없음 → 0.
