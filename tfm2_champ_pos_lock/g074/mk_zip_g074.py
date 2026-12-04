@@ -37,7 +37,7 @@ def main():
     new_mi = s2.encode('utf-8')
     chk = json.loads(s2)
     diff = sorted(k for k in set(chk) | set(mi) if chk.get(k) != mi.get(k))
-    if diff != ['last_updated', 'version']:
+    if diff not in (['last_updated', 'version'], ['version']):  # 같은 날 재릴리스면 last_updated 는 그대로
         sys.exit('FAIL: mod_info 바뀐 키 = %r' % diff)
     dll = open(DLL, 'rb').read()
     dsha = hashlib.sha256(dll).hexdigest().upper()
