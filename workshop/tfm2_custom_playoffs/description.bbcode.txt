@@ -13,6 +13,8 @@ Double elimination like the LCK, a Worlds-style Swiss stage, group stages, play-
 [/list]
 [*][b]Play-in[/b] - add a single or double elimination qualifier (2-8 teams) before an international event; the winner takes the main-stage slot you choose.
 [*]Swiss pairings, group standings and knockout seeds are filled in automatically from real results as the event goes on.
+[*][b]Bracket on the Standings screen[/b] - picking the playoffs of a changed league shows a bracket drawn by the mod (match numbers, teams, set scores, "Winner of match N" slots and connector lines; group / Swiss stages appear as the first columns). Unchanged leagues and the regular season keep the game's own screen.
+[*][b]Final standings[/b] - teams in a changed playoff are ranked by how late they were eliminated (used for international qualifiers, trophies and team history); teams knocked out in the same round are ordered by regular-season rank. The season history shows the winner and runner-up of the final.
 [/list]
 
 [h2]How to use[/h2]
@@ -24,7 +26,7 @@ Double elimination like the LCK, a Worlds-style Swiss stage, group stages, play-
 [/olist]
 Domestic rules can be applied until the first playoff match day. International rules apply right away if the bracket exists and has not started, otherwise when the next bracket is drawn. [b]Undo Last Change[/b] reverts one step. Save and reload to see a new bracket on the game's schedule screen (round names there follow the original league format).
 
-Advanced: copy playoffs.example.json to playoffs.json in the mod folder, edit it and press [b]Import JSON[/b] for fully custom brackets (see README_en.md).
+Advanced: copy playoffs.example.json to playoffs.json in the mod folder, edit it and press [b]Import JSON[/b] for fully custom brackets (see README_en.md). [b]Export JSON[/b] saves the format and bracket you are editing as playoffs_export.json in the same folder - rename it to playoffs.json to use it in another save or share it (international entrant seeds are not included).
 
 [h2]Compatibility[/h2]
 [list]
