@@ -733,7 +733,7 @@ fn cannon_buff(c: &Cfg) -> [u8; BUFF_SIZE] {
     make_buff(CANNON_BUFF_NAME, c.cannon_attack_mult, c.cannon_hp_mult, c.cannon_defence, c.cannon_mr, c.cannon_radius_mult)
 }
 
-/// 웨이브 번호(1부터)와 틱으로 대포를 넣을지 — 롤: 15분 전 3웨이브마다(3·6·9…), 15~25분 2웨이브마다, 25분 뒤 매 웨이브.
+/// 웨이브 번호(1부터)와 틱으로 대포를 넣을지 — 기본(v0.2.3): 5분 전 3웨이브마다(3·6·9…), 5~8분 2웨이브마다, 8분 뒤 매 웨이브(롤은 15/25분).
 pub fn cannon_wave(c: &Cfg, wave: u32, tick: u64) -> bool {
     let every = if tick >= c.cannon_late_ticks { c.cannon_every[2] } else if tick >= c.cannon_mid_ticks { c.cannon_every[1] } else { c.cannon_every[0] };
     every != 0 && wave != 0 && wave % every == 0
@@ -831,15 +831,21 @@ pub unsafe fn after_spawn_minion(out: usize, tick: u64) {
 unsafe fn after_spawn_ranged(w: usize, out: usize, tick: u64, t: usize, l: usize, c: &Cfg) {
     if !c.cannon_minion { return; }
     let enemy = 1 - t;
-    let go = with_state(w, |s| {
-        if !s.managed { return false; }
-        if s.wave_tick[t][l] != 0 && tick.saturating_sub(s.wave_tick[t][l] - 1) < c.super_gap_ticks { return false; } // 같은 웨이브의 두 번째 원거리
+    // (go, 웨이브 번호, 이유: 0 대포 · 1 주기 아님 · 2 슈퍼미니언 대신 · 3 앞 대포 대기 중 · 9 셈 안 함)
+    let (go, n, why) = with_state(w, |s| {
+        if !s.managed { return (false, 0, 9); }
+        if s.wave_tick[t][l] != 0 && tick.saturating_sub(s.wave_tick[t][l] - 1) < c.super_gap_ticks { return (false, 0, 9); } // 같은 웨이브의 두 번째 원거리
         s.wave_tick[t][l] = tick + 1;
         s.waves[t][l] = s.waves[t][l].saturating_add(1);
-        if c.super_minion && lane_on(c, l) && s.inhib_dead[enemy][l] { return false; }
-        if s.pending_cannon[t][l] != 0 { return false; }
-        cannon_wave(c, s.waves[t][l], tick)
+        let n = s.waves[t][l];
+        if c.super_minion && lane_on(c, l) && s.inhib_dead[enemy][l] { return (false, n, 2); }
+        if s.pending_cannon[t][l] != 0 { return (false, n, 3); }
+        let go = cannon_wave(c, n, tick);
+        (go, n, if go { 0 } else { 1 })
     });
+    if crate::DIAG && why != 9 {
+        crate::diag(&format!("WAVE w={:#x} tick={} team={} lane={} n={} cannon={} why={}", w, tick, t, l, n, go as u8, why));
+    }
     if !go { return; }
     let f_clone = FN_CLONE.load(Ordering::Relaxed);
     if f_clone == 0 { return; }
