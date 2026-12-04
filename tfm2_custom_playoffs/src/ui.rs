@@ -467,11 +467,12 @@ fn popup_source() -> String {
     for (id, x, width, value) in [
         ("prev", 24, 95, crate::lang::l("이전", "Prev")),
         ("next", 131, 95, crate::lang::l("다음", "Next")),
+        ("export", 662, 208, crate::lang::l("JSON 내보내기", "Export JSON")),
         ("load", 878, 208, crate::lang::l("JSON 가져오기", "Import JSON")),
     ] {
         source += &button(id, x, 733, width, 36, value);
     }
-    source += &label("page", 242, 733, 590, 36, 15, "");
+    source += &label("page", 242, 733, 408, 36, 15, "");
     source += &label("status", 24, 774, 1062, 25, 17, "");
     source += &label("apply_hint", 24, 800, 1062, 22, 15, "");
     source += &button("undo", 24, 828, 202, 43, crate::lang::l("마지막 변경 취소", "Undo Last Change"));
@@ -1704,6 +1705,24 @@ fn import() -> Result<Format, String> {
     Ok(format)
 }
 
+/// 12-04(seaway 요청 「export button」): 지금 편집 중인 방식·대진을 가져오기와 같은 모양으로 모드 폴더에 쓴다.
+/// 가져오기 파일(`playoffs.json`)을 덮지 않도록 이름을 따로 둔다. BOM 없는 UTF-8.
+const EXPORT_FILE: &str = "playoffs_export.json";
+
+fn export(format: &Format) -> Result<String, String> {
+    let path = mod_directory()
+        .ok_or(crate::lang::l("모드 폴더를 찾을 수 없습니다.", "Cannot find the mod folder."))?
+        .join(EXPORT_FILE);
+    let json = serde_json::to_string_pretty(format)
+        .map_err(|error| crate::tr!("규칙을 JSON으로 바꾸지 못했습니다. {error}", "Could not write the rules as JSON. {error}"))?;
+    std::fs::write(&path, json + "\n")
+        .map_err(|error| crate::tr!("{EXPORT_FILE}을 쓰지 못했습니다. {error}", "Could not write {EXPORT_FILE}. {error}"))?;
+    Ok(crate::tr!(
+        "모드 폴더에 {EXPORT_FILE}로 저장했습니다. playoffs.json으로 이름을 바꾸면 가져올 수 있습니다.",
+        "Saved {EXPORT_FILE} in the mod folder. Rename it to playoffs.json to import it."
+    ))
+}
+
 fn submit(state: &mut State, bridge: &Mutex<Bridge>) {
     let Some(draft) = &state.draft else {
         return;
@@ -1816,6 +1835,7 @@ enum Event {
     Apply,
     Undo,
     Load,
+    Export,
 }
 
 fn event(client: &mut StableClient<'_>, state: &mut State, bridge: &Mutex<Bridge>, action: Event) {
@@ -1870,6 +1890,12 @@ fn event(client: &mut StableClient<'_>, state: &mut State, bridge: &Mutex<Bridge
             }
             Err(error) => state.status = error,
         },
+        Event::Export => {
+            state.status = match &state.draft {
+                Some(draft) => export(&draft.format).unwrap_or_else(|error| error),
+                None => crate::lang::l("내보낼 규칙이 없습니다.", "No rules to export.").into(),
+            };
+        }
     }
     render(client, state);
 }
@@ -2008,6 +2034,7 @@ impl StableExtension for Editor {
             ("apply", Event::Apply),
             ("undo", Event::Undo),
             ("load", Event::Load),
+            ("export", Event::Export),
         ] {
             self.register(client, path(id), action, &mut handlers);
         }
@@ -2102,6 +2129,19 @@ impl StableExtension for Editor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exported_json_imports_back_to_the_same_format() {
+        for format in [
+            format::grouped(8, 2, 2, 1, 3),
+            serde_json::from_str::<Format>(include_str!("../playoffs.example.json")).unwrap(),
+        ] {
+            let json = serde_json::to_string_pretty(&format).unwrap();
+            let back: Format = serde_json::from_str(&json).unwrap();
+            assert_eq!(back, format);
+            assert!(back.validate().is_ok());
+        }
+    }
 
     #[test]
     fn selecting_another_groups_rank_swaps_the_two_positions() {

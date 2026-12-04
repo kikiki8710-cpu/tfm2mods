@@ -27,6 +27,8 @@ Presets: 6-team single elimination, LCK Cup 6-team semi-double, LCK 2025 6-team 
 
 Copy `playoffs.example.json` to `playoffs.json` in the same folder, edit it and press **Import JSON**. The format is described in the Korean `README.md` (`knockout`, `groups`, `swiss`, `bracket` with `{"seed":n}` / `{"winner":n}` / `{"loser":n}` slots).
 
+**Export JSON** saves the format and bracket you are editing as `playoffs_export.json` in the same folder. Rename it to `playoffs.json` to import it in another save or share it (international entrant seeds are not included).
+
 ## Notes
 
 - Code mod (native DLL, Windows only) built for game 0.7.4; it needs an update for each game patch, and the game disables it on other versions.
