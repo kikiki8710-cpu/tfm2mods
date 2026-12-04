@@ -35,12 +35,24 @@ pub struct Cfg {
     pub fast_path: bool,        // v0.1.3 최적화 경로(좌표 캐시·포탑 목록 스캔·변경 시에만 잠금). 0 = v0.1.2 경로(전후 비교용)
     pub perf_log: bool,         // 처리 시간 계측(rdtsc) — 진단용
     pub respawn_timer: bool,    // v0.2.0 부활 타이머(미니맵·점수판 아래) 표시
+    // v0.2.1 대포 미니언(롤 공성 미니언) — 웨이브의 첫 원거리 미니언을 복제해 버프·전용 그림
+    pub cannon_minion: bool,
+    pub cannon_attack_mult: i32, // % (원거리 미니언 대비)
+    pub cannon_hp_mult: i32,     // %
+    pub cannon_defence: i32,
+    pub cannon_mr: i32,
+    pub cannon_radius_mult: i32, // %
+    pub cannon_every: [u32; 3],  // 몇 웨이브마다(초반·중반·후반) — 롤 = 3·2·1
+    pub cannon_mid_ticks: u64,   // 중반 시작(롤 15분)
+    pub cannon_late_ticks: u64,  // 후반 시작(롤 25분)
 }
 impl Default for Cfg {
     fn default() -> Self {
         Cfg { enabled: true, respawn_ticks: 300 * 60, pos_pct: 50, hp_pct: 100, lock_twin: true, lol_nexus: true,
               super_minion: true, super_attack_mult: 150, super_hp_mult: 300, super_defence: 40, super_mr: 40, super_radius_mult: 30,
-              super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false, respawn_timer: true }
+              super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false, respawn_timer: true,
+              cannon_minion: true, cannon_attack_mult: 80, cannon_hp_mult: 200, cannon_defence: 20, cannon_mr: 20, cannon_radius_mult: 20,
+              cannon_every: [3, 2, 1], cannon_mid_ticks: 15 * 3600, cannon_late_ticks: 25 * 3600 }
     }
 }
 /// 설정은 init 에서 한 번 정한다(매 틱·포탑마다 읽으므로 잠금 없이).
@@ -52,6 +64,7 @@ pub static N_WORLDS: AtomicU64 = AtomicU64::new(0);
 pub static N_CREATED: AtomicU64 = AtomicU64::new(0);
 pub static N_RESPAWN: AtomicU64 = AtomicU64::new(0);
 pub static N_SUPER: AtomicU64 = AtomicU64::new(0);
+pub static N_CANNON: AtomicU64 = AtomicU64::new(0);
 pub static N_SKIP_ATK: AtomicU64 = AtomicU64::new(0);
 pub static N_LOCKW: AtomicU64 = AtomicU64::new(0);
 pub static N_ERR: AtomicU64 = AtomicU64::new(0);
@@ -82,6 +95,9 @@ struct WState {
     inhib_dead: [[bool; 3]; 2],
     super_tick: [[u64; 3]; 2],   // 마지막 슈퍼미니언 예약 틱(+1 저장 — 0 = 없음)
     pending: [[usize; 3]; 2],    // 다음 틱 pre 에 넣을 슈퍼미니언 버퍼(우리 Box · 0 = 없음)
+    wave_tick: [[u64; 3]; 2],    // 마지막 웨이브(첫 원거리 미니언) 틱(+1 저장 — 0 = 없음) · 대포 주기용
+    waves: [[u32; 3]; 2],        // 이 World 에서 센 웨이브 수(첫 원거리 미니언 기준)
+    pending_cannon: [[usize; 3]; 2], // 다음 틱 pre 에 넣을 대포 미니언 버퍼
     last_lens: (u64, u64),       // fast: 지난 post 의 (타워 목록 len, 넥서스 목록 len)
     dirty: u8,                   // fast: 남은 강제 재계산 틱 수(len 변화 → 이번+다음 틱 — 게임 언락은 다음 틱에 1 을 쓴다)
 }
@@ -380,12 +396,7 @@ unsafe fn pre_tick_fast(w: usize, ctx: usize) {
         let s2 = st;
         with_state(w, |s| { s.dead_since = s2.dead_since; s.template = s2.template; s.dirty = s.dirty.max(s2.dirty); });
     }
-    let pend = with_state(w, |s| { let p = s.pending; s.pending = [[0; 3]; 2]; p });
-    for t in 0..2 { for l in 0..3 {
-        let b = pend[t][l];
-        if b == 0 { continue; }
-        if spawn_super(w, b, &c) { N_SUPER.fetch_add(1, Ordering::Relaxed); } else { N_ERR.fetch_add(1, Ordering::Relaxed); }
-    } }
+    insert_pending(w, &c);
 }
 
 /// fast post: 타워·넥서스 목록 길이가 바뀐 틱과 그다음 틱(게임 언락이 다음 틱에 1 을 쓴다)에만 잠금·파괴 상태를 다시 계산.
@@ -507,39 +518,67 @@ unsafe fn pre_tick_slow(w: usize, ctx: usize) {
     with_state(w, |s| *s = s2);
 
     // ③ 슈퍼미니언 삽입(지난 틱 spawn_minion 이 복제해 둔 것) — 삽입은 마지막(앞의 sc 포인터를 더 안 쓴다)
-    let pend = with_state(w, |s| { let p = s.pending; s.pending = [[0; 3]; 2]; p });
+    insert_pending(w, &c);
+}
+
+/// 지난 틱 spawn_minion 이 복제해 둔 슈퍼·대포 미니언을 넣는다 — pre 의 마지막(앞의 sc 포인터를 더 안 쓴다).
+unsafe fn insert_pending(w: usize, c: &Cfg) {
+    let (pend, pcan) = with_state(w, |s| {
+        let p = (s.pending, s.pending_cannon);
+        s.pending = [[0; 3]; 2];
+        s.pending_cannon = [[0; 3]; 2];
+        p
+    });
     for t in 0..2 { for l in 0..3 {
         let b = pend[t][l];
         if b == 0 { continue; }
-        if spawn_super(w, b, &c) { N_SUPER.fetch_add(1, Ordering::Relaxed); } else { N_ERR.fetch_add(1, Ordering::Relaxed); }
+        if spawn_buffed(w, b, &super_buff(c)) { N_SUPER.fetch_add(1, Ordering::Relaxed); } else { N_ERR.fetch_add(1, Ordering::Relaxed); }
+    } }
+    for t in 0..2 { for l in 0..3 {
+        let b = pcan[t][l];
+        if b == 0 { continue; }
+        if spawn_buffed(w, b, &cannon_buff(c)) { N_CANNON.fetch_add(1, Ordering::Relaxed); } else { N_ERR.fetch_add(1, Ordering::Relaxed); }
     } }
 }
 
-/// 복제해 둔 미니언 버퍼에 슈퍼미니언 버프를 붙이고 World 에 넣는다. 버퍼는 add_entity 가 move 하므로 바이트만 해제.
-unsafe fn spawn_super(w: usize, b: usize, c: &Cfg) -> bool {
+/// 복제해 둔 미니언 버퍼에 버프를 붙이고 World 에 넣는다. 버퍼는 add_entity 가 move 하므로 바이트만 해제.
+unsafe fn spawn_buffed(w: usize, b: usize, buf: &[u8; BUFF_SIZE]) -> bool {
     let f_buff = FN_ADD_BUFF.load(Ordering::Relaxed);
     let f_add = FN_ADD_ENTITY.load(Ordering::Relaxed);
     if f_buff == 0 || f_add == 0 || !ptr_ok(b) { return false; }
-    let buf = super_buff(c);
     core::mem::transmute::<usize, FnAddBuff>(f_buff)(b, buf.as_ptr()); // push + 재계산 + HP 비례
     if let Some(mx) = rd_u64(b + E_MAX_HP) { wr_u64(b + E_HP, mx); }
     core::mem::transmute::<usize, FnAddEntity>(f_add)(w, b as *mut u8);
     drop(Box::from_raw(b as *mut [u64; ENT_STRIDE / 8]));
     true
 }
-fn super_buff(c: &Cfg) -> [u8; BUFF_SIZE] {
+pub const SUPER_BUFF_NAME: &[u8] = b"inhibitor_super_minion";
+pub const CANNON_BUFF_NAME: &[u8] = b"inhibitor_cannon_minion";
+/// 영구 버프(BuffState 0x120) — 공격·체력 배율 %, 방어·마저 가산, 충돌 크기 %
+fn make_buff(name: &[u8], atk: i32, hp: i32, def: i32, mr: i32, radius: i32) -> [u8; BUFF_SIZE] {
     let mut b = [0u8; BUFF_SIZE];
-    let name = b"inhibitor_super_minion";
     b[B_NAME_LEN..B_NAME_LEN + 4].copy_from_slice(&(name.len() as u32).to_le_bytes());
     b[B_NAME..B_NAME + name.len()].copy_from_slice(name);
     b[B_DURATION..B_DURATION + 4].copy_from_slice(&0u32.to_le_bytes()); // Permanent
     let mut put = |off: usize, v: i32| b[off..off + 4].copy_from_slice(&v.to_le_bytes());
-    put(B_ATTACK_MULT, c.super_attack_mult);
-    put(B_HP_MULT, c.super_hp_mult);
-    put(B_DEFENCE, c.super_defence);
-    put(B_MR, c.super_mr);
-    put(B_RADIUS_MULT, c.super_radius_mult);
+    put(B_ATTACK_MULT, atk);
+    put(B_HP_MULT, hp);
+    put(B_DEFENCE, def);
+    put(B_MR, mr);
+    put(B_RADIUS_MULT, radius);
     b
+}
+fn super_buff(c: &Cfg) -> [u8; BUFF_SIZE] {
+    make_buff(SUPER_BUFF_NAME, c.super_attack_mult, c.super_hp_mult, c.super_defence, c.super_mr, c.super_radius_mult)
+}
+fn cannon_buff(c: &Cfg) -> [u8; BUFF_SIZE] {
+    make_buff(CANNON_BUFF_NAME, c.cannon_attack_mult, c.cannon_hp_mult, c.cannon_defence, c.cannon_mr, c.cannon_radius_mult)
+}
+
+/// 웨이브 번호(1부터)와 틱으로 대포를 넣을지 — 롤: 15분 전 3웨이브마다(3·6·9…), 15~25분 2웨이브마다, 25분 뒤 매 웨이브.
+pub fn cannon_wave(c: &Cfg, wave: u32, tick: u64) -> bool {
+    let every = if tick >= c.cannon_late_ticks { c.cannon_every[2] } else if tick >= c.cannon_mid_ticks { c.cannon_every[1] } else { c.cannon_every[0] };
+    every != 0 && wave != 0 && wave % every == 0
 }
 
 /// MOBATICK 원본 **뒤**. 잠금 재기록(게임 언락 단계가 이번 틱에 1 을 썼을 수 있다) + 슈퍼미니언용 파괴 상태 갱신.
@@ -597,13 +636,18 @@ pub unsafe fn tower_should_skip(w: usize, vt: usize, _ctx: usize, id: u64) -> bo
 /// spawn_minion 원본이 out 을 다 쓴 뒤: 상대 억제기가 깨진 라인이면 슈퍼미니언 버프.
 pub unsafe fn after_spawn_minion(out: usize, tick: u64) {
     let c = cfg();
-    if !c.enabled || !c.super_minion { return; }
+    if !c.enabled || !(c.super_minion || c.cannon_minion) { return; }
     let w = CUR_W.with(|v| v.get());
     if w == 0 || !ptr_ok(out) { return; }
     if rd_u32(out + E_KIND) != Some(KIND_MINION) { return; }
     let (Some(team), Some(line)) = (rd_u64(out + E_TEAM), rd_u8(out + E_MN_LINE)) else { return };
     if team > 1 || line > 2 { return; }
-    if rd_u8(out + E_MN_IS_RANGE) != Some(0) { return; } // 근접 미니언만 원본으로(웨이브 첫 미니언 = 근접)
+    match rd_u8(out + E_MN_IS_RANGE) {
+        Some(0) => {}                                              // 근접 = 슈퍼미니언 원본(웨이브 첫 미니언 = 근접)
+        Some(_) => return after_spawn_ranged(w, out, tick, team as usize, line as usize, &c),
+        None => return,
+    }
+    if !c.super_minion { return; }
     let (t, l) = (team as usize, line as usize);
     let enemy = 1 - t;
     // 웨이브당 1마리: 상대 억제기가 파괴 상태 ∧ 같은 라인·팀 직전 예약에서 gap 이상 지남 ∧ 대기 중인 것 없음
@@ -621,4 +665,28 @@ pub unsafe fn after_spawn_minion(out: usize, tick: u64) {
     let b = Box::into_raw(buf) as usize;
     core::mem::transmute::<usize, FnClone>(f_clone)(b as *mut u8, out as *const u8);
     with_state(w, |s| s.pending[t][l] = b);
+}
+
+/// v0.2.1 대포 미니언: 웨이브의 첫 원거리 미니언(out)을 보고 웨이브를 센다. 롤 주기에 맞는 웨이브면 복제해 예약
+/// → 다음 틱 pre 에 대포 버프를 붙여 삽입(슈퍼미니언과 같은 경로). 롤처럼 상대 억제기가 깨진 라인은 슈퍼미니언이
+/// 대포를 대신한다(슈퍼미니언이 켜져 있을 때 — 웨이브 수는 그래도 센다).
+unsafe fn after_spawn_ranged(w: usize, out: usize, tick: u64, t: usize, l: usize, c: &Cfg) {
+    if !c.cannon_minion { return; }
+    let enemy = 1 - t;
+    let go = with_state(w, |s| {
+        if !s.managed { return false; }
+        if s.wave_tick[t][l] != 0 && tick.saturating_sub(s.wave_tick[t][l] - 1) < c.super_gap_ticks { return false; } // 같은 웨이브의 두 번째 원거리
+        s.wave_tick[t][l] = tick + 1;
+        s.waves[t][l] = s.waves[t][l].saturating_add(1);
+        if c.super_minion && lane_on(c, l) && s.inhib_dead[enemy][l] { return false; }
+        if s.pending_cannon[t][l] != 0 { return false; }
+        cannon_wave(c, s.waves[t][l], tick)
+    });
+    if !go { return; }
+    let f_clone = FN_CLONE.load(Ordering::Relaxed);
+    if f_clone == 0 { return; }
+    let buf: Box<[u64; ENT_STRIDE / 8]> = Box::new([0u64; ENT_STRIDE / 8]);
+    let b = Box::into_raw(buf) as usize;
+    core::mem::transmute::<usize, FnClone>(f_clone)(b as *mut u8, out as *const u8);
+    with_state(w, |s| s.pending_cannon[t][l] = b);
 }

@@ -25,7 +25,7 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.2.0";
+pub const VERSION: &str = "0.2.1";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
 /// v0.1.6~(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
 pub const LOG_ENABLED: bool = false;
@@ -121,6 +121,33 @@ super_size_pct = 30\n\
 # 같은 라인 슈퍼미니언 사이 최소 간격(초) — 웨이브마다 1마리로 맞추는 용도.\n\
 super_gap_sec = 10\n\
 \n\
+# ── Cannon minions / 대포 미니언 ──\n\
+# 1 = some minion waves bring 1 extra cannon (siege) minion, like League of Legends. 0 = off.\n\
+#   In a lane whose enemy inhibitor is down, the super minion takes the cannon's place (LoL rule).\n\
+# 1 = 롤처럼 일부 미니언 웨이브에 대포 미니언이 1마리 더 나온다. 0 = 끔.\n\
+#   상대 억제기가 깨진 라인에서는 대포 대신 슈퍼미니언이 나온다(롤 규칙).\n\
+cannon_minion = 1\n\
+# A cannon comes every N waves: before cannon_mid_min minutes, until cannon_late_min, and after that.\n\
+#   LoL = every 3rd wave, every 2nd wave from 15:00, every wave from 25:00. 0 = never in that phase.\n\
+# 몇 웨이브마다 나올지: cannon_mid_min 분 전 / cannon_late_min 분 전 / 그 뒤.\n\
+#   롤 = 3웨이브마다, 15분부터 2웨이브마다, 25분부터 매 웨이브. 0 = 그 구간엔 안 나옴.\n\
+cannon_every_early = 3\n\
+cannon_every_mid = 2\n\
+cannon_every_late = 1\n\
+cannon_mid_min = 15\n\
+cannon_late_min = 25\n\
+# Attack / health bonus over a ranged minion, in percent (80 = 1.8x, 200 = 3x).\n\
+# 원거리 미니언보다 공격력·체력을 몇 % 더 (80 = 1.8배, 200 = 3배).\n\
+cannon_attack_pct = 80\n\
+cannon_hp_pct = 200\n\
+# Defense / magic resist added on top of a ranged minion's (flat values).\n\
+# 원거리 미니언 방어·마법저항에 더하는 값.\n\
+cannon_defence = 20\n\
+cannon_magic_resist = 20\n\
+# Collision size bonus in percent.\n\
+# 충돌 크기를 몇 % 더.\n\
+cannon_size_pct = 20\n\
+\n\
 # ── Diagnostics (leave as is) / 진단 (그대로 둘 것) ──\n\
 # fast_path = 1 uses the optimized code path (cached positions, updates only when something changes).\n\
 #   0 = the older, slower path with the same result.\n\
@@ -161,6 +188,14 @@ fn load_cfg() -> inhib::Cfg {
             let _ = f.write_all("\n# Lanes that get an inhibitor: all, or any of top,mid,bot (e.g. lanes = mid).\n# 억제기를 둘 라인: all 또는 top,mid,bot 중 골라서 (예: lanes = mid).\nlanes = all\n".as_bytes());
         }
     }
+    // v0.2.1 이전 cfg 에는 대포 미니언 절이 없다 — 기본값 절을 그대로 덧붙여 보이게 한다(다른 줄은 그대로)
+    if !text.lines().any(|l| l.trim_start().starts_with("cannon_minion")) {
+        if let (Some(a), Some(b)) = (CFG_DEFAULT.find("# ── Cannon minions"), CFG_DEFAULT.find("# ── Diagnostics")) {
+            if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
+                let _ = f.write_all(format!("\n{}", &CFG_DEFAULT[a..b]).as_bytes());
+            }
+        }
+    }
     for line in text.trim_start_matches('\u{feff}').lines() {
         let line = line.split('#').next().unwrap_or("").trim();
         let Some((k, v)) = line.split_once('=') else { continue };
@@ -184,6 +219,17 @@ fn load_cfg() -> inhib::Cfg {
             "super_magic_resist" => c.super_mr = n.clamp(-1000, 10000) as i32,
             "super_size_pct" => c.super_radius_mult = n.clamp(-50, 200) as i32,
             "super_gap_sec" => c.super_gap_ticks = (n.clamp(1, 600) as u64) * 60,
+            "cannon_minion" => c.cannon_minion = n != 0,
+            "cannon_every_early" => c.cannon_every[0] = n.clamp(0, 100) as u32,
+            "cannon_every_mid" => c.cannon_every[1] = n.clamp(0, 100) as u32,
+            "cannon_every_late" => c.cannon_every[2] = n.clamp(0, 100) as u32,
+            "cannon_mid_min" => c.cannon_mid_ticks = (n.clamp(0, 600) as u64) * 3600,
+            "cannon_late_min" => c.cannon_late_ticks = (n.clamp(0, 600) as u64) * 3600,
+            "cannon_attack_pct" => c.cannon_attack_mult = n.clamp(-90, 1000) as i32,
+            "cannon_hp_pct" => c.cannon_hp_mult = n.clamp(-90, 1000) as i32,
+            "cannon_defence" => c.cannon_defence = n.clamp(-1000, 10000) as i32,
+            "cannon_magic_resist" => c.cannon_mr = n.clamp(-1000, 10000) as i32,
+            "cannon_size_pct" => c.cannon_radius_mult = n.clamp(-50, 200) as i32,
             "fast_path" => c.fast_path = n != 0,
             "perf_log" => c.perf_log = n != 0,
             "respawn_timer" => c.respawn_timer = n != 0,
@@ -350,8 +396,8 @@ impl StableExtension for Ext {
                 log(&format!("stats worlds={} adopt={} created={} respawn={} super={} skip_atk={} lockw={} ticks={} err={} panics={} seh={} | {}",
                     N_WORLDS.load(r), N_ADOPT.load(r), N_CREATED.load(r), N_RESPAWN.load(r), N_SUPER.load(r), N_SKIP_ATK.load(r),
                     N_LOCKW.load(r), N_TICKS.load(r), N_ERR.load(r), PANICS.load(r), mem::SEH_FAULTS.load(r), ai::stats()));
-                log(&format!("view swap inhib={} super={} | fast={} post run={} skip={} list_fallback={}",
-                    view::N_SWAP_INHIB.load(r), view::N_SWAP_SUPER.load(r), cfg_fast(), N_POST_RUN.load(r), N_POST_SKIP.load(r), N_LIST_FALLBACK.load(r)));
+                log(&format!("cannon={} | view swap inhib={} super={} cannon={} | fast={} post run={} skip={} list_fallback={}",
+                    inhib::N_CANNON.load(r), view::N_SWAP_INHIB.load(r), view::N_SWAP_SUPER.load(r), view::N_SWAP_CANNON.load(r), cfg_fast(), N_POST_RUN.load(r), N_POST_SKIP.load(r), N_LIST_FALLBACK.load(r)));
                 log(&perf::report());
             }
         }));
@@ -397,11 +443,39 @@ mod tests {
                 "hp_pct" => c.hp_pct = v.parse().unwrap(),
                 "super_attack_pct" => c.super_attack_mult = v.parse().unwrap(),
                 "super_hp_pct" => c.super_hp_mult = v.parse().unwrap(),
+                "cannon_every_early" => c.cannon_every[0] = v.parse().unwrap(),
+                "cannon_every_mid" => c.cannon_every[1] = v.parse().unwrap(),
+                "cannon_every_late" => c.cannon_every[2] = v.parse().unwrap(),
+                "cannon_mid_min" => c.cannon_mid_ticks = v.parse::<u64>().unwrap() * 3600,
+                "cannon_late_min" => c.cannon_late_ticks = v.parse::<u64>().unwrap() * 3600,
+                "cannon_attack_pct" => c.cannon_attack_mult = v.parse().unwrap(),
+                "cannon_hp_pct" => c.cannon_hp_mult = v.parse().unwrap(),
+                "cannon_defence" => c.cannon_defence = v.parse().unwrap(),
+                "cannon_magic_resist" => c.cannon_mr = v.parse().unwrap(),
+                "cannon_size_pct" => c.cannon_radius_mult = v.parse().unwrap(),
                 _ => {}
             }
         }
         let d = inhib::Cfg::default();
         assert_eq!((c.lanes, c.respawn_ticks, c.hp_pct, c.super_attack_mult, c.super_hp_mult),
                    (d.lanes, d.respawn_ticks, d.hp_pct, d.super_attack_mult, d.super_hp_mult));
+        assert_eq!((c.cannon_every, c.cannon_mid_ticks, c.cannon_late_ticks, c.cannon_attack_mult, c.cannon_hp_mult, c.cannon_defence, c.cannon_mr, c.cannon_radius_mult),
+                   (d.cannon_every, d.cannon_mid_ticks, d.cannon_late_ticks, d.cannon_attack_mult, d.cannon_hp_mult, d.cannon_defence, d.cannon_mr, d.cannon_radius_mult));
+    }
+    #[test]
+    fn cannon_waves_follow_lol() {
+        let c = inhib::Cfg::default();
+        let early: Vec<u32> = (1..=10).filter(|&n| inhib::cannon_wave(&c, n, 60)).collect();
+        assert_eq!(early, vec![3, 6, 9]);
+        let mid: Vec<u32> = (1..=6).filter(|&n| inhib::cannon_wave(&c, n, 16 * 3600)).collect();
+        assert_eq!(mid, vec![2, 4, 6]);
+        assert!((1..=5).all(|n| inhib::cannon_wave(&c, n, 26 * 3600)));
+        let off = inhib::Cfg { cannon_every: [0, 0, 0], ..c };
+        assert!(!(1..=10).any(|n| inhib::cannon_wave(&off, n, 60)));
+    }
+    #[test]
+    fn old_cfg_gets_the_cannon_block() {
+        let (a, b) = (CFG_DEFAULT.find("# ── Cannon minions").unwrap(), CFG_DEFAULT.find("# ── Diagnostics").unwrap());
+        assert!(a < b && CFG_DEFAULT[a..b].contains("cannon_minion = 1"));
     }
 }

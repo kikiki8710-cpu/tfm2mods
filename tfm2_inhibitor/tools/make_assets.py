@@ -139,10 +139,55 @@ def build_super():
     return f"sm: sheet {sheet2.size} anims {len(fa['anims'])} replaced {len(replaced)}"
 
 
+# ── 대포 미니언(v0.2.1) ──────────────────────────────────────────────────
+# 34x28 프레임(발 = 아래 중앙). 중앙 기준 그리기에서 바퀴 접지점을 바닐라 원거리 미니언(15x19 → 중앙 아래 9.5)에 맞춤:
+# (28+9)/2 + 9.5 ≈ 28
+PAD_BOTTOM_CANNON = 9
+
+
+def build_cannon():
+    G = os.path.join(GAME, "UI_aseprite")
+    sheet = Image.open(os.path.join(G, "minion#sheet.png")).convert("RGBA")
+    fa = load_fanim(os.path.join(G, "minion#anim.fanim"))
+    A = os.path.join(ROOT, "art_cannon", "out")
+    plan = [("idle", 1, 0.1), ("run", 4, 0.12000000500679016), ("attack", 4, 0.10000000149011612), ("dead", 3, 0.15000000596046448)]
+    frames, order = [], []
+    for team in ["blue", "red"]:
+        for anim, n, _ in plan:
+            for i in range(n):
+                im = Image.open(os.path.join(A, f"cannon_{team}_{anim}_{i}.png")).convert("RGBA")
+                c = Image.new("RGBA", (im.width, im.height + PAD_BOTTOM_CANNON), (0, 0, 0, 0))
+                c.paste(im, (0, 0))
+                frames.append(c)
+                order.append((team, anim, i))
+        for i in range(3):  # 포탄 9x9 — 바닐라 {team}_projectile 과 같은 크기(투사체가 이 시트를 쓸 때만 보인다)
+            frames.append(Image.open(os.path.join(A, f"cannon_{team}_projectile_{i}.png")).convert("RGBA"))
+            order.append((team, "projectile", i))
+    sheet2, rects = append_frames(sheet, frames)
+    rmap = {o: r for o, r in zip(order, rects)}
+    replaced = []
+    for team in ["blue", "red"]:
+        for anim, n, dur in plan:
+            fr = [{"duration": dur, "data": rmap[(team, anim, i)]} for i in range(n)]
+            for name in (f"range_{team}_{anim}", f"range_{team}_morgard_{anim}"):
+                if name not in fa["anims"]:
+                    raise SystemExit("바닐라 minion fanim 에 없는 애니: " + name)
+                fa["anims"][name] = {"frames": fr}
+                replaced.append(name)
+        name = f"{team}_projectile"
+        old = fa["anims"][name]["frames"]
+        fa["anims"][name] = {"frames": [{"duration": f["duration"], "data": rmap[(team, "projectile", i % 3)]} for i, f in enumerate(old)]}
+        replaced.append(name)
+    sheet2.save(os.path.join(OUT, "cm#sheet.png"))
+    save_fanim(fa, os.path.join(OUT, "cm#anim.fanim"))
+    return f"cm: sheet {sheet2.size} anims {len(fa['anims'])} replaced {len(replaced)}"
+
+
 if __name__ == "__main__":
     print(build_inhib("blue", "bi"))
     print(build_inhib("red", "ri"))
     print(build_super())
+    print(build_cannon())
     for f in sorted(os.listdir(OUT)):
         p = os.path.join(OUT, f)
         b = open(p, "rb").read(3)

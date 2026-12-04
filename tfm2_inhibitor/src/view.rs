@@ -20,7 +20,9 @@ const K_MINION: &[u8] = b"asset/base/aseprite_resources/UI_aseprite/minion";
 const K_BI: &[u8] = b"asset/tfm2_inhibitor/s/bi";
 const K_RI: &[u8] = b"asset/tfm2_inhibitor/s/ri";
 const K_SM: &[u8] = b"asset/tfm2_inhibitor/s/sm";
-const SUPER_BUFF: &[u8] = b"inhibitor_super_minion";
+const K_CM: &[u8] = b"asset/tfm2_inhibitor/s/cm"; // v0.2.1 대포 미니언(바닐라 minion 시트 + range_* 프레임 교체)
+const SUPER_BUFF: &[u8] = crate::inhib::SUPER_BUFF_NAME;
+const CANNON_BUFF: &[u8] = crate::inhib::CANNON_BUFF_NAME;
 
 // VE(뷰 개체) 0.8.0b — 0.7.4 대비 0x20~ 구간 +0xA0 · 위치 구간 +0xC0 (근거 RE\2026-12-02_0.8.0b-재핀판정.md §inhibitor VE)
 const VE_X: usize = 0x23C;          // 0.7.4 0x17C
@@ -33,6 +35,8 @@ pub static INHIB_ART: AtomicBool = AtomicBool::new(false);
 pub static SUPER_ART: AtomicBool = AtomicBool::new(false);
 pub static N_SWAP_INHIB: AtomicU64 = AtomicU64::new(0);
 pub static N_SWAP_SUPER: AtomicU64 = AtomicU64::new(0);
+pub static CANNON_ART: AtomicBool = AtomicBool::new(false);
+pub static N_SWAP_CANNON: AtomicU64 = AtomicU64::new(0);
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 type FnKeyRes = extern "win64" fn(usize, usize) -> usize;
 
@@ -58,9 +62,15 @@ unsafe fn swap(out: usize, ve: usize) {
         N_SWAP_INHIB.fetch_add(1, Ordering::Relaxed);
         if team == 0 { K_BI } else { K_RI }
     } else if key == K_MINION {
-        if !SUPER_ART.load(Ordering::Relaxed) || !has_super_buff(ve) { return; }
-        N_SWAP_SUPER.fetch_add(1, Ordering::Relaxed);
-        K_SM
+        if SUPER_ART.load(Ordering::Relaxed) && has_buff(ve, SUPER_BUFF) {
+            N_SWAP_SUPER.fetch_add(1, Ordering::Relaxed);
+            K_SM
+        } else if CANNON_ART.load(Ordering::Relaxed) && has_buff(ve, CANNON_BUFF) {
+            N_SWAP_CANNON.fetch_add(1, Ordering::Relaxed);
+            K_CM
+        } else {
+            return;
+        }
     } else {
         return;
     };
@@ -75,15 +85,16 @@ unsafe fn is_inhib_ve(ve: usize, team: usize) -> bool {
     crate::inhib::is_inhib_pos(team, (x.round() as u64, y.round() as u64))
 }
 
-unsafe fn has_super_buff(ve: usize) -> bool {
+unsafe fn has_buff(ve: usize, name: &[u8]) -> bool {
+    if name.len() > 32 { return false; }
     let (Some(p), Some(n)) = (rd_u64(ve + VE_BUFF_PTR), rd_u64(ve + VE_BUFF_LEN)) else { return false };
     if n == 0 || n > 64 || !ptr_ok(p as usize) { return false; }
     for i in 0..n as usize {
         let e = p as usize + i * VE_BUFF_STRIDE;
         let (Some(np), Some(nl)) = (rd_u64(e + 8), rd_u64(e + 0x10)) else { return false };
-        if nl as usize != SUPER_BUFF.len() || !ptr_ok(np as usize) { continue; }
+        if nl as usize != name.len() || !ptr_ok(np as usize) { continue; }
         let mut b = [0u8; 32];
-        if rd_bytes(np as usize, &mut b[..SUPER_BUFF.len()]) && &b[..SUPER_BUFF.len()] == SUPER_BUFF { return true; }
+        if rd_bytes(np as usize, &mut b[..name.len()]) && &b[..name.len()] == name { return true; }
     }
     false
 }
@@ -93,8 +104,11 @@ pub fn check_assets(mod_dir: &str) {
     let has = |k: &str| ["#sheet.png", "#anim.fanim"].iter().all(|s| std::path::Path::new(&format!("{}\\s\\{}{}", mod_dir, k, s)).is_file());
     INHIB_ART.store(has("bi") && has("ri"), Ordering::Relaxed);
     SUPER_ART.store(has("sm"), Ordering::Relaxed);
-    crate::log(&format!("view assets: inhibitor={} super_minion={}", INHIB_ART.load(Ordering::Relaxed), SUPER_ART.load(Ordering::Relaxed)));
+    CANNON_ART.store(has("cm"), Ordering::Relaxed);
+    crate::log(&format!("view assets: inhibitor={} super_minion={} cannon_minion={}", INHIB_ART.load(Ordering::Relaxed),
+        SUPER_ART.load(Ordering::Relaxed), CANNON_ART.load(Ordering::Relaxed)));
 }
+pub fn art_cannon() -> bool { CANNON_ART.load(Ordering::Relaxed) }
 
 pub fn art_inhib() -> bool { INHIB_ART.load(Ordering::Relaxed) }
 pub fn art_super() -> bool { SUPER_ART.load(Ordering::Relaxed) }
@@ -104,7 +118,7 @@ static WAIT: AtomicU64 = AtomicU64::new(0);
 /// post_update 에서 매 프레임 호출 — 1회 설치 확정 뒤 no-op.
 pub fn install_tick(serpen_loaded: bool) {
     if INSTALLED.load(Ordering::Relaxed) { return; }
-    if !INHIB_ART.load(Ordering::Relaxed) && !SUPER_ART.load(Ordering::Relaxed) {
+    if !INHIB_ART.load(Ordering::Relaxed) && !SUPER_ART.load(Ordering::Relaxed) && !CANNON_ART.load(Ordering::Relaxed) {
         INSTALLED.store(true, Ordering::Relaxed);
         crate::status::hook("KEYRES", RVA_KEYRES, 0, "OFF (art files missing in s\\ - inhibitors look like nexus towers)".into());
         return;

@@ -1,0 +1,716 @@
+{
+  "cannon_blue_idle_0.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_run_0.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_run_1.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_run_2.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_run_3.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_attack_0.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_attack_1.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_attack_2.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_attack_3.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_dead_0.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_dead_1.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_dead_2.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_blue_projectile_0.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_blue_projectile_1.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_blue_projectile_2.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_blue_strip.png": {
+    "size": [
+      435,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ],
+    "frames": [
+      {
+        "file": "cannon_blue_idle_0.png",
+        "rect": [
+          0,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_run_0.png",
+        "rect": [
+          34,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_run_1.png",
+        "rect": [
+          68,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_run_2.png",
+        "rect": [
+          102,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_run_3.png",
+        "rect": [
+          136,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_attack_0.png",
+        "rect": [
+          170,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_attack_1.png",
+        "rect": [
+          204,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_attack_2.png",
+        "rect": [
+          238,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_attack_3.png",
+        "rect": [
+          272,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_dead_0.png",
+        "rect": [
+          306,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_dead_1.png",
+        "rect": [
+          340,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_dead_2.png",
+        "rect": [
+          374,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_blue_projectile_0.png",
+        "rect": [
+          408,
+          19,
+          9,
+          9
+        ],
+        "anchor": [
+          4,
+          4
+        ]
+      },
+      {
+        "file": "cannon_blue_projectile_1.png",
+        "rect": [
+          417,
+          19,
+          9,
+          9
+        ],
+        "anchor": [
+          4,
+          4
+        ]
+      },
+      {
+        "file": "cannon_blue_projectile_2.png",
+        "rect": [
+          426,
+          19,
+          9,
+          9
+        ],
+        "anchor": [
+          4,
+          4
+        ]
+      }
+    ]
+  },
+  "cannon_red_idle_0.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_run_0.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_run_1.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_run_2.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_run_3.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_attack_0.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_attack_1.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_attack_2.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_attack_3.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_dead_0.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_dead_1.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_dead_2.png": {
+    "size": [
+      34,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ]
+  },
+  "cannon_red_projectile_0.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_red_projectile_1.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_red_projectile_2.png": {
+    "size": [
+      9,
+      9
+    ],
+    "anchor": [
+      4,
+      4
+    ]
+  },
+  "cannon_red_strip.png": {
+    "size": [
+      435,
+      28
+    ],
+    "anchor": [
+      17,
+      27
+    ],
+    "frames": [
+      {
+        "file": "cannon_red_idle_0.png",
+        "rect": [
+          0,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_run_0.png",
+        "rect": [
+          34,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_run_1.png",
+        "rect": [
+          68,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_run_2.png",
+        "rect": [
+          102,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_run_3.png",
+        "rect": [
+          136,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_attack_0.png",
+        "rect": [
+          170,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_attack_1.png",
+        "rect": [
+          204,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_attack_2.png",
+        "rect": [
+          238,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_attack_3.png",
+        "rect": [
+          272,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_dead_0.png",
+        "rect": [
+          306,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_dead_1.png",
+        "rect": [
+          340,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_dead_2.png",
+        "rect": [
+          374,
+          0,
+          34,
+          28
+        ],
+        "anchor": [
+          17,
+          27
+        ]
+      },
+      {
+        "file": "cannon_red_projectile_0.png",
+        "rect": [
+          408,
+          19,
+          9,
+          9
+        ],
+        "anchor": [
+          4,
+          4
+        ]
+      },
+      {
+        "file": "cannon_red_projectile_1.png",
+        "rect": [
+          417,
+          19,
+          9,
+          9
+        ],
+        "anchor": [
+          4,
+          4
+        ]
+      },
+      {
+        "file": "cannon_red_projectile_2.png",
+        "rect": [
+          426,
+          19,
+          9,
+          9
+        ],
+        "anchor": [
+          4,
+          4
+        ]
+      }
+    ]
+  }
+}

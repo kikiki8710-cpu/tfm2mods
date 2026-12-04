@@ -271,7 +271,10 @@ pub fn render(frame: u64) -> String {
         gf[0], gf[1], gf[2], gf[3], gf[4], gf[5], modes_s.join(",")));
     s.push_str(&format!("config: enabled={} lanes={:03b} respawn_sec={} hp_pct={} lock_twin={} lol_nexus={} super_minion={}\n",
         c.enabled as u8, c.lanes, c.respawn_ticks / 60, c.hp_pct, c.lock_twin as u8, c.lol_nexus as u8, c.super_minion as u8));
-    s.push_str(&format!("art: inhibitor={} super_minion={}\n", crate::view::art_inhib(), crate::view::art_super()));
+    s.push_str(&format!("cannon minions: on={} spawned={} every={}/{}/{} waves (from min {}/{})\n",
+        c.cannon_minion as u8, crate::inhib::N_CANNON.load(r), c.cannon_every[0], c.cannon_every[1], c.cannon_every[2],
+        c.cannon_mid_ticks / 3600, c.cannon_late_ticks / 3600));
+    s.push_str(&format!("art: inhibitor={} super_minion={} cannon_minion={}\n", crate::view::art_inhib(), crate::view::art_super(), crate::view::art_cannon()));
     s.push_str(&format!("respawn timer: {}\n", crate::timer::stats()));
     s.push_str("\n[loaded code mods]\n");
     for m in loaded_mod_dlls() { s.push_str(&m); s.push('\n'); }

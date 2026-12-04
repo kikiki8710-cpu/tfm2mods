@@ -1,0 +1,34 @@
+You are generating game art for a Teamfight Manager 2 mod: a League-of-Legends-style CANNON (siege) MINION — one extra ranged minion that joins some minion waves and fires cannonballs. Work only inside the current folder (F:\claude\tfm2mods\tfm2_inhibitor\art_cannon). Write your final summary in Korean.
+
+## Attached reference
+Image 1 = the game's own minion sprite sheet, native pixels upscaled x8 on grass green. Rows: blue melee, blue melee "morgard" (buffed variant), blue ranged, red melee, red melee morgard, red ranged. Columns per row: idle, run x4, attack x4, dead x3. Native frame rects for every animation (and the 9x9 blue_projectile / red_projectile and hit effects) are in refs\minion_anims.json; cut native frames from refs\ref_minions_x8.png (x8, so divide by 8) when you need them.
+Style to match exactly: tiny chibi soldier with a big round helmet (team colour blue or red, light grey visor with two black vertical slits), almost no torso, stubby legs; 1px near-black outline, flat colours, 2-3 shade steps, no anti-aliasing, small palette, side view facing RIGHT, light from upper left.
+A previous job in ..\art_minion made a super minion in this style; its prompts (..\art_minion\prompts\*.txt) and results (..\art_minion\out\preview.png, anim_preview.png) show what worked — read them (read only) and reuse the prompt wording that kept the crude pixel language.
+
+## What to make
+A CANNON MINION in exactly that style for both teams (same design, only team colour differs). Like the League of Legends siege minion: a small team-coloured minion of the same army SITTING IN or STANDING BEHIND a small WHEELED CANNON CART that faces RIGHT — chunky dark-grey/black cannon barrel pointing right, one or two simple brown wooden wheels, a small team-coloured cart body. It must read as "a war machine of the same tiny army", not a champion and not a realistic artillery piece. Native size about 30 px wide and 24-28 px tall (normal melee 19x17, ranged 15x19, morgard 23x25). Max ~16 flat colours.
+
+Animations, same columns as the vanilla ranged minion:
+- idle x1
+- run x4: the cart rolls right — wheels turn (spokes shift), body bobs one native pixel; the cart does not jump
+- attack x4: 1 aim, 2 fire with a small pale-yellow/white muzzle flash at the barrel tip, 3 recoil (cart pushed back 1-2 native pixels, small grey smoke puff), 4 settle back to idle
+- dead x3: 1 cart tilts / smoke, 2 wheel falls off, 3 collapsed broken cart with the minion slumped (visor shows two small X marks), no gore
+- projectile x3: a CANNONBALL for each team, same 9x9 native canvas as the vanilla projectile — round dark-grey/black ball with a 1px team-coloured or pale glint, slight rotation between frames
+
+## How (paid OpenAI Images API)
+- API key file: F:\claude\tfm2mods\sylas\.openai_key (read it in code; NEVER print, log or copy the key anywhere).
+- Python: use ONLY ..\art\py310\python.exe -X utf8 (has Pillow; plain `python` is blocked in the sandbox). Use urllib, no pip installs.
+- Endpoint https://api.openai.com/v1/images/edits, reference image(s) as image[] (multipart), model "gpt-image-2" (if that errors, "gpt-image-1"), size 1024x1024 or 1536x1024, n=1. A working multipart example is F:\claude\tfm2mods\sylas\gen_sprite.py (gen_openai) — read it, don't run it. Ask for a PERFECTLY FLAT pure magenta #FF00FF background (the super minion job found transparency unreliable) and remove it yourself.
+- Budget: at most 12 API calls total.
+  Step 1 (<=3 calls): 3 design candidates, each image showing the BLUE and RED cannon minion idle pose side by side, big, centred.
+  Step 2 (remaining calls): for the candidate you judge best, pass that approved idle as an extra reference image and generate the run / attack / dead strips (one strip per call, 3 or 4 poses in one row, same scale, same foot baseline, facing right) for BLUE; then make RED by recolouring the blue frames deterministically in Pillow (map the blue armour shades to the vanilla red minion shades) instead of spending calls, unless recolouring looks wrong. Draw the cannonball projectile by hand in Pillow if that is cleaner than an API call (it is only 9x9).
+- Save raw results to raw\<name>_vN.png and each prompt to prompts\<name>.txt; short log raw\gen_log.txt (no key!).
+
+## Post-process (Pillow, deterministic)
+- Cut frames apart, clean 1-bit alpha, downscale with NEAREST (majority/box step first if needed) to the native target size, <= 20 colours, keep the 1px dark outline. All frames of one animation must share one canvas size and the same bottom-centre anchor so the sprite does not jitter between frames.
+- Save out\candN_blue_idle.png / out\candN_red_idle.png (native), and for the chosen candidate out\cannon_<team>_<anim>_<i>.png (native; anim = idle, run, attack, dead) plus out\cannon_<team>_projectile_<i>.png (9x9) and out\cannon_<team>_strip.png (all native frames in a row).
+- out\preview.png = x8 upscale on grass green (70,110,60): per team, vanilla melee idle, vanilla ranged idle, vanilla morgard idle, then each candidate idle, bottoms aligned — to judge style and scale. out\anim_preview.png = x8 of the chosen animation strips under the vanilla ranged row for comparison.
+- out\sprite_manifest.json: for every out\cannon_* file its size and anchor.
+- out\README.md (Korean): per candidate size/colour count/strengths/weaknesses, which you chose and why, how consistent the animation frames are, how many API calls you used.
+
+Do not touch anything outside this folder except reading the files named above and running ..\art\py310\python.exe. Do not run git. When finished, reply with the Korean summary.
