@@ -21,5 +21,7 @@ Layout {
         rank_len: 0x2e57cb6, // in rank_ui create 0x2e54c90 — mov r12,[rsi-0xb0]
         rank_len_bytes: [0x4c, 0x8b, 0xa6, 0x50, 0xff, 0xff, 0xff],
         rank_clamp: [0x49, 0x83, 0xfc, 0x08, 0x41, 0xbc, 0x08, 0, 0, 0], // cmp r12,8 · mov r12d,8
-        rank_create: 0x2e54c90, rank_create_call: 0, // 0.7.4 호출 지점 미조사 → 대진표 덮어 그리기 끔(빈 화면 막기만)
+        // ★v0.2.9(12-04) 호출 지점 = 디스패처 안 유일한 call(0.7.4 exe 전체 E8 스캔) · 7번째 인자 [rsp+0x30]=lea [rbp+0xa10](16B 선택) ·
+        // create 진입 [rbp+0xa90]=진입 rsp+0x38 · 점프테이블 0x431d7a8 태그1 → 0x2e578a3 `mov rbx,[rdx+8]`(LC id) → LC 표(+0xf0f0·0xe0) → rank_len 0x2e57cb3 (0.8.0b 와 같은 모양)
+        rank_create: 0x2e54c90, rank_create_call: 0x974a3a,
     }
