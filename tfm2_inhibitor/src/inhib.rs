@@ -109,6 +109,7 @@ struct WState {
     pending_cannon: [[usize; 3]; 2], // 다음 틱 pre 에 넣을 대포 미니언 버퍼
     last_lens: (u64, u64),       // fast: 지난 post 의 (타워 목록 len, 넥서스 목록 len)
     dirty: u8,                   // fast: 남은 강제 재계산 틱 수(len 변화 → 이번+다음 틱 — 게임 언락은 다음 틱에 1 을 쓴다)
+    diag_calls: u32,             // DIAG: 이 World 에서 morgard_tick 이 불린 횟수
 }
 static WORLDS: Mutex<Option<HashMap<usize, WState>>> = Mutex::new(None);
 fn with_state<R>(w: usize, f: impl FnOnce(&mut WState) -> R) -> R {
@@ -357,6 +358,10 @@ unsafe fn morgard_tick(w: usize) {
     let c = cfg();
     if !morgard_on(&c) || !ptr_ok(w) { return; }
     let Some(tick) = rd_u64(w + W_TICK) else { return };
+    if crate::DIAG {
+        let n = with_state(w, |s| { s.diag_calls = s.diag_calls.wrapping_add(1); s.diag_calls });
+        if n == 1 || n % 300 == 0 { morgard_diag(w, tick, n); }
+    }
     if tick % 5 != 0 { return; }
     if !with_state(w, |s| s.managed) { return; }
     let Some((dp, dn)) = dense(w) else { return };
@@ -380,16 +385,82 @@ unsafe fn morgard_tick(w: usize) {
             if name_is(it, CANNON_BUFF_NAME) { mine = it; } else if name_is(it, EPIC_MINION_BUFF) { epic = true; }
         }
         if mine == 0 { continue; }
+        if crate::DIAG && epic && tick % 30 == 0 { morgard_pos_diag(w, tick, e, dp, dn); }
         let want = if epic { c.cannon_morgard_range } else { 0 };
         let (Some(cur), Some(agg)) = (rd_u64(mine + B_RANGE), rd_u64(e + E_RANGE_BONUS)) else { continue };
         if cur == want { continue; }
         if wr_u64(mine + B_RANGE, want) {
             wr_u64(e + E_RANGE_BONUS, agg.wrapping_add(want).wrapping_sub(cur));
             if epic { N_MORGARD_ON.fetch_add(1, Ordering::Relaxed); } else { N_MORGARD_OFF.fetch_add(1, Ordering::Relaxed); }
+            if crate::DIAG { crate::diag(&format!("CHG w={:#x} tick={} id={} range {}->{} agg {}->{}", w, tick,
+                rd_u64(e + E_ID).unwrap_or(0), cur, want, agg, agg.wrapping_add(want).wrapping_sub(cur))); }
             crate::log(&format!("world {:#x} tick {}: cannon id {} morgard range {} -> {} (sum {} -> {})", w, tick,
                 rd_u64(e + E_ID).unwrap_or(0), cur, want, agg, agg.wrapping_add(want).wrapping_sub(cur)));
         }
     }
+}
+
+/// 진단(DIAG 빌드 전용): 모르가드 대포 1대 — 가장 가까운 살아 있는 적 포탑까지 중심거리 · 대포/포탑 HP · 포탑 nearest_enemy 태그.
+unsafe fn morgard_pos_diag(w: usize, tick: u64, e: usize, dp: usize, dn: usize) {
+    let (Some(team), Some(x), Some(y)) = (rd_u64(e + E_TEAM), rd_u64(e + E_POS_X), rd_u64(e + E_POS_Y)) else { return };
+    let mut best: Option<(u64, usize)> = None;
+    for i in 0..dn {
+        let t = dp + i * ENT_STRIDE;
+        if rd_u32(t + E_KIND) != Some(KIND_TOWER) || rd_u64(t + E_TEAM) == Some(team) { continue; }
+        if rd_u64(t + E_HP).unwrap_or(0) as i64 <= 0 { continue; }
+        let (Some(tx), Some(ty)) = (rd_u64(t + E_POS_X), rd_u64(t + E_POS_Y)) else { continue };
+        let dx = (tx as i64 - x as i64) as f64;
+        let dy = (ty as i64 - y as i64) as f64;
+        let d = (dx * dx + dy * dy).sqrt() as u64;
+        if best.map_or(true, |(bd, _)| d < bd) { best = Some((d, t)); }
+    }
+    let Some((d, t)) = best else { return };
+    crate::diag(&format!("POS w={:#x} tick={} cannon={} team={} hp={} agg={} | tower={} ty={} d={} tower_hp={} tw_state={} tw_near_tag={}",
+        w, tick, rd_u64(e + E_ID).unwrap_or(0), team, rd_u64(e + E_HP).unwrap_or(0) as i64, rd_u64(e + E_RANGE_BONUS).unwrap_or(0),
+        rd_u64(t + E_ID).unwrap_or(0), rd_u8(t + E_TW_TY).unwrap_or(255), d, rd_u64(t + E_HP).unwrap_or(0) as i64,
+        rd_u32(t + E_TW_STATE).unwrap_or(99), rd_u8(t + E_TW_NEAREST).unwrap_or(99)));
+}
+
+/// 진단(DIAG 빌드 전용): 300틱마다 world 별로 관리 여부·미니언/대포 수·모르가드 버프가 붙은 미니언 수·대포의 버프 이름·사거리값을 한 줄.
+unsafe fn morgard_diag(w: usize, tick: u64, calls: u32) {
+    let (managed, decided, first) = with_state(w, |s| (s.managed, s.decided, s.first_tick));
+    crate::diag(&format!("W w={:#x} calls={} tick={} first_tick={} managed={} decided={}", w, calls, tick, first, managed, decided));
+    let Some((dp, dn)) = dense(w) else { crate::diag(&format!("DIAG w={:#x} tick={} managed={} dense=None", w, tick, managed)); return };
+    let (mut mn, mut ranged, mut cannons, mut cannon_epic, mut any_epic) = (0u32, 0u32, 0u32, 0u32, 0u32);
+    let mut samples: Vec<String> = Vec::new();
+    for i in 0..dn {
+        let e = dp + i * ENT_STRIDE;
+        if rd_u32(e + E_KIND) != Some(KIND_MINION) { continue; }
+        mn += 1;
+        let is_r = rd_u8(e + E_MN_IS_RANGE).unwrap_or(0);
+        if is_r != 0 { ranged += 1; }
+        let (Some(bp), Some(bl)) = (rd_u64(e + E_BUF_PTR), rd_u64(e + E_BUF_LEN)) else { continue };
+        if bl == 0 || bl > 64 || !ptr_ok(bp as usize) { continue; }
+        let (mut mine, mut epic) = (0usize, false);
+        let mut names: Vec<String> = Vec::new();
+        for k in 0..bl as usize {
+            let it = bp as usize + k * BUFF_SIZE;
+            if name_is(it, CANNON_BUFF_NAME) { mine = it; }
+            if name_is(it, EPIC_MINION_BUFF) { epic = true; }
+            let n = rd_u32(it + B_NAME_LEN).unwrap_or(0).min(40) as usize;
+            let mut b = [0u8; 40];
+            if rd_bytes(it + B_NAME, &mut b[..n]) { names.push(String::from_utf8_lossy(&b[..n]).into_owned()); }
+        }
+        if epic { any_epic += 1; }
+        if mine != 0 {
+            cannons += 1;
+            if epic { cannon_epic += 1; }
+            if samples.len() < 3 {
+                samples.push(format!("[id {} isr {} r {} agg {} n {} {:?}]", rd_u64(e + E_ID).unwrap_or(0), is_r,
+                    rd_u64(mine + B_RANGE).unwrap_or(u64::MAX), rd_u64(e + E_RANGE_BONUS).unwrap_or(u64::MAX), bl, names));
+            }
+        } else if epic && samples.len() < 4 {
+            samples.push(format!("[epic-noncannon id {} isr {} n {} {:?}]", rd_u64(e + E_ID).unwrap_or(0), is_r, bl, names));
+        }
+    }
+    crate::diag(&format!("DIAG w={:#x} tick={} managed={} dense={} minions={} ranged={} cannons={} cannon_epic={} any_epic={} on={} off={} {}",
+        w, tick, managed, dn, mn, ranged, cannons, cannon_epic, any_epic,
+        N_MORGARD_ON.load(Ordering::Relaxed), N_MORGARD_OFF.load(Ordering::Relaxed), samples.join(" ")));
 }
 
 /// 포탑·넥서스 id 목록만 훑는 스캔(엔티티 전체 대신 ~24개). 목록이 이상하면 None → 호출자가 전체 스캔으로 폴백.

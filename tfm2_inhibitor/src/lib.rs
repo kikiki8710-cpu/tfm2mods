@@ -65,6 +65,21 @@ pub fn log(msg: &str) {
     }
 }
 
+/// 모르가드 대포 진단(12-05 · 1호기 재시험용) — `inhibitor_diag.log` 에 따로 쓴다(LOG 상한과 분리). ⚠릴리스 = false.
+pub const DIAG: bool = false;
+const DIAG_LINE_CAP: u64 = 60000;
+static DIAG_N: AtomicU64 = AtomicU64::new(0);
+pub fn diag(msg: &str) {
+    if !DIAG { return; }
+    if DIAG_N.fetch_add(1, Ordering::Relaxed) >= DIAG_LINE_CAP { return; }
+    let _g = LOG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(d) = mod_dir() {
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!("{}\\inhibitor_diag.log", d)) {
+            let _ = writeln!(f, "[{}] {}", ts(), msg);
+        }
+    }
+}
+
 // ── 설정 파일 ─────────────────────────────────────────────────────────────
 const CFG_DEFAULT: &str = "# tfm2_inhibitor settings (key = value). Restart the game after editing.\n\
 # tfm2_inhibitor 설정 (키 = 값). 고친 뒤 게임을 다시 켜야 적용된다.\n\
