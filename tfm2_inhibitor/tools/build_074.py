@@ -47,6 +47,8 @@ NEW = {
     'E_ATK_CAST_TAG': ('0x530', '0x4B8'),
     'E_RADIUS': ('0x708', '0x678'),
     'B_RANGE': ('0xC8', '0xC8'),  # BuffState 배치는 두 버전 같음
+    # v0.2.4 대포 처치 골드 — 미니언 gold 칸 u64 (RE 2026-12-05_대포미니언-골드칸.md)
+    'E_MN_GOLD': ('0x110', '0xB0'),
 }
 VERSIONED_PREFIX = ('RVA_', 'E_', 'W_', 'GV_', 'VE_', 'PRO_', 'B_', 'GATE_')
 NOT_VERSIONED = {'GATE_VANILLA'}  # 값이 버전과 무관(80000 = 게임 규칙 값)한 이름
