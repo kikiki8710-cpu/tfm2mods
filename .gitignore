@@ -282,6 +282,18 @@ sylas/.gemini_key
 !/tfm2_inhibitor/art_minion/refs/
 !/tfm2_inhibitor/art_minion/out/
 
+# 대포 미니언 모드 (2026-12-05 신설 · 억제기 v0.3.0 에서 떼어 냄) — 소스·도구·게임 에셋(s/)·README 만. target/ 은 뺀다.
+!/tfm2_cannon_minion/
+/tfm2_cannon_minion/*
+!/tfm2_cannon_minion/Cargo.toml
+!/tfm2_cannon_minion/Cargo.lock
+!/tfm2_cannon_minion/mod.mod_info
+!/tfm2_cannon_minion/README_ko.md
+!/tfm2_cannon_minion/README_en.md
+!/tfm2_cannon_minion/src/
+!/tfm2_cannon_minion/tools/
+!/tfm2_cannon_minion/s/
+
 # 인게임 전투 실험실 (2026-12-02 추가 · 11-30~12-01 Codex 작업분이 통째로 미추적이었음) — 모드 소스·보조 창(workbench) 소스·자료·빌드 스크립트.
 #   빌드 산출물(target*·.target)·cargo 캐시(.cargo-home)는 뺀다. dll·exe·zip 은 위 전역 규칙으로 빠진다.
 !/tfm2_ingame_lab/
