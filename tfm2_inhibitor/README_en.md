@@ -33,7 +33,8 @@ Delete the file to get the defaults back. Main settings:
 - `cannon_minion` = 1, `cannon_every_early` / `_mid` / `_late` = 3 / 2 / 1 waves (0 = none in that phase),
   `cannon_mid_min` = 5, `cannon_late_min` = 8 (match clock, decimals allowed such as 4.5; 15 and 25 = LoL timing),
   `cannon_attack_pct` = 80, `cannon_hp_pct` = 200, `cannon_defence` = 20, `cannon_magic_resist` = 20, `cannon_size_pct` = 20,
-  `cannon_morgard_range` = 50000 (0 = no extra range)
+  `cannon_morgard_range` = 50000 (0 = no extra range),
+  `cannon_gold` = -1 (gold for killing a cannon as an exact amount; -1 = same as a ranged minion)
 - Older settings files get the missing lines added on the next start. If yours still has the old untouched
   15 / 25 minute cannon timing, it is switched to 5 / 8 once; numbers you changed yourself are kept.
 

@@ -47,6 +47,8 @@ pub struct Cfg {
     pub cannon_late_ticks: u64,  // 후반 시작(기본 8분 · 롤은 25분)
     // v0.2.2 모르가드 대포 — 모르가드(epic_minion_buff)를 받은 동안 사거리 가산(포탑 75000 보다 멀리). 0 = 끔
     pub cannon_morgard_range: u64,
+    // v0.2.4 대포 처치 골드(절대값). -1 = 손대지 않음(복제한 원거리 미니언 값 그대로 · 게임이 스폰 때 시간 성장으로 정함)
+    pub cannon_gold: i64,
 }
 impl Default for Cfg {
     fn default() -> Self {
@@ -55,7 +57,7 @@ impl Default for Cfg {
               super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false, respawn_timer: true,
               cannon_minion: true, cannon_attack_mult: 80, cannon_hp_mult: 200, cannon_defence: 20, cannon_mr: 20, cannon_radius_mult: 20,
               cannon_every: [3, 2, 1], cannon_mid_ticks: 5 * 3600, cannon_late_ticks: 8 * 3600,
-              cannon_morgard_range: 50000 }
+              cannon_morgard_range: 50000, cannon_gold: -1 }
     }
 }
 /// 설정은 init 에서 한 번 정한다(매 틱·포탑마다 읽으므로 잠금 없이).
@@ -695,8 +697,24 @@ unsafe fn insert_pending(w: usize, c: &Cfg) {
     for t in 0..2 { for l in 0..3 {
         let b = pcan[t][l];
         if b == 0 { continue; }
+        if ptr_ok(b) { set_cannon_gold(b, c); }
         if spawn_buffed(w, b, &cannon_buff(c)) { N_CANNON.fetch_add(1, Ordering::Relaxed); } else { N_ERR.fetch_add(1, Ordering::Relaxed); }
     } }
+}
+
+/// 원거리 미니언 골드 관측(복제 원본 값 · status 에 보여 cfg 값을 정할 기준으로) · 덮어쓴 횟수
+pub static GOLD_SEEN_MIN: AtomicU64 = AtomicU64::new(u64::MAX);
+pub static GOLD_SEEN_MAX: AtomicU64 = AtomicU64::new(0);
+pub static N_GOLD_SET: AtomicU64 = AtomicU64::new(0);
+/// 대포 복제본(add_entity 전)의 처치 골드 칸을 cfg 절대값으로. -1 이면 원거리 미니언 값 그대로.
+unsafe fn set_cannon_gold(b: usize, c: &Cfg) {
+    if let Some(g) = rd_u64(b + E_MN_GOLD) {
+        GOLD_SEEN_MIN.fetch_min(g, Ordering::Relaxed);
+        GOLD_SEEN_MAX.fetch_max(g, Ordering::Relaxed);
+    }
+    if c.cannon_gold >= 0 && wr_u64(b + E_MN_GOLD, c.cannon_gold as u64) {
+        N_GOLD_SET.fetch_add(1, Ordering::Relaxed);
+    }
 }
 
 /// 복제해 둔 미니언 버퍼에 버프를 붙이고 World 에 넣는다. 버퍼는 add_entity 가 move 하므로 바이트만 해제.

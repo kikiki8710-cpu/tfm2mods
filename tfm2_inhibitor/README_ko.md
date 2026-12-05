@@ -32,7 +32,8 @@
 - `cannon_minion` = 1, `cannon_every_early` / `_mid` / `_late` = 3 / 2 / 1 웨이브 (0 = 그 구간엔 안 나옴),
   `cannon_mid_min` = 5, `cannon_late_min` = 8 (경기 시계 기준 분 · 4.5 처럼 소수도 됨 · 15 와 25 = 롤 시각),
   `cannon_attack_pct` = 80, `cannon_hp_pct` = 200, `cannon_defence` = 20, `cannon_magic_resist` = 20, `cannon_size_pct` = 20,
-  `cannon_morgard_range` = 50000 (0 = 사거리 가산 없음)
+  `cannon_morgard_range` = 50000 (0 = 사거리 가산 없음),
+  `cannon_gold` = -1 (대포 처치 골드를 정확한 값으로 · -1 = 원거리 미니언과 같음)
 - 예전 설정 파일에는 다음 실행 때 빠진 줄이 덧붙는다. 대포 시각이 손대지 않은 옛 기본값(15분 / 25분)이면
   한 번만 5분 / 8분으로 바뀐다. 직접 고친 숫자는 그대로 둔다.
 

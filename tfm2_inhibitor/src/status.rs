@@ -283,6 +283,13 @@ pub fn render(frame: u64) -> String {
             if tr == u64::MAX { "?".to_string() } else { tr.to_string() },
             if TOWER_CAST_TAG.load(r) == u64::MAX { "?".to_string() } else { TOWER_CAST_TAG.load(r).to_string() }));
     }
+    {
+        use crate::inhib::*;
+        let (lo, hi) = (GOLD_SEEN_MIN.load(r), GOLD_SEEN_MAX.load(r));
+        s.push_str(&format!("cannon gold: cfg={} ({}) set={} | ranged minion gold seen={}\n",
+            c.cannon_gold, if c.cannon_gold < 0 { "same as ranged" } else { "exact" }, N_GOLD_SET.load(r),
+            if lo == u64::MAX { "?".to_string() } else if lo == hi { lo.to_string() } else { format!("{}..{}", lo, hi) }));
+    }
     s.push_str(&format!("art: inhibitor={} super_minion={} cannon_minion={}\n", crate::view::art_inhib(), crate::view::art_super(), crate::view::art_cannon()));
     s.push_str(&format!("respawn timer: {}\n", crate::timer::stats()));
     s.push_str("\n[loaded code mods]\n");

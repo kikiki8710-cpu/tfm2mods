@@ -25,7 +25,7 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.2.3";
+pub const VERSION: &str = "0.2.4";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
 /// v0.1.6~(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
 pub const LOG_ENABLED: bool = false;
@@ -173,6 +173,13 @@ cannon_size_pct = 20\n\
 # 모르가드 버프를 받은 대포 미니언의 사거리 가산 (포탑 75000, 원거리 미니언 35000).\n\
 #   기본 50000 = 포탑 사거리 밖에서 포탑을 칠 수 있다(롤 바론 버프 대포처럼). 0 = 끔.\n\
 cannon_morgard_range = 50000\n\
+# Gold for killing a cannon minion, as an exact amount (only the champion who lands the last hit gets it).\n\
+#   -1 = same as a ranged minion: the game gives 20, +4 every 30 seconds from 1:00, up to 50 at 4:30.\n\
+#   0 or more = that much, then the game applies its usual position rule (e.g. a support gets 85%).\n\
+# 대포 미니언 처치 골드(정확한 값 · 막타 친 챔피언 1명만 받는다).\n\
+#   -1 = 원거리 미니언과 같음: 게임 값 20, 1:00 부터 30초마다 +4, 4:30 에 최대 50.\n\
+#   0 이상 = 그 값. 그 뒤 게임의 포지션 규칙은 그대로 적용된다(예: 서포터는 85%).\n\
+cannon_gold = -1\n\
 \n\
 # ── Diagnostics (leave as is) / 진단 (그대로 둘 것) ──\n\
 # fast_path = 1 uses the optimized code path (cached positions, updates only when something changes).\n\
@@ -269,6 +276,13 @@ fn load_cfg() -> inhib::Cfg {
                 let _ = f.write_all(format!("\n{}", &CFG_DEFAULT[a..b]).as_bytes());
             }
         }
+    } else if !text.lines().any(|l| l.trim_start().starts_with("cannon_gold")) {
+        // v0.2.2·v0.2.3 cfg(모르가드 줄까지 있고 골드 줄만 없음) — 그 줄과 설명만 덧붙인다
+        if let (Some(a), Some(b)) = (CFG_DEFAULT.find("# Gold for killing a cannon"), CFG_DEFAULT.find("# ── Diagnostics")) {
+            if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
+                let _ = f.write_all(format!("\n{}", &CFG_DEFAULT[a..b]).as_bytes());
+            }
+        }
     }
     for line in text.trim_start_matches('\u{feff}').lines() {
         let line = line.split('#').next().unwrap_or("").trim();
@@ -314,6 +328,7 @@ fn load_cfg() -> inhib::Cfg {
             "cannon_magic_resist" => c.cannon_mr = n.clamp(-1000, 10000) as i32,
             "cannon_size_pct" => c.cannon_radius_mult = n.clamp(-50, 200) as i32,
             "cannon_morgard_range" => c.cannon_morgard_range = n.clamp(0, 200000) as u64,
+            "cannon_gold" => c.cannon_gold = if n < 0 { -1 } else { n.min(100000) },
             "fast_path" => c.fast_path = n != 0,
             "perf_log" => c.perf_log = n != 0,
             "respawn_timer" => c.respawn_timer = n != 0,
@@ -541,10 +556,12 @@ mod tests {
                 "cannon_magic_resist" => c.cannon_mr = v.parse().unwrap(),
                 "cannon_size_pct" => c.cannon_radius_mult = v.parse().unwrap(),
                 "cannon_morgard_range" => c.cannon_morgard_range = v.parse().unwrap(),
+                "cannon_gold" => c.cannon_gold = v.parse().unwrap(),
                 _ => {}
             }
         }
         let d = inhib::Cfg::default();
+        assert_eq!(c.cannon_gold, d.cannon_gold);
         assert_eq!((c.lanes, c.respawn_ticks, c.hp_pct, c.super_attack_mult, c.super_hp_mult),
                    (d.lanes, d.respawn_ticks, d.hp_pct, d.super_attack_mult, d.super_hp_mult));
         assert_eq!((c.cannon_every, c.cannon_mid_ticks, c.cannon_late_ticks, c.cannon_attack_mult, c.cannon_hp_mult, c.cannon_defence, c.cannon_mr, c.cannon_radius_mult),
@@ -567,6 +584,16 @@ mod tests {
     fn old_cfg_gets_the_morgard_line() {
         let (a, b) = (CFG_DEFAULT.find("# Extra attack range of a cannon").unwrap(), CFG_DEFAULT.find("# ── Diagnostics").unwrap());
         assert!(a < b && CFG_DEFAULT[a..b].contains("cannon_morgard_range = 50000") && !CFG_DEFAULT[a..b].contains("cannon_minion ="));
+        // v0.2.1 cfg 에 덧붙는 모르가드 절에는 골드 줄도 들어 있다(골드 줄 덧붙이기가 따로 또 일어나지 않게)
+        assert!(CFG_DEFAULT[a..b].contains("cannon_gold = -1"));
+    }
+    #[test]
+    fn old_cfg_gets_the_gold_line() {
+        let (a, b) = (CFG_DEFAULT.find("# Gold for killing a cannon").unwrap(), CFG_DEFAULT.find("# ── Diagnostics").unwrap());
+        let block = &CFG_DEFAULT[a..b];
+        assert!(block.contains("cannon_gold = -1") && !block.contains("cannon_morgard_range") && !block.contains("cannon_minion ="));
+        // 줄 앞이 같은 다른 키가 없어야 「cannon_gold 줄이 있나」 검사가 맞다
+        assert_eq!(CFG_DEFAULT.lines().filter(|l| l.trim_start().starts_with("cannon_gold")).count(), 1);
     }
     #[test]
     fn cannon_waves_follow_lol() {
