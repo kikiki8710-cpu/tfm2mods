@@ -1,0 +1,35 @@
+tfm2_inhibitor v0.2.3 status  (rewritten every few seconds while the game runs / 게임 실행 중 몇 초마다 다시 씀)
+frame 9000  write #32
+
+VERDICT: OK: 840 inhibitors created in 147 matches (5 adopted)
+판정: 정상: 억제기 840개 생성(경기 147)
+
+[hooks]
+TOWER_UPDATE  rva=0x1be3ea0  OK clean
+              entry now: ours
+SPAWN_MINION  rva=0x19ae550  OK clean
+              entry now: ours
+AI_BUILDER    rva=0x19b5420  OK clean
+              entry now: ours
+MINIMAP       rva=0x23a18c0  OK clean
+              entry now: ours
+MOBATICK      rva=0x1c1ca30  OK clean
+              entry now: ours
+KEYRES        rva=0x238b840  OK clean
+              entry now: ours
+
+[match]
+match tick calls=5135746 tower calls=91402205 minion spawn calls=119526
+matches managed=147 inhibitors created=840 adopted=5 late=2 create_fail=0 respawned=45 super minions=3230 errors=0 seh_faults=0
+skipped ticks: disabled=0 bad_ptr=0 not_5v5=0 no_minions=0 not_initialized=140 positions=0  modes seen=[0]
+config: enabled=1 lanes=111 respawn_sec=300 hp_pct=100 lock_twin=1 lol_nexus=1 super_minion=1
+cannon minions: on=1 spawned=19296 every=3/2/1 waves (from min 5/8) morgard_range=50000
+morgard cannon: extra_range=50000 on=6244 off=5431 | attack gate: patched 80000->132000 | tower radius=10000 cast_tag=0
+art: inhibitor=true super_minion=true cannon_minion=true
+respawn timer: minimap calls=3525 bad_scans=3 drawn_labels=0 origin=Some((1015.0, 731.0)) left=[[None, None, None], [None, None, None]]
+
+[loaded code mods]
+tfm2_custom_playoffs\tfm2_custom_playoffs.dll
+tfm2_detail_tactics\tfm2_detail_tactics.dll
+tfm2_inhibitor\tfm2_inhibitor.dll
+tfm2_summoner_spells\tfm2_summoner_spells.dll
