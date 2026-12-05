@@ -36,20 +36,10 @@ OUT = os.path.join(WORK, 'out')
 FILES = ['Cargo.toml', 'Cargo.lock', 'src', 'mod.mod_info', 'README_en.md', 'README_ko.md']
 
 # ② 9391b48 뒤에 생긴 상수: 이름 → (0.8.0b 값 원문, 0.7.4 값 원문). 값 원문 = `=` 뒤 `;` 앞 그대로(공백 정규화해 비교).
-NEW = {
-    'RVA_MINION_RANGE_GATE': ('0x1b62517', '0x19e121a'),
-    # 0.7.4 는 rax/r12 + short jae(73 3a). imm64 자리(+2·8B)는 같다.
-    'GATE_ORIG': ('[0x48, 0xb9, 0x01, 0x40, 0x78, 0x7d, 0x01, 0x00, 0x00, 0x00, 0x49, 0x39, 0xca, 0x0f, 0x83]',
-                  '[0x48, 0xb8, 0x01, 0x40, 0x78, 0x7d, 0x01, 0x00, 0x00, 0x00, 0x49, 0x39, 0xc4, 0x73, 0x3a]'),
-    'E_BUF_PTR': ('0x350', '0x2D8'),
-    'E_BUF_LEN': ('0x358', '0x2E0'),
-    'E_RANGE_BONUS': ('0x4A8', '0x430'),
-    'E_ATK_CAST_TAG': ('0x530', '0x4B8'),
-    'E_RADIUS': ('0x708', '0x678'),
-    'B_RANGE': ('0xC8', '0xC8'),  # BuffState 배치는 두 버전 같음
-    # v0.2.4 대포 처치 골드 — 미니언 gold 칸 u64 (RE 2026-12-05_대포미니언-골드칸.md)
-    'E_MN_GOLD': ('0x110', '0xB0'),
-}
+#   ~~v0.2.2~v0.2.4 모르가드 대포·대포 골드 상수 9개(RVA_MINION_RANGE_GATE·GATE_ORIG·E_BUF_*·E_RANGE_BONUS·E_ATK_CAST_TAG·
+#   E_RADIUS·B_RANGE·E_MN_GOLD)~~ → v0.3.0 에서 대포 미니언을 tfm2_cannon_minion 모드로 옮기며 억제기 소스에서 빠졌다
+#   (그 0.7.4 값 = tfm2_cannon_minion\tools\build_074.py TABLE).
+NEW = {}
 VERSIONED_PREFIX = ('RVA_', 'E_', 'W_', 'GV_', 'VE_', 'PRO_', 'B_', 'GATE_')
 NOT_VERSIONED = {'GATE_VANILLA'}  # 값이 버전과 무관(80000 = 게임 규칙 값)한 이름
 CONST_RE = re.compile(r'^(\s*(?:pub(?:\([^)]*\))?\s+)?const\s+([A-Z][A-Z0-9_]*)\s*:\s*[^=]+=\s*)(.+?)(;.*)$')
@@ -189,8 +179,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--allow-dirty', action='store_true')
     a = ap.parse_args()
-    if not NEW:
-        print('⚠NEW 표가 비어 있다 — v0.2.2 모르가드 상수의 0.7.4 값이 없으면 버전 상수 검사에서 멈춘다')
     pairs = repin_pairs()
     print('재핀 diff 쌍', len(pairs))
     src = stage(a.allow_dirty)

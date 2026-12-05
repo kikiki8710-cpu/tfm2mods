@@ -25,7 +25,7 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.2.4";
+pub const VERSION: &str = "0.3.0";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
 /// v0.1.6~(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
 pub const LOG_ENABLED: bool = false;
@@ -60,21 +60,6 @@ pub fn log(msg: &str) {
     if let Some(d) = mod_dir() {
         let dir = log_dir::log_dir(&d);
         if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!("{}\\inhibitor.log", dir)) {
-            let _ = writeln!(f, "[{}] {}", ts(), msg);
-        }
-    }
-}
-
-/// 모르가드 대포 진단(12-05 · 1호기 재시험용) — `inhibitor_diag.log` 에 따로 쓴다(LOG 상한과 분리). ⚠릴리스 = false.
-pub const DIAG: bool = false;
-const DIAG_LINE_CAP: u64 = 60000;
-static DIAG_N: AtomicU64 = AtomicU64::new(0);
-pub fn diag(msg: &str) {
-    if !DIAG { return; }
-    if DIAG_N.fetch_add(1, Ordering::Relaxed) >= DIAG_LINE_CAP { return; }
-    let _g = LOG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(d) = mod_dir() {
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!("{}\\inhibitor_diag.log", d)) {
             let _ = writeln!(f, "[{}] {}", ts(), msg);
         }
     }
@@ -137,49 +122,8 @@ super_size_pct = 30\n\
 super_gap_sec = 10\n\
 \n\
 # ── Cannon minions / 대포 미니언 ──\n\
-# 1 = some minion waves bring 1 extra cannon (siege) minion, like League of Legends. 0 = off.\n\
-#   In a lane whose enemy inhibitor is down, the super minion takes the cannon's place (LoL rule).\n\
-# 1 = 롤처럼 일부 미니언 웨이브에 대포 미니언이 1마리 더 나온다. 0 = 끔.\n\
-#   상대 억제기가 깨진 라인에서는 대포 대신 슈퍼미니언이 나온다(롤 규칙).\n\
-cannon_minion = 1\n\
-# A cannon comes every N waves: before cannon_mid_min minutes (match clock), until cannon_late_min, and after that.\n\
-#   0 = never in that phase. Minutes may have decimals (e.g. 4.5).\n\
-#   Defaults = every 3rd wave, every 2nd wave from 5:00, every wave from 8:00.\n\
-#   LoL uses 15:00 / 25:00, but a Teamfight Manager 2 match usually ends in 6-12 minutes,\n\
-#   so those times would almost never come. Set 15 and 25 here for the exact LoL timing.\n\
-# 몇 웨이브마다 나올지: cannon_mid_min 분(경기 시계) 전 / cannon_late_min 분 전 / 그 뒤.\n\
-#   0 = 그 구간엔 안 나옴. 분은 소수도 된다(예: 4.5).\n\
-#   기본 = 3웨이브마다, 5분부터 2웨이브마다, 8분부터 매 웨이브.\n\
-#   롤은 15분 / 25분이지만 팀파매2 경기는 보통 6~12분에 끝나 그 시각까지 거의 가지 않는다.\n\
-#   롤과 똑같이 하려면 여기를 15 와 25 로.\n\
-cannon_every_early = 3\n\
-cannon_every_mid = 2\n\
-cannon_every_late = 1\n\
-cannon_mid_min = 5\n\
-cannon_late_min = 8\n\
-# Attack / health bonus over a ranged minion, in percent (80 = 1.8x, 200 = 3x).\n\
-# 원거리 미니언보다 공격력·체력을 몇 % 더 (80 = 1.8배, 200 = 3배).\n\
-cannon_attack_pct = 80\n\
-cannon_hp_pct = 200\n\
-# Defense / magic resist added on top of a ranged minion's (flat values).\n\
-# 원거리 미니언 방어·마법저항에 더하는 값.\n\
-cannon_defence = 20\n\
-cannon_magic_resist = 20\n\
-# Collision size bonus in percent.\n\
-# 충돌 크기를 몇 % 더.\n\
-cannon_size_pct = 20\n\
-# Extra attack range of a cannon minion while it has the Morgard buff (towers reach 75000, ranged minions 35000).\n\
-#   The default 50000 lets an empowered cannon hit towers from outside their range, like LoL's Baron siege minions. 0 = off.\n\
-# 모르가드 버프를 받은 대포 미니언의 사거리 가산 (포탑 75000, 원거리 미니언 35000).\n\
-#   기본 50000 = 포탑 사거리 밖에서 포탑을 칠 수 있다(롤 바론 버프 대포처럼). 0 = 끔.\n\
-cannon_morgard_range = 50000\n\
-# Gold for killing a cannon minion, as an exact amount (only the champion who lands the last hit gets it).\n\
-#   -1 = same as a ranged minion: the game gives 20, +4 every 30 seconds from 1:00, up to 50 at 4:30.\n\
-#   0 or more = that much, then the game applies its usual position rule (e.g. a support gets 85%).\n\
-# 대포 미니언 처치 골드(정확한 값 · 막타 친 챔피언 1명만 받는다).\n\
-#   -1 = 원거리 미니언과 같음: 게임 값 20, 1:00 부터 30초마다 +4, 4:30 에 최대 50.\n\
-#   0 이상 = 그 값. 그 뒤 게임의 포지션 규칙은 그대로 적용된다(예: 서포터는 85%).\n\
-cannon_gold = -1\n\
+# Cannon minions are a separate mod since v0.3.0: tfm2_cannon_minion (its own settings file).\n\
+# 대포 미니언은 v0.3.0 부터 따로인 모드(tfm2_cannon_minion)다 — 설정도 그 모드 파일에서.\n\
 \n\
 # ── Diagnostics (leave as is) / 진단 (그대로 둘 것) ──\n\
 # fast_path = 1 uses the optimized code path (cached positions, updates only when something changes).\n\
@@ -190,40 +134,16 @@ fast_path = 1\n\
 # perf_log = 1 이면 시간 측정을 로그에 쓴다. 배포판은 로그가 꺼져 있어 아무것도 안 나온다.\n\
 perf_log = 0\n";
 
-/// v0.2.1·v0.2.2 cfg 의 대포 시각 설명(롤 15분/25분 기본) — 이 4줄이 그대로 있으면 v0.2.3 설명으로 바꾼다.
-const OLD_CANNON_TIMING_NOTE: [&str; 4] = [
-    "# A cannon comes every N waves: before cannon_mid_min minutes, until cannon_late_min, and after that.",
-    "#   LoL = every 3rd wave, every 2nd wave from 15:00, every wave from 25:00. 0 = never in that phase.",
-    "# 몇 웨이브마다 나올지: cannon_mid_min 분 전 / cannon_late_min 분 전 / 그 뒤.",
-    "#   롤 = 3웨이브마다, 15분부터 2웨이브마다, 25분부터 매 웨이브. 0 = 그 구간엔 안 나옴.",
-];
-
-/// 옛 판(v0.2.1·v0.2.2)이 만든 cfg 를 v0.2.3 기본(5분·8분)으로 올린다. 바꿀 게 없으면 None.
-/// - 옛 설명 4줄이 연달아 그대로 있으면 새 설명(한·영)으로 바꾼다.
-/// - 그때 `cannon_mid_min = 15` · `cannon_late_min = 25`(옛 기본값 그대로)면 5 · 8 로 바꾼다.
-///   옛 판에선 기본값과 「일부러 롤 시각을 고른 것」을 구분할 수 없어 기본값으로 본다 — 새 설명이 15·25 로 되돌리는 법을 알려 준다.
-/// - 값을 다른 수로 고쳐 둔 사람의 값은 건드리지 않는다. 설명이 이미 새 것이면 아무것도 안 한다(한 번만 일어남).
-fn upgrade_cannon_timing(text: &str) -> Option<String> {
+const CANNON_HEADER: &str = "# ── Cannon minions / 대포 미니언 ──";
+/// v0.2.1~v0.2.4 가 만든 cfg 의 대포 절 제목 바로 아래에 「모드 분리」 안내 2줄을 넣는다. 이미 있거나 제목이 없으면 None.
+fn mark_cannon_block_moved(text: &str) -> Option<String> {
+    if !text.contains(CANNON_HEADER) || text.contains("tfm2_cannon_minion") { return None; }
     let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
-    let lines: Vec<&str> = text.split(nl).collect();
-    let i = (0..lines.len()).find(|&i| i + 4 <= lines.len() && (0..4).all(|j| lines[i + j].trim_end() == OLD_CANNON_TIMING_NOTE[j]))?;
-    let (a, b) = (CFG_DEFAULT.find("# A cannon comes every N waves")?, CFG_DEFAULT.find("cannon_every_early =")?);
-    let new_note: Vec<&str> = CFG_DEFAULT[a..b].trim_end_matches('\n').split('\n').collect();
-    let mid = lines.iter().position(|l| l.trim() == "cannon_mid_min = 15");
-    let late = lines.iter().position(|l| l.trim() == "cannon_late_min = 25");
-    let mut out: Vec<String> = Vec::with_capacity(lines.len() + 8);
-    for (k, l) in lines.iter().enumerate() {
-        if k == i { out.extend(new_note.iter().map(|s| s.to_string())); }
-        if k >= i && k < i + 4 { continue; }
-        if let (Some(m), Some(t)) = (mid, late) {
-            if k == m { out.push("cannon_mid_min = 5".into()); continue; }
-            if k == t { out.push("cannon_late_min = 8".into()); continue; }
-        }
-        out.push(l.to_string());
-    }
-    Some(out.join(nl))
+    let a = CFG_DEFAULT.find(CANNON_HEADER)? + CANNON_HEADER.len() + 1;
+    let b = CFG_DEFAULT[a..].find("\n\n")? + a;
+    let note = CFG_DEFAULT[a..b].replace('\n', nl);
+    Some(text.replacen(CANNON_HEADER, &format!("{}{}{}", CANNON_HEADER, nl, note), 1))
 }
-
 /// `lanes = all | top,mid,bot` → 비트(1 탑·2 미드·4 봇). 못 읽으면 None(기본값 유지).
 fn parse_lanes(v: &str) -> Option<u8> {
     let mut m = 0u8;
@@ -249,39 +169,14 @@ fn load_cfg() -> inhib::Cfg {
         Ok(t) => t,
         Err(_) => { let _ = std::fs::create_dir_all(&dir); let _ = std::fs::write(&p, CFG_DEFAULT); CFG_DEFAULT.to_string() }
     };
-    // v0.2.1·v0.2.2 cfg — 대포 시각 설명·옛 기본값(15분/25분)을 v0.2.3 것으로(덧붙이기보다 먼저: 파일 전체를 다시 쓰므로)
-    if let Some(new) = upgrade_cannon_timing(&text) {
-        match std::fs::write(&p, new.as_bytes()) {
-            Ok(()) => { log("cfg: 대포 시각 설명·옛 기본값(15/25분)을 v0.2.3 기본(5/8분)으로 바꿈"); text = new; }
-            Err(e) => log(&format!("cfg: 대포 시각 갱신 쓰기 실패 {} — 이번엔 파일 값 그대로", e)),
-        }
+    // v0.3.0: 대포 미니언은 tfm2_cannon_minion 모드로 옮겼다 — 옛 cfg 의 대포 절 제목 아래에 안내 2줄을 넣는다(한 번만 · 값 줄은 그대로 두고 무시)
+    if let Some(new) = mark_cannon_block_moved(&text) {
+        if std::fs::write(&p, new.as_bytes()).is_ok() { log("cfg: 대포 절에 '모드 분리' 안내를 넣음"); text = new; }
     }
     // 옛 판(v0.1.3 이전)이 만든 cfg 에는 lanes 줄이 없다 — 보이게 덧붙인다(값은 기본 all · 다른 줄은 건드리지 않음)
     if !text.lines().any(|l| l.trim_start().starts_with("lanes")) {
         if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
             let _ = f.write_all("\n# Lanes that get an inhibitor: all, or any of top,mid,bot (e.g. lanes = mid).\n# 억제기를 둘 라인: all 또는 top,mid,bot 중 골라서 (예: lanes = mid).\nlanes = all\n".as_bytes());
-        }
-    }
-    // v0.2.1 이전 cfg 에는 대포 미니언 절이 없다 — 기본값 절을 그대로 덧붙여 보이게 한다(다른 줄은 그대로)
-    if !text.lines().any(|l| l.trim_start().starts_with("cannon_minion")) {
-        if let (Some(a), Some(b)) = (CFG_DEFAULT.find("# ── Cannon minions"), CFG_DEFAULT.find("# ── Diagnostics")) {
-            if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
-                let _ = f.write_all(format!("\n{}", &CFG_DEFAULT[a..b]).as_bytes());
-            }
-        }
-    } else if !text.lines().any(|l| l.trim_start().starts_with("cannon_morgard_range")) {
-        // v0.2.1 cfg(대포 절은 있고 모르가드 줄만 없음) — 그 줄과 설명만 덧붙인다
-        if let (Some(a), Some(b)) = (CFG_DEFAULT.find("# Extra attack range of a cannon"), CFG_DEFAULT.find("# ── Diagnostics")) {
-            if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
-                let _ = f.write_all(format!("\n{}", &CFG_DEFAULT[a..b]).as_bytes());
-            }
-        }
-    } else if !text.lines().any(|l| l.trim_start().starts_with("cannon_gold")) {
-        // v0.2.2·v0.2.3 cfg(모르가드 줄까지 있고 골드 줄만 없음) — 그 줄과 설명만 덧붙인다
-        if let (Some(a), Some(b)) = (CFG_DEFAULT.find("# Gold for killing a cannon"), CFG_DEFAULT.find("# ── Diagnostics")) {
-            if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&p) {
-                let _ = f.write_all(format!("\n{}", &CFG_DEFAULT[a..b]).as_bytes());
-            }
         }
     }
     for line in text.trim_start_matches('\u{feff}').lines() {
@@ -290,17 +185,6 @@ fn load_cfg() -> inhib::Cfg {
         let (k, v) = (k.trim(), v.trim());
         if k == "lanes" {
             match parse_lanes(v) { Some(m) => c.lanes = m, None => log(&format!("cfg: lanes = '{}' 를 못 읽음 — 기본(all) 유지", v)) }
-            continue;
-        }
-        // 분 단위 문턱은 소수도 받는다(예: 4.5) — 틱 = 분 × 3600(60틱/초)
-        if k == "cannon_mid_min" || k == "cannon_late_min" {
-            match v.parse::<f64>() {
-                Ok(m) if m.is_finite() => {
-                    let t = (m.clamp(0.0, 600.0) * 3600.0).round() as u64;
-                    if k == "cannon_mid_min" { c.cannon_mid_ticks = t } else { c.cannon_late_ticks = t }
-                }
-                _ => log(&format!("cfg: {} = '{}' 를 못 읽음 — 기본값 유지", k, v)),
-            }
             continue;
         }
         let n: i64 = match v.parse() { Ok(n) => n, Err(_) => continue };
@@ -318,17 +202,6 @@ fn load_cfg() -> inhib::Cfg {
             "super_magic_resist" => c.super_mr = n.clamp(-1000, 10000) as i32,
             "super_size_pct" => c.super_radius_mult = n.clamp(-50, 200) as i32,
             "super_gap_sec" => c.super_gap_ticks = (n.clamp(1, 600) as u64) * 60,
-            "cannon_minion" => c.cannon_minion = n != 0,
-            "cannon_every_early" => c.cannon_every[0] = n.clamp(0, 100) as u32,
-            "cannon_every_mid" => c.cannon_every[1] = n.clamp(0, 100) as u32,
-            "cannon_every_late" => c.cannon_every[2] = n.clamp(0, 100) as u32,
-            "cannon_attack_pct" => c.cannon_attack_mult = n.clamp(-90, 1000) as i32,
-            "cannon_hp_pct" => c.cannon_hp_mult = n.clamp(-90, 1000) as i32,
-            "cannon_defence" => c.cannon_defence = n.clamp(-1000, 10000) as i32,
-            "cannon_magic_resist" => c.cannon_mr = n.clamp(-1000, 10000) as i32,
-            "cannon_size_pct" => c.cannon_radius_mult = n.clamp(-50, 200) as i32,
-            "cannon_morgard_range" => c.cannon_morgard_range = n.clamp(0, 200000) as u64,
-            "cannon_gold" => c.cannon_gold = if n < 0 { -1 } else { n.min(100000) },
             "fast_path" => c.fast_path = n != 0,
             "perf_log" => c.perf_log = n != 0,
             "respawn_timer" => c.respawn_timer = n != 0,
@@ -463,8 +336,6 @@ fn setup() {
         install_one("TOWER_UPDATE", RVA_TOWER_UPDATE, &PRO_TOWER_TAIL, tower_detour as *const () as usize, &NEXT_TOWER);
         install_one("SPAWN_MINION", RVA_SPAWN_MINION, &PRO_SPAWN_TAIL, spawn_detour as *const () as usize, &NEXT_SPAWN);
         ai::install(c);
-        // v0.2.2 모르가드 대포: 미니언 공격 관문(80000) 늘리기 — 대포가 사거리 가산을 받아도 이 관문이 막는다(RE 2026-12-04 §5)
-        inhib::patch_range_gate(&c);
         // v0.2.0 부활 타이머: 바닐라 미니맵 렌더 덩어리 진입 훅(뷰 스레드 · 읽기만) — 진입 16B = push×8 + sub rsp,0xC58
         if c.respawn_timer {
             install_one("MINIMAP", timer::RVA_MINIMAP, &[0x48, 0x81, 0xec, 0x58], timer::minimap_detour as *const () as usize, &timer::NEXT);
@@ -497,9 +368,8 @@ impl StableExtension for Ext {
                 log(&format!("stats worlds={} adopt={} created={} respawn={} super={} skip_atk={} lockw={} ticks={} err={} panics={} seh={} | {}",
                     N_WORLDS.load(r), N_ADOPT.load(r), N_CREATED.load(r), N_RESPAWN.load(r), N_SUPER.load(r), N_SKIP_ATK.load(r),
                     N_LOCKW.load(r), N_TICKS.load(r), N_ERR.load(r), PANICS.load(r), mem::SEH_FAULTS.load(r), ai::stats()));
-                log(&format!("cannon={} morgard on={} off={} gate={}/{} tower_radius={} | view swap inhib={} super={} cannon={} | fast={} post run={} skip={} list_fallback={}",
-                    inhib::N_CANNON.load(r), N_MORGARD_ON.load(r), N_MORGARD_OFF.load(r), GATE_STATE.load(r), GATE_VALUE.load(r), TOWER_RADIUS.load(r) as i64,
-                    view::N_SWAP_INHIB.load(r), view::N_SWAP_SUPER.load(r), view::N_SWAP_CANNON.load(r), cfg_fast(), N_POST_RUN.load(r), N_POST_SKIP.load(r), N_LIST_FALLBACK.load(r)));
+                log(&format!("view swap inhib={} super={} | fast={} post run={} skip={} list_fallback={}",
+                    view::N_SWAP_INHIB.load(r), view::N_SWAP_SUPER.load(r), cfg_fast(), N_POST_RUN.load(r), N_POST_SKIP.load(r), N_LIST_FALLBACK.load(r)));
                 log(&perf::report());
             }
         }));
@@ -545,103 +415,30 @@ mod tests {
                 "hp_pct" => c.hp_pct = v.parse().unwrap(),
                 "super_attack_pct" => c.super_attack_mult = v.parse().unwrap(),
                 "super_hp_pct" => c.super_hp_mult = v.parse().unwrap(),
-                "cannon_every_early" => c.cannon_every[0] = v.parse().unwrap(),
-                "cannon_every_mid" => c.cannon_every[1] = v.parse().unwrap(),
-                "cannon_every_late" => c.cannon_every[2] = v.parse().unwrap(),
-                "cannon_mid_min" => c.cannon_mid_ticks = (v.parse::<f64>().unwrap() * 3600.0).round() as u64,
-                "cannon_late_min" => c.cannon_late_ticks = (v.parse::<f64>().unwrap() * 3600.0).round() as u64,
-                "cannon_attack_pct" => c.cannon_attack_mult = v.parse().unwrap(),
-                "cannon_hp_pct" => c.cannon_hp_mult = v.parse().unwrap(),
-                "cannon_defence" => c.cannon_defence = v.parse().unwrap(),
-                "cannon_magic_resist" => c.cannon_mr = v.parse().unwrap(),
-                "cannon_size_pct" => c.cannon_radius_mult = v.parse().unwrap(),
-                "cannon_morgard_range" => c.cannon_morgard_range = v.parse().unwrap(),
-                "cannon_gold" => c.cannon_gold = v.parse().unwrap(),
                 _ => {}
             }
         }
         let d = inhib::Cfg::default();
-        assert_eq!(c.cannon_gold, d.cannon_gold);
         assert_eq!((c.lanes, c.respawn_ticks, c.hp_pct, c.super_attack_mult, c.super_hp_mult),
                    (d.lanes, d.respawn_ticks, d.hp_pct, d.super_attack_mult, d.super_hp_mult));
-        assert_eq!((c.cannon_every, c.cannon_mid_ticks, c.cannon_late_ticks, c.cannon_attack_mult, c.cannon_hp_mult, c.cannon_defence, c.cannon_mr, c.cannon_radius_mult),
-                   (d.cannon_every, d.cannon_mid_ticks, d.cannon_late_ticks, d.cannon_attack_mult, d.cannon_hp_mult, d.cannon_defence, d.cannon_mr, d.cannon_radius_mult));
-        assert_eq!(c.cannon_morgard_range, d.cannon_morgard_range);
     }
     #[test]
-    fn morgard_cannon_outranges_towers() {
-        // 포탑이 대포를 치는 거리 = 75000 + 대포 반지름(+ 포탑 반지름) · 대포가 포탑을 치는 거리 = 35000 + 가산 + 대포 반지름(+ 포탑 반지름)
-        let c = inhib::Cfg::default();
-        let r_cannon = 10000 * (100 + c.cannon_radius_mult as u64) / 100;
-        let tower_reach = 75000 + r_cannon;
-        let cannon_reach = 35000 + c.cannon_morgard_range + r_cannon;
-        assert!(cannon_reach >= tower_reach + 10000, "여유 1만 이상");
-        // 관문은 대포가 실제로 쏘는 거리(포탑 반지름 35000 까지)를 막지 않아야 한다 — 바닐라 원거리 미니언과 같은 여유
-        assert!(inhib::gate_for(&c) >= cannon_reach + 35000);
-        assert_eq!(inhib::gate_for(&inhib::Cfg { cannon_morgard_range: 0, cannon_radius_mult: 0, ..c }), 80000);
+    fn default_cfg_has_no_cannon_keys() {
+        assert!(!CFG_DEFAULT.lines().any(|l| l.trim_start().starts_with("cannon_")));
+        assert!(CFG_DEFAULT.contains("tfm2_cannon_minion"));
     }
     #[test]
-    fn old_cfg_gets_the_morgard_line() {
-        let (a, b) = (CFG_DEFAULT.find("# Extra attack range of a cannon").unwrap(), CFG_DEFAULT.find("# ── Diagnostics").unwrap());
-        assert!(a < b && CFG_DEFAULT[a..b].contains("cannon_morgard_range = 50000") && !CFG_DEFAULT[a..b].contains("cannon_minion ="));
-        // v0.2.1 cfg 에 덧붙는 모르가드 절에는 골드 줄도 들어 있다(골드 줄 덧붙이기가 따로 또 일어나지 않게)
-        assert!(CFG_DEFAULT[a..b].contains("cannon_gold = -1"));
-    }
-    #[test]
-    fn old_cfg_gets_the_gold_line() {
-        let (a, b) = (CFG_DEFAULT.find("# Gold for killing a cannon").unwrap(), CFG_DEFAULT.find("# ── Diagnostics").unwrap());
-        let block = &CFG_DEFAULT[a..b];
-        assert!(block.contains("cannon_gold = -1") && !block.contains("cannon_morgard_range") && !block.contains("cannon_minion ="));
-        // 줄 앞이 같은 다른 키가 없어야 「cannon_gold 줄이 있나」 검사가 맞다
-        assert_eq!(CFG_DEFAULT.lines().filter(|l| l.trim_start().starts_with("cannon_gold")).count(), 1);
-    }
-    #[test]
-    fn cannon_waves_follow_lol() {
-        let c = inhib::Cfg::default();
-        let early: Vec<u32> = (1..=10).filter(|&n| inhib::cannon_wave(&c, n, 60)).collect();
-        assert_eq!(early, vec![3, 6, 9]);
-        let mid: Vec<u32> = (1..=6).filter(|&n| inhib::cannon_wave(&c, n, 6 * 3600)).collect();
-        assert_eq!(mid, vec![2, 4, 6]);
-        assert!((1..=5).all(|n| inhib::cannon_wave(&c, n, 9 * 3600)));
-        // 기본 문턱 = 5분·8분(경기 시계 · 60틱/초)
-        assert_eq!((c.cannon_mid_ticks, c.cannon_late_ticks), (5 * 3600, 8 * 3600));
-        assert!(!inhib::cannon_wave(&c, 1, 5 * 3600 - 1) && !inhib::cannon_wave(&c, 2, 5 * 3600 - 1));
-        assert!(inhib::cannon_wave(&c, 2, 5 * 3600));
-        assert!(inhib::cannon_wave(&c, 1, 8 * 3600));
-        let off = inhib::Cfg { cannon_every: [0, 0, 0], ..c };
-        assert!(!(1..=10).any(|n| inhib::cannon_wave(&off, n, 60)));
-    }
-    #[test]
-    fn old_cfg_gets_the_cannon_block() {
-        let (a, b) = (CFG_DEFAULT.find("# ── Cannon minions").unwrap(), CFG_DEFAULT.find("# ── Diagnostics").unwrap());
-        assert!(a < b && CFG_DEFAULT[a..b].contains("cannon_minion = 1"));
-    }
-    fn old_022_cfg(nl: &str, mid: &str, late: &str) -> String {
-        let mut v: Vec<String> = vec!["enabled = 1".into(), "cannon_minion = 1".into()];
-        v.extend(OLD_CANNON_TIMING_NOTE.iter().map(|s| s.to_string()));
-        v.extend(["cannon_every_early = 3", "cannon_every_mid = 2", "cannon_every_late = 1"].iter().map(|s| s.to_string()));
-        v.push(format!("cannon_mid_min = {}", mid));
-        v.push(format!("cannon_late_min = {}", late));
-        v.push("cannon_morgard_range = 50000".into());
-        v.join(nl) + nl
-    }
-    #[test]
-    fn old_cannon_timing_is_upgraded_once() {
+    fn old_cfg_cannon_block_gets_moved_note_once() {
         for nl in ["\n", "\r\n"] {
-            let up = upgrade_cannon_timing(&old_022_cfg(nl, "15", "25")).expect("옛 기본 cfg 는 바뀌어야");
-            assert!(up.contains(&format!("cannon_mid_min = 5{}", nl)) && up.contains(&format!("cannon_late_min = 8{}", nl)));
-            assert!(up.contains("Minutes may have decimals") && up.contains("분은 소수도 된다"));
-            assert!(!up.contains("LoL = every 3rd wave") && up.contains("cannon_morgard_range = 50000"));
+            let old = ["enabled = 1", "# ── Cannon minions / 대포 미니언 ──", "# 1 = some minion waves bring 1 extra cannon", "cannon_minion = 1", "cannon_gold = 300", ""].join(nl);
+            let up = mark_cannon_block_moved(&old).expect("옛 대포 절이면 안내를 넣어야");
+            assert!(up.contains(&format!("대포 미니언 ──{}# Cannon minions are a separate mod since v0.3.0", nl)));
+            assert!(up.contains(&format!("설정도 그 모드 파일에서.{}# 1 = some minion waves", nl)));
+            assert!(up.contains("cannon_gold = 300"), "값 줄은 그대로(대포 모드가 처음 cfg 를 만들 때 가져간다)");
             assert!(nl == "\n" || !up.replace("\r\n", "").contains('\n'), "줄바꿈 섞이지 않음");
-            assert!(upgrade_cannon_timing(&up).is_none(), "두 번째엔 아무것도 안 함");
-            // 바뀐 설명의 정본 블록이 CFG_DEFAULT 와 같은지
-            let (a, b) = (CFG_DEFAULT.find("# A cannon comes every N waves").unwrap(), CFG_DEFAULT.find("cannon_late_min = 8").unwrap());
-            assert!(up.replace("\r\n", "\n").contains(&CFG_DEFAULT[a..b]));
+            assert!(mark_cannon_block_moved(&up).is_none(), "두 번째엔 아무것도 안 함");
         }
-        // 값을 손댄 사람 — 설명만 바뀌고 값은 그대로
-        let up = upgrade_cannon_timing(&old_022_cfg("\n", "12", "25")).unwrap();
-        assert!(up.contains("cannon_mid_min = 12\n") && up.contains("cannon_late_min = 25\n"));
-        // 새 cfg 는 건드리지 않음
-        assert!(upgrade_cannon_timing(CFG_DEFAULT).is_none());
+        assert!(mark_cannon_block_moved(CFG_DEFAULT).is_none());
+        assert!(mark_cannon_block_moved("enabled = 1\n").is_none());
     }
 }

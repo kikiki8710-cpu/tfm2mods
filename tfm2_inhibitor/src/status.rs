@@ -271,26 +271,8 @@ pub fn render(frame: u64) -> String {
         gf[0], gf[1], gf[2], gf[3], gf[4], gf[5], modes_s.join(",")));
     s.push_str(&format!("config: enabled={} lanes={:03b} respawn_sec={} hp_pct={} lock_twin={} lol_nexus={} super_minion={}\n",
         c.enabled as u8, c.lanes, c.respawn_ticks / 60, c.hp_pct, c.lock_twin as u8, c.lol_nexus as u8, c.super_minion as u8));
-    s.push_str(&format!("cannon minions: on={} spawned={} every={}/{}/{} waves (from min {}/{}) morgard_range={}\n",
-        c.cannon_minion as u8, crate::inhib::N_CANNON.load(r), c.cannon_every[0], c.cannon_every[1], c.cannon_every[2],
-        c.cannon_mid_ticks as f64 / 3600.0, c.cannon_late_ticks as f64 / 3600.0, c.cannon_morgard_range));
-    {
-        use crate::inhib::*;
-        let gs = match GATE_STATE.load(r) { 1 => "patched", 2 => "SKIP (bytes differ)", 3 => "off", 4 => "FAIL (write)", _ => "not tried" };
-        let tr = TOWER_RADIUS.load(r);
-        s.push_str(&format!("morgard cannon: extra_range={} on={} off={} | attack gate: {} {}->{} | tower radius={} cast_tag={}\n",
-            c.cannon_morgard_range, N_MORGARD_ON.load(r), N_MORGARD_OFF.load(r), gs, crate::game::GATE_VANILLA, GATE_VALUE.load(r),
-            if tr == u64::MAX { "?".to_string() } else { tr.to_string() },
-            if TOWER_CAST_TAG.load(r) == u64::MAX { "?".to_string() } else { TOWER_CAST_TAG.load(r).to_string() }));
-    }
-    {
-        use crate::inhib::*;
-        let (lo, hi) = (GOLD_SEEN_MIN.load(r), GOLD_SEEN_MAX.load(r));
-        s.push_str(&format!("cannon gold: cfg={} ({}) set={} | ranged minion gold seen={}\n",
-            c.cannon_gold, if c.cannon_gold < 0 { "same as ranged" } else { "exact" }, N_GOLD_SET.load(r),
-            if lo == u64::MAX { "?".to_string() } else if lo == hi { lo.to_string() } else { format!("{}..{}", lo, hi) }));
-    }
-    s.push_str(&format!("art: inhibitor={} super_minion={} cannon_minion={}\n", crate::view::art_inhib(), crate::view::art_super(), crate::view::art_cannon()));
+    s.push_str(&format!("art: inhibitor={} super_minion={}\n", crate::view::art_inhib(), crate::view::art_super()));
+    s.push_str("cannon minions: moved to the separate tfm2_cannon_minion mod in v0.3.0 (cannon_* lines in inhibitor.cfg are ignored)\n");
     s.push_str(&format!("respawn timer: {}\n", crate::timer::stats()));
     s.push_str("\n[loaded code mods]\n");
     for m in loaded_mod_dlls() { s.push_str(&m); s.push('\n'); }

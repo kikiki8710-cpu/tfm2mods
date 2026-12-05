@@ -1,4 +1,4 @@
-//! 억제기 핵심 로직 — 생성·잠금·공격 차단·파괴 감지·재생성·슈퍼미니언.
+//! 억제기 핵심 로직 — 생성·잠금·공격 차단·파괴 감지·재생성·슈퍼미니언. (~~대포 미니언 v0.2.1~v0.2.4~~ → v0.3.0 tfm2_cannon_minion 모드로 분리)
 //! 설계 = mods_report\tfm2_inhibitor\01_구조.md / 02_구현정보.md (0.7.4 · 롤 규칙).
 //!   억제기 = 쌍둥이 타입(ty 3) Tower 엔티티, 라인×팀 6개. 좌표 = 그 라인 2차 포탑 ↔ 미니언 스폰점 사이(pos_pct %).
 //!   식별은 상태가 아니라 엔티티 특징(kind 4 ∧ ty 3/4 ∧ 억제기 좌표)으로 한다 — World 복제·주소 재사용에도 안전.
@@ -35,29 +35,13 @@ pub struct Cfg {
     pub fast_path: bool,        // v0.1.3 최적화 경로(좌표 캐시·포탑 목록 스캔·변경 시에만 잠금). 0 = v0.1.2 경로(전후 비교용)
     pub perf_log: bool,         // 처리 시간 계측(rdtsc) — 진단용
     pub respawn_timer: bool,    // v0.2.0 부활 타이머(미니맵·점수판 아래) 표시
-    // v0.2.1 대포 미니언(롤 공성 미니언) — 웨이브의 첫 원거리 미니언을 복제해 버프·전용 그림
-    pub cannon_minion: bool,
-    pub cannon_attack_mult: i32, // % (원거리 미니언 대비)
-    pub cannon_hp_mult: i32,     // %
-    pub cannon_defence: i32,
-    pub cannon_mr: i32,
-    pub cannon_radius_mult: i32, // %
-    pub cannon_every: [u32; 3],  // 몇 웨이브마다(초반·중반·후반) — 롤 = 3·2·1
-    pub cannon_mid_ticks: u64,   // 중반 시작(기본 5분 · 롤은 15분 — 팀파매2 경기가 6~12분이라 v0.2.3 에서 줄임)
-    pub cannon_late_ticks: u64,  // 후반 시작(기본 8분 · 롤은 25분)
-    // v0.2.2 모르가드 대포 — 모르가드(epic_minion_buff)를 받은 동안 사거리 가산(포탑 75000 보다 멀리). 0 = 끔
-    pub cannon_morgard_range: u64,
-    // v0.2.4 대포 처치 골드(절대값). -1 = 손대지 않음(복제한 원거리 미니언 값 그대로 · 게임이 스폰 때 시간 성장으로 정함)
-    pub cannon_gold: i64,
+    // ~~v0.2.1~v0.2.4 대포 미니언(cannon_*)~~ → v0.3.0 에서 tfm2_cannon_minion 모드로 분리(2026-12-05)
 }
 impl Default for Cfg {
     fn default() -> Self {
         Cfg { enabled: true, respawn_ticks: 300 * 60, pos_pct: 50, hp_pct: 100, lock_twin: true, lol_nexus: true,
               super_minion: true, super_attack_mult: 150, super_hp_mult: 300, super_defence: 40, super_mr: 40, super_radius_mult: 30,
-              super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false, respawn_timer: true,
-              cannon_minion: true, cannon_attack_mult: 80, cannon_hp_mult: 200, cannon_defence: 20, cannon_mr: 20, cannon_radius_mult: 20,
-              cannon_every: [3, 2, 1], cannon_mid_ticks: 5 * 3600, cannon_late_ticks: 8 * 3600,
-              cannon_morgard_range: 50000, cannon_gold: -1 }
+              super_gap_ticks: 10 * 60, lanes: 7, fast_path: true, perf_log: false, respawn_timer: true }
     }
 }
 /// 설정은 init 에서 한 번 정한다(매 틱·포탑마다 읽으므로 잠금 없이).
@@ -69,18 +53,11 @@ pub static N_WORLDS: AtomicU64 = AtomicU64::new(0);
 pub static N_CREATED: AtomicU64 = AtomicU64::new(0);
 pub static N_RESPAWN: AtomicU64 = AtomicU64::new(0);
 pub static N_SUPER: AtomicU64 = AtomicU64::new(0);
-pub static N_CANNON: AtomicU64 = AtomicU64::new(0);
 pub static N_SKIP_ATK: AtomicU64 = AtomicU64::new(0);
 pub static N_LOCKW: AtomicU64 = AtomicU64::new(0);
 pub static N_ERR: AtomicU64 = AtomicU64::new(0);
 pub static N_ADOPT: AtomicU64 = AtomicU64::new(0);
 pub static N_TICKS: AtomicU64 = AtomicU64::new(0);
-pub static N_MORGARD_ON: AtomicU64 = AtomicU64::new(0);  // 대포 사거리 가산을 켠 횟수
-pub static N_MORGARD_OFF: AtomicU64 = AtomicU64::new(0);
-pub static GATE_STATE: AtomicU64 = AtomicU64::new(0);    // 0 안 함 · 1 패치됨 · 2 원본 바이트 다름(건너뜀) · 3 꺼짐(cfg) · 4 쓰기 실패
-pub static GATE_VALUE: AtomicU64 = AtomicU64::new(0);    // 패치한 관문 거리
-pub static TOWER_RADIUS: AtomicU64 = AtomicU64::new(u64::MAX); // 실측(포탑 +0x708) — 관문값 검증용 · MAX = 아직 못 봄
-pub static TOWER_CAST_TAG: AtomicU64 = AtomicU64::new(u64::MAX);
 
 // ── 게임 함수 주소(설치 시 채움) ───────────────────────────────────────────
 pub static FN_CLONE: AtomicUsize = AtomicUsize::new(0);
@@ -106,12 +83,8 @@ struct WState {
     inhib_dead: [[bool; 3]; 2],
     super_tick: [[u64; 3]; 2],   // 마지막 슈퍼미니언 예약 틱(+1 저장 — 0 = 없음)
     pending: [[usize; 3]; 2],    // 다음 틱 pre 에 넣을 슈퍼미니언 버퍼(우리 Box · 0 = 없음)
-    wave_tick: [[u64; 3]; 2],    // 마지막 웨이브(첫 원거리 미니언) 틱(+1 저장 — 0 = 없음) · 대포 주기용
-    waves: [[u32; 3]; 2],        // 이 World 에서 센 웨이브 수(첫 원거리 미니언 기준)
-    pending_cannon: [[usize; 3]; 2], // 다음 틱 pre 에 넣을 대포 미니언 버퍼
     last_lens: (u64, u64),       // fast: 지난 post 의 (타워 목록 len, 넥서스 목록 len)
     dirty: u8,                   // fast: 남은 강제 재계산 틱 수(len 변화 → 이번+다음 틱 — 게임 언락은 다음 틱에 1 을 쓴다)
-    diag_calls: u32,             // DIAG: 이 World 에서 morgard_tick 이 불린 횟수
 }
 static WORLDS: Mutex<Option<HashMap<usize, WState>>> = Mutex::new(None);
 fn with_state<R>(w: usize, f: impl FnOnce(&mut WState) -> R) -> R {
@@ -315,154 +288,6 @@ pub unsafe fn pre_tick(w: usize, ctx: usize) {
 }
 pub unsafe fn post_tick(w: usize, ctx: usize) {
     if cfg().fast_path { post_tick_fast(w, ctx) } else { post_tick_slow(w, ctx) }
-    morgard_tick(w);
-}
-
-// ── v0.2.2 모르가드 대포 ─────────────────────────────────────────────────
-/// 관문 거리: 바닐라 80000 은 원거리 미니언(35000 + 자기 반지름 10000 + 대상 반지름)에 대상 반지름 35000 까지 여유를 준다.
-/// 대포는 사거리 가산 + 커진 반지름만큼 늘려 같은 여유를 유지한다(대상 반지름이 그보다 큰 경우만 바닐라와 달라짐).
-pub fn gate_for(c: &Cfg) -> u64 {
-    let extra = (10000i64 * c.cannon_radius_mult.max(0) as i64 / 100) as u64;
-    GATE_VANILLA + c.cannon_morgard_range + extra
-}
-pub fn morgard_on(c: &Cfg) -> bool { c.enabled && c.cannon_minion && c.cannon_morgard_range != 0 }
-
-/// 설치 때 1회: run_action 의 80000 관문 imm64 를 바꾼다. 원본 바이트가 다르면(패치·다른 모드) 손대지 않는다.
-pub unsafe fn patch_range_gate(c: &Cfg) {
-    if !morgard_on(c) { GATE_STATE.store(3, Ordering::Relaxed); return; }
-    let a = crate::hook::exe_base() + RVA_MINION_RANGE_GATE;
-    let mut cur = [0u8; 15];
-    if !rd_bytes(a, &mut cur) || cur != GATE_ORIG {
-        GATE_STATE.store(2, Ordering::Relaxed);
-        crate::log(&format!("GATE SKIP: bytes {:02x?}", cur));
-        return;
-    }
-    let g = gate_for(c);
-    let v = g.saturating_mul(g).saturating_add(1);
-    if crate::hook::patch_code(a + 2, &v.to_le_bytes()) {
-        GATE_VALUE.store(g, Ordering::Relaxed);
-        GATE_STATE.store(1, Ordering::Relaxed);
-        crate::log(&format!("GATE OK: {} -> {}", GATE_VANILLA, g));
-    } else { GATE_STATE.store(4, Ordering::Relaxed); }
-}
-
-unsafe fn name_is(it: usize, name: &[u8]) -> bool {
-    if rd_u32(it + B_NAME_LEN) != Some(name.len() as u32) { return false; }
-    let mut b = [0u8; 32];
-    let n = name.len().min(32);
-    rd_bytes(it + B_NAME, &mut b[..n]) && &b[..n] == name
-}
-
-/// MOBATICK 뒤(5틱마다): 대포 미니언의 버프 목록을 보고 모르가드(epic_minion_buff)가 있으면 우리 대포 버프 항목의 사거리를
-/// cannon_morgard_range 로, 없으면 0 으로 맞춘다. 합산값(+0x4A8)도 같은 차이만큼 고쳐 「다음 합산이 낼 값」과 늘 같게 한다
-/// → 게임이 언제 다시 합산하든 결과가 같다(버프를 새로 붙이거나 떼지 않으니 버프가 쌓이지 않는다).
-unsafe fn morgard_tick(w: usize) {
-    let c = cfg();
-    if !morgard_on(&c) || !ptr_ok(w) { return; }
-    let Some(tick) = rd_u64(w + W_TICK) else { return };
-    if crate::DIAG {
-        let n = with_state(w, |s| { s.diag_calls = s.diag_calls.wrapping_add(1); s.diag_calls });
-        if n == 1 || n % 300 == 0 { morgard_diag(w, tick, n); }
-    }
-    if tick % 5 != 0 { return; }
-    if !with_state(w, |s| s.managed) { return; }
-    let Some((dp, dn)) = dense(w) else { return };
-    let probe = TOWER_RADIUS.load(Ordering::Relaxed) == u64::MAX;
-    for i in 0..dn {
-        let e = dp + i * ENT_STRIDE;
-        let Some(kind) = rd_u32(e + E_KIND) else { return };
-        if probe && kind == KIND_TOWER && TOWER_RADIUS.load(Ordering::Relaxed) == u64::MAX {
-            if let (Some(r), Some(t)) = (rd_u64(e + E_RADIUS), rd_u32(e + E_ATK_CAST_TAG)) {
-                TOWER_RADIUS.store(r, Ordering::Relaxed);
-                TOWER_CAST_TAG.store(t as u64, Ordering::Relaxed);
-                crate::log(&format!("tower radius={} cast_tag={} (gate {})", r, t, GATE_VALUE.load(Ordering::Relaxed)));
-            }
-        }
-        if kind != KIND_MINION || rd_u8(e + E_MN_IS_RANGE).unwrap_or(0) == 0 { continue; }
-        let (Some(bp), Some(bl)) = (rd_u64(e + E_BUF_PTR), rd_u64(e + E_BUF_LEN)) else { continue };
-        if bl == 0 || bl > 64 || !ptr_ok(bp as usize) { continue; }
-        let (mut mine, mut epic) = (0usize, false);
-        for k in 0..bl as usize {
-            let it = bp as usize + k * BUFF_SIZE;
-            if name_is(it, CANNON_BUFF_NAME) { mine = it; } else if name_is(it, EPIC_MINION_BUFF) { epic = true; }
-        }
-        if mine == 0 { continue; }
-        if crate::DIAG && epic && tick % 30 == 0 { morgard_pos_diag(w, tick, e, dp, dn); }
-        let want = if epic { c.cannon_morgard_range } else { 0 };
-        let (Some(cur), Some(agg)) = (rd_u64(mine + B_RANGE), rd_u64(e + E_RANGE_BONUS)) else { continue };
-        if cur == want { continue; }
-        if wr_u64(mine + B_RANGE, want) {
-            wr_u64(e + E_RANGE_BONUS, agg.wrapping_add(want).wrapping_sub(cur));
-            if epic { N_MORGARD_ON.fetch_add(1, Ordering::Relaxed); } else { N_MORGARD_OFF.fetch_add(1, Ordering::Relaxed); }
-            if crate::DIAG { crate::diag(&format!("CHG w={:#x} tick={} id={} range {}->{} agg {}->{}", w, tick,
-                rd_u64(e + E_ID).unwrap_or(0), cur, want, agg, agg.wrapping_add(want).wrapping_sub(cur))); }
-            crate::log(&format!("world {:#x} tick {}: cannon id {} morgard range {} -> {} (sum {} -> {})", w, tick,
-                rd_u64(e + E_ID).unwrap_or(0), cur, want, agg, agg.wrapping_add(want).wrapping_sub(cur)));
-        }
-    }
-}
-
-/// 진단(DIAG 빌드 전용): 모르가드 대포 1대 — 가장 가까운 살아 있는 적 포탑까지 중심거리 · 대포/포탑 HP · 포탑 nearest_enemy 태그.
-unsafe fn morgard_pos_diag(w: usize, tick: u64, e: usize, dp: usize, dn: usize) {
-    let (Some(team), Some(x), Some(y)) = (rd_u64(e + E_TEAM), rd_u64(e + E_POS_X), rd_u64(e + E_POS_Y)) else { return };
-    let mut best: Option<(u64, usize)> = None;
-    for i in 0..dn {
-        let t = dp + i * ENT_STRIDE;
-        if rd_u32(t + E_KIND) != Some(KIND_TOWER) || rd_u64(t + E_TEAM) == Some(team) { continue; }
-        if rd_u64(t + E_HP).unwrap_or(0) as i64 <= 0 { continue; }
-        let (Some(tx), Some(ty)) = (rd_u64(t + E_POS_X), rd_u64(t + E_POS_Y)) else { continue };
-        let dx = (tx as i64 - x as i64) as f64;
-        let dy = (ty as i64 - y as i64) as f64;
-        let d = (dx * dx + dy * dy).sqrt() as u64;
-        if best.map_or(true, |(bd, _)| d < bd) { best = Some((d, t)); }
-    }
-    let Some((d, t)) = best else { return };
-    crate::diag(&format!("POS w={:#x} tick={} cannon={} team={} hp={} agg={} | tower={} ty={} d={} tower_hp={} tw_state={} tw_near_tag={}",
-        w, tick, rd_u64(e + E_ID).unwrap_or(0), team, rd_u64(e + E_HP).unwrap_or(0) as i64, rd_u64(e + E_RANGE_BONUS).unwrap_or(0),
-        rd_u64(t + E_ID).unwrap_or(0), rd_u8(t + E_TW_TY).unwrap_or(255), d, rd_u64(t + E_HP).unwrap_or(0) as i64,
-        rd_u32(t + E_TW_STATE).unwrap_or(99), rd_u8(t + E_TW_NEAREST).unwrap_or(99)));
-}
-
-/// 진단(DIAG 빌드 전용): 300틱마다 world 별로 관리 여부·미니언/대포 수·모르가드 버프가 붙은 미니언 수·대포의 버프 이름·사거리값을 한 줄.
-unsafe fn morgard_diag(w: usize, tick: u64, calls: u32) {
-    let (managed, decided, first) = with_state(w, |s| (s.managed, s.decided, s.first_tick));
-    crate::diag(&format!("W w={:#x} calls={} tick={} first_tick={} managed={} decided={}", w, calls, tick, first, managed, decided));
-    let Some((dp, dn)) = dense(w) else { crate::diag(&format!("DIAG w={:#x} tick={} managed={} dense=None", w, tick, managed)); return };
-    let (mut mn, mut ranged, mut cannons, mut cannon_epic, mut any_epic) = (0u32, 0u32, 0u32, 0u32, 0u32);
-    let mut samples: Vec<String> = Vec::new();
-    for i in 0..dn {
-        let e = dp + i * ENT_STRIDE;
-        if rd_u32(e + E_KIND) != Some(KIND_MINION) { continue; }
-        mn += 1;
-        let is_r = rd_u8(e + E_MN_IS_RANGE).unwrap_or(0);
-        if is_r != 0 { ranged += 1; }
-        let (Some(bp), Some(bl)) = (rd_u64(e + E_BUF_PTR), rd_u64(e + E_BUF_LEN)) else { continue };
-        if bl == 0 || bl > 64 || !ptr_ok(bp as usize) { continue; }
-        let (mut mine, mut epic) = (0usize, false);
-        let mut names: Vec<String> = Vec::new();
-        for k in 0..bl as usize {
-            let it = bp as usize + k * BUFF_SIZE;
-            if name_is(it, CANNON_BUFF_NAME) { mine = it; }
-            if name_is(it, EPIC_MINION_BUFF) { epic = true; }
-            let n = rd_u32(it + B_NAME_LEN).unwrap_or(0).min(40) as usize;
-            let mut b = [0u8; 40];
-            if rd_bytes(it + B_NAME, &mut b[..n]) { names.push(String::from_utf8_lossy(&b[..n]).into_owned()); }
-        }
-        if epic { any_epic += 1; }
-        if mine != 0 {
-            cannons += 1;
-            if epic { cannon_epic += 1; }
-            if samples.len() < 3 {
-                samples.push(format!("[id {} isr {} r {} agg {} n {} {:?}]", rd_u64(e + E_ID).unwrap_or(0), is_r,
-                    rd_u64(mine + B_RANGE).unwrap_or(u64::MAX), rd_u64(e + E_RANGE_BONUS).unwrap_or(u64::MAX), bl, names));
-            }
-        } else if epic && samples.len() < 4 {
-            samples.push(format!("[epic-noncannon id {} isr {} n {} {:?}]", rd_u64(e + E_ID).unwrap_or(0), is_r, bl, names));
-        }
-    }
-    crate::diag(&format!("DIAG w={:#x} tick={} managed={} dense={} minions={} ranged={} cannons={} cannon_epic={} any_epic={} on={} off={} {}",
-        w, tick, managed, dn, mn, ranged, cannons, cannon_epic, any_epic,
-        N_MORGARD_ON.load(Ordering::Relaxed), N_MORGARD_OFF.load(Ordering::Relaxed), samples.join(" ")));
 }
 
 /// 포탑·넥서스 id 목록만 훑는 스캔(엔티티 전체 대신 ~24개). 목록이 이상하면 None → 호출자가 전체 스캔으로 폴백.
@@ -681,40 +506,15 @@ unsafe fn pre_tick_slow(w: usize, ctx: usize) {
     insert_pending(w, &c);
 }
 
-/// 지난 틱 spawn_minion 이 복제해 둔 슈퍼·대포 미니언을 넣는다 — pre 의 마지막(앞의 sc 포인터를 더 안 쓴다).
+/// 지난 틱 spawn_minion 이 복제해 둔 슈퍼미니언을 넣는다 — pre 의 마지막(앞의 sc 포인터를 더 안 쓴다).
+/// (~~v0.2.1~v0.2.4 대포 미니언도 여기서 넣었다~~ → v0.3.0 tfm2_cannon_minion 모드로 분리)
 unsafe fn insert_pending(w: usize, c: &Cfg) {
-    let (pend, pcan) = with_state(w, |s| {
-        let p = (s.pending, s.pending_cannon);
-        s.pending = [[0; 3]; 2];
-        s.pending_cannon = [[0; 3]; 2];
-        p
-    });
+    let pend = with_state(w, |s| { let p = s.pending; s.pending = [[0; 3]; 2]; p });
     for t in 0..2 { for l in 0..3 {
         let b = pend[t][l];
         if b == 0 { continue; }
         if spawn_buffed(w, b, &super_buff(c)) { N_SUPER.fetch_add(1, Ordering::Relaxed); } else { N_ERR.fetch_add(1, Ordering::Relaxed); }
     } }
-    for t in 0..2 { for l in 0..3 {
-        let b = pcan[t][l];
-        if b == 0 { continue; }
-        if ptr_ok(b) { set_cannon_gold(b, c); }
-        if spawn_buffed(w, b, &cannon_buff(c)) { N_CANNON.fetch_add(1, Ordering::Relaxed); } else { N_ERR.fetch_add(1, Ordering::Relaxed); }
-    } }
-}
-
-/// 원거리 미니언 골드 관측(복제 원본 값 · status 에 보여 cfg 값을 정할 기준으로) · 덮어쓴 횟수
-pub static GOLD_SEEN_MIN: AtomicU64 = AtomicU64::new(u64::MAX);
-pub static GOLD_SEEN_MAX: AtomicU64 = AtomicU64::new(0);
-pub static N_GOLD_SET: AtomicU64 = AtomicU64::new(0);
-/// 대포 복제본(add_entity 전)의 처치 골드 칸을 cfg 절대값으로. -1 이면 원거리 미니언 값 그대로.
-unsafe fn set_cannon_gold(b: usize, c: &Cfg) {
-    if let Some(g) = rd_u64(b + E_MN_GOLD) {
-        GOLD_SEEN_MIN.fetch_min(g, Ordering::Relaxed);
-        GOLD_SEEN_MAX.fetch_max(g, Ordering::Relaxed);
-    }
-    if c.cannon_gold >= 0 && wr_u64(b + E_MN_GOLD, c.cannon_gold as u64) {
-        N_GOLD_SET.fetch_add(1, Ordering::Relaxed);
-    }
 }
 
 /// 복제해 둔 미니언 버퍼에 버프를 붙이고 World 에 넣는다. 버퍼는 add_entity 가 move 하므로 바이트만 해제.
@@ -729,7 +529,6 @@ unsafe fn spawn_buffed(w: usize, b: usize, buf: &[u8; BUFF_SIZE]) -> bool {
     true
 }
 pub const SUPER_BUFF_NAME: &[u8] = b"inhibitor_super_minion";
-pub const CANNON_BUFF_NAME: &[u8] = b"inhibitor_cannon_minion";
 /// 영구 버프(BuffState 0x120) — 공격·체력 배율 %, 방어·마저 가산, 충돌 크기 %
 fn make_buff(name: &[u8], atk: i32, hp: i32, def: i32, mr: i32, radius: i32) -> [u8; BUFF_SIZE] {
     let mut b = [0u8; BUFF_SIZE];
@@ -747,16 +546,6 @@ fn make_buff(name: &[u8], atk: i32, hp: i32, def: i32, mr: i32, radius: i32) -> 
 fn super_buff(c: &Cfg) -> [u8; BUFF_SIZE] {
     make_buff(SUPER_BUFF_NAME, c.super_attack_mult, c.super_hp_mult, c.super_defence, c.super_mr, c.super_radius_mult)
 }
-fn cannon_buff(c: &Cfg) -> [u8; BUFF_SIZE] {
-    make_buff(CANNON_BUFF_NAME, c.cannon_attack_mult, c.cannon_hp_mult, c.cannon_defence, c.cannon_mr, c.cannon_radius_mult)
-}
-
-/// 웨이브 번호(1부터)와 틱으로 대포를 넣을지 — 기본(v0.2.3): 5분 전 3웨이브마다(3·6·9…), 5~8분 2웨이브마다, 8분 뒤 매 웨이브(롤은 15/25분).
-pub fn cannon_wave(c: &Cfg, wave: u32, tick: u64) -> bool {
-    let every = if tick >= c.cannon_late_ticks { c.cannon_every[2] } else if tick >= c.cannon_mid_ticks { c.cannon_every[1] } else { c.cannon_every[0] };
-    every != 0 && wave != 0 && wave % every == 0
-}
-
 /// MOBATICK 원본 **뒤**. 잠금 재기록(게임 언락 단계가 이번 틱에 1 을 썼을 수 있다) + 슈퍼미니언용 파괴 상태 갱신.
 unsafe fn post_tick_slow(w: usize, ctx: usize) {
     let c = cfg();
@@ -812,18 +601,16 @@ pub unsafe fn tower_should_skip(w: usize, vt: usize, _ctx: usize, id: u64) -> bo
 /// spawn_minion 원본이 out 을 다 쓴 뒤: 상대 억제기가 깨진 라인이면 슈퍼미니언 버프.
 pub unsafe fn after_spawn_minion(out: usize, tick: u64) {
     let c = cfg();
-    if !c.enabled || !(c.super_minion || c.cannon_minion) { return; }
+    if !c.enabled || !c.super_minion { return; }
     let w = CUR_W.with(|v| v.get());
     if w == 0 || !ptr_ok(out) { return; }
     if rd_u32(out + E_KIND) != Some(KIND_MINION) { return; }
     let (Some(team), Some(line)) = (rd_u64(out + E_TEAM), rd_u8(out + E_MN_LINE)) else { return };
     if team > 1 || line > 2 { return; }
     match rd_u8(out + E_MN_IS_RANGE) {
-        Some(0) => {}                                              // 근접 = 슈퍼미니언 원본(웨이브 첫 미니언 = 근접)
-        Some(_) => return after_spawn_ranged(w, out, tick, team as usize, line as usize, &c),
-        None => return,
+        Some(0) => {}  // 근접 = 슈퍼미니언 원본(웨이브 첫 미니언 = 근접) · 원거리는 손대지 않음(~~v0.2.4 대포~~ → tfm2_cannon_minion)
+        _ => return,
     }
-    if !c.super_minion { return; }
     let (t, l) = (team as usize, line as usize);
     let enemy = 1 - t;
     // 웨이브당 1마리: 상대 억제기가 파괴 상태 ∧ 같은 라인·팀 직전 예약에서 gap 이상 지남 ∧ 대기 중인 것 없음
@@ -841,34 +628,4 @@ pub unsafe fn after_spawn_minion(out: usize, tick: u64) {
     let b = Box::into_raw(buf) as usize;
     core::mem::transmute::<usize, FnClone>(f_clone)(b as *mut u8, out as *const u8);
     with_state(w, |s| s.pending[t][l] = b);
-}
-
-/// v0.2.1 대포 미니언: 웨이브의 첫 원거리 미니언(out)을 보고 웨이브를 센다. 롤 주기에 맞는 웨이브면 복제해 예약
-/// → 다음 틱 pre 에 대포 버프를 붙여 삽입(슈퍼미니언과 같은 경로). 롤처럼 상대 억제기가 깨진 라인은 슈퍼미니언이
-/// 대포를 대신한다(슈퍼미니언이 켜져 있을 때 — 웨이브 수는 그래도 센다).
-unsafe fn after_spawn_ranged(w: usize, out: usize, tick: u64, t: usize, l: usize, c: &Cfg) {
-    if !c.cannon_minion { return; }
-    let enemy = 1 - t;
-    // (go, 웨이브 번호, 이유: 0 대포 · 1 주기 아님 · 2 슈퍼미니언 대신 · 3 앞 대포 대기 중 · 9 셈 안 함)
-    let (go, n, why) = with_state(w, |s| {
-        if !s.managed { return (false, 0, 9); }
-        if s.wave_tick[t][l] != 0 && tick.saturating_sub(s.wave_tick[t][l] - 1) < c.super_gap_ticks { return (false, 0, 9); } // 같은 웨이브의 두 번째 원거리
-        s.wave_tick[t][l] = tick + 1;
-        s.waves[t][l] = s.waves[t][l].saturating_add(1);
-        let n = s.waves[t][l];
-        if c.super_minion && lane_on(c, l) && s.inhib_dead[enemy][l] { return (false, n, 2); }
-        if s.pending_cannon[t][l] != 0 { return (false, n, 3); }
-        let go = cannon_wave(c, n, tick);
-        (go, n, if go { 0 } else { 1 })
-    });
-    if crate::DIAG && why != 9 {
-        crate::diag(&format!("WAVE w={:#x} tick={} team={} lane={} n={} cannon={} why={}", w, tick, t, l, n, go as u8, why));
-    }
-    if !go { return; }
-    let f_clone = FN_CLONE.load(Ordering::Relaxed);
-    if f_clone == 0 { return; }
-    let buf: Box<[u64; ENT_STRIDE / 8]> = Box::new([0u64; ENT_STRIDE / 8]);
-    let b = Box::into_raw(buf) as usize;
-    core::mem::transmute::<usize, FnClone>(f_clone)(b as *mut u8, out as *const u8);
-    with_state(w, |s| s.pending_cannon[t][l] = b);
 }
