@@ -348,26 +348,38 @@ fn resolve_entrants(
     Ok(result.into_iter().flatten().collect())
 }
 
+/// try_schedule 결과
+enum Outcome {
+    /// 이번 대회에 규칙을 적용했다 (대회 id, 안내 문구)
+    Applied(usize, String),
+    /// ★v0.2.10 이번 대회는 이미 시작돼(경기가 진행됐거나 날짜가 지났다) 다시는 적용할 수 없다 — 다음 대회를 기다린다.
+    /// 되돌릴 수 없는 상태만 여기로 온다(경기 상태는 Wait 로 돌아가지 않고 날짜는 앞으로만 간다).
+    Started(usize),
+    /// 아직 판단할 수 없다(대진 생성 전·날짜 미정 등) — 다음 틱에 다시 본다.
+    Waiting,
+}
+
 fn try_schedule(
     ctx: &mut StableServerCtx<'_>,
     id: usize,
     rule: &Rule,
-) -> Result<Option<(usize, String)>, String> {
+) -> Result<Outcome, String> {
     let Some(competition) = latest_competition(ctx, id)? else {
-        return Ok(None);
+        return Ok(Outcome::Waiting);
     };
     if Some(competition) == rule.skip || Some(competition) == rule.applied {
-        return Ok(None);
+        return Ok(Outcome::Waiting);
     }
-    let record: Value = get(ctx, Kind::TournamentCompetition, competition, "")?;
-    if record.get("finalized").and_then(Value::as_bool) != Some(false) {
-        return Ok(None);
+    // ★v0.2.10 대회 레코드 전체는 적용할 때만 읽는다(매 틱 확인은 필드만)
+    let finalized: Value = get(ctx, Kind::TournamentCompetition, competition, "finalized")?;
+    if finalized.as_bool() != Some(false) {
+        return Ok(Outcome::Waiting);
     }
     let mut old = vec![];
     for field in ["group_matches", "tournament_matches"] {
-        let ids = record
-            .get(field)
-            .and_then(Value::as_array)
+        let ids: Value = get(ctx, Kind::TournamentCompetition, competition, field)?;
+        let ids = ids
+            .as_array()
             .ok_or(crate::lang::l("국제대회 경기 목록을 읽을 수 없습니다.", "Cannot read the international match list."))?;
         for id in ids {
             let id = id.as_u64().ok_or(crate::lang::l("국제대회 경기 ID를 읽을 수 없습니다.", "Cannot read an international match id."))?;
@@ -375,16 +387,20 @@ fn try_schedule(
         }
     }
     if old.is_empty() {
-        return Ok(None);
+        return Ok(Outcome::Waiting);
     }
     let game = Game::open(ctx)?;
     let today = Day::native(game.date().ok_or(crate::lang::l("현재 게임 날짜를 읽을 수 없습니다.", "Cannot read the current game date."))?);
-    if old
-        .iter()
-        .any(|(game, _)| !game.editable() || Day::read(&game.date).is_none_or(|date| date <= today))
-    {
-        return Ok(None);
+    // 시작된 경기·지난 날짜는 되돌릴 수 없다 → 이 대회는 포기(Started). 날짜를 못 읽는 경기는 나중에 정해질 수 있어 Waiting.
+    if old.iter().any(|(game, _)| {
+        !game.editable() || Day::read(&game.date).is_some_and(|date| date <= today)
+    }) {
+        return Ok(Outcome::Started(competition));
     }
+    if old.iter().any(|(game, _)| Day::read(&game.date).is_none()) {
+        return Ok(Outcome::Waiting);
+    }
+    let record: Value = get(ctx, Kind::TournamentCompetition, competition, "")?;
     let final_day = game
         .cup_deadline(cup_type(ctx, id)?)
         .map(Day::native)
@@ -412,7 +428,7 @@ fn try_schedule(
         }),
     };
     let message = season::apply_schedule(ctx, &game, schedule, rule.format.clone())?;
-    Ok(Some((competition, message)))
+    Ok(Outcome::Applied(competition, message))
 }
 
 pub fn apply(
@@ -434,11 +450,16 @@ pub fn apply(
     };
     rule.validate()?;
     let message = match try_schedule(ctx, id, &rule)? {
-        Some((competition, message)) => {
+        Outcome::Applied(competition, message) => {
             rule.applied = Some(competition);
             message
         }
-        None => {
+        Outcome::Started(comp) => {
+            // ★v0.2.10 이미 시작된 대회는 그대로 두고 다음 대회를 기다린다(refresh 가 매 틱 다시 읽지 않게 기록)
+            rule.skip = Some(comp);
+            crate::lang::l("국제대회 규칙을 저장했습니다. 새 대진이 생성되면 자동 적용됩니다.", "International rules saved. They apply automatically when the new bracket is drawn.").into()
+        }
+        Outcome::Waiting => {
             // A competition that already started is left playable while the next edition is queued.
             if let Some(comp) = latest_competition(ctx, id)? {
                 let finished: bool = get(ctx, Kind::TournamentCompetition, comp, "finalized")?;
@@ -463,10 +484,19 @@ pub fn refresh(ctx: &mut StableServerCtx<'_>) -> Result<(), String> {
             continue;
         };
         rule.validate()?;
-        if let Some((competition, _)) = try_schedule(ctx, id, &rule)? {
-            rule.applied = Some(competition);
-            rule.skip = None;
-            store_rule(ctx, id, &rule)?;
+        match try_schedule(ctx, id, &rule)? {
+            Outcome::Applied(competition, _) => {
+                rule.applied = Some(competition);
+                rule.skip = None;
+                store_rule(ctx, id, &rule)?;
+            }
+            // ★v0.2.10(12-07) 시작된 대회를 기록해 둔다 — 전에는 대회가 끝날 때까지 매 관리 틱(두 번)마다 대회 전 경기를
+            // 통째로 다시 읽어 국제대회 기간 날짜 진행이 크게 느려졌다(디시 제보: MSI 플레이인~본선).
+            Outcome::Started(competition) => {
+                rule.skip = Some(competition);
+                store_rule(ctx, id, &rule)?;
+            }
+            Outcome::Waiting => {}
         }
     }
     Ok(())

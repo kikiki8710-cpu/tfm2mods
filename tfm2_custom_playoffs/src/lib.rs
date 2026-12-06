@@ -223,12 +223,13 @@ impl Server {
             .and(season::refresh(ctx))
             .err();
         season::publish_rankings(ctx);
-        let brackets = season::bracket_views(ctx);
+        // ★v0.2.10(12-07) 대진표(bracket_views)는 여기서 계산하지 않는다 — 리그 레코드 전체·플레이오프 전 경기·로고를
+        // 매 관리 틱 두 번씩 읽어 날짜 진행이 크게 느려졌다(디시 제보 12-07). 순위 화면이 열릴 때·보는 동안 ~5초마다
+        // 클라이언트가 BRACKET_COMMAND 로 요청하고(bracket::frame), 적용 직후에도 handle_command 가 채운다.
         self.0
             .lock()
             .unwrap_or_else(|error| error.into_inner())
             .progression_error = result;
-        self.0.lock().unwrap_or_else(|error| error.into_inner()).brackets = brackets;
     }
 }
 
