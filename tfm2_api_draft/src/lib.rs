@@ -659,7 +659,7 @@ fn apply_tactics(sim: &mut StableSim<'_>) {
 }
 
 fn init(host: &StableHost) -> StableMod {
-    host.log(LogLevel::Info, "TFM2 API Draft 0.1.0");
+    host.log(LogLevel::Info, "TFM2 API Draft 0.1.1");
     let mut declared = StableMod::new(MOD_ID);
     declared.set_extension(Client);
     declared.set_server_extension(Server);

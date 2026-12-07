@@ -117,18 +117,15 @@ impl Plan {
     pub fn validate(&self, catalog: &BTreeSet<String>) -> bool {
         self.draft.len() <= 36
             && self.tactics.len() <= 10
-            && self.draft.iter().all(|rule| {
-                catalog.contains(&rule.candidate)
-                    && valid_conditions(&rule.when, catalog, Some(rule.phase))
-            })
-            && self.tactics.iter().all(|rule| {
-                valid_conditions(&rule.when, catalog, None)
-                    && rule.options.changes().iter().zip(OPTIONS).all(
-                        |((_, value), (_, allowed))| {
-                            value.is_none_or(|value| allowed.contains(&value))
-                        },
-                    )
-            })
+            && self.draft.iter().all(|rule| valid_draft(rule, catalog))
+            && self.tactics.iter().all(|rule| valid_tactics(rule, catalog))
+    }
+
+    pub fn retain_supported(&mut self, catalog: &BTreeSet<String>) {
+        self.draft.retain(|rule| valid_draft(rule, catalog));
+        self.tactics.retain(|rule| valid_tactics(rule, catalog));
+        self.draft.truncate(36);
+        self.tactics.truncate(10);
     }
 
     pub fn draft_bonus(&self, phase: Phase, candidate: &str, board: &Board<'_>) -> f32 {
@@ -151,6 +148,20 @@ impl Plan {
             .find(|rule| board.matches(&rule.when))
             .map(|rule| &rule.options)
     }
+}
+
+fn valid_draft(rule: &DraftRule, catalog: &BTreeSet<String>) -> bool {
+    catalog.contains(&rule.candidate) && valid_conditions(&rule.when, catalog, Some(rule.phase))
+}
+
+fn valid_tactics(rule: &TacticsRule, catalog: &BTreeSet<String>) -> bool {
+    valid_conditions(&rule.when, catalog, None)
+        && rule
+            .options
+            .changes()
+            .iter()
+            .zip(OPTIONS)
+            .all(|((_, value), (_, allowed))| value.is_none_or(|value| allowed.contains(&value)))
 }
 
 fn valid_conditions(
@@ -203,14 +214,24 @@ impl Board<'_> {
     }
 }
 
-pub fn schema() -> Value {
-    let condition = json!({
-        "type": "object", "additionalProperties": false, "required": ["kind", "champion"],
-        "properties": {
-            "kind": {"type": "string", "enum": ["early_ban", "ally_picked", "enemy_picked", "named_banned", "available", "unavailable"]},
-            "champion": {"type": ["string", "null"]}
-        }
-    });
+pub fn schema(catalog: &BTreeSet<String>) -> Value {
+    let named_condition = |kinds: &[&str]| {
+        json!({
+            "type": "object", "additionalProperties": false, "required": ["kind", "champion"],
+            "properties": {
+                "kind": {"type": "string", "enum": kinds},
+                "champion": {"$ref":"#/$defs/champion"}
+            }
+        })
+    };
+    let tactics_condition = named_condition(&["ally_picked", "enemy_picked"]);
+    let draft_condition = json!({"anyOf":[
+        named_condition(&["ally_picked", "enemy_picked", "named_banned", "available", "unavailable"]),
+        {"type":"object","additionalProperties":false,"required":["kind","champion"],"properties":{
+            "kind":{"type":"string","enum":["early_ban"]},
+            "champion":{"type":"null"}
+        }}
+    ]});
     let mut properties = serde_json::Map::new();
     for (key, allowed) in OPTIONS {
         properties.insert(
@@ -221,18 +242,19 @@ pub fn schema() -> Value {
     let tactics_keys: Vec<_> = properties.keys().cloned().collect();
     json!({
         "type": "object", "additionalProperties": false, "required": ["draft", "tactics"],
+        "$defs":{"champion":{"type":"string","enum":catalog}},
         "properties": {
             "draft": {"type": "array", "items": {"type": "object", "additionalProperties":false,
                 "required":["phase","candidate","bonus","when"], "properties":{
                     "phase":{"type":"string","enum":["ban","pick"]},
-                    "candidate":{"type":"string"},
+                    "candidate":{"$ref":"#/$defs/champion"},
                     "bonus":{"type":"string","enum":["low","medium","high"]},
-                    "when":{"type":"array","items":condition}
+                    "when":{"type":"array","items":draft_condition}
                 }
             }},
             "tactics": {"type":"array", "items":{"type":"object","additionalProperties":false,
                 "required":["when","options"], "properties":{
-                    "when":{"type":"array","items":condition},
+                    "when":{"type":"array","items":tactics_condition},
                     "options":{"type":"object","additionalProperties":false,
                         "required":tactics_keys,"properties":properties}
                 }

@@ -42,7 +42,7 @@ pub fn read_key() -> Result<String, String> {
     Ok(key.into())
 }
 
-pub fn request_body(snapshot: &Value) -> Value {
+fn request_body(snapshot: &Value, catalog: &BTreeSet<String>) -> Value {
     json!({
         "model": MODEL,
         "instructions": INSTRUCTIONS,
@@ -50,7 +50,7 @@ pub fn request_body(snapshot: &Value) -> Value {
         "reasoning": {"effort": "minimal"},
         "max_output_tokens": 3500,
         "store": false,
-        "text": {"format": {"type": "json_schema", "name": "tfm2_draft_plan", "strict": true, "schema": plan::schema()}}
+        "text": {"format": {"type": "json_schema", "name": "tfm2_draft_plan", "strict": true, "schema": plan::schema(catalog)}}
     })
 }
 
@@ -79,7 +79,7 @@ fn send(
     let mut response = agent
         .post(endpoint)
         .header("Authorization", &format!("Bearer {key}"))
-        .send_json(request_body(snapshot))
+        .send_json(request_body(snapshot, catalog))
         .map_err(|error| match error {
             ureq::Error::Timeout(_) => "OpenAI 응답 시간 초과".to_string(),
             _ => "OpenAI에 연결하지 못했습니다.".to_string(),
@@ -115,10 +115,11 @@ pub fn decode(envelope: &Value, catalog: &BTreeSet<String>) -> Result<Plan, Stri
             }
         }
     }
-    let plan: Plan =
+    let mut plan: Plan =
         serde_json::from_str(&result).map_err(|_| "계획 JSON 형식이 올바르지 않습니다.")?;
-    if !plan.validate(catalog) {
-        return Err("계획에 등록되지 않은 챔피언이나 지원하지 않는 규칙이 있습니다.".into());
+    plan.retain_supported(catalog);
+    if plan.draft.is_empty() && plan.tactics.is_empty() {
+        return Err("계획에 적용할 수 있는 규칙이 없습니다.".into());
     }
     Ok(plan)
 }
@@ -163,8 +164,15 @@ mod tests {
             let actual: Value = serde_json::from_slice(&body).unwrap();
             assert_eq!(actual["store"], false);
             assert_eq!(actual["text"]["format"]["strict"], true);
+            assert_eq!(
+                actual["text"]["format"]["schema"]["$defs"]["champion"]["enum"],
+                json!(["ninja"])
+            );
             assert!(actual["input"].as_str().unwrap().contains("recent_draft"));
-            let plan = json!({"draft":[{"phase":"ban","candidate":"ninja","bonus":"high","when":[]}],"tactics":[]});
+            let plan = json!({"draft":[
+                {"phase":"ban","candidate":"unknown","bonus":"high","when":[]},
+                {"phase":"ban","candidate":"ninja","bonus":"high","when":[]}
+            ],"tactics":[]});
             let reply = json!({"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":plan.to_string()}]}]}).to_string();
             write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}", reply.len()).unwrap();
             listener.set_nonblocking(true).unwrap();
@@ -178,6 +186,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(plan.draft.len(), 1);
+        assert_eq!(plan.draft[0].candidate, "ninja");
         mock.join().unwrap();
     }
 }
