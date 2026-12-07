@@ -1,0 +1,42 @@
+[b]Change how league playoffs and international events are played.[/b]
+Double elimination like the LCK, a Worlds-style Swiss stage, group stages, play-ins - pick a format, edit the bracket match by match, and the new matches go into your career's real schedule.
+
+[h2]Features[/h2]
+[list]
+[*][b]Formats[/b] - single elimination, double elimination, Swiss and group stage (with a knockout after the Swiss or groups), for 2-16 teams.
+[*][b]Presets[/b] - 6-team single elimination, LCK Cup 6-team semi-double, LCK 2025 6-team double, MSI 8-team double, 8-team Swiss, Worlds 16-team Swiss, 8-team group stage and Worlds 2022 16-team groups. In [b]Manage Presets[/b] you can save the rules you are editing as your own named preset, load any preset, and remove presets (built-in ones can be restored). Your presets are shared by all saves.
+[*][b]Apply to All Leagues[/b] - put the rule you are editing into every domestic league at once (press twice to confirm). The Competition tab lists every league that has a rule.
+[*][b]Bracket editing[/b] - every match takes a seed or the winner / loser of an earlier match, with its own length (BO1, BO3, BO5, BO7). Groups and Swiss round 1 pairs are set from seeds too.
+[*][b]International entrants[/b] - two modes:
+[list]
+[*][b]Game berths[/b]: only the leagues and ranks the game gives this event (read from your save, e.g. KR Div 1 #1-3, JP Div 1 #1-2). You can reorder them, but the game's qualification stays intact.
+[*][b]Free pick[/b]: any league and rank - for example an international event with only Korean teams.
+[/list]
+[*][b]Play-in[/b] - add a single or double elimination qualifier (2-8 teams) before an international event; the winner takes the main-stage slot you choose.
+[*]Swiss pairings, group standings and knockout seeds are filled in automatically from real results as the event goes on.
+[*][b]Bracket on the Standings screen[/b] - picking the playoffs of a changed league, or the knockout stage of a changed international event, shows a bracket drawn by the mod in the game's own match-box style (team icons, set scores, "Winner of match N" slots and connector lines; group / Swiss stages appear as the first columns of league playoffs, and a play-in is drawn above the main bracket). Unchanged competitions and the regular season keep the game's own screen.
+[*][b]Final standings[/b] - teams in a changed playoff are ranked by how late they were eliminated (used for international qualifiers, trophies and team history); teams knocked out in the same round are ordered by regular-season rank. The season history shows the winner and runner-up of the final.
+[/list]
+
+[h2]How to use[/h2]
+[olist]
+[*]Subscribe, enable the mod in the Mod Manager and restart the game.
+[*]In a career, open [b]ESC > Options > Competition[/b] and press [b]Edit[/b] next to [b]League Rules[/b] or [b]Intl. Tourney Rules[/b].
+[*]Pick the competition, a format or preset and the number of teams, then edit the tabs (Entrants, Play-in, Groups / Swiss Round 1, Playoff Bracket).
+[*]Press the button at the bottom - [b]Apply to This Season[/b], [b]Apply to This Event[/b] or [b]Apply When Drawn[/b] (only the one that fits the current timing is shown) - and save the game.
+[/olist]
+Domestic rules can be applied until the first playoff match day. International rules apply right away if the bracket exists and has not started, otherwise when the next bracket is drawn. [b]Undo Last Change[/b] reverts one step. Save and reload to see a new bracket on the game's schedule screen (round names there follow the original league format).
+
+Advanced: copy playoffs.example.json to playoffs.json in the mod folder, edit it and press [b]Import JSON[/b] for fully custom brackets (see README_en.md). [b]Export JSON[/b] saves the format and bracket you are editing as playoffs_export.json in the same folder - rename it to playoffs.json to use it in another save or share it (international entrant seeds are not included).
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for game version 0.7.4. This is a code mod (native DLL, Windows only) that adds matches through the game's own code, so it needs an update for each game patch; on other versions the game disables it.
+[*]Rules are stored in your save. Rules saved before version 0.2.4 open in Free pick mode.
+[*]The UI follows the game language (Korean, or English for any other language).
+[/list]
+
+[Code Mod Notice]
+This Workshop item contains native/executable code files. Enabling it allows code to run inside the game process. Use only mods from creators you trust.
+Files: tfm2_custom_playoffs.dll
+Runs on: Windows
