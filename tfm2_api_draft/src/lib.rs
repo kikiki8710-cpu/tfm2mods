@@ -1,6 +1,7 @@
 mod api;
 mod data;
 mod plan;
+mod ui;
 
 use data::{Champion, Fixture};
 use mod_api_stable::{
@@ -56,6 +57,7 @@ struct Session {
     active: Option<Fixture>,
     attempts: HashMap<usize, Attempt>,
     vanilla_series: BTreeSet<usize>,
+    pending_vanilla: Option<(usize, String)>,
     next_scan: Option<(String, Instant)>,
 }
 
@@ -104,6 +106,7 @@ struct Prepare {
     human: usize,
     today: String,
     champions: Vec<Champion>,
+    retry: bool,
 }
 
 struct ClientState {
@@ -117,12 +120,16 @@ struct ClientState {
 struct Client;
 impl StableExtension for Client {
     fn on_end(&self) {
+        ui::reset();
         DRAFT_WINDOW.store(false, Ordering::Relaxed);
         *CLIENT.lock().unwrap_or_else(|err| err.into_inner()) = None;
     }
 
     fn post_update(&self, ctx: &mut StableClient<'_>, _dt: u64) {
-        let _ = catch_unwind(AssertUnwindSafe(|| prepare_tick(ctx)));
+        let _ = catch_unwind(AssertUnwindSafe(|| {
+            prepare_tick(ctx);
+            ui::tick(ctx);
+        }));
     }
 }
 
@@ -137,19 +144,32 @@ fn prepare_tick(ctx: &mut StableClient<'_>) {
         scene,
         Some(ClientSceneKindV1::StadiumEntrance | ClientSceneKindV1::Match)
     );
+    if is_draft_window && ui::starting_without_plan() {
+        start_without_plan(ctx);
+    }
     DRAFT_WINDOW.store(is_draft_window, Ordering::Relaxed);
-    let (Some(human), Some((y, m, d))) = (ctx.player_team_id(), ctx.game_date()) else {
+    let Some((human, today)) = client_day(ctx) else {
         return;
     };
-    let today = format!("{y:04}-{m:02}-{d:02}");
     let now = Instant::now();
     let mut slot = CLIENT.lock().unwrap_or_else(|err| err.into_inner());
+    let open = ui::match_screen(ctx) || scene == Some(ClientSceneKindV1::Lineup);
+    let continuing = slot
+        .as_ref()
+        .is_some_and(|old| old.human == human && old.today == today)
+        && is_draft_window;
+    if !open && !continuing {
+        *slot = None;
+        return;
+    }
+    let retry = ui::take_retry();
     if slot.as_ref().is_some_and(|old| {
         old.human == human
             && old.today == today
             && old.scene == scene
             && now.duration_since(old.last_sent) < Duration::from_secs(2)
-    }) {
+    }) && !retry
+    {
         return;
     }
     let champions = if let Some(old) = slot
@@ -192,6 +212,7 @@ fn prepare_tick(ctx: &mut StableClient<'_>) {
             human,
             today: today.clone(),
             champions: champions.clone(),
+            retry,
         })
         .ok()
     });
@@ -205,6 +226,66 @@ fn prepare_tick(ctx: &mut StableClient<'_>) {
     drop(slot);
     if let Some(payload) = payload {
         ctx.send_command(COMMAND, &payload);
+    }
+}
+
+fn client_day(ctx: &StableClient<'_>) -> Option<(usize, String)> {
+    let human = ctx.player_team_id()?;
+    let (year, month, day) = ctx.game_date()?;
+    Some((human, format!("{year:04}-{month:02}-{day:02}")))
+}
+
+fn fixture_is_current(fixture: &Fixture, human: usize, today: &str) -> bool {
+    fixture.human == human && fixture.date.get(..10) == Some(today)
+}
+
+fn api_gate(ctx: &StableClient<'_>) -> Option<ui::Gate> {
+    let (human, today) = client_day(ctx)?;
+    let session = state();
+    if let Some(fixture) = session
+        .active
+        .as_ref()
+        .filter(|fixture| fixture_is_current(fixture, human, &today))
+    {
+        if session.vanilla_series.contains(&fixture.id) {
+            return None;
+        }
+        return Some(match session.attempts.get(&fixture.id) {
+            Some(Attempt::Ready { .. }) => ui::Gate::Ready,
+            Some(Attempt::Failed) => ui::Gate::Failed,
+            _ => ui::Gate::Waiting,
+        });
+    }
+    let client = CLIENT.lock().unwrap_or_else(|err| err.into_inner());
+    client
+        .as_ref()
+        .filter(|current| {
+            current.human == human && current.today == today && !current.champions.is_empty()
+        })
+        .map(|_| ui::Gate::Waiting)
+}
+
+fn start_without_plan(ctx: &StableClient<'_>) {
+    let lineup_day = CLIENT
+        .lock()
+        .unwrap_or_else(|err| err.into_inner())
+        .as_ref()
+        .map(|old| (old.human, old.today.clone()));
+    let Some((human, today)) = lineup_day.or_else(|| client_day(ctx)) else {
+        return;
+    };
+    let mut session = state();
+    if let Some(match_id) = session
+        .active
+        .as_ref()
+        .filter(|fixture| fixture_is_current(fixture, human, &today))
+        .map(|fixture| fixture.id)
+    {
+        session.vanilla_series.insert(match_id);
+        status(&format!("경기 {match_id} · 기존 AI로 시작"));
+    } else {
+        session.pending_vanilla = Some((human, today));
+        status("기존 AI로 시작");
     }
 }
 
@@ -285,8 +366,20 @@ fn prepare_match(ctx: &mut StableServerCtx<'_>, req: Prepare) {
 
     let mut session = state();
     session.active = Some(fixture.clone());
+    if session
+        .pending_vanilla
+        .as_ref()
+        .is_some_and(|(human, today)| fixture_is_current(&fixture, *human, today))
+    {
+        session.pending_vanilla = None;
+        session.vanilla_series.insert(fixture.id);
+    }
+    if session.vanilla_series.contains(&fixture.id) {
+        return;
+    }
     let save_key = format!("plan_v1_{}", fixture.id);
-    if let Some(existing) = session.attempts.get_mut(&fixture.id) {
+    let retry = req.retry && matches!(session.attempts.get(&fixture.id), Some(Attempt::Failed));
+    if let Some(existing) = session.attempts.get_mut(&fixture.id).filter(|_| !retry) {
         if let Attempt::Ready {
             plan, persisted, ..
         } = existing
@@ -307,8 +400,9 @@ fn prepare_match(ctx: &mut StableServerCtx<'_>, req: Prepare) {
         .iter()
         .map(|champion| champion.key.clone())
         .collect();
-    if let Some(saved) = ctx
-        .save_get_string(&save_key)
+    if let Some(saved) = (!retry)
+        .then(|| ctx.save_get_string(&save_key))
+        .flatten()
         .and_then(|saved| serde_json::from_str::<PlanRecord>(&saved).ok())
         .filter(|saved| saved.matches(&fixture))
     {
@@ -329,7 +423,7 @@ fn prepare_match(ctx: &mut StableServerCtx<'_>, req: Prepare) {
             if ready {
                 "저장된 계획 사용"
             } else {
-                "기존 AI 사용"
+                "저장된 API 계획 없음 · 다시 보내기 가능"
             }
         ));
         return;
@@ -339,6 +433,7 @@ fn prepare_match(ctx: &mut StableServerCtx<'_>, req: Prepare) {
     let key = match api::read_key() {
         Ok(key) => key,
         Err(message) => {
+            state().attempts.insert(fixture.id, Attempt::Failed);
             status(&message);
             return;
         }
@@ -347,7 +442,10 @@ fn prepare_match(ctx: &mut StableServerCtx<'_>, req: Prepare) {
     let input = data::snapshot(ctx, &fixture, &req.champions, &catalog);
     let _ = save_plan(ctx, &save_key, &PlanRecord::for_fixture(&fixture, None));
     let mut session = state();
-    if session.attempts.contains_key(&fixture.id) {
+    if session.vanilla_series.contains(&fixture.id)
+        || (session.attempts.contains_key(&fixture.id)
+            && !(retry && matches!(session.attempts.get(&fixture.id), Some(Attempt::Failed))))
+    {
         return;
     }
     let generation = session.generation;
@@ -382,7 +480,7 @@ fn finish_request(generation: u64, match_id: usize, result: Result<Plan, String>
     let (attempt, message) = match result {
         Ok(_) if late => (
             Attempt::Failed,
-            format!("경기 {match_id} · 첫 밴픽 이후 응답이 도착해 기존 AI 사용"),
+            format!("경기 {match_id} · 기존 AI로 시작한 뒤 응답 도착"),
         ),
         Ok(plan) => {
             let message = format!(
@@ -401,7 +499,7 @@ fn finish_request(generation: u64, match_id: usize, result: Result<Plan, String>
         }
         Err(error) => (
             Attempt::Failed,
-            format!("경기 {match_id} · {error} · 기존 AI 사용"),
+            format!("경기 {match_id} · {error} · 다시 보내기 가능"),
         ),
     };
     session.attempts.insert(match_id, attempt);
@@ -659,7 +757,7 @@ fn apply_tactics(sim: &mut StableSim<'_>) {
 }
 
 fn init(host: &StableHost) -> StableMod {
-    host.log(LogLevel::Info, "TFM2 API Draft 0.1.1");
+    host.log(LogLevel::Info, "TFM2 API Draft 0.1.2");
     let mut declared = StableMod::new(MOD_ID);
     declared.set_extension(Client);
     declared.set_server_extension(Server);
