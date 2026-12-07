@@ -534,7 +534,7 @@ pub fn seeded_bracket(seeds: Seed, best_of: u8, double: bool) -> Bracket {
     Bracket { seeds, matches: builder.matches }
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Preset {
     Knockout6,

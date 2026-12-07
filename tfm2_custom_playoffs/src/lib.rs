@@ -3,6 +3,7 @@ mod lang;
 mod bracket;
 mod format;
 mod native;
+mod presets;
 mod season;
 mod tournament;
 mod ui;
@@ -200,6 +201,8 @@ struct Request {
     qualifiers: Vec<tournament::CupSeed>,
     play_in: Option<tournament::PlayIn>,
     free: bool,
+    /// ★v0.2.12(12-08) 「모든 리그에 적용」: 목록의 국내 리그 전부에 같은 형식을 적용(유저 요청 · 디스코드 seaway 제보 계기)
+    all_leagues: bool,
 }
 
 #[derive(Default)]
@@ -207,6 +210,8 @@ struct Bridge {
     serial: u64,
     pending: Option<Request>,
     reply: Option<(Target, Result<String, String>)>,
+    /// ★v0.2.12 일괄 적용 결과(리그 id별) — 이름은 클라이언트가 번역된 목록으로 붙인다
+    batch: Option<Vec<(usize, Result<String, String>)>>,
     catalog: Option<Vec<Competition>>,
     progression_error: Option<String>,
     /// ★v0.2.6 순위 화면 대진표(서버 진행 콜백이 채움 · 같은 프로세스 브리지)
@@ -291,7 +296,28 @@ impl StableServerExtension for Server {
                 .take_if(|request| Some(request.nonce) == nonce)
         };
         if let Some(request) = request {
+            let mut batch = None;
             let result = match request.target {
+                Target::League(_) if request.all_leagues => {
+                    let leagues: Vec<usize> = catalog(ctx, team)
+                        .iter()
+                        .filter_map(|entry| match entry.target {
+                            Target::League(id) => Some(id),
+                            Target::Cup(_) => None,
+                        })
+                        .collect();
+                    let results: Vec<_> = leagues
+                        .into_iter()
+                        .map(|id| (id, season::apply(ctx, id, request.format.clone())))
+                        .collect();
+                    let applied = results.iter().filter(|(_, result)| result.is_ok()).count();
+                    batch = Some(results);
+                    if applied > 0 {
+                        Ok(String::new())
+                    } else {
+                        Err(String::new())
+                    }
+                }
                 Target::League(id) => season::apply(ctx, id, request.format),
                 Target::Cup(id) => {
                     tournament::apply(ctx, id, request.format, request.qualifiers, request.play_in, request.free)
@@ -307,6 +333,7 @@ impl StableServerExtension for Server {
             if let Some(brackets) = brackets {
                 bridge.brackets = brackets;
             }
+            bridge.batch = batch;
             bridge.reply = Some((request.target, result));
         }
         CommandResultV1::Handled
