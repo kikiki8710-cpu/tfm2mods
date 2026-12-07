@@ -1,0 +1,9 @@
+{
+  "author": "tfm2mods",
+  "dependencies": [{"mod_id": "base", "version": ">=0.8.0, <0.8.1"}],
+  "description": "Prepares one OpenAI draft and tactics plan per series. Uses the game’s existing team and league information and recent picks. Requires a local API key.",
+  "last_updated": "2026-12-08",
+  "mod_id": "tfm2_api_draft",
+  "name": "TFM2 API Draft",
+  "version": "0.1.0"
+}
