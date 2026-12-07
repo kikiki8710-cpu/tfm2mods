@@ -1,4 +1,4 @@
-//! ★v0.2.6(12-03) 「순위」 화면 플레이오프 대진표.
+//! ★v0.2.6(12-03) 「순위」 화면 플레이오프 대진표. ★v0.2.11(12-07) 국제대회 녹아웃 화면(tag 3)도 같은 방식으로 덮는다.
 //! 게임 대진표(rank.ui `league_playoff` 8칸 · `league_tournament` 5칸)는 원래 리그 형식의 고정 칸이라 커스텀 대진을
 //! 그리지 못한다(DC 제보 12-03 · 지식베이스 조회 rank.ui 0.7.1). 모드가 바꾼 리그의 현재 시즌을 보고 있으면
 //! 게임 대진표를 숨기고 같은 자리에 모드가 직접 그린다(칸·색·글꼴은 게임 것을 따름).
@@ -38,12 +38,17 @@ pub struct Column {
     pub title: String,
     /// `View::games` 인덱스(위에서 아래 순서는 layout 이 정함)
     pub games: Vec<usize>,
+    /// ★v0.2.11 단(위아래 칸 묶음). 0 = 위. 국제대회 플레이인(0)·본선(1)처럼 열이 많아 한 줄에 못 넣는 단계를 아래 단으로 내린다
+    /// (MSI 8팀 더블 8열 + 플레이인 4팀 더블 5열 = 13열 → 칸 폭이 최소 150px 아래로 겹침). 같은 단 열은 이어서 둔다.
+    pub section: u8,
 }
 
-/// 한 리그 시즌의 대진표. competition = LeagueCompetition id(순위 화면 선택 항목과 맞춰 볼 키).
+/// 한 대회 시즌의 대진표. competition = LeagueCompetition id(cup=false) 또는 TournamentCompetition id(cup=true) —
+/// 순위 화면 선택 항목(tag 1 = 리그 플레이오프 · tag 3 = 국제대회 녹아웃)과 맞춰 볼 키.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct View {
     pub competition: usize,
+    pub cup: bool,
     pub games: Vec<Game>,
     pub columns: Vec<Column>,
 }
@@ -54,8 +59,17 @@ pub const AREA_W: i32 = 1600;
 pub const HEADER_H: i32 = 56;
 pub const DATA_H: i32 = 860;
 const LABEL_H: i32 = 22;
-const FULL_BOX_W: i32 = 327;
+/// ★v0.2.11 칸 모양은 게임 rank.ui 두 가지를 따른다(bundle_ui_cur/ui/layout/rank.ui):
+/// 큰 칸 = league_playoff·tournament_knockout(높이 107 · 줄 53 · 로고 자리 40/로고 32 · 글자 18 · 점수 40),
+/// 작은 칸 = tournament_double_elim(260×86 · 줄 43 · 로고 자리 32/로고 26 · 글자 16 · 점수 30).
 const FULL_BOX_H: i32 = 107;
+const COMPACT_BOX_H: i32 = 86;
+/// 이 폭 이상이면 큰 칸
+const LARGE_MIN_W: i32 = 300;
+/// 이 폭보다 좁으면 로고 자리를 뺀다(이름 자리 확보)
+const NARROW_W: i32 = 200;
+/// 단 사이 틈(아래 단 머리글 위)
+const SECTION_GAP: i32 = 14;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Layout {
@@ -63,83 +77,163 @@ pub struct Layout {
     pub box_h: i32,
     /// 열마다 x
     pub column_x: Vec<i32>,
+    /// 열마다 머리글 y(대진표 맨 위 기준). 단이 하나면 전부 0.
+    pub column_y: Vec<i32>,
+    /// 열마다 승자조·패자조 사이 가로줄 y(data 기준) — 게임 더블 엘리미네이션의 div_col 처럼 패자조 경기가 있는 열에만
+    pub divider_y: Vec<Option<i32>>,
     /// 경기마다 (x, 칸 위쪽 y) — data 영역 기준
     pub boxes: Vec<(i32, i32)>,
 }
 
 pub fn layout(view: &View) -> Layout {
-    let n = view.columns.len().max(1) as i32;
-    let box_w = FULL_BOX_W.min(AREA_W / n - 24).max(150);
-    let column_x: Vec<i32> = (0..n)
-        .map(|i| if n == 1 { (AREA_W - box_w) / 2 } else { i * (AREA_W - box_w) / (n - 1) })
-        .collect();
-    let most = view.columns.iter().map(|c| c.games.len()).max().unwrap_or(1).max(1) as i32;
-    let slot = DATA_H / most;
-    let box_h = FULL_BOX_H.min(slot - LABEL_H - 10).max(44);
+    let band = bands(view);
+    let order = bracket_order(view);
+    // 단마다 열 목록(열 순서대로)
+    let mut sections: Vec<(u8, Vec<usize>)> = vec![];
+    for (c, column) in view.columns.iter().enumerate() {
+        match sections.iter_mut().find(|s| s.0 == column.section) {
+            Some(s) => s.1.push(c),
+            None => sections.push((column.section, vec![c])),
+        }
+    }
+    sections.sort_by_key(|s| s.0);
+    if sections.is_empty() {
+        sections.push((0, vec![]));
+    }
+    // 띠(승자조·패자조) 줄 수 — 그 단 열 가운데 가장 많은 것(위 띠 = 승자조+합류, 아래 띠 = 패자조)
+    let count_in = |cols: &[usize], lower: bool| {
+        cols.iter().map(|&c| view.columns[c].games.iter().filter(|&&g| (band[g] == Band::Lower) == lower).count()).max().unwrap_or(0) as i32
+    };
+    let bands_of = |cols: &[usize]| (count_in(cols, false), count_in(cols, true));
+    let widest = sections.iter().map(|s| s.1.len()).max().unwrap_or(1).max(1) as i32;
+    // 칸 폭 = 게임 화면의 열 수별 칸 폭(3열 knockout 480 · 4열 league_playoff 327 · 5열 double_elim 260), 그보다 많으면 같은 비율로 줄인다
+    let box_w = match widest {
+        1..=3 => 480,
+        4 => 327,
+        5 => 260,
+        n => AREA_W / n * 13 / 16,
+    };
+    let full_h = if box_w >= LARGE_MIN_W { FULL_BOX_H } else { COMPACT_BOX_H };
+    let mut column_x = vec![0; view.columns.len()];
+    let mut column_y = vec![0; view.columns.len()];
+    // 단마다 data 안 (위, 아래) 범위
+    let mut ranges: Vec<(i32, i32)> = vec![];
+    let box_h;
+    if sections.len() == 1 {
+        // 단이 하나(리그 플레이오프 · 플레이인 없는 국제대회): v0.2.6~0.2.10 그대로
+        let most = view.columns.iter().map(|c| c.games.len()).max().unwrap_or(1).max(1) as i32;
+        box_h = full_h.min(DATA_H / most - LABEL_H - 10).max(44);
+        ranges.push((0, DATA_H));
+    } else {
+        // 단마다 줄 수(띠 줄 합)에 비례해 높이를 나눈다. 아래 단은 자기 머리글 자리를 data 안에서 쓴다.
+        let rows: Vec<i32> = sections.iter().map(|s| { let (u, l) = bands_of(&s.1); (u + l).max(1) }).collect();
+        let avail = DATA_H - (sections.len() as i32 - 1) * (HEADER_H + SECTION_GAP);
+        let per_row = avail / rows.iter().sum::<i32>();
+        box_h = full_h.min(per_row - LABEL_H - 10).max(44);
+        let mut top = 0;
+        for (i, &r) in rows.iter().enumerate() {
+            let bottom = if i + 1 == rows.len() { DATA_H } else { top + per_row * r };
+            ranges.push((top, bottom));
+            top = bottom + SECTION_GAP + HEADER_H;
+        }
+    }
+    for (s, (_, cols)) in sections.iter().enumerate() {
+        for (i, &c) in cols.iter().enumerate() {
+            // 열 간격은 가장 넓은 단 기준 — 열이 적은 단은 왼쪽부터(플레이인 1R 과 본선 1R 이 같은 x).
+            // 게임 화면처럼: 4열(league_playoff)은 양 끝에 붙여 고르게, 나머지(knockout 3열 · double_elim 5열)는 열 칸 가운데.
+            let i = i as i32;
+            column_x[c] = if widest == 4 {
+                i * (AREA_W - box_w) / 3
+            } else {
+                i * AREA_W / widest + (AREA_W / widest - box_w) / 2
+            };
+            // 아래 단 머리글은 그 단 data 범위 바로 위(대진표 기준 y = data 기준 y + HEADER_H)
+            column_y[c] = if s == 0 { 0 } else { ranges[s].0 };
+        }
+    }
     let pitch = LABEL_H + box_h + 10;
     let mut boxes = vec![(0, 0); view.games.len()];
     let mut centre = vec![None::<i32>; view.games.len()];
+    let mut divider_y = vec![None; view.columns.len()];
     // 더블 엘리미네이션은 승자조를 위, 패자조를 아래 띠에 둔다(열마다 승자조·패자조가 섞여 선이 엇갈리던 것 — 1호기 12-03 사진 03·04).
     // 패자를 받는 경기와 그 뒤를 잇는 경기 = 패자조, 양쪽에서 받는 경기(그랜드 파이널) = 가운데. 패자조가 없으면 전체가 한 띠.
-    let band = bands(view);
-    let order = bracket_order(view);
-    let count_in = |b: Band| {
-        view.columns.iter().map(|c| c.games.iter().filter(|&&g| band[g] == b).count()).max().unwrap_or(0) as i32
-    };
-    let (upper_n, lower_n) = (count_in(Band::Upper) + count_in(Band::Join), count_in(Band::Lower));
-    let split = if lower_n == 0 { DATA_H } else { DATA_H * upper_n.max(1) / (upper_n.max(1) + lower_n) };
-    for (c, column) in view.columns.iter().enumerate() {
-        // 앞 경기 승자를 받는 칸은 넘겨주는 칸들의 가운데에, 나머지는 자기 띠 안에 고르게(패자 자리는 위치를 끌지 않는다)
-        let fed = |g: usize| -> Vec<i32> {
-            let game = &view.games[g];
-            (0..2).filter(|&s| !game.from_loser[s]).filter_map(|s| game.feeds[s]).filter_map(|f| centre.get(f).copied().flatten()).collect()
-        };
-        let mut loose: Vec<(usize, usize)> = column.games.iter().filter(|&&g| fed(g).is_empty()).map(|&g| (order[g], g)).collect();
-        loose.sort();
-        let mut wanted: Vec<(i32, usize)> = column
-            .games
-            .iter()
-            .map(|&g| {
-                let feeders = fed(g);
-                let want = if feeders.is_empty() {
-                    let (lo, hi) = if band[g] == Band::Lower { (split, DATA_H) } else { (0, split) };
-                    let same: Vec<usize> = loose.iter().map(|l| l.1).filter(|&h| (band[h] == Band::Lower) == (band[g] == Band::Lower)).collect();
-                    let k = same.iter().position(|&h| h == g).unwrap_or(0) as i32;
-                    lo + (hi - lo) * (2 * k + 1) / (2 * same.len().max(1) as i32)
-                } else {
-                    feeders.iter().sum::<i32>() / feeders.len() as i32
-                };
-                (want, g)
-            })
-            .collect();
-        // 위아래 순서는 결승에서 거꾸로 따라간 대진 순서(위 자리를 넘겨주는 경기가 위) — 「넘겨주는 칸 가운데」 순으로 정하면
-        // 아래 자리로 가는 경기가 위에 놓여 두 선이 엇갈린다(1호기 12-03 LCK컵: 4경기가 3경기 위 → 5경기 앞에서 「+」 교차).
-        wanted.sort_by_key(|&(_, g)| (order[g], g));
-        // 겹치지 않게 위에서부터 밀어 내리고, 아래로 넘치면 위로 당긴다
-        let mut tops: Vec<i32> = vec![];
-        let mut floor = 0;
-        for &(want, _) in &wanted {
-            // want = 칸(라벨 제외) 가운데
-            let top = (want - LABEL_H - box_h / 2).max(floor);
-            tops.push(top);
-            floor = top + pitch;
-        }
-        let overflow = floor - 10 - DATA_H;
-        if overflow > 0 {
-            let lift = overflow.min(tops.first().copied().unwrap_or(0));
-            tops.iter_mut().for_each(|t| *t -= lift);
-            if floor - 10 - lift > DATA_H {
-                // 그래도 넘치면 고르게
-                let count = column.games.len() as i32;
-                tops = (0..count).map(|k| k * DATA_H / count.max(1)).collect();
+    for (s, (_, cols)) in sections.iter().enumerate() {
+        let (lo_s, hi_s) = ranges[s];
+        let (upper_n, lower_n) = bands_of(cols);
+        let split = if lower_n == 0 { hi_s } else { lo_s + (hi_s - lo_s) * upper_n.max(1) / (upper_n.max(1) + lower_n) };
+        for &c in cols {
+            let column = &view.columns[c];
+            if column.games.iter().any(|&g| band[g] == Band::Lower) {
+                divider_y[c] = Some(split);
+            }
+            // 앞 경기 승자를 받는 칸은 넘겨주는 칸들의 가운데에, 나머지는 자기 띠 안에 고르게(패자 자리는 위치를 끌지 않는다)
+            let fed = |g: usize| -> Vec<i32> {
+                let game = &view.games[g];
+                (0..2).filter(|&s| !game.from_loser[s]).filter_map(|s| game.feeds[s]).filter_map(|f| centre.get(f).copied().flatten()).collect()
+            };
+            let mut loose: Vec<(usize, usize)> = column.games.iter().filter(|&&g| fed(g).is_empty()).map(|&g| (order[g], g)).collect();
+            loose.sort();
+            let mut wanted: Vec<(i32, usize)> = column
+                .games
+                .iter()
+                .map(|&g| {
+                    let feeders = fed(g);
+                    let want = if feeders.is_empty() {
+                        let (lo, hi) = if band[g] == Band::Lower { (split, hi_s) } else { (lo_s, split) };
+                        let same: Vec<usize> = loose.iter().map(|l| l.1).filter(|&h| (band[h] == Band::Lower) == (band[g] == Band::Lower)).collect();
+                        let k = same.iter().position(|&h| h == g).unwrap_or(0) as i32;
+                        lo + (hi - lo) * (2 * k + 1) / (2 * same.len().max(1) as i32)
+                    } else {
+                        feeders.iter().sum::<i32>() / feeders.len() as i32
+                    };
+                    (want, g)
+                })
+                .collect();
+            // 위아래 순서는 결승에서 거꾸로 따라간 대진 순서(위 자리를 넘겨주는 경기가 위) — 「넘겨주는 칸 가운데」 순으로 정하면
+            // 아래 자리로 가는 경기가 위에 놓여 두 선이 엇갈린다(1호기 12-03 LCK컵: 4경기가 3경기 위 → 5경기 앞에서 「+」 교차).
+            wanted.sort_by_key(|&(_, g)| (order[g], g));
+            // 겹치지 않게 위에서부터 밀어 내리고, 아래로 넘치면 위로 당긴다
+            let mut tops: Vec<i32> = vec![];
+            let mut floor = lo_s;
+            for &(want, _) in &wanted {
+                // want = 칸(라벨 제외) 가운데
+                let top = (want - LABEL_H - box_h / 2).max(floor);
+                tops.push(top);
+                floor = top + pitch;
+            }
+            let overflow = floor - 10 - hi_s;
+            if overflow > 0 {
+                let lift = overflow.min(tops.first().map_or(0, |t| t - lo_s));
+                tops.iter_mut().for_each(|t| *t -= lift);
+                if floor - 10 - lift > hi_s {
+                    // 그래도 넘치면 고르게
+                    let count = column.games.len() as i32;
+                    tops = (0..count).map(|k| lo_s + k * (hi_s - lo_s) / count.max(1)).collect();
+                }
+            }
+            for (&(_, g), &top) in wanted.iter().zip(&tops) {
+                boxes[g] = (column_x[c], top + LABEL_H);
+                centre[g] = Some(top + LABEL_H + box_h / 2);
             }
         }
-        for (&(_, g), &top) in wanted.iter().zip(&tops) {
-            boxes[g] = (column_x[c], top + LABEL_H);
-            centre[g] = Some(top + LABEL_H + box_h / 2);
+    }
+    // 가로줄은 단 하나에 한 높이(게임 div_col 처럼) — 그 단 승자조 칸 맨 아래와 패자조 「N경기」 글자 맨 위의 가운데
+    // (띠 경계에 그으면 낮은 칸에서 글자에 걸친다)
+    for (_, cols) in &sections {
+        let games = || cols.iter().flat_map(|&c| view.columns[c].games.iter().copied());
+        let upper = games().filter(|&g| band[g] != Band::Lower).map(|g| boxes[g].1 + box_h).max();
+        let lower = games().filter(|&g| band[g] == Band::Lower).map(|g| boxes[g].1 - LABEL_H).min();
+        for &c in cols {
+            if let Some(split) = divider_y[c] {
+                divider_y[c] = Some(match (upper, lower) {
+                    (Some(u), Some(l)) if u < l => (u + l) / 2,
+                    (_, Some(l)) => (l - 6).min(split),
+                    _ => split,
+                });
+            }
         }
     }
-    Layout { box_w, box_h, column_x, boxes }
+    Layout { box_w, box_h, column_x, column_y, divider_y, boxes }
 }
 
 /// 경기마다 위아래 순서 열쇠. 승자를 넘겨받는 선만 따라 결승(어디로도 승자를 안 넘기는 경기)에서 거꾸로 내려가며
@@ -218,7 +312,9 @@ fn bands(view: &View) -> Vec<Band> {
 
 const RANK: &str = "main.top.right.rank";
 const ROOT_NAME: &str = "cpo_bracket";
-const STOCK: [&str; 2] = ["league_playoff", "league_tournament"];
+/// 숨길 게임 대진표 절 — 리그 플레이오프(8칸·5칸) + ★v0.2.11 국제대회 녹아웃(len<14 `tournament_knockout` 7칸 ·
+/// len≥14 `tournament_double_elim` 14칸 — RE 2026-12-07 순위화면_국제대회). 보이는 것만 숨긴다.
+const STOCK: [&str; 4] = ["league_playoff", "league_tournament", "tournament_knockout", "tournament_double_elim"];
 const LINE: &str = "#667085ff";
 const WIN: &str = "#3ed2b6ff";
 
@@ -227,7 +323,7 @@ pub struct Overlay {
     key: Option<u64>,
     /// 숨긴 게임 대진표 노드(되돌릴 것)
     hidden: Vec<String>,
-    last_target: Option<usize>,
+    last_target: Option<(bool, usize)>,
     last_probe: String,
     /// 순위 화면을 보는 동안 프레임 수(주기적 새로 고침 요청)
     frames: u64,
@@ -237,19 +333,22 @@ fn root() -> String {
     format!("{RANK}.{ROOT_NAME}")
 }
 
-/// 지금 순위 화면이 보여 주는 리그 플레이오프의 LeagueCompetition id. 화면이 만들어질 때 게임이 넘긴 선택 항목(tag 1 = 리그 플레이오프)을
-/// native 썽크가 적어 둔 것(RE 2026-12-03 순위화면). 탭·드롭다운 상태는 SDK 로 못 읽는다(탭 selectable 상태 없음).
-fn shown(client: &StableClient<'_>) -> Option<usize> {
+/// 지금 순위 화면이 보여 주는 대진 (국제대회인가, 대회 id). 화면이 만들어질 때 게임이 넘긴 선택 항목을 native 썽크가 적어 둔 것
+/// (RE 2026-12-03 순위화면). tag 1 = 리그 플레이오프(id = LeagueCompetition) · ★v0.2.11 tag 3 = 국제대회 녹아웃(id = TournamentCompetition,
+/// RE 2026-12-07 순위화면_국제대회 · tag 2 = 조별/스위스 표 · tag 4 = 별도 플래그 화면은 손대지 않음).
+/// 탭·드롭다운 상태는 SDK 로 못 읽는다(탭 selectable 상태 없음).
+fn shown(client: &StableClient<'_>) -> Option<(bool, usize)> {
     if client.ui_visible(RANK) != Some(true) {
         return None;
     }
-    // 게임은 리그 플레이오프를 그릴 때 정규시즌 표(`league`)를 숨긴다(RE create 0x354d466). 표가 보이면 정규시즌 화면 —
+    // 게임은 리그 플레이오프·국제대회 녹아웃을 그릴 때 정규시즌 표(`league`)를 숨긴다(RE create 0x354d466 · 0.7.4 0x2e57b3d). 표가 보이면 정규시즌 화면 —
     // 저장 뒤처럼 썽크를 거치지 않고 화면이 바뀌어 기록한 선택이 낡은 경우를 거른다(메인 PC 12-03 실측).
     if client.ui_visible(&format!("{RANK}.league")) != Some(false) {
         return None;
     }
     match crate::native::rank_selection()? {
-        (1, competition) => Some(competition),
+        (1, competition) => Some((false, competition)),
+        (3, competition) => Some((true, competition)),
         _ => None,
     }
 }
@@ -460,8 +559,8 @@ fn source(view: &View, l: &Layout) -> String {
     for (c, column) in view.columns.iter().enumerate() {
         let _ = column;
         s += &format!(
-            "#h{c}:color {{ x:{}px; width:{}px; height:{HEADER_H}px; stroke:1; color:#4a4c56ff; back_color:#0f1016ff; rounding:Uniform {{ rounding:12; }}\n",
-            l.column_x[c], l.box_w
+            "#h{c}:color {{ x:{}px; y:{}px; width:{}px; height:{HEADER_H}px; stroke:1; color:#4a4c56ff; back_color:#0f1016ff; rounding:Uniform {{ rounding:12; }}\n",
+            l.column_x[c], l.column_y[c], l.box_w
         );
         s += &label("text", 0, 0, l.box_w, HEADER_H, 18, "#e8e8e8ff", "Center");
         s += "}\n";
@@ -471,43 +570,90 @@ fn source(view: &View, l: &Layout) -> String {
     for (k, seg) in segments(view, l).iter().enumerate() {
         s += &line(&format!("l{k}"), seg);
     }
-    let row = l.box_h / 2;
-    // 좁은 칸(열이 많을 때)은 로고를 빼고 글자를 줄여 팀 이름이 한 줄에 들어가게 한다(MSI 8팀 더블 = 8열 → 칸 176px · 1차 인게임에서 이름이 두 줄로 꺾임)
-    let wide = l.box_w >= 240;
-    let logo = wide && row >= 34;
-    let size = if wide && row >= 40 { 18 } else { 15 };
-    let score_w = if wide { 40 } else { 28 };
+    // 승자조·패자조 사이 가로줄(게임 div_col: 2px #4a4c56)
+    for (c, y) in l.divider_y.iter().enumerate() {
+        if let Some(y) = y {
+            s += &format!(
+                "#div{c}:image {{ source:\"asset/base/sprite/white\"; ignore_event:true; x:{}px; y:{}px; width:{}px; height:2px; color:#4a4c56ff; }}\n",
+                l.column_x[c], y - 1, l.box_w
+            );
+        }
+    }
+    let st = style(l);
     for (g, game) in view.games.iter().enumerate() {
         let (x, y) = l.boxes[g];
-        s += &label(&format!("g{g}_label"), x, y - LABEL_H, l.box_w, 20, size, "#e8e8e8ff", "Left");
+        s += &label(&format!("g{g}_label"), x, y - LABEL_H, l.box_w, 20, st.label, "#e8e8e8ff", "Left");
         s += &format!(
             "#g{g}:color {{ x:{x}px; y:{y}px; width:{}px; height:{}px; color:#1d1f2cff; rounding:Uniform {{ rounding:12; }}\n",
             l.box_w, l.box_h
         );
         for (t, side) in game.sides.iter().enumerate() {
-            s += &format!("#t{t}:empty {{ y:{}px; width:{}px; height:{row}px;\n", t as i32 * row, l.box_w);
-            let name_x = if logo && side.team.is_some() {
-                s += "#logo_slot:color { width:40px; height:40px; x:10px; anchor_y:0.5; pivot_y:0.5; color:#161721ff; rounding:Uniform { rounding:8; }
-                    #logo:image { width:32px; height:32px; anchor_x:0.5; pivot_x:0.5; anchor_y:0.5; pivot_y:0.5; ignore_event:true; source:\"asset/base/aseprite_resources/team_logo\"; } }\n";
-                56
-            } else {
-                if wide { 10 } else { 8 }
-            };
-            let (align, name_w) = if side.team.is_some() { ("Left", l.box_w - name_x - score_w - 12) } else { ("Center", l.box_w - 20) };
-            s += &label("name", name_x, 0, name_w, row, size, if side.team.is_some() { "#e8e8e8ff" } else { "#a1a1a1ff" }, align);
-            if side.team.is_some() {
-                s += &label("score", l.box_w - score_w - 8, 0, score_w, row, size, if side.won { WIN } else { "#e8e8e8ff" }, "Center");
+            // 게임 칸과 같게: 위 팀 줄은 위에, 아래 팀 줄은 아래에 붙인다(가운데 1px 은 구분선)
+            let anchor = if t == 0 { "" } else { " anchor_y:1; pivot_y:1;" };
+            s += &format!("#t{t}:empty {{ width:{}px; height:{}px;{anchor}\n", l.box_w, st.row);
+            // 로고 자리는 늘 그리고(게임 「TBD」 칸도 빈 자리), 로고 그림은 팀이 정해졌을 때만(source 만으론 첫 그림이 보인다).
+            // 아주 좁은 칸(8열↑)은 이름이 두 줄로 꺾이지 않게 로고 자리를 뺀다(v0.2.7 1차 인게임: 176px 칸에서 이름 꺾임)
+            if st.slot > 0 {
+                s += &format!(
+                    "#logo_slot:color {{ width:{0}px; height:{0}px; x:{1}px; anchor_y:0.5; pivot_y:0.5; color:#161721ff; rounding:Uniform {{ rounding:{2}; }}\n",
+                    st.slot, st.pad, st.round
+                );
+                if side.team.is_some() {
+                    s += &format!(
+                        "#logo:image {{ width:{0}px; height:{0}px; anchor_x:0.5; pivot_x:0.5; anchor_y:0.5; pivot_y:0.5; ignore_event:true; source:\"asset/base/aseprite_resources/team_logo\"; }}\n",
+                        st.logo
+                    );
+                }
+                s += "}\n";
             }
+            let name_x = if st.slot > 0 { st.pad + st.slot + 6 } else { st.pad };
+            let name_w = l.box_w - name_x - st.score_w - st.pad - 4;
+            s += &label("name", name_x, 0, name_w, st.row, st.text, if side.team.is_some() { "#e8e8e8ff" } else { "#a1a1a1ff" }, "Left");
+            s += &format!(
+                "#score:label {{ @\"asset/base/style/main#label\"; ignore_event:true; anchor_x:1; pivot_x:1; x:-{}px; width:{}px; height:{}px; align_x:Center; align_y:Center; color:{}; size:{}; text:\"-\"; }}\n",
+                st.pad, st.score_w, st.row, if side.won { WIN } else { "#e8e8e8ff" }, st.text
+            );
             s += "}\n";
         }
         s += &format!(
-            "#divider:image {{ source:\"asset/base/sprite/white\"; ignore_event:true; width:{}px; height:1px; x:10px; y:{row}px; color:#161721ff; }}\n",
+            "#divider:image {{ source:\"asset/base/sprite/white\"; ignore_event:true; width:{}px; height:1px; x:10px; anchor_y:0.5; pivot_y:0.5; color:#161721ff; }}\n",
             l.box_w - 20
         );
         s += "}\n";
     }
     s += "}\n}\n";
     s
+}
+
+/// 칸 안 크기 — 게임 rank.ui 의 큰 칸·작은 칸 값을 쓰고, 그보다 낮은 칸(열·경기가 많아 줄임)은 작은 칸 비율로 줄인다
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Style {
+    /// 팀 한 줄 높이
+    pub row: i32,
+    /// 로고 자리(정사각) · 로고 그림 · 모서리
+    pub slot: i32,
+    pub logo: i32,
+    pub round: i32,
+    /// 왼쪽·오른쪽 여백
+    pub pad: i32,
+    pub score_w: i32,
+    /// 팀 이름·점수 글자 · 칸 위 「N경기」 글자
+    pub text: i32,
+    pub label: i32,
+}
+
+pub fn style(l: &Layout) -> Style {
+    let row = l.box_h / 2;
+    if l.box_w >= LARGE_MIN_W && l.box_h >= FULL_BOX_H {
+        // league_playoff: 줄 53 · 로고 자리 40(x 10 · 모서리 8) · 로고 32 · 이름 x 56 · 글자 18 · 점수 40(x -10)
+        return Style { row, slot: 40, logo: 32, round: 8, pad: 10, score_w: 40, text: 18, label: 18 };
+    }
+    if l.box_w < NARROW_W {
+        return Style { row, slot: 0, logo: 0, round: 6, pad: 8, score_w: 28, text: if row >= 36 { 15 } else { 14 }, label: 15 };
+    }
+    // tournament_double_elim: 줄 43 · 로고 자리 32(x 8 · 모서리 6) · 로고 26 · 이름 x 46 · 글자 16 · 점수 30(x -8)
+    let slot = (32 * row / 43).clamp(18, 32);
+    Style { row, slot, logo: slot * 26 / 32, round: 6, pad: 8, score_w: 30, text: if row >= 36 { 16 } else { 14 }, label: 16 }
 }
 
 fn fill(client: &mut StableClient<'_>, view: &View) {
@@ -521,10 +667,8 @@ fn fill(client: &mut StableClient<'_>, view: &View) {
             let row = format!("{base}.g{g}.t{t}");
             let name = side.team.and_then(|team| client.team_name(team)).unwrap_or_else(|| side.caption.clone());
             client.ui_set_text(&format!("{row}.name"), &name);
-            if side.team.is_some() {
-                let score = side.score.map_or_else(|| "-".to_string(), |n| n.to_string());
-                client.ui_set_text(&format!("{row}.score"), &score);
-            }
+            let score = side.score.map_or_else(|| "-".to_string(), |n| n.to_string());
+            client.ui_set_text(&format!("{row}.score"), &score);
             if let Some(logo) = &side.logo {
                 let path = format!("{row}.logo_slot.logo");
                 if client.ui_exists(&path) {
@@ -567,7 +711,7 @@ pub fn frame(client: &mut StableClient<'_>, views: &[View], overlay: &mut Overla
         debug(&probe);
         overlay.last_probe = probe;
     }
-    // 순위 화면 리그 플레이오프를 열 때와 보는 동안 ~5초마다 서버에 대진표 새로 고침을 요청한다(경기 결과 반영)
+    // 순위 화면 리그 플레이오프·국제대회 녹아웃을 열 때와 보는 동안 ~5초마다 서버에 대진표 새로 고침을 요청한다(경기 결과 반영)
     if target.is_some() {
         if target != overlay.last_target || overlay.frames % 300 == 0 {
             client.send_command(crate::BRACKET_COMMAND, b"");
@@ -580,12 +724,12 @@ pub fn frame(client: &mut StableClient<'_>, views: &[View], overlay: &mut Overla
         overlay.last_target = target;
         if debug_on() { debug(&format!(
             "target={target:?} views={:?} rank_exists={:?} rank_visible={:?} children={:?} dropdown={:?}",
-            views.iter().map(|v| (v.competition, v.games.len())).collect::<Vec<_>>(),
+            views.iter().map(|v| (v.cup, v.competition, v.games.len())).collect::<Vec<_>>(),
             client.ui_exists(RANK), client.ui_visible(RANK), client.ui_child_names(RANK),
             client.ui_dropdown_selected_item(&format!("{RANK}.sub_selector.sub_dropdown")),
         )); }
     }
-    let view = target.and_then(|competition| views.iter().find(|v| v.competition == competition));
+    let view = target.and_then(|(cup, competition)| views.iter().find(|v| v.cup == cup && v.competition == competition));
     let Some(view) = view else {
         if overlay.key.is_some() || !overlay.hidden.is_empty() || client.ui_exists(&root()) {
             clear(client, overlay, target.is_some());
@@ -639,17 +783,19 @@ mod tests {
             game([Some(4), Some(5)]),
         ];
         let view = View {
-            competition: 0, games,
+            competition: 0, cup: false, games,
             columns: vec![
-                Column { title: "R1".into(), games: vec![0, 1, 2, 3] },
-                Column { title: "R2".into(), games: vec![4, 5] },
-                Column { title: "F".into(), games: vec![6] },
+                Column { title: "R1".into(), games: vec![0, 1, 2, 3], section: 0 },
+                Column { title: "R2".into(), games: vec![4, 5], section: 0 },
+                Column { title: "F".into(), games: vec![6], section: 0 },
             ],
         };
         let l = layout(&view);
-        assert_eq!(l.box_w, 327);
+        // 3열 = 게임 tournament_knockout 칸(480×107 · 열 칸 가운데)
+        assert_eq!(l.box_w, 480);
         assert_eq!(l.box_h, 107);
-        assert_eq!(l.column_x, vec![0, (1600 - 327) / 2, 1600 - 327]);
+        assert_eq!(l.column_x, vec![26, 559, 1092]);
+        assert_eq!(style(&l).slot, 40);
         for &(x, y) in &l.boxes {
             assert!(x >= 0 && x + l.box_w <= AREA_W);
             assert!(y >= LABEL_H && y + l.box_h <= DATA_H, "y {y}");
@@ -660,12 +806,36 @@ mod tests {
         assert!((centre(6) - (centre(4) + centre(5)) / 2).abs() <= 2);
     }
 
+    /// ★v0.2.11 칸 소스: 괄호 짝 · 팀이 정해진 줄만 로고 그림 · 모든 줄에 로고 자리·점수 · 패자조 열 가로줄
+    #[test]
+    fn source_draws_logo_slots_scores_and_band_divider() {
+        let mut lower = game([Some(0), Some(1)]);
+        lower.from_loser = [true, true];
+        lower.sides[1].team = None;
+        let view = View {
+            competition: 0, cup: true,
+            games: vec![game([None, None]), game([None, None]), lower, game([Some(0), Some(1)])],
+            columns: vec![
+                Column { title: "R1".into(), games: vec![0, 1, 2], section: 0 },
+                Column { title: "F".into(), games: vec![3], section: 0 },
+            ],
+        };
+        let l = layout(&view);
+        let src = source(&view, &l);
+        let depth = src.chars().fold(0i32, |d, c| match c { '{' => d + 1, '}' => { assert!(d > 0); d - 1 }, _ => d });
+        assert_eq!(depth, 0);
+        assert_eq!(src.matches("#logo_slot:color").count(), 8);
+        assert_eq!(src.matches("#logo:image").count(), 7);
+        assert_eq!(src.matches("#score:label").count(), 8);
+        assert!(src.contains("#div0:image") && !src.contains("#div1:image"));
+    }
+
     #[test]
     fn eight_match_columns_shrink_boxes_without_overlap() {
         let games: Vec<Game> = (0..8).map(|_| game([None, None])).collect();
         let view = View {
-            competition: 0, games,
-            columns: vec![Column { title: "S1".into(), games: (0..8).collect() }],
+            competition: 0, cup: false, games,
+            columns: vec![Column { title: "S1".into(), games: (0..8).collect(), section: 0 }],
         };
         let l = layout(&view);
         assert!(l.box_h < 107 && l.box_h >= 44);

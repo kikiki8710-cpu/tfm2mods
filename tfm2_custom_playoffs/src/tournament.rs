@@ -194,6 +194,16 @@ pub fn current_rule(ctx: &StableServerCtx<'_>, id: usize) -> Option<Rule> {
     serde_json::from_str(&ctx.save_get_string(&format!("{RULE_PREFIX}{id}"))?).ok()
 }
 
+/// ★v0.2.11 이 국제대회 회차(TournamentCompetition)에 적용된 규칙의 플레이인 — v0.2.10 이하로 적용해 계획에 플레이인 대진이
+/// 없는 세이브의 순위 화면 대진표용. 적용 뒤 규칙을 바꿨을 수 있어 호출자가 경기 수를 맞춰 본다.
+pub(crate) fn applied_play_in(ctx: &StableServerCtx<'_>, competition: usize) -> Option<PlayIn> {
+    ctx.save_keys().iter()
+        .filter_map(|key| key.strip_prefix(RULE_PREFIX)?.parse::<usize>().ok())
+        .filter_map(|id| current_rule(ctx, id))
+        .find(|rule| rule.applied == Some(competition))?
+        .play_in
+}
+
 fn store_rule(ctx: &mut StableServerCtx<'_>, id: usize, rule: &Rule) -> Result<(), String> {
     let key = format!("{RULE_PREFIX}{id}");
     if serde_json::to_string(rule).is_ok_and(|json| ctx.save_set_string(&key, &json)) {

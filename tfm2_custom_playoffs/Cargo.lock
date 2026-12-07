@@ -92,7 +92,7 @@ dependencies = [
 
 [[package]]
 name = "tfm2_custom_playoffs"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "mod-api-stable",
  "serde",
