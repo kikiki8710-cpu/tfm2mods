@@ -1,0 +1,42 @@
+[b]League of Legends-style cannon (siege) minions for 5v5 matches.[/b]
+Every few minion waves, each lane gets an extra cannon cart. Later in the match they come more often, and with the Morgard buff they can shell towers from outside tower range.
+
+[h2]Features[/h2]
+[list]
+[*][b]Cannon waves[/b] - every 3rd minion wave brings one extra cannon in each lane, every 2nd wave from 5:00, and every wave from 8:00. (LoL uses 15:00 / 25:00, but matches here usually end in 6-12 minutes, so the defaults are shorter. Set 15 and 25 in the settings for LoL timing.)
+[*][b]Stronger than a ranged minion[/b] - its own cannon-cart sprite (about the size of a ranged minion), 1.8x attack, 3x health and +20 armor / magic resist over a ranged minion.
+[*][b]Morgard cannons[/b] - with the Morgard buff a cannon turns pink and gets much longer range, so it hits towers from outside their range (like LoL's Baron siege minions).
+[*][b]Gold[/b] - the gold for killing a cannon can be set to an exact amount (default: same as a ranged minion).
+[*]Applies to every 5v5 match, including other teams' matches simulated in the background. 2v2, 3v3 and the tutorial stay vanilla.
+[/list]
+
+[h2]How to use[/h2]
+Subscribe, enable the mod in the Mod Manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game. Then just play matches.
+
+[h2]Settings[/h2]
+All settings are in [b]config/cannon_minion.cfg[/b] in the mod folder (plain text, comments in English and Korean). Restart the game after editing. Delete the file to get the defaults back.
+[table]
+[tr][th]Setting[/th][th]Default[/th][th]Meaning[/th][/tr]
+[tr][td]enabled[/td][td]1[/td][td]0 = whole mod off (vanilla matches)[/td][/tr]
+[tr][td]cannon_every_early / _mid / _late[/td][td]3 / 2 / 1[/td][td]A cannon every N waves in each phase (0 = never in that phase)[/td][/tr]
+[tr][td]cannon_mid_min / cannon_late_min[/td][td]5 / 8[/td][td]Match-clock minutes where the mid / late phase starts (decimals allowed; 15 / 25 = LoL timing)[/td][/tr]
+[tr][td]cannon_attack_pct / cannon_hp_pct[/td][td]80 / 200[/td][td]Attack / health bonus over a ranged minion, in %[/td][/tr]
+[tr][td]cannon_defence / cannon_magic_resist[/td][td]20 / 20[/td][td]Flat bonus over a ranged minion[/td][/tr]
+[tr][td]cannon_size_pct[/td][td]20[/td][td]Collision size bonus in %[/td][/tr]
+[tr][td]cannon_morgard_range[/td][td]50000[/td][td]Extra range with the Morgard buff (towers reach 75000). 0 = off[/td][/tr]
+[tr][td]cannon_gold[/td][td]-1[/td][td]Exact gold for killing a cannon. -1 = same as a ranged minion[/td][/tr]
+[tr][td]yield_to_super[/td][td]1[/td][td]With the Inhibitors mod v0.3.0+: no cannon in a wave that brings a super minion (LoL rule). 0 = always add the cannon[/td][/tr]
+[/table]
+
+[h2]With the Inhibitors mod[/h2]
+[list]
+[*]With [b]Inhibitors & Super Minions v0.3.0 or later[/b]: in a lane whose enemy inhibitor is down, the super minion takes the cannon's place, like LoL.
+[*]Inhibitors v0.2.1 - v0.2.4 had their own cannon minions, so with those versions you get twice the cannons. Update the Inhibitors mod, or set cannon_minion = 0 in its settings file. cannon_minion_status.txt tells you when this happens.
+[/list]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's match code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]If no cannons appear, open [b]cannon_minion_status.txt[/b] in the mod folder: it names the reason (for example another mod that patched the same game function).
+[*]Code mod (native DLL), Windows only.
+[/list]

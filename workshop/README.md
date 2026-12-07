@@ -17,6 +17,7 @@
 | `tfm2_mod_order` | Mod List Reorder | 1643 | `MODS\tfm2_mod_order\README_설치안내.txt` · `REPORT\tfm2_mod_order\01_구조.md` |
 | `tfm2_detail_tactics` | Detail Tactics | ~~5860~~ → 6305(0.7.4 · v0.2.9 새 전술 이름 63개) | `MODS\tfm2_detail_tactics\README.md` · `src\lang.rs`·`lang_en.rs`·`presentation.rs`(탭별 63개)·`values.rs` · `REPORT\tfm2_detail_tactics\24_0.7.2_마이그.md` · `REL\tfm2_detail_tactics.zip`(values cfg) |
 | `tfm2_inhibitor` | Inhibitors & Super Minions | 3815(2026-11-27 · 게임 0.7.4 · 모드 v0.1.7) | `REPORT\tfm2_inhibitor\01_구조.md`·`02_구현정보.md` · `MODS\tfm2_inhibitor\src\lib.rs`(CFG_DEFAULT 영·한) · `mod.mod_info` · `MODS\release\0.7.4\tfm2_inhibitor.zip` |
+| `tfm2_cannon_minion` | Cannon Minions | 3609(+업로더 [Code Mod Notice] = 3827 · 2026-12-05 v0.1.0 → **2026-12-08 v0.1.1**(그림 축소 · 1호기 스팀으로 올림) · 게임 0.7.4 · **창작마당 ID `3851174295`** · 공개 · 업로드 = Claude · 베타판 안 올림) | `tfm2_cannon_minion\package\tfm2_cannon_minion\`(= `MODS\release\0.7.4\tfm2_cannon_minion.zip` + preview.png · `mod.workshop_id` 지우지 말 것) · 붙인 글 사본 `tfm2_cannon_minion\_steam_description_final.txt` · preview = 모드 스프라이트 512x512(경기 캡처 아님 · images\ 없음) · `REPORT\tfm2_cannon_minion\` |
 | `tfm2_vr` | TFM2 VR | 3728(2026-11-27 · 게임 0.7.4 · v0.1.1) | `F:/claude/tfm2mods/tfm2_vr/dist/TFM2_VR/README_en.txt` · `docs/02_구현정보.md` · `native/src/viewer/play/xr.rs`(컨트롤러 프로필) · `lang.rs` |
 | `daram2_view_plus` | View Plus (Integrated) | ~~5659~~ → 4505(2026-11-25 밴픽뷰 제외 · 6종 · 0.7.4) | `REPORT\daram2_view_plus\01_구조.md`·`02_구현정보.md` · `MODS\banpick_view_plus\text\bvp.i18n`·`src\lib.rs`(illust 경로·embedded) · `MODS\training_view_plus\text\tvp.i18n` · `REPORT\_0.7.2_i18n_영어지원.md` §3 · `REL\daram2_viewplus.zip`(mod_info) |
 
@@ -33,7 +34,7 @@
 
 ## mod_info (2026-11-13)
 - 올릴 9개 모두 **소스의** `mod.mod_info` 의 `name` = 위 표의 제목(`title.txt`), `description` = 영어 평문(ASCII · BBCode 없음 — 게임 모드 메뉴에 그대로 나오기 때문).
-- 업로더는 mod_info 의 name·description 을 창작마당 제목·설명으로 쓴다(SDK `docs\workshop-upload.md`). `description.bbcode.txt` 는 **올린 뒤 스팀 항목 페이지에서 설명을 이것으로 바꿔 붙여 넣는다**. 업데이트할 때 업로더가 설명을 평문으로 되돌리는지는 미확인(추정: 되돌린다)이라, 업데이트 뒤에 확인하고 필요하면 다시 붙여 넣는다.
+- 업로더는 mod_info 의 name·description 을 창작마당 제목·설명으로 쓴다(SDK `docs\workshop-upload.md`). `description.bbcode.txt` 는 **올린 뒤 스팀 항목 페이지에서 설명을 이것으로 바꿔 붙여 넣는다**. ~~업데이트할 때 업로더가 설명을 평문으로 되돌리는지는 미확인(추정: 되돌린다)~~ → **되돌린다(2026-12-08 대포 0.1.1 업데이트 실측)** — 업데이트 뒤엔 매번 다시 붙여 넣는다. 업로더 화면이 「Waiting」 에 머물러도 이미 끝났을 수 있으니 항목 변경 기록·API `time_updated` 로 판정.
 - 소스(`F:\claude\tfm2mods\<MOD_ID>\mod.mod_info`)만 바꿨다. 게임 폴더·릴리스 zip 사본은 영어판 배포 때 맞춘다(build_inj 는 mod_info 를 복사하지 않는다).
   - ⚠0.7.4 실측(11-27): 게임 폴더·0.7.4 zip 사본은 아직 옛 이름 5개(`tfm2_champion_exclude`·`tfm2_comptest_unlock`·`Elemental Serpen`·`Transfer & Salary Fix (0.7.4)`·`모드 목록 순서 변경 (Mod List Reorder)`) + level_cap 설명 한국어 ⟹ **업로드 패키지에는 소스 mod_info 를 넣을 것.**
   - 2026-11-27 `tfm2_champ_pos_lock` 소스 description 을 창작마당용 영어 평문으로 새로 씀(옛 클래스 이름 Fighter/Marksman·v0.7.4 변경 이력 제거 · 1178자).
