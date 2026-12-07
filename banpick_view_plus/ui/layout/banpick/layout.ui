@@ -27,14 +27,14 @@ main:match_ui {
 
     #step:label {
       @"asset/base/style/main#label";
-      width: 230px;
+      width: 214px;
       height: 100%;
-      x:335px;
+      x:310px;
 
       align_y: Center;
 
       text: "";
-      size: 20;
+      size: 18;
     }
 
     #delegate_btn:color_icon_button {
