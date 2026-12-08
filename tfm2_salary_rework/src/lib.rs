@@ -1,4 +1,4 @@
-// tfm2_salary_rework (Transfer & Salary Rework) — 선수 연봉·이적료·판매 호가·시장 배율을 납득 가능한 모양으로 고친다 (v0.4.0 · 게임 0.8.0b)
+// tfm2_salary_rework (Transfer & Salary Rework) — 선수 연봉·이적료·판매 호가·시장 배율을 납득 가능한 모양으로 고친다 (v0.5.0 · 게임 0.8.0b)
 //   [1] 연봉 요구액  [2] 이적 기준가  [3] 판매 호가 배수 바닥 제거  [4] 시장 배율 안전 상한  ([3][4] = 구 tfm2_transfer_fix, market_fix.rs)
 // =====================================================================================
 // 근거(정적 RE · 0.8.0b · 2026-12-09):
@@ -14,6 +14,9 @@
 //   그다음 현재 연봉에 묶는다: 같은 팀 재계약 = 현재 연봉 × renew_min 이상(renew_max > 0 이면 그 이하)
 //                              다른 팀 소속 영입 = 현재 연봉 × poach_min 이상(poach_max > 0 이면 그 이하) · FA = 묶지 않음
 //   (v0.4.0: 상한 기본 없음 — v0.3.0 의 ×1.5/×2.0 상한이 유망주·우승자 재계약을 시세보다 깎던 문제 정정)
+//   (v0.5.0: 바닐라 보정 — 원본을 연수 1·위상 주전으로 다시 불러 나이·계약 기간·팀 내 위상 효과를 비율로 따라간다.
+//            내려가는 쪽은 그대로, 올라가는 쪽은 할증 상한 안. 재계약 하한 기본 0(바닐라와 같음). 1호기 인게임에서
+//            v0.4.0 이 노장 요구액을 바닐라 ×1.42 로 올리고 계약 기간을 무시한 것을 정정 — 유저 지시 2026-12-09)
 //   마지막으로 게임과 같은 하한 2천만.
 //
 // 이적 기준가 B = `0x20de220(db, market, plan, athlete)` (v0.3.0~).
@@ -142,6 +145,7 @@ struct Cfg {
     perf_enabled: bool, perf_years: i32, perf_cap: f64,
     award_points: [f64; 10], award_tournament_mult: f64, // perf::CATEGORY_NAMES 순서
     total_cap: f64, total_cap_star: f64, star_perf: f64,
+    follow_vanilla: bool, follow_age: f64, follow_age_up: f64, follow_years: f64, follow_status: f64, // v0.5.0 바닐라 나이·연수·위상 효과 따라가기(0~1)
     renew_min: f64, renew_max: f64,   // renew_max 0 = 상한 없음
     poach_min: f64, poach_max: f64,   // poach_max 0 = 상한 없음
     fee_enabled: bool, fee_only_lower: bool, fee_scale: f64,
@@ -151,14 +155,15 @@ struct Cfg {
 }
 impl Default for Cfg {
     fn default() -> Self {
-        Cfg { enabled: true, dry_run: false, log_samples: 40,
+        Cfg { enabled: true, dry_run: false, log_samples: 30,
               salary_enabled: true,
               market_scale: 1.0,
               growth_half: 0.5, growth_cap: 0.30, growth_per_year: [60.0, 45.0, 25.0, 10.0, 0.0],
               perf_enabled: true, perf_years: 2, perf_cap: 0.80,
               award_points: [0.20, 0.05, 0.05, 0.05, 0.05, 0.15, 0.10, 0.05, 0.15, 0.25], award_tournament_mult: 1.5,
               total_cap: 0.50, total_cap_star: 1.00, star_perf: 0.30,
-              renew_min: 0.70, renew_max: 0.0,
+              follow_vanilla: true, follow_age: 1.0, follow_age_up: 0.0, follow_years: 1.0, follow_status: 1.0,
+              renew_min: 0.0, renew_max: 0.0,
               poach_min: 1.10, poach_max: 0.0,
               fee_enabled: true, fee_only_lower: true, fee_scale: 1.0,
               fee_growth_half: 0.5, fee_growth_cap: 0.30, fee_total_cap: 0.50, fee_total_cap_star: 1.00,
@@ -186,12 +191,18 @@ enabled = 1
 # 1 = 계산만 하고 게임 값은 바꾸지 않음([1][2]만 해당 · 로그로 바닐라 값과 비교할 때). 평소엔 0
 dry_run = 0
 # 로그(tfm2_salary_rework.txt)에 남길 계산 표본 수 (0 = 표본 안 남김)
-log_samples = 40
+#   연봉은 종류별(같은 팀 재계약·다른 팀 영입·FA·기타·수상 보유)로 각각 이만큼, 이적료는 합쳐서 이만큼
+log_samples = 30
 
 # ----------------------------------------------------------------------------
 # [1] 선수 요구 연봉
-#   요구 연봉 = 같은 능력의 시세 × market_scale × (1 + 성장 할증 + 실적 할증)
+#   요구 연봉 = 같은 능력의 시세 × market_scale × (1 + 성장 할증 + 실적 할증) × 바닐라 보정(나이·계약 기간·팀 내 위상)
 #   「같은 능력의 시세」 = 게임 자신의 연봉 곡선 × 시장 배율 → 시즌마다 오르는 물가는 게임 그대로입니다.
+#   바닐라 보정 = 게임 원래 식을 계약 기간·팀 내 위상만 바꿔 다시 불러 얻은 비율입니다.
+#     나이  : 바닐라(1년·주전 기준) ÷ 시세 — 노장의 하락 전망 등 바닐라가 시세보다 낮게 부르는 만큼 따라감
+#     기간  : 바닐라(제시 기간) ÷ 바닐라(1년) — 노장은 길게 묶을수록 싸지고, 유망주는 비싸짐
+#     위상  : 바닐라(제시 위상) ÷ 바닐라(주전)
+#   올라가는 쪽(유망주 프리미엄 등)은 아래 할증 합계 상한(total_cap) 안에서만 따라갑니다 → 루키 폭등 방지.
 # ----------------------------------------------------------------------------
 salary_enabled = 1
 # 전체 물가 배율 (1.0 = 게임 시세 그대로 · 더 비싸게 하려면 1.2 등)
@@ -226,17 +237,26 @@ award_finals_mvp = 0.25
 # 국제대회 수상은 위 점수에 이 배수를 곱합니다
 award_tournament_mult = 1.5
 
-# 할증 합계 상한 (실적 할증이 star_perf 이상이면 「스타」 상한)
+# 할증 합계 상한 (실적 할증이 star_perf 이상이면 「스타」 상한) — 바닐라 보정의 올라가는 쪽도 이 안에 들어감
 total_cap = 0.50
 total_cap_star = 1.00
 star_perf = 0.30
 
+# 바닐라 보정 (1 = 바닐라만큼 따라감 · 0 = 무시 · 0.5 = 절반만)
+follow_vanilla = 1
+# 나이: 바닐라가 시세보다 낮게 부를 때 따라가는 정도 / 높게 부를 때(유망주) 따라가는 정도
+follow_age = 1.0
+follow_age_up = 0.0
+# 계약 기간·팀 내 위상 효과를 따라가는 정도
+follow_years = 1.0
+follow_status = 1.0
+
 # 현재 연봉과의 관계 (배수)
-#   같은 팀 재계약: 현재 연봉의 renew_min 배 아래로는 요구하지 않습니다(하락한 선수도 한 번에 너무 깎이지 않게).
+#   같은 팀 재계약: 현재 연봉의 renew_min 배 아래로는 요구하지 않습니다(0 = 하한 없음 · 바닐라와 같음).
 #   다른 팀 소속 선수 영입: 현재 연봉의 poach_min 배 이상을 요구합니다(옮기려면 올려 줘야 함).
-#   renew_max / poach_max = 현재 연봉 대비 상한 (0 = 상한 없음 · 시세 + 할증 그대로)
-#   무소속(FA)은 현재 연봉과 상관없이 시세 + 할증입니다.
-renew_min = 0.70
+#   renew_max / poach_max = 현재 연봉 대비 상한 (0 = 상한 없음)
+#   무소속(FA)은 현재 연봉과 상관없습니다.
+renew_min = 0
 renew_max = 0
 poach_min = 1.10
 poach_max = 0
@@ -325,6 +345,11 @@ fn load_config() -> (Cfg, Vec<String>) {
             "total_cap_star" => num!(c.total_cap_star, 0.0, 5.0),
             "star_perf" => num!(c.star_perf, 0.0, 5.0),
             "salary_enabled" => c.salary_enabled = b(v),
+            "follow_vanilla" => c.follow_vanilla = b(v),
+            "follow_age" => num!(c.follow_age, 0.0, 1.0),
+            "follow_age_up" => num!(c.follow_age_up, 0.0, 1.0),
+            "follow_years" => num!(c.follow_years, 0.0, 1.0),
+            "follow_status" => num!(c.follow_status, 0.0, 1.0),
             "renew_min" => num!(c.renew_min, 0.0, 10.0),
             "renew_max" => num!(c.renew_max, 0.0, 10.0),
             "renew_max_star" => {}   // v0.4.0 삭제(상한 없음이 기본) — 옛 cfg 줄은 조용히 넘긴다
@@ -379,9 +404,22 @@ fn growth_per_year(c: &Cfg, age: u64) -> f64 {
     c.growth_per_year[i]
 }
 
-struct Calc { orig: f64, new: f64, level: f64, age: u64, base: f64, growth: f64, perf: f64, awards: u32, cur: f64, kind: &'static str }
+struct Calc { orig: f64, new: f64, level: f64, age: u64, base: f64, growth: f64, perf: f64, awards: u32, cur: f64, kind: &'static str,
+              v1: f64, vr: f64, fa: f64, fy: f64, fs: f64 }
 
-unsafe fn compute(c: &Cfg, out: usize, db: usize, market: usize, ath: usize, team: usize) -> Option<Calc> {
+// 바닐라 원본을 연수·지위만 바꿔 다시 부른다(출력은 버리는 임시 버퍼). 실패·비정상이면 None.
+unsafe fn vanilla_alt(tr: DemandFn, db: usize, market: usize, ath: usize, team: usize, st: usize, yrs: usize) -> Option<f64> {
+    let mut buf = [0u64; 32];   // out 구조체(최종 칸 +0x38)보다 넉넉히
+    let p = buf.as_mut_ptr() as usize;
+    tr(p, db, market, ath, team, st, yrs);
+    let v = core::ptr::read_unaligned((p + OUT_DEMAND) as *const f64);
+    if v.is_finite() && v > 0.0 { Some(v) } else { None }
+}
+
+const STATUS_REF: usize = 2;   // 팀 내 위상 기준 = 주전(General) · 0 핵심 1 주요 2 주전 3 후보 4 유망주 (재계약 창 실측 2026-12-09)
+
+#[allow(clippy::too_many_arguments)]
+unsafe fn compute(c: &Cfg, tr: DemandFn, out: usize, db: usize, market: usize, ath: usize, team: usize, st: usize, yrs: usize) -> Option<Calc> {
     if !ptr_ok(out) || !ptr_ok(ath) || !ptr_ok(market) { return None; }
     let orig = rd_f64(out + OUT_DEMAND);
     if !orig.is_finite() || orig <= 0.0 { return None; }
@@ -408,8 +446,23 @@ unsafe fn compute(c: &Cfg, out: usize, db: usize, market: usize, ath: usize, tea
     let (perf, awards) = if c.perf_enabled { let (p, n) = perf::premium(c, ath, year); (p.min(c.perf_cap), n) } else { (0.0, 0) };
     let star = perf >= c.star_perf && perf > 0.0;
     let cap = if star { c.total_cap_star } else { c.total_cap };
-    let prem = (growth + perf).min(cap);
-    let mut new = base * c.market_scale * (1.0 + prem);
+    // 바닐라 보정 (v0.5.0): 바닐라 자신의 나이·연수·위상 효과를 비율로 뽑는다
+    //   V  = 실제 인자(orig) · V1 = 연수 1 · Vr = 연수 1 + 위상 주전
+    //   fa = Vr / 시세(나이·시장 상황) · fy = V / V1(계약 기간) · fs = V1 / Vr(팀 내 위상)
+    let (mut v1, mut vr, mut fa, mut fy, mut fs) = (orig, orig, 1.0, 1.0, 1.0);
+    if c.follow_vanilla {
+        let y1 = (yrs & !0xff) | 1;
+        let sr = (st & !0xff) | STATUS_REF;
+        v1 = if yrs & 0xff == 1 { orig } else { vanilla_alt(tr, db, market, ath, team, st, y1).unwrap_or(orig) };
+        vr = if st & 0xff == STATUS_REF { v1 } else { vanilla_alt(tr, db, market, ath, team, sr, y1).unwrap_or(v1) };
+        fa = vr / base; fy = orig / v1; fs = v1 / vr;
+        if !(fa.is_finite() && fy.is_finite() && fs.is_finite()) { fa = 1.0; fy = 1.0; fs = 1.0; }
+    }
+    // 내려가는 쪽은 그대로(follow_*), 올라가는 쪽은 할증 상한 안에서만
+    let down = fa.min(1.0).powf(c.follow_age) * fy.min(1.0).powf(c.follow_years) * fs.min(1.0).powf(c.follow_status);
+    let up_v = fa.max(1.0).powf(c.follow_age_up) * fy.max(1.0).powf(c.follow_years) * fs.max(1.0).powf(c.follow_status);
+    let up = ((1.0 + growth + perf) * up_v).min(1.0 + cap);
+    let mut new = base * c.market_scale * up * down;
     // 현재 연봉에 묶기
     let tag = rd_u64(ath + ATH_CONTRACT_TAG) as i64;
     let mut cur = 0.0;
@@ -433,7 +486,14 @@ unsafe fn compute(c: &Cfg, out: usize, db: usize, market: usize, ath: usize, tea
     }
     let new = new.max(FLOOR);
     if !new.is_finite() { return None; }
-    Some(Calc { orig, new, level, age, base, growth, perf, awards, cur, kind })
+    Some(Calc { orig, new, level, age, base, growth, perf, awards, cur, kind, v1, vr, fa, fy, fs })
+}
+
+// 표본 로그: 종류별(renew·poach·fa·기타)·수상 보유 각각 log_samples 개까지
+static SAMPLE_N: [AtomicU64; 5] = [AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0)];
+fn sample_slot(k: &Calc) -> usize {
+    if k.awards > 0 { return 4; }
+    match k.kind { "renew" => 0, "poach" => 1, "fa" => 2, _ => 3 }
 }
 
 unsafe extern "win64" fn detour(out: usize, db: usize, market: usize, ath: usize, team: usize, st: usize, yrs: usize) -> usize {
@@ -442,7 +502,7 @@ unsafe extern "win64" fn detour(out: usize, db: usize, market: usize, ath: usize
     let _ = catch_unwind(AssertUnwindSafe(|| {
         let Some(c) = CFG.get() else { return; };
         let n = N_CALL.fetch_add(1, Ordering::Relaxed);
-        match compute(c, out, db, market, ath, team) {
+        match compute(c, tr, out, db, market, ath, team, st, yrs) {
             None => { N_SKIP.fetch_add(1, Ordering::Relaxed); }
             Some(k) => {
                 if !c.dry_run { core::ptr::write_unaligned((out + OUT_DEMAND) as *mut f64, k.new); }
@@ -450,11 +510,12 @@ unsafe extern "win64" fn detour(out: usize, db: usize, market: usize, ath: usize
                 if k.new > k.orig { N_UP.fetch_add(1, Ordering::Relaxed); } else if k.new < k.orig { N_DOWN.fetch_add(1, Ordering::Relaxed); }
                 let ratio = (k.new / k.orig * 1000.0).clamp(0.0, 1.0e9) as u64;
                 SUM_RATIO_MILLI.fetch_add(ratio, Ordering::Relaxed);
-                if n < c.log_samples {
+                let slot = sample_slot(&k);
+                if SAMPLE_N[slot].fetch_add(1, Ordering::Relaxed) < c.log_samples {
                     let id = rd_u64(ath + ATH_ID);
-                    log(&format!("[표본 {}] 선수id={} 나이={} 능력합={} 상태={} 지위={} 연수={} | 시세={:.2}억 성장+{:.0}% 실적+{:.0}%(수상{}) 현재연봉={:.2}억 | 바닐라={:.2}억 → 새={:.2}억 (×{:.2}){}\n",
+                    log(&format!("[표본 {}] 선수id={} 나이={} 능력합={} 상태={} 지위={} 연수={} | 시세={:.2}억 성장+{:.0}% 실적+{:.0}%(수상{}) 현재연봉={:.2}억 | 바닐라 1년={:.2} 1년·주전={:.2} → 나이×{:.2} 기간×{:.2} 위상×{:.2} | 바닐라={:.2}억 → 새={:.2}억 (×{:.2}){}\n",
                         n, id, k.age, k.level, k.kind, st & 0xff, yrs & 0xff, k.base / 1e8, k.growth * 100.0, k.perf * 100.0, k.awards,
-                        k.cur / 1e8, k.orig / 1e8, k.new / 1e8, k.new / k.orig, if c.dry_run { " [dry_run]" } else { "" }));
+                        k.cur / 1e8, k.v1 / 1e8, k.vr / 1e8, k.fa, k.fy, k.fs, k.orig / 1e8, k.new / 1e8, k.new / k.orig, if c.dry_run { " [dry_run]" } else { "" }));
                 }
             }
         }
@@ -656,6 +717,8 @@ fn init(host: &StableHost) -> StableMod {
         cfg.enabled, cfg.dry_run, cfg.market_scale, cfg.growth_half, cfg.growth_cap, cfg.growth_per_year,
         cfg.perf_enabled, cfg.perf_years, cfg.perf_cap, cfg.award_points, cfg.award_tournament_mult, cfg.total_cap, cfg.total_cap_star, cfg.star_perf,
         cfg.renew_min, cfg.renew_max, "(0=상한없음)", cfg.poach_min, cfg.poach_max));
+    log(&format!("[cfg] 바닐라 보정 켬={} 나이↓×{} 나이↑×{} 기간×{} 위상×{}
+", cfg.follow_vanilla, cfg.follow_age, cfg.follow_age_up, cfg.follow_years, cfg.follow_status));
     log(&format!("[cfg] 연봉 켬={} | 호가 바닥 제거={} c={} 표본없음={} | 시장 배율 상한={} [{}, {}]\n",
         cfg.salary_enabled, cfg.spread_fix, cfg.spread_c, cfg.spread_default, cfg.mult_clamp, cfg.mult_min, cfg.mult_max));
     log(&format!("[perf] {}\n", perf::describe()));
