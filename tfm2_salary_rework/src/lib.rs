@@ -1,4 +1,4 @@
-// tfm2_salary_rework (Transfer & Salary Rework) — 선수 연봉·이적료·판매 호가·시장 배율을 납득 가능한 모양으로 고친다 (v0.5.0 · 게임 0.8.0b)
+// tfm2_salary_rework (Transfer & Salary Rework) — 선수 연봉·이적료·판매 호가·시장 배율을 납득 가능한 모양으로 고친다 (v0.5.1 · 게임 0.8.0b)
 //   [1] 연봉 요구액  [2] 이적 기준가  [3] 판매 호가 배수 바닥 제거  [4] 시장 배율 안전 상한  ([3][4] = 구 tfm2_transfer_fix, market_fix.rs)
 // =====================================================================================
 // 근거(정적 RE · 0.8.0b · 2026-12-09):
@@ -17,6 +17,9 @@
 //   (v0.5.0: 바닐라 보정 — 원본을 연수 1·위상 주전으로 다시 불러 나이·계약 기간·팀 내 위상 효과를 비율로 따라간다.
 //            내려가는 쪽은 그대로, 올라가는 쪽은 할증 상한 안. 재계약 하한 기본 0(바닐라와 같음). 1호기 인게임에서
 //            v0.4.0 이 노장 요구액을 바닐라 ×1.42 로 올리고 계약 기간을 무시한 것을 정정 — 유저 지시 2026-12-09)
+//   (v0.5.1: 바닐라 상한 — 새 값 ≤ 바닐라 × market_scale × (1 + 실적 할증). 「경향은 바닐라, 곱셈 누적으로 커지는 폭만 줄인다,
+//            바닐라보다 높게 부르는 일은 엔간하면 없게」(유저 2026-12-09). 예외 = 수상 실적만 바닐라 위로(perf_above_vanilla).
+//            영입 하한 poach_min 기본 1.10 → 0: 바닐라 영입 요구액은 현재 연봉보다 낮은 경우가 58%(1호기 실측))
 //   마지막으로 게임과 같은 하한 2천만.
 //
 // 이적 기준가 B = `0x20de220(db, market, plan, athlete)` (v0.3.0~).
@@ -146,6 +149,7 @@ struct Cfg {
     award_points: [f64; 10], award_tournament_mult: f64, // perf::CATEGORY_NAMES 순서
     total_cap: f64, total_cap_star: f64, star_perf: f64,
     follow_vanilla: bool, follow_age: f64, follow_age_up: f64, follow_years: f64, follow_status: f64, // v0.5.0 바닐라 나이·연수·위상 효과 따라가기(0~1)
+    salary_only_lower: bool, perf_above_vanilla: bool, // v0.5.1 바닐라 상한 · 실적 할증만 예외
     renew_min: f64, renew_max: f64,   // renew_max 0 = 상한 없음
     poach_min: f64, poach_max: f64,   // poach_max 0 = 상한 없음
     fee_enabled: bool, fee_only_lower: bool, fee_scale: f64,
@@ -163,8 +167,9 @@ impl Default for Cfg {
               award_points: [0.20, 0.05, 0.05, 0.05, 0.05, 0.15, 0.10, 0.05, 0.15, 0.25], award_tournament_mult: 1.5,
               total_cap: 0.50, total_cap_star: 1.00, star_perf: 0.30,
               follow_vanilla: true, follow_age: 1.0, follow_age_up: 0.0, follow_years: 1.0, follow_status: 1.0,
+              salary_only_lower: true, perf_above_vanilla: true,
               renew_min: 0.0, renew_max: 0.0,
-              poach_min: 1.10, poach_max: 0.0,
+              poach_min: 0.0, poach_max: 0.0,
               fee_enabled: true, fee_only_lower: true, fee_scale: 1.0,
               fee_growth_half: 0.5, fee_growth_cap: 0.30, fee_total_cap: 0.50, fee_total_cap_star: 1.00,
               spread_fix: true, spread_c: 0.95, spread_default: 0.23,
@@ -251,14 +256,20 @@ follow_age_up = 0.0
 follow_years = 1.0
 follow_status = 1.0
 
+# 바닐라 상한: 1 = 새 요구액이 바닐라보다 높아지지 않게 합니다(곱셈 누적으로 커지는 쪽만 줄임).
+#   perf_above_vanilla = 1 이면 수상 실적 할증만큼은 바닐라 위로 허용합니다(우승·MVP 현역 우대).
+salary_only_lower = 1
+perf_above_vanilla = 1
+
 # 현재 연봉과의 관계 (배수)
 #   같은 팀 재계약: 현재 연봉의 renew_min 배 아래로는 요구하지 않습니다(0 = 하한 없음 · 바닐라와 같음).
-#   다른 팀 소속 선수 영입: 현재 연봉의 poach_min 배 이상을 요구합니다(옮기려면 올려 줘야 함).
+#   다른 팀 소속 선수 영입: 현재 연봉의 poach_min 배 아래로는 요구하지 않습니다(0 = 하한 없음 · 바닐라와 같음).
+#     ※ 바닐라도 영입 때 현재 연봉보다 낮게 부르는 경우가 많습니다. 하한·상한은 바닐라 상한보다 나중에 적용됩니다.
 #   renew_max / poach_max = 현재 연봉 대비 상한 (0 = 상한 없음)
 #   무소속(FA)은 현재 연봉과 상관없습니다.
 renew_min = 0
 renew_max = 0
-poach_min = 1.10
+poach_min = 0
 poach_max = 0
 
 # ----------------------------------------------------------------------------
@@ -350,6 +361,8 @@ fn load_config() -> (Cfg, Vec<String>) {
             "follow_age_up" => num!(c.follow_age_up, 0.0, 1.0),
             "follow_years" => num!(c.follow_years, 0.0, 1.0),
             "follow_status" => num!(c.follow_status, 0.0, 1.0),
+            "salary_only_lower" => c.salary_only_lower = b(v),
+            "perf_above_vanilla" => c.perf_above_vanilla = b(v),
             "renew_min" => num!(c.renew_min, 0.0, 10.0),
             "renew_max" => num!(c.renew_max, 0.0, 10.0),
             "renew_max_star" => {}   // v0.4.0 삭제(상한 없음이 기본) — 옛 cfg 줄은 조용히 넘긴다
@@ -463,7 +476,12 @@ unsafe fn compute(c: &Cfg, tr: DemandFn, out: usize, db: usize, market: usize, a
     let up_v = fa.max(1.0).powf(c.follow_age_up) * fy.max(1.0).powf(c.follow_years) * fs.max(1.0).powf(c.follow_status);
     let up = ((1.0 + growth + perf) * up_v).min(1.0 + cap);
     let mut new = base * c.market_scale * up * down;
-    // 현재 연봉에 묶기
+    // 바닐라 상한 (v0.5.1): 바닐라보다 높게 부르지 않는다 — 수상 실적 할증만 예외
+    if c.salary_only_lower {
+        let lim = orig * c.market_scale * if c.perf_above_vanilla { 1.0 + perf } else { 1.0 };
+        new = new.min(lim);
+    }
+    // 현재 연봉에 묶기 (사용자가 켠 하한·상한은 바닐라 상한보다 나중)
     let tag = rd_u64(ath + ATH_CONTRACT_TAG) as i64;
     let mut cur = 0.0;
     let mut kind = "fa";
@@ -717,8 +735,8 @@ fn init(host: &StableHost) -> StableMod {
         cfg.enabled, cfg.dry_run, cfg.market_scale, cfg.growth_half, cfg.growth_cap, cfg.growth_per_year,
         cfg.perf_enabled, cfg.perf_years, cfg.perf_cap, cfg.award_points, cfg.award_tournament_mult, cfg.total_cap, cfg.total_cap_star, cfg.star_perf,
         cfg.renew_min, cfg.renew_max, "(0=상한없음)", cfg.poach_min, cfg.poach_max));
-    log(&format!("[cfg] 바닐라 보정 켬={} 나이↓×{} 나이↑×{} 기간×{} 위상×{}
-", cfg.follow_vanilla, cfg.follow_age, cfg.follow_age_up, cfg.follow_years, cfg.follow_status));
+    log(&format!("[cfg] 바닐라 보정 켬={} 나이↓×{} 나이↑×{} 기간×{} 위상×{} | 바닐라 상한={} (실적 예외={})\n",
+        cfg.follow_vanilla, cfg.follow_age, cfg.follow_age_up, cfg.follow_years, cfg.follow_status, cfg.salary_only_lower, cfg.perf_above_vanilla));
     log(&format!("[cfg] 연봉 켬={} | 호가 바닥 제거={} c={} 표본없음={} | 시장 배율 상한={} [{}, {}]\n",
         cfg.salary_enabled, cfg.spread_fix, cfg.spread_c, cfg.spread_default, cfg.mult_clamp, cfg.mult_min, cfg.mult_max));
     log(&format!("[perf] {}\n", perf::describe()));
