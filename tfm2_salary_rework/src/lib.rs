@@ -1,4 +1,4 @@
-// tfm2_salary_rework (Transfer & Salary Rework) — 선수 연봉·이적료·판매 호가·시장 배율을 납득 가능한 모양으로 고친다 (v0.5.1 · 게임 0.8.0b)
+// tfm2_salary_rework (Transfer & Salary Rework) — 선수 연봉·이적료·판매 호가·시장 배율을 납득 가능한 모양으로 고친다 (v0.5.2 · 게임 0.8.0b)
 //   [1] 연봉 요구액  [2] 이적 기준가  [3] 판매 호가 배수 바닥 제거  [4] 시장 배율 안전 상한  ([3][4] = 구 tfm2_transfer_fix, market_fix.rs)
 // =====================================================================================
 // 근거(정적 RE · 0.8.0b · 2026-12-09):
@@ -20,6 +20,9 @@
 //   (v0.5.1: 바닐라 상한 — 새 값 ≤ 바닐라 × market_scale × (1 + 실적 할증). 「경향은 바닐라, 곱셈 누적으로 커지는 폭만 줄인다,
 //            바닐라보다 높게 부르는 일은 엔간하면 없게」(유저 2026-12-09). 예외 = 수상 실적만 바닐라 위로(perf_above_vanilla).
 //            영입 하한 poach_min 기본 1.10 → 0: 바닐라 영입 요구액은 현재 연봉보다 낮은 경우가 58%(1호기 실측))
+//   (v0.5.2: ① 바닐라가 시세보다 높게 부르는 성분(fa>1)을 절반만 따라감(follow_age_up 0 → 0.5) — 0을 쓰면 바닐라 대비 0.7배까지 깎였다
+//            ② 계약 기간·팀 내 위상의 올라가는 쪽을 할증 상한 밖으로 — 상한에 같이 잘려 「유망주 위상」 제시 요구액이 바닐라 0.69배가 됐다
+//            결과 = 바닐라 대비 최저 약 0.82 (1호기 표본 오프라인 재계산 · 유저 2026-12-09 「1번은 너무 깎음 · 2번은 고치자」))
 //   마지막으로 게임과 같은 하한 2천만.
 //
 // 이적 기준가 B = `0x20de220(db, market, plan, athlete)` (v0.3.0~).
@@ -166,7 +169,7 @@ impl Default for Cfg {
               perf_enabled: true, perf_years: 2, perf_cap: 0.80,
               award_points: [0.20, 0.05, 0.05, 0.05, 0.05, 0.15, 0.10, 0.05, 0.15, 0.25], award_tournament_mult: 1.5,
               total_cap: 0.50, total_cap_star: 1.00, star_perf: 0.30,
-              follow_vanilla: true, follow_age: 1.0, follow_age_up: 0.0, follow_years: 1.0, follow_status: 1.0,
+              follow_vanilla: true, follow_age: 1.0, follow_age_up: 0.5, follow_years: 1.0, follow_status: 1.0,
               salary_only_lower: true, perf_above_vanilla: true,
               renew_min: 0.0, renew_max: 0.0,
               poach_min: 0.0, poach_max: 0.0,
@@ -207,7 +210,9 @@ log_samples = 30
 #     나이  : 바닐라(1년·주전 기준) ÷ 시세 — 노장의 하락 전망 등 바닐라가 시세보다 낮게 부르는 만큼 따라감
 #     기간  : 바닐라(제시 기간) ÷ 바닐라(1년) — 노장은 길게 묶을수록 싸지고, 유망주는 비싸짐
 #     위상  : 바닐라(제시 위상) ÷ 바닐라(주전)
-#   올라가는 쪽(유망주 프리미엄 등)은 아래 할증 합계 상한(total_cap) 안에서만 따라갑니다 → 루키 폭등 방지.
+#   나이 성분 중 바닐라가 시세보다 높게 부르는 쪽(유망주 프리미엄 등)은 follow_age_up 만큼만,
+#   그것도 아래 할증 합계 상한(total_cap) 안에서만 따라갑니다 → 루키 폭등 방지.
+#   계약 기간·팀 내 위상 효과는 올라가는 쪽도 상한 밖에서 바닐라 그대로 따라갑니다.
 # ----------------------------------------------------------------------------
 salary_enabled = 1
 # 전체 물가 배율 (1.0 = 게임 시세 그대로 · 더 비싸게 하려면 1.2 등)
@@ -242,16 +247,16 @@ award_finals_mvp = 0.25
 # 국제대회 수상은 위 점수에 이 배수를 곱합니다
 award_tournament_mult = 1.5
 
-# 할증 합계 상한 (실적 할증이 star_perf 이상이면 「스타」 상한) — 바닐라 보정의 올라가는 쪽도 이 안에 들어감
+# 할증 합계 상한 (실적 할증이 star_perf 이상이면 「스타」 상한) — 성장·실적 할증과 바닐라 나이 성분의 올라가는 쪽이 이 안에 들어감
 total_cap = 0.50
 total_cap_star = 1.00
 star_perf = 0.30
 
 # 바닐라 보정 (1 = 바닐라만큼 따라감 · 0 = 무시 · 0.5 = 절반만)
 follow_vanilla = 1
-# 나이: 바닐라가 시세보다 낮게 부를 때 따라가는 정도 / 높게 부를 때(유망주) 따라가는 정도
+# 나이: 바닐라가 시세보다 낮게 부를 때 따라가는 정도 / 높게 부를 때 따라가는 정도(할증 상한 안)
 follow_age = 1.0
-follow_age_up = 0.0
+follow_age_up = 0.5
 # 계약 기간·팀 내 위상 효과를 따라가는 정도
 follow_years = 1.0
 follow_status = 1.0
@@ -471,10 +476,11 @@ unsafe fn compute(c: &Cfg, tr: DemandFn, out: usize, db: usize, market: usize, a
         fa = vr / base; fy = orig / v1; fs = v1 / vr;
         if !(fa.is_finite() && fy.is_finite() && fs.is_finite()) { fa = 1.0; fy = 1.0; fs = 1.0; }
     }
-    // 내려가는 쪽은 그대로(follow_*), 올라가는 쪽은 할증 상한 안에서만
+    // 내려가는 쪽은 그대로(follow_*). 나이 성분의 올라가는 쪽은 follow_age_up 만큼 할증 상한 안에서,
+    // 계약 기간·위상의 올라가는 쪽은 상한 밖에서 바닐라 그대로(v0.5.2 — 상한에 같이 잘리던 문제 정정)
     let down = fa.min(1.0).powf(c.follow_age) * fy.min(1.0).powf(c.follow_years) * fs.min(1.0).powf(c.follow_status);
-    let up_v = fa.max(1.0).powf(c.follow_age_up) * fy.max(1.0).powf(c.follow_years) * fs.max(1.0).powf(c.follow_status);
-    let up = ((1.0 + growth + perf) * up_v).min(1.0 + cap);
+    let up_terms = fy.max(1.0).powf(c.follow_years) * fs.max(1.0).powf(c.follow_status);
+    let up = ((1.0 + growth + perf) * fa.max(1.0).powf(c.follow_age_up)).min(1.0 + cap) * up_terms;
     let mut new = base * c.market_scale * up * down;
     // 바닐라 상한 (v0.5.1): 바닐라보다 높게 부르지 않는다 — 수상 실적 할증만 예외
     if c.salary_only_lower {
