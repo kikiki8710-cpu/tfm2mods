@@ -49,6 +49,10 @@ pub struct Column {
 pub struct View {
     pub competition: usize,
     pub cup: bool,
+    /// ★v0.2.13 조 편성이 없는 국제대회(규칙이 녹아웃·스위스 — 모드가 `groups`·`group_matches` 를 비움).
+    /// 게임은 이런 대회에도 단계 드롭다운에 tag 2 「그룹 스테이지」를 조건 없이 넣고, 4개 조 고정 틀을 기본 글자
+    /// (`Team`·`Group {Group}`) 그대로 그린다(디스코드 제보 12-08 · RE 2026-12-08 단계드롭다운 (2)). 그래서 tag 2 에서도 이 대진표를 그린다.
+    pub no_groups: bool,
     pub games: Vec<Game>,
     pub columns: Vec<Column>,
 }
@@ -312,18 +316,23 @@ fn bands(view: &View) -> Vec<Band> {
 
 const RANK: &str = "main.top.right.rank";
 const ROOT_NAME: &str = "cpo_bracket";
-/// 숨길 게임 대진표 절 — 리그 플레이오프(8칸·5칸) + ★v0.2.11 국제대회 녹아웃(len<14 `tournament_knockout` 7칸 ·
-/// len≥14 `tournament_double_elim` 14칸 — RE 2026-12-07 순위화면_국제대회). 보이는 것만 숨긴다.
-const STOCK: [&str; 4] = ["league_playoff", "league_tournament", "tournament_knockout", "tournament_double_elim"];
+/// 숨길 게임 화면 절과 그 절을 쓰는 순위 화면 선택 tag — 리그 플레이오프(tag 1 · 8칸·5칸) + ★v0.2.11 국제대회 녹아웃(tag 3 ·
+/// len<14 `tournament_knockout` 7칸 · len≥14 `tournament_double_elim` 14칸 — RE 2026-12-07 순위화면_국제대회) +
+/// ★v0.2.13 조 없는 국제대회의 조별·스위스 표(tag 2 · rank.ui `tournament_group` 4조 고정 · `tournament_swiss`). 보이는 것만 숨긴다.
+const STOCK: [(u8, &str); 6] = [
+    (1, "league_playoff"), (1, "league_tournament"),
+    (3, "tournament_knockout"), (3, "tournament_double_elim"),
+    (2, "tournament_group"), (2, "tournament_swiss"),
+];
 const LINE: &str = "#667085ff";
 const WIN: &str = "#3ed2b6ff";
 
 #[derive(Default)]
 pub struct Overlay {
     key: Option<u64>,
-    /// 숨긴 게임 대진표 노드(되돌릴 것)
-    hidden: Vec<String>,
-    last_target: Option<(bool, usize)>,
+    /// 숨긴 게임 화면 노드(그 노드의 tag, 경로 — 되돌릴 것)
+    hidden: Vec<(u8, String)>,
+    last_target: Option<(u8, usize)>,
     last_probe: String,
     /// 순위 화면을 보는 동안 프레임 수(주기적 새로 고침 요청)
     frames: u64,
@@ -333,11 +342,12 @@ fn root() -> String {
     format!("{RANK}.{ROOT_NAME}")
 }
 
-/// 지금 순위 화면이 보여 주는 대진 (국제대회인가, 대회 id). 화면이 만들어질 때 게임이 넘긴 선택 항목을 native 썽크가 적어 둔 것
+/// 지금 순위 화면이 보여 주는 대진 (tag, 대회 id). 화면이 만들어질 때 게임이 넘긴 선택 항목을 native 썽크가 적어 둔 것
 /// (RE 2026-12-03 순위화면). tag 1 = 리그 플레이오프(id = LeagueCompetition) · ★v0.2.11 tag 3 = 국제대회 녹아웃(id = TournamentCompetition,
-/// RE 2026-12-07 순위화면_국제대회 · tag 2 = 조별/스위스 표 · tag 4 = 별도 플래그 화면은 손대지 않음).
+/// RE 2026-12-07 순위화면_국제대회) · ★v0.2.13 tag 2 = 국제대회 조별/스위스 표(id = TournamentCompetition — 조 없는 대회만 덮는다,
+/// `matches`) · tag 4 = 별도 플래그 화면은 손대지 않음.
 /// 탭·드롭다운 상태는 SDK 로 못 읽는다(탭 selectable 상태 없음).
-fn shown(client: &StableClient<'_>) -> Option<(bool, usize)> {
+fn shown(client: &StableClient<'_>) -> Option<(u8, usize)> {
     if client.ui_visible(RANK) != Some(true) {
         return None;
     }
@@ -347,37 +357,45 @@ fn shown(client: &StableClient<'_>) -> Option<(bool, usize)> {
         return None;
     }
     match crate::native::rank_selection()? {
-        (1, competition) => Some((false, competition)),
-        (3, competition) => Some((true, competition)),
+        (tag @ 1..=3, competition) => Some((tag, competition)),
         _ => None,
     }
 }
 
+/// 이 대진표가 순위 화면 선택 (tag, id) 에 맞는가. tag 1 = 리그 · tag 3 = 국제대회 · tag 2 = 조 없는 국제대회만
+/// (조가 있으면 게임 조별 표가 맞는 화면이다).
+fn matches(view: &View, tag: u8, competition: usize) -> bool {
+    view.competition == competition && match tag {
+        1 => !view.cup,
+        2 => view.cup && view.no_groups,
+        3 => view.cup,
+        _ => false,
+    }
+}
+
 fn hide_stock(client: &mut StableClient<'_>, overlay: &mut Overlay) {
-    for name in STOCK {
+    for (tag, name) in STOCK {
         let path = format!("{RANK}.{name}");
         if client.ui_visible(&path) == Some(true) {
             client.ui_set_visible(&path, false);
-            if !overlay.hidden.contains(&path) {
-                overlay.hidden.push(path);
+            if !overlay.hidden.iter().any(|(_, p)| *p == path) {
+                overlay.hidden.push((tag, path));
             }
         }
     }
 }
 
-fn clear(client: &mut StableClient<'_>, overlay: &mut Overlay, still_playoff: bool) {
+fn clear(client: &mut StableClient<'_>, overlay: &mut Overlay, next_tag: Option<u8>) {
     if client.ui_exists(&root()) {
         client.ui_remove_node(&root());
     }
     overlay.key = None;
-    // 같은 플레이오프 화면에 머무는 동안(다른 지역·부로 바꿈)만 숨긴 게임 대진표를 되돌린다.
-    // 정규 시즌으로 바꿨다면 게임이 스스로 가시성을 정한다.
+    // 새로 고른 화면(같은 tag 의 다른 지역·부·대회)이 쓰는 절만 되돌린다. ★v0.2.13 tag 별로 — 조별 틀(tag 2)을 숨긴 채
+    // 녹아웃(tag 3)으로 바꿨는데 조별 틀을 다시 켜면 게임 대진표 위에 겹친다. 정규 시즌 등은 게임이 스스로 가시성을 정한다.
     let hidden = std::mem::take(&mut overlay.hidden);
-    if still_playoff {
-        for path in hidden {
-            if client.ui_exists(&path) {
-                client.ui_set_visible(&path, true);
-            }
+    for (tag, path) in hidden {
+        if Some(tag) == next_tag && client.ui_exists(&path) {
+            client.ui_set_visible(&path, true);
         }
     }
 }
@@ -705,7 +723,7 @@ pub fn frame(client: &mut StableClient<'_>, views: &[View], overlay: &mut Overla
         client.ui_exists(RANK), client.ui_visible(RANK), client.ui_child_names("main.top.right"),
         crate::native::rank_selection(),
         client.ui_dropdown_selected_item(&format!("{RANK}.sub_selector.sub_dropdown")),
-        STOCK.map(|s| client.ui_visible(&format!("{RANK}.{s}"))),
+        STOCK.map(|(_, s)| client.ui_visible(&format!("{RANK}.{s}"))),
     ) };
     if probe != overlay.last_probe {
         debug(&probe);
@@ -724,15 +742,15 @@ pub fn frame(client: &mut StableClient<'_>, views: &[View], overlay: &mut Overla
         overlay.last_target = target;
         if debug_on() { debug(&format!(
             "target={target:?} views={:?} rank_exists={:?} rank_visible={:?} children={:?} dropdown={:?}",
-            views.iter().map(|v| (v.cup, v.competition, v.games.len())).collect::<Vec<_>>(),
+            views.iter().map(|v| (v.cup, v.no_groups, v.competition, v.games.len())).collect::<Vec<_>>(),
             client.ui_exists(RANK), client.ui_visible(RANK), client.ui_child_names(RANK),
             client.ui_dropdown_selected_item(&format!("{RANK}.sub_selector.sub_dropdown")),
         )); }
     }
-    let view = target.and_then(|(cup, competition)| views.iter().find(|v| v.cup == cup && v.competition == competition));
+    let view = target.and_then(|(tag, competition)| views.iter().find(|v| matches(v, tag, competition)));
     let Some(view) = view else {
         if overlay.key.is_some() || !overlay.hidden.is_empty() || client.ui_exists(&root()) {
-            clear(client, overlay, target.is_some());
+            clear(client, overlay, target.map(|(tag, _)| tag));
         }
         return;
     };
@@ -783,7 +801,7 @@ mod tests {
             game([Some(4), Some(5)]),
         ];
         let view = View {
-            competition: 0, cup: false, games,
+            competition: 0, cup: false, no_groups: false, games,
             columns: vec![
                 Column { title: "R1".into(), games: vec![0, 1, 2, 3], section: 0 },
                 Column { title: "R2".into(), games: vec![4, 5], section: 0 },
@@ -813,7 +831,7 @@ mod tests {
         lower.from_loser = [true, true];
         lower.sides[1].team = None;
         let view = View {
-            competition: 0, cup: true,
+            competition: 0, cup: true, no_groups: false,
             games: vec![game([None, None]), game([None, None]), lower, game([Some(0), Some(1)])],
             columns: vec![
                 Column { title: "R1".into(), games: vec![0, 1, 2], section: 0 },
@@ -830,11 +848,24 @@ mod tests {
         assert!(src.contains("#div0:image") && !src.contains("#div1:image"));
     }
 
+    /// ★v0.2.13 tag 2(그룹 스테이지)는 조 없는 국제대회 대진표만 덮는다 — 조가 있으면 게임 조별 표, 리그 대진표는 tag 1 만
+    #[test]
+    fn group_stage_tag_draws_only_cups_without_groups() {
+        let view = |cup, no_groups| View { competition: 7, cup, no_groups, games: vec![], columns: vec![] };
+        let knockout_cup = view(true, true);
+        assert!(matches(&knockout_cup, 2, 7) && matches(&knockout_cup, 3, 7));
+        assert!(!matches(&knockout_cup, 1, 7) && !matches(&knockout_cup, 2, 8));
+        let group_cup = view(true, false);
+        assert!(!matches(&group_cup, 2, 7) && matches(&group_cup, 3, 7));
+        let league = view(false, false);
+        assert!(matches(&league, 1, 7) && !matches(&league, 2, 7) && !matches(&league, 3, 7));
+    }
+
     #[test]
     fn eight_match_columns_shrink_boxes_without_overlap() {
         let games: Vec<Game> = (0..8).map(|_| game([None, None])).collect();
         let view = View {
-            competition: 0, cup: false, games,
+            competition: 0, cup: false, no_groups: false, games,
             columns: vec![Column { title: "S1".into(), games: (0..8).collect(), section: 0 }],
         };
         let l = layout(&view);
