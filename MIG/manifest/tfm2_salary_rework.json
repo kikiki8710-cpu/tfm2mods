@@ -1,0 +1,268 @@
+{
+ "mod": "tfm2_salary_rework",
+ "game_ver": "0.8.0b",
+ "build": "%USERPROFILE%/.cargo/bin/cargo.exe build --release (cwd = tfm2_salary_rework) → python deploy_stable.py tfm2_salary_rework --ver <모드버전>",
+ "notes": [
+  "2026-12-09 편입(유저 지시) · v0.4.0 · 0.8.0b. 모든 훅은 입구 바이트 대조 후에만 건다(불일치 = 그 부분 바닐라 + [selfcheck] FAIL/부분).",
+  "RVA_DEMAND 입구 12B 훅(out+0x38 덮기) · RVA_BASE_VALUE 입구 15B 훅(반환 xmm0 교체) · RVA_CURVE·RVA_MARKET_VALUE·RVA_CONTRACT_DAYS = 호출 전용(입구 대조).",
+  "market_fix.rs = tfm2_transfer_fix 와 같은 RVA·바이트(RVA_S_MAX NOP · RIP_SITES 5 disp32 재지향 · RVA_P_FN 5B jmp). 재핀은 transfer_fix 매니페스트와 같이(근거 REPORT tfm2_transfer_fix RE 2026-12-02_0.8.0b-재핀판정.md).",
+  "계약 잔여 배율표는 게임 .rdata 0x479b930 값을 모드 상수 CONTRACT_MULT 로 복제(주소 참조 아님) — 패치 때 표 값 변동 여부를 같이 볼 것.",
+  "문서 = REPORT tfm2_salary_rework 01·02(구조체 오프셋 §1, 함수 계약 §2)."
+ ],
+ "offsets": [
+  {
+   "name": "Athlete.능력치 8종 u64 (합 = 곡선 입력)",
+   "value": "0xa8..0xe0",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/lib.rs"
+  },
+  {
+   "name": "Athlete.계약 태그 i64 (-1 = FA)",
+   "value": "0x548",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/lib.rs"
+  },
+  {
+   "name": "Athlete.계약 팀 id u64",
+   "value": "0x590",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/lib.rs"
+  },
+  {
+   "name": "Athlete.계약 주급 f64",
+   "value": "0x598",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/lib.rs"
+  },
+  {
+   "name": "Athlete.선수 id u64",
+   "value": "0x700",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/lib.rs"
+  },
+  {
+   "name": "Athlete.나이 u64",
+   "value": "0x760",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/lib.rs"
+  },
+  {
+   "name": "Athlete.career_awards Vec cap/ptr/len (원소 56B: +0 scope u8 · +0x18 year · +0x30 category)",
+   "value": "0x530/0x538/0x540",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/perf.rs"
+  },
+  {
+   "name": "Team.팀 id",
+   "value": "0x5c8",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/lib.rs"
+  },
+  {
+   "name": "DB.오늘 날짜 i32 (연도 = >>13)",
+   "value": "105144",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/lib.rs"
+  },
+  {
+   "name": "DemandOut.최종 연간 요구액 f64",
+   "value": "0x38",
+   "ver": "0.8.0b",
+   "verify": "0x20d9830 의사코드·RE 문서(02 §1) · 런타임 = 표본 로그 상식성(02 검증표 V2·V3·V11)",
+   "src": "src/lib.rs"
+  }
+ ],
+ "entries": [
+  {
+   "name": "RVA_P_FN",
+   "value": "0x1a247f0",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:29"
+   ],
+   "sect": ".text",
+   "bytes": "41565657534883ec48660f29",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RVA_CURVE",
+   "value": "0x1a5f460",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/lib.rs:49"
+   ],
+   "sect": ".text",
+   "bytes": "5657534883ec5066440f2944",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RVA_MARKET_VALUE",
+   "value": "0x1a68da0",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/lib.rs:55"
+   ],
+   "sect": ".text",
+   "bytes": "5657534883ec7066440f2954",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RVA_CONTRACT_DAYS",
+   "value": "0x1a7f9e0",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/lib.rs:57"
+   ],
+   "sect": ".text",
+   "bytes": "415741564154565755534883",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RIP_SITES",
+   "value": "0x1e321ba",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:24"
+   ],
+   "sect": ".text",
+   "bytes": "f20f10052ece9102488b4500",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RIP_SITES",
+   "value": "0x1e321e9",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:25"
+   ],
+   "sect": ".text",
+   "bytes": "f20f1005ffcd9102660f1106",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RIP_SITES",
+   "value": "0x1e3224f",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:22"
+   ],
+   "sect": ".text",
+   "bytes": "f20f103d99cd9102f20f5fc7",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RVA_S_MAX",
+   "value": "0x1e32257",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:16"
+   ],
+   "sect": ".text",
+   "bytes": "f20f5fc7f20f580525f99202",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RIP_SITES",
+   "value": "0x1e3225b",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:23"
+   ],
+   "sect": ".text",
+   "bytes": "f20f580525f99202f20f5ec7",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RIP_SITES",
+   "value": "0x1e323ab",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:26"
+   ],
+   "sect": ".text",
+   "bytes": "660f2805bd199c02660f1604",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RVA_DEMAND",
+   "value": "0x20d9830",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/lib.rs:47"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RVA_BASE_VALUE",
+   "value": "0x20de220",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/lib.rs:53"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575348",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RIP_SITES",
+   "value": "0x474eff0",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:22",
+    "src/market_fix.rs:24",
+    "src/market_fix.rs:25"
+   ],
+   "sect": ".rdata",
+   "bytes": "666666666666ee3f00000000",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RIP_SITES",
+   "value": "0x4761b88",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:23"
+   ],
+   "sect": ".rdata",
+   "bytes": "666666666666eebf11ea2d81",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  },
+  {
+   "name": "RIP_SITES",
+   "value": "0x47f3d70",
+   "ver": "0.8.0b",
+   "kind": "UNCLASSIFIED",
+   "locs": [
+    "src/market_fix.rs:26"
+   ],
+   "sect": ".rdata",
+   "bytes": "666666666666ee3f00000000",
+   "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
+  }
+ ]
+}

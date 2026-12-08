@@ -52,6 +52,8 @@ MODS = [
   'tfm2_custom_playoffs',  # 2026-12-01 편입. 경기 등록, 국제대회 대진 생성, 게임 드롭다운.
   'tfm2_summoner_spells',  # 2026-12-02 편입(유저 지시) — 소환사 주문(stable 껍데기 + AI 판단 반환 훅 4 · 시전 개시 훅 3 · 효과 vt+0x278 모양 getter 호출)
                           #   src/engine.rs·spcfg.rs = 계산기(tfm2_battle_lab/lab/src/spells.rs·spcfg.rs) 자동 사본(tools/port_engine.py) → 값은 계산기와 같이 고친다 · 문서 REPORT\tfm2_summoner_spells\02
+  'tfm2_salary_rework',  # 2026-12-09 편입(유저 지시) — Transfer & Salary Rework v0.4.0(0.8.0b). 연봉 요구액·이적 기준가 입구 훅 + 호출 전용 3 + market_fix.rs(구 transfer_fix 호가 배수 NOP·재지향 5·P 훅)
+                          #   ⚠market_fix.rs RVA 는 tfm2_transfer_fix 와 같은 값(dups 로 묶임) — 재핀은 두 매니페스트를 같이 · 문서 REPORT\tfm2_salary_rework\02
 ]
 # 제외 모드 매니페스트는 manifest\ 에 보존(값 = 마지막 마이그 버전). 재개 시 여기 다시 넣고 check.
 EXCLUDED_MODS = ['tfm2_ai_adjust', 'tfm2_item_tactics', 'tfm2_banpick_order', 'tfm2_banpick_illust', 'tfm2_draft_overlay',
@@ -62,7 +64,7 @@ SKIP_DIRS = {'target', '_archive', 'backup_0.2.26', 'release', '_classic_058', '
 
 
 # 빌드에 들어가는 하위 폴더만 보는 모드. 그 밖(_tmp 의 옛 버전 사본·host 시제품·실험 크레이트)은 구버전 RVA 라 매니페스트 오염원.
-SRC_SUBDIRS = {'tfm2_battle_lab': ['app/src', 'lab/src'], 'tfm2_ingame_lab': ['src', 'workbench/app/src'], 'tfm2_custom_playoffs': ['src'], 'tfm2_summoner_spells': ['src']}
+SRC_SUBDIRS = {'tfm2_battle_lab': ['app/src', 'lab/src'], 'tfm2_ingame_lab': ['src', 'workbench/app/src'], 'tfm2_custom_playoffs': ['src'], 'tfm2_summoner_spells': ['src'], 'tfm2_salary_rework': ['src']}
 
 
 def sources(mod):
