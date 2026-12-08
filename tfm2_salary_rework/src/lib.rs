@@ -1,4 +1,4 @@
-// tfm2_salary_rework — 선수 연봉 요구액을 「같은 능력 시세 + 덧셈 할증 + 현재 연봉에 묶기」로 다시 계산한다 (v0.1.0 · 게임 0.8.0b)
+// tfm2_salary_rework — 선수 연봉 요구액을 「같은 능력 시세 + 덧셈 할증 + 현재 연봉에 묶기」로 다시 계산한다 (v0.2.0 · 게임 0.8.0b)
 // =====================================================================================
 // 근거(정적 RE · 0.8.0b · 2026-12-09):
 //   REPORT\tfm2_salary_rework\RE\  · REPORT\tfm2_transfer_fix\RE\2026-12-09_연봉요구과다_체감불만_원인.md · …_연봉모델_납득형_재설계안.md
@@ -116,6 +116,7 @@ struct Cfg {
     market_scale: f64,
     growth_half: f64, growth_cap: f64, growth_per_year: [f64; 5], // 나이 ≤18 · 19-20 · 21-22 · 23-24 · 25+
     perf_enabled: bool, perf_years: i32, perf_cap: f64,
+    award_points: [f64; 10], award_tournament_mult: f64, // perf::CATEGORY_NAMES 순서
     total_cap: f64, total_cap_star: f64, star_perf: f64,
     renew_min: f64, renew_max: f64, renew_max_star: f64,
     poach_min: f64, poach_max: f64,
@@ -126,6 +127,7 @@ impl Default for Cfg {
               market_scale: 1.0,
               growth_half: 0.5, growth_cap: 0.30, growth_per_year: [60.0, 45.0, 25.0, 10.0, 0.0],
               perf_enabled: true, perf_years: 2, perf_cap: 0.80,
+              award_points: [0.20, 0.05, 0.05, 0.05, 0.05, 0.15, 0.10, 0.05, 0.15, 0.25], award_tournament_mult: 1.5,
               total_cap: 0.50, total_cap_star: 1.00, star_perf: 0.30,
               renew_min: 0.90, renew_max: 1.50, renew_max_star: 2.00,
               poach_min: 1.10, poach_max: 2.00 }
@@ -161,10 +163,24 @@ growth_21_22 = 25
 growth_23_24 = 10
 growth_ge25 = 0
 
-# ── 실적 할증: 최근 perf_years 시즌의 우승·수상 (상한 perf_cap)
+# ── 실적 할증: 최근 perf_years 시즌(올해 포함)의 개인 수상 점수 합 (상한 perf_cap)
+#    ※ 게임이 팀 우승을 선수 기록에 남기지 않아, 우승 팀의 수상자(결승 MVP 등)를 통해서만 반영됩니다.
 perf_enabled = 1
 perf_years = 2
 perf_cap = 0.80
+# 수상 하나당 할증 (0.25 = +25%)
+award_set_mvp = 0.20
+award_rating_king = 0.05
+award_kill_king = 0.05
+award_assist_king = 0.05
+award_solo_kill_king = 0.05
+award_all_pro_1 = 0.15
+award_all_pro_2 = 0.10
+award_all_pro_3 = 0.05
+award_playoff_mvp = 0.15
+award_finals_mvp = 0.25
+# 국제대회 수상은 위 점수에 이 배수를 곱합니다
+award_tournament_mult = 1.5
 
 # ── 할증 합계 상한 (실적 할증이 star_perf 이상이면 스타 상한)
 total_cap = 0.50
@@ -218,6 +234,11 @@ fn load_config() -> (Cfg, Vec<String>) {
             "perf_enabled" => c.perf_enabled = b(v),
             "perf_years" => match v.parse::<i32>() { Ok(x) if (1..=20).contains(&x) => c.perf_years = x, _ => notes.push(bad(k, v, 1.0, 20.0)) },
             "perf_cap" => num!(c.perf_cap, 0.0, 5.0),
+            "award_tournament_mult" => num!(c.award_tournament_mult, 0.0, 10.0),
+            k2 if perf::CATEGORY_NAMES.contains(&k2) => {
+                let i = perf::CATEGORY_NAMES.iter().position(|x| *x == k2).unwrap_or(0);
+                num!(c.award_points[i], 0.0, 5.0)
+            }
             "total_cap" => num!(c.total_cap, 0.0, 5.0),
             "total_cap_star" => num!(c.total_cap_star, 0.0, 5.0),
             "star_perf" => num!(c.star_perf, 0.0, 5.0),
@@ -257,7 +278,7 @@ fn growth_per_year(c: &Cfg, age: u64) -> f64 {
     c.growth_per_year[i]
 }
 
-struct Calc { orig: f64, new: f64, level: f64, age: u64, base: f64, growth: f64, perf: f64, cur: f64, kind: &'static str }
+struct Calc { orig: f64, new: f64, level: f64, age: u64, base: f64, growth: f64, perf: f64, awards: u32, cur: f64, kind: &'static str }
 
 unsafe fn compute(c: &Cfg, out: usize, db: usize, market: usize, ath: usize, team: usize) -> Option<Calc> {
     if !ptr_ok(out) || !ptr_ok(ath) || !ptr_ok(market) { return None; }
@@ -283,7 +304,7 @@ unsafe fn compute(c: &Cfg, out: usize, db: usize, market: usize, ath: usize, tea
     } else { 0.0 };
     // 실적 할증
     let year = if ptr_ok(db) { (core::ptr::read_unaligned((db + DB_TODAY) as *const i32) >> 13) as i32 } else { 0 };
-    let perf = if c.perf_enabled { perf::premium(db, ath, year, c.perf_years).min(c.perf_cap) } else { 0.0 };
+    let (perf, awards) = if c.perf_enabled { let (p, n) = perf::premium(c, ath, year); (p.min(c.perf_cap), n) } else { (0.0, 0) };
     let star = perf >= c.star_perf && perf > 0.0;
     let cap = if star { c.total_cap_star } else { c.total_cap };
     let prem = (growth + perf).min(cap);
@@ -310,7 +331,7 @@ unsafe fn compute(c: &Cfg, out: usize, db: usize, market: usize, ath: usize, tea
     }
     let new = new.max(FLOOR);
     if !new.is_finite() { return None; }
-    Some(Calc { orig, new, level, age, base, growth, perf, cur, kind })
+    Some(Calc { orig, new, level, age, base, growth, perf, awards, cur, kind })
 }
 
 unsafe extern "win64" fn detour(out: usize, db: usize, market: usize, ath: usize, team: usize, st: usize, yrs: usize) -> usize {
@@ -329,8 +350,8 @@ unsafe extern "win64" fn detour(out: usize, db: usize, market: usize, ath: usize
                 SUM_RATIO_MILLI.fetch_add(ratio, Ordering::Relaxed);
                 if n < c.log_samples {
                     let id = rd_u64(ath + ATH_ID);
-                    log(&format!("[표본 {}] 선수id={} 나이={} 능력합={} 상태={} 지위={} 연수={} | 시세={:.2}억 성장+{:.0}% 실적+{:.0}% 현재연봉={:.2}억 | 바닐라={:.2}억 → 새={:.2}억 (×{:.2}){}\n",
-                        n, id, k.age, k.level, k.kind, st & 0xff, yrs & 0xff, k.base / 1e8, k.growth * 100.0, k.perf * 100.0,
+                    log(&format!("[표본 {}] 선수id={} 나이={} 능력합={} 상태={} 지위={} 연수={} | 시세={:.2}억 성장+{:.0}% 실적+{:.0}%(수상{}) 현재연봉={:.2}억 | 바닐라={:.2}억 → 새={:.2}억 (×{:.2}){}\n",
+                        n, id, k.age, k.level, k.kind, st & 0xff, yrs & 0xff, k.base / 1e8, k.growth * 100.0, k.perf * 100.0, k.awards,
                         k.cur / 1e8, k.orig / 1e8, k.new / 1e8, k.new / k.orig, if c.dry_run { " [dry_run]" } else { "" }));
                 }
             }
@@ -416,9 +437,9 @@ fn init(host: &StableHost) -> StableMod {
     let (cfg, notes) = load_config();
     log(&format!("\n[{}ms] === {} INIT (게임 {}) ===\n", now_ms(), MOD_ID, GAME_VER));
     for n in &notes { log(&format!("[cfg] {}\n", n)); }
-    log(&format!("[cfg] 켬={} dry_run={} 물가배율={} | 성장 ×{} 상한 {} 연간능력 {:?} | 실적 {} 최근{}시즌 상한 {} | 합계상한 {} (스타 {} · 실적≥{}) | 재계약 ×{}~{} (스타 {}) | 영입 ×{}~{}\n",
+    log(&format!("[cfg] 켬={} dry_run={} 물가배율={} | 성장 ×{} 상한 {} 연간능력 {:?} | 실적 {} 최근{}시즌 상한 {} 수상점수 {:?} 국제×{} | 합계상한 {} (스타 {} · 실적≥{}) | 재계약 ×{}~{} (스타 {}) | 영입 ×{}~{}\n",
         cfg.enabled, cfg.dry_run, cfg.market_scale, cfg.growth_half, cfg.growth_cap, cfg.growth_per_year,
-        cfg.perf_enabled, cfg.perf_years, cfg.perf_cap, cfg.total_cap, cfg.total_cap_star, cfg.star_perf,
+        cfg.perf_enabled, cfg.perf_years, cfg.perf_cap, cfg.award_points, cfg.award_tournament_mult, cfg.total_cap, cfg.total_cap_star, cfg.star_perf,
         cfg.renew_min, cfg.renew_max, cfg.renew_max_star, cfg.poach_min, cfg.poach_max));
     log(&format!("[perf] {}\n", perf::describe()));
     if !cfg.enabled {
