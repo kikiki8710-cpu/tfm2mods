@@ -1,0 +1,214 @@
+# 창작마당 헤드리스 업로드 (2026-12-08) — TFM2ModUploader.exe 화면 없이 같은 스팀 API(ISteamUGC)로 항목을 고친다.
+#
+# 쓰는 것: 게임 폴더의 steam_api64.dll + 이 PC 에서 로그인해 돌고 있는 스팀 클라이언트(비밀번호 입력 없음).
+# appid = 3009300(SteamAppId 환경 변수). 도는 동안 스팀 프로필에 「팀파매2 플레이 중」으로 잠깐 보일 수 있다.
+#
+#   python -I ws_headless.py info <published_file_id>
+#       읽기만: 제목·태그·키-값 태그·메타데이터·설명 길이를 보여 준다.
+#   python -I ws_headless.py update <package_dir> --note "<변경 메모>" [--yes]
+#       package_dir = mod.mod_info + mod.workshop_id 가 든 업로드 폴더(업로더가 고르는 그 폴더).
+#       업로더처럼 임시 사본(mod.workshop_id·src/·target/·Cargo.* 제외)을 만들어 올린다.
+#       바꾸는 것 = 파일 + 변경 메모뿐. 제목·설명·태그·키-값 태그·메타데이터·미리보기·공개 범위는 건드리지 않는다
+#       → 업로더처럼 설명이 평문으로 돌아가지 않는다.
+#       업로더가 넣는 메타데이터(12-08 실측 · 3849517702) = {"kind":"mod","package_id":<폴더명>,"schema":1,
+#       "tfm2_code_files":[<dll 들>],"tfm2_contains_code":true,"tfm2_mod_type":"code","tfm2_platforms":["Windows"]} ·
+#       키-값 태그 = tfm2_mod_type=code · tfm2_contains_code=true. 버전은 안 들어간다. 그래서 파일만 바꾸고,
+#       패키지의 dll 목록·폴더명이 지금 메타데이터와 다르면(새 dll·이름 변경) 멈춘다 — 그땐 업로더를 쓴다.
+#       --yes 없이 돌리면 무엇을 올릴지 보여 주기만 한다(드라이런).
+import ctypes, json, os, shutil, sys, tempfile, time
+
+APP_ID = 3009300
+BS = chr(92)
+GAME = os.path.join('C:' + BS, 'Program Files (x86)', 'Steam', 'steamapps', 'common', 'Teamfight Manager2')
+DLL = os.path.join(GAME, 'steam_api64.dll')
+SKIP_NAMES = {'mod.workshop_id', 'database_pack.workshop_id', 'Cargo.toml', 'Cargo.lock'}
+SKIP_DIRS = {'src', 'target'}
+
+u8, u32, u64, i32, b_, p_, s_ = (ctypes.c_uint8, ctypes.c_uint32, ctypes.c_uint64, ctypes.c_int32,
+                                 ctypes.c_bool, ctypes.c_void_p, ctypes.c_char_p)
+
+
+class CallbackMsg(ctypes.Structure):
+    _fields_ = [('user', i32), ('callback', i32), ('param', p_), ('size', i32)]
+
+
+class QueryCompleted(ctypes.Structure):  # SteamUGCQueryCompleted_t (3401)
+    _fields_ = [('handle', u64), ('result', i32), ('returned', u32), ('total', u32), ('cached', b_),
+                ('cursor', ctypes.c_char * 256)]
+
+
+class SubmitResult(ctypes.Structure):  # SubmitItemUpdateResult_t (3404)
+    _fields_ = [('result', i32), ('needs_legal', b_), ('file_id', u64)]
+
+
+class Steam:
+    def __init__(self):
+        os.environ['SteamAppId'] = str(APP_ID)
+        os.environ['SteamGameId'] = str(APP_ID)
+        d = ctypes.CDLL(DLL)
+        self.d = d
+
+        def f(name, res, *args):
+            fn = getattr(d, name)
+            fn.restype, fn.argtypes = res, list(args)
+            return fn
+        self.f = f
+        f('SteamAPI_ManualDispatch_Init', None)()
+        err = ctypes.create_string_buffer(1024)
+        versions = b'STEAMUGC_INTERFACE_VERSION018\0SteamUtils010\0SteamUser023\0\0'
+        rc = f('SteamInternal_SteamAPI_Init', i32, s_, p_)(versions, ctypes.addressof(err))
+        if rc != 0:
+            sys.exit('스팀 초기화 실패 rc=%d %s (스팀 클라이언트가 켜져 있고 로그인돼 있는지)' % (rc, err.value.decode('utf-8', 'replace')))
+        self.pipe = f('SteamAPI_GetHSteamPipe', i32)()
+        self.ugc = f('SteamAPI_SteamUGC_v018', p_)()
+        self.utils = f('SteamAPI_SteamUtils_v010', p_)()
+        if not self.ugc or not self.utils:
+            sys.exit('ISteamUGC/ISteamUtils 를 얻지 못함')
+        self._run_frame = f('SteamAPI_ManualDispatch_RunFrame', None, i32)
+        self._next = f('SteamAPI_ManualDispatch_GetNextCallback', b_, i32, ctypes.POINTER(CallbackMsg))
+        self._free = f('SteamAPI_ManualDispatch_FreeLastCallback', None, i32)
+        self._completed = f('SteamAPI_ISteamUtils_IsAPICallCompleted', b_, p_, u64, ctypes.POINTER(b_))
+        self._result = f('SteamAPI_ISteamUtils_GetAPICallResult', b_, p_, u64, p_, i32, i32, ctypes.POINTER(b_))
+
+    def pump(self):
+        self._run_frame(self.pipe)
+        msg = CallbackMsg()
+        while self._next(self.pipe, ctypes.byref(msg)):
+            self._free(self.pipe)
+
+    def wait(self, call, struct, callback_id, timeout=600, progress=None):
+        if call == 0:
+            sys.exit('스팀 API 호출이 시작되지 않음(k_uAPICallInvalid)')
+        failed = b_(False)
+        end = time.time() + timeout
+        while time.time() < end:
+            self.pump()
+            if self._completed(self.utils, call, ctypes.byref(failed)):
+                out = struct()
+                ok = self._result(self.utils, call, ctypes.addressof(out), ctypes.sizeof(out), callback_id, ctypes.byref(failed))
+                if not ok or failed.value:
+                    sys.exit('스팀 API 결과를 읽지 못함(failed=%s)' % failed.value)
+                return out
+            if progress:
+                progress()
+            time.sleep(0.2)
+        sys.exit('스팀 API 응답 시간 초과(%ds)' % timeout)
+
+    def shutdown(self):
+        self.f('SteamAPI_Shutdown', None)()
+
+
+def query(st, file_id):
+    f = st.f
+    ids = (u64 * 1)(file_id)
+    h = f('SteamAPI_ISteamUGC_CreateQueryUGCDetailsRequest', u64, p_, ctypes.POINTER(u64), u32)(st.ugc, ids, 1)
+    for name in ('SetReturnKeyValueTags', 'SetReturnMetadata', 'SetReturnLongDescription'):
+        f('SteamAPI_ISteamUGC_' + name, b_, p_, u64, b_)(st.ugc, h, True)
+    call = f('SteamAPI_ISteamUGC_SendQueryUGCRequest', u64, p_, u64)(st.ugc, h)
+    res = st.wait(call, QueryCompleted, 3401)
+    if res.result != 1 or res.returned < 1:
+        sys.exit('조회 실패 EResult=%d returned=%d' % (res.result, res.returned))
+    kv = []
+    n = f('SteamAPI_ISteamUGC_GetQueryUGCNumKeyValueTags', u32, p_, u64, u32)(st.ugc, h, 0)
+    get_kv = f('SteamAPI_ISteamUGC_GetQueryUGCKeyValueTag', b_, p_, u64, u32, u32, p_, u32, p_, u32)
+    for i in range(n):
+        k, v = ctypes.create_string_buffer(256), ctypes.create_string_buffer(256)
+        if get_kv(st.ugc, h, 0, i, ctypes.addressof(k), 256, ctypes.addressof(v), 256):
+            kv.append((k.value.decode('utf-8', 'replace'), v.value.decode('utf-8', 'replace')))
+    meta = ctypes.create_string_buffer(5000)
+    f('SteamAPI_ISteamUGC_GetQueryUGCMetadata', b_, p_, u64, u32, p_, u32)(st.ugc, h, 0, ctypes.addressof(meta), 5000)
+    tags = []
+    nt = f('SteamAPI_ISteamUGC_GetQueryUGCNumTags', u32, p_, u64, u32)(st.ugc, h, 0)
+    get_tag = f('SteamAPI_ISteamUGC_GetQueryUGCTag', b_, p_, u64, u32, u32, p_, u32)
+    for i in range(nt):
+        t = ctypes.create_string_buffer(256)
+        if get_tag(st.ugc, h, 0, i, ctypes.addressof(t), 256):
+            tags.append(t.value.decode('utf-8', 'replace'))
+    f('SteamAPI_ISteamUGC_ReleaseQueryUGCRequest', b_, p_, u64)(st.ugc, h)
+    return {'kv': kv, 'metadata': meta.value.decode('utf-8', 'replace'), 'tags': tags}
+
+
+def stage(package):
+    tmp = tempfile.mkdtemp(prefix='ws_headless_')
+    out = os.path.join(tmp, os.path.basename(os.path.normpath(package)))
+    files = []
+    for dp, dn, fn in os.walk(package):
+        dn[:] = [x for x in dn if not (os.path.normpath(dp) == os.path.normpath(package) and x in SKIP_DIRS)]
+        for name in fn:
+            if name in SKIP_NAMES:
+                continue
+            src = os.path.join(dp, name)
+            if os.path.islink(src):
+                sys.exit('링크 파일은 올리지 않음: ' + src)
+            rel = os.path.relpath(src, package)
+            dst = os.path.join(out, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(src, dst)
+            files.append((rel, os.path.getsize(dst)))
+    return tmp, out, sorted(files)
+
+
+def main():
+    if len(sys.argv) < 3 or sys.argv[1] not in ('info', 'update'):
+        sys.exit(__doc__ or '사용법은 파일 머리말')
+    if sys.argv[1] == 'info':
+        st = Steam()
+        try:
+            print(json.dumps(query(st, int(sys.argv[2])), ensure_ascii=False, indent=2))
+        finally:
+            st.shutdown()
+        return
+    package = os.path.abspath(sys.argv[2])
+    args = sys.argv[3:]
+    note = args[args.index('--note') + 1] if '--note' in args else sys.exit('--note "<변경 메모>" 필요')
+    go = '--yes' in args
+    info = json.loads(open(os.path.join(package, 'mod.mod_info'), 'rb').read().decode('utf-8'))
+    file_id = int(json.loads(open(os.path.join(package, 'mod.workshop_id'), 'rb').read().decode('utf-8'))['published_file_id'])
+    tmp, content, files = stage(package)
+    print('항목', file_id, '·', info.get('name'), info.get('version'))
+    print('올릴 파일', len(files), files)
+    print('변경 메모', note)
+    st = Steam()
+    try:
+        before = query(st, file_id)
+        print('지금 키-값 태그', before['kv'])
+        print('지금 메타데이터', before['metadata'][:300])
+        print('지금 태그', before['tags'])
+        meta = json.loads(before['metadata'] or '{}')
+        dlls = sorted(rel.replace(BS, '/') for rel, _ in files if rel.lower().endswith('.dll'))
+        expect_id = os.path.basename(os.path.normpath(package))
+        if meta.get('package_id') != expect_id or sorted(meta.get('tfm2_code_files') or []) != dlls:
+            sys.exit('메타데이터가 패키지와 다름(package_id %r vs %r · dll %r vs %r) — 업로더로 올릴 것'
+                     % (meta.get('package_id'), expect_id, meta.get('tfm2_code_files'), dlls))
+        print('메타데이터 일치(package_id·dll 목록) — 파일과 변경 메모만 바꾼다')
+        if not go:
+            print('드라이런 — 올리려면 --yes')
+            return
+        f = st.f
+        h = f('SteamAPI_ISteamUGC_StartItemUpdate', u64, p_, u32, u64)(st.ugc, APP_ID, file_id)
+        if not f('SteamAPI_ISteamUGC_SetItemContent', b_, p_, u64, s_)(st.ugc, h, content.encode('utf-8')):
+            sys.exit('SetItemContent 실패')
+        call = f('SteamAPI_ISteamUGC_SubmitItemUpdate', u64, p_, u64, s_)(st.ugc, h, note.encode('utf-8'))
+        prog = f('SteamAPI_ISteamUGC_GetItemUpdateProgress', i32, p_, u64, ctypes.POINTER(u64), ctypes.POINTER(u64))
+        last = [None]
+
+        def show():
+            a, b = u64(0), u64(0)
+            s = prog(st.ugc, h, ctypes.byref(a), ctypes.byref(b))
+            if (s, a.value, b.value) != last[0]:
+                last[0] = (s, a.value, b.value)
+                print('  진행 상태', s, a.value, '/', b.value)
+        res = st.wait(call, SubmitResult, 3404, timeout=900, progress=show)
+        print('결과 EResult', res.result, '· 약관 동의 필요' if res.needs_legal else '', '· 항목', res.file_id)
+        if res.result != 1:
+            sys.exit(1)
+        after = query(st, file_id)
+        print('올린 뒤 키-값 태그', after['kv'])
+        print('올린 뒤 메타데이터', after['metadata'][:300])
+    finally:
+        st.shutdown()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    main()

@@ -32,9 +32,20 @@
 - 세르펜 툴팁(`tfm2_elemental_serpen\images\02`)은 영어 「(x3)」 덮어쓰기가 들어간 1호기 화면 `raw\v31` — 올릴 세르펜 패키지에 `mod.override_info` · `text\serpen_object.i18n`(소스 = `F:\claude\tfm2mods\tfm2_elemental_serpen\`)이 있어야 화면과 같다.
 - ★2026-11-27 재촬영(1호기 0.7.4 영어 화면 · 원본 `raw\x01~x06`): 상세전술 4장(v0.2.9 새 이름 · `03_team_wide_072` → `03_team_wide`) · 포지션 고정 01·미리보기(Tank 버튼) · 모드 순서 3장(창작마당과 같은 영어 모드 이름 — 촬영 동안만 소스 mod_info 를 넣었다). 조합테스트 03 은 강조 상자 위치만 고쳤다. 촬영·원복 스크립트 = `MIG\_patchday\0.7.4\subpc_stage\ws1127.ps1`.
 
+## 헤드리스 업데이트 `_tools\ws_headless.py` (2026-12-08)
+- 이미 올린 항목(`mod.workshop_id` 있는 업로드 폴더)의 **파일과 변경 메모만** 바꾼다. 업로더 창·화면 제어 승인 없이, 이 PC 에서 로그인해 돌고 있는 스팀 클라이언트로 올린다(게임 폴더 `steam_api64.dll` · appid 3009300).
+- **설명은 안 건드린다** → 업로더처럼 평문으로 되돌아가지 않아 BBCode 재적용이 필요 없다. 제목·태그·키-값 태그·메타데이터·미리보기·공개 범위도 그대로.
+- 사용(출력이 한글이라 `-X utf8`):
+  - 읽기만: `python -I -X utf8 _tools\ws_headless.py info <id>` — 태그·키-값 태그·메타데이터
+  - 드라이런: `python -I -X utf8 _tools\ws_headless.py update <업로드 폴더> --note "<변경 메모>"`
+  - 올리기: 위에 `--yes`
+- 업로더처럼 임시 사본(`mod.workshop_id`·`src\`·`target\`·`Cargo.*` 제외)을 올린다. 패키지의 dll 목록·폴더명이 지금 항목 메타데이터(`tfm2_code_files`·`package_id`)와 다르면 멈춘다 — 새 dll·이름 변경·제목/설명 변경·새 항목은 업로더로.
+- 첫 사용: 커스텀 플레이오프 0.2.13(3849517702) — 공개 API 로 `file_size`(= 폴더 합)·`time_updated`·설명 바이트 동일 확인(`REPORT\tfm2_custom_playoffs\02_구현정보.md` v0.2.13).
+- 창작마당에 올리는 일은 공개 페이지가 바뀌므로 유저가 말할 때만.
+
 ## mod_info (2026-11-13)
 - 올릴 9개 모두 **소스의** `mod.mod_info` 의 `name` = 위 표의 제목(`title.txt`), `description` = 영어 평문(ASCII · BBCode 없음 — 게임 모드 메뉴에 그대로 나오기 때문).
-- 업로더는 mod_info 의 name·description 을 창작마당 제목·설명으로 쓴다(SDK `docs\workshop-upload.md`). `description.bbcode.txt` 는 **올린 뒤 스팀 항목 페이지에서 설명을 이것으로 바꿔 붙여 넣는다**. ~~업데이트할 때 업로더가 설명을 평문으로 되돌리는지는 미확인(추정: 되돌린다)~~ → **되돌린다(2026-12-08 대포 0.1.1 업데이트 실측)** — 업데이트 뒤엔 매번 다시 붙여 넣는다. 업로더 화면이 「Waiting」 에 머물러도 이미 끝났을 수 있으니 항목 변경 기록·API `time_updated` 로 판정.
+- 업로더는 mod_info 의 name·description 을 창작마당 제목·설명으로 쓴다(SDK `docs\workshop-upload.md`). `description.bbcode.txt` 는 **올린 뒤 스팀 항목 페이지에서 설명을 이것으로 바꿔 붙여 넣는다**. ~~업데이트할 때 업로더가 설명을 평문으로 되돌리는지는 미확인(추정: 되돌린다)~~ → **되돌린다(2026-12-08 대포 0.1.1 업데이트 실측)** — ~~업데이트 뒤엔 매번 다시 붙여 넣는다~~ → **업로더로 올렸을 때만** 다시 붙여 넣는다(위 `ws_headless.py` 로 올리면 설명이 그대로라 불필요 · 12-08). 업로더 화면이 「Waiting」 에 머물러도 이미 끝났을 수 있으니 항목 변경 기록·API `time_updated` 로 판정.
 - 소스(`F:\claude\tfm2mods\<MOD_ID>\mod.mod_info`)만 바꿨다. 게임 폴더·릴리스 zip 사본은 영어판 배포 때 맞춘다(build_inj 는 mod_info 를 복사하지 않는다).
   - ⚠0.7.4 실측(11-27): 게임 폴더·0.7.4 zip 사본은 아직 옛 이름 5개(`tfm2_champion_exclude`·`tfm2_comptest_unlock`·`Elemental Serpen`·`Transfer & Salary Fix (0.7.4)`·`모드 목록 순서 변경 (Mod List Reorder)`) + level_cap 설명 한국어 ⟹ **업로드 패키지에는 소스 mod_info 를 넣을 것.**
   - 2026-11-27 `tfm2_champ_pos_lock` 소스 description 을 창작마당용 영어 평문으로 새로 씀(옛 클래스 이름 Fighter/Marksman·v0.7.4 변경 이력 제거 · 1178자).
