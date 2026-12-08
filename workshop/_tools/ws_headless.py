@@ -143,9 +143,28 @@ def stage(package):
             rel = os.path.relpath(src, package)
             dst = os.path.join(out, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copyfile(src, dst)
+            if rel == 'mod.mod_info':
+                write_mod_info(src, dst, os.path.basename(os.path.normpath(package)))
+            else:
+                shutil.copyfile(src, dst)
             files.append((rel, os.path.getsize(dst)))
     return tmp, out, sorted(files)
+
+
+def write_mod_info(src, dst, package_id):
+    # ★12-08 사고: 창작마당 설치본은 파일이 <published_file_id>\ 바로 아래에 깔린다. 게임은 mod.mod_info 의 mod_id 가
+    # 없으면 그 폴더 이름(숫자 id)을 모드 id 로 보고, dll 이 등록한 id 와 다르면
+    # 「DLL registered mod_id '<id>' but asset path belongs to '<숫자>'」 로 모드를 안 켠다.
+    # 공식 업로더는 올릴 때 mod_id(= 폴더명)를 넣어 mod.mod_info 를 다시 쓴다 → 여기서도 똑같이 넣는다(BOM 없는 UTF-8).
+    raw = open(src, 'rb').read()
+    if raw.startswith(b'\xef\xbb\xbf'):
+        sys.exit('mod.mod_info 에 BOM — 게임 파서가 실패한다: ' + src)
+    info = json.loads(raw.decode('utf-8'))
+    have = info.get('mod_id')
+    if have is not None and have != package_id:
+        sys.exit('mod.mod_info 의 mod_id %r 가 폴더명 %r 과 다름' % (have, package_id))
+    info['mod_id'] = package_id
+    open(dst, 'wb').write(json.dumps(info, ensure_ascii=False, indent=2).encode('utf-8'))
 
 
 def main():

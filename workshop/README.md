@@ -40,6 +40,7 @@
   - 드라이런: `python -I -X utf8 _tools\ws_headless.py update <업로드 폴더> --note "<변경 메모>"`
   - 올리기: 위에 `--yes`
 - 업로더처럼 임시 사본(`mod.workshop_id`·`src\`·`target\`·`Cargo.*` 제외)을 올린다. 패키지의 dll 목록·폴더명이 지금 항목 메타데이터(`tfm2_code_files`·`package_id`)와 다르면 멈춘다 — 새 dll·이름 변경·제목/설명 변경·새 항목은 업로더로.
+- ⚠**12-08 사고(0.2.13·0.2.14 · 3849517702)**: 처음 판은 `mod.mod_info` 를 그대로 올려 구독자 PC 에서 「DLL registered mod_id 'tfm2_custom_playoffs' but asset path belongs to '3849517702'」 로 모드가 안 켜졌다. 창작마당 설치본은 파일이 `<숫자 id>\` 바로 아래에 깔리고, 게임은 `mod_id` 가 없으면 그 숫자 폴더명을 모드 id 로 본다. 공식 업로더는 올릴 때 `mod_id`(= 폴더명)를 넣어 다시 쓴다(남의 모드 설치본의 알파벳순 키 + `mod_id` 가 그 흔적). → 스테이징이 `mod_id` 를 넣도록 고침(`write_mod_info`).
 - 첫 사용: 커스텀 플레이오프 0.2.13(3849517702) — 공개 API 로 `file_size`(= 폴더 합)·`time_updated`·설명 바이트 동일 확인(`REPORT\tfm2_custom_playoffs\02_구현정보.md` v0.2.13).
 - 창작마당에 올리는 일은 공개 페이지가 바뀌므로 유저가 말할 때만.
 
