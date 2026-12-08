@@ -1001,7 +1001,9 @@ fn bracket_view(
         offset += stage.ids.len();
     }
     let no_groups = plan.cup && !matches!(plan.format, Format::Groups { .. });
-    Ok(View { competition: plan.competition, cup: plan.cup, no_groups, games, columns })
+    // ★v0.2.14 조 수 = 대회 레코드 `groups` 에 쓰는 조 수(apply 가 조마다 한 칸씩 씀 — 위 `after["groups"]`)
+    let groups = match &plan.format { Format::Groups { groups, .. } => groups.len(), _ => 0 };
+    Ok(View { competition: plan.competition, cup: plan.cup, no_groups, groups, games, columns })
 }
 
 /// 바뀐 리그 플레이오프의 최종 순위(stable 레코드로 계산 · 단위 검증용). 경기가 하나라도 안 끝났으면 None.

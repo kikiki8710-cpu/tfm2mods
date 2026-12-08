@@ -53,6 +53,9 @@ pub struct View {
     /// 게임은 이런 대회에도 단계 드롭다운에 tag 2 「그룹 스테이지」를 조건 없이 넣고, 4개 조 고정 틀을 기본 글자
     /// (`Team`·`Group {Group}`) 그대로 그린다(디스코드 제보 12-08 · RE 2026-12-08 단계드롭다운 (2)). 그래서 tag 2 에서도 이 대진표를 그린다.
     pub no_groups: bool,
+    /// ★v0.2.14 모드 조별 규칙의 조 수(조별 규칙이 아니면 0). 게임 조별 틀(`tournament_group`)은 4칸 고정이라
+    /// 조가 4개보다 적으면 남는 칸이 기본 글자(`{Group}조`·`팀`·`0`·`+0`)로 보인다 — 그 칸을 숨기는 데 쓴다(1호기 12-08 2차).
+    pub groups: usize,
     pub games: Vec<Game>,
     pub columns: Vec<Column>,
 }
@@ -336,6 +339,44 @@ pub struct Overlay {
     last_probe: String,
     /// 순위 화면을 보는 동안 프레임 수(주기적 새로 고침 요청)
     frames: u64,
+    /// ★v0.2.14 숨긴 남는 조 칸(`tournament_group.group{n}` 경로). `hidden` 과 따로 둔다 — 조가 있는 대회의 tag 2 는
+    /// 대진표를 안 그려 `clear` 가 매 프레임 돌 수 있고, 다른 화면으로 가면 tag 와 상관없이 늘 되돌려야 해서
+    /// (부모 `tournament_group` 이 꺼진 화면에선 되돌려도 안 보인다 · 4조 대회에서 칸이 사라진 채 남으면 안 됨).
+    spare: Vec<String>,
+}
+
+/// 게임 조별 틀의 조 칸 수(rank.ui `#tournament_group` 아래 `#group0`~`#group3` 고정 · 번들 rank.ui 1619·2291·2966·3640줄)
+const GROUP_SLOTS: usize = 4;
+
+/// 지금 화면에서 숨길 남는 조 칸 번호. tag 2(국제대회 조별 표) + 모드 조별 규칙 대회 + 조 수 1~3 일 때만 `조 수..4`.
+fn spare_group_slots(views: &[View], target: Option<(u8, usize)>) -> std::ops::Range<usize> {
+    let Some((2, competition)) = target else { return 0..0 };
+    match views.iter().find(|v| v.cup && !v.no_groups && v.competition == competition) {
+        Some(v) if (1..GROUP_SLOTS).contains(&v.groups) => v.groups..GROUP_SLOTS,
+        _ => 0..0,
+    }
+}
+
+/// 남는 조 칸을 숨기고, 더는 숨길 필요 없는 칸은 되돌린다(매 프레임 · 칸이 이미 숨어 있으면 아무것도 안 함).
+fn trim_groups(client: &mut StableClient<'_>, overlay: &mut Overlay, slots: std::ops::Range<usize>) {
+    let want: Vec<String> = slots.map(|n| format!("{RANK}.tournament_group.group{n}")).collect();
+    overlay.spare.retain(|path| {
+        if want.contains(path) {
+            return true;
+        }
+        if client.ui_exists(path) {
+            client.ui_set_visible(path, true);
+        }
+        false
+    });
+    for path in want {
+        if client.ui_visible(&path) == Some(true) {
+            client.ui_set_visible(&path, false);
+            if !overlay.spare.contains(&path) {
+                overlay.spare.push(path);
+            }
+        }
+    }
 }
 
 fn root() -> String {
@@ -741,12 +782,14 @@ pub fn frame(client: &mut StableClient<'_>, views: &[View], overlay: &mut Overla
     if target != overlay.last_target {
         overlay.last_target = target;
         if debug_on() { debug(&format!(
-            "target={target:?} views={:?} rank_exists={:?} rank_visible={:?} children={:?} dropdown={:?}",
-            views.iter().map(|v| (v.cup, v.no_groups, v.competition, v.games.len())).collect::<Vec<_>>(),
+            "target={target:?} views={:?} rank_exists={:?} rank_visible={:?} children={:?} group_children={:?} dropdown={:?}",
+            views.iter().map(|v| (v.cup, v.no_groups, v.groups, v.competition, v.games.len())).collect::<Vec<_>>(),
             client.ui_exists(RANK), client.ui_visible(RANK), client.ui_child_names(RANK),
+            client.ui_child_names(&format!("{RANK}.tournament_group")),
             client.ui_dropdown_selected_item(&format!("{RANK}.sub_selector.sub_dropdown")),
         )); }
     }
+    trim_groups(client, overlay, spare_group_slots(views, target));
     let view = target.and_then(|(tag, competition)| views.iter().find(|v| matches(v, tag, competition)));
     let Some(view) = view else {
         if overlay.key.is_some() || !overlay.hidden.is_empty() || client.ui_exists(&root()) {
@@ -801,7 +844,7 @@ mod tests {
             game([Some(4), Some(5)]),
         ];
         let view = View {
-            competition: 0, cup: false, no_groups: false, games,
+            competition: 0, cup: false, no_groups: false, groups: 0, games,
             columns: vec![
                 Column { title: "R1".into(), games: vec![0, 1, 2, 3], section: 0 },
                 Column { title: "R2".into(), games: vec![4, 5], section: 0 },
@@ -831,7 +874,7 @@ mod tests {
         lower.from_loser = [true, true];
         lower.sides[1].team = None;
         let view = View {
-            competition: 0, cup: true, no_groups: false,
+            competition: 0, cup: true, no_groups: false, groups: 0,
             games: vec![game([None, None]), game([None, None]), lower, game([Some(0), Some(1)])],
             columns: vec![
                 Column { title: "R1".into(), games: vec![0, 1, 2], section: 0 },
@@ -851,7 +894,7 @@ mod tests {
     /// ★v0.2.13 tag 2(그룹 스테이지)는 조 없는 국제대회 대진표만 덮는다 — 조가 있으면 게임 조별 표, 리그 대진표는 tag 1 만
     #[test]
     fn group_stage_tag_draws_only_cups_without_groups() {
-        let view = |cup, no_groups| View { competition: 7, cup, no_groups, games: vec![], columns: vec![] };
+        let view = |cup, no_groups| View { competition: 7, cup, no_groups, groups: 0, games: vec![], columns: vec![] };
         let knockout_cup = view(true, true);
         assert!(matches(&knockout_cup, 2, 7) && matches(&knockout_cup, 3, 7));
         assert!(!matches(&knockout_cup, 1, 7) && !matches(&knockout_cup, 2, 8));
@@ -861,11 +904,26 @@ mod tests {
         assert!(matches(&league, 1, 7) && !matches(&league, 2, 7) && !matches(&league, 3, 7));
     }
 
+    /// ★v0.2.14 남는 조 칸: tag 2 + 모드 조별 규칙 대회 + 조 1~3개일 때만 `조 수..4`. 4조·조 없음·다른 tag·다른 대회는 안 숨김.
+    #[test]
+    fn spare_group_slots_only_for_group_cups_with_fewer_than_four_groups() {
+        let view = |competition, cup, no_groups, groups| View { competition, cup, no_groups, groups, games: vec![], columns: vec![] };
+        let views = [view(7, true, false, 2), view(8, true, false, 4), view(9, true, true, 0), view(7, false, false, 0), view(10, true, false, 1)];
+        assert_eq!(spare_group_slots(&views, Some((2, 7))), 2..4);
+        assert_eq!(spare_group_slots(&views, Some((2, 10))), 1..4);
+        assert!(spare_group_slots(&views, Some((3, 7))).is_empty(), "녹아웃 화면은 조별 틀을 안 씀");
+        assert!(spare_group_slots(&views, Some((1, 7))).is_empty(), "같은 id 의 리그 대진표는 무관");
+        assert!(spare_group_slots(&views, Some((2, 8))).is_empty(), "4조면 남는 칸 없음");
+        assert!(spare_group_slots(&views, Some((2, 9))).is_empty(), "조 없는 대회는 v0.2.13 대진표가 덮음");
+        assert!(spare_group_slots(&views, Some((2, 11))).is_empty(), "모드 규칙 없는 대회(바닐라 4조)");
+        assert!(spare_group_slots(&views, None).is_empty());
+    }
+
     #[test]
     fn eight_match_columns_shrink_boxes_without_overlap() {
         let games: Vec<Game> = (0..8).map(|_| game([None, None])).collect();
         let view = View {
-            competition: 0, cup: false, no_groups: false, games,
+            competition: 0, cup: false, no_groups: false, groups: 0, games,
             columns: vec![Column { title: "S1".into(), games: (0..8).collect(), section: 0 }],
         };
         let l = layout(&view);
