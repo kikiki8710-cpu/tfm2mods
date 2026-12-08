@@ -1,4 +1,5 @@
-// tfm2_salary_rework — 선수 연봉 요구액을 「같은 능력 시세 + 덧셈 할증 + 현재 연봉에 묶기」로 다시 계산한다 (v0.3.0 · 게임 0.8.0b)
+// tfm2_salary_rework (Transfer & Salary Rework) — 선수 연봉·이적료·판매 호가·시장 배율을 납득 가능한 모양으로 고친다 (v0.4.0 · 게임 0.8.0b)
+//   [1] 연봉 요구액  [2] 이적 기준가  [3] 판매 호가 배수 바닥 제거  [4] 시장 배율 안전 상한  ([3][4] = 구 tfm2_transfer_fix, market_fix.rs)
 // =====================================================================================
 // 근거(정적 RE · 0.8.0b · 2026-12-09):
 //   REPORT\tfm2_salary_rework\RE\  · REPORT\tfm2_transfer_fix\RE\2026-12-09_연봉요구과다_체감불만_원인.md · …_연봉모델_납득형_재설계안.md
@@ -10,8 +11,9 @@
 //   새 요구액 = M(지금 능력) × market_scale × (1 + 할증 합)
 //     M(L)  = 게임 자신의 연봉 곡선 × 시장 배율 P (`0x1a5f460([0, market], L)`) — 게임 인플레는 그대로 쓴다
 //     할증  = 성장(1년 뒤 시세 상승분의 절반, 상한) + 실적(수상·우승, 상한) — 더하기, 합계 상한
-//   그다음 현재 연봉에 묶는다: 같은 팀 재계약 = 현재 연봉 × [renew_min, renew_max(스타면 renew_max_star)]
-//                              다른 팀 소속 영입 = 현재 연봉 × [poach_min, poach_max] · FA = 묶지 않음
+//   그다음 현재 연봉에 묶는다: 같은 팀 재계약 = 현재 연봉 × renew_min 이상(renew_max > 0 이면 그 이하)
+//                              다른 팀 소속 영입 = 현재 연봉 × poach_min 이상(poach_max > 0 이면 그 이하) · FA = 묶지 않음
+//   (v0.4.0: 상한 기본 없음 — v0.3.0 의 ×1.5/×2.0 상한이 유망주·우승자 재계약을 시세보다 깎던 문제 정정)
 //   마지막으로 게임과 같은 하한 2천만.
 //
 // 이적 기준가 B = `0x20de220(db, market, plan, athlete)` (v0.3.0~).
@@ -19,7 +21,7 @@
 //   ⟹ 어린 유망주가 미래 능력으로 값이 매겨져 지금 더 잘하는 현역보다 비싸다. 판매 호가 = e^s·B(바닐라 s≥0.95 → ×2.59).
 //   이 모드: B = 시장가(지금 능력) × (1 + 성장 할증 + 실적 할증, 상한) × 계약 잔여 배율 × fee_scale,
 //           fee_only_lower=1 이면 바닐라보다 낮을 때만 바꾼다. +∞(거래 막힘)는 그대로.
-//   e^s 협상 배수는 tfm2_transfer_fix 소관(같은 지점을 두 모드가 패치하지 않는다).
+//   e^s 협상 배수·시장 배율 P 상한은 v0.4.0 부터 이 모드의 market_fix.rs 가 맡는다(tfm2_transfer_fix 와 같이 켜면 먼저 건 쪽만 적용).
 //
 // 안전 규칙
 //   · 입구 12B(push rbp…push rbx, 위치 무관)와 곡선 함수 입구를 대조하고 다르면 아무것도 걸지 않는다(바닐라).
@@ -134,62 +136,79 @@ fn log(s: &str) {
 #[derive(Clone)]
 struct Cfg {
     enabled: bool, dry_run: bool, log_samples: u64,
+    salary_enabled: bool,
     market_scale: f64,
     growth_half: f64, growth_cap: f64, growth_per_year: [f64; 5], // 나이 ≤18 · 19-20 · 21-22 · 23-24 · 25+
     perf_enabled: bool, perf_years: i32, perf_cap: f64,
     award_points: [f64; 10], award_tournament_mult: f64, // perf::CATEGORY_NAMES 순서
     total_cap: f64, total_cap_star: f64, star_perf: f64,
-    renew_min: f64, renew_max: f64, renew_max_star: f64,
-    poach_min: f64, poach_max: f64,
+    renew_min: f64, renew_max: f64,   // renew_max 0 = 상한 없음
+    poach_min: f64, poach_max: f64,   // poach_max 0 = 상한 없음
     fee_enabled: bool, fee_only_lower: bool, fee_scale: f64,
     fee_growth_half: f64, fee_growth_cap: f64, fee_total_cap: f64, fee_total_cap_star: f64,
+    spread_fix: bool, spread_c: f64, spread_default: f64,
+    mult_clamp: bool, mult_min: f64, mult_max: f64,
 }
 impl Default for Cfg {
     fn default() -> Self {
         Cfg { enabled: true, dry_run: false, log_samples: 40,
+              salary_enabled: true,
               market_scale: 1.0,
               growth_half: 0.5, growth_cap: 0.30, growth_per_year: [60.0, 45.0, 25.0, 10.0, 0.0],
               perf_enabled: true, perf_years: 2, perf_cap: 0.80,
               award_points: [0.20, 0.05, 0.05, 0.05, 0.05, 0.15, 0.10, 0.05, 0.15, 0.25], award_tournament_mult: 1.5,
               total_cap: 0.50, total_cap_star: 1.00, star_perf: 0.30,
-              renew_min: 0.90, renew_max: 1.50, renew_max_star: 2.00,
-              poach_min: 1.10, poach_max: 2.00,
+              renew_min: 0.70, renew_max: 0.0,
+              poach_min: 1.10, poach_max: 0.0,
               fee_enabled: true, fee_only_lower: true, fee_scale: 1.0,
-              fee_growth_half: 0.5, fee_growth_cap: 0.30, fee_total_cap: 0.50, fee_total_cap_star: 1.00 }
+              fee_growth_half: 0.5, fee_growth_cap: 0.30, fee_total_cap: 0.50, fee_total_cap_star: 1.00,
+              spread_fix: true, spread_c: 0.95, spread_default: 0.23,
+              mult_clamp: true, mult_min: 0.0, mult_max: 5.0 }
     }
 }
 
 const CFG_TEMPLATE: &str = "\
-# tfm2_salary_rework 설정 (게임 0.8.0)
-# 형식: 키 = 값   (# 로 시작하는 줄은 무시. 고친 뒤 게임을 다시 켜야 적용)
+# ============================================================================
+#  Transfer & Salary Rework 설정 (tfm2_salary_rework · 게임 0.8.0)
+# ============================================================================
+#  형식: 키 = 값    # 로 시작하는 줄은 무시합니다.
+#  고친 뒤 게임을 다시 켜야 적용됩니다. 이 파일을 지우면 다음 실행 때 기본값으로 다시 만들어집니다.
 #
-# 선수가 요구하는 연봉을 이렇게 다시 계산합니다.
-#   요구 연봉 = 같은 능력의 시세 × market_scale × (1 + 성장 할증 + 실적 할증)
-#   그다음 현재 연봉에 묶습니다 (재계약 / 다른 팀 소속 영입). 무소속(FA)은 묶지 않습니다.
-#   「같은 능력의 시세」는 게임 자신의 연봉 곡선 × 시장 배율이라, 시즌이 지나며 오르는 물가는 게임 그대로입니다.
+#  이 모드는 네 부분으로 되어 있고, 각각 따로 끌 수 있습니다.
+#    [1] 선수 요구 연봉        salary_enabled
+#    [2] 이적료 기준가         fee_enabled
+#    [3] 판매 호가 배수        spread_floor_fix
+#    [4] 시장 배율 안전 상한   salary_mult_clamp
+# ============================================================================
 
-# 1 = 켬, 0 = 끔(바닐라 요구액 그대로)
+# 모드 전체 (1 = 켬, 0 = 끔 → 완전히 바닐라)
 enabled = 1
-# 1 = 계산만 하고 덮어쓰지 않음(로그로 비교만). 평소엔 0
+# 1 = 계산만 하고 게임 값은 바꾸지 않음([1][2]만 해당 · 로그로 바닐라 값과 비교할 때). 평소엔 0
 dry_run = 0
-# 로그에 남길 계산 표본 수 (0 = 표본 안 남김)
+# 로그(tfm2_salary_rework.txt)에 남길 계산 표본 수 (0 = 표본 안 남김)
 log_samples = 40
 
+# ----------------------------------------------------------------------------
+# [1] 선수 요구 연봉
+#   요구 연봉 = 같은 능력의 시세 × market_scale × (1 + 성장 할증 + 실적 할증)
+#   「같은 능력의 시세」 = 게임 자신의 연봉 곡선 × 시장 배율 → 시즌마다 오르는 물가는 게임 그대로입니다.
+# ----------------------------------------------------------------------------
+salary_enabled = 1
 # 전체 물가 배율 (1.0 = 게임 시세 그대로 · 더 비싸게 하려면 1.2 등)
 market_scale = 1.0
 
-# ── 성장 할증: 어리고 클 선수에게 「1년 뒤 시세 상승분 × growth_half」 만큼 얹는다 (상한 growth_cap)
+# 성장 할증: 어리고 클 선수에게 「1년 뒤 시세 상승분 × growth_half」 (상한 growth_cap)
 growth_half = 0.5
 growth_cap = 0.30
-# 1년 동안 오를 것으로 보는 능력합 (나이대별: 18세 이하, 19~20, 21~22, 23~24, 25세 이상)
+# 1년 동안 오를 것으로 보는 능력합 (18세 이하 / 19~20 / 21~22 / 23~24 / 25세 이상)  ※ [2] 이적료도 같이 씀
 growth_le18 = 60
 growth_19_20 = 45
 growth_21_22 = 25
 growth_23_24 = 10
 growth_ge25 = 0
 
-# ── 실적 할증: 최근 perf_years 시즌(올해 포함)의 개인 수상 점수 합 (상한 perf_cap)
-#    ※ 게임이 팀 우승을 선수 기록에 남기지 않아, 우승 팀의 수상자(결승 MVP 등)를 통해서만 반영됩니다.
+# 실적 할증: 최근 perf_years 시즌(올해 포함)의 개인 수상 점수 합 (상한 perf_cap)  ※ [2] 이적료도 같이 씀
+#   게임이 팀 우승을 선수 기록에 남기지 않아, 우승은 그 대회 수상(결승 MVP 등)으로 반영됩니다.
 perf_enabled = 1
 perf_years = 2
 perf_cap = 0.80
@@ -207,37 +226,57 @@ award_finals_mvp = 0.25
 # 국제대회 수상은 위 점수에 이 배수를 곱합니다
 award_tournament_mult = 1.5
 
-# ── 할증 합계 상한 (실적 할증이 star_perf 이상이면 스타 상한)
+# 할증 합계 상한 (실적 할증이 star_perf 이상이면 「스타」 상한)
 total_cap = 0.50
 total_cap_star = 1.00
 star_perf = 0.30
 
-# ── 현재 연봉에 묶기 (배수)
-# 같은 팀 재계약: 현재 연봉의 renew_min ~ renew_max 배 (스타면 renew_max_star 배까지)
-renew_min = 0.90
-renew_max = 1.50
-renew_max_star = 2.00
-# 다른 팀 소속 선수 영입: 현재 연봉의 poach_min ~ poach_max 배
+# 현재 연봉과의 관계 (배수)
+#   같은 팀 재계약: 현재 연봉의 renew_min 배 아래로는 요구하지 않습니다(하락한 선수도 한 번에 너무 깎이지 않게).
+#   다른 팀 소속 선수 영입: 현재 연봉의 poach_min 배 이상을 요구합니다(옮기려면 올려 줘야 함).
+#   renew_max / poach_max = 현재 연봉 대비 상한 (0 = 상한 없음 · 시세 + 할증 그대로)
+#   무소속(FA)은 현재 연봉과 상관없이 시세 + 할증입니다.
+renew_min = 0.70
+renew_max = 0
 poach_min = 1.10
-poach_max = 2.00
+poach_max = 0
 
-# ── 이적료 기준가 ──────────────────────────────────────────────
-# 게임은 이적료의 기준가를 「앞으로 최대 6년 동안의 예상 능력 평균」으로 매깁니다.
-# 그래서 어린 유망주가 지금 더 잘하는 현역보다 비싸게 나옵니다.
-# 이 모드는 기준가를 「지금 능력의 시장가 × (1 + 성장 할증 + 실적 할증)」 × 남은 계약 배율로 다시 계산합니다.
-# (판매 구단 호가·판매 하한·AI 팀 계획(트레이드·임대 판단)이 이 기준가를 씁니다.)
-# 호가에 곱해지는 협상 배수(바닐라는 늘 약 2.6배)는 tfm2_transfer_fix 가 고칩니다 — 같이 켜는 것을 권합니다.
+# ----------------------------------------------------------------------------
+# [2] 이적료 기준가
+#   게임은 이적료 기준가를 「앞으로 최대 6년 동안의 예상 능력 평균」으로 매겨, 어린 유망주가
+#   지금 더 잘하는 현역보다 비싸게 나옵니다. 이 모드는 「지금 능력의 시장가 × (1 + 성장 할증 + 실적 할증)」
+#   × 남은 계약 배율로 다시 계산합니다. 판매 구단 호가·판매 하한·AI 의 트레이드·임대 판단이 이 값을 씁니다.
+# ----------------------------------------------------------------------------
 fee_enabled = 1
-# 1 = 바닐라보다 낮아질 때만 바꿈(올리지 않음). 0 = 새 계산값으로 항상 바꿈
+# 1 = 바닐라보다 낮아질 때만 바꿈(올리지 않음) · 0 = 새 계산값으로 항상 바꿈
 fee_only_lower = 1
 # 이적료 전체 배율
 fee_scale = 1.0
-# 성장 할증: 1년 뒤 시장가 상승분 × fee_growth_half (상한 fee_growth_cap). 연간 성장 가정은 위 growth_* 를 같이 씁니다
 fee_growth_half = 0.5
 fee_growth_cap = 0.30
-# 할증 합계 상한 (실적 할증이 star_perf 이상이면 스타 상한) · 실적 할증은 위 수상 점수를 같이 씁니다
 fee_total_cap = 0.50
 fee_total_cap_star = 1.00
+
+# ----------------------------------------------------------------------------
+# [3] 판매 호가 배수 (구 tfm2_transfer_fix ①)
+#   바닐라: AI 가 선수를 팔 때 늘 기준가의 2.59배 이상을 부릅니다(식의 바닥값 때문).
+#   켜면: 시장 상황에 따라 약 1.25배부터 움직입니다. 같은 값이 판매 하한과 트레이드·임대 판단에도 쓰입니다.
+# ----------------------------------------------------------------------------
+spread_floor_fix = 1
+# 호가 폭 기준값 c (바닐라 0.95). 배수 범위 = e^(0.238c) ~ e^(2c)
+spread_c = 0.95
+# 비교할 시장 표본이 없을 때의 호가 폭 (바닐라 0.95 = 2.59배 · 0.23 = 1.26배)
+spread_default = 0.23
+
+# ----------------------------------------------------------------------------
+# [4] 시장 배율 안전 상한 (구 tfm2_transfer_fix ②)
+#   바닐라: 연봉·이적료 시장 배율이 해마다 상한 없이 누적돼 시즌이 쌓이면 크게 치솟을 수 있습니다.
+#   기본 상한 5.0 = 평소엔 거의 걸리지 않고 폭주할 때만 자릅니다. 너무 오른다 싶으면 3.0 → 2.0 으로 낮추세요.
+# ----------------------------------------------------------------------------
+salary_mult_clamp = 1
+salary_mult_max = 5.0
+# 하한 (0 = 없음 · 낮은 연봉이 너무 떨어질 때만 0.05 ~ 1 사이 값, 예: 0.8)
+salary_mult_min = 0
 ";
 
 fn load_config() -> (Cfg, Vec<String>) {
@@ -285,11 +324,20 @@ fn load_config() -> (Cfg, Vec<String>) {
             "total_cap" => num!(c.total_cap, 0.0, 5.0),
             "total_cap_star" => num!(c.total_cap_star, 0.0, 5.0),
             "star_perf" => num!(c.star_perf, 0.0, 5.0),
-            "renew_min" => num!(c.renew_min, 0.1, 10.0),
-            "renew_max" => num!(c.renew_max, 0.1, 10.0),
-            "renew_max_star" => num!(c.renew_max_star, 0.1, 10.0),
-            "poach_min" => num!(c.poach_min, 0.1, 10.0),
-            "poach_max" => num!(c.poach_max, 0.1, 10.0),
+            "salary_enabled" => c.salary_enabled = b(v),
+            "renew_min" => num!(c.renew_min, 0.0, 10.0),
+            "renew_max" => num!(c.renew_max, 0.0, 10.0),
+            "renew_max_star" => {}   // v0.4.0 삭제(상한 없음이 기본) — 옛 cfg 줄은 조용히 넘긴다
+            "poach_min" => num!(c.poach_min, 0.0, 10.0),
+            "poach_max" => num!(c.poach_max, 0.0, 10.0),
+            "spread_floor_fix" => c.spread_fix = b(v),
+            "spread_c" => num!(c.spread_c, 0.05, 3.0),
+            "spread_default" => num!(c.spread_default, 0.01, 3.0),
+            "salary_mult_clamp" => c.mult_clamp = b(v),
+            "salary_mult_max" => num!(c.mult_max, 1.0, 100.0),
+            "salary_mult_min" => match fr(v, 0.0, 1.0) {
+                Some(x) if x == 0.0 || x >= 0.05 => c.mult_min = x,
+                _ => notes.push(bad(k, v, 0.05, 1.0)) },
             "fee_enabled" => c.fee_enabled = b(v),
             "fee_only_lower" => c.fee_only_lower = b(v),
             "fee_scale" => num!(c.fee_scale, 0.05, 10.0),
@@ -300,9 +348,8 @@ fn load_config() -> (Cfg, Vec<String>) {
             _ => notes.push(format!("모르는 키 무시: {}", k)),
         }
     }
-    if c.renew_max < c.renew_min { notes.push("renew_max < renew_min → renew_max = renew_min".into()); c.renew_max = c.renew_min; }
-    if c.renew_max_star < c.renew_max { c.renew_max_star = c.renew_max; }
-    if c.poach_max < c.poach_min { notes.push("poach_max < poach_min → poach_max = poach_min".into()); c.poach_max = c.poach_min; }
+    if c.renew_max > 0.0 && c.renew_max < c.renew_min { notes.push("renew_max < renew_min → renew_max = renew_min".into()); c.renew_max = c.renew_min; }
+    if c.poach_max > 0.0 && c.poach_max < c.poach_min { notes.push("poach_max < poach_min → poach_max = poach_min".into()); c.poach_max = c.poach_min; }
     if c.total_cap_star < c.total_cap { c.total_cap_star = c.total_cap; }
     if c.fee_total_cap_star < c.fee_total_cap { c.fee_total_cap_star = c.fee_total_cap; }
     (c, notes)
@@ -310,6 +357,9 @@ fn load_config() -> (Cfg, Vec<String>) {
 
 // ───────────────────────────── 실적 (수상·우승) ─────────────────────────────
 mod perf;
+
+// ───────────────────────────── 시장 보정 (구 tfm2_transfer_fix) ─────────────────────────────
+mod market_fix;
 
 // ───────────────────────────── 계산 ─────────────────────────────
 
@@ -372,11 +422,12 @@ unsafe fn compute(c: &Cfg, out: usize, db: usize, market: usize, ath: usize, tea
         if cur >= FLOOR {
             if cteam == tid {
                 kind = "renew";
-                let hi = if star { c.renew_max_star } else { c.renew_max };
-                new = new.max(cur * c.renew_min).min(cur * hi);
+                new = new.max(cur * c.renew_min);
+                if c.renew_max > 0.0 { new = new.min(cur * c.renew_max); }
             } else {
                 kind = "poach";
-                new = new.max(cur * c.poach_min).min(cur * c.poach_max);
+                new = new.max(cur * c.poach_min);
+                if c.poach_max > 0.0 { new = new.min(cur * c.poach_max); }
             }
         } else { kind = if cteam == tid { "renew0" } else { "poach0" }; }
     }
@@ -601,10 +652,12 @@ fn init(host: &StableHost) -> StableMod {
     let (cfg, notes) = load_config();
     log(&format!("\n[{}ms] === {} INIT (게임 {}) ===\n", now_ms(), MOD_ID, GAME_VER));
     for n in &notes { log(&format!("[cfg] {}\n", n)); }
-    log(&format!("[cfg] 켬={} dry_run={} 물가배율={} | 성장 ×{} 상한 {} 연간능력 {:?} | 실적 {} 최근{}시즌 상한 {} 수상점수 {:?} 국제×{} | 합계상한 {} (스타 {} · 실적≥{}) | 재계약 ×{}~{} (스타 {}) | 영입 ×{}~{}\n",
+    log(&format!("[cfg] 켬={} dry_run={} 물가배율={} | 성장 ×{} 상한 {} 연간능력 {:?} | 실적 {} 최근{}시즌 상한 {} 수상점수 {:?} 국제×{} | 합계상한 {} (스타 {} · 실적≥{}) | 재계약 ×{}~{} {} | 영입 ×{}~{}\n",
         cfg.enabled, cfg.dry_run, cfg.market_scale, cfg.growth_half, cfg.growth_cap, cfg.growth_per_year,
         cfg.perf_enabled, cfg.perf_years, cfg.perf_cap, cfg.award_points, cfg.award_tournament_mult, cfg.total_cap, cfg.total_cap_star, cfg.star_perf,
-        cfg.renew_min, cfg.renew_max, cfg.renew_max_star, cfg.poach_min, cfg.poach_max));
+        cfg.renew_min, cfg.renew_max, "(0=상한없음)", cfg.poach_min, cfg.poach_max));
+    log(&format!("[cfg] 연봉 켬={} | 호가 바닥 제거={} c={} 표본없음={} | 시장 배율 상한={} [{}, {}]\n",
+        cfg.salary_enabled, cfg.spread_fix, cfg.spread_c, cfg.spread_default, cfg.mult_clamp, cfg.mult_min, cfg.mult_max));
     log(&format!("[perf] {}\n", perf::describe()));
     if !cfg.enabled {
         log("[selfcheck] 꺼짐(enabled=0) — 아무것도 걸지 않음\n");
@@ -613,11 +666,19 @@ fn init(host: &StableHost) -> StableMod {
     log(&format!("[cfg] 이적 기준가: 켬={} 내릴때만={} 배율={} | 성장 ×{} 상한 {} | 합계상한 {} (스타 {})\n",
         cfg.fee_enabled, cfg.fee_only_lower, cfg.fee_scale, cfg.fee_growth_half, cfg.fee_growth_cap, cfg.fee_total_cap, cfg.fee_total_cap_star));
     let fee_on = cfg.fee_enabled;
+    let salary_on = cfg.salary_enabled;
+    let mc = market_fix::MarketCfg {
+        spread_fix: cfg.spread_fix, spread_c: cfg.spread_c, spread_default: cfg.spread_default,
+        mult_clamp: cfg.mult_clamp, mult_min: cfg.mult_min, mult_max: cfg.mult_max,
+    };
     let _ = CFG.set(cfg);
     let base = unsafe { GetModuleHandleW(core::ptr::null()) };
-    let r = if base == 0 { Err("exe base 없음".to_string()) } else { unsafe { install(base) } };
+    let r = if !salary_on { Err("꺼짐(salary_enabled=0)".to_string()) }
+            else if base == 0 { Err("exe base 없음".to_string()) }
+            else { unsafe { install(base) } };
     match &r {
         Ok(m) => log(&format!("[selfcheck] 연봉 PASS — {}\n", m)),
+        Err(e) if !salary_on => log(&format!("[selfcheck] 연봉 걸지 않음 — {}\n", e)),
         Err(e) => {
             log(&format!("[selfcheck] 연봉 FAIL — {} · 게임 버전이 {} 가 아니면 재핀 필요 · 바닐라 동작\n", e, GAME_VER));
             host.log(LogLevel::Warn, "tfm2_salary_rework: salary hook not installed");
@@ -633,9 +694,14 @@ fn init(host: &StableHost) -> StableMod {
             if fee_on { host.log(LogLevel::Warn, "tfm2_salary_rework: transfer value hook not installed"); }
         }
     }
-    if r.is_ok() || rf.is_ok() {
+    let (m_ok, m_total) = if base == 0 { (0, 0) } else { unsafe { market_fix::install(base, &mc) } };
+    if m_total > 0 {
+        log(&format!("[selfcheck] 시장 {} — {}/{} 지점\n", if m_ok == m_total { "PASS" } else { "부분" }, m_ok, m_total));
+        if m_ok < m_total { host.log(LogLevel::Warn, "tfm2_salary_rework: some market patches skipped (see log)"); }
+    }
+    if r.is_ok() || rf.is_ok() || m_ok > 0 {
         std::thread::spawn(|| {
-            let (mut last, mut flast) = (u64::MAX, u64::MAX);
+            let (mut last, mut flast, mut mlast) = (u64::MAX, u64::MAX, u64::MAX);
             loop {
                 std::thread::sleep(std::time::Duration::from_secs(60));
                 let calls = N_CALL.load(Ordering::Relaxed);
@@ -654,6 +720,9 @@ fn init(host: &StableHost) -> StableMod {
                     log(&format!("[{}ms] 이적 기준가 호출={} 재계산={} 내림={} | 바닐라 대비 평균 ×{:.2}\n",
                         now_ms(), fc, fs, F_DOWN.load(Ordering::Relaxed),
                         F_SUM_MILLI.load(Ordering::Relaxed) as f64 / 1000.0 / fs.max(1) as f64));
+                }
+                if let Some(s) = unsafe { market_fix::stats_line(&mut mlast) } {
+                    log(&format!("[{}ms] {}\n", now_ms(), s));
                 }
             }
         });
