@@ -43,6 +43,8 @@
 !/tfm2_champion_exclude/
 # 2026-11-01 0.7.0 이적·연봉 산식 오류 수정 모드(신설)
 !/tfm2_transfer_fix/
+# 2026-12-09 0.8.0b 연봉 요구액 재설계 모드(신설 · transfer_fix 와 별개)
+!/tfm2_salary_rework/
 !/tfm2_html_overlay/
 !/tfm2_html_overlay_stable/
 !/legacy_save_patcher_stable/

@@ -1,0 +1,459 @@
+// tfm2_salary_rework — 선수 연봉 요구액을 「같은 능력 시세 + 덧셈 할증 + 현재 연봉에 묶기」로 다시 계산한다 (v0.1.0 · 게임 0.8.0b)
+// =====================================================================================
+// 근거(정적 RE · 0.8.0b · 2026-12-09):
+//   REPORT\tfm2_salary_rework\RE\  · REPORT\tfm2_transfer_fix\RE\2026-12-09_연봉요구과다_체감불만_원인.md · …_연봉모델_납득형_재설계안.md
+//
+// 바닐라 요구액 = `0x20d9830(out, db, market, athlete, team, status, years)` 의 out+0x38 (연간 원).
+//   곡선(능력) × 시장 배율 P × 투영 × 동료 끌어올림 b × 나이 항 4^(…) × 지위 × … 를 「곱」으로 쌓는다.
+//   ⟹ 각 항은 그럴듯해도 곱하면 루키가 현역의 몇 배를 부른다.
+// 이 모드: 원본을 그대로 부른 뒤 out+0x38 만 다시 계산해 덮는다(다른 출력 칸·호출자 로직은 그대로).
+//   새 요구액 = M(지금 능력) × market_scale × (1 + 할증 합)
+//     M(L)  = 게임 자신의 연봉 곡선 × 시장 배율 P (`0x1a5f460([0, market], L)`) — 게임 인플레는 그대로 쓴다
+//     할증  = 성장(1년 뒤 시세 상승분의 절반, 상한) + 실적(수상·우승, 상한) — 더하기, 합계 상한
+//   그다음 현재 연봉에 묶는다: 같은 팀 재계약 = 현재 연봉 × [renew_min, renew_max(스타면 renew_max_star)]
+//                              다른 팀 소속 영입 = 현재 연봉 × [poach_min, poach_max] · FA = 묶지 않음
+//   마지막으로 게임과 같은 하한 2천만.
+//
+// 안전 규칙
+//   · 입구 12B(push rbp…push rbx, 위치 무관)와 곡선 함수 입구를 대조하고 다르면 아무것도 걸지 않는다(바닐라).
+//   · 입구가 이미 외부 훅(48 b8 <tgt> ff e0)이면 그 대상으로 체인한다.
+//   · detour 본문은 catch_unwind. 선수·팀 포인터는 원본이 방금 읽은 것이지만 범위 검사 후 읽는다.
+// =====================================================================================
+
+use mod_api_stable::{declare_stable_mod, LogLevel, StableHost, StableMod};
+use std::fs;
+use std::io::Write;
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::OnceLock;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+const MOD_ID: &str = "tfm2_salary_rework";
+const CFG_NAME: &str = "tfm2_salary_rework.cfg";
+const LOG_NAME: &str = "tfm2_salary_rework.txt";
+const GAME_VER: &str = "0.8.0b";
+
+// ── 게임 지점 (0.8.0b) ──
+const RVA_DEMAND: usize = 0x20d9830;   // 선수 연간 요구액 (roster_index.rs:251) · out+0x38
+const ORIG_DEMAND: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
+const RVA_CURVE: usize = 0x1a5f460;    // 연봉 곡선 × P : (a1=&[0, market], a2=능력합) → f64 연간 원
+const ORIG_CURVE: [u8; 7] = [0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x50];
+const OUT_DEMAND: usize = 0x38;
+
+// ── 구조체 오프셋 (0.8.0b · 근거 = REPORT\tfm2_salary_rework\02_구현정보.md) ──
+const ATH_STATS: usize = 0xa8;         // u64 × 8 능력치
+const ATH_CONTRACT_TAG: usize = 0x548; // i64, −1 = 무계약(FA)
+const ATH_CONTRACT_TEAM: usize = 0x590;// u64 계약 팀 id
+const ATH_WEEKLY: usize = 0x598;       // f64 계약 주급
+const ATH_ID: usize = 0x700;           // u64 선수 id (로그용 · 추정)
+const ATH_AGE: usize = 0x760;          // u64 나이
+const TEAM_ID: usize = 0x5c8;          // u64 팀 id
+const DB_TODAY: usize = 105144;        // i32 오늘 (연도 = >>13)
+const FLOOR: f64 = 20_000_000.0;
+
+static TRAMP: AtomicUsize = AtomicUsize::new(0);
+static CURVE: AtomicUsize = AtomicUsize::new(0);
+static N_CALL: AtomicU64 = AtomicU64::new(0);
+static N_SET: AtomicU64 = AtomicU64::new(0);
+static N_SKIP: AtomicU64 = AtomicU64::new(0);
+static N_UP: AtomicU64 = AtomicU64::new(0);
+static N_DOWN: AtomicU64 = AtomicU64::new(0);
+static SUM_RATIO_MILLI: AtomicU64 = AtomicU64::new(0);
+static CFG: OnceLock<Cfg> = OnceLock::new();
+
+type BOOL = i32; type DWORD = u32; type HMODULE = usize;
+#[link(name = "kernel32")]
+extern "system" {
+    fn GetModuleHandleW(name: *const u16) -> usize;
+    fn GetModuleHandleExW(flags: u32, addr: *const u16, h: *mut HMODULE) -> BOOL;
+    fn GetModuleFileNameW(h: HMODULE, buf: *mut u16, sz: DWORD) -> DWORD;
+    fn VirtualProtect(addr: usize, size: usize, new_protect: u32, old: *mut u32) -> BOOL;
+    fn VirtualQuery(addr: *const core::ffi::c_void, buf: *mut MemBasicInfo, len: usize) -> usize;
+    fn VirtualAlloc(addr: usize, size: usize, alloc_type: u32, protect: u32) -> usize;
+    fn FlushInstructionCache(proc: usize, addr: usize, sz: usize) -> BOOL;
+    fn GetCurrentProcess() -> usize;
+}
+#[repr(C)] #[derive(Default)]
+struct MemBasicInfo { base: usize, alloc_base: usize, alloc_protect: u32, _p0: u32,
+    region_size: usize, state: u32, protect: u32, typ: u32, _p1: u32 }
+
+#[inline] fn ptr_ok(a: usize) -> bool { a >= 0x10000 && a < (1usize << 48) }
+unsafe fn readable(addr: usize, len: usize) -> bool {
+    if !ptr_ok(addr) || len == 0 { return false; }
+    let mut mbi = MemBasicInfo::default();
+    if VirtualQuery(addr as *const _, &mut mbi, core::mem::size_of::<MemBasicInfo>()) == 0 { return false; }
+    const COMMIT: u32 = 0x1000; const RD: u32 = 0x02|0x04|0x20|0x40; const GUARD: u32 = 0x01|0x100;
+    if mbi.state != COMMIT || mbi.protect & GUARD != 0 || mbi.protect & RD == 0 { return false; }
+    addr + len <= mbi.base + mbi.region_size
+}
+#[inline] unsafe fn rd_u64(a: usize) -> u64 { core::ptr::read_unaligned(a as *const u64) }
+#[inline] unsafe fn rd_f64(a: usize) -> f64 { core::ptr::read_unaligned(a as *const f64) }
+
+fn now_ms() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
+fn dir() -> Option<PathBuf> { unsafe {
+    let mut h: HMODULE = 0;
+    if GetModuleHandleExW(0x4|0x2, dir as *const () as *const u16, &mut h) == 0 || h == 0 { return None; }
+    let mut b = [0u16; 4096];
+    let n = GetModuleFileNameW(h, b.as_mut_ptr(), b.len() as DWORD);
+    if n == 0 { return None; }
+    let mut p = PathBuf::from(String::from_utf16_lossy(&b[..n as usize])); p.pop(); Some(p)
+}}
+fn log(s: &str) {
+    if let Some(mut p) = dir() {
+        p.push(LOG_NAME);
+        if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(&p) {
+            let _ = write!(f, "{}", s); let _ = f.flush();
+        }
+    }
+}
+
+// ───────────────────────────── 설정 ─────────────────────────────
+
+#[derive(Clone)]
+struct Cfg {
+    enabled: bool, dry_run: bool, log_samples: u64,
+    market_scale: f64,
+    growth_half: f64, growth_cap: f64, growth_per_year: [f64; 5], // 나이 ≤18 · 19-20 · 21-22 · 23-24 · 25+
+    perf_enabled: bool, perf_years: i32, perf_cap: f64,
+    total_cap: f64, total_cap_star: f64, star_perf: f64,
+    renew_min: f64, renew_max: f64, renew_max_star: f64,
+    poach_min: f64, poach_max: f64,
+}
+impl Default for Cfg {
+    fn default() -> Self {
+        Cfg { enabled: true, dry_run: false, log_samples: 40,
+              market_scale: 1.0,
+              growth_half: 0.5, growth_cap: 0.30, growth_per_year: [60.0, 45.0, 25.0, 10.0, 0.0],
+              perf_enabled: true, perf_years: 2, perf_cap: 0.80,
+              total_cap: 0.50, total_cap_star: 1.00, star_perf: 0.30,
+              renew_min: 0.90, renew_max: 1.50, renew_max_star: 2.00,
+              poach_min: 1.10, poach_max: 2.00 }
+    }
+}
+
+const CFG_TEMPLATE: &str = "\
+# tfm2_salary_rework 설정 (게임 0.8.0)
+# 형식: 키 = 값   (# 로 시작하는 줄은 무시. 고친 뒤 게임을 다시 켜야 적용)
+#
+# 선수가 요구하는 연봉을 이렇게 다시 계산합니다.
+#   요구 연봉 = 같은 능력의 시세 × market_scale × (1 + 성장 할증 + 실적 할증)
+#   그다음 현재 연봉에 묶습니다 (재계약 / 다른 팀 소속 영입). 무소속(FA)은 묶지 않습니다.
+#   「같은 능력의 시세」는 게임 자신의 연봉 곡선 × 시장 배율이라, 시즌이 지나며 오르는 물가는 게임 그대로입니다.
+
+# 1 = 켬, 0 = 끔(바닐라 요구액 그대로)
+enabled = 1
+# 1 = 계산만 하고 덮어쓰지 않음(로그로 비교만). 평소엔 0
+dry_run = 0
+# 로그에 남길 계산 표본 수 (0 = 표본 안 남김)
+log_samples = 40
+
+# 전체 물가 배율 (1.0 = 게임 시세 그대로 · 더 비싸게 하려면 1.2 등)
+market_scale = 1.0
+
+# ── 성장 할증: 어리고 클 선수에게 「1년 뒤 시세 상승분 × growth_half」 만큼 얹는다 (상한 growth_cap)
+growth_half = 0.5
+growth_cap = 0.30
+# 1년 동안 오를 것으로 보는 능력합 (나이대별: 18세 이하, 19~20, 21~22, 23~24, 25세 이상)
+growth_le18 = 60
+growth_19_20 = 45
+growth_21_22 = 25
+growth_23_24 = 10
+growth_ge25 = 0
+
+# ── 실적 할증: 최근 perf_years 시즌의 우승·수상 (상한 perf_cap)
+perf_enabled = 1
+perf_years = 2
+perf_cap = 0.80
+
+# ── 할증 합계 상한 (실적 할증이 star_perf 이상이면 스타 상한)
+total_cap = 0.50
+total_cap_star = 1.00
+star_perf = 0.30
+
+# ── 현재 연봉에 묶기 (배수)
+# 같은 팀 재계약: 현재 연봉의 renew_min ~ renew_max 배 (스타면 renew_max_star 배까지)
+renew_min = 0.90
+renew_max = 1.50
+renew_max_star = 2.00
+# 다른 팀 소속 선수 영입: 현재 연봉의 poach_min ~ poach_max 배
+poach_min = 1.10
+poach_max = 2.00
+";
+
+fn load_config() -> (Cfg, Vec<String>) {
+    let mut c = Cfg::default();
+    let mut notes = Vec::new();
+    let path = match dir() { Some(mut p) => { p.push(CFG_NAME); p }, None => {
+        notes.push("cfg 경로 확인 실패 → 기본값".into()); return (c, notes); } };
+    if !path.exists() {
+        let _ = fs::write(&path, CFG_TEMPLATE);   // BOM 없는 UTF-8
+        notes.push(format!("{} 없음 → 기본값으로 생성", CFG_NAME));
+        return (c, notes);
+    }
+    let text = match fs::read_to_string(&path) { Ok(t) => t, Err(e) => {
+        notes.push(format!("cfg 읽기 실패({}) → 기본값", e)); return (c, notes); } };
+    for raw in text.trim_start_matches('\u{feff}').lines() {
+        let l = raw.trim();
+        if l.is_empty() || l.starts_with('#') || l.starts_with("//") { continue; }
+        let Some((k, v)) = l.split_once('=') else { notes.push(format!("무시(= 없음): {}", l)); continue; };
+        let (k, v) = (k.trim(), v.trim());
+        let b = |v: &str| matches!(v, "1" | "true" | "on" | "yes");
+        let fr = |v: &str, lo: f64, hi: f64| v.parse::<f64>().ok().filter(|x| x.is_finite() && *x >= lo && *x <= hi);
+        let bad = |k: &str, v: &str, lo: f64, hi: f64| format!("{}={} 범위({}~{}) 밖 → 기본값", k, v, lo, hi);
+        macro_rules! num { ($field:expr, $lo:expr, $hi:expr) => {
+            match fr(v, $lo, $hi) { Some(x) => $field = x, None => notes.push(bad(k, v, $lo, $hi)) } } }
+        match k {
+            "enabled" => c.enabled = b(v),
+            "dry_run" => c.dry_run = b(v),
+            "log_samples" => match v.parse::<u64>() { Ok(x) if x <= 100_000 => c.log_samples = x, _ => notes.push(bad(k, v, 0.0, 100000.0)) },
+            "market_scale" => num!(c.market_scale, 0.1, 10.0),
+            "growth_half" => num!(c.growth_half, 0.0, 2.0),
+            "growth_cap" => num!(c.growth_cap, 0.0, 3.0),
+            "growth_le18" => num!(c.growth_per_year[0], 0.0, 400.0),
+            "growth_19_20" => num!(c.growth_per_year[1], 0.0, 400.0),
+            "growth_21_22" => num!(c.growth_per_year[2], 0.0, 400.0),
+            "growth_23_24" => num!(c.growth_per_year[3], 0.0, 400.0),
+            "growth_ge25" => num!(c.growth_per_year[4], 0.0, 400.0),
+            "perf_enabled" => c.perf_enabled = b(v),
+            "perf_years" => match v.parse::<i32>() { Ok(x) if (1..=20).contains(&x) => c.perf_years = x, _ => notes.push(bad(k, v, 1.0, 20.0)) },
+            "perf_cap" => num!(c.perf_cap, 0.0, 5.0),
+            "total_cap" => num!(c.total_cap, 0.0, 5.0),
+            "total_cap_star" => num!(c.total_cap_star, 0.0, 5.0),
+            "star_perf" => num!(c.star_perf, 0.0, 5.0),
+            "renew_min" => num!(c.renew_min, 0.1, 10.0),
+            "renew_max" => num!(c.renew_max, 0.1, 10.0),
+            "renew_max_star" => num!(c.renew_max_star, 0.1, 10.0),
+            "poach_min" => num!(c.poach_min, 0.1, 10.0),
+            "poach_max" => num!(c.poach_max, 0.1, 10.0),
+            _ => notes.push(format!("모르는 키 무시: {}", k)),
+        }
+    }
+    if c.renew_max < c.renew_min { notes.push("renew_max < renew_min → renew_max = renew_min".into()); c.renew_max = c.renew_min; }
+    if c.renew_max_star < c.renew_max { c.renew_max_star = c.renew_max; }
+    if c.poach_max < c.poach_min { notes.push("poach_max < poach_min → poach_max = poach_min".into()); c.poach_max = c.poach_min; }
+    if c.total_cap_star < c.total_cap { c.total_cap_star = c.total_cap; }
+    (c, notes)
+}
+
+// ───────────────────────────── 실적 (수상·우승) ─────────────────────────────
+mod perf;
+
+// ───────────────────────────── 계산 ─────────────────────────────
+
+type DemandFn = unsafe extern "win64" fn(usize, usize, usize, usize, usize, usize, usize) -> usize;
+type CurveFn = unsafe extern "win64" fn(*const u64, u64) -> f64;
+
+#[inline] unsafe fn curve(market: usize, level: f64) -> f64 {
+    let f = CURVE.load(Ordering::Relaxed);
+    if f == 0 { return f64::NAN; }
+    let cf: CurveFn = core::mem::transmute(f);
+    let arg = [0u64, market as u64];
+    cf(arg.as_ptr(), level.max(0.0).round() as u64)
+}
+
+fn growth_per_year(c: &Cfg, age: u64) -> f64 {
+    let i = match age { 0..=18 => 0, 19..=20 => 1, 21..=22 => 2, 23..=24 => 3, _ => 4 };
+    c.growth_per_year[i]
+}
+
+struct Calc { orig: f64, new: f64, level: f64, age: u64, base: f64, growth: f64, perf: f64, cur: f64, kind: &'static str }
+
+unsafe fn compute(c: &Cfg, out: usize, db: usize, market: usize, ath: usize, team: usize) -> Option<Calc> {
+    if !ptr_ok(out) || !ptr_ok(ath) || !ptr_ok(market) { return None; }
+    let orig = rd_f64(out + OUT_DEMAND);
+    if !orig.is_finite() || orig <= 0.0 { return None; }
+    // 능력합
+    let mut level = 0.0;
+    for i in 0..8 {
+        let v = rd_u64(ath + ATH_STATS + 8 * i);
+        if v > 1000 { return None; }   // 오프셋 어긋남 방어
+        level += v as f64;
+    }
+    let age = rd_u64(ath + ATH_AGE);
+    if age > 80 { return None; }
+    // 시세 M(L) = 게임 곡선 × P
+    let base = curve(market, level);
+    if !base.is_finite() || base <= 0.0 { return None; }
+    // 성장 할증 = (1년 뒤 시세 / 지금 시세 − 1) × growth_half, 상한
+    let g = growth_per_year(c, age);
+    let growth = if g > 0.0 {
+        let nxt = curve(market, level + g);
+        if nxt.is_finite() && nxt > base { ((nxt / base - 1.0) * c.growth_half).min(c.growth_cap) } else { 0.0 }
+    } else { 0.0 };
+    // 실적 할증
+    let year = if ptr_ok(db) { (core::ptr::read_unaligned((db + DB_TODAY) as *const i32) >> 13) as i32 } else { 0 };
+    let perf = if c.perf_enabled { perf::premium(db, ath, year, c.perf_years).min(c.perf_cap) } else { 0.0 };
+    let star = perf >= c.star_perf && perf > 0.0;
+    let cap = if star { c.total_cap_star } else { c.total_cap };
+    let prem = (growth + perf).min(cap);
+    let mut new = base * c.market_scale * (1.0 + prem);
+    // 현재 연봉에 묶기
+    let tag = rd_u64(ath + ATH_CONTRACT_TAG) as i64;
+    let mut cur = 0.0;
+    let mut kind = "fa";
+    if tag != -1 {
+        let w = rd_f64(ath + ATH_WEEKLY);
+        if w.is_finite() && w > 0.0 { cur = w * 52.0; }
+        let cteam = rd_u64(ath + ATH_CONTRACT_TEAM);
+        let tid = if ptr_ok(team) { rd_u64(team + TEAM_ID) } else { u64::MAX };
+        if cur >= FLOOR {
+            if cteam == tid {
+                kind = "renew";
+                let hi = if star { c.renew_max_star } else { c.renew_max };
+                new = new.max(cur * c.renew_min).min(cur * hi);
+            } else {
+                kind = "poach";
+                new = new.max(cur * c.poach_min).min(cur * c.poach_max);
+            }
+        } else { kind = if cteam == tid { "renew0" } else { "poach0" }; }
+    }
+    let new = new.max(FLOOR);
+    if !new.is_finite() { return None; }
+    Some(Calc { orig, new, level, age, base, growth, perf, cur, kind })
+}
+
+unsafe extern "win64" fn detour(out: usize, db: usize, market: usize, ath: usize, team: usize, st: usize, yrs: usize) -> usize {
+    let tr: DemandFn = core::mem::transmute(TRAMP.load(Ordering::Relaxed));
+    let r = tr(out, db, market, ath, team, st, yrs);
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        let Some(c) = CFG.get() else { return; };
+        let n = N_CALL.fetch_add(1, Ordering::Relaxed);
+        match compute(c, out, db, market, ath, team) {
+            None => { N_SKIP.fetch_add(1, Ordering::Relaxed); }
+            Some(k) => {
+                if !c.dry_run { core::ptr::write_unaligned((out + OUT_DEMAND) as *mut f64, k.new); }
+                N_SET.fetch_add(1, Ordering::Relaxed);
+                if k.new > k.orig { N_UP.fetch_add(1, Ordering::Relaxed); } else if k.new < k.orig { N_DOWN.fetch_add(1, Ordering::Relaxed); }
+                let ratio = (k.new / k.orig * 1000.0).clamp(0.0, 1.0e9) as u64;
+                SUM_RATIO_MILLI.fetch_add(ratio, Ordering::Relaxed);
+                if n < c.log_samples {
+                    let id = rd_u64(ath + ATH_ID);
+                    log(&format!("[표본 {}] 선수id={} 나이={} 능력합={} 상태={} 지위={} 연수={} | 시세={:.2}억 성장+{:.0}% 실적+{:.0}% 현재연봉={:.2}억 | 바닐라={:.2}억 → 새={:.2}억 (×{:.2}){}\n",
+                        n, id, k.age, k.level, k.kind, st & 0xff, yrs & 0xff, k.base / 1e8, k.growth * 100.0, k.perf * 100.0,
+                        k.cur / 1e8, k.orig / 1e8, k.new / 1e8, k.new / k.orig, if c.dry_run { " [dry_run]" } else { "" }));
+                }
+            }
+        }
+    }));
+    r
+}
+
+// ───────────────────────────── 설치 ─────────────────────────────
+
+unsafe fn alloc_near(target: usize, size: usize) -> usize {
+    const MEM_CR: u32 = 0x1000 | 0x2000; const RWX: u32 = 0x40;
+    let base = target & !0xFFFF;
+    for step in 1..0x7F00usize {
+        for d in [1i64, -1] {
+            let addr = (base as i64 + d * (step as i64) * 0x10000) as usize;
+            if addr < 0x10000 { continue; }
+            let p = VirtualAlloc(addr, size, MEM_CR, RWX);
+            if p != 0 {
+                let dist = (p as i64) - (target as i64);
+                if dist.abs() < 0x7000_0000 { return p; }
+            }
+        }
+    }
+    0
+}
+
+unsafe fn write_code(addr: usize, bytes: &[u8]) -> Result<(), String> {
+    const RWX: u32 = 0x40;
+    let mut old: u32 = 0;
+    if VirtualProtect(addr, bytes.len(), RWX, &mut old) == 0 { return Err("VirtualProtect 실패".into()); }
+    core::ptr::copy_nonoverlapping(bytes.as_ptr(), addr as *mut u8, bytes.len());
+    VirtualProtect(addr, bytes.len(), old, &mut old);
+    FlushInstructionCache(GetCurrentProcess(), addr, bytes.len());
+    let mut back = vec![0u8; bytes.len()];
+    core::ptr::copy_nonoverlapping(addr as *const u8, back.as_mut_ptr(), bytes.len());
+    if back != bytes { return Err(format!("쓰기 미반영 landed={:02x?}", back)); }
+    Ok(())
+}
+
+fn movabs_jmp(tgt: u64) -> [u8; 12] {
+    let mut j = [0u8; 12];
+    j[0] = 0x48; j[1] = 0xb8; j[2..10].copy_from_slice(&tgt.to_le_bytes()); j[10] = 0xff; j[11] = 0xe0;
+    j
+}
+
+/// 요구액 함수 입구 훅. 원본이면 12B 를 떼어 트램폴린에, 외부 훅(48 b8 … ff e0)이면 그 대상으로 체인.
+unsafe fn install(base: usize) -> Result<String, String> {
+    let curve_at = base.wrapping_add(RVA_CURVE);
+    if !readable(curve_at, ORIG_CURVE.len()) { return Err("곡선 함수 읽기 불가".into()); }
+    let cb = core::slice::from_raw_parts(curve_at as *const u8, ORIG_CURVE.len());
+    if cb != ORIG_CURVE { return Err(format!("곡선 함수 바이트 불일치 {:02x?} (RVA stale?)", cb)); }
+    let site = base.wrapping_add(RVA_DEMAND);
+    if !readable(site, 12) { return Err("요구액 함수 읽기 불가".into()); }
+    let cur: [u8; 12] = core::ptr::read_unaligned(site as *const [u8; 12]);
+    let page = alloc_near(site, 0x1000);
+    if page == 0 { return Err("트램폴린 페이지 확보 실패".into()); }
+    let mut t: Vec<u8> = Vec::new();
+    let how;
+    if cur == ORIG_DEMAND {
+        t.extend_from_slice(&ORIG_DEMAND);
+        t.extend_from_slice(&movabs_jmp((site + 12) as u64));
+        how = "원본 입구".to_string();
+    } else if cur[0] == 0x48 && cur[1] == 0xb8 && cur[10] == 0xff && cur[11] == 0xe0 {
+        let ext = u64::from_le_bytes(cur[2..10].try_into().unwrap());
+        t.extend_from_slice(&movabs_jmp(ext));
+        how = format!("외부 훅 체인 → 0x{:x}", ext);
+    } else {
+        return Err(format!("요구액 함수 입구 불일치 {:02x?} (RVA stale?)", cur));
+    }
+    core::ptr::copy_nonoverlapping(t.as_ptr(), page as *mut u8, t.len());
+    FlushInstructionCache(GetCurrentProcess(), page, t.len());
+    TRAMP.store(page, Ordering::Relaxed);
+    CURVE.store(curve_at, Ordering::Relaxed);
+    let d = detour as *const () as usize as u64;
+    write_code(site, &movabs_jmp(d))?;
+    Ok(format!("훅 @0x{:x} ({}) tramp=0x{:x}", site, how, page))
+}
+
+// ───────────────────────────── 진입 ─────────────────────────────
+
+fn init(host: &StableHost) -> StableMod {
+    let (cfg, notes) = load_config();
+    log(&format!("\n[{}ms] === {} INIT (게임 {}) ===\n", now_ms(), MOD_ID, GAME_VER));
+    for n in &notes { log(&format!("[cfg] {}\n", n)); }
+    log(&format!("[cfg] 켬={} dry_run={} 물가배율={} | 성장 ×{} 상한 {} 연간능력 {:?} | 실적 {} 최근{}시즌 상한 {} | 합계상한 {} (스타 {} · 실적≥{}) | 재계약 ×{}~{} (스타 {}) | 영입 ×{}~{}\n",
+        cfg.enabled, cfg.dry_run, cfg.market_scale, cfg.growth_half, cfg.growth_cap, cfg.growth_per_year,
+        cfg.perf_enabled, cfg.perf_years, cfg.perf_cap, cfg.total_cap, cfg.total_cap_star, cfg.star_perf,
+        cfg.renew_min, cfg.renew_max, cfg.renew_max_star, cfg.poach_min, cfg.poach_max));
+    log(&format!("[perf] {}\n", perf::describe()));
+    if !cfg.enabled {
+        log("[selfcheck] 꺼짐(enabled=0) — 아무것도 걸지 않음\n");
+        return StableMod::new(MOD_ID);
+    }
+    let _ = CFG.set(cfg);
+    let r = unsafe {
+        let base = GetModuleHandleW(core::ptr::null());
+        if base == 0 { Err("exe base 없음".to_string()) } else { install(base) }
+    };
+    match &r {
+        Ok(m) => log(&format!("[selfcheck] PASS — {}\n", m)),
+        Err(e) => {
+            log(&format!("[selfcheck] FAIL — {} · 게임 버전이 {} 가 아니면 재핀 필요 · 바닐라 동작\n", e, GAME_VER));
+            host.log(LogLevel::Warn, "tfm2_salary_rework: hook not installed");
+        }
+    }
+    if r.is_ok() {
+        std::thread::spawn(|| {
+            let mut last = u64::MAX;
+            loop {
+                std::thread::sleep(std::time::Duration::from_secs(60));
+                let calls = N_CALL.load(Ordering::Relaxed);
+                if calls == 0 || calls == last { continue; }
+                last = calls;
+                let set = N_SET.load(Ordering::Relaxed).max(1);
+                log(&format!("[{}ms] 호출={} 재계산={} 건너뜀={} | 올림={} 내림={} | 바닐라 대비 평균 ×{:.2}\n",
+                    now_ms(), calls, N_SET.load(Ordering::Relaxed), N_SKIP.load(Ordering::Relaxed),
+                    N_UP.load(Ordering::Relaxed), N_DOWN.load(Ordering::Relaxed),
+                    SUM_RATIO_MILLI.load(Ordering::Relaxed) as f64 / 1000.0 / set as f64));
+            }
+        });
+    }
+    host.log(LogLevel::Info, "tfm2_salary_rework (stable shell)");
+    StableMod::new(MOD_ID)
+}
+declare_stable_mod!(init);
