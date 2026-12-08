@@ -9,11 +9,17 @@ pub static ON: AtomicUsize = AtomicUsize::new(0);
 pub static TICK: AtomicUsize = AtomicUsize::new(0);
 pub static TPS: AtomicUsize = AtomicUsize::new(30);
 pub static ENT: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16]; // 선수 번호 → 챔피언 개체 포인터(이번 틱)
-pub static RVA: [AtomicUsize; 8] = [const { AtomicUsize::new(0) }; 8];
+pub static RVA: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16]; // 12-09: 16칸(판단 4 + 시전 3 + 텔레포트·유체화 합류 3 …)
+/// 12-09 텔레포트: 합류 이득 0x12217b0 한 번 안에서 「내 도착틱」(0x1218240, 복귀 base+0x1221cae) — 입구에서 MAX 로 지우고 그 호출의 반환값을 담는다
+pub static MYARR: AtomicUsize = AtomicUsize::new(usize::MAX);
+/// 12-09: 큰 플랜 태그 전환 횟수(0xfca570 진입↔복귀 · [옛 태그][새 태그] · 태그 값 확인용)
+pub static TAGTR: [[AtomicUsize; 16]; 16] = [const { [const { AtomicUsize::new(0) }; 16] }; 16];
+/// 12-09: 합류 이득 호출 집계 [전체, −1, 도착틱 잡음, 선수 못 찾음, 적 못 찾음]
+pub static JSTAT: [AtomicUsize; 5] = [const { AtomicUsize::new(0) }; 5];
 
 #[derive(Clone, Copy)]
-struct Fr { slot: usize, ret: usize, rsp: usize, a: [usize; 6] }
-const FR0: Fr = Fr { slot: 0, ret: 0, rsp: 0, a: [0; 6] };
+struct Fr { slot: usize, ret: usize, rsp: usize, a: [usize; 8] }
+const FR0: Fr = Fr { slot: 0, ret: 0, rsp: 0, a: [0; 8] };
 static mut STK: [Fr; 1024] = [FR0; 1024];
 static DEPTH: AtomicUsize = AtomicUsize::new(0);
 pub static LOST: AtomicUsize = AtomicUsize::new(0);
@@ -46,10 +52,10 @@ extern "C" { fn lab_ret_stub(); }
 pub unsafe fn on_entry(slot: usize, ctx: usize) {
     let rsp: usize = crate::rd(ctx + 0x98);
     let g = |o: usize| crate::rd::<u64>(ctx + o) as usize;
-    push_frame(slot, rsp, [g(0x80), g(0x88), g(0xb8), g(0xc0), crate::rd(rsp + 0x28), crate::rd(rsp + 0x30)]);
+    push_frame(slot, rsp, [g(0x80), g(0x88), g(0xb8), g(0xc0), crate::rd(rsp + 0x28), crate::rd(rsp + 0x30), crate::rd(rsp + 0x38), crate::rd(rsp + 0x40)]);
 }
 /// 함수 입구에서: (칸, 복귀 주소가 있는 스택 자리, 인자 여섯)을 쌓고 복귀 주소를 스텁으로 바꾼다. 할당·잠금 금지.
-unsafe fn push_frame(slot: usize, rsp: usize, a: [usize; 6]) {
+unsafe fn push_frame(slot: usize, rsp: usize, a: [usize; 8]) {
     let d = DEPTH.load(Relaxed);
     if d >= 1024 { LOST.fetch_add(1, Relaxed); return; }
     STK[d] = Fr { slot, ret: crate::rd(rsp), rsp, a };
@@ -62,7 +68,7 @@ unsafe fn push_frame(slot: usize, rsp: usize, a: [usize; 6]) {
 // 트램폴린: mov eax, 칸 ; jmp lab_det_common ; [옮긴 명령] ; jmp 입구+길이
 // lab_det_common 이 인자 레지스터(rcx rdx r8 r9 xmm0~3)를 보존한 채 lab_det_enter 를 부르고, 돌려준 주소(옮긴 명령)로 간다.
 // 기록하는 내용·반환값 잡기(lab_ret_stub)는 예외 방식과 같다. 다른 스레드가 부르면 그냥 지나간다(예외 방식은 이 스레드 DR 에만 걸렸음).
-pub static DET_CONT: [AtomicUsize; 8] = [const { AtomicUsize::new(0) }; 8];
+pub static DET_CONT: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
 pub static DET_TID: AtomicUsize = AtomicUsize::new(0);
 std::arch::global_asm!(
     ".globl lab_det_common",
@@ -100,17 +106,27 @@ extern "C" { fn lab_det_common(); }
 extern "C" fn lab_det_enter(slot: usize, regs: usize) -> usize {
     unsafe {
         let t0 = crate::spells::tsc();
-        let cont = DET_CONT[slot & 7].load(Relaxed);
+        let cont = DET_CONT[slot & 15].load(Relaxed);
         let tid: usize;
         std::arch::asm!("mov {}, gs:[0x48]", out(reg) tid);
         if tid != DET_TID.load(Relaxed) { return cont; }
-        crate::BP_HITS[slot & 7].fetch_add(1, Relaxed);
+        crate::BP_HITS[slot & 15].fetch_add(1, Relaxed);
         if ON.load(Relaxed) == 0 { return cont; }
         let r = |o: usize| crate::rd::<usize>(regs + o);
         let rsp = regs + 0x28;
         // 12-02 점멸 회피: 시전 개시 함수(스킬1·스킬2·궁)는 입구의 행동 상태(ent+0x70)·즉시 대기열 길이(ent+0x2b0)를 a4·a5 에(반환 때 「실제로 시작했나」 판정)
-        let (a4, a5) = if is_cast(RVA[slot & 7].load(Relaxed)) { let e = r(0x18); if eidx(e).is_some() { (crate::rd::<usize>(e + 0xd0), crate::rd::<usize>(e + 0x310)) } else { (usize::MAX, 0) } } else { (crate::rd(rsp + 0x28), crate::rd(rsp + 0x30)) };
-        push_frame(slot & 7, rsp, [r(0x18), r(0x10), r(0x8), r(0), a4, a5]);
+        let rva = RVA[slot & 15].load(Relaxed);
+        let (a4, a5) = if is_cast(rva) { let e = r(0x18); if eidx(e).is_some() { (crate::rd::<usize>(e + 0xd0), crate::rd::<usize>(e + 0x310)) } else { (usize::MAX, 0) } } else { (crate::rd(rsp + 0x28), crate::rd(rsp + 0x30)) };
+        let (mut a6, mut a7) = (crate::rd::<usize>(rsp + 0x38), crate::rd::<usize>(rsp + 0x40));
+        let mut a4 = a4;
+        match rva {
+            // 12-09 텔레포트·합류 유체화: 합류 이득(sret, a2, ctx, 선수, 내 챔피언 +0x28, 교전 대상 적 +0x30, 핸들러+0x100, bool a8 +0x40, horizon초 a9 +0x48) — 텔레포트-구현전-확인 §1
+            0x12217b0 => { MYARR.store(usize::MAX, Relaxed); a6 = crate::rd(rsp + 0x40); a7 = crate::rd(rsp + 0x48); }
+            // 12-09: 큰 플랜 처리(핸들러 rcx, tick, a3, 선수 r9, ctx …) — 진입 때 큰 플랜 태그(핸들러 +0x1BD0)를 a4 에
+            0xfca570 => { let h = r(0x18); a4 = if h >= 0x10000 && h < (1 << 47) { crate::rd::<usize>(h + 0x1bd0) } else { usize::MAX }; }
+            _ => {}
+        }
+        push_frame(slot & 15, rsp, [r(0x18), r(0x10), r(0x8), r(0), a4, a5, a6, a7]);
         crate::spells::pf(12, t0); crate::spells::PROF[14].fetch_add(1, Relaxed);
         cont
     }
@@ -125,6 +141,8 @@ unsafe fn prologue_len(at: usize) -> Option<usize> {
         else if c == 0x41 && (0x50..=0x57).contains(&b(i + 1)) { i += 2; }
         else if c == 0x48 && b(i + 1) == 0x83 && b(i + 2) == 0xec { i += 4; }
         else if c == 0x48 && b(i + 1) == 0x81 && b(i + 2) == 0xec { i += 7; }
+        // 12-09: mov r64, r64(REX.W 0x48/0x49/0x4c/0x4d · 0x89 · modrm 레지스터끼리) — 위치와 무관. 0x1218240 입구(push×6 · sub rsp,0x38 = 13B 다음 mov r14, r8)
+        else if matches!(c, 0x48 | 0x49 | 0x4c | 0x4d) && b(i + 1) == 0x89 && b(i + 2) >= 0xc0 { i += 3; }
         else { return None; }
     }
     Some(i)
@@ -180,7 +198,7 @@ extern "C" fn lab_probe_ret(rax: usize, rdx: usize, r0: usize) -> usize {
 
 #[derive(Clone, Default)]
 pub struct Ep { pub rva: usize, pub i: usize, pub t0: usize, pub t1: usize, pub n: u64, pub v: [i64; 4] }
-pub struct St { pub eps: Vec<Ep>, pub open: std::collections::HashMap<(usize, usize), usize>, pub calls: [u64; 8], pub hits: [u64; 8], pub cd: [usize; 16], pub pend: Vec<(usize, String, usize, usize)> }
+pub struct St { pub eps: Vec<Ep>, pub open: std::collections::HashMap<(usize, usize), usize>, pub calls: [u64; 16], pub hits: [u64; 16], pub cd: [usize; 16], pub pend: Vec<(usize, String, usize, usize)> }
 pub static ST: Mutex<Option<St>> = Mutex::new(None);
 /// 소환사 주문 엔진(12-01 2차, LAB_SPELLS=1)에 넘기는 판단 신호: (rva, 선수, 틱, 값 넷) — 참이 나올 때마다 쌓는다.
 pub static SPELLS: AtomicUsize = AtomicUsize::new(0);
@@ -285,10 +303,36 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize) {
             (None, false, [0; 4])
         }
         0x1ca75f0 | 0x1c979a0 | 0x1ca68e0 => { cast_done(f, rva); (None, false, [0; 4]) }
+        // 12-09 텔레포트: 내 도착틱 — 합류 이득 안의 「나」 호출(복귀 base+0x1221cae)만
+        0x1218240 => { let base = crate::GAME_BASE.load(Relaxed); if f.ret == base + 0x1221cae { MYARR.store(rax, Relaxed); } (None, false, [0; 4]) }
+        // 12-09 텔레포트·합류 유체화: 합류 이득 복귀 — v = [sret[0](−1 = 평가 포기), 내 도착틱, horizon 틱, 교전 대상 적 번호]
+        0x12217b0 => {
+            JSTAT[0].fetch_add(1, Relaxed);
+            let s = f.a[0]; let r0: i64 = if s >= 0x10000 && s < (1 << 47) { crate::rd::<i64>(s) } else { 0 };
+            if r0 == -1 { JSTAT[1].fetch_add(1, Relaxed); }
+            let arr = MYARR.load(Relaxed);
+            if arr == usize::MAX { (None, false, [0; 4]) } else {
+                JSTAT[2].fetch_add(1, Relaxed);
+                let i = pidx(f.a[3]).or_else(|| eidx(f.a[4]));
+                if i.is_none() { JSTAT[3].fetch_add(1, Relaxed); }
+                let j = eidx(f.a[5]); if j.is_none() { JSTAT[4].fetch_add(1, Relaxed); }
+                let hz = (f.a[7] as u32 as usize).saturating_mul(TPS.load(Relaxed));
+                (i, true, [r0, arr as i64, hz as i64, j.map_or(-1, |x| x as i64)])
+            }
+        }
+        // 12-09: 큰 플랜 전환 — v = [옛 태그, 새 태그]
+        0xfca570 => {
+            let h = f.a[0]; let old = f.a[4];
+            let new: usize = if h >= 0x10000 && h < (1 << 47) { crate::rd(h + 0x1bd0) } else { usize::MAX };
+            if old == new || old == usize::MAX || new == usize::MAX { (None, false, [0; 4]) } else {
+                TAGTR[old.min(15)][new.min(15)].fetch_add(1, Relaxed);
+                (pidx(f.a[3]), true, [old as i64, new as i64, 0, 0])
+            }
+        }
         _ => (None, b, [rax as i64, 0, 0, 0]),
     };
     let mut g = ST.lock().unwrap_or_else(|e| e.into_inner());
-    let st = g.get_or_insert_with(|| St { eps: vec![], open: Default::default(), calls: [0; 8], hits: [0; 8], cd: [0; 16], pend: vec![] });
+    let st = g.get_or_insert_with(|| St { eps: vec![], open: Default::default(), calls: [0; 16], hits: [0; 16], cd: [0; 16], pend: vec![] });
     st.calls[f.slot] += 1;
     let Some(i) = i else { return };
     if !hit { return; }
@@ -345,6 +389,8 @@ pub fn dump(out: &mut String) {
     let Some(st) = g.as_ref() else { return };
     for e in &st.eps { let _ = writeln!(out, "{{\"t\":\"pe\",\"rva\":\"{:x}\",\"i\":{},\"t0\":{},\"t1\":{},\"n\":{},\"v\":{:?}}}", e.rva, e.i, e.t0, e.t1, e.n, e.v); }
     for i in 0..16 { for k in 0..4 { let n = DASHN[i][k].load(Relaxed); if n > 0 { let _ = writeln!(out, "{{\"t\":\"dash\",\"i\":{i},\"k\":{k},\"n\":{n},\"r\":{}}}", DASHR[i][k].load(Relaxed)); } } }
+    { let tr: Vec<String> = (0..16).flat_map(|a| (0..16).map(move |b| (a, b))).filter_map(|(a, b)| { let n = TAGTR[a][b].load(Relaxed); if n > 0 { Some(format!("[{a},{b},{n}]")) } else { None } }).collect();
+      let _ = writeln!(out, "{{\"t\":\"plantr\",\"tr\":[{}],\"join\":{:?}}}", tr.join(","), (0..5).map(|k| JSTAT[k].load(Relaxed)).collect::<Vec<_>>()); }
     let _ = writeln!(out, "{{\"t\":\"pc\",\"rva\":[{}],\"calls\":{:?},\"hits\":{:?},\"lost\":{},\"tps\":{}}}",
-        (0..8).map(|s| format!("\"{:x}\"", RVA[s].load(Relaxed))).collect::<Vec<_>>().join(","), st.calls, st.hits, LOST.load(Relaxed), TPS.load(Relaxed));
+        (0..16).map(|s| format!("\"{:x}\"", RVA[s].load(Relaxed))).collect::<Vec<_>>().join(","), st.calls, st.hits, LOST.load(Relaxed), TPS.load(Relaxed));
 }

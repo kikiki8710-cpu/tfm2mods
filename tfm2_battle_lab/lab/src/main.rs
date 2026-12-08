@@ -699,17 +699,17 @@ unsafe extern "system" fn veh(info: *mut [usize; 2]) -> i32 {
 }
 
 // ── 하드웨어 브레이크포인트 호출 계수(LAB_BP=rva,rva,… 최대 4) — 코드를 안 바꾸므로 시뮬에 영향 없음 ──
-static BP_RVA: [std::sync::atomic::AtomicUsize; 8] = [const { std::sync::atomic::AtomicUsize::new(0) }; 8]; // 12-02: 8칸(판단 4 + 시전 개시 3 · 점멸 회피)
-pub static BP_HITS: [std::sync::atomic::AtomicU64; 8] = [const { std::sync::atomic::AtomicU64::new(0) }; 8];
+static BP_RVA: [std::sync::atomic::AtomicUsize; 16] = [const { std::sync::atomic::AtomicUsize::new(0) }; 16]; // 12-02: 8칸(판단 4 + 시전 개시 3 · 점멸 회피)
+pub static BP_HITS: [std::sync::atomic::AtomicU64; 16] = [const { std::sync::atomic::AtomicU64::new(0) }; 16]; // 12-09: 16칸
 #[link(name = "kernel32")]
 extern "system" {
     fn SetThreadContext(h: usize, ctx: *const u8) -> i32;
     fn GetCurrentThread() -> usize;
     fn DuplicateHandle(sp: usize, sh: usize, tp: usize, th: *mut usize, access: u32, inherit: i32, opt: u32) -> i32;
 }
-static BP_RET: [[std::sync::atomic::AtomicUsize; 8]; 8] = [const { [const { std::sync::atomic::AtomicUsize::new(0) }; 8] }; 8];
-static BP_RETN: [[std::sync::atomic::AtomicUsize; 8]; 8] = [const { [const { std::sync::atomic::AtomicUsize::new(0) }; 8] }; 8];
-static BP_ARG: [[std::sync::atomic::AtomicUsize; 24]; 8] = [const { [const { std::sync::atomic::AtomicUsize::new(0) }; 24] }; 8];
+static BP_RET: [[std::sync::atomic::AtomicUsize; 8]; 16] = [const { [const { std::sync::atomic::AtomicUsize::new(0) }; 8] }; 16];
+static BP_RETN: [[std::sync::atomic::AtomicUsize; 8]; 16] = [const { [const { std::sync::atomic::AtomicUsize::new(0) }; 8] }; 16];
+static BP_ARG: [[std::sync::atomic::AtomicUsize; 24]; 16] = [const { [const { std::sync::atomic::AtomicUsize::new(0) }; 24] }; 16];
 unsafe extern "system" fn veh_bp(info: *mut [usize; 2]) -> i32 {
     let rec = (*info)[0];
     let ctx = (*info)[1];
@@ -738,7 +738,7 @@ unsafe extern "system" fn veh_bp(info: *mut [usize; 2]) -> i32 {
 /// 현재 스레드에 DR0~3 실행 브레이크포인트를 건다(다른 스레드가 이 스레드를 멈추고 설정).
 pub unsafe fn arm_hw_bp(base: usize) {
     let Ok(list) = std::env::var("LAB_BP") else { return };
-    let rvas: Vec<usize> = list.split(',').filter_map(|s| usize::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok()).take(8).collect(); // 12-02: 디투어는 8칸 · 예외 방식(DR0~3)은 앞 4칸만
+    let rvas: Vec<usize> = list.split(',').filter_map(|s| usize::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok()).take(16).collect(); // 12-09: 디투어는 16칸(12-02: 8칸) · 예외 방식(DR0~3)은 앞 4칸만
     if rvas.is_empty() { return; }
     for (i, r) in rvas.iter().enumerate() { BP_RVA[i].store(*r, std::sync::atomic::Ordering::Relaxed); probe::RVA[i].store(*r, std::sync::atomic::Ordering::Relaxed); }
     if std::env::var("LAB_HOOKRET").is_ok() { probe::ON.store(1, std::sync::atomic::Ordering::Relaxed); }
@@ -775,7 +775,7 @@ pub unsafe fn arm_hw_bp(base: usize) {
     println!("    [BP] 실행 브레이크포인트 {} 개 설치: {}", rvas.len(), rvas.iter().map(|r| format!("0x{r:x}")).collect::<Vec<_>>().join(" "));
 }
 pub fn report_hw_bp() {
-    for i in 0..8 {
+    for i in 0..16 {
         let r = BP_RVA[i].load(std::sync::atomic::Ordering::Relaxed);
         if r != 0 {
             let rel = std::sync::atomic::Ordering::Relaxed; let base = GAME_BASE.load(rel);

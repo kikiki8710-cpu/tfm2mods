@@ -75,7 +75,7 @@ pub fn parse(text: &str) -> Result<BTreeMap<String, Val>, String> {
 #[derive(Clone, Debug)]
 pub struct Cfg {
     pub loadout: [String; 5], pub gcd_s: f64,
-    pub cd_flash: f64, pub cd_heal: f64, pub cd_barrier: f64, pub cd_ignite: f64, pub cd_exhaust: f64, pub cd_cleanse: f64, pub cd_ghost: f64,
+    pub cd_flash: f64, pub cd_heal: f64, pub cd_barrier: f64, pub cd_ignite: f64, pub cd_exhaust: f64, pub cd_cleanse: f64, pub cd_ghost: f64, pub cd_teleport: f64,
     // 효과
     pub flash_dist: f64,
     pub heal_pct: i64, pub heal_ally_range: f64, pub heal_ms_pct: i64, pub heal_ms_s: f64,
@@ -84,6 +84,13 @@ pub struct Cfg {
     pub exhaust_slow_pct: i64, pub exhaust_atk_pct: i64, pub exhaust_ap_pct: i64, pub exhaust_s: f64,
     pub cleanse_toughness: i64, pub cleanse_s: f64,
     pub ghost_ms_pct: i64, pub ghost_s: f64,
+    // 12-09 1차 시험: 맵 끝→끝 걷기 ≈ 14초(이속 +0x6C0 ≈ 1000~1200/틱) — 걷기 문턱 기지 방어 8→4초 · 라인 복귀 15→7초
+    // 12-09 텔레포트(안드로이드 궁 원형 · REPORT tfm2_summoner_spells 06 §1~2) · 합류·기지 방어 유체화(06 §3 #3·#4)
+    pub tp_channel_s: f64, pub tp_slow_pct: i64, pub tp_join_on: bool, pub tp_defense_on: bool, pub tp_lane_on: bool,
+    pub tp_my_hp: i64, pub tp_safe_range: f64, pub tp_ally_near: f64, pub tp_ally_hp: i64, pub tp_balance: i64, pub tp_land_back: f64, pub tp_land_scan: f64, pub tp_land_enemy_plus: i64,
+    pub tp_defense_walk_s: f64, pub tp_lane_walk_s: f64, pub tp_lane_tower_enemies: i64, pub tp_home_range: f64,
+    pub tag_defense: i64, pub tag_recall: i64, pub tag_line: i64,
+    pub ghost_join_on: bool, pub ghost_join_min_s: f64, pub ghost_far_on: bool, pub ghost_def_on: bool, pub ghost_def_min_walk_s: f64,
     // 발동 조건
     pub cleanse_min_cc_s: f64, pub cleanse_enemy_range: f64, pub cleanse_hp_below: i64,
     pub burst_window_s: f64, pub burst_drop_pct: i64, pub burst_hp_below: i64, pub burst_enemy_range: f64, pub burst_move_hp_below: i64,
@@ -117,7 +124,7 @@ pub fn load() -> Loaded {
     let mut cfg = Cfg {
         loadout: Default::default(), gcd_s: f("common.gcd_s", 1.0),
         cd_flash: f("cooldown.flash", 100.0), cd_heal: f("cooldown.heal", 80.0), cd_barrier: f("cooldown.barrier", 70.0), cd_ignite: f("cooldown.ignite", 70.0),
-        cd_exhaust: f("cooldown.exhaust", 70.0), cd_cleanse: f("cooldown.cleanse", 70.0), cd_ghost: f("cooldown.ghost", 70.0),
+        cd_exhaust: f("cooldown.exhaust", 70.0), cd_cleanse: f("cooldown.cleanse", 70.0), cd_ghost: f("cooldown.ghost", 70.0), cd_teleport: f("cooldown.teleport", 60.0),
         flash_dist: f("flash.distance", 4.5),
         heal_pct: i!("heal.pct", 15), heal_ally_range: f("heal.ally_range", 8.0), heal_ms_pct: i!("heal.move_speed_pct", 30), heal_ms_s: f("heal.move_speed_s", 1.0),
         barrier_pct: i!("barrier.pct", 22), barrier_s: f("barrier.duration_s", 2.5),
@@ -125,6 +132,12 @@ pub fn load() -> Loaded {
         exhaust_slow_pct: i!("exhaust.slow_pct", 30), exhaust_atk_pct: i!("exhaust.attack_down_pct", 35), exhaust_ap_pct: i!("exhaust.magic_down_pct", 35), exhaust_s: f("exhaust.duration_s", 3.0),
         cleanse_toughness: i!("cleanse.toughness", 65), cleanse_s: f("cleanse.duration_s", 3.0),
         ghost_ms_pct: i!("ghost.move_speed_pct", 35), ghost_s: f("ghost.duration_s", 6.0),
+        tp_channel_s: f("teleport.channel_s", 3.0), tp_slow_pct: i!("teleport.channel_slow_pct", 60), tp_join_on: true, tp_defense_on: true, tp_lane_on: true,
+        tp_my_hp: i!("when.teleport.my_hp_pct", 50), tp_safe_range: f("when.teleport.no_enemy_within", 6.0), tp_ally_near: f("when.teleport.ally_near_target", 8.0), tp_ally_hp: i!("when.teleport.ally_hp_pct", 30),
+        tp_balance: i!("when.teleport.ally_minus_enemy_at_least", -1), tp_land_back: f("teleport.land_back", 1.0), tp_land_scan: f("teleport.land_scan", 6.0), tp_land_enemy_plus: i!("teleport.cancel_if_enemies_exceed_allies_by", 2),
+        tp_defense_walk_s: f("when.teleport.defense_walk_s", 4.0), tp_lane_walk_s: f("when.teleport.lane_walk_s", 7.0), tp_lane_tower_enemies: i!("when.teleport.lane_tower_max_enemies", 1), tp_home_range: f("when.teleport.home_range", 10.0),
+        tag_defense: i!("ai.plan_tag.defense_nexus", 14), tag_recall: i!("ai.plan_tag.active_recall", 8), tag_line: i!("ai.plan_tag.passive_line", 3),
+        ghost_join_on: true, ghost_join_min_s: f("when.ghost_join.min_arrive_s", 3.0), ghost_far_on: true, ghost_def_on: true, ghost_def_min_walk_s: f("when.ghost_defense.min_walk_s", 8.0),
         cleanse_min_cc_s: f("when.cleanse.min_cc_s", 0.4), cleanse_enemy_range: f("when.cleanse.enemy_range", 6.0), cleanse_hp_below: i!("when.cleanse.or_hp_below_pct", 50),
         burst_window_s: f("when.burst.window_s", 1.0), burst_drop_pct: i!("when.burst.drop_pct", 25), burst_hp_below: i!("when.burst.hp_below_pct", 45), burst_enemy_range: f("when.burst.enemy_range", 6.0), burst_move_hp_below: i!("when.burst.flash_ghost_hp_below_pct", 35),
         lethal_on: true, lethal_min_hp: i!("when.lethal.min_hp_pct", 5),
@@ -148,6 +161,8 @@ pub fn load() -> Loaded {
     let mut b = |k: &str, d: bool| -> bool { let v = match map.get(k) { Some(Val::Bool(x)) => *x, Some(Val::Num(x)) => *x != 0.0, _ => d }; used.insert(k.into(), format!("{v}")); v };
     cfg.lethal_on = b("when.lethal.on", true); cfg.runaway_on = b("when.runaway.on", true); cfg.chase_on = b("when.chase.on", true);
     cfg.commit_on = b("when.commit.on", true); cfg.lowhp_ignite_on = b("when.low_hp_ignite.on", true); cfg.in_need_approach = b("when.flash_in.must_approach", true); cfg.esc_skip_approaching = b("when.flash_escape.skip_if_approaching", true); cfg.dodge_on = b("when.flash_dodge.on", true); cfg.dodge_ult_always = b("when.flash_dodge.ult_always", true);
+    cfg.tp_join_on = b("when.teleport.join.on", true); cfg.tp_defense_on = b("when.teleport.defense.on", true); cfg.tp_lane_on = b("when.teleport.lane_return.on", true);
+    cfg.ghost_join_on = b("when.ghost_join.on", true); cfg.ghost_far_on = b("when.ghost_join.far_on", true); cfg.ghost_def_on = b("when.ghost_defense.on", true);
     let lanes = ["top", "jungle", "mid", "bottom", "support"];
     let dl = ["flash+ignite", "flash+ghost", "flash+barrier", "flash+heal", "flash+exhaust"];
     for (k, (ln, d)) in lanes.iter().zip(dl).enumerate() {
