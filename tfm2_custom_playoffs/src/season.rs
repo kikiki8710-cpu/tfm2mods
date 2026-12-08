@@ -74,6 +74,9 @@ struct Plan {
     play_in: Vec<Id>,
     #[serde(default)]
     play_in_group: Option<usize>,
+    /// ★v0.2.15 2팀 진출 플레이인의 진출팀 중 아직 조 순위표에 안 넣은 것(넣으면 뺀다)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    play_in_entries: Vec<PlayInEntry>,
     /// ★v0.2.11 국제대회 플레이인 대진 규칙(순위 화면 대진표의 열·연결선) — 그 전에 적용한 세이브엔 없다(국제대회 규칙에서 찾음)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     play_in_stage: Option<crate::tournament::PlayIn>,
@@ -84,6 +87,14 @@ struct Plan {
     #[serde(default)]
     original_first: Option<Day>,
     original_final: Day,
+}
+
+/// 플레이인 진출팀 하나를 조별 본선 조에 넣을 일: `from` 경기의 승자(winner) 또는 패자
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct PlayInEntry {
+    group: usize,
+    from: Id,
+    winner: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -288,6 +299,37 @@ fn bracket_slots(
     })
 }
 
+/// 본선의 플레이인 진출 자리 출처 — 1팀 진출 = 결승 승자 · ★v0.2.15 2팀 진출 = 치르지 않는 결승의 각 자리 출처
+/// (싱글 = 준결승 승자 · 더블 = 승자조 결승 승자와 패자조 결승 승자). `play_in_ids` = 치르는 플레이인 경기 id.
+fn exit_source(
+    stage: &crate::tournament::PlayIn, seed: Seed, play_in_ids: &[Id], team: impl Fn(Seed) -> TeamSource,
+) -> TeamSource {
+    let exit = stage.exits().into_iter().find(|&(main, _)| main == seed)
+        .map_or(Slot::Winner(play_in_ids.len()), |(_, slot)| slot);
+    bracket_slots([exit, exit], play_in_ids, team)[0]
+}
+
+/// 조별 본선에서 플레이인 진출팀이 들어갈 조. 진출팀은 그 출처 경기가 끝난 뒤 advance 가 조 순위표에 넣는다.
+/// 1팀 진출은 v0.2.14 까지의 `play_in_group` 그대로(옛 판으로 되돌려도 같은 계획이 돈다) · ★v0.2.15 2팀 진출은 `play_in_entries`.
+fn play_in_groups(
+    format: &Format, stage: &crate::tournament::PlayIn, play_in_ids: &[Id],
+) -> (Option<usize>, Vec<PlayInEntry>) {
+    let Format::Groups { groups, .. } = format else { return (None, vec![]) };
+    let group_of = |seed: Seed| groups.iter().position(|g| g.contains(&seed));
+    if stage.second_seed.is_none() {
+        return (group_of(stage.main_seed), vec![]);
+    }
+    let entries = stage.exits().into_iter().filter_map(|(seed, slot)| {
+        let (from, winner) = match slot {
+            Slot::Winner(k) => (*play_in_ids.get(k - 1)?, true),
+            Slot::Loser(k) => (*play_in_ids.get(k - 1)?, false),
+            Slot::Seed(_) => return None, // PlayIn::validate 가 막는다
+        };
+        Some(PlayInEntry { group: group_of(seed)?, from, winner })
+    }).collect();
+    (None, entries)
+}
+
 fn calendar(
     game: &Game, earliest: Day, deadline: Day, format: &Format, play_in_rounds: usize,
 ) -> Result<(Vec<Start>, Vec<Start>, Vec<Start>), Error> {
@@ -403,12 +445,12 @@ pub(crate) fn apply_schedule(
         cup.as_ref().map_or(previous_final, |cup| cup.final_day.max(previous_final)),
         |old| old.original_final);
     if international { game.prepare_cup_draw()?; }
-    let play_in_rounds = play_in.map_or(0, |stage| stage.bracket.rounds());
+    let play_in_rounds = play_in.map_or(0, |stage| stage.rounds());
     let (play_in_starts, lead_starts, bracket_starts) =
         calendar(game, earliest.max(original_first), original_final, &format, play_in_rounds)?;
     let lead_counts = format.lead_match_counts();
     let lead_count: usize = lead_counts.iter().sum();
-    let play_in_count = play_in.map_or(0, |stage| stage.bracket.matches.len());
+    let play_in_count = play_in.map_or(0, |stage| stage.played().len());
     let num_matches = play_in_count + lead_count + format.bracket().matches.len();
     let first_new = game.next_match_id().ok_or(crate::lang::l("게임이 다음 경기 ID를 제공하지 않았습니다.", "The game did not provide the next match id."))?;
     let mut ids: Vec<_> = old.iter().take(num_matches).map(|(m, _)| m.id).collect();
@@ -431,12 +473,13 @@ pub(crate) fn apply_schedule(
     }).collect();
     let confirmed_lead = lead_rounds(&format);
     let mut scheduled = vec![];
-    if let (Some(cup), Some(stage)) = (&cup, play_in) {
-        let first = usize::from(format.entrants()) - 1;
-        for fixture in &stage.bracket.matches {
+    // 플레이인 참가팀은 참가팀 목록에서 본선 직행팀 뒤 칸부터(본선 자리 중 플레이인 진출 자리 수만큼 빠진다)
+    let play_in_first = play_in.map_or(0, |stage| usize::from(format.entrants()) - stage.advance());
+    let play_in_team = |seed: Seed| TeamSource::Normal(cup.as_ref().unwrap().entrants[play_in_first + usize::from(seed) - 1].0);
+    if let (Some(_), Some(stage)) = (&cup, play_in) {
+        for fixture in stage.played() {
             scheduled.push(Scheduled {
-                teams: bracket_slots(fixture.slots, play_in_ids, |seed|
-                    TeamSource::Normal(cup.entrants[first + usize::from(seed) - 1].0)),
+                teams: bracket_slots(fixture.slots, play_in_ids, &play_in_team),
                 need_win: fixture.best_of / 2 + 1,
                 start: play_in_starts[usize::from(fixture.round) - 1],
             });
@@ -445,7 +488,7 @@ pub(crate) fn apply_schedule(
     let source = |seed: Seed| match (&cup, play_in) {
         (Some(cup), Some(stage)) => match stage.direct_index(seed) {
             Some(index) => TeamSource::Normal(cup.entrants[index].0),
-            None => TeamSource::Winner(*play_in_ids.last().unwrap()),
+            None => exit_source(stage, seed, play_in_ids, &play_in_team),
         },
         (Some(cup), None) => TeamSource::Normal(cup.entrants[usize::from(seed) - 1].0),
         (None, _) => TeamSource::Rank(competition, seed),
@@ -494,13 +537,10 @@ pub(crate) fn apply_schedule(
         record.set_fixture(new.teams, new.need_win, native_date, u32::from(new.start.hour) * 3600);
         inserts.push(record);
     }
-    let play_in_group = match (&format, play_in) {
-        (Format::Groups { groups, .. }, Some(stage)) => groups.iter().position(|g| g.contains(&stage.main_seed)),
-        _ => None,
-    };
+    let (play_in_group, play_in_entries) = play_in.map_or((None, vec![]), |stage| play_in_groups(&format, stage, play_in_ids));
     let plan = Plan {
         competition, cup: international, format, lead: lead_ids, knockout: bracket_ids.to_vec(),
-        play_in: play_in_ids.to_vec(), play_in_group, play_in_stage: play_in.cloned(),
+        play_in: play_in_ids.to_vec(), play_in_group, play_in_entries, play_in_stage: play_in.cloned(),
         original_cup_seeds: prior_plan.and_then(|plan| plan.original_cup_seeds)
             .or_else(|| cup.as_ref().and_then(|cup| cup.record.get("team_seeds").cloned())),
         ready_lead_rounds: confirmed_lead.len(), bracket_ready: lead_count == 0,
@@ -623,6 +663,37 @@ fn advance(ctx: &mut StableServerCtx<'_>, mut plan: Plan) -> Result<(), Error> {
             return Err(crate::lang::l("플레이인 결과를 저장하지 못했습니다.", "Could not save the play-in result.").into());
         }
     }
+    if !plan.play_in_entries.is_empty() {
+        // ★v0.2.15 2팀 진출: 진출팀마다 출처 경기가 끝난 것부터 넣는다(더블은 승자조 결승이 패자조 결승보다 먼저 끝난다)
+        let mut ready = vec![];
+        for (i, entry) in plan.play_in_entries.iter().enumerate() {
+            let state: Value = get(ctx, Kind::Match, entry.from, "running_state")?;
+            let Some(end) = state.get("End") else { continue };
+            let field = if entry.winner { "winner" } else { "loser" };
+            let team = end.get(field).and_then(Value::as_u64).ok_or(crate::lang::l("플레이인 진출 팀을 읽을 수 없습니다.", "Cannot read a play-in qualifier."))?;
+            ready.push((i, entry.group, team));
+        }
+        if !ready.is_empty() {
+            let old: Vec<serde_json::Map<String, Value>> = get(ctx, Kind::TournamentCompetition, plan.competition, "groups")?;
+            let mut next = old.clone();
+            for &(_, group, team) in &ready {
+                next.get_mut(group).ok_or(crate::lang::l("플레이인 진출 팀의 조가 없습니다.", "The play-in qualifier's group is missing."))?
+                    .entry(team.to_string()).or_insert_with(empty_standing);
+            }
+            if !set_json(ctx, Kind::TournamentCompetition, plan.competition, "groups", &next) {
+                return Err(crate::lang::l("조별 리그에 플레이인 진출 팀을 등록하지 못했습니다.", "Could not add a play-in qualifier to the group stage.").into());
+            }
+            let previous = plan.play_in_entries.clone();
+            let done: BTreeSet<usize> = ready.iter().map(|&(i, _, _)| i).collect();
+            plan.play_in_entries = previous.iter().enumerate().filter(|(i, _)| !done.contains(i)).map(|(_, &e)| e).collect();
+            if !save_plan(ctx, &plan) {
+                if !set_json(ctx, Kind::TournamentCompetition, plan.competition, "groups", &old) {
+                    return Err(crate::lang::l("플레이인 진출 팀을 원복하지 못했습니다. 기존 세이브를 다시 불러오세요.", "Could not undo the play-in qualifier. Reload your save.").into());
+                }
+                return Err(crate::lang::l("플레이인 결과를 저장하지 못했습니다.", "Could not save the play-in result.").into());
+            }
+        }
+    }
     let knockout_begun = plan.bracket_ready;
     if knockout_begun {
         return Ok(());
@@ -734,7 +805,7 @@ pub fn refresh(ctx: &mut StableServerCtx<'_>) -> Result<(), Error> {
                 continue;
             }
         }
-        if !plan.bracket_ready || plan.play_in_group.is_some() {
+        if !plan.bracket_ready || plan.play_in_group.is_some() || !plan.play_in_entries.is_empty() {
             if let Err(error) = advance(ctx, plan) {
                 errors.push(error);
             }
@@ -805,6 +876,8 @@ struct Stage {
     /// 앞 단계(조별·스위스) 라운드마다 경기 수 — Lead 만
     rounds: Vec<usize>,
     bracket: Option<format::Bracket>,
+    /// ★v0.2.15 끝이 두 갈래(2팀 진출 플레이인 — 결승 없음)
+    open_end: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -816,11 +889,12 @@ enum StageKind {
 
 /// 국제대회 플레이인 대진 규칙: 적용 때 계획에 적어 둔 것(v0.2.11~) → 없으면(그 전에 적용한 세이브) 이 대회에 적용된 국제대회 규칙.
 /// 경기 수가 안 맞으면 None(규칙을 적용 뒤에 바꿈 — 한 열로만 보인다).
-fn play_in_bracket(ctx: &StableServerCtx<'_>, plan: &Plan) -> Option<format::Bracket> {
+/// ★v0.2.15 2팀 진출이면 치르지 않은 결승을 뺀 대진(두 번째 값 = 2팀 진출 — 마지막 열을 「결승」이라 부르지 않는다).
+fn play_in_bracket(ctx: &StableServerCtx<'_>, plan: &Plan) -> Option<(format::Bracket, bool)> {
     plan.play_in_stage.clone()
         .or_else(|| crate::tournament::applied_play_in(ctx, plan.competition))
-        .map(|stage| stage.bracket)
-        .filter(|bracket| bracket.matches.len() == plan.play_in.len())
+        .map(|stage| (stage.played_bracket(), stage.second_seed.is_some()))
+        .filter(|(bracket, _)| bracket.matches.len() == plan.play_in.len())
 }
 
 /// ★v0.2.11 대진 경기마다 열 — 게임 더블 엘리미네이션 화면(tournament_double_elim 5열)처럼 승자조 라운드와 그 패자들이 치르는
@@ -847,7 +921,9 @@ fn bracket_view(
     let mut stages = vec![];
     if plan.cup {
         if !plan.play_in.is_empty() {
-            stages.push(Stage { kind: StageKind::PlayIn, ids: plan.play_in.clone(), rounds: vec![], bracket: play_in_bracket(ctx, plan) });
+            let found = play_in_bracket(ctx, plan);
+            let open_end = found.as_ref().is_some_and(|&(_, two)| two);
+            stages.push(Stage { kind: StageKind::PlayIn, ids: plan.play_in.clone(), rounds: vec![], bracket: found.map(|(b, _)| b), open_end });
         }
     } else if !plan.lead.is_empty() {
         stages.push(Stage {
@@ -855,9 +931,10 @@ fn bracket_view(
             ids: plan.lead.iter().flatten().copied().collect(),
             rounds: plan.lead.iter().map(Vec::len).collect(),
             bracket: None,
+            open_end: false,
         });
     }
-    stages.push(Stage { kind: StageKind::Main, ids: plan.knockout.clone(), rounds: vec![], bracket: Some(plan.format.bracket().clone()) });
+    stages.push(Stage { kind: StageKind::Main, ids: plan.knockout.clone(), rounds: vec![], bracket: Some(plan.format.bracket().clone()), open_end: false });
     let chronological: Vec<Id> = stages.iter().flat_map(|s| s.ids.iter().copied()).collect();
     let number: BTreeMap<Id, usize> = chronological.iter().enumerate().map(|(i, &id)| (id, i + 1)).collect();
     let mut records = BTreeMap::new();
@@ -981,7 +1058,7 @@ fn bracket_view(
                         .map(|(k, _)| offset + k)
                         .collect();
                     let title = match kind {
-                        StageKind::PlayIn if r == rounds => crate::lang::l("플레이인 결승", "Play-in Final").to_string(),
+                        StageKind::PlayIn if r == rounds && !stage.open_end => crate::lang::l("플레이인 결승", "Play-in Final").to_string(),
                         StageKind::PlayIn => crate::tr!("플레이인 {r}R", "Play-in R{r}"),
                         _ if r == rounds => crate::lang::l("결승", "Final").to_string(),
                         _ if main_section == 1 => crate::tr!("본선 {r}R", "Main R{r}"),
@@ -1077,6 +1154,7 @@ mod tests {
             table.record_set_json = Some(set_record);
             table.save_get = Some(get_save);
             table.save_set = Some(set_save);
+            table.save_remove = Some(remove_save);
             table.save_key_count = Some(count_saves);
             table.save_key_at = Some(get_key);
             let mut raw = ServerCtxV1 {
@@ -1149,6 +1227,11 @@ mod tests {
         true
     }
 
+    unsafe extern "C" fn remove_save(state: *mut c_void, key: *const u8, len: usize) -> bool {
+        let records = &mut *state.cast::<Records>();
+        records.saves.remove(input(key, len)).is_some()
+    }
+
     unsafe extern "C" fn count_saves(state: *const c_void) -> usize {
         (&*state.cast::<Records>()).saves.len()
     }
@@ -1189,7 +1272,8 @@ mod tests {
         let plan = Plan {
             cup: false,
             competition: 0, ready_lead_rounds: lead_rounds(&format).len(),
-            format, lead, knockout, bracket_ready: false, play_in: vec![], play_in_group: None, play_in_stage: None, original_cup_seeds: None,
+            format, lead, knockout, bracket_ready: false, play_in: vec![], play_in_group: None, play_in_entries: vec![],
+            play_in_stage: None, original_cup_seeds: None,
             original_first: Day::read("2026-04-13"),
             original_final: Day::read("2026-04-19").unwrap(),
         };
@@ -1521,7 +1605,7 @@ mod tests {
     /// 플레이인 시드 = 참가 팀(200+), 본선 main_seed 자리 = 플레이인 결승 승자, 나머지 본선 시드 = 참가 팀(100+).
     /// rule_only = 계획에 플레이인 대진을 안 적은 v0.2.10 이하 세이브(국제대회 규칙에서 찾음).
     fn simulated_cup(format: Format, stage: crate::tournament::PlayIn, rule_only: bool) -> (Records, Plan) {
-        let play_in: Vec<Id> = (1..=stage.bracket.matches.len()).collect();
+        let play_in: Vec<Id> = (1..=stage.played().len()).collect();
         let first = play_in.len() + 1;
         let knockout: Vec<Id> = (first..first + format.bracket().matches.len()).collect();
         let mut records = Records::default();
@@ -1531,14 +1615,14 @@ mod tests {
             "running_state": "Wait", "need_win": best_of / 2 + 1, "replays": [],
             "is_practice": false, "is_room_practice": false
         });
-        for (&id, fixture) in play_in.iter().zip(&stage.bracket.matches) {
+        for (&id, fixture) in play_in.iter().zip(stage.played()) {
             let teams = bracket_slots(fixture.slots, &play_in, |seed| TeamSource::Normal(200 + usize::from(seed)));
             records.matches.insert(id, wait(id, teams, fixture.best_of));
         }
         for (&id, fixture) in knockout.iter().zip(&format.bracket().matches) {
             let teams = bracket_slots(fixture.slots, &knockout, |seed| match stage.direct_index(seed) {
                 Some(_) => TeamSource::Normal(100 + usize::from(seed)),
-                None => TeamSource::Winner(*play_in.last().unwrap()),
+                None => exit_source(&stage, seed, &play_in, |s| TeamSource::Normal(200 + usize::from(s))),
             });
             records.matches.insert(id, wait(id, teams, fixture.best_of));
         }
@@ -1548,7 +1632,7 @@ mod tests {
         });
         let plan = Plan {
             cup: true, competition: 77, ready_lead_rounds: 0,
-            format: format.clone(), lead: vec![], knockout, bracket_ready: true, play_in, play_in_group: None,
+            format: format.clone(), lead: vec![], knockout, bracket_ready: true, play_in, play_in_group: None, play_in_entries: vec![],
             play_in_stage: (!rule_only).then(|| stage.clone()), original_cup_seeds: None,
             original_first: Day::read("2026-05-01"), original_final: Day::read("2026-05-20").unwrap(),
         };
@@ -1578,14 +1662,19 @@ mod tests {
             }
         };
         let mut early = vec![];
-        play(&plan.play_in, &stage.bracket.matches, &|seed| 200 + usize::from(seed), &mut early);
-        let champion = early.last().unwrap().0;
+        play(&plan.play_in, stage.played(), &|seed| 200 + usize::from(seed), &mut early);
+        // 플레이인 진출 자리의 팀(1팀 = 결승 승자 · 2팀 = 결승 두 자리의 출처)
+        let qualifier = |seed: Seed| match stage.exits().into_iter().find(|&(main, _)| main == seed).map(|(_, slot)| slot) {
+            Some(Slot::Winner(k)) => early[k - 1].0,
+            Some(Slot::Loser(k)) => early[k - 1].1,
+            _ => unreachable!(),
+        };
         play(&plan.knockout, &plan.format.bracket().matches,
-            &|seed| if stage.direct_index(seed).is_some() { 100 + usize::from(seed) } else { champion }, &mut vec![]);
+            &|seed| if stage.direct_index(seed).is_some() { 100 + usize::from(seed) } else { qualifier(seed) }, &mut vec![]);
     }
 
     fn msi_play_in(double: bool) -> crate::tournament::PlayIn {
-        crate::tournament::PlayIn { bracket: format::seeded_bracket(4, 5, double), main_seed: 8 }
+        crate::tournament::PlayIn { bracket: format::seeded_bracket(4, 5, double), main_seed: 8, second_seed: None }
     }
 
     /// 디시 제보(12-07): MSI 8팀 더블 + 플레이인 — 순위 화면 녹아웃 대진표가 플레이인 → 본선 순서로, 본선은 아래 단에 따로 그려지는가
@@ -1695,5 +1784,182 @@ mod tests {
         assert_eq!(view.columns.len(), 5);
         let l = crate::bracket::layout(&view);
         assert!(l.column_y.iter().all(|&y| y == 0));
+    }
+
+    // ───── ★v0.2.15 플레이인 2팀 진출 ─────
+
+    fn two_qualifier_stage(teams: Seed, double: bool, main_seed: Seed, second: Seed) -> crate::tournament::PlayIn {
+        crate::tournament::PlayIn { bracket: format::seeded_bracket(teams, 5, double), main_seed, second_seed: Some(second) }
+    }
+
+    #[test]
+    fn two_qualifier_play_in_skips_the_final_and_frees_two_main_slots() {
+        crate::lang::set_ko(true);
+        // 싱글 4팀: 준결승 2경기만 치르고 두 승자가 본선 8번·7번 자리로
+        let stage = two_qualifier_stage(4, false, 8, 7);
+        assert!(stage.validate(8).is_ok());
+        assert_eq!(stage.advance(), 2);
+        assert_eq!(stage.played().len(), 2);
+        assert_eq!(stage.rounds(), 1);
+        assert_eq!(stage.exits(), vec![(8, Slot::Winner(1)), (7, Slot::Winner(2))]);
+        assert_eq!(crate::tournament::entrant_count(&Preset::Msi.format(), Some(&stage)), 8 + 4 - 2);
+        assert_eq!((1..=8).map(|seed| stage.direct_index(seed)).collect::<Vec<_>>(),
+            vec![Some(0), Some(1), Some(2), Some(3), Some(4), Some(5), None, None]);
+        assert_eq!(stage.direct_seeds(8), vec![1, 2, 3, 4, 5, 6]);
+        // 진출 자리가 사이에 있어도 직행 칸 번호가 이어진다
+        let middle = two_qualifier_stage(4, false, 2, 5);
+        assert_eq!((1..=8).map(|seed| middle.direct_index(seed)).collect::<Vec<_>>(),
+            vec![Some(0), None, Some(1), Some(2), None, Some(3), Some(4), Some(5)]);
+        // 더블: 그랜드 파이널을 빼고 승자조 결승 승자 + 패자조 결승 승자
+        for teams in [3, 4, 8] {
+            let stage = two_qualifier_stage(teams, true, 8, 1);
+            assert!(stage.validate(8).is_ok(), "{teams}");
+            let full = &stage.bracket.matches;
+            assert_eq!(stage.played().len(), full.len() - 1);
+            assert_eq!(stage.exits().iter().map(|&(_, slot)| slot).collect::<Vec<_>>(), full.last().unwrap().slots.to_vec());
+            assert!(stage.exits().iter().all(|&(_, slot)| matches!(slot, Slot::Winner(_))), "{teams}");
+        }
+        // 막는 것: 싱글 3팀(1번 시드가 바로 결승 자리) · 같은 자리 둘 · 본선 밖 자리
+        assert!(two_qualifier_stage(3, false, 8, 7).validate(8).is_err());
+        assert!(two_qualifier_stage(4, false, 8, 8).validate(8).is_err());
+        assert!(two_qualifier_stage(4, false, 8, 9).validate(8).is_err());
+        // 1팀 진출은 그대로: 결승 포함 전부 · 결승 승자 하나
+        let one = msi_play_in(true);
+        assert_eq!(one.played().len(), one.bracket.matches.len());
+        assert_eq!(one.exits(), vec![(8, Slot::Winner(one.bracket.matches.len()))]);
+        assert_eq!(crate::tournament::entrant_count(&Preset::Msi.format(), Some(&one)), 8 + 4 - 1);
+        // v0.2.14 이하가 저장한 플레이인(필드 없음) = 1팀 진출 · 1팀 진출은 저장 모양도 v0.2.14 와 같다
+        let old: crate::tournament::PlayIn = serde_json::from_value(json!({
+            "bracket": serde_json::to_value(&one.bracket).unwrap(), "main_seed": 8,
+        })).unwrap();
+        assert_eq!(old, one);
+        assert!(serde_json::to_value(&one).unwrap().get("second_seed").is_none());
+    }
+
+    #[test]
+    fn cup_with_two_play_in_qualifiers_feeds_both_main_slots() {
+        crate::lang::set_ko(true);
+        for double in [false, true] {
+            let stage = two_qualifier_stage(4, double, 8, 7);
+            let (mut records, plan) = simulated_cup(Preset::Msi.format(), stage.clone(), false);
+            let p = plan.play_in.len();
+            assert_eq!(p, stage.bracket.matches.len() - 1);
+            // 본선 8번 자리 = 결승 왼쪽 자리 출처, 7번 = 오른쪽 자리 출처(같은 플레이인 경기 id 로)
+            let [left, right] = stage.bracket.matches.last().unwrap().slots.map(|slot| match slot {
+                Slot::Winner(k) => json!({"WinnerOf": plan.play_in[k - 1]}),
+                _ => unreachable!(),
+            });
+            let sides: Vec<Value> = plan.knockout.iter()
+                .flat_map(|id| [records.matches[id]["team1"].clone(), records.matches[id]["team2"].clone()]).collect();
+            assert!(sides.contains(&left) && sides.contains(&right), "{sides:?}");
+            assert_eq!(TeamSource::Winner(1).json(), json!({"WinnerOf": 1}));
+            // 순위 화면: 플레이인 단에 「플레이인 결승」 열이 없다 · 본선 두 자리 글자 = 각 출처 경기
+            let mut view = None;
+            records.context(|ctx| view = Some(bracket_view(ctx, &plan, None).unwrap()));
+            let view = view.unwrap();
+            assert_eq!(view.games.len(), p + 14);
+            let play_in_cols: Vec<_> = view.columns.iter().filter(|c| c.section == 0).collect();
+            assert!(!play_in_cols.is_empty());
+            assert!(play_in_cols.iter().all(|c| c.title != "플레이인 결승"), "{:?}", play_in_cols.iter().map(|c| &c.title).collect::<Vec<_>>());
+            assert!(play_in_cols.iter().all(|c| c.games.iter().all(|&g| g < p)));
+            for slot in stage.bracket.matches.last().unwrap().slots {
+                let Slot::Winner(k) = slot else { unreachable!() };
+                let caption = format!("{k}경기 승자");
+                assert!(view.games[p..].iter().flat_map(|g| &g.sides).any(|s| s.caption == caption), "{caption}");
+            }
+            // 다 치르면(작은 번호 승) 두 진출팀이 모두 본선에 이름으로
+            play_out_cup(&mut records, &plan, &stage);
+            let mut view = None;
+            records.context(|ctx| view = Some(bracket_view(ctx, &plan, None).unwrap()));
+            let view = view.unwrap();
+            assert!(view.games.iter().all(|g| g.sides.iter().all(|s| s.team.is_some())));
+            let main: BTreeSet<Id> = view.games[p..].iter().flat_map(|g| &g.sides).filter_map(|s| s.team).collect();
+            let qualified: BTreeSet<Id> = main.iter().copied().filter(|&t| t >= 200).collect();
+            // 싱글 = 1·2번 시드(201·202) / 더블 = 승자조 결승 승자 201 + 패자조 결승 승자 202
+            assert_eq!(qualified, BTreeSet::from([201, 202]), "double={double}");
+        }
+    }
+
+    #[test]
+    fn two_play_in_qualifiers_enter_their_own_groups_as_their_matches_end() {
+        let (mut records, mut plan) = simulated(Preset::Group8.format());
+        // Group8 = A조 [1,4,5,8] · B조 [2,3,6,7] → 본선 8번 = A조, 7번 = B조
+        let stage = two_qualifier_stage(4, false, 8, 7);
+        plan.cup = true;
+        plan.play_in = vec![100, 101];
+        let (group, entries) = play_in_groups(&plan.format, &stage, &plan.play_in);
+        assert_eq!(group, None);
+        assert_eq!(entries, vec![
+            PlayInEntry { group: 0, from: 100, winner: true },
+            PlayInEntry { group: 1, from: 101, winner: true },
+        ]);
+        // 1팀 진출은 옛 필드 그대로
+        assert_eq!(play_in_groups(&plan.format, &msi_play_in(false), &[100, 101, 102]), (Some(0), vec![]));
+        plan.play_in_entries = entries;
+        records.tournament = json!({
+            "groups": [{"21": empty_standing()}, {"22": empty_standing()}],
+            "group_matches": plan.lead.iter().flatten().copied().collect::<Vec<_>>(),
+            "tournament_matches": cup_order(&plan.play_in.iter().chain(&plan.knockout).copied().collect::<Vec<_>>()),
+        });
+        records.matches.insert(100, json!({"running_state": "Wait"}));
+        records.matches.insert(101, json!({"running_state": "Wait"}));
+        records.context(|ctx| advance(ctx, plan.clone()).unwrap());
+        assert_eq!(records.tournament["groups"][0].as_object().unwrap().len(), 1);
+        // 101 이 먼저 끝남 → B조에만
+        records.matches.get_mut(&101).unwrap()["running_state"] = json!({"End": {"winner": 33, "loser": 34}});
+        records.context(|ctx| advance(ctx, plan.clone()).unwrap());
+        assert_eq!(records.tournament["groups"][1]["33"], empty_standing());
+        assert!(records.tournament["groups"][0].get("33").is_none());
+        let saved: Plan = serde_json::from_str(&records.saves[&key(0, true)]).unwrap();
+        assert_eq!(saved.play_in_entries, vec![PlayInEntry { group: 0, from: 100, winner: true }]);
+        // 100 이 끝남 → A조 · 다시 돌려도 중복 없음
+        records.matches.get_mut(&100).unwrap()["running_state"] = json!({"End": {"winner": 31, "loser": 32}});
+        records.context(|ctx| advance(ctx, saved).unwrap());
+        let saved: Plan = serde_json::from_str(&records.saves[&key(0, true)]).unwrap();
+        assert!(saved.play_in_entries.is_empty());
+        records.context(|ctx| advance(ctx, saved).unwrap());
+        assert_eq!(records.tournament["groups"][0].as_object().unwrap().keys().collect::<Vec<_>>(), ["21", "31"]);
+        assert_eq!(records.tournament["groups"][1].as_object().unwrap().keys().collect::<Vec<_>>(), ["22", "33"]);
+    }
+
+    #[test]
+    fn two_qualifier_rules_are_stored_where_older_versions_do_not_look() {
+        let rule = |stage: crate::tournament::PlayIn| crate::tournament::Rule {
+            format: Preset::Msi.format(), entrants: (1..=10).map(crate::tournament::CupSeed::Default).collect(),
+            play_in: Some(stage), applied: None, skip: None, free: true,
+        };
+        let mut records = Records::default();
+        // 2팀 진출 → cup_rules.v2.* 만. v0.2.14 이하는 cup_rules.v1.* 만 읽으므로 이 규칙을 못 본다(다른 규칙은 그대로 갱신).
+        records.context(|ctx| crate::tournament::store_rule(ctx, 5, &rule(two_qualifier_stage(4, false, 8, 7))).unwrap());
+        assert_eq!(records.saves.keys().collect::<Vec<_>>(), ["cup_rules.v2.5"]);
+        records.context(|ctx| {
+            let saved = crate::tournament::current_rule(ctx, 5).unwrap();
+            assert_eq!(saved.play_in.unwrap().second_seed, Some(7));
+        });
+        // 1팀 진출로 바꾸면 v1 키로 돌아가고 v2 는 지운다(옛 판도 다시 읽는다)
+        let one = crate::tournament::PlayIn { bracket: format::seeded_bracket(4, 5, false), main_seed: 8, second_seed: None };
+        let mut single = rule(one);
+        single.entrants = (1..=11).map(crate::tournament::CupSeed::Default).collect();
+        records.context(|ctx| crate::tournament::store_rule(ctx, 5, &single).unwrap());
+        assert_eq!(records.saves.keys().collect::<Vec<_>>(), ["cup_rules.v1.5"]);
+        // v1 값 = v0.2.14 가 읽는 모양(second_seed 필드 없음)
+        assert!(!records.saves["cup_rules.v1.5"].contains("second_seed"));
+        records.context(|ctx| assert!(crate::tournament::current_rule(ctx, 5).unwrap().play_in.unwrap().second_seed.is_none()));
+    }
+
+    #[test]
+    fn one_broken_cup_rule_does_not_stop_the_other_rules() {
+        // 참가팀 수가 대진과 안 맞는 규칙 둘(예: 옛 판이 2팀 진출 규칙을 읽은 경우) — 전에는 첫 오류에서 멈췄다
+        let broken = crate::tournament::Rule {
+            format: Preset::Msi.format(), entrants: vec![], play_in: None, applied: None, skip: None, free: true,
+        };
+        let mut records = Records::default();
+        for id in [5, 6] {
+            records.saves.insert(format!("cup_rules.v1.{id}"), serde_json::to_string(&broken).unwrap());
+        }
+        records.context(|ctx| {
+            let error = crate::tournament::refresh(ctx).unwrap_err();
+            assert_eq!(error.lines().count(), 2, "{error}");
+        });
     }
 }
