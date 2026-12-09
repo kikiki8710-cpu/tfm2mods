@@ -97,6 +97,7 @@ async function loadRun(id) {
     if (o.t === 'head') run.head = o; else if (o.t === 'ent') run.ents[o.id] = o; else if (o.t === 'pl') (run.plEnt[o.i] ||= []).push([o.ent]);
     else if (o.t === 'spell') (run.spells ||= []).push(o); else if (o.t === 'loadout') (run.loadout ||= {})[o.i] = o.sp; // 12-01 소환사 주문 엔진(계산기 LAB_SPELLS)
     else if (o.t === 'spellcfg') run.spcfg = o.v; // 12-02 그 경기에 쓴 주문 설정(쿨타임·지속시간 표시를 맞춘다)
+    else if (o.t === 'tp') (run.tps ||= []).push(o); else if (o.t === 'dmiss') (run.dmiss ||= []).push(o); // 12-09 텔레포트 · 점멸 회피 못 함(계산기 LAB_SPELLS)
     else if (o.t === 'cast') run.casts.push(o); else if (o.t === 'fx') run.fx.push(o); else if (o.t === 'an') (run.an[o.e] ||= []).push([o.tick, o.n, o.k]); else if (o.t === 'st') (run.st[o.i] ||= []).push([o.tick, o.b, o.c]); else if (o.t === 'rg') (run.rg[o.i] ||= []).push([o.tick, o]); else if (o.t === 'cmd') run.cmds.push(o);
     else if (o.t === 'tr') run.traces.push(o); else if (o.t === 'projnames') run.proj = o.names; else if (o.t === 'end') run.end = o; else if (o.t === 'castfail') run.fails.push(o);
   }
@@ -289,20 +290,62 @@ function draw(now) {
   }
   drawSpellFx(f, false); // 12-02 소환사 주문: 몸에 씌우는 이펙트
   drawSpells(f);
+  drawNotice(f); // 12-09 회피의 알아챈 순간 · 못 피함 · 텔레포트
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawSpellHud(f, W, H); // 12-02 선수별 쿨타임(위치 임시)
   const sec = Math.floor(f.tick / 60); $('#clock').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0') + T(' (틱 ') + f.tick + ')';
   drawInfo(f);
 }
 // 소환사 주문 표시(12-01): 쓴 선수 머리 위에 이름·고리, 대상이 있으면 선, 점멸은 착지점 고리 — 1.5초 동안
-const SPN = { Flash: ['점멸', '#ffe14d'], Heal: ['회복', '#5fe08a'], Barrier: ['방어막', '#ffd37a'], Ignite: ['점화', '#ff7a3d'], Exhaust: ['탈진', '#b58cff'], Cleanse: ['정화', '#7fe3ff'], Ghost: ['유체화', '#9fd0ff'] };
-const SPW = { escape_lethal: '못 빠짐', burst: '폭딜', kill_commit: '잡으러', chase: '추격', chase_finish: '마무리', runaway: '도망', hard_cc: 'CC', ally_escape_lethal: '아군 구조', escape_away: '빠짐', escape_ally: '아군 쪽', low_hp: '반피 이하' };
+const SPN = { Flash: ['점멸', '#ffe14d'], Heal: ['회복', '#5fe08a'], Barrier: ['방어막', '#ffd37a'], Ignite: ['점화', '#ff7a3d'], Exhaust: ['탈진', '#b58cff'], Cleanse: ['정화', '#7fe3ff'], Ghost: ['유체화', '#9fd0ff'], Teleport: ['텔레포트', '#c99bff'] };
+const SPW = { escape_lethal: '못 빠짐', burst: '폭딜', kill_commit: '잡으러', chase: '추격', chase_finish: '마무리', runaway: '도망', hard_cc: 'CC', ally_escape_lethal: '아군 구조', escape_away: '빠짐', escape_ally: '아군 쪽', low_hp: '반피 이하', dodge: '회피', join: '교전 합류', lane_return: '라인 복귀', defense: '기지 방어', join_late: '합류 늦음', join_far: '합류 멂', defense_walk: '기지 방어' };
+// 12-09 머리 위 글자(선수 pl · d = 지난 틱 · dur 동안 · 끝 30틱 동안 흐려짐)
+function noteAt(f, pl, txt, col, d, dur, up = 0) {
+  if (d < 0 || d > dur) return; const p = plBody(f, pl); if (!p) return; const al = Math.min(1, (dur - d) / 30), Z = 1 / Math.min(V.zoom, 1.5);
+  cx.font = 'bold ' + 14 / V.zoom + 'px "Malgun Gothic"'; cx.textAlign = 'center'; const y = p.y - (46 + up) * Z;
+  cx.globalAlpha = al; cx.lineWidth = 3 / V.zoom; cx.strokeStyle = '#000'; cx.strokeText(txt, p.x, y); cx.fillStyle = col; cx.fillText(txt, p.x, y); cx.globalAlpha = 1;
+}
+// 12-09 점멸 회피의 「알아챈 순간」 · 못 피함 · 텔레포트(채널 → 도착)
+function drawNotice(f) {
+  const r = V.run, t = f.tick; cx.save();
+  for (const s of r.spells || []) { if (s.why !== 'dodge' || !s.th) continue; const th = s.th;
+    if (th.seen > th.t0) noteAt(f, th.c, '안 보임 (숨어서 시전)', '#c8c8c8', t - th.t0, th.seen - th.t0 + 20);
+    noteAt(f, s.i, th.seen > th.t0 ? '! 날아오는 게 보임' : '! 시전이 보임', '#ffffff', t - th.seen, s.tick - th.seen + 10, 18);
+  }
+  const done = new Set(), nth = {};
+  for (const m of r.dmiss || []) {
+    const key = m.caster + ':' + m.t0, k = nth[key] = (nth[key] ?? -1) + 1; // 같은 시전에 맞은 선수가 여럿이면 줄을 엇갈린다
+    if (!done.has(key) && (m.seen < 0 || m.seen > m.t0)) { done.add(key); noteAt(f, m.caster, '안 보임 (숨어서 시전)', '#c8c8c8', t - m.t0, (m.seen < 0 ? m.hit : m.seen) - m.t0 + 20); }
+    if (m.seen > m.t0) noteAt(f, m.i, '! 이제 보임', '#ffffff', t - m.seen, m.hit - m.seen + 4, 16 + k * 16);
+    const why = m.why === 'close' ? '못 피함 · 너무 가까움' : m.seen < 0 ? '못 피함 · 안 보였음' : '못 피함 · 너무 늦게 봄';
+    noteAt(f, m.i, why, '#ff8a8a', t - m.hit + 6, 70, k * 16);
+  }
+  const tps = r.tps || [];
+  for (let k = 0; k < tps.length; k++) { const s = tps[k]; if (s.ph !== 'start') continue;
+    const end = tps.slice(k + 1).find(q => q.i === s.i && q.ph !== 'start'); const t1 = end ? end.tick : s.tick + 180, d = t - s.tick;
+    if (d >= 0 && t < t1) { // 채널: 발밑 고리 + 목적지까지 점선
+      const a = [mp(s.from[0]), mp(s.from[1])], ph = d / (t1 - s.tick);
+      cx.globalCompositeOperation = 'lighter';
+      for (let q = 0; q < 36; q++) { const an = q / 36 * Math.PI * 2 + d * .05; dot(a[0] + Math.cos(an) * 12, a[1] + 2 + Math.sin(an) * 6, 1, '#c99bff', .5 + .5 * Math.sin(an * 3 + d * .2)); }
+      for (let q = 0; q < 6; q++) { const h = ((d * 1.3 + q * 13) % 40); dot(a[0] + (rnd(s.tick, q) - .5) * 18, a[1] - h, 1, '#e6d2ff', 1 - h / 40); }
+      cx.globalCompositeOperation = 'source-over';
+      if (end && end.ph === 'land') { const b = [mp(end.at[0]), mp(end.at[1])]; cx.setLineDash([4 / V.zoom, 4 / V.zoom]); cx.strokeStyle = 'rgba(201,155,255,' + (.25 + .35 * ph) + ')'; cx.lineWidth = 1.2 / V.zoom; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); cx.setLineDash([]);
+        for (let q = 0; q < 24; q++) { const an = q / 24 * Math.PI * 2 - d * .05; dot(b[0] + Math.cos(an) * 10 * (1.4 - ph * .4), b[1] + 2 + Math.sin(an) * 5 * (1.4 - ph * .4), 1, '#c99bff', .3 + .5 * ph); } }
+      noteAt(f, s.i, '텔레포트 · ' + (SPW[s.why] || s.why) + ' ' + Math.ceil((t1 - t) / 60) + '초', '#d8b8ff', d, t1 - s.tick + 1);
+    }
+    if (end && end.ph === 'land' && t >= t1 && t - t1 < 70) { const dd = t - t1, b = [mp(end.at[0]), mp(end.at[1]) - MID]; cx.globalCompositeOperation = 'lighter';
+      for (let q = 0; q < 14; q++) { const an = q / 14 * Math.PI * 2, rr = 3 + dd * .7; twinkle(b[0] + Math.cos(an) * rr, b[1] + Math.sin(an) * rr * .7, '#c99bff', 1 - dd / 70, q % 3 === 0); }
+      cx.globalCompositeOperation = 'source-over'; noteAt(f, s.i, '텔레포트 도착', '#d8b8ff', dd, 70); }
+    if (end && end.ph === 'cancel') noteAt(f, s.i, '텔레포트 취소 · ' + end.reason, '#ff8a8a', t - t1, 70);
+  }
+  cx.restore();
+}
 function drawSpells(f) {
   const L = V.run.spells; if (!L || !L.length) return;
   const posOf = pl => { const e = f.es.find(q => q.kind === 0 && V.run.entPl[q.id] === pl); return e ? [mp(e.x), mp(e.y) - MID] : null; };
   cx.textAlign = 'center';
   for (const s of L) {
-    const d = f.tick - s.tick; if (d < 0 || d > 90) continue;
+    const d = f.tick - s.tick; if (d < 0 || d > 90 || s.s === 'Teleport') continue; // 텔레포트 글자는 drawNotice(채널 남은 초 포함)
     const al = 1 - d / 90, [nm, col] = SPN[s.s] || [s.s, '#fff'], me = posOf(s.i); if (!me) continue;
     const c = col + Math.round(al * 255).toString(16).padStart(2, '0');
     const Z = 1 / Math.min(V.zoom, 1.5); // 12-02: 고리·점선은 이펙트(drawSpellFx)로 바뀌어 뺐다 — 글자(주문 · 이유)만 남김

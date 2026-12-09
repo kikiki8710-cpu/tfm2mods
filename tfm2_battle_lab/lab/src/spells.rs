@@ -462,7 +462,7 @@ unsafe fn ghost(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, tgt: usize, t: usiz
 // 근거 = 0.7.4 RE(REPORT tfm2_summoner_spells\RE\2026-12-02_점멸회피-시전개시-기술모양.md) · 계산기 실측: 투사체는 t0+fire 보다 2틱 뒤에 나타남 · 모양 속도 단위 = 좌표/틱
 /// 위험 구역: form 2 = 시전자에서 뻗는 선(시작 c · 방향 u · 길이 len · 반폭 r · launch 틱부터 speed 로 진행 · speed 0 = launch+delay 에 한꺼번에) · form 0/1 = 원(중심 c · 반경 r · hit 틱)
 #[derive(Clone, Debug)]
-struct Threat { seen: usize, team: u64, caster: usize, k: usize, form: u8, cx: i64, cy: i64, ux: f64, uy: f64, len: i64, r: i64, launch: usize, delay: usize, speed: i64, hit: usize, until: usize }
+struct Threat { t0: usize, seen: usize, team: u64, caster: usize, k: usize, form: u8, cx: i64, cy: i64, ux: f64, uy: f64, len: i64, r: i64, launch: usize, delay: usize, speed: i64, hit: usize, until: usize }
 fn threat_of(c: &crate::probe::Cast, st: &[P]) -> Option<Threat> {
     if !c.got_shape || !matches!(c.form, 0 | 1 | 2) || c.shape[2] == 0 { return None; } // 모양 없음(지정·근접 등) = 못 피함
     let p = st.get(c.i)?; let (cx, cy) = (p.x, p.y);
@@ -479,10 +479,10 @@ fn threat_of(c: &crate::probe::Cast, st: &[P]) -> Option<Threat> {
     let range = (c.range as i64).max(U);
     match c.form {
         2 => { let len = if c.kind == 1 { range } else { (dl as i64).max(range) }; let fly = if speed > 0 { (len / speed) as usize } else { 0 };
-               Some(Threat { seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 2, cx, cy, ux, uy, len, r, launch, delay, speed, hit: launch + delay, until: launch + delay + fly + 2 }) }
+               Some(Threat { t0: c.t, seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 2, cx, cy, ux, uy, len, r, launch, delay, speed, hit: launch + delay, until: launch + delay + fly + 2 }) }
         1 => { let d = (dl as i64).min(range); let (ex, ey) = (cx + (ux * d as f64) as i64, cy + (uy * d as f64) as i64); let fly = if speed > 0 { (d / speed) as usize } else { 0 };
-               let hit = launch + delay + fly; Some(Threat { seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 1, cx: ex, cy: ey, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
-        _ => { let hit = launch + delay; Some(Threat { seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 0, cx, cy, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
+               let hit = launch + delay + fly; Some(Threat { t0: c.t, seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 1, cx: ex, cy: ey, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
+        _ => { let hit = launch + delay; Some(Threat { t0: c.t, seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 0, cx, cy, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
     }
 }
 /// (x, y) 가 이 구역에 맞는 틱(안 맞으면 None)
@@ -506,7 +506,8 @@ unsafe fn dodge(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut
     // 12-09 반응 시간(사용자): 알아챈 틱부터 notice_react_s 가 지나야 피한다 — 숨어서 쏜 것·너무 가까운 것은 못 피함
     let nt = tk(cf.dodge_notice_s, tps);
     for (h, th) in cand.iter().filter(|(h, th)| th.seen == usize::MAX || th.seen + nt >= *h) { // 맞기 전에 반응 못 함 = 못 피함(한 번만 셈)
-        let _ = h; if eng.notice_late.insert((th.launch, th.caster, i)) { eng.notice[if th.seen < th.launch { 5 } else { 4 }] += 1; }
+        if eng.notice_late.insert((th.launch, th.caster, i)) { let close = th.seen < th.launch; eng.notice[if close { 5 } else { 4 }] += 1;
+            let _ = writeln!(out, "{{\"t\":\"dmiss\",\"tick\":{t},\"i\":{i},\"caster\":{},\"k\":{},\"t0\":{},\"seen\":{},\"hit\":{h},\"why\":\"{}\",\"cpos\":[{},{}],\"vpos\":[{},{}],\"form\":{},\"speed\":{}}}", th.caster, th.k, th.t0, if th.seen == usize::MAX { -1 } else { th.seen as i64 }, if close { "close" } else { "hidden" }, st[th.caster].x, st[th.caster].y, st[i].x, st[i].y, th.form, th.speed); } // 12-09 장면 찾기용
     }
     let Some(th) = cand.into_iter().filter(|(_, th)| th.seen != usize::MAX && t >= th.seen + nt).min_by_key(|x| x.0).map(|x| x.1) else { return };
     // 착지 후보: 16방향 × (점멸 거리 · 그 2/3) — 버림: 벽 · 적 포탑 사거리 · 곧 맞는 다른 구역 · 닿는 적이 지금보다 많고 max_after 초과
@@ -539,7 +540,7 @@ unsafe fn dodge(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut
     let ok = sm.sp_pos(st[i].e, nx as u64, ny as u64);
     let at = sm.pos(st[i].e).unwrap_or((0, 0));
     eng.spend(i, Sp::Flash, t); eng.fcheck.push((i, t, st[i].x, st[i].y)); eng.dodge_n += 1;
-    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Flash\",\"tgt\":{},\"why\":\"dodge\",\"ok\":{ok},\"hd\":{hl:.0},\"th\":{{\"k\":{},\"form\":{},\"hit\":{},\"r\":{}}},\"score\":{sc:.1},\"from\":[{},{}],\"to\":[{nx},{ny}],\"at\":[{},{}]}}", th.caster, th.k, th.form, th.hit, th.r, st[i].x, st[i].y, at.0, at.1);
+    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Flash\",\"tgt\":{},\"why\":\"dodge\",\"ok\":{ok},\"hd\":{hl:.0},\"th\":{{\"k\":{},\"form\":{},\"hit\":{},\"r\":{},\"t0\":{},\"seen\":{},\"c\":{}}},\"score\":{sc:.1},\"from\":[{},{}],\"to\":[{nx},{ny}],\"at\":[{},{}]}}", th.caster, th.k, th.form, th.hit, th.r, th.t0, th.seen, th.caster, st[i].x, st[i].y, at.0, at.1);
 }
 
 /// 점멸(도망): 지금 어떤 적의 사거리 안이고, 착지점이 모든 적의 「곧 쓸 칸 사거리」 밖일 때만(상대 점멸은 안 셈 · 12-01). 착지 후보 = 아군 쪽(RiftSpell 방식) · 적 반대쪽. 못 벗어나면 안 씀(false)
