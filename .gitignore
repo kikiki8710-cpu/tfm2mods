@@ -314,3 +314,13 @@ sylas/.gemini_key
 /tfm2_vr/ref/
 /tfm2_vr/release_images/
 /tfm2_vr/*/target*/
+
+# tfm2_mod_manager (폴더형 모드 관리 창 · 2026-12-10 첫 릴리스)
+!/tfm2_mod_manager/
+/tfm2_mod_manager/*
+!/tfm2_mod_manager/Cargo.toml
+!/tfm2_mod_manager/Cargo.lock
+!/tfm2_mod_manager/mod.mod_info
+!/tfm2_mod_manager/preview.png
+!/tfm2_mod_manager/src/
+!/tfm2_mod_manager/web/

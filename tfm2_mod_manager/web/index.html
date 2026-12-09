@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>모드 관리</title>
+<style>
+  :root {
+    --bg:#161721; --panel:#1d1f2c; --panel2:#232637; --line:#2c2f42; --text:#e8e9ef; --dim:#9aa0b4; --faint:#6d7388;
+    --accent:#5b6bd6; --accent2:#7584ee; --on:#4fc27a; --warn:#e0a84a; --bad:#e06a6a; --sel:#2e3560; --selb:#5b6bd6;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px "Malgun Gothic","맑은 고딕",sans-serif; overflow:hidden; user-select:none; }
+  button { background:#2a2d40; color:var(--text); border:1px solid #3a3e58; border-radius:6px; padding:6px 11px; font:inherit; cursor:pointer; white-space:nowrap; }
+  button:hover:not(:disabled) { background:#353950; }
+  button:disabled { opacity:.4; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); }
+  button.primary:hover { background:var(--accent2); }
+  button.danger { border-color:#7a3a44; }
+  input[type=text] { background:#10111a; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font:inherit; user-select:text; }
+  input[type=text]:focus { outline:none; border-color:var(--accent); }
+  label.chk { display:flex; align-items:center; gap:6px; color:var(--dim); font-size:13px; cursor:pointer; white-space:nowrap; }
+
+  #app { display:grid; grid-template-rows:auto auto 1fr auto; height:100%; }
+  header { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--line); min-width:0; }
+  header h1 { font-size:19px; margin:0 6px 0 0; white-space:nowrap; }
+  header .ver { color:var(--faint); font-size:12px; white-space:nowrap; }
+  header .grow { flex:1; }
+  #search { width:280px; }
+  #tools { display:flex; align-items:center; gap:6px; padding:8px 14px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  #tools .sep { width:1px; height:22px; background:var(--line); margin:0 4px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 380px; min-height:0; }
+
+  /* 트리 — 옆(가로) 스크롤 없음(유저 요청 12-10): 넘치는 글자는 … */
+  #tree { overflow-y:auto; overflow-x:hidden; border-right:1px solid var(--line); padding:4px 0 40px; min-width:0; outline:none; }
+  .row { display:flex; align-items:center; gap:6px; height:32px; padding-right:10px; cursor:default; border:1px solid transparent; min-width:0; position:relative; }
+  .row:hover { background:#1c1e2b; }
+  .row.sel { background:var(--sel); }
+  .row.focus { border-color:var(--selb); }
+  .row.missing { opacity:.55; }
+  .twisty { width:18px; flex:none; text-align:center; color:var(--dim); cursor:pointer; font-size:14px; }
+  .twisty:hover { color:var(--text); }
+  .box { width:18px; height:18px; flex:none; border:1.5px solid #5a5f7a; border-radius:4px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:12px; line-height:1; }
+  .box.on { background:var(--on); border-color:var(--on); color:#0d1a12; }
+  .box.some { background:#3d6e52; border-color:var(--on); color:#d8ffe6; }
+  .box.dis { opacity:.45; }
+  .ico { flex:none; width:18px; text-align:center; }
+  .name { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row.folder .name { font-weight:bold; }
+  .badges { display:flex; gap:4px; flex:none; }
+  .b { font-size:11px; padding:1px 6px; border-radius:9px; background:#2c3046; color:var(--dim); white-space:nowrap; }
+  .b.new { background:#4a3f1a; color:#f3d27a; }
+  .b.bad { background:#4b2228; color:#ffb4b4; }
+  .b.warn { background:#4a3a1c; color:#ffd59a; }
+  .b.pend { background:#203a5a; color:#a9cdff; }
+  .count { flex:none; color:var(--faint); font-size:12px; }
+  .renamer { flex:1; min-width:0; padding:3px 8px !important; }
+  .alias { color:var(--faint); font-size:12px; }
+  .b.orig { max-width:260px; overflow:hidden; text-overflow:ellipsis; background:#2a2f4a; color:#c3c9ea; }
+  /* 하위 항목 줄(├ └ │) — 행 안에 절대 위치. 행 높이 32 + 테두리 1 이라 위아래 1px 씩 넘쳐 이어지게 */
+  .guides { position:absolute; inset:0; pointer-events:none; }
+  .guides i { position:absolute; display:block; background:#454a68; }
+  .gv { width:1px; top:-1px; }
+  .gv.pipe, .gv.tee { bottom:-1px; }
+  .gv.ell { height:calc(50% + 1px); }
+  .gh { height:1px; top:50%; }
+  .drop-before::before, .drop-after::after { content:""; position:absolute; left:0; right:0; height:2px; background:var(--accent2); }
+  .drop-before::before { top:-1px; } .drop-after::after { bottom:-1px; }
+  .drop-into { background:#283058 !important; outline:1px dashed var(--accent2); }
+  .empty { color:var(--faint); padding:30px; text-align:center; }
+
+  aside { overflow-y:auto; overflow-x:hidden; padding:14px 16px; min-width:0; }
+  aside h2 { font-size:17px; margin:0 0 4px; word-break:break-all; }
+  aside .sub { color:var(--dim); font-size:12px; margin-bottom:12px; word-break:break-all; }
+  aside .kv { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:5px 10px; font-size:13px; margin-bottom:12px; }
+  aside .kv div:nth-child(odd) { color:var(--faint); }
+  aside .kv div { word-break:break-all; }
+  aside .desc { white-space:pre-wrap; word-break:break-word; line-height:1.5; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; font-size:13px; }
+  aside .actions { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .dep { display:flex; gap:6px; align-items:center; font-size:13px; margin:3px 0; }
+  .ok { color:var(--on); } .no { color:var(--bad); } .mid { color:var(--warn); }
+
+  footer { border-top:1px solid var(--line); padding:8px 14px; display:flex; gap:12px; align-items:center; font-size:13px; color:var(--dim); min-width:0; }
+  footer .stat { white-space:nowrap; }
+  footer .pending { color:var(--warn); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  footer .hint { color:var(--faint); white-space:nowrap; }
+
+  #veil { position:fixed; inset:0; background:rgba(5,6,12,.55); display:none; align-items:center; justify-content:center; z-index:10; }
+  #veil.show { display:flex; }
+  .modal { background:var(--panel2); border:1px solid #3a3e58; border-radius:10px; width:520px; max-width:90%; max-height:80%; display:flex; flex-direction:column; box-shadow:0 10px 40px #000a; }
+  .modal h3 { margin:0; padding:14px 16px 8px; font-size:16px; }
+  .modal .body { padding:4px 16px 12px; overflow-y:auto; overflow-x:hidden; line-height:1.55; color:#d5d8e4; word-break:break-word; }
+  .modal .btns { display:flex; justify-content:flex-end; gap:8px; padding:10px 16px 14px; }
+  .modal ul { margin:6px 0; padding-left:20px; }
+  .pick { padding:6px 8px; border-radius:6px; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pick:hover { background:#2e3350; } .pick.sel { background:var(--sel); outline:1px solid var(--selb); }
+  .pick.off { opacity:.35; cursor:default; }
+  #menu { position:fixed; display:none; background:var(--panel2); border:1px solid #3a3e58; border-radius:8px; padding:4px; z-index:20; min-width:180px; box-shadow:0 8px 24px #0009; }
+  #menu div { padding:7px 12px; border-radius:5px; cursor:pointer; white-space:nowrap; }
+  #menu div:hover { background:#353950; }
+  #menu div.off { opacity:.35; pointer-events:none; }
+  #menu hr { border:none; border-top:1px solid var(--line); margin:4px 0; }
+  #toast { position:fixed; bottom:56px; left:50%; transform:translateX(-50%); background:#4b2228; color:#ffd6d6; padding:8px 14px; border-radius:8px; display:none; z-index:30; max-width:80%; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 data-t="title"></h1><span class="ver" id="ver"></span>
+    <span class="grow"></span>
+    <input id="search" type="text" data-tp="search_ph" autocomplete="off" spellcheck="false">
+    <label class="chk"><input type="checkbox" id="hideBad"> <span data-t="hide_bad"></span></label>
+    <button id="btnNative" data-t="native" data-tt="native_tip"></button>
+    <button id="btnClose" class="primary" data-t="close"></button>
+  </header>
+  <div id="tools">
+    <button id="tNew" data-t="new_folder_btn" data-tt="new_folder_tip"></button>
+    <button id="tSub" data-t="sub_folder_btn" data-tt="sub_folder_tip"></button>
+    <button id="tRename" data-t="rename" data-tt="rename_tip"></button>
+    <button id="tMove" data-t="move" data-tt="move_tip"></button>
+    <button id="tUp" data-tt="up_tip">▲</button>
+    <button id="tDown" data-tt="down_tip">▼</button>
+    <button id="tDel" class="danger" data-t="del_folder" data-tt="del_folder_tip"></button>
+    <span class="sep"></span>
+    <button id="tOn" data-t="on" data-tt="on_tip"></button>
+    <button id="tOff" data-t="off" data-tt="off_tip"></button>
+    <span class="sep"></span>
+    <button id="tExpand" data-t="expand"></button>
+    <button id="tCollapse" data-t="collapse"></button>
+  </div>
+  <main>
+    <div id="tree" tabindex="0"></div>
+    <aside id="detail"></aside>
+  </main>
+  <footer>
+    <span class="stat" id="stat"></span>
+    <span class="pending" id="pending"></span>
+    <span class="hint" data-t="hint"></span>
+  </footer>
+</div>
+<div id="veil"><div class="modal" id="modal"></div></div>
+<div id="menu"></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const wv = window.chrome && window.chrome.webview;
+const post = m => { if (wv) wv.postMessage(m); };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ul = items => `<ul>${items.map(x => `<li>${x}</li>`).join("")}</ul>`;
+
+/* ───── 글자(한/영) ─────
+   게임 언어 = config\game\base.json 의 lang (Rust scan 이 넘김). "ko" 면 한국어, 그 밖은 영어.
+   값이 함수면 인자를 받아 만든다. 받은 인자 중 사람이 쓴 글(모드·폴더 이름)은 부르는 쪽에서 esc 한다. */
+const I18N = {
+  ko: {
+    title: "모드 관리", search_ph: "검색 — 이름·id·작성자·폴더", hide_bad: "버전 안 맞는 모드 숨기기",
+    native: "게임 기본 창", native_tip: "게임 기본 모드 창으로 바꿉니다 (타이틀에서 F8 로 되돌림)", close: "닫기 (Esc)",
+    new_folder_btn: "＋ 새 폴더", new_folder_tip: "맨 위에 새 폴더", sub_folder_btn: "＋ 하위 폴더", sub_folder_tip: "선택한 폴더 안에 새 폴더",
+    rename: "이름 바꾸기", rename_tip: "이름 바꾸기 — 폴더는 F2·더블클릭, 모드는 F2 (모드 파일은 안 건드림)",
+    orig_name: "원래 이름", reset_name: "원래 이름으로", alias_tip: o => `원래 이름: ${o}`, move: "이동…", move_tip: "고른 폴더로 옮기기",
+    up: "위로", down: "아래로", up_tip: "위로 (Ctrl+↑)", down_tip: "아래로 (Ctrl+↓)",
+    del_folder: "폴더 삭제", del_folder_tip: "폴더 삭제 — 안의 모드는 바깥으로 (Delete)",
+    on: "켜기", off: "끄기", on_tip: "선택한 모드·폴더 안 모드 전부 켜기", off_tip: "선택한 모드·폴더 안 모드 전부 끄기",
+    expand: "모두 펼치기", collapse: "모두 접기", new_folder: "새 폴더", sub_folder: "하위 폴더",
+    hint: "Ctrl/Shift+클릭 여러 개 · 끌어다 놓기로 이동 · 우클릭 메뉴",
+    ver_line: (v, g) => `v${v} · 게임 ${g}`,
+    empty_search: "검색 결과가 없습니다.", empty: "모드가 없습니다.",
+    b_bad: "버전 안 맞음", b_bad_tip: b => `이 모드가 요구하는 게임 버전: ${b}`, b_dep: "의존 모드 없음",
+    b_pend_tip: "게임을 다시 시작하면 적용", will_on: "켜짐 예정", will_off: "꺼짐 예정", workshop: "창작마당",
+    multi_title: n => `${n}개 선택`, multi_sub: (n, on) => `모드 ${n}개 (폴더 안 포함) · 켜짐 ${on}`,
+    all_on: "전부 켜기", all_off: "전부 끄기", inside_on: "안의 모드 전부 켜기",
+    pick_hint: "왼쪽에서 모드나 폴더를 고르면 자세한 정보가 여기 나옵니다.",
+    folder: "폴더", k_mods: "모드", v_mods: n => `${n}개 (하위 폴더 포함)`, k_on: "켜짐", v_count: n => `${n}개`,
+    not_installed: "설치 안 됨", st_on: "켜짐", st_off: "꺼짐", none: "없음",
+    compat_bad: (b, g) => `안 맞음 (요구 ${b} · 지금 ${g})`, compat_ok: "맞음", unspecified: "표시 없음",
+    applies_later: "게임을 다시 시작하면 적용",
+    k_state: "상태", k_ver: "버전", k_author: "작성자", k_game: "게임 버전", k_src: "출처",
+    local: "로컬", code_mod: "코드 모드", needs: "필요한 모드", needed_by: "이 모드가 필요한 모드",
+    desc: "설명", no_desc: "(설명 없음)",
+    stat: (n, hid, on) => `모드 ${n}개${hid ? ` (숨김 ${hid})` : ""} · 켜짐 ${on}`,
+    pend_line: "⚠ 게임을 다시 시작해야 적용됩니다", pend_on: "켜짐 예정: ", pend_off: "꺼짐 예정: ",
+    cancel: "취소",
+    del_title: "폴더 삭제", del_body: names => `<b>${names}</b> 폴더를 지웁니다.<br>안에 있던 모드와 하위 폴더는 지우지 않고 바깥(폴더가 있던 자리)으로 옮깁니다.`,
+    t_same_folder: "같은 폴더 안에 있는 것끼리만 한꺼번에 옮길 수 있습니다.", t_into_self: "폴더를 자기 안으로 옮길 수 없습니다.",
+    move_title: "어디로 옮길까요?", move_root: "맨 위 (폴더 밖)", move_btn: "옮기기",
+    need_title: "필요한 모드도 켤까요?", need_body: "켜려는 모드가 아래 모드를 필요로 합니다(지금 꺼짐).",
+    only_on: "이것만 켜기", with_on: "같이 켜기",
+    lost_title: "설치되지 않은 의존 모드", lost_body: "아래 모드가 설치돼 있지 않아 게임이 이 모드를 끌 수 있습니다.", on_anyway: "그래도 켜기",
+    bad_title: "게임 버전이 안 맞는 모드", bad_body: g => `아래 모드는 지금 게임(${g})과 버전이 안 맞아 게임이 켜지 않을 수 있습니다.`, bad_item: (n, b) => `${n} — 요구 ${b}`,
+    code_title: "코드 모드 경고", code_body: "아래 모드는 프로그램 코드(dll)를 실행합니다. 믿을 수 있는 모드만 켜세요.", code_ok: "알겠습니다, 켜기",
+    users_title: "다른 모드가 쓰고 있어요", users_body: "아래 켜진 모드가 끄려는 모드를 필요로 합니다. 같이 끄지 않으면 게임이 그 모드를 끌 수 있습니다.",
+    only_off: "이것만 끄기", with_off: "같이 끄기",
+    restart_title: "게임을 다시 시작해야 합니다", restart_body: "바꾼 내용은 게임을 다시 시작해야 적용됩니다.", back: "돌아가기", ok: "확인",
+    native_title: "게임 기본 모드 창으로", native_body: "게임 기본 모드 창으로 바꿉니다. 다시 이 창으로 오려면 타이틀에서 <b>F8</b> 을 누르세요.",
+    native_warn: "⚠ 이번 실행에서 이 창으로 켜기/끄기를 바꿨습니다. 기본 창에서 또 켜기/끄기를 바꾸면 게임이 자기 기억대로 저장해서 여기서 바꾼 내용이 사라질 수 있습니다.",
+    native_go: "기본 창으로",
+    err_tree: "폴더 저장 실패", err_enable: "켜기/끄기 저장 실패",
+  },
+  en: {
+    title: "Mod Manager", search_ph: "Search — name · id · author · folder", hide_bad: "Hide mods for other game versions",
+    native: "Game's mod window", native_tip: "Switch to the game's own mod window (press F8 on the title screen to come back)", close: "Close (Esc)",
+    new_folder_btn: "＋ New folder", new_folder_tip: "New folder at the top", sub_folder_btn: "＋ Subfolder", sub_folder_tip: "New folder inside the selected folder",
+    rename: "Rename", rename_tip: "Rename — folders: F2 or double-click, mods: F2 (mod files are not touched)",
+    orig_name: "Original name", reset_name: "Reset name", alias_tip: o => `Original name: ${o}`, move: "Move…", move_tip: "Move to a folder",
+    up: "Move up", down: "Move down", up_tip: "Move up (Ctrl+↑)", down_tip: "Move down (Ctrl+↓)",
+    del_folder: "Delete folder", del_folder_tip: "Delete folder — its contents move out (Delete)",
+    on: "Enable", off: "Disable", on_tip: "Enable the selected mods and everything in the selected folders", off_tip: "Disable the selected mods and everything in the selected folders",
+    expand: "Expand all", collapse: "Collapse all", new_folder: "New folder", sub_folder: "Subfolder",
+    hint: "Ctrl/Shift+click to select several · drag to move · right-click for menu",
+    ver_line: (v, g) => `v${v} · game ${g}`,
+    empty_search: "No matches.", empty: "No mods.",
+    b_bad: "Wrong version", b_bad_tip: b => `Requires game version ${b}`, b_dep: "Missing dependency",
+    b_pend_tip: "Applies after restarting the game", will_on: "On after restart", will_off: "Off after restart", workshop: "Workshop",
+    multi_title: n => `${n} selected`, multi_sub: (n, on) => `${n} mods (including folder contents) · ${on} enabled`,
+    all_on: "Enable all", all_off: "Disable all", inside_on: "Enable everything inside",
+    pick_hint: "Pick a mod or folder on the left to see its details here.",
+    folder: "Folder", k_mods: "Mods", v_mods: n => `${n} (including subfolders)`, k_on: "Enabled", v_count: n => `${n}`,
+    not_installed: "Not installed", st_on: "On", st_off: "Off", none: "None",
+    compat_bad: (b, g) => `Doesn't match (needs ${b} · running ${g})`, compat_ok: "Matches", unspecified: "Not specified",
+    applies_later: "applies after restarting the game",
+    k_state: "Status", k_ver: "Version", k_author: "Author", k_game: "Game version", k_src: "Source",
+    local: "Local", code_mod: "code mod", needs: "Requires", needed_by: "Required by",
+    desc: "Description", no_desc: "(no description)",
+    stat: (n, hid, on) => `${n} mods${hid ? ` (${hid} hidden)` : ""} · ${on} enabled`,
+    pend_line: "⚠ Restart the game to apply changes", pend_on: "On after restart: ", pend_off: "Off after restart: ",
+    cancel: "Cancel",
+    del_title: "Delete folder", del_body: names => `Deletes the folder <b>${names}</b>.<br>Mods and subfolders inside are not deleted; they move out to where the folder was.`,
+    t_same_folder: "You can only move items together when they are in the same folder.", t_into_self: "A folder can't be moved into itself.",
+    move_title: "Move to…", move_root: "Top level (no folder)", move_btn: "Move",
+    need_title: "Enable required mods too?", need_body: "The mods you're enabling need these mods, which are currently off.",
+    only_on: "Enable only these", with_on: "Enable them too",
+    lost_title: "Required mod not installed", lost_body: "These required mods aren't installed, so the game may turn this mod off.", on_anyway: "Enable anyway",
+    bad_title: "Mods for another game version", bad_body: g => `These mods don't match the current game version (${g}), so the game may not enable them.`, bad_item: (n, b) => `${n} — needs ${b}`,
+    code_title: "Code mod warning", code_body: "These mods run program code (DLLs). Only enable mods you trust.", code_ok: "I understand, enable",
+    users_title: "Other mods need this", users_body: "These enabled mods need the mods you're disabling. If they stay on, the game may turn them off.",
+    only_off: "Disable only these", with_off: "Disable them too",
+    restart_title: "Restart required", restart_body: "Your changes take effect after you restart the game.", back: "Go back", ok: "OK",
+    native_title: "Switch to the game's mod window", native_body: "Switches to the game's own mod window. To come back to this window, press <b>F8</b> on the title screen.",
+    native_warn: "⚠ You changed which mods are enabled in this window during this session. If you also change them in the game's window, the game may save its own state and undo the changes made here.",
+    native_go: "Switch",
+    err_tree: "Couldn't save folders", err_enable: "Couldn't save enabled mods",
+  },
+};
+let LANG = "ko";
+function t(k, ...a) {
+  const v = (I18N[LANG] || I18N.en)[k] ?? I18N.ko[k] ?? k;
+  return typeof v === "function" ? v(...a) : v;
+}
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.title = t("title");
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-tt]").forEach(el => el.title = t(el.dataset.tt));
+  document.querySelectorAll("[data-tp]").forEach(el => el.placeholder = t(el.dataset.tp));
+}
+function setLang(lang) {
+  const next = lang === "ko" ? "ko" : "en";
+  if (next === LANG && document.title) return;
+  LANG = next; applyStatic();
+}
+
+/* ───── 상태 ─────
+   tree 노드: 폴더 {t:"f", id, name, open, kids:[]} / 모드 {t:"m", id, nw?}
+   키: 폴더 "f:"+id, 모드 "m:"+모드id. 설치 안 된 모드 노드는 저장은 하되 화면엔 안 그린다(다시 깔면 제자리). */
+let mods = {};                 // 모드id → 정보(Rust scan)
+let tree = [];
+let ready = false;
+let sel = new Set();
+let focusKey = null, anchorKey = null;
+let renaming = null;           // 이름 바꾸는 중인 폴더 키
+let gameVersion = "", modVersion = "";
+let hideBad = localStorage.getItem("mm.hideBad") === "1";   // 기본 = 숨기지 않음(유저 요청 12-10)
+let wroteThisSession = false;
+let aliases = {};              // 모드id → 내가 붙인 이름(이 모드의 folders.json 에만 저장 · 모드 파일은 그대로)
+
+const keyOf = n => (n.t === "f" ? "f:" : "m:") + n.id;
+const newId = () => "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function walk(arr, fn, parent = null, depth = 0) {
+  for (let i = 0; i < arr.length; i++) {
+    const n = arr[i];
+    if (fn(n, arr, i, parent, depth) === false) return false;
+    if (n.t === "f" && walk(n.kids, fn, n, depth + 1) === false) return false;
+  }
+}
+function locate(key) {
+  let hit = null;
+  walk(tree, (n, arr, i, parent) => { if (keyOf(n) === key) { hit = {n, arr, i, parent}; return false; } });
+  return hit;
+}
+const isVisibleMod = id => mods[id] && !(hideBad && mods[id].compatible === false && !mods[id].enabled);
+function modsUnder(n, out = []) {
+  if (n.t === "m") { if (isVisibleMod(n.id)) out.push(n.id); }
+  else n.kids.forEach(k => modsUnder(k, out));
+  return out;
+}
+function isAncestor(folder, key) {             // folder 아래에 key 가 있나(자기 자신 포함)
+  if (keyOf(folder) === key) return true;
+  let found = false;
+  walk(folder.kids, n => { if (keyOf(n) === key) { found = true; return false; } });
+  return found;
+}
+function pathOf(key) {                          // 상위 폴더 이름들
+  const names = [];
+  let cur = locate(key);
+  while (cur && cur.parent) { names.unshift(cur.parent.name); cur = locate(keyOf(cur.parent)); }
+  return names;
+}
+
+/* ───── 목록 받기·맞추기 ───── */
+function reconcile(list) {
+  setLang(list.lang);
+  if (!ready && list.tree && typeof list.tree.aliases === "object" && list.tree.aliases) aliases = list.tree.aliases;
+  mods = {};
+  for (const m of list.mods) { m.orig = m.name; if (aliases[m.id]) m.name = aliases[m.id]; mods[m.id] = m; }
+  gameVersion = list.game_version; modVersion = list.version;
+  if (!ready) {
+    if (Array.isArray(list.tree?.nodes)) tree = list.tree.nodes;
+    else {                                      // 처음: tfm2_mod_order 순서 → 나머지는 이름순
+      const order = (list.legacy_order || []).filter(id => mods[id]);
+      const rest = Object.keys(mods).filter(id => !order.includes(id))
+        .sort((a, b) => mods[a].name.localeCompare(mods[b].name, "ko"));
+      tree = [...order, ...rest].map(id => ({t: "m", id}));
+      save();                                   // 다음부터 새로 깐 모드를 NEW 로 알아보게
+    }
+    ready = true;
+  }
+  const inTree = new Set();
+  walk(tree, n => { if (n.t === "m") inTree.add(n.id); });
+  const fresh = Object.keys(mods).filter(id => !inTree.has(id))
+    .sort((a, b) => mods[a].name.localeCompare(mods[b].name, "ko"));
+  if (fresh.length) { tree.unshift(...fresh.map(id => ({t: "m", id, nw: true}))); save(); }
+  render();
+}
+
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => post({kind: "save_tree", tree: {format: 1, nodes: tree, aliases}}), 250);
+}
+
+/* ───── 그리기 ───── */
+let rows = [];                 // 화면에 그린 순서 [{key, n, depth}]
+function matches(n, q) {
+  if (n.t === "m") {
+    const m = mods[n.id];
+    return [m.name, m.orig, m.id, m.author].some(x => String(x).toLowerCase().includes(q));
+  }
+  return n.name.toLowerCase().includes(q);
+}
+function render() {
+  $("ver").textContent = modVersion ? t("ver_line", modVersion, gameVersion) : "";
+  const q = $("search").value.trim().toLowerCase();
+  rows = [];
+  const emit = (arr, depth, forced) => {
+    for (const n of arr) {
+      if (n.t === "m") {
+        if (!isVisibleMod(n.id)) continue;
+        if (q && !forced && !matches(n, q)) continue;
+        rows.push({key: keyOf(n), n, depth});
+      } else {
+        const selfHit = q && matches(n, q);
+        const before = rows.length;
+        rows.push({key: keyOf(n), n, depth});
+        const open = q ? true : n.open;
+        if (open) emit(n.kids, depth + 1, forced || selfHit);
+        if (q && !forced && !selfHit && rows.length === before + 1) rows.pop();   // 검색에 걸린 게 없는 폴더는 뺀다
+      }
+    }
+  };
+  emit(tree, 0, false);
+  // 줄(├ └ │): 화면에 보이는 행 기준으로 "같은 부모의 마지막인가"를 뒤에서부터 구한다(검색·숨김으로 빠진 건 셈에 안 넣음).
+  const seen = [];
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const d = rows[i].depth;
+    rows[i].last = !seen[d]; seen[d] = true; seen.length = d + 1;
+  }
+  const lastAt = [];
+  for (const r of rows) {
+    r.guides = [];
+    for (let k = 0; k < r.depth; k++) {
+      if (k === r.depth - 1) r.guides.push({k, type: r.last ? "ell" : "tee"});
+      else if (!lastAt[k + 1]) r.guides.push({k, type: "pipe"});
+    }
+    lastAt[r.depth] = r.last; lastAt.length = r.depth + 1;
+  }
+  const html = rows.map(r => rowHtml(r)).join("");
+  $("tree").innerHTML = html || `<div class="empty">${q ? t("empty_search") : t("empty")}</div>`;
+  if (renaming) {
+    const inp = $("tree").querySelector(".renamer");
+    if (inp) { inp.focus(); inp.select(); }
+  }
+  renderDetail(); renderFooter(); renderTools();
+}
+function boxOf(ids) {
+  const on = ids.filter(id => mods[id].enabled).length;
+  if (!ids.length) return {cls: "dis", txt: ""};
+  return on === ids.length ? {cls: "on", txt: "✓"} : on ? {cls: "some", txt: "–"} : {cls: "", txt: ""};
+}
+const INDENT = 22, PAD0 = 8, TWIST_MID = 9;
+function guidesHtml(r) {
+  if (!r.guides || !r.guides.length) return "";
+  const pad = PAD0 + r.depth * INDENT;
+  return `<span class="guides">${r.guides.map(g => {
+    const x = PAD0 + g.k * INDENT + TWIST_MID;
+    const h = g.type === "pipe" ? "" : `<i class="gh" style="left:${x}px;width:${pad + (r.n.t === "f" ? 2 : 20) - x}px"></i>`;
+    return `<i class="gv ${g.type}" style="left:${x}px"></i>${h}`;
+  }).join("")}</span>`;
+}
+function rowHtml(r) {
+  const {key, n, depth} = r;
+  const pad = PAD0 + depth * INDENT;
+  const guides = guidesHtml(r);
+  const cls = ["row", n.t === "f" ? "folder" : "mod", sel.has(key) ? "sel" : "", focusKey === key ? "focus" : ""].join(" ");
+  if (n.t === "f") {
+    const ids = modsUnder(n), b = boxOf(ids);
+    const on = ids.filter(id => mods[id].enabled).length;
+    const name = renaming === key
+      ? `<input class="renamer" type="text" value="${esc(n.name)}" maxlength="60" spellcheck="false">`
+      : `<span class="name" title="${esc(n.name)}">${esc(n.name)}</span>`;
+    const open = $("search").value.trim() ? true : n.open;
+    return `<div class="${cls}" data-key="${esc(key)}" draggable="${renaming === key ? "false" : "true"}" style="padding-left:${pad}px">${guides}
+      <span class="twisty" data-act="twisty">${open ? "▾" : "▸"}</span>
+      <span class="box ${b.cls}" data-act="box">${b.txt}</span>
+      <span class="ico">📁</span>${name}<span class="count">${on}/${ids.length}</span></div>`;
+  }
+  const m = mods[n.id], b = m.enabled ? {cls: "on", txt: "✓"} : {cls: "", txt: ""};
+  const badges = [];
+  if (n.nw) badges.push(`<span class="b new">NEW</span>`);
+  if (m.compatible === false) badges.push(`<span class="b bad" title="${esc(t("b_bad_tip", m.base))}">${t("b_bad")}</span>`);
+  if (missingDeps(m).length) badges.push(`<span class="b warn">${t("b_dep")}</span>`);
+  if (m.enabled !== m.loaded) badges.push(`<span class="b pend" title="${esc(t("b_pend_tip"))}">${m.enabled ? t("will_on") : t("will_off")}</span>`);
+  if (m.source === "workshop") badges.push(`<span class="b">${t("workshop")}</span>`);
+  const q = $("search").value.trim().toLowerCase();
+  if (q && m.name !== m.orig && !m.name.toLowerCase().includes(q) && String(m.orig).toLowerCase().includes(q))
+    badges.unshift(`<span class="b orig" title="${esc(t("alias_tip", m.orig))}">${esc(t("alias_tip", m.orig))}</span>`);
+  return `<div class="${cls}" data-key="${esc(key)}" draggable="${renaming === key ? "false" : "true"}" style="padding-left:${pad}px">${guides}
+    <span class="twisty"></span><span class="box ${b.cls}" data-act="box">${b.txt}</span>
+    <span class="ico">🧩</span>${renaming === key
+      ? `<input class="renamer" type="text" value="${esc(m.name)}" maxlength="80" spellcheck="false">`
+      : `<span class="name" title="${esc(m.name)} (${esc(m.id)})${m.name !== m.orig ? " — " + esc(t("alias_tip", m.orig)) : ""}">${esc(m.name)}${m.name !== m.orig ? ` <span class="alias">✎</span>` : ""}</span>`}
+    <span class="badges">${badges.join("")}</span></div>`;
+}
+const missingDeps = m => m.deps.filter(d => !mods[d.id]).map(d => d.id);
+const offDeps = m => m.deps.filter(d => mods[d.id] && !mods[d.id].enabled).map(d => d.id);
+
+function renderDetail() {
+  const el = $("detail");
+  const key = focusKey && locate(focusKey) ? focusKey : null;
+  if (sel.size > 1) {
+    const ids = selectedModIds();
+    el.innerHTML = `<h2>${t("multi_title", sel.size)}</h2><div class="sub">${t("multi_sub", ids.length, ids.filter(i => mods[i].enabled).length)}</div>
+      <div class="actions"><button data-do="on">${t("all_on")}</button><button data-do="off">${t("all_off")}</button><button data-do="move">${t("move")}</button></div>`;
+    return;
+  }
+  if (!key) { el.innerHTML = `<div class="sub" style="margin-top:20px">${t("pick_hint")}</div>`; return; }
+  const {n} = locate(key);
+  const where = pathOf(key);
+  if (n.t === "f") {
+    const ids = modsUnder(n), on = ids.filter(i => mods[i].enabled).length;
+    el.innerHTML = `<h2>📁 ${esc(n.name)}</h2><div class="sub">${where.length ? esc(where.join(" › ")) + " › " : ""}${t("folder")}</div>
+      <div class="kv"><div>${t("k_mods")}</div><div>${t("v_mods", ids.length)}</div><div>${t("k_on")}</div><div>${t("v_count", on)}</div></div>
+      <div class="actions"><button data-do="on">${t("inside_on")}</button><button data-do="off">${t("all_off")}</button></div>
+      <div class="actions"><button data-do="rename">${t("rename")}</button><button data-do="sub">${t("sub_folder")}</button><button data-do="move">${t("move")}</button><button data-do="del" class="danger">${t("del_folder")}</button></div>`;
+    return;
+  }
+  const m = mods[n.id];
+  const deps = m.deps.map(d => {
+    const tm = mods[d.id];
+    const st = !tm ? `<span class="no">${t("not_installed")}</span>` : tm.enabled ? `<span class="ok">${t("st_on")}</span>` : `<span class="mid">${t("st_off")}</span>`;
+    return `<div class="dep">• ${esc(tm ? tm.name : d.id)} ${d.version ? `<span class="sub" style="margin:0">${esc(d.version)}</span>` : ""} — ${st}</div>`;
+  }).join("") || `<div class="sub">${t("none")}</div>`;
+  const users = Object.values(mods).filter(x => x.deps.some(d => d.id === m.id));
+  const compat = m.compatible === false ? `<span class="no">${esc(t("compat_bad", m.base, gameVersion))}</span>`
+    : m.compatible ? `<span class="ok">${t("compat_ok")}</span> <span class="sub" style="margin:0">${esc(m.base)}</span>` : `<span class="sub" style="margin:0">${esc(m.base || t("unspecified"))}</span>`;
+  const state = m.enabled === m.loaded ? (m.enabled ? `<span class="ok">${t("st_on")}</span>` : t("st_off"))
+    : `<span class="mid">${m.enabled ? t("will_on") : t("will_off")}</span> — ${t("applies_later")}`;
+  const aliased = m.name !== m.orig;
+  el.innerHTML = `<h2>${esc(m.name)}</h2><div class="sub">${esc(m.id)}${where.length ? " · 📁 " + esc(where.join(" › ")) : ""}</div>
+    <div class="actions"><button data-do="${m.enabled ? "off" : "on"}" class="${m.enabled ? "" : "primary"}">${m.enabled ? t("off") : t("on")}</button><button data-do="move">${t("move")}</button><button data-do="rename">${t("rename")}</button>${aliased ? `<button data-do="unalias">${t("reset_name")}</button>` : ""}</div>
+    <div class="kv">${aliased ? `
+      <div>${t("orig_name")}</div><div>${esc(m.orig)}</div>` : ""}
+      <div>${t("k_state")}</div><div>${state}</div>
+      <div>${t("k_ver")}</div><div>${esc(m.version)}${m.updated ? ` <span class="sub" style="margin:0">(${esc(m.updated)})</span>` : ""}</div>
+      <div>${t("k_author")}</div><div>${esc(m.author) || "-"}</div>
+      <div>${t("k_game")}</div><div>${compat}</div>
+      <div>${t("k_src")}</div><div>${m.source === "workshop" ? t("workshop") + " " + esc(m.item) : t("local")}${m.code ? " · " + t("code_mod") : ""}</div>
+    </div>
+    <div class="sub" style="margin-bottom:4px">${t("needs")}</div>${deps}
+    ${users.length ? `<div class="sub" style="margin:10px 0 4px">${t("needed_by")}</div>${users.map(u => `<div class="dep">• ${esc(u.name)} — ${u.enabled ? `<span class="ok">${t("st_on")}</span>` : t("st_off")}</div>`).join("")}` : ""}
+    <div class="sub" style="margin:12px 0 4px">${t("desc")}</div><div class="desc">${esc(m.description) || t("no_desc")}</div>`;
+}
+function renderFooter() {
+  const all = Object.values(mods);
+  const shown = all.filter(m => isVisibleMod(m.id));
+  $("stat").textContent = t("stat", shown.length, all.length - shown.length, all.filter(m => m.enabled).length);
+  const on = all.filter(m => m.enabled && !m.loaded), off = all.filter(m => !m.enabled && m.loaded);
+  $("pending").textContent = on.length + off.length
+    ? `${t("pend_line")} — ${on.length ? t("pend_on") + on.map(m => m.name).join(", ") : ""}${on.length && off.length ? " / " : ""}${off.length ? t("pend_off") + off.map(m => m.name).join(", ") : ""}`
+    : "";
+  $("pending").title = $("pending").textContent;
+}
+function renderTools() {
+  const one = sel.size === 1 ? locate([...sel][0]) : null;
+  const searching = !!$("search").value.trim();
+  $("tSub").disabled = !(one && one.n.t === "f");
+  $("tRename").disabled = !one;
+  $("tDel").disabled = ![...sel].some(k => k.startsWith("f:"));
+  $("tMove").disabled = !sel.size;
+  $("tUp").disabled = $("tDown").disabled = !sel.size || searching;
+  $("tOn").disabled = $("tOff").disabled = !selectedModIds().length;
+}
+
+/* 선택만 바뀔 때는 행을 다시 만들지 않는다(마우스 누른 행이 바뀌면 끌기·더블클릭이 끊긴다). */
+function refreshSel() {
+  tr.querySelectorAll(".row").forEach(el => {
+    el.classList.toggle("sel", sel.has(el.dataset.key));
+    el.classList.toggle("focus", el.dataset.key === focusKey);
+  });
+  renderDetail(); renderTools();
+}
+
+/* ───── 선택 ───── */
+function topSelected() {                         // 선택 중 조상이 함께 선택된 것은 뺀다 · 화면(트리) 순서
+  const out = [];
+  walk(tree, n => {
+    const k = keyOf(n);
+    if (sel.has(k)) { out.push(k); if (n.t === "f") return; }
+  });
+  return out.filter(k => !out.some(o => o !== k && o.startsWith("f:") && isAncestor(locate(o).n, k)));
+}
+function selectedModIds() {
+  const ids = new Set();
+  for (const k of sel) { const h = locate(k); if (h) modsUnder(h.n).forEach(i => ids.add(i)); }
+  return [...ids];
+}
+function clickSelect(key, e) {
+  const idx = rows.findIndex(r => r.key === key);
+  if (e.shiftKey && anchorKey) {
+    const a = rows.findIndex(r => r.key === anchorKey);
+    if (a >= 0 && idx >= 0) {
+      if (!e.ctrlKey) sel.clear();
+      const [s, tt] = a < idx ? [a, idx] : [idx, a];
+      for (let i = s; i <= tt; i++) sel.add(rows[i].key);
+    }
+  } else if (e.ctrlKey) {
+    sel.has(key) ? sel.delete(key) : sel.add(key);
+    anchorKey = key;
+  } else { sel = new Set([key]); anchorKey = key; }
+  focusKey = key;
+  const h = locate(key);
+  if (h && h.n.nw) {
+    delete h.n.nw; save();
+    const el = tr.querySelector(`[data-key="${CSS.escape(key)}"] .b.new`); if (el) el.remove();
+  }
+}
+
+/* ───── 트리 편집 ───── */
+function detach(keys) {                          // 노드들을 뽑아낸다(화면 순서 유지)
+  const out = [];
+  for (const k of keys) { const h = locate(k); if (h) { h.arr.splice(h.i, 1); out.push(h.n); } }
+  return out;
+}
+function makeFolder(inside) {
+  const name = uniqueName(t("new_folder"));
+  const f = {t: "f", id: newId(), name, open: true, kids: []};
+  const one = sel.size ? locate(focusKey && sel.has(focusKey) ? focusKey : [...sel][0]) : null;
+  if (inside && !(one && one.n.t === "f")) return;
+  // 새 폴더 = 어디서 눌러도 맨 위(유저 요청 12-10) · 하위 폴더 = 고른 폴더 안 맨 위
+  if (inside) { one.n.open = true; one.n.kids.unshift(f); }
+  else {
+    tree.unshift(f);
+    if ($("search").value.trim()) $("search").value = "";      // 검색 중이면 새 폴더가 안 보이니 풀어 준다
+  }
+  sel = new Set([keyOf(f)]); focusKey = anchorKey = keyOf(f);
+  renaming = keyOf(f);
+  save(); render();
+  if (inside) scrollToFocus(); else tr.scrollTop = 0;
+}
+function uniqueName(base) {
+  const names = new Set();
+  walk(tree, n => { if (n.t === "f") names.add(n.name); });
+  if (!names.has(base)) return base;
+  for (let i = 2; ; i++) if (!names.has(`${base} ${i}`)) return `${base} ${i}`;
+}
+function startRename() {
+  const one = sel.size === 1 ? locate([...sel][0]) : null;
+  if (one && (one.n.t === "f" || mods[one.n.id])) { renaming = keyOf(one.n); render(); }
+}
+function setAlias(id, v) {                       // 빈칸·원래 이름 = 별명 지움
+  const m = mods[id]; if (!m) return;
+  v = (v || "").trim().slice(0, 80);
+  if (!v || v === m.orig) { delete aliases[id]; m.name = m.orig; } else { aliases[id] = v; m.name = v; }
+  save();
+}
+function finishRename(commit) {
+  if (!renaming) return;
+  const h = locate(renaming), inp = $("tree").querySelector(".renamer");
+  if (commit && h && inp) {
+    if (h.n.t === "m") setAlias(h.n.id, inp.value);
+    else { const v = inp.value.trim(); if (v) h.n.name = v.slice(0, 60); save(); }
+  }
+  renaming = null; render(); $("tree").focus();
+}
+async function deleteFolders() {
+  const fs = topSelected().filter(k => k.startsWith("f:"));
+  if (!fs.length) return;
+  const names = fs.map(k => locate(k).n.name);
+  const ok = await ask(t("del_title"), t("del_body", names.map(esc).join(", ")),
+    [[t("cancel"), false], [t("del_folder"), true, "primary"]]);
+  if (!ok) return;
+  for (const k of fs) { const h = locate(k); if (h) h.arr.splice(h.i, 1, ...h.n.kids); }
+  sel.clear(); focusKey = null; save(); render();
+}
+function moveStep(dir) {                          // ▲▼: 같은 폴더 안에서 한 칸, 끝이면 폴더 밖으로
+  if ($("search").value.trim()) return;
+  const keys = topSelected();
+  if (!keys.length) return;
+  const hs = keys.map(locate);
+  const arr = hs[0].arr;
+  if (hs.some(h => h.arr !== arr)) { toast(t("t_same_folder")); return; }
+  const idx = hs.map(h => h.i).sort((a, b) => a - b);
+  const shownInArr = i => { const n = arr[i]; return n.t === "f" || isVisibleMod(n.id); };
+  if (dir < 0) {
+    let p = idx[0] - 1; while (p >= 0 && !shownInArr(p)) p--;
+    if (p >= 0) { const block = detach(keys); arr.splice(p, 0, ...block); }
+    else if (hs[0].parent) { const up = locate(keyOf(hs[0].parent)); const block = detach(keys); up.arr.splice(up.i, 0, ...block); }
+  } else {
+    let p = idx[idx.length - 1] + 1; while (p < arr.length && !shownInArr(p)) p++;
+    if (p < arr.length) { const anchor = arr[p]; const block = detach(keys); const at = arr.indexOf(anchor); arr.splice(at + 1, 0, ...block); }
+    else if (hs[0].parent) { const up = locate(keyOf(hs[0].parent)); const block = detach(keys); const at = locate(keyOf(hs[0].parent)).i; up.arr.splice(at + 1, 0, ...block); }
+  }
+  save(); render(); scrollToFocus();
+}
+function moveTo(keys, targetKey, zone) {         // zone: "into"(폴더 안 맨 끝) / "before" / "after" / "root"
+  keys = keys.filter(k => locate(k));
+  if (!keys.length) return false;
+  if (targetKey && keys.includes(targetKey)) return false;
+  if (targetKey && keys.some(k => k.startsWith("f:") && isAncestor(locate(k).n, targetKey))) {
+    toast(t("t_into_self")); return false;
+  }
+  const target = targetKey ? locate(targetKey).n : null;
+  const block = detach(keys);
+  if (zone === "root") tree.push(...block);
+  else if (zone === "into") { target.open = true; target.kids.push(...block); }
+  else { const h = locate(targetKey); h.arr.splice(zone === "before" ? h.i : h.i + 1, 0, ...block); }
+  save(); render(); return true;
+}
+async function moveDialog() {
+  const keys = topSelected();
+  if (!keys.length) return;
+  const banned = k => keys.some(s => s.startsWith("f:") && isAncestor(locate(s).n, k));
+  const items = [`<div class="pick" data-pick="">📂 ${t("move_root")}</div>`];
+  walk(tree, (n, arr, i, parent, depth) => {
+    if (n.t !== "f") return;
+    const k = keyOf(n);
+    items.push(`<div class="pick ${banned(k) ? "off" : ""}" data-pick="${esc(k)}" style="padding-left:${12 + (depth + 1) * 18}px">📁 ${esc(n.name)}</div>`);
+  });
+  let chosen = null;
+  const r = await ask(t("move_title"), `<div id="pickList">${items.join("")}</div>`, [[t("cancel"), false], [t("move_btn"), true, "primary"]], body => {
+    body.addEventListener("click", e => {
+      const p = e.target.closest(".pick"); if (!p || p.classList.contains("off")) return;
+      body.querySelectorAll(".pick").forEach(x => x.classList.remove("sel")); p.classList.add("sel"); chosen = p.dataset.pick;
+    });
+    body.addEventListener("dblclick", e => { const p = e.target.closest(".pick"); if (p && !p.classList.contains("off")) { chosen = p.dataset.pick; closeModal(true); } });
+  });
+  if (!r || chosen === null) return;
+  moveTo(keys, chosen || null, chosen ? "into" : "root");
+}
+
+/* ───── 켜기·끄기 ───── */
+async function setEnabled(ids, on) {
+  ids = ids.filter(id => mods[id] && mods[id].enabled !== on);
+  if (!ids.length) return;
+  let onIds = [], offIds = [];
+  if (on) {
+    onIds = [...ids];
+    const need = new Set();
+    for (const id of ids) for (const d of offDeps(mods[id])) if (!ids.includes(d)) need.add(d);
+    if (need.size) {
+      const r = await ask(t("need_title"), t("need_body") + ul([...need].map(i => esc(mods[i].name))),
+        [[t("cancel"), null], [t("only_on"), false], [t("with_on"), true, "primary"]]);
+      if (r === null) return;
+      if (r) onIds.push(...need);
+    }
+    const lost = [...new Set(onIds.flatMap(i => missingDeps(mods[i])))];
+    if (lost.length) {
+      const r = await ask(t("lost_title"), t("lost_body") + ul(lost.map(esc)),
+        [[t("cancel"), false], [t("on_anyway"), true, "primary"]]);
+      if (!r) return;
+    }
+    const bad = onIds.filter(i => mods[i].compatible === false);
+    if (bad.length) {
+      const r = await ask(t("bad_title"), t("bad_body", esc(gameVersion)) + ul(bad.map(i => t("bad_item", esc(mods[i].name), esc(mods[i].base)))),
+        [[t("cancel"), false], [t("on_anyway"), true, "primary"]]);
+      if (!r) return;
+    }
+    const code = onIds.filter(i => mods[i].code && !mods[i].accepted);
+    if (code.length) {
+      const r = await ask(t("code_title"), t("code_body") + ul(code.map(i => esc(mods[i].name))),
+        [[t("cancel"), false], [t("code_ok"), true, "primary"]]);
+      if (!r) return;
+    }
+  } else {
+    offIds = [...ids];
+    const users = Object.values(mods).filter(u => u.enabled && !ids.includes(u.id) && u.deps.some(d => ids.includes(d.id)));
+    if (users.length) {
+      const r = await ask(t("users_title"), t("users_body") + ul(users.map(u => esc(u.name))),
+        [[t("cancel"), null], [t("only_off"), false], [t("with_off"), true, "primary"]]);
+      if (r === null) return;
+      if (r) offIds.push(...users.map(u => u.id));
+    }
+  }
+  wroteThisSession = true;
+  post({kind: "set_enabled", on: [...new Set(onIds)], off: [...new Set(offIds)]});
+}
+function toggleKey(key) {
+  const h = locate(key); if (!h) return;
+  const ids = modsUnder(h.n);
+  if (!ids.length) return;
+  const allOn = ids.every(i => mods[i].enabled);
+  setEnabled(ids, !allOn);
+}
+
+/* ───── 대화상자·메뉴·알림 ───── */
+let modalResolve = null;
+function ask(title, html, buttons, setup) {
+  const md = $("modal");
+  md.innerHTML = `<h3>${esc(title)}</h3><div class="body">${html}</div><div class="btns">${buttons.map((b, i) => `<button data-i="${i}" class="${b[2] || ""}">${esc(b[0])}</button>`).join("")}</div>`;
+  $("veil").classList.add("show");
+  if (setup) setup(md.querySelector(".body"));
+  const def = md.querySelector("button.primary") || md.querySelector("button");
+  setTimeout(() => def && def.focus(), 0);
+  return new Promise(res => {
+    modalResolve = v => { $("veil").classList.remove("show"); modalResolve = null; res(v); $("tree").focus(); };
+    md.querySelectorAll(".btns button").forEach(btn => btn.onclick = () => modalResolve(buttons[+btn.dataset.i][1]));
+    md._buttons = buttons;
+  });
+}
+function closeModal(primary) {
+  if (!modalResolve) return;
+  const b = $("modal")._buttons;
+  modalResolve(primary ? (b.find(x => x[2] === "primary") || b[b.length - 1])[1] : b[0][1]);
+}
+let toastTimer = null;
+function toast(msg) { const el = $("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.style.display = "none", 3500); }
+function openMenu(x, y) {
+  const one = sel.size === 1 ? locate([...sel][0]) : null;
+  const isF = one && one.n.t === "f", anyF = [...sel].some(k => k.startsWith("f:"));
+  const items = [
+    [t("on"), "on", selectedModIds().length], [t("off"), "off", selectedModIds().length], null,
+    [t("new_folder"), "new", true], [t("sub_folder"), "sub", isF], [t("rename"), "rename", !!one], [t("move"), "move", sel.size], null,
+    [t("up"), "up", sel.size], [t("down"), "down", sel.size], null, [t("del_folder"), "del", anyF],
+  ];
+  const m = $("menu");
+  m.innerHTML = items.map(it => it ? `<div data-do="${it[1]}" class="${it[2] ? "" : "off"}">${it[0]}</div>` : "<hr>").join("");
+  m.style.display = "block";
+  m.style.left = Math.min(x, innerWidth - m.offsetWidth - 6) + "px";
+  m.style.top = Math.min(y, innerHeight - m.offsetHeight - 6) + "px";
+}
+const closeMenu = () => $("menu").style.display = "none";
+function act(what) {
+  closeMenu();
+  const map = {
+    on: () => setEnabled(selectedModIds(), true), off: () => setEnabled(selectedModIds(), false),
+    new: () => makeFolder(false), sub: () => makeFolder(true), rename: startRename, move: moveDialog,
+    up: () => moveStep(-1), down: () => moveStep(1), del: deleteFolders,
+    unalias: () => { const h = focusKey && locate(focusKey); if (h && h.n.t === "m") { setAlias(h.n.id, ""); render(); } },
+  };
+  map[what] && map[what]();
+}
+function scrollToFocus() {
+  const el = focusKey && $("tree").querySelector(`[data-key="${CSS.escape(focusKey)}"]`);
+  if (el) el.scrollIntoView({block: "nearest"});
+}
+
+/* ───── 이벤트 ───── */
+const tr = $("tree");
+tr.addEventListener("mousedown", e => {
+  if (e.target.closest(".renamer")) return;
+  const row = e.target.closest(".row"); closeMenu();
+  if (renaming) finishRename(true);
+  if (!row) { if (e.button === 0) { sel.clear(); focusKey = null; refreshSel(); } return; }
+  const key = row.dataset.key, act0 = e.target.dataset.act;
+  if (act0 === "twisty") { const h = locate(key); if (h && h.n.t === "f" && !$("search").value.trim()) { h.n.open = !h.n.open; save(); render(); } return; }
+  if (act0 === "box" && e.button === 0) { toggleKey(key); return; }
+  if (e.button === 2 && sel.has(key)) return;          // 우클릭: 이미 선택된 것 위면 선택 유지
+  if (e.button === 0 && sel.has(key) && !e.ctrlKey && !e.shiftKey && sel.size > 1) { focusKey = key; refreshSel(); return; } // 여러 개 끌기용
+  clickSelect(key, e); refreshSel();
+});
+tr.addEventListener("click", e => {
+  const row = e.target.closest(".row");
+  if (!row || e.ctrlKey || e.shiftKey || e.target.dataset.act) return;
+  if (sel.size > 1 && sel.has(row.dataset.key) && !dragging) { sel = new Set([row.dataset.key]); anchorKey = row.dataset.key; refreshSel(); }
+});
+tr.addEventListener("dblclick", e => {
+  const row = e.target.closest(".row"); if (!row || e.target.dataset.act || e.target.closest(".renamer")) return;
+  const h = locate(row.dataset.key);
+  if (h.n.t === "f") startRename(); else toggleKey(row.dataset.key);
+});
+tr.addEventListener("contextmenu", e => { e.preventDefault(); const row = e.target.closest(".row"); if (!row && sel.size) { sel.clear(); render(); } openMenu(e.clientX, e.clientY); });
+tr.addEventListener("keydown", e => {
+  const tg = e.target;
+  if (tg.classList && tg.classList.contains("renamer")) {
+    if (e.isComposing) return;
+    if (e.key === "Enter") { e.preventDefault(); finishRename(true); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finishRename(false); }
+    return;
+  }
+  const idx = rows.findIndex(r => r.key === focusKey);
+  const go = i => { if (i < 0 || i >= rows.length) return; const k = rows[i].key; if (e.shiftKey) { clickSelect(k, {shiftKey: true}); } else { sel = new Set([k]); anchorKey = k; focusKey = k; } render(); scrollToFocus(); };
+  if (e.key === "ArrowUp" && e.ctrlKey) { e.preventDefault(); moveStep(-1); }
+  else if (e.key === "ArrowDown" && e.ctrlKey) { e.preventDefault(); moveStep(1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); go(idx < 0 ? 0 : idx - 1); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); go(idx < 0 ? 0 : idx + 1); }
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    const h = focusKey && locate(focusKey); if (!h) return; e.preventDefault();
+    if (h.n.t === "f" && h.n.open !== (e.key === "ArrowRight")) { h.n.open = e.key === "ArrowRight"; save(); render(); }
+    else if (e.key === "ArrowLeft" && h.parent) { const k = keyOf(h.parent); sel = new Set([k]); focusKey = anchorKey = k; render(); scrollToFocus(); }
+  }
+  else if (e.key === "F2") { e.preventDefault(); startRename(); }
+  else if (e.key === "Delete") { e.preventDefault(); deleteFolders(); }
+  else if (e.key === " ") { e.preventDefault(); const ids = selectedModIds(); if (ids.length) setEnabled(ids, !ids.every(i => mods[i].enabled)); }
+  else if (e.key === "a" && e.ctrlKey) { e.preventDefault(); sel = new Set(rows.map(r => r.key)); render(); }
+});
+
+/* 끌어다 놓기 */
+let dragging = null;
+tr.addEventListener("dragstart", e => {
+  const row = e.target.closest(".row"); if (!row || renaming) { e.preventDefault(); return; }
+  if (!sel.has(row.dataset.key)) { sel = new Set([row.dataset.key]); focusKey = anchorKey = row.dataset.key; render(); }
+  dragging = topSelected();
+  e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "mods");
+});
+function dropZone(row, e) {
+  const r = row.getBoundingClientRect(), y = (e.clientY - r.top) / r.height;
+  if (row.classList.contains("folder")) return y < .28 ? "before" : y > .72 ? "after" : "into";
+  return y < .5 ? "before" : "after";
+}
+const clearDrop = () => tr.querySelectorAll(".drop-before,.drop-after,.drop-into").forEach(x => x.classList.remove("drop-before", "drop-after", "drop-into"));
+tr.addEventListener("dragover", e => {
+  if (!dragging) return;
+  e.preventDefault(); clearDrop();
+  const row = e.target.closest(".row");
+  if (!row) return;
+  row.classList.add("drop-" + dropZone(row, e));
+  const r = tr.getBoundingClientRect();         // 가장자리에서 자동 스크롤
+  if (e.clientY < r.top + 30) tr.scrollTop -= 12; else if (e.clientY > r.bottom - 30) tr.scrollTop += 12;
+});
+tr.addEventListener("dragleave", e => { if (!tr.contains(e.relatedTarget)) clearDrop(); });
+tr.addEventListener("drop", e => {
+  e.preventDefault(); clearDrop();
+  if (!dragging) return;
+  const row = e.target.closest(".row");
+  if (row) moveTo(dragging, row.dataset.key, dropZone(row, e)); else moveTo(dragging, null, "root");
+  dragging = null;
+});
+tr.addEventListener("dragend", () => { dragging = null; clearDrop(); });
+
+$("detail").addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) act(b.dataset.do); });
+$("menu").addEventListener("mousedown", e => { const b = e.target.closest("[data-do]"); if (b) { e.preventDefault(); act(b.dataset.do); } });
+document.addEventListener("mousedown", e => {
+  if (!e.target.closest("#menu")) closeMenu();
+  if (renaming && !e.target.closest(".renamer")) finishRename(true);   // 다른 곳을 누르면 이름 확정
+});
+$("tNew").onclick = () => makeFolder(false); $("tSub").onclick = () => makeFolder(true);
+$("tRename").onclick = startRename; $("tMove").onclick = moveDialog;
+$("tUp").onclick = () => moveStep(-1); $("tDown").onclick = () => moveStep(1);
+$("tDel").onclick = deleteFolders;
+$("tOn").onclick = () => setEnabled(selectedModIds(), true); $("tOff").onclick = () => setEnabled(selectedModIds(), false);
+$("tExpand").onclick = () => { walk(tree, n => { if (n.t === "f") n.open = true; }); save(); render(); };
+$("tCollapse").onclick = () => { walk(tree, n => { if (n.t === "f") n.open = false; }); save(); render(); };
+$("search").addEventListener("input", render);
+$("search").addEventListener("keydown", e => {
+  if (e.isComposing) return;
+  if (e.key === "Escape" && $("search").value) { e.preventDefault(); e.stopPropagation(); $("search").value = ""; render(); }
+  else if (e.key === "ArrowDown" || e.key === "Enter") { e.preventDefault(); tr.focus(); if (rows.length && !focusKey) { const k = rows[0].key; sel = new Set([k]); focusKey = anchorKey = k; render(); } }
+});
+$("hideBad").checked = hideBad;
+$("hideBad").onchange = () => { hideBad = $("hideBad").checked; localStorage.setItem("mm.hideBad", hideBad ? "1" : "0"); render(); };
+$("btnClose").onclick = () => requestClose();
+/* 닫을 때 재시작 안내(유저 요청 12-10 — 기본 모드 창처럼). 같은 변경 묶음은 한 번만 묻는다. */
+let ackedPending = "";
+async function requestClose() {
+  if ($("veil").classList.contains("show")) return;
+  const all = Object.values(mods);
+  const on = all.filter(m => m.enabled && !m.loaded), off = all.filter(m => !m.enabled && m.loaded);
+  const sig = on.map(m => "+" + m.id).concat(off.map(m => "-" + m.id)).join(",");
+  if (!sig || sig === ackedPending) { post({kind: "close"}); return; }
+  const li = (arr, label) => arr.length ? `<div style="margin-top:8px"><b>${label}</b>${ul(arr.map(m => esc(m.name)))}</div>` : "";
+  const r = await ask(t("restart_title"), t("restart_body") + li(on, t("will_on")) + li(off, t("will_off")),
+    [[t("back"), false], [t("ok"), true, "primary"]]);
+  if (r) { ackedPending = sig; post({kind: "close"}); }
+}
+$("btnNative").onclick = async () => {
+  const r = await ask(t("native_title"), t("native_body") + (wroteThisSession ? `<br><br>${t("native_warn")}` : ""),
+    [[t("cancel"), false], [t("native_go"), true, "primary"]]);
+  if (r) post({kind: "native"});
+};
+document.addEventListener("keydown", e => {
+  if (e.isComposing) return;
+  if ($("veil").classList.contains("show")) {
+    if (e.key === "Escape") { e.preventDefault(); closeModal(false); }
+    else if (e.key === "Enter" && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); closeModal(true); }
+    return;
+  }
+  if (e.key === "Escape") {
+    if ($("menu").style.display === "block") { closeMenu(); return; }
+    if (renaming) return;
+    requestClose();
+  }
+  if (e.key === "f" && e.ctrlKey) { e.preventDefault(); $("search").focus(); $("search").select(); }
+});
+document.addEventListener("contextmenu", e => { if (!e.target.closest("#tree")) e.preventDefault(); });
+
+if (wv) wv.addEventListener("message", e => {
+  const m = e.data;
+  if (m.kind === "list") reconcile(m);
+  else if (m.kind === "opened") { post({kind: "refresh"}); tr.focus(); }
+  else if (m.kind === "error") toast(`${t(m.code === "tree" ? "err_tree" : "err_enable")}: ${m.detail || ""}`);
+  else if (m.kind === "close_request") requestClose();
+});
+window.addEventListener("error", e => post({kind: "log", text: "JS error: " + e.message + " @" + e.lineno}));
+applyStatic();
+post({kind: "hello"});
+</script>
+</body>
+</html>
