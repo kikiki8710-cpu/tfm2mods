@@ -4,7 +4,7 @@
 //! stable 판:
 //!   · 레이아웃 = 원작 .ui 를 0.6.0 베이스에 3-way 머지(git merge-file, 0826 베이스, 충돌 0) → `mod.override_info` 로 교체(stable 모드도 적용됨: 실증)
 //!   · 텍스트 = `text/bvp.i18n` 을 `asset/base/text/ui` 에 merge(원작 그대로)
-//!   · 스플래시 = 픽 슬롯에 `bp_splash:image` 스폰, source = `asset/banpick_view_plus/illust/raw/<pack>/<stem>`(모드 폴더 자동 등록)
+//!   · 스플래시 = 픽 슬롯에 `bp_splash:image` 스폰, source = `asset/banpick_view_plus/illust/raw/<pack>/<stem>`(모드 폴더 자동 등록) · ★12-10 모드 폴더 안 소스(유저 blue/red/red_noflip)는 복사 없이 그 자리 경로(`Illust::loc`)
 //!   · 배경 = `main.bp_hover_bg` image source 교체 + 패널 색 알파 캡(`ui_set_properties color:`)
 //!   · 호버 = Win32 커서 → UI 좌표(1920×1080) → 카드/슬롯 rect 판정(stable 에 hover 이벤트 없음)
 //!   · 레이더 = `post_render` 에서 `draw_line/circle/text/sprite("UI", …)`
@@ -178,6 +178,36 @@ static NAME_COLOR: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 static DIM_STATE: AtomicBool = AtomicBool::new(false);
 static SHEET: Mutex<Option<HashMap<String, SheetEntry>>> = Mutex::new(None);
 static ILLUST: Mutex<Option<std::sync::Arc<Illust>>> = Mutex::new(None);
+/// 게임 버전(init 에서 채움) — 다른 모드 BanPickIllust 를 그 자리 참조해도 되는지(그 모드가 이 버전에서 켜지는지) 판정용. (0,0,0) = 모름.
+static GAME_VER: Mutex<(u32, u32, u32)> = Mutex::new((0, 0, 0));
+/// 그 모드 `mod.mod_info` 의 `base` 의존 범위가 지금 게임 버전을 받는지. 못 읽거나 해석이 안 되면 false(= 예전처럼 raw 복사 · 안전 쪽).
+///   게임은 의존 범위가 안 맞는 모드를 enabled_mods 에 남긴 채 끄고, 꺼진 모드 에셋은 등록되지 않는다 ⟹ 그런 팩은 복사본이 있어야 보인다.
+fn base_dep_ok(dir: &str) -> bool {
+    let gv = *GAME_VER.lock().unwrap_or_else(|e| e.into_inner());
+    if gv == (0, 0, 0) { return false; }
+    let Ok(t) = std::fs::read_to_string(format!(r"{}\mod.mod_info", dir)) else { return false };
+    let Ok(v) = serde_json::from_str::<Value>(t.trim_start_matches('\u{feff}')) else { return false };
+    let Some(deps) = v.get("dependencies").and_then(|x| x.as_array()) else { return true }; // 의존 없음 = 항상 켜짐
+    let parse = |s: &str| -> Option<(u32, u32, u32)> {
+        let mut it = s.trim().split('.').map(|p| p.trim().parse::<u32>());
+        let a = it.next()?.ok()?; let b = it.next().unwrap_or(Ok(0)).ok()?; let c = it.next().unwrap_or(Ok(0)).ok()?;
+        if it.next().is_some() { return None; } Some((a, b, c))
+    };
+    for d in deps {
+        if d.get("mod_id").and_then(|x| x.as_str()) != Some("base") { continue; }
+        let Some(range) = d.get("version").and_then(|x| x.as_str()) else { return false };
+        for part in range.split(',') {
+            let p = part.trim(); if p.is_empty() { continue; }
+            let (op, rest) = if let Some(r) = p.strip_prefix(">=") { (">=", r) } else if let Some(r) = p.strip_prefix("<=") { ("<=", r) }
+                else if let Some(r) = p.strip_prefix('>') { (">", r) } else if let Some(r) = p.strip_prefix('<') { ("<", r) }
+                else if let Some(r) = p.strip_prefix('=') { ("=", r) } else { ("=", p) };
+            let Some(want) = parse(rest) else { return false };
+            let ok = match op { ">=" => gv >= want, "<=" => gv <= want, ">" => gv > want, "<" => gv < want, _ => gv == want };
+            if !ok { return false; }
+        }
+    }
+    true
+}
 static LAST_LAYOUT: Mutex<(f32, f32)> = Mutex::new((-1.0, -1.0));
 static LAST_BG: Mutex<Option<String>> = Mutex::new(None);
 static LAST_SPLASH: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
@@ -360,6 +390,10 @@ struct Illust {
     ///   가 있으면 레드 진영은 그 그림을 반전 없이 쓴다. 없으면 blue 그림을 red_noflip 설정대로 반전/비반전.
     red: BTreeSet<String>,
     red_noflip: BTreeSet<String>,
+    /// ★12-10(시작 로딩 단축): 「pack/stem」(레드 = `_red/<stem>`·`_red_noflip/<stem>`) → 에셋 경로(확장자 없음).
+    ///   소스 폴더가 이 모드 폴더 안이면 복사하지 않고 그 자리를 가리킨다(예 `asset/banpick_view_plus/illust/blue/<stem>`).
+    ///   여기 없는 키 = 복사본 `asset/<ASSET_ID>/illust/raw/<pack>/<stem>`(asset_of 기본값).
+    loc: HashMap<String, String>,
 }
 fn stem_layer(stem: &str) -> u32 { stem.rsplit_once('-').and_then(|(_, n)| n.parse().ok()).unwrap_or(0) }
 fn stem_base(stem: &str) -> String { match stem.rsplit_once('-') { Some((b, n)) if n.parse::<u32>().is_ok() => b.to_string(), _ => stem.to_string() } }
@@ -390,10 +424,32 @@ fn find_mod_dir(id: &str) -> Option<String> {
     None
 }
 fn modinfo_name(dir: &str) -> Option<String> { std::fs::read_to_string(format!(r"{}\mod.mod_info", dir)).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v.get("name").and_then(|x| x.as_str()).map(str::to_string)) }
+/// `dir` 이 모드 폴더 `md` 안(또는 같은 곳)이면 md 기준 상대 경로(`/` 구분 · 같은 곳이면 "")를, 밖이면 None.
+///   ★12-10: 모드 폴더 안 파일은 게임이 시작 때 `asset/<mod_id>/<경로>` 로 이미 등록하므로 복사할 필요가 없다(복사하면 같은 그림을 두 벌 읽는다).
+///   정션·대소문자 차이는 canonicalize 로 흡수(실패하면 문자열 그대로). 정션이 모드 폴더 밖을 가리키면 「밖」= 기존대로 복사.
+fn rel_in_mod(md: &str, dir: &str) -> Option<String> {
+    let norm = |p: &str| -> String {
+        let c = std::fs::canonicalize(p).ok().and_then(|x| x.to_str().map(str::to_string)).unwrap_or_else(|| p.to_string());
+        let c = c.strip_prefix(r"\\?\").map(str::to_string).unwrap_or(c);
+        c.replace('/', "\\").trim_end_matches('\\').to_string()
+    };
+    let (m, d) = (norm(md), norm(dir));
+    if m.is_empty() { return None; }
+    let head = d.get(..m.len())?;
+    if !head.eq_ignore_ascii_case(&m) { return None; }
+    let rest = &d[m.len()..];
+    if !rest.is_empty() && !rest.starts_with('\\') { return None; }
+    Some(rest.trim_start_matches('\\').replace('\\', "/"))
+}
 /// 원작 prepare_illust 축약: 유저 그림(★09-20 유저 지시: 루트 우선순위 본 모드 폴더 → ModData → 워크샵, 각 `blue/red/red_noflip`)
-///   + 활성 모드들의 BanPickIllust\ → <mod_dir>\illust\raw\<pack>\<stem>.png 로 복사(크기 다르면 갱신 · 같은 파일명은 앞선 루트 우선) → 인덱스.
+///   + 활성 모드들의 BanPickIllust\ → 인덱스(같은 팩 안 같은 파일명은 앞선 소스 우선 = first-wins).
+///   ★12-10(시작 로딩 단축): 소스 폴더가 **이 모드 폴더 안**이면 복사하지 않고 그 자리 에셋 경로를 쓴다(`Illust::loc`).
+///   **밖**(다른 모드의 BanPickIllust · ModData · 통합판이 읽는 단독판 폴더 · 워크샵 설치 때의 로컬 유저 폴더)만
+///   기존대로 `<mod_dir>\illust\raw\<pack>\<stem>.png` 로 복사(크기 다르면 갱신)한다. 예전엔 본 모드 폴더의 blue/red/red_noflip 까지
+///   `raw\User_Splash_Art`·`raw\_red`·`raw\_red_noflip` 로 통째 복사해 같은 그림 475장(0.9GB)을 시작 때 두 번 읽었다.
 ///   레드 전용 구도 = `USER_ILLUST_DIR\red\<stem>.png`(red_noflip=0) / `red_noflip\`(=1) — 있으면 레드 진영에 반전 없이, 없으면 blue 반전. 구 tfm2_banpick_illust 규칙.
-///   레드 파일은 에셋 경로가 모드 폴더 기준이라 `raw\_red\`·`raw\_red_noflip\` 캐시로 복사해 쓴다(`_` 접두 = 팩 인덱스에서 제외).
+///   레드 복사(모드 폴더 밖 소스일 때만)는 **지금 설정 쪽만** 한다. 이번 실행에 새로 복사한 레드 파일은 에셋 등록(시작 때뿐)이 안 됐으니
+///   이번 실행 인덱스에서 빼 blue 반전으로 대신한다(빈 슬롯 방지 · 다음 실행부터 사용). `_` 접두 = 팩 인덱스에서 제외.
 fn prepare_illust() -> Illust {
     let mut il = Illust::default();
     let Some(md) = mod_dir() else { return il };
@@ -420,10 +476,18 @@ fn prepare_illust() -> Illust {
         let rnf = format!(r"{}\red_noflip", r); if is_dir(&rnf) { sources.push(("_red_noflip".into(), rnf, String::new())); }
     }
     let mut baseline: Option<(String, String, String)> = None;
+    // ★12-10(2차): 켜진 다른 모드의 BanPickIllust 는 복사하지 않고 그 모드 에셋 경로 `asset/<mod_id>/<폴더>/<stem>` 를 그대로 쓴다.
+    //   게임은 켜진 모드 폴더를 통째 `asset/<mod_id>/…` 로 등록하고 시작 때 미리 읽는다(워크샵 모드도 mod_id 기준 — touhou_project 가
+    //   자기 그림을 `asset/touhou_project/…` 로 부르는 것 실측) ⟹ raw 사본은 같은 그림을 두 번 읽게 할 뿐이었다. 폴더 이름은 디스크 실제 대소문자.
+    let mut ext_base: HashMap<String, String> = HashMap::new(); // 소스 dir → 에셋 경로 접두
     for id in read_enabled_mods() {
         if id == MOD_ID || id == ASSET_ID { continue; }
         let Some(d) = find_mod_dir(&id) else { continue };
-        let bp = format!(r"{}\BanPickIllust", d); if !std::path::Path::new(&bp).is_dir() { continue; }
+        let Some(sub) = std::fs::read_dir(&d).ok().and_then(|rd| rd.flatten()
+            .find(|e| e.path().is_dir() && e.file_name().to_str().map_or(false, |n| n.eq_ignore_ascii_case("BanPickIllust")))
+            .and_then(|e| e.file_name().to_str().map(str::to_string))) else { continue };
+        let bp = format!(r"{}\{}", d, sub);
+        if base_dep_ok(&d) { ext_base.insert(bp.clone(), format!("asset/{}/{}", id, sub)); } // 버전 범위 밖(게임이 끔)이면 예전처럼 raw 복사
         let name = modinfo_name(&d).unwrap_or_else(|| id.clone());
         if id == DEFAULT_ILLUST_PACK { baseline = Some((id, bp, name)); } else { sources.push((id, bp, name)); }
     }
@@ -441,35 +505,58 @@ fn prepare_illust() -> Illust {
             for n in extra { sources.push((n.clone(), format!(r"{}\{}", legacy_raw, n), n)); }
         }
     }
-    // 복사(새 파일/크기 변경만)
+    // ★12-10: 모드 폴더 안 소스 = 그 자리 참조(loc) · 밖 소스 = 복사(새 파일/크기 변경만). first-wins 는 둘을 섞어도 같은 `seen` 으로.
+    let noflip_now = cfg().red_noflip; // init 에서 load_cfg 뒤에 불린다
     let mut copied = 0usize;
+    let mut inplace = 0usize;
+    let mut fresh_red: std::collections::HashSet<(String, String)> = std::collections::HashSet::new(); // 이번 실행에 새로 복사한 레드 (pack, stem)
     let mut seen: std::collections::HashSet<(String, String)> = std::collections::HashSet::new(); // (pack, 파일명) — 우선순위 높은 소스가 먼저 잡으면 뒤는 무시
+    let mut inplace_stems: HashMap<String, BTreeSet<String>> = HashMap::new(); // pack → 그 자리 참조 stem
     for (pack, dir, _) in &sources {
         let Ok(rd) = std::fs::read_dir(dir) else { continue };
-        let pd = format!(r"{}\{}", raw, pack); let _ = std::fs::create_dir_all(&pd);
+        // 그 자리 참조 접두: 이 모드 폴더 안 = `asset/<ASSET_ID>[/<상대>]` · 켜진 다른 모드 BanPickIllust = `asset/<그 mod_id>/<폴더>` · 그 밖 = None(raw 복사)
+        let base: Option<String> = match rel_in_mod(&md, dir) {
+            Some(r) => Some(if r.is_empty() { format!("asset/{}", ASSET_ID) } else { format!("asset/{}/{}", ASSET_ID, r) }),
+            None => ext_base.get(dir).cloned(),
+        };
+        let is_red = pack == "_red" || pack == "_red_noflip";
+        let red_inactive = (pack == "_red" && noflip_now) || (pack == "_red_noflip" && !noflip_now);
+        let pd = format!(r"{}\{}", raw, pack);
+        let mut pd_ready = false;
         for e in rd.flatten() {
             let p = e.path(); if !p.is_file() { continue; }
             let Some(name) = p.file_name().and_then(|s| s.to_str()) else { continue };
             if !name.to_ascii_lowercase().ends_with(".png") || name.starts_with('_') || name.starts_with('.') { continue; }
             if !seen.insert((pack.clone(), name.to_ascii_lowercase())) { continue; }
+            let Some(stem) = p.file_stem().and_then(|s| s.to_str()) else { continue };
+            if let Some(b) = &base {
+                let ap = format!("{}/{}", b, stem);
+                il.loc.insert(format!("{}/{}", pack, stem), ap);
+                inplace_stems.entry(pack.clone()).or_default().insert(stem.to_string());
+                inplace += 1;
+                continue;
+            }
+            if red_inactive { continue; } // 지금 설정이 안 쓰는 레드 쪽은 복사하지 않는다(설정을 바꾸면 다음 실행부터)
+            if !pd_ready { let _ = std::fs::create_dir_all(&pd); pd_ready = true; }
             let dst = std::path::Path::new(&pd).join(name);
+            let existed = dst.is_file();
             let need = match (p.metadata(), dst.metadata()) { (Ok(a), Ok(b)) => a.len() != b.len(), (Ok(_), Err(_)) => true, _ => false };
-            if need { if std::fs::copy(&p, &dst).is_ok() { copied += 1; } }
+            if need { if std::fs::copy(&p, &dst).is_ok() { copied += 1; if is_red && !existed { fresh_red.insert((pack.clone(), stem.to_string())); } } }
         }
     }
-    // 레드 오버라이드 stem = 캐시 실제 내용(팩과 같은 규칙)
-    let stems_of = |dir: String| -> BTreeSet<String> {
-        let mut out = BTreeSet::new();
-        if let Ok(rd) = std::fs::read_dir(&dir) {
+    // 레드 오버라이드 stem = 그 자리 참조 + 캐시 실제 내용(팩과 같은 규칙). 이번 실행에 처음 복사된 파일은 미등록이라 뺀다.
+    let stems_of = |pack: &str| -> BTreeSet<String> {
+        let mut out: BTreeSet<String> = inplace_stems.get(pack).cloned().unwrap_or_default();
+        if let Ok(rd) = std::fs::read_dir(format!(r"{}\{}", raw, pack)) {
             for e in rd.flatten() {
                 let p = e.path(); if !p.is_file() || !p.extension().map(|x| x.eq_ignore_ascii_case("png")).unwrap_or(false) { continue; }
-                if let Some(stem) = p.file_stem().and_then(|s| s.to_str()) { out.insert(stem.to_string()); }
+                if let Some(stem) = p.file_stem().and_then(|s| s.to_str()) { if !fresh_red.contains(&(pack.to_string(), stem.to_string())) { out.insert(stem.to_string()); } }
             }
         }
         out
     };
-    il.red = stems_of(format!(r"{}\_red", raw)); il.red_noflip = stems_of(format!(r"{}\_red_noflip", raw));
-    // 인덱스 = raw 폴더 실제 내용(복사 실패/기존 팩 포함). 팩 순서 = sources 순 + 나머지(알파벳)
+    il.red = stems_of("_red"); il.red_noflip = stems_of("_red_noflip");
+    // 인덱스 = 그 자리 참조 + raw 폴더 실제 내용(복사 실패/기존 팩 포함). 팩 순서 = sources 순 + 나머지(알파벳)
     let mut order: Vec<String> = Vec::new();
     for s in &sources { if !s.0.starts_with('_') && !order.contains(&s.0) { order.push(s.0.clone()); } }
     let mut names: HashMap<String, String> = sources.iter().map(|s| (s.0.clone(), s.2.clone())).collect();
@@ -479,19 +566,22 @@ fn prepare_illust() -> Illust {
         for n in extra { names.entry(n.clone()).or_insert_with(|| n.clone()); order.push(n); }
     }
     for pack in &order {
-        let Ok(rd) = std::fs::read_dir(format!(r"{}\{}", raw, pack)) else { continue };
-        for e in rd.flatten() {
-            let p = e.path(); if !p.is_file() { continue; }
-            let Some(stem) = p.file_stem().and_then(|s| s.to_str()) else { continue };
-            if !p.extension().map(|x| x.eq_ignore_ascii_case("png")).unwrap_or(false) { continue; }
-            let v = il.packs.entry(stem.to_string()).or_default(); if !v.contains(pack) { v.push(pack.clone()); }
+        let mut stems: Vec<String> = inplace_stems.get(pack).map(|s| s.iter().cloned().collect()).unwrap_or_default();
+        if let Ok(rd) = std::fs::read_dir(format!(r"{}\{}", raw, pack)) {
+            for e in rd.flatten() {
+                let p = e.path(); if !p.is_file() { continue; }
+                let Some(stem) = p.file_stem().and_then(|s| s.to_str()) else { continue };
+                if !p.extension().map(|x| x.eq_ignore_ascii_case("png")).unwrap_or(false) { continue; }
+                stems.push(stem.to_string());
+            }
         }
+        for stem in stems { let v = il.packs.entry(stem).or_default(); if !v.contains(pack) { v.push(pack.clone()); } }
     }
     let mut pack_layers: HashMap<String, BTreeSet<u32>> = HashMap::new();
     for (stem, list) in &il.packs { if stem_base(stem) == "bg" { continue; } for p in list { pack_layers.entry(p.clone()).or_default().insert(stem_layer(stem)); } }
     for p in &order { if let Some(ns) = pack_layers.get(p) { let nm = if p == PACK_USER { String::new() } else { names.get(p).cloned().unwrap_or_else(|| p.clone()) }; for n in ns { il.vpacks.push((p.clone(), nm.clone(), *n)); } } }
     il.pack_order = order;
-    log(&format!("illust: packs={} stems={} vpacks={} copied={} red={}", il.pack_order.len(), il.packs.len(), il.vpacks.len(), copied, il.red.len() + il.red_noflip.len()));
+    log(&format!("illust: packs={} stems={} vpacks={} copied={} inplace={} red={} red_noflip={} (설정 noflip={})", il.pack_order.len(), il.packs.len(), il.vpacks.len(), copied, inplace, il.red.len(), il.red_noflip.len(), noflip_now));
     il
 }
 fn illust() -> std::sync::Arc<Illust> { ILLUST.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(|| std::sync::Arc::new(prepare_illust())).clone() }
@@ -607,10 +697,10 @@ fn art_for(il: &Illust, key: &str, is_blue: bool) -> (String, bool) {
     let noflip = cfg().red_noflip;
     if !is_blue {
         let stem = key.rsplit('/').next().unwrap_or(key);
-        let (set, dir) = if noflip { (&il.red_noflip, "red_noflip") } else { (&il.red, "red") };
-        if set.contains(stem) { return (format!("asset/{}/illust/raw/_{}/{}", ASSET_ID, dir, stem), false); }
+        let (set, pack) = if noflip { (&il.red_noflip, "_red_noflip") } else { (&il.red, "_red") };
+        if set.contains(stem) { return (asset_of(il, &format!("{}/{}", pack, stem)), false); }
     }
-    (asset_of(key), !is_blue && !noflip)
+    (asset_of(il, key), !is_blue && !noflip)
 }
 /// 쇼케이스(연출 카드) 아트 — 픽 슬롯과 같은 선택(팩 순환 반영). 반환 = (에셋 경로, flip).
 pub(crate) fn showcase_art(champ_id: &str, is_blue: bool) -> Option<(String, bool)> {
@@ -624,7 +714,8 @@ fn cycle_illust(base: &str) {
     let i = c.iter().position(|k| *k == cur).unwrap_or(0);
     set_splash(base, &c[(i + 1) % c.len()]);
 }
-fn asset_of(key: &str) -> String { format!("asset/{}/illust/raw/{}", ASSET_ID, key) }
+/// 「pack/stem」 → 에셋 경로. 모드 폴더 안 소스 = 그 자리(`Illust::loc`) · 그 밖 = 복사본 `illust/raw/<pack>/<stem>`(12-10).
+fn asset_of(il: &Illust, key: &str) -> String { il.loc.get(key).cloned().unwrap_or_else(|| format!("asset/{}/illust/raw/{}", ASSET_ID, key)) }
 
 /// ★09-20(유저 제보 "ㅎ 챔프 일부가 기본 창에서 안 뜸 — 안 보이는 부분에 가려진 듯"): 스페이서로 스크롤 범위를 늘리는 방식은
 ///   마지막 줄이 하단 패널(y 745~985) 뒤에 남는 경우가 있어 폐기. 대신 **스크롤 뷰 높이 자체를 패널 위까지(640px)** 로 두고
@@ -1040,7 +1131,7 @@ impl StableExtension for Ext {
                 let mut last = LAST_BG.lock().unwrap_or_else(|e| e.into_inner());
                 if *last != bg_key {
                     match &bg_key {
-                        Some(k) => { let h = 1920.0 * ILLUST_ASPECT; ctx.ui_set_properties(HOVER_BG, &format!("source: \"{}\"; x: 0px; y: {}px; width: 1920px; height: {}px; color: #ffffff80;", asset_of(k), ((1080.0 - h) / 2.0) as i32, h as i32)); set_vis(ctx, HOVER_BG, true); }
+                        Some(k) => { let h = 1920.0 * ILLUST_ASPECT; ctx.ui_set_properties(HOVER_BG, &format!("source: \"{}\"; x: 0px; y: {}px; width: 1920px; height: {}px; color: #ffffff80;", asset_of(&il, k), ((1080.0 - h) / 2.0) as i32, h as i32)); set_vis(ctx, HOVER_BG, true); }
                         None => set_vis(ctx, HOVER_BG, false),
                     }
                     *last = bg_key.clone();
@@ -1429,6 +1520,7 @@ fn init(host: &StableHost) -> StableMod {
     *CFG.lock().unwrap_or_else(|e| e.into_inner()) = load_cfg();
     let v = host.game_version();
     log(&format!("INIT game {}.{}.{} host_abi={} mod_dir={:?}", v.major, v.minor, v.patch, host.abi_level(), mod_dir()));
+    *GAME_VER.lock().unwrap_or_else(|e| e.into_inner()) = (v.major as u32, v.minor as u32, v.patch as u32);
     let _ = illust(); // 팩 복사·인덱스(에셋 등록이 시작 시점이면 다음 실행부터 반영)
     let mut d = StableMod::new(MOD_ID);
     d.set_extension(Ext);
@@ -1448,6 +1540,7 @@ pub mod embedded {
         *CFG.lock().unwrap_or_else(|e| e.into_inner()) = load_cfg();
         let v = host.game_version();
         log(&format!("INIT game {}.{}.{} host_abi={} mod_dir={:?} (embedded)", v.major, v.minor, v.patch, host.abi_level(), mod_dir()));
+        *GAME_VER.lock().unwrap_or_else(|e| e.into_inner()) = (v.major as u32, v.minor as u32, v.patch as u32);
         let _ = illust();
         (Box::new(Ext), None)
     }
