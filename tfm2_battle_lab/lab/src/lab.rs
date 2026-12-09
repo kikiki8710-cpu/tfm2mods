@@ -339,6 +339,21 @@ fn set_frozen(i: usize, on: bool) {
 }
 fn esc(s: &str) -> String { s.replace(char::from(92), "/").replace('"', "'") }
 
+/// 12-09 선수 능력치(기록 선수 +0xc0 수치 블록 u64 17개 · 순서 = FIELDS) — scenario_champions 와 같은 순서(팀 0 포지션순 → 팀 1)
+unsafe fn scenario_stats(mrd: usize, keep: &[(u64, u32)]) -> Vec<[u64; 17]> {
+    let mut v = Vec::new();
+    for (team, off) in [0x30usize, 0x48].into_iter().enumerate() {
+        let (ptr, len): (usize, usize) = (rd(mrd + off + 8), rd(mrd + off + 16));
+        let mut roster: Vec<(u32, usize)> = (0..len).filter_map(|index| {
+            let player = ptr + index * 0x270;
+            let pos = rd(player + 0x268);
+            (keep.is_empty() || keep.contains(&(team as u64, pos))).then_some((pos, player))
+        }).collect();
+        roster.sort_by_key(|(pos, _)| *pos);
+        v.extend(roster.into_iter().map(|(_, player)| { let mut b = [0u64; 17]; for k in 0..17 { b[k] = rd(player + 0xc0 + k * 8); } b }));
+    }
+    v
+}
 /// 참가 필터를 적용한 팀별 포지션 순서는 리플레이 조립 순서와 같다.
 unsafe fn scenario_champions(mrd: usize, keep: &[(u64, u32)]) -> Vec<String> {
     let mut names = Vec::new();
@@ -542,6 +557,7 @@ pub unsafe fn run(base: usize, db: usize, head: usize, path: &str) -> bool {
     let probe_on = crate::probe::ON.load(std::sync::atomic::Ordering::Relaxed) != 0;
     let mut eng = crate::spells::Eng::new(ps.len(), crate::probe::TPS.load(std::sync::atomic::Ordering::Relaxed));
     eng.champs = champions.clone();
+    eng.ath = scenario_stats(mrd, &s.keep); // 12-09 점멸·방어막 반응 시간(회피·집중력)
     if eng.gmap.len() == 900 { println!("LAB 막힘 지도 {} 칸(LAB_MAP)", eng.gmap.iter().filter(|&&x| x == 1).count()); }
     if eng.on { crate::probe::SPELLS.store(1, std::sync::atomic::Ordering::Relaxed); eng.setup(&sm, &ps, &mut out); println!("LAB 소환사 주문 엔진 켬"); }
     let mut ents: Vec<u64> = vec![0; ps.len()];

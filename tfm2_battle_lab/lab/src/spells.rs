@@ -61,7 +61,7 @@ pub struct Eng {
     pub esc_fight_skip: u64,
     projlog: bool, proj_seen: std::collections::HashSet<u64>, // 12-02 점멸 회피 조사
     threats: Vec<Threat>,             // 12-02 점멸 회피: 상대 기술의 위험 구역(맞는 시각까지)
-    pub skdmg: std::collections::HashMap<(usize, usize), i64>, pub cl_pend: Vec<usize>, pub br_stat: [u64; 4], pub ehist: Vec<[i64; 64]>, pub br_last: Vec<usize>, pub ptag: Vec<i64>, pub obj_stat: [u64; 6], pub objs: Vec<(u64, i64, i64)>, pub obj_ep: Vec<ObjEp>, pub obj_ep_stat: [u64; 6], // 12-09 기술별 실제 피해 최고치(시전자, 칸) · 정화 걸린 틱(0 = 없음) · 반응 방어막 [씀, 예상 피해로, 모름 규칙으로, 피해 기록 수]
+    pub skdmg: std::collections::HashMap<(usize, usize), i64>, pub cl_pend: Vec<usize>, pub br_stat: [u64; 4], pub ehist: Vec<[i64; 64]>, pub br_last: Vec<usize>, pub ptag: Vec<i64>, pub obj_stat: [u64; 6], pub ath: Vec<[u64; 17]>, pub objs: Vec<(u64, i64, i64)>, pub obj_ep: Vec<ObjEp>, pub obj_ep_stat: [u64; 6], // 12-09 기술별 실제 피해 최고치(시전자, 칸) · 정화 걸린 틱(0 = 없음) · 반응 방어막 [씀, 예상 피해로, 모름 규칙으로, 피해 기록 수]
     pub dodge_n: u64, pub dodge_nospot: u64, pub notice: [u64; 6], notice_late: std::collections::HashSet<(usize, usize, usize)>, // 12-09 알아챔: [위협 수, 처음부터 보임, 투사체로 보임, 시전자 나와서 보임, 늦게 알아채 못 피함(숨음), 보였지만 너무 가까워 못 피함] // 점멸 회피 횟수 · 피할 자리가 없어 그냥 맞은 횟수          // 12-02: 싸우러 가는 중이라 도망 점멸 안 한 횟수              // 12-02: 도망 점멸 착지가 적 포탑 사거리라 버린 횟수                 // 12-02: CC 때문에 못 쓴 판단 횟수(점검용)
     commit: Vec<(usize, usize)>,      // 선수별 (잡으러 간 적, 기억 끝 틱)
     pub rchk: (u64, u64, u64, Vec<(usize, usize, i64, i64)>), // 사거리 대조 (건수, 일치, |차| 합, 예)
@@ -93,7 +93,7 @@ impl Eng {
             ld.unknown.iter().map(|k| format!("\"{}\"", esc(k))).collect::<Vec<_>>().join(","),
             ld.used.iter().map(|(k, v)| format!("\"{}\":\"{}\"", esc(k), esc(v))).collect::<Vec<_>>().join(","));
         crate::spcfg::set(ld.cfg);
-        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 9], fin_stat: [0; 4], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], skdmg: Default::default(), cl_pend: vec![0; n], br_stat: [0; 4], ehist: vec![[0; 64]; n], br_last: vec![0; n], ptag: vec![-1; n], obj_stat: [0; 6], objs: vec![], obj_ep: vec![], obj_ep_stat: [0; 6], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![], nx: vec![], fin_dest: vec![None; n] }
+        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 9], fin_stat: [0; 4], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], skdmg: Default::default(), cl_pend: vec![0; n], br_stat: [0; 4], ehist: vec![[0; 64]; n], br_last: vec![0; n], ptag: vec![-1; n], obj_stat: [0; 6], ath: vec![], objs: vec![], obj_ep: vec![], obj_ep_stat: [0; 6], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![], nx: vec![], fin_dest: vec![None; n] }
     }
     /// 선수별 주문 배정(포지션 = player_lane: 0 탑 · 1 정글 · 2 미드 · 3 원딜 · 4 서폿)
     pub unsafe fn setup(&mut self, sm: &Sim, ps: &[u64], out: &mut String) {
@@ -105,6 +105,7 @@ impl Eng {
         self.recall_ticks = crate::read_word(sm.ctx[1] + 0x1368).unwrap_or(0) as i64;
         let _ = writeln!(out, "{{\"t\":\"tphome\",\"home\":{:?},\"recall_ticks\":{}}}", self.home.iter().map(|p| [p.0, p.1]).collect::<Vec<_>>(), self.recall_ticks);
         let _ = writeln!(out, "{}", self.cfgline);
+        for (i, a) in self.ath.iter().enumerate() { let _ = writeln!(out, "{{\"t\":\"ath\",\"i\":{i},\"champ\":\"{}\",\"v\":{:?}}}", self.champs.get(i).map_or("?", |s| s.as_str()), a); } // 12-09 능력치 [last_hit, skill_avoid, skill_hit, positioning, control_speed, concentration, …]
         { let own = ps.iter().filter(|h| sm.vis(sm.team_of(**h), sm.ent(**h))).count(); let foe: usize = ps.iter().map(|h| ps.iter().filter(|g| sm.team_of(**g) != sm.team_of(*h) && sm.vis(sm.team_of(*h), sm.ent(**g))).count()).sum(); let _ = writeln!(out, "{{\"t\":\"vischeck\",\"own_visible\":{own},\"of\":{},\"enemy_visible_pairs\":{foe}}}", ps.len()); } // 12-02: 자기 팀은 늘 보여야 함(is_visible id 규약 점검)
         for (i, h) in ps.iter().enumerate() {
             let ln = sm.lane(*h) as usize; self.lanes[i] = ln as u64;
@@ -455,8 +456,8 @@ unsafe fn cleanse_now(sm: &Sim, st: &[P], i: usize, t: usize, out: &mut String, 
 unsafe fn barrier_react(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut String) {
     let (tps, cf) = (eng.tps, crate::spcfg::c());
     if !st[i].alive || !eng.ready(i, Sp::Barrier, t) { return; }
-    let react = tk(cf.br_react_s, tps).max(1); let nt = tk(cf.dodge_notice_s, tps); let m = un(cf.dodge_margin); let hp = st[i].hp;
-    let pick = eng.threats.iter().filter(|th| th.team != st[i].team && th.seen != usize::MAX && t >= th.seen + nt)
+    let react = tk(cf.br_react_s, tps).max(1); let m = un(cf.dodge_margin); let hp = st[i].hp;
+    let pick = eng.threats.iter().filter(|th| th.team != st[i].team && th.seen != usize::MAX && t >= th.seen + nt_of(eng, i, th))
         .filter_map(|th| threat_hit(th, st[i].x, st[i].y, m).filter(|&h| h > t && h - t <= react).map(|h| (h, th)))
         .filter_map(|(h, th)| { let est = eng.skdmg.get(&(th.caster, th.k)).copied();
             let go = match est { Some(d) => d * 100 >= hp * cf.br_dmg_pct || d >= hp, None => (cf.br_ult_always && th.k == 3) || hp * 100 < st[i].mx * cf.br_hp_below };
@@ -465,7 +466,7 @@ unsafe fn barrier_react(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, o
     let Some((h, th, est)) = pick else { return };
     sm.sp_shield(st[i].e, (st[i].mx * cf.barrier_pct / 100).max(0) as usize, tk(cf.barrier_s, tps)); eng.spend(i, Sp::Barrier, t);
     eng.br_stat[0] += 1; eng.br_stat[if est.is_some() { 1 } else { 2 }] += 1;
-    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Barrier\",\"tgt\":{i},\"why\":\"react\",\"hp0\":{hp},\"est\":{},\"th\":{{\"k\":{},\"form\":{},\"hit\":{h},\"r\":{},\"t0\":{},\"seen\":{},\"c\":{}}}}}", est.unwrap_or(-1), th.k, th.form, th.r, th.t0, th.seen, th.caster);
+    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Barrier\",\"tgt\":{i},\"why\":\"react\",\"hp0\":{hp},\"est\":{},\"th\":{{\"k\":{},\"form\":{},\"hit\":{h},\"r\":{},\"t0\":{},\"seen\":{},\"c\":{},\"nt\":{}}}}}", est.unwrap_or(-1), th.k, th.form, th.r, th.t0, th.seen, th.caster, nt_of(eng, i, &th));
 }
 fn near(st: &[P], i: usize, units: f64) -> bool { let r = un(units); ne(st, i).map_or(false, |j| d2(&st[i], &st[j]) <= r * r) }
 unsafe fn logs(out: &mut String, sm: &Sim, st: &[P], t: usize, i: usize, s: Sp, tgt: usize, why: &str) {
@@ -565,12 +566,12 @@ unsafe fn dodge(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut
     // 지금 자리에서 곧(react 안) 맞는 구역 — HP 조건: hp_below 미만이거나 궁(ult_always)
     let cand: Vec<(usize, Threat)> = eng.threats.iter().filter(|th| th.team != st[i].team).filter_map(|th| threat_hit(th, st[i].x, st[i].y, m).filter(|&h| h > t && h - t <= react).map(|h| (h, th))).filter(|(_, th)| hp < cf.dodge_hp_below || (cf.dodge_ult_always && th.k == 3)).map(|(h, th)| (h, th.clone())).collect();
     // 12-09 반응 시간(사용자): 알아챈 틱부터 notice_react_s 가 지나야 피한다 — 숨어서 쏜 것·너무 가까운 것은 못 피함
-    let nt = tk(cf.dodge_notice_s, tps);
-    for (h, th) in cand.iter().filter(|(h, th)| th.seen == usize::MAX || th.seen + nt >= *h) { // 맞기 전에 반응 못 함 = 못 피함(한 번만 셈)
+    let nts: Vec<usize> = cand.iter().map(|(_, th)| nt_of(eng, i, th)).collect(); // 12-09 위협마다 내 반응 시간(회피·집중력·흔들림)
+    for (ci, (h, th)) in cand.iter().enumerate().filter(|(ci, (h, th))| th.seen == usize::MAX || th.seen + nts[*ci] >= *h) { let nt = nts[ci]; // 맞기 전에 반응 못 함 = 못 피함(한 번만 셈)
         if eng.notice_late.insert((th.launch, th.caster, i)) { let close = th.seen < th.launch; eng.notice[if close { 5 } else { 4 }] += 1;
-            let _ = writeln!(out, "{{\"t\":\"dmiss\",\"tick\":{t},\"i\":{i},\"caster\":{},\"k\":{},\"t0\":{},\"seen\":{},\"hit\":{h},\"why\":\"{}\",\"cpos\":[{},{}],\"vpos\":[{},{}],\"form\":{},\"speed\":{}}}", th.caster, th.k, th.t0, if th.seen == usize::MAX { -1 } else { th.seen as i64 }, if close { "close" } else { "hidden" }, st[th.caster].x, st[th.caster].y, st[i].x, st[i].y, th.form, th.speed); } // 12-09 장면 찾기용
+            let _ = writeln!(out, "{{\"t\":\"dmiss\",\"tick\":{t},\"i\":{i},\"caster\":{},\"k\":{},\"t0\":{},\"seen\":{},\"hit\":{h},\"nt\":{nt},\"why\":\"{}\",\"cpos\":[{},{}],\"vpos\":[{},{}],\"form\":{},\"speed\":{}}}", th.caster, th.k, th.t0, if th.seen == usize::MAX { -1 } else { th.seen as i64 }, if close { "close" } else { "hidden" }, st[th.caster].x, st[th.caster].y, st[i].x, st[i].y, th.form, th.speed); } // 12-09 장면 찾기용
     }
-    let Some(th) = cand.into_iter().filter(|(_, th)| th.seen != usize::MAX && t >= th.seen + nt).min_by_key(|x| x.0).map(|x| x.1) else { return };
+    let Some((th, nt)) = cand.into_iter().zip(nts.iter().copied()).filter(|((_, th), nt)| th.seen != usize::MAX && t >= th.seen + *nt).min_by_key(|x| (x.0).0).map(|((_, th), nt)| (th, nt)) else { return };
     // 착지 후보: 16방향 × (점멸 거리 · 그 2/3) — 버림: 벽 · 적 포탑 사거리 · 곧 맞는 다른 구역 · 닿는 적이 지금보다 많고 max_after 초과
     let scan = sq(un(cf.dodge_scan));
     let foes: Vec<usize> = (0..n).filter(|&j| st[j].team != st[i].team && st[j].alive && d2(&st[i], &st[j]) <= scan).collect();
@@ -601,7 +602,7 @@ unsafe fn dodge(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut
     let ok = sm.sp_pos(st[i].e, nx as u64, ny as u64);
     let at = sm.pos(st[i].e).unwrap_or((0, 0));
     eng.spend(i, Sp::Flash, t); eng.fcheck.push((i, t, st[i].x, st[i].y)); eng.dodge_n += 1;
-    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Flash\",\"tgt\":{},\"why\":\"dodge\",\"ok\":{ok},\"hd\":{hl:.0},\"th\":{{\"k\":{},\"form\":{},\"hit\":{},\"r\":{},\"t0\":{},\"seen\":{},\"c\":{}}},\"score\":{sc:.1},\"from\":[{},{}],\"to\":[{nx},{ny}],\"at\":[{},{}]}}", th.caster, th.k, th.form, th.hit, th.r, th.t0, th.seen, th.caster, st[i].x, st[i].y, at.0, at.1);
+    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Flash\",\"tgt\":{},\"why\":\"dodge\",\"ok\":{ok},\"hd\":{hl:.0},\"th\":{{\"k\":{},\"form\":{},\"hit\":{},\"r\":{},\"t0\":{},\"seen\":{},\"c\":{},\"nt\":{nt}}},\"score\":{sc:.1},\"from\":[{},{}],\"to\":[{nx},{ny}],\"at\":[{},{}]}}", th.caster, th.k, th.form, th.hit, th.r, th.t0, th.seen, th.caster, st[i].x, st[i].y, at.0, at.1);
 }
 
 /// 점멸(도망): 지금 어떤 적의 사거리 안이고, 착지점이 모든 적의 「곧 쓸 칸 사거리」 밖일 때만(상대 점멸은 안 셈 · 12-01). 착지 후보 = 아군 쪽(RiftSpell 방식) · 적 반대쪽. 못 벗어나면 안 씀(false)
@@ -847,6 +848,22 @@ pub fn obj_ep_sum(eng: &Eng) -> [u64; 6] {
     for e in &eng.obj_ep { v[0] += 1; if e.far_ready { v[1] += 1; if e.eval { v[2] += 1; } } if e.tp { v[3] += 1; } }
     v[4] = eng.obj_ep_stat[0]; v[5] = eng.obj_ep_stat[1];
     v
+}
+/// 12-09(유저 「능력치 따라 0.15~0.3 · 집중력도 약간 · 랜덤으로 살짝 흔들림」) 상대 시전을 알아챈 뒤 반응할 때까지 틱.
+///   = 느림 − (느림 − 빠름) × 회피/100  − 집중력 몫 × (집중력 − 50)/50  + 흔들림 × [−1, 1]  → [최소, 최대]
+///   능력치 = 기록 선수 수치 블록(eng.ath · [1] skill_avoid · [5] concentration · 0~100 · replay_patch FIELDS 순서).
+///   흔들림 = (시전 틱 · 시전자 · 나) 고정 해시 — 같은 경기는 늘 같은 값(재현) · 게임 난수는 안 건드림.
+///   끔(react_by_stat.on false) 또는 능력치 못 읽음 = 예전처럼 notice_react_s 한 값. notice_react_s 음수 = 반응 지연 없음(12-02 방식) 그대로.
+fn nt_of(eng: &Eng, i: usize, th: &Threat) -> usize {
+    let cf = crate::spcfg::c();
+    if cf.dodge_notice_s < 0.0 { return 0; }
+    let Some(a) = eng.ath.get(i).filter(|a| cf.rs_on && a.iter().any(|&v| v != 0)) else { return tk(cf.dodge_notice_s, eng.tps) };
+    let (av, co) = ((a[1] as f64).clamp(0.0, 100.0), (a[5] as f64).clamp(0.0, 100.0));
+    let mut x = (th.launch as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ ((th.caster as u64) << 40) ^ (i as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    x ^= x >> 31; x = x.wrapping_mul(0x94D0_49BB_1331_11EB); x ^= x >> 29;
+    let u = (x >> 11) as f64 / (1u64 << 53) as f64 * 2.0 - 1.0;
+    let s = cf.rs_slow - (cf.rs_slow - cf.rs_fast) * av / 100.0 - cf.rs_focus * (co - 50.0) / 50.0 + cf.rs_jitter * u;
+    tk(s.clamp(cf.rs_min, cf.rs_max), eng.tps)
 }
 /// 12-09 0.8.0b 큰 플랜 태그: 11 EpicHuntAndPoke · 12 SerpenHuntAndPoke (RE 안드로이드궁 §태그표)
 fn is_obj(tag: i64) -> bool { let cf = crate::spcfg::c(); tag == cf.tag_epic || tag == cf.tag_serpen }
