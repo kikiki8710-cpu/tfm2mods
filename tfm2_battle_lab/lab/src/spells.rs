@@ -45,7 +45,7 @@ pub struct Eng {
     // 12-09 텔레포트(06 설계): 선수별 채널 · 출발 기지 좌표 · 마지막으로 기지 밖에 있던 좌표 · 귀환 시전 틱(설정 +0x1368)
     tp: Vec<Option<Tp>>, home: Vec<(i64, i64)>, field: Vec<(i64, i64)>, recall_ticks: i64, lanes: Vec<u64>,
     /// [채널 시작, 도착, 취소:CC, 취소:사망·대상 사망, 취소:착지 위험, 취소:다른 주문, 합류 후보(멂), 합류 조건 탈락]
-    pub tp_stat: [u64; 8],
+    pub tp_stat: [u64; 9],
     /// 12-09 유체화 [합류 늦음, 합류 멂(유체화면 닿음), 기지 방어 걷기]
     pub gh_stat: [u64; 3],
     pub ccseen: [(u64, usize); 16], // CC 종류별 (본 틱 수, 본 최대 남은 틱)
@@ -90,7 +90,7 @@ impl Eng {
             ld.unknown.iter().map(|k| format!("\"{}\"", esc(k))).collect::<Vec<_>>().join(","),
             ld.used.iter().map(|(k, v)| format!("\"{}\":\"{}\"", esc(k), esc(v))).collect::<Vec<_>>().join(","));
         crate::spcfg::set(ld.cfg);
-        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 8], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![] }
+        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 9], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![] }
     }
     /// 선수별 주문 배정(포지션 = player_lane: 0 탑 · 1 정글 · 2 미드 · 3 원딜 · 4 서폿)
     pub unsafe fn setup(&mut self, sm: &Sim, ps: &[u64], out: &mut String) {
@@ -340,11 +340,16 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         if eng.home[i] == (0, 0) && st[i].alive { eng.home[i] = (st[i].x, st[i].y); }
         if st[i].alive && (sq(st[i].x - eng.home[i].0) + sq(st[i].y - eng.home[i].1)) > sq(25 * U) { eng.field[i] = (st[i].x, st[i].y); }
         if eng.tp[i].is_some() { tp_step(eng, sm, st, i, t, out); }
+        // 12-09 계획 A: 텔레포트로 합류할 수 있는 선수면 「채널 뒤 도착 틱」을 알려 둔다(게임 합류 이득이 걸어서 못 갈 때 이 값으로 시뮬)
+        let can = cf.tp_join_on && cf.tp_join_sim && st[i].alive && eng.tp[i].is_none() && t >= tk(cf.tp_join_min_game_s, eng.tps) && eng.ready(i, Sp::Teleport, t);
+        if i < 16 { crate::probe::TPSUB[i].store(if can { tk(cf.tp_channel_s, eng.tps).max(1) } else { 0 }, std::sync::atomic::Ordering::Relaxed); }
     }
     // 판단 신호
+    let mut jsim: Vec<Option<[i64; 4]>> = vec![None; n]; // 계획 A: 이번 틱 게임 시뮬 결과 [d_나포함−d_아군만, 증분판정|절대판정<<8|a8<<16, f?x/2:0, 교전 대상]
     for (rva, i, _t0, v) in crate::probe::take_sig() {
         if i >= n || !st[i].alive { continue; }
         match rva {
+            0x12217b1 => { jsim[i] = Some(v); }
             // 탈출 중 맞을 피해 합(v0) ≥ HP(v1): 이대로 걸어 나가면 죽는다고 AI 가 본 순간 → 버틸 만큼만 막을 수 있으면 방어막·회복, 아니면 점멸·유체화
             0x117a580 => {
                 let (sum, hp, mx) = (v[0], v[1].max(1), v[2].max(1));
@@ -387,7 +392,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
                 if !st[j].alive || st[j].team == st[i].team { continue; }
                 let far = r0 == -1 && arr > hz;
                 if far { eng.tp_stat[6] += 1; }
-                if far && cf.tp_join_on && t >= tk(cf.tp_join_min_game_s, eng.tps) && eng.ready(i, Sp::Teleport, t) /* 12-09: 경기 시작 N초 전에는 합류 텔레포트 안 함(0 = 제한 없음) */ { if tp_join(eng, sm, st, i, j, t, arr, hz, out) { continue; } eng.tp_stat[7] += 1; }
+                if far && cf.tp_join_on && t >= tk(cf.tp_join_min_game_s, eng.tps) && eng.ready(i, Sp::Teleport, t) /* 12-09: 경기 시작 N초 전에는 합류 텔레포트 안 함(0 = 제한 없음) */ { if tp_join(eng, sm, st, i, j, t, arr, hz, jsim[i], out) { continue; } eng.tp_stat[7] += 1; }
                 if !cf.ghost_join_on || !eng.ready(i, Sp::Ghost, t) { continue; }
                 let g = cf.ghost_ms_pct.max(0);
                 if far { if cf.ghost_far_on && arr * 100 / (100 + g) <= hz { eng.gh_stat[1] += 1; ghost(eng, sm, st, i, j, t, out, "join_far"); } }
@@ -715,7 +720,7 @@ unsafe fn tp_step(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &m
     let _ = writeln!(out, "{{\"t\":\"tp\",\"ph\":\"land\",\"tick\":{t},\"i\":{i},\"why\":\"{}\",\"ok\":{ok},\"from\":[{},{}],\"to\":[{lx},{ly}],\"at\":[{},{}],\"foes\":{foes},\"allies\":{allies},\"dist\":{}}}", tp.why, st[i].x, st[i].y, at.0, at.1, ((sq(lx - st[i].x) + sq(ly - st[i].y)) as f64).sqrt() as i64);
 }
 /// 1순위 교전 합류(06 §2-1): 걸어서는 horizon 안에 못 가는 교전 — 교전 대상 적 j 에 가장 가까운 아군에게
-unsafe fn tp_join(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, j: usize, t: usize, arr: i64, hz: i64, out: &mut String) -> bool {
+unsafe fn tp_join(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, j: usize, t: usize, arr: i64, hz: i64, sim: Option<[i64; 4]>, out: &mut String) -> bool {
     let cf = crate::spcfg::c(); let n = st.len();
     if st[i].hp * 100 < st[i].mx * cf.tp_my_hp { return false; }
     if vis_foes(sm, st, i, st[i].x, st[i].y, un(cf.tp_safe_range)) > 0 { return false; }
@@ -726,7 +731,22 @@ unsafe fn tp_join(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, j: usize, t: usiz
     if d2(&st[a], &st[j]) > near * near || st[a].hp * 100 < st[a].mx * cf.tp_ally_hp { return false; }
     let ours = allies_at(st, i, st[j].x, st[j].y, near) as i64 + 1; let theirs = vis_foes(sm, st, i, st[j].x, st[j].y, near) as i64;
     if ours - theirs < cf.tp_balance { return false; }
-    tp_begin(eng, sm, st, i, t, a, 0, 0, "join", out, format!(",\"enemy\":{j},\"arr\":{arr},\"hz\":{hz},\"ours\":{ours},\"theirs\":{theirs}"));
+    // 12-09(유저): 「나를 넣은 승산 − 나를 뺀 승산」이 클 때만 간다 — 이미 이긴 싸움·이미 끝난 싸움엔 안 감.
+    // 쪽마다 힘 = (근처 HP 합) × (레벨 합)(수의 제곱에 가깝게 큼) · 승산 = 우리 힘 ÷ (우리 + 상대). 이미 읽은 값만 더한다(부담 ≈ 0)
+    let (mut uh, mut ul, mut eh, mut el) = (0f64, 0f64, 0f64, 0f64);
+    for c in 0..n {
+        if c == i || !st[c].alive || d2(&st[c], &st[j]) > near * near { continue; }
+        if st[c].team == st[i].team { uh += st[c].hp as f64; ul += st[c].lv.max(1) as f64; } else if sm.vis(st[i].team, st[c].e) { eh += st[c].hp as f64; el += st[c].lv.max(1) as f64; }
+    }
+    let share = |h: f64, l: f64| { let u = h * l; let e = eh * el; if u + e <= 0.0 { 0.5 } else { u / (u + e) } };
+    let (s0, s1) = (share(uh, ul), share(uh + st[i].hp as f64, ul + st[i].lv.max(1) as f64));
+    let swing = s1 - s0;
+    // 12-09 계획 A(유저): 게임 전투 시뮬(0x12206A0)로 「아군만 vs 나 포함(채널 뒤 도착)」 — 증분 판정 0 = 확실히 이득 · 2 = 애매 · 1 = 손해(RE 2026-12-09_합류이득-시뮬결과-도착틱바꿔치기)
+    let (sd, sv, sh) = sim.map_or((0, -1, 0), |v| (v[0], v[1], v[2])); let (vinc, vabs) = if sv < 0 { (-1, -1) } else { (sv & 0xff, (sv >> 8) & 0xff) };
+    let why = if swing < cf.tp_join_swing { Some("swing") } else if cf.tp_join_sim && sim.is_none() { Some("nosim") } else if cf.tp_join_sim && !(vinc == 0 || (cf.tp_join_sim_even && vinc == 2)) { Some("sim") } else { None };
+    let extra = format!(",\"enemy\":{j},\"ours\":{ours},\"theirs\":{theirs},\"s0\":{s0:.3},\"s1\":{s1:.3},\"sd\":{sd},\"shx\":{sh},\"vinc\":{vinc},\"vabs\":{vabs}");
+    if let Some(w) = why { eng.tp_stat[8] += 1; let _ = writeln!(out, "{{\"t\":\"tpskip\",\"tick\":{t},\"i\":{i},\"why\":\"{w}\"{extra}}}"); return false; }
+    tp_begin(eng, sm, st, i, t, a, 0, 0, "join", out, format!(",\"arr\":{arr},\"hz\":{hz}{extra}"));
     true
 }
 /// 우리 기지 쪽 포탑(기지에 가장 가까운 살아 있는 우리 포탑 = 넥서스 또는 넥서스 포탑)

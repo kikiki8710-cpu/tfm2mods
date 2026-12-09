@@ -12,6 +12,15 @@ pub static ENT: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16]; // 선�
 pub static RVA: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16]; // 12-09: 16칸(판단 4 + 시전 3 + 텔레포트·유체화 합류 3 …)
 /// 12-09 텔레포트: 합류 이득 0x12217b0 한 번 안에서 「내 도착틱」(0x1218240, 복귀 base+0x1221cae) — 입구에서 MAX 로 지우고 그 호출의 반환값을 담는다
 pub static MYARR: AtomicUsize = AtomicUsize::new(usize::MAX);
+/// 12-09 계획 A(유저): 선수별 「텔레포트로 가면 도착할 틱」(채널 틱 · 0 = 텔레포트 후보 아님) — spells 가 매 틱 쓴다.
+/// 걸어서는 horizon 밖이라 게임이 평가를 포기할 때, 「내 도착틱」을 이 값으로 바꿔 돌려주면 게임이 「아군만 vs 나 포함(채널 뒤 도착)」 전투 시뮬을 돌린다.
+pub static TPSUB: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
+/// 이번 합류 이득 호출에서 바꿔치기했나(선수 번호 + 1 · 0 = 안 함)
+pub static SUBBED: AtomicUsize = AtomicUsize::new(0);
+/// 합류 이득 진입 때 sret 0x50(바꿔치기 했으면 복귀 때 이대로 되돌린다)
+static SRET_SAVE: [AtomicUsize; 10] = [const { AtomicUsize::new(0) }; 10];
+/// 계획 A 집계 [바꿔치기한 호출, 그래도 −1(시뮬 안 돎)]
+pub static JSTAT_A: [AtomicUsize; 2] = [const { AtomicUsize::new(0) }; 2];
 /// 12-09: 큰 플랜 태그 전환 횟수(0xfca570 진입↔복귀 · [옛 태그][새 태그] · 태그 값 확인용)
 pub static TAGTR: [[AtomicUsize; 16]; 16] = [const { [const { AtomicUsize::new(0) }; 16] }; 16];
 /// 12-09: 합류 이득 호출 집계 [전체, −1, 도착틱 잡음, 선수 못 찾음, 적 못 찾음]
@@ -121,7 +130,10 @@ extern "C" fn lab_det_enter(slot: usize, regs: usize) -> usize {
         let mut a4 = a4;
         match rva {
             // 12-09 텔레포트·합류 유체화: 합류 이득(sret, a2, ctx, 선수, 내 챔피언 +0x28, 교전 대상 적 +0x30, 핸들러+0x100, bool a8 +0x40, horizon초 a9 +0x48) — 텔레포트-구현전-확인 §1
-            0x12217b0 => { MYARR.store(usize::MAX, Relaxed); a6 = crate::rd(rsp + 0x40); a7 = crate::rd(rsp + 0x48); }
+            0x12217b0 => {
+                MYARR.store(usize::MAX, Relaxed); SUBBED.store(0, Relaxed); a6 = crate::rd(rsp + 0x40); a7 = crate::rd(rsp + 0x48);
+                let s = r(0x18); if s >= 0x10000 && s < (1 << 47) { for k in 0..10 { SRET_SAVE[k].store(crate::rd::<usize>(s + 8 * k), Relaxed); } } // 계획 A: 되돌릴 sret 0x50
+            }
             // 12-09: 큰 플랜 처리(핸들러 rcx, tick, a3, 선수 r9, ctx …) — 진입 때 큰 플랜 태그(핸들러 +0x1BD0)를 a4 에
             0xfca570 => { let h = r(0x18); a4 = if h >= 0x10000 && h < (1 << 47) { crate::rd::<usize>(h + 0x1bd0) } else { usize::MAX }; }
             _ => {}
@@ -187,7 +199,7 @@ extern "C" fn lab_probe_ret(rax: usize, rdx: usize, r0: usize) -> usize {
             DEPTH.store(d - 1, Relaxed);
             if f.rsp + 8 == r0 {
                 let t0 = crate::spells::tsc();
-                let _ = std::panic::catch_unwind(|| record(f, rax, rdx));
+                let _ = std::panic::catch_unwind(|| record(f, rax, rdx, r0));
                 crate::spells::pf(13, t0);
                 return f.ret;
             }
@@ -261,7 +273,8 @@ unsafe fn cast_done(f: Fr, rva: usize) {
     let mut q = CASTS.lock().unwrap_or_else(|e| e.into_inner()); if q.len() < 4096 { q.push(c); }
 }
 
-unsafe fn record(f: Fr, rax: usize, _rdx: usize) {
+/// r0 = 복귀 뒤 rsp. lab_ret_stub 가 push 한 rax 는 r0−8 에 있다(여기를 고치면 반환값이 바뀐다 — 12-09 계획 A 만 씀).
+unsafe fn record(f: Fr, rax: usize, _rdx: usize, r0: usize) {
     let rva = RVA[f.slot].load(Relaxed);
     let b = (rax & 0xff) != 0;
     // (선수, 판단 참?, 값 넷)
@@ -304,11 +317,36 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize) {
         }
         0x1ca75f0 | 0x1c979a0 | 0x1ca68e0 => { cast_done(f, rva); (None, false, [0; 4]) }
         // 12-09 텔레포트: 내 도착틱 — 합류 이득 안의 「나」 호출(복귀 base+0x1221cae)만
-        0x1218240 => { let base = crate::GAME_BASE.load(Relaxed); if f.ret == base + 0x1221cae { MYARR.store(rax, Relaxed); } (None, false, [0; 4]) }
+        // 12-09 계획 A(RE 2026-12-09_합류이득-시뮬결과-도착틱바꿔치기): 걸어서 horizon 밖(원래면 −1)이고 텔레포트 후보면
+        // 반환값을 채널 틱으로 바꿔 게임이 「아군만 vs 나 포함(채널 뒤 도착)」 시뮬을 돌리게 한다. horizon 안이면 손대지 않는다(원래 결과 보존).
+        0x1218240 => {
+            let base = crate::GAME_BASE.load(Relaxed);
+            if f.ret == base + 0x1221cae {
+                MYARR.store(rax, Relaxed);
+                let d = DEPTH.load(Relaxed);
+                if d > 0 { let p = STK[d - 1]; if RVA[p.slot].load(Relaxed) == 0x12217b0 { if let Some(i) = pidx(p.a[3]) {
+                    let hz = (p.a[7] as u32 as usize).saturating_mul(TPS.load(Relaxed)); let ch = TPSUB[i & 15].load(Relaxed);
+                    if ch > 0 && ch <= hz && rax > hz { *((r0 - 8) as *mut usize) = ch; SUBBED.store(i + 1, Relaxed); }
+                } } }
+            }
+            (None, false, [0; 4])
+        }
         // 12-09 텔레포트·합류 유체화: 합류 이득 복귀 — v = [sret[0](−1 = 평가 포기), 내 도착틱, horizon 틱, 교전 대상 적 번호]
         0x12217b0 => {
             JSTAT[0].fetch_add(1, Relaxed);
-            let s = f.a[0]; let r0: i64 = if s >= 0x10000 && s < (1 << 47) { crate::rd::<i64>(s) } else { 0 };
+            let s = f.a[0]; let sok = s >= 0x10000 && s < (1 << 47);
+            // 계획 A: 바꿔치기한 호출이면 결과(+0x30 d_나포함 − d_아군만 · +0x40 f?x/2:0 · +0x48 증분 판정 0 이득/1 손해/2 애매 · +0x49 나 포함 절대 판정)를
+            // 읽어 따로 보내고, sret 을 진입 때 모습으로 되돌린 뒤 qword[0] = −1(원래 결과)로 — 호출자 4곳은 −1 이면 다른 칸을 안 읽는다
+            let sub = SUBBED.swap(0, Relaxed);
+            if sub != 0 && sok {
+                let dd = crate::rd::<i64>(s + 0x30); let hx = crate::rd::<i64>(s + 0x40); let vi = crate::rd::<u8>(s + 0x48) as i64; let va = crate::rd::<u8>(s + 0x49) as i64;
+                let r0v = crate::rd::<i64>(s);
+                for k in 0..10 { *((s + 8 * k) as *mut usize) = SRET_SAVE[k].load(Relaxed); }
+                *(s as *mut i64) = -1;
+                JSTAT_A[0].fetch_add(1, Relaxed); if r0v == -1 { JSTAT_A[1].fetch_add(1, Relaxed); }
+                if SPELLS.load(Relaxed) != 0 && r0v != -1 { let mut q = SIG.lock().unwrap_or_else(|e| e.into_inner()); if q.len() < 4096 { q.push((0x12217b1, sub - 1, TICK.load(Relaxed), [dd, vi | (va << 8) | ((f.a[6] as u8 as i64) << 16), hx, eidx(f.a[5]).map_or(-1, |x| x as i64)])); } }
+            }
+            let r0: i64 = if sok { crate::rd::<i64>(s) } else { 0 };
             if r0 == -1 { JSTAT[1].fetch_add(1, Relaxed); }
             let arr = MYARR.load(Relaxed);
             if arr == usize::MAX { (None, false, [0; 4]) } else {
