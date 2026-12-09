@@ -90,8 +90,20 @@ pub const CATEGORIES: &[Category] = &[
         "skill_arrival_prediction_margin",
     ] },
 ];
+/// 이번 게임 버전에서 지원하는 전술인가(`sites::UNSUPPORTED` = gen_sites 가 그 버전에 만든 미지원 목록).
+/// 유저 지시(2026-12-09): 「지원 안 하는 전술은 그냥 표시 안 하는 걸로 하고 숨겨놔」 — 탭에서만 뺀다.
+/// 저장 카탈로그·TACTICS 순서·설정 파일 항목은 그대로(다음 버전에서 다시 지원되면 저절로 다시 보인다).
+pub fn shown(id: &str) -> bool {
+    tactics::index_of(id).is_some_and(|t| !crate::sites::UNSUPPORTED.iter().any(|(k, _)| *k == tactics::TACTICS[t].knob))
+}
+/// 탭에 실제로 보이는 행(CATEGORIES 에서 미지원 전술을 뺀 것). UI 는 행 번호를 이것으로 센다.
+pub fn tab_ids(tab: usize) -> &'static [&'static str] {
+    static V: std::sync::OnceLock<Vec<Vec<&'static str>>> = std::sync::OnceLock::new();
+    V.get_or_init(|| CATEGORIES.iter().map(|c| c.ids.iter().copied().filter(|id| shown(id)).collect()).collect())
+        .get(tab).map(|v| v.as_slice()).unwrap_or(&[])
+}
 pub fn tactic_at(tab: usize, row: usize) -> Option<usize> {
-    let id = CATEGORIES.get(tab)?.ids.get(row)?;
+    let id = tab_ids(tab).get(row)?;
     tactics::index_of(id)
 }
 
@@ -195,14 +207,22 @@ mod tests {
         let mut seen = [false; tactics::N];
         for (tab, category) in CATEGORIES.iter().enumerate() {
             assert!(!category.ids.is_empty() && category.ids.len() <= ROWS);
-            for row in 0..category.ids.len() {
+            for id in category.ids { assert!(tactics::index_of(id).is_some(), "알 수 없는 전술 ID: {id}"); }
+            let ids = tab_ids(tab);
+            assert!(!ids.is_empty());
+            for row in 0..ids.len() {
                 let t = tactic_at(tab, row).expect("알 수 없는 전술 ID");
-                assert!(!seen[t], "중복 전술: {}", category.ids[row]);
+                assert!(!seen[t], "중복 전술: {}", ids[row]);
                 seen[t] = true;
             }
-            assert_eq!(tactic_at(tab, category.ids.len()), None);
+            assert_eq!(tactic_at(tab, ids.len()), None);
         }
-        assert_eq!(seen.iter().filter(|x| **x).count(), 65); // 59 + 0.7.2 신설 4종 + 0.8.0b 신설 2종
+        // 분류표 65(59 + 0.7.2 신설 4종 + 0.8.0b 신설 2종) − 이번 버전 미지원 2(0.8.0: enemy_base_allies_radius · lane_opportunity_enemy_limit) = 63
+        assert_eq!(CATEGORIES.iter().map(|c| c.ids.len()).sum::<usize>(), 65);
+        assert_eq!(seen.iter().filter(|x| **x).count(), 63);
+        for id in ["enemy_base_allies_radius", "lane_opportunity_enemy_limit"] {
+            assert!(!shown(id) && !seen[tactics::index_of(id).unwrap()], "미지원 전술이 탭에 보임: {id}");
+        }
         // 숨김은 저장 카탈로그 삭제가 아니다. 기존32종은 뺀 전술(RETIRED)을 빼고 모두 남는다.
         for t in 0..32 { assert_eq!(seen[t], !tactics::retired(t), "{}", tactics::TACTICS[t].id); }
         for id in tactics::RETIRED { assert!(!seen[tactics::index_of(id).unwrap()]); }

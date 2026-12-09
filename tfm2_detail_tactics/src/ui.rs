@@ -64,9 +64,9 @@ fn source()->String{
     }
     s+=&label("name_header",30,184,640,35,17,lang::ui("전술 / 적용 상태"));
     for(c,n)in tactics::POS_NAMES.iter().enumerate(){s+=&label(&format!("col{c}"),690+c*200,184,190,35,18,lang::ui(n)).replace("align_y:Center;","align_x:Center; align_y:Center;");}
-    for(tab,category)in CATEGORIES.iter().enumerate(){
-      s+=&format!("#page{tab}:scroll_view {{ x:0px; y:229px; width:1720px; height:616px; speed:100; visible:false; bar_width:5; bar:{{source:\"asset/base/sprite/white\";color:#69bfcfff;hover:{{color:#ecfbf8ff;}}}} back:{{source:\"asset/base/sprite/white\";color:#00000000;}} #contents:empty {{width:1700px;height:{}px;\n",category.ids.len()*76);
-      for row in 0..category.ids.len() {
+    for tab in 0..CATEGORIES.len(){
+      s+=&format!("#page{tab}:scroll_view {{ x:0px; y:229px; width:1720px; height:616px; speed:100; visible:false; bar_width:5; bar:{{source:\"asset/base/sprite/white\";color:#69bfcfff;hover:{{color:#ecfbf8ff;}}}} back:{{source:\"asset/base/sprite/white\";color:#00000000;}} #contents:empty {{width:1700px;height:{}px;\n",presentation::tab_ids(tab).len()*76);
+      for row in 0..presentation::tab_ids(tab).len() {
         let y=row*76;
         // 항목 구분선(위) — 풀다운보다 먼저 그려 가리지 않는다. 마지막 항목 아래 선은 루프 뒤.
         s+=&format!("#sep{row}:color {{ ignore_event:true; x:30px; y:{y}px; width:1650px; height:1px; color:#3a3e52ff; }}\n");
@@ -76,7 +76,7 @@ fn source()->String{
         s+=&centered_dropdown(dd::button_source(&format!("team{row}"),690,(y+12)as i32,990,38,"",16),990,44);
         s+=&centered_dropdown(dd::button_source(&format!("duo{row}"),1290,(y+12)as i32,390,38,"",16),390,44);
     }
-      s+=&format!("#sep_end:color {{ ignore_event:true; x:30px; y:{}px; width:1650px; height:1px; color:#3a3e52ff; }}\n",(category.ids.len()*76).saturating_sub(1));
+      s+=&format!("#sep_end:color {{ ignore_event:true; x:30px; y:{}px; width:1650px; height:1px; color:#3a3e52ff; }}\n",(presentation::tab_ids(tab).len()*76).saturating_sub(1));
       s+="}}\n";
     }
     s+=&label("category_info",30,862,1370,38,16,"");
@@ -112,7 +112,7 @@ fn register_popup(ctx:&mut StableClient<'_>){
         let mut e=EDIT.lock().unwrap_or_else(|e|e.into_inner());if e.open{e.switch_tab(tab);}
     });}
     register(ctx,"reset",||{let mut e=EDIT.lock().unwrap_or_else(|e|e.into_inner());close_dropdown(&mut e);e.draft=[[0;6];tactics::N];e.dirty=true;});
-    for(tab,category)in CATEGORIES.iter().enumerate(){for row in 0..category.ids.len(){for col in 0..=COL_DUO{
+    for tab in 0..CATEGORIES.len(){for row in 0..presentation::tab_ids(tab).len(){for col in 0..=COL_DUO{
         let id=format!("page{tab}.contents.{}",cell_id(row,col));
         register(ctx,&id,move||{
             let mut e=EDIT.lock().unwrap_or_else(|e|e.into_inner());let Some(t)=e.tactic(row)else{return;};
@@ -183,14 +183,14 @@ pub fn tick(ctx:&mut StableClient<'_>,frame:u64){
     for(c,n)in tactics::POS_NAMES.iter().enumerate(){text(ctx,&format!("{POP}.col{c}"),lang::ui(n));}
     for(tab,c)in CATEGORIES.iter().enumerate(){text(ctx,&format!("{POP}.tab{tab}.caption"),lang::ui(c.name));}
     let category=&CATEGORIES[e.tab];
-    text(ctx,&format!("{POP}.category_info"),&lang::category_info(category.name,category.ids.len()));
+    text(ctx,&format!("{POP}.category_info"),&lang::category_info(category.name,presentation::tab_ids(e.tab).len()));
     for tab in 0..CATEGORIES.len(){
         let selected=tab==e.tab;let bg=if selected{"#274b5fff"}else{"#30343fff"};
         ctx.ui_set_properties(&format!("{POP}.tab{tab}"),&format!("btn: {{color:{bg}; back_color:{bg};}}"));
         ctx.ui_set_visible(&format!("{POP}.tab_mark{tab}"),selected);
         ctx.ui_set_visible(&format!("{POP}.page{tab}"),selected);
     }
-    for row in 0..category.ids.len() {
+    for row in 0..presentation::tab_ids(e.tab).len() {
         let t=e.tactic(row).expect("category catalog");
         let base=format!("{POP}.page{}.contents",e.tab);
         let d=&tactics::TACTICS[t];
@@ -214,16 +214,16 @@ pub fn leave(){let mut e=EDIT.lock().unwrap_or_else(|e|e.into_inner());close_dro
     use super::*;
     #[test]fn scroll_tabs_expose_last_row_and_preserve_draft(){
         let mut e=Editor::default();let mut total=0;
-        for(tab,category)in CATEGORIES.iter().enumerate(){
-            total+=category.ids.len();e.switch_tab(tab);
-            let row=category.ids.len()-1;let t=e.tactic(row).unwrap();
+        for tab in 0..CATEGORIES.len(){
+            total+=presentation::tab_ids(tab).len();e.switch_tab(tab);
+            let row=presentation::tab_ids(tab).len()-1;let t=e.tactic(row).unwrap();
             let col=(0..=COL_DUO).find(|c|cell_visible(t,*c)).unwrap();
             assert!(e.select(row,col,1));
             assert_eq!(cell_level(&e,t,col),Some(1));
         }
-        assert_eq!(total,65);assert_eq!(CATEGORIES.len(),8); // 59 + 0.7.2 신설 4종 + 0.8.0b 신설 2종
+        assert_eq!(total,63);assert_eq!(CATEGORIES.len(),8); // 59 + 0.7.2 신설 4종 + 0.8.0b 신설 2종 = 65 − 0.8.0 미지원 2(탭에서 숨김)
         let src=source();assert_eq!(src.matches(":scroll_view").count(),8);
-        for(tab,category)in CATEGORIES.iter().enumerate(){assert!(src.contains(&format!("height:{}px",category.ids.len()*76)));assert!(src.contains(&format!("#page{tab}:scroll_view")));}
+        for tab in 0..CATEGORIES.len(){assert!(src.contains(&format!("height:{}px",presentation::tab_ids(tab).len()*76)));assert!(src.contains(&format!("#page{tab}:scroll_view")));}
     }
     #[test]fn audited_positions_and_shared_cells(){
         let cases=[
@@ -254,14 +254,14 @@ pub fn leave(){let mut e=EDIT.lock().unwrap_or_else(|e|e.into_inner());close_dro
         assert!(e.dropdown.is_none()&&!DROPDOWN_OPEN.load(Relaxed));
         assert!(!e.select(0,0,1));assert!(e.select(0,1,2));
         e.switch_tab(1);
-        assert!(!e.select(CATEGORIES[1].ids.len(),0,1)); // 범위 밖 행 클릭 방지.
+        assert!(!e.select(presentation::tab_ids(1).len(),0,1)); // 범위 밖 행 클릭 방지.
         assert!(e.select(5,COL_DUO,1));assert!(!e.select(5,COL_DUO,2));
         e.switch_tab(0);
         assert_eq!(e.draft[combat],[1,0,0,0,0,0]);
         assert_eq!(e.draft[jungle],[2,2,0,0,0,0]);
         assert_eq!(e.draft[duo],[0,0,0,1,1,0]);
     }
-    #[test]fn generated_source_has_all_cells(){let s=source();for r in 0..CATEGORIES[0].ids.len(){assert!(s.contains(&format!("#team{r}:")));for c in 0..5{assert!(s.contains(&format!("#c{r}_{c}:")));}}assert_eq!(s.matches('{').count(),s.matches('}').count());
+    #[test]fn generated_source_has_all_cells(){let s=source();for r in 0..presentation::tab_ids(0).len(){assert!(s.contains(&format!("#team{r}:")));for c in 0..5{assert!(s.contains(&format!("#c{r}_{c}:")));}}assert_eq!(s.matches('{').count(),s.matches('}').count());
         if let Some(dir)=std::env::var_os("DT_EXPORT_DIR"){std::fs::create_dir_all(&dir).unwrap();std::fs::write(std::path::Path::new(&dir).join("detail_tactics_popup.ui"),s).unwrap();}
     }
     // 영어 게임(한글 글리프 없음)에서 모드 화면 문구에 한글이 0 이어야 한다(BRIEF_I18N). 창 정의 + 행·셀·상태 문구 전부.
@@ -270,7 +270,7 @@ pub fn leave(){let mut e=EDIT.lock().unwrap_or_else(|e|e.into_inner());close_dro
         lang::set_ko_for_test(false);
         let mut all=vec![source(),button("dt_open",710,15,216,lang::ui("상세전술")),cell_choice(0,None)];
         for t in 0..tactics::N{all.push(lang::tactic_name(t).into());all.push(lang::tactic_desc(t).into());for lv in 0..3{all.push(choice(t,lv));}}
-        for c in CATEGORIES{all.push(lang::category_info(c.name,c.ids.len()));}
+        for(tab,c)in CATEGORIES.iter().enumerate(){all.push(lang::category_info(c.name,presentation::tab_ids(tab).len()));}
         for s in ["내 팀 적용 준비됨","적용 준비됨 · 모든 팀 적용 켜짐(설정 파일)","내 팀 선수 / 세이브 설정을 확인 중입니다. 확인이 끝나면 자동 적용합니다."," · 이번 버전 미지원"," · 설치 실패(원본 유지)"," · 준비 중","원본 유지"]{all.push(lang::ui(s).into());}
         lang::set_ko_for_test(true);
         for s in &all{assert!(!hangul(s),"영어 모드 한글: {}",s.chars().take(80).collect::<String>());}
