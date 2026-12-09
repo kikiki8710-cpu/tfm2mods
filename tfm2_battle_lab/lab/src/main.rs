@@ -225,7 +225,7 @@ const FIELD_VISIT_LEAF: usize = 0x3bd4c80;
 const SAVE_DECODE: usize = 0x14a86f0; // save_container__decode
 const DB_DECODE: usize = 0x14af2f0; // Database__decode_from_bytes
 // ── Database 오프셋 (0.8.0b: 크기 0x180d0→0x19ac8 = 신 DB_DECODE 끝 블록 0xff04+0x9bc4) ──
-const DB_SIZE: usize = 0x19ac8;
+const DB_SIZE: usize = 0x19b50; // 0.8.0 확정(12-09): DB_DECODE 0x14af2f0 마지막 memcpy @0x14af59c `lea rcx,[rsi+0xff5c] · mov r8d,0x9bf4` = 끝 0x19b50 · 실측 0x19ac8 뒤 0x88B 넘쳐 씀(힙 오버플로였음) · // 0.8.0b 0x19ac8
 const DB_REPLAYS: usize = 0x194c0; // 0.8.0 추정: DB 의 ChampionInfo(0x7a98->0x7aa0) 뒤 필드 Δ+0x58(DB_PRE 0x195e8->0x19640 실측과 같은 Δ). // 0.8.0b(구 0x17b30) LinkedHashMap: +0x18 items · +0x20 head 센티넬
 // ── MatchReplayData 오프셋 (02 §3) / 노드 ──
 const NODE_PREV: usize = 0x370; // 0.8.0 추정: MRD 0x358->0x368 이라 노드 꼬리 +0x10. // 0.8.0b 노드 0x340→0x370(삽입 함수 구 0xd453f0 ↔ 신 0xdc8210)
@@ -266,6 +266,7 @@ fn run(save: Option<String>, exe: String) -> bool {
         return false;
     }
     // ① 불러오기
+    let _ = crate::sim::GAME_EXE.set(exe.clone()); // 0.8.0: data_item 을 exe 옆 bundle.game_data 에서 읽는다(sim::data_items)
     let w = wide(&exe);
     let base = unsafe { LoadLibraryExW(w.as_ptr(), 0, LOAD_WITH_ALTERED_SEARCH_PATH) };
     if base == 0 {
@@ -351,12 +352,17 @@ fn run(save: Option<String>, exe: String) -> bool {
     }
     let (pcap, pptr, plen) = (o[1] as usize, o[2] as usize, o[3] as usize);
     println!("OK ⑤a 컨테이너 해제 → 페이로드 {plen} B (cap {pcap}) · {:?}", t0.elapsed());
-    let layout = std::alloc::Layout::from_size_align(DB_SIZE, 16).unwrap();
+    // 진단(12-09): 할당 끝 뒤 0x1000 B 를 0xCC 로 채워 디코드가 DB_SIZE 를 넘어 쓰는지 잰다.
+    const DB_PAD: usize = 0x1000;
+    let layout = std::alloc::Layout::from_size_align(DB_SIZE + DB_PAD, 16).unwrap();
     let db = unsafe { std::alloc::alloc_zeroed(layout) } as usize;
+    unsafe { std::ptr::write_bytes((db + DB_SIZE) as *mut u8, 0xcc, DB_PAD) };
     let dbdec: DbDecode = unsafe { std::mem::transmute(base + DB_DECODE) };
     let mut pos = 0usize;
     let t1 = std::time::Instant::now();
     unsafe { dbdec(db as *mut u8, pptr as *const u8, plen, &mut pos) };
+    let over = (0..DB_PAD).rev().find(|i| unsafe { rd::<u8>(db + DB_SIZE + i) } != 0xcc).map(|i| i + 1).unwrap_or(0);
+    println!("DBPAD DB_SIZE 0x{DB_SIZE:x} 뒤로 디코드가 쓴 길이 = 0x{over:x} B");
     let tag: u64 = unsafe { rd(db) };
     if tag == u64::MAX {
         let msg = unsafe { rstr(db + 8) };

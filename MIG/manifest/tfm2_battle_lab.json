@@ -865,6 +865,32 @@
    "ignore": true,
    "curated": true,
    "note": "주소 아님 — probe.rs 신호 ↔ spells.rs match 의 신호 꼬리표(끝내기 진단 flag_v · 0.8.0b 주소 +1 에서 따온 이름). 재핀 대상 아님(소환사 주문 engine.rs 가 계산기 spells.rs 사본이라 같이 둔다)"
+  },
+  {
+   "name": "DI_PARSE",
+   "value": "0x3f0b00",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "lab/src/sim.rs:25"
+   ],
+   "sect": ".text",
+   "bytes": "5556574881ec60020000488d",
+   "method": "data_item serde 파서 — visitor 0x51fb60 \"struct DataItemInfo with 10 elements\" · RE 2026-12-10_0.8.0-data_item-부착",
+   "curated": true
+  },
+  {
+   "name": "DI_ATTACH",
+   "value": "0x2104b60",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "lab/src/sim.rs:26"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "아이템 설정에 DataItem 부착(0x21055c0 의 본체) · 25/25 재현으로 검증 · RE 2026-12-10_0.8.0-data_item-부착",
+   "curated": true
   }
  ]
 }
