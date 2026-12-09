@@ -186,11 +186,11 @@ function spriteKey(e, run) {
 }
 function drawAnim(key, tags, tms, x, y, flip, scale = 1, o = {}) {
   const s = sheet(key); if (!s.ok) return false;
-  if (s.single) { cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1); cx.drawImage(s.img, -s.img.width / 2 * scale, -s.img.height / 2 * scale, s.img.width * scale, s.img.height * scale); cx.restore(); return true; }
+  if (s.single) { cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1); if (o.rot) cx.rotate(o.rot); cx.drawImage(s.img, -s.img.width / 2 * scale, -s.img.height / 2 * scale, s.img.width * scale, s.img.height * scale); cx.restore(); return true; }
   if (!s.an) return false;
   let tag = tags.find(t => s.an[t]) || (s.an.idle ? 'idle' : Object.keys(s.an)[0]); const fr = s.an[tag]?.frames; if (!fr || !fr.length) return false;
   const tot = fr.reduce((a, f) => a + f.duration, 0) || 0.1; let t = tot > 0 ? (o.once ? Math.min(tms / 1000, tot - 1e-4) : (tms / 1000) % tot) : 0, f = fr[0]; for (const k of fr) { if (t < k.duration) { f = k; break; } t -= k.duration; }
-  const d = f.data; cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1);
+  const d = f.data; cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1); if (o.rot) cx.rotate(o.rot);
   cx.drawImage(s.img, d.x, d.y, d.w, d.h, -d.w / 2 * scale, o.mid ? -d.h / 2 * scale : -d.h * scale + 4, d.w * scale, d.h * scale); cx.restore(); return true;
 }
 // 모드 챔피언의 시트·이펙트 그림(data_champion 안의 sprite · view_*)
@@ -250,7 +250,7 @@ function draw(now) {
   cx.translate(W / 2, H / 2); cx.scale(V.zoom, V.zoom); cx.translate(-V.cx, -V.cy);
   drawMap(V.run.mode);
   const tms = f.tick * 1000 / 60, pf = {}; if (i > 0) for (const q of frame(i - 1).es) if (q.kind === 0) pf[q.id] = q; // 그림 시각 = 경기 시각(멈추면 그림도 멈춘다)
-  MISS.length = 0; drawProj(f, tms, true); const order = [...f.es].sort((a, b) => a.y - b.y);
+  MISS.length = 0; projDir(i, f); drawProj(f, tms, true); const order = [...f.es].sort((a, b) => a.y - b.y);
   if (selEnt && selEnt.alive && selEnt.hp > 0) drawRange(last(V.run.rg[V.sel], f.tick)?.[1], selEnt.x, selEnt.y);
   drawSpellFx(f, true); // 12-02 소환사 주문: 바닥·궤적
   for (const e of order) {
@@ -263,6 +263,7 @@ function draw(now) {
       const st = last(V.run.st[pl], f.tick), bl = st ? st[1] : [], nm0 = V.run.ents[e.id]?.name || '';
       if (FORM[nm0] && bl.includes(FORM[nm0])) sk = 'champions/' + FORM[nm0];
       const b = bodyAnim(e, sk, f, tags[0] === 'run');
+      if (inBush(e.x, e.y)) { e._bush = 1; cx.globalAlpha = BUSH_ALPHA; }
       for (const [bn, k2, t2] of OWNFX[nm0] || []) if (bl.includes(bn)) drawAnim(k2, [t2], tms, X, Y - MID, flip, 1, { mid: 1 });
       for (const bn of bl) { const a = art('buff', bn); if (a) drawAnim(a.k, a.t, tms, X, Y - MID, flip, 1, { mid: 1 }); }
       if (b) { tags = [b[0]]; at = b[1]; e._once = b[2]; e._gone = b[3]; }
@@ -274,6 +275,7 @@ function draw(now) {
     const drew = !e._gone && sk && drawAnim(sk, tags, at, X, e.kind === 0 ? Y - MID : Y, flip, 1, { mid: e.kind === 0, once: e._once });
     if (V.run.showcase) MISS.push(e._miss ? [X, Y - 4, '⚠ 그림 없는 동작: ' + e._miss, '#ff8a8a'] : !drew && !e._gone && e.kind !== 0 && e.kind !== 5 && e.kind !== 6 ? [X, Y + 10, '실험실 그림 없음: ' + (V.run.ents[e.id]?.name || '?'), '#ffd37a'] : null);
     if (!drew && !e._gone) { cx.beginPath(); cx.fillStyle = e.kind === 1 ? (e.team === 0 ? '#4c86d8' : '#c65353') : e.kind === 0 ? (e.team === 0 ? '#5aa2ff' : '#ff6b6b') : '#8d9a5b'; cx.arc(X, Y, e.kind === 0 ? 7 : 4, 0, 7); cx.fill(); }
+    cx.globalAlpha = 1;
     const w = e.kind === 0 ? (V.run.showcase ? 24 : 34) : e.kind === 1 ? 12 : 26, top = Y - (e.kind === 0 ? 42 : 24);
     if (e.kind !== 1 || e.hp < e.mx) { cx.fillStyle = '#000a'; cx.fillRect(X - w / 2 - 1, top - 1, w + 2, 5); cx.fillStyle = e.team === 0 ? '#4d9bff' : e.team === 1 ? '#ff5d5d' : '#d6c24a'; cx.fillRect(X - w / 2, top, w * Math.max(0, Math.min(1, e.hp / (e.mx || 1))), 3); }
     if (e.kind === 0) { const pl = V.run.entPl[e.id]; if (pl === V.sel) { cx.strokeStyle = '#f2c14e'; cx.lineWidth = 1.5; cx.strokeRect(X - w / 2 - 3, top - 3, w + 6, 9); } cx.fillStyle = '#fff'; cx.font = (V.zoom > 1.4 ? 13 / V.zoom : 10) + 'px "Malgun Gothic"'; cx.textAlign = 'center'; { const cn = V.run.ents[e.id]?.name || ''; cx.fillText(V.run.showcase ? (cn === 'sylas' ? '사일러스' : S.names[cn] || cn) : cn, X, top - 3); } if (V.run.showcase && pl === 0 && e._tag) { cx.fillStyle = '#ffd37a'; cx.font = 15 / V.zoom + 'px "Malgun Gothic"'; cx.fillText(e._tag, X, Y + 14); } }
@@ -479,8 +481,37 @@ function drawMiss() { const seen = new Set(); cx.font = 11 / V.zoom + 'px "Malgu
 function ccSpans(pl, k) { const r = V.run; r.cc ||= {}; const key = pl + ':' + k; if (r.cc[key]) return r.cc[key]; const sp = []; let s = null; for (const [t, , c] of r.st[pl] || []) { const a = (c || []).some(x => x.startsWith(k + ':')); if (a && s === null) s = t; else if (!a && s !== null) { sp.push([s, t]); s = null; } } if (s !== null) sp.push([s, 1e9]); return (r.cc[key] = sp); }
 function airLift(pl, t) { if (pl === undefined) return 0; for (const [s, e] of ccSpans(pl, 0)) if (t >= s && t < e) { const d = Math.min(e - s, 120); return t - s < d ? Math.sin(Math.PI * (t - s) / d) * 22 : 0; } return 0; }
 function ccHit(pl, t) { if (pl === undefined) return false; return [0, 1].some(k => ccSpans(pl, k).some(([s, e]) => t >= s && t < e)); }
+// 12-10 투사체 방향: 기록에 방향 칸이 없으므로 앞뒤 프레임에서 같은 투사체(시전자·이름·팀이 같고 가장 가까운 것)를 찾아 움직인 쪽으로 돌린다.
+// 그림은 오른쪽(+x)을 보고 그려져 있다고 본다 — VR 재생기(tfm2_vr projectiles.rs)와 같은 규칙 · 바닥에 깔리는 것(GROUND)은 돌리지 않는다.
+const PSTEP = 60000; // 한 틱에 투사체가 갈 수 있는 최대 거리(VR MAX_STEP 과 같음)
+function projMatch(p, g, dt) { let b = null, bd = PSTEP * Math.max(1, dt); for (const q of g.ps) { if (q.c !== p.c || q.n !== p.n || q.team !== p.team) continue; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d <= bd) { bd = d; b = q; } } return b; }
+function projDir(i, f) {
+  const n = V.run.off.length, nx = i + 1 < n ? frame(i + 1) : null, pv = i > 0 ? frame(i - 1) : null;
+  for (const p of f.ps) {
+    if (GROUND.test(p.n)) continue;
+    const q = nx && projMatch(p, nx, nx.tick - f.tick); if (q && Math.hypot(q.x - p.x, q.y - p.y) > 16) { p.a = Math.atan2(q.y - p.y, q.x - p.x); continue; }
+    const r = pv && projMatch(p, pv, f.tick - pv.tick); if (r && Math.hypot(p.x - r.x, p.y - r.y) > 16) p.a = Math.atan2(p.y - r.y, p.x - r.x);
+  }
+}
+// 12-10 부시: 몸(발)이 부시 안이면 게임처럼 반투명. 게임 판정 = 30×30 수풀 칸 표(MapDef.bushes · 칸 = min(좌표/32000, 29)) — 표는 실행 중에만 있어서
+// 5대5 부시 그림(bush_5v5, 구멍 메움)으로 칸 표를 다시 만든다: 칸 가운데가 부시면 부시 칸. 이렇게 뽑은 칸 = 71개 = exe 의 수풀 칸 좌표표 71쌍과 같은 수 · 칸 경계에 걸친 애매한 칸 0
+const BUSH = { m: null, tried: false };
+function bushMask() {
+  if (BUSH.m || BUSH.tried || !imgOk(MAPL[4])) return BUSH.m; BUSH.tried = true;
+  try {
+    const S = 1280, c = ce('canvas', { width: S, height: S }), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(MAPL[4], 0, 0, S, S);
+    const px = g.getImageData(0, 0, S, S).data, out = new Uint8Array(S * S), st = []; // out: 1 = 바깥(가장자리와 이어진 투명 칸)
+    const push = k => { if (!out[k] && px[k * 4 + 3] === 0) { out[k] = 1; st.push(k); } };
+    for (let k = 0; k < S; k++) { push(k); push((S - 1) * S + k); push(k * S); push(k * S + S - 1); }
+    while (st.length) { const k = st.pop(), x = k % S; if (x > 0) push(k - 1); if (x < S - 1) push(k + 1); if (k >= S) push(k - S); if (k < S * (S - 1)) push(k + S); }
+    for (let k = 0; k < S * S; k++) out[k] = out[k] ? 0 : 1; BUSH.m = out;
+  } catch (e) { console.warn('bush mask', e); }
+  return BUSH.m;
+}
+function inBush(wx, wy) { if (V.run.mode) return false; const m = bushMask(); if (!m) return false; const c = v => Math.min(Math.max(Math.floor(v / 32000), 0), 29) * 32 + 160 + 16; return m[c(wy) * 1280 + c(wx)] === 1; }
+const BUSH_ALPHA = 0.5;
 function drawProj(f, tms, under) {
-  for (const p of f.ps) { if (GROUND.test(p.n) !== under) continue; const X = mp(p.x), Y = mp(p.y), a = art('proj', p.n); if (!(a && drawAnim(a.k, a.t, tms, X, Y - 8, false, 1, { mid: 1 }))) { if (V.run.showcase && p.n) MISS.push([X, Y + 8, '실험실 그림 없음: ' + p.n, '#ffd37a']); cx.beginPath(); cx.fillStyle = p.team === 0 ? '#9cc7ff' : '#ffb0b0'; cx.arc(X, Y, 3, 0, 7); cx.fill(); } }
+  for (const p of f.ps) { if (GROUND.test(p.n) !== under) continue; const X = mp(p.x), Y = mp(p.y), a = art('proj', p.n); if (!(a && drawAnim(a.k, a.t, tms, X, Y - 8, false, 1, { mid: 1, rot: p.a || 0 }))) { if (V.run.showcase && p.n) MISS.push([X, Y + 8, '실험실 그림 없음: ' + p.n, '#ffd37a']); cx.beginPath(); cx.fillStyle = p.team === 0 ? '#9cc7ff' : '#ffb0b0'; cx.arc(X, Y, 3, 0, 7); cx.fill(); } }
 }
 function lastCast(pl, tick) { let b = null; const a = V.run.castBy ||= byPlayer(V.run.casts); const l = a[pl] || []; for (const c of l) { if (c.tick > tick) break; b = c; } return b; }
 function byPlayer(l) { const o = {}; for (const c of l) (o[c.i] ||= []).push(c); return o; }
