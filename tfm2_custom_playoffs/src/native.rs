@@ -66,6 +66,13 @@ pub struct Layout {
     /// rank_ui create 와 그 호출 지점(선택 항목 = 7번째 인자 · 0 = 모름 → 대진표 덮어 그리기 끔)
     rank_create: usize,
     rank_create_call: usize,
+    // ★v0.2.16(12-09) 적용 직후 클라이언트 경기 사본(일정 달력이 그리는 것)을 서버 값으로 덮는다 — RE 2026-12-09_0.8.0-일정-한단계지연 §네이티브.
+    /// 클라 DataVtableV1.record_get_json (state → [+0x68] → (tag 7) +8 = 클라 데이터 핸들)
+    client_data_get: usize,
+    /// 그 함수의 MatchNormal(kind 5) 조회 (핸들 [+0x30] = Rc<RefCell<ClientData>> · 키 (1, id) · 버킷 0xb0) — 0 = 모름(기능 끔 → 껐다 켜기 안내)
+    client_match_find: usize,
+    /// RcBox 안 경기 맵 RawTable 자리 (ctrl · bucket_mask · growth_left · items)
+    client_match_map: usize,
 }
 
 static LAYOUTS: [Layout; 2] = [
@@ -103,6 +110,8 @@ static LAYOUTS: [Layout; 2] = [
         // 원래 명령 + cmp rbx,8 · jbe +5 · mov ebx,8
         rank_body: &[0x48, 0x89, 0xc6, 0x48, 0x8b, 0x58, 0x28, 0x48, 0x83, 0xfb, 0x08, 0x76, 0x05, 0xbb, 0x08, 0, 0, 0],
         rank_create: 0x2c23db0, rank_create_call: 0xba3bf3, // 디스패처 0xba29a0 안
+        // 클라 record_get_json(vtable 0x4b4f530 +64) · kind 5 → 0x3c104f4 `call 0x3693f60` · 직렬화 0x3c32100 = 서버 Match 와 같은 함수(같은 타입 0xa0)
+        client_data_get: 0x3c10200, client_match_find: 0x3693f60, client_match_map: 0xf8b0,
     },
     // 0.7.4 — 동결 표(MIG 스캔 제외)
     include!("layout_074.rs"),
@@ -125,6 +134,9 @@ extern "system" {
     fn GetCurrentProcess() -> usize;
     fn ReadProcessMemory(
         process: usize, address: usize, output: *mut c_void, bytes: usize, read: *mut usize,
+    ) -> i32;
+    fn WriteProcessMemory(
+        process: usize, address: usize, input: *const c_void, bytes: usize, written: *mut usize,
     ) -> i32;
     fn VirtualAlloc(address: usize, bytes: usize, allocation: u32, protection: u32) -> usize;
     fn VirtualFree(address: usize, bytes: usize, free: u32) -> i32;
@@ -455,6 +467,15 @@ impl Game {
         Some(NewMatch(bytes))
     }
 
+    /// ★v0.2.16 서버 경기 레코드 원본(0xa0) — 적용 직후 클라이언트 사본을 덮을 재료(서버 스레드에서만 부른다).
+    pub fn raw_match(&self, id: usize) -> Option<[u8; 0xa0]> {
+        let lookup: unsafe extern "C" fn(usize, usize) -> usize =
+            unsafe { mem::transmute(self.base + self.l.match_lookup) };
+        let value = unsafe { lookup(self.db + self.l.match_table, id) };
+        let bytes: [u8; 0xa0] = read(usize_at(value)?)?;
+        (usize::from_le_bytes(bytes[0x80..0x88].try_into().unwrap()) == id).then_some(bytes)
+    }
+
     pub fn insert(&self, mut record: NewMatch) -> usize {
         // Calls the engine path that assigns the id and advances its match counter.
         let insert: unsafe extern "C" fn(usize, *mut u8) -> usize =
@@ -486,6 +507,148 @@ extern "system" fn cup_draw(db: usize, calendar: usize, competition: usize) -> i
     };
     let draw: unsafe extern "system" fn(usize, usize, usize) -> i32 = unsafe { mem::transmute(original) };
     unsafe { draw(db, calendar, competition) }
+}
+
+/// ★v0.2.16(12-09) 클라이언트 경기 사본 갱신 결과
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ClientFix {
+    /// 서버가 쓴 경기 수
+    pub wanted: usize,
+    /// 클라 맵에서 찾아 덮은 수
+    pub written: usize,
+    /// 찾았지만 모양이 달라(끝난 경기 · 다른 id · 템플릿 표지 다름) 안 건드린 수
+    pub skipped: usize,
+    /// 클라 맵에 없음(새 경기 · 아직 안 받은 달) — 넣기는 안 한다(재배치 위험)
+    pub missing: usize,
+}
+
+impl ClientFix {
+    /// 전부 덮었으면 달력이 바로 최신 규칙 — 아니면 「껐다 켜기」 안내로 떨어진다
+    pub fn complete(&self) -> bool {
+        self.wanted > 0 && self.written == self.wanted
+    }
+}
+
+fn write_bytes(address: usize, data: &[u8]) -> bool {
+    let mut bytes = 0;
+    let result = unsafe {
+        WriteProcessMemory(GetCurrentProcess(), address, data.as_ptr().cast(), data.len(), &mut bytes)
+    };
+    result != 0 && bytes == data.len()
+}
+
+fn heap_ptr(address: usize) -> bool {
+    (0x10000..1usize << 48).contains(&address)
+}
+
+/// ★v0.2.16(12-09) 적용 직후 클라이언트 경기 맵(일정 달력이 그리는 사본)의 **기존 항목만** 서버 값으로 덮는다.
+/// - 경로: ClientCtxV1.state → [+0x68](tag u32 7) → +8 = 데이터 핸들 → [+0x30] = Rc<RefCell<ClientData>> RcBox
+///   (클라 record_get_json `mov r14,[rcx+0x68]; cmp dword [r14],7; add r14,8` → kind 5 조회 `mov rdi,[rcx+0x30]; mov rax,[rdi+0x10]`).
+/// - 맵: RcBox+map = hashbrown RawTable(ctrl · mask · growth_left · items) · 버킷 0xb0 = 키 {u32 변형 · u64 id} + 레코드 0xa0 (+0x10).
+///   변형 1 = 일반 경기(클라 UI 조회가 모두 `cmp dword [..-0xb0],1`). 레코드 = 서버 Match 와 같은 타입(직렬화 함수 0x3c32100 공유).
+/// - 덮는 바이트 = 모드가 서버에 새 경기를 만들 때 쓰는 자리 그대로(NewMatch::set_fixture): team1·team2 TeamSource 3워드 @0x28/@0x48,
+///   need_win @0x88, date u32 @0x90, seconds u32 @0x94, +0x98..0x9c. 힙을 가리키는 리플레이 Vec(+0x68..) 등은 건드리지 않는다.
+/// - 넣기·빼기 없음(버킷 재배치·해시 불일치 위험). 클라 스레드(post_update)에서만 부른다 — ClientData 는 Rc<RefCell>(비원자 참조 수)이라
+///   그 스레드만 만진다. RefCell 빌림 수(RcBox+0x10)가 0 이 아니면 아무것도 안 쓴다.
+pub fn refresh_client_matches(client: &StableClient<'_>, server: &[(usize, [u8; 0xa0])]) -> Result<ClientFix, &'static str> {
+    if server.is_empty() {
+        return Ok(ClientFix::default());
+    }
+    let base = unsafe { GetModuleHandleW(ptr::null()) };
+    let l = layout(base).ok_or("layout")?;
+    if l.client_match_find == 0 || l.client_data_get == 0 || mem::size_of::<StableClient<'_>>() != mem::size_of::<usize>() {
+        return Err("unsupported build");
+    }
+    let m = l.client_match_map.to_le_bytes();
+    let k = (l.client_match_map + 8).to_le_bytes();
+    let n = (l.client_match_map + 0x18).to_le_bytes();
+    let get = base + l.client_data_get;
+    let find = base + l.client_match_find;
+    if read::<21>(get + 0x27) != Some([0x4c,0x8b,0x71,0x68,0x4d,0x85,0xf6,0x74,0x13,0x41,0x83,0x3e,0x07,0x40,0x0f,0x95,0xc6,0x49,0x83,0xc6,0x08])
+        || read::<8>(find + 0x14) != Some([0x48,0x8b,0x79,0x30,0x48,0x8b,0x47,0x10])
+        || read::<8>(find + 0x4a) != Some([0x48,0x83,0xbf,n[0],n[1],n[2],n[3],0x00])
+        || read::<14>(find + 0x77) != Some([0x48,0x8b,0x87,m[0],m[1],m[2],m[3],0x48,0x8b,0x97,k[0],k[1],k[2],k[3]])
+        || read::<16>(find + 0xc7) != Some([0x4d,0x69,0xd2,0xb0,0,0,0,0x42,0x83,0xbc,0x10,0x50,0xff,0xff,0xff,0x01])
+        || read::<8>(find + 0xd9) != Some([0x4a,0x3b,0xb4,0x10,0x58,0xff,0xff,0xff])
+    {
+        return Err("guard bytes");
+    }
+    let raw = usize_at(client as *const StableClient<'_> as usize).filter(|&p| heap_ptr(p)).ok_or("ctx")?;
+    if usize_at(raw) != Some(mem::size_of::<ClientCtxV1>()) {
+        return Err("ctx size");
+    }
+    let data = usize_at(raw + mem::offset_of!(ClientCtxV1, data)).filter(|&p| p >= base).ok_or("data vtable")?;
+    if usize_at(data + 64) != Some(get) {
+        // DataVtableV1.record_get_json (contract abi_v1 offset 64)
+        return Err("data vtable");
+    }
+    let state = usize_at(raw + mem::offset_of!(ClientCtxV1, state)).filter(|&p| heap_ptr(p)).ok_or("state")?;
+    let tagged = usize_at(state + 0x68).filter(|&p| heap_ptr(p)).ok_or("handle")?;
+    if u32_at(tagged) != Some(7) {
+        return Err("handle tag");
+    }
+    let rc = usize_at(tagged + 8 + 0x30).filter(|&p| heap_ptr(p)).ok_or("rc")?;
+    if usize_at(rc + 0x10) != Some(0) {
+        return Err("borrowed");
+    }
+    patch_match_table(rc + l.client_match_map, server)
+}
+
+/// hashbrown RawTable<( {u32 변형, u64 id}, 레코드 0xa0 )> 의 기존 항목 덮기(넣기·빼기 없음) — refresh_client_matches 본체
+fn patch_match_table(map: usize, server: &[(usize, [u8; 0xa0])]) -> Result<ClientFix, &'static str> {
+    let mut fix = ClientFix { wanted: server.len(), ..ClientFix::default() };
+    let (Some(ctrl), Some(mask), Some(items)) = (usize_at(map), usize_at(map + 8), usize_at(map + 0x18)) else { return Err("map") };
+    let buckets = mask.wrapping_add(1);
+    if !heap_ptr(ctrl) || !buckets.is_power_of_two() || buckets > 1 << 20 || items > buckets {
+        return Err("map shape");
+    }
+    let mut control = vec![0u8; buckets];
+    {
+        let mut bytes = 0;
+        let ok = unsafe { ReadProcessMemory(GetCurrentProcess(), ctrl, control.as_mut_ptr().cast(), buckets, &mut bytes) };
+        if ok == 0 || bytes != buckets {
+            return Err("ctrl");
+        }
+    }
+    if control.iter().filter(|&&c| c & 0x80 == 0).count() != items {
+        return Err("item count");
+    }
+    let wanted: BTreeMap<usize, &[u8; 0xa0]> = server.iter().map(|(id, bytes)| (*id, bytes)).collect();
+    fix.wanted = wanted.len();
+    let mut seen = BTreeSet::new();
+    for (i, &c) in control.iter().enumerate() {
+        if c & 0x80 != 0 {
+            continue;
+        }
+        let bucket = ctrl.wrapping_sub((i + 1) * 0xb0);
+        let Some(key) = read::<16>(bucket) else { continue };
+        let id = usize::from_le_bytes(key[8..16].try_into().unwrap());
+        if u32::from_le_bytes(key[0..4].try_into().unwrap()) != 1 {
+            continue;
+        }
+        let Some(src) = wanted.get(&id) else { continue };
+        if !seen.insert(id) {
+            continue;
+        }
+        let record = bucket + 0x10;
+        let Some(old) = read::<0xa0>(record) else { fix.skipped += 1; continue };
+        let word = |b: &[u8; 0xa0], o: usize| usize::from_le_bytes(b[o..o + 8].try_into().unwrap());
+        if word(&old, 0x80) != id || old[0x9f] != 0xff || old[0x9c..0x9e] != [0, 0]
+            || word(&old, 0) != 0 || word(src, 0) != 0 || src[0x9f] != 0xff || src[0x9c..0x9e] != [0, 0]
+        {
+            fix.skipped += 1;
+            continue;
+        }
+        if write_bytes(record + 0x28, &src[0x28..0x40]) && write_bytes(record + 0x48, &src[0x48..0x60])
+            && write_bytes(record + 0x88, &src[0x88..0x9c])
+        {
+            fix.written += 1;
+        } else {
+            fix.skipped += 1;
+        }
+    }
+    fix.missing = fix.wanted - seen.len();
+    Ok(fix)
 }
 
 fn write_call(address: usize, data: [u8; 5]) -> bool {
@@ -952,6 +1115,60 @@ mod tests {
             assert_eq!(l.season_body.last().map(|_| l.season_bytes[4..].len()), Some(5));
             assert_eq!(l.rank_view_calls.is_empty(), l.rank_view == 0);
         }
+    }
+
+    /// ★v0.2.16 클라 경기 맵 흉내(hashbrown: 버킷은 ctrl 앞쪽에 거꾸로) — 기존 일반 경기만 덮고, 끝난 경기·다른 변형·없는 id 는 안 건드린다
+    #[test]
+    fn client_match_table_patch_overwrites_only_existing_normal_matches() {
+        const B: usize = 8;
+        #[repr(C, align(16))]
+        struct Table { buckets: [[u8; 0xb0]; B], ctrl: [u8; B + 16] }
+        let mut t = Box::new(Table { buckets: [[0; 0xb0]; B], ctrl: [0xff; B + 16] });
+        let record = |id: usize, state: u64| {
+            let mut r = [0u8; 0xa0];
+            r[0..8].copy_from_slice(&state.to_le_bytes());
+            r[0x80..0x88].copy_from_slice(&id.to_le_bytes());
+            r[0x9f] = 0xff;
+            r
+        };
+        // 슬롯 i 의 버킷 = ctrl - (i+1)*0xb0 = buckets[B-1-i]
+        let mut put = |slot: usize, variant: u32, id: usize, state: u64| {
+            let b = &mut t.buckets[B - 1 - slot];
+            b[0..4].copy_from_slice(&variant.to_le_bytes());
+            b[8..16].copy_from_slice(&id.to_le_bytes());
+            b[0x10..0xb0].copy_from_slice(&record(id, state));
+            t.ctrl[slot] = 0x11;
+        };
+        put(0, 1, 101, 0);
+        put(3, 1, 102, 2); // 끝난 경기
+        put(5, 3, 103, 0); // 다른 변형(솔로랭크)
+        put(6, 1, 104, 0);
+        let mut src = record(101, 0);
+        src[0x28..0x40].copy_from_slice(&[0xaa; 0x18]);
+        src[0x48..0x60].copy_from_slice(&[0xbb; 0x18]);
+        src[0x88..0x9c].copy_from_slice(&[0xcc; 0x14]);
+        src[0x60..0x68].copy_from_slice(&[0xdd; 8]); // 덮지 않는 자리
+        let other = |id| { let mut r = src; r[0x80..0x88].copy_from_slice(&usize::to_le_bytes(id)); r };
+        let server = vec![(101, src), (102, other(102)), (103, other(103)), (105, other(105))];
+        let ctrl = t.ctrl.as_ptr() as usize;
+        let map = [ctrl, B - 1, 0, 4];
+        let fix = patch_match_table(map.as_ptr() as usize, &server).unwrap();
+        assert_eq!(fix, ClientFix { wanted: 4, written: 1, skipped: 1, missing: 2 });
+        assert!(!fix.complete());
+        let r101 = &t.buckets[B - 1][0x10..];
+        assert_eq!(&r101[0x28..0x40], &[0xaa; 0x18]);
+        assert_eq!(&r101[0x48..0x60], &[0xbb; 0x18]);
+        assert_eq!(&r101[0x88..0x9c], &[0xcc; 0x14]);
+        assert_eq!(&r101[0x60..0x68], &[0; 8], "덮는 자리 밖은 그대로");
+        assert_eq!(r101[0x9f], 0xff);
+        assert_eq!(&t.buckets[B - 1 - 3][0x10 + 0x28..0x10 + 0x40], &[0; 0x18], "끝난 경기는 안 덮는다");
+        assert_eq!(&t.buckets[B - 1 - 5][0x10 + 0x28..0x10 + 0x40], &[0; 0x18], "다른 변형은 안 덮는다");
+        // 개수가 어긋나면 아무것도 안 쓰고 실패
+        let bad = [ctrl, B - 1, 0, 3];
+        assert_eq!(patch_match_table(bad.as_ptr() as usize, &server), Err("item count"));
+        // 104 만 원하면 전부 덮음
+        let fix = patch_match_table(map.as_ptr() as usize, &[(104, other(104))]).unwrap();
+        assert!(fix.complete());
     }
 
     /// 게임 MatchInfo 흉내: state u32 @0 · winner @8 · loser @0x10

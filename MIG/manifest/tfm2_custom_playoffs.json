@@ -13,7 +13,8 @@
   "v0.2.5 결승 칸 패치 3곳(LEAGUE_LAST·CUP_LAST·SEASON_LAST)은 지점 앞 9바이트를 런타임에 대조하고, 순위 썽크 3곳(RANK_*_CALL)은 E8 대상·진입부 12바이트를 대조한다. 하나라도 어긋나면 install_final_patches 가 전부 건너뛴다(진행 오류 문구).",
   "v0.2.5 인게임 뒤(12-03): 「팀 수상 기록」 패널 last() 2곳(PANEL_*) 추가 — 결승 칸 패치 총 5곳. 순위 썽크는 5·6번째 인자(플레이오프 MatchInfo 포인터)를 읽어 그 순간 결과로 계산한다(서버 틱 갱신 의존 제거).",
   "v0.2.6(12-03): 순위 화면 대진표 — RANK_LEN 동굴(빈 화면 막기) + RANK_CREATE_CALL 썽크(선택 항목 기록). 0.7.4 판은 rank_create_call=0(호출 지점 미조사)이라 덮어 그리기는 꺼지고 빈 화면 막기만 된다.",
-  "v0.2.16(2026-12-09): 0.8.0 정식 — LAYOUTS 의 0.8.0b 표를 0.8.0 표로 교체(0.8.0b 지원 종료). 구조 변경 3곳: SEASON_LAST(시즌 선택 클로저가 TournamentCompetition::create 에 인라인 · 레지스터 바뀜 → season_bytes/season_body 필드) · RANK_VIEW(game_view 가 6인자 순위 함수 대신 league_final_rank 의 find 클로저를 부름 → rank_view_closure + view_thunk) · RANK_LEN(`mov rsi,rax; mov rbx,[rax+0x28]` 7B → rank_len_pre/rank_len_bytes/rank_body 필드). 다음 패치도 이 표(0.8.0)만 재핀. 근거 = REPORT RE 2026-12-09_0.8.0-재핀판정."
+  "v0.2.16(2026-12-09): 0.8.0 정식 — LAYOUTS 의 0.8.0b 표를 0.8.0 표로 교체(0.8.0b 지원 종료). 구조 변경 3곳: SEASON_LAST(시즌 선택 클로저가 TournamentCompetition::create 에 인라인 · 레지스터 바뀜 → season_bytes/season_body 필드) · RANK_VIEW(game_view 가 6인자 순위 함수 대신 league_final_rank 의 find 클로저를 부름 → rank_view_closure + view_thunk) · RANK_LEN(`mov rsi,rax; mov rbx,[rax+0x28]` 7B → rank_len_pre/rank_len_bytes/rank_body 필드). 다음 패치도 이 표(0.8.0)만 재핀. 근거 = REPORT RE 2026-12-09_0.8.0-재핀판정.",
+  "v0.2.16(12-09): 일정 한 단계 지연 — 적용 결과를 받는 클라 프레임에서 클라 경기 사본(MatchNormal 맵)의 기존 항목을 서버 레코드 바이트로 덮는다(CLIENT_DATA_GET·CLIENT_MATCH_FIND·맵 오프셋 0xf8b0). 0.7.4 판은 0(끔 → 「껐다 켜기」 안내)."
  ],
  "offsets": [
   {
@@ -92,6 +93,13 @@
    "ver": "0.7.4",
    "src": "src/native.rs SEED_CACHE · Game::seed_cache",
    "verify": "TournamentCompetition::create(0.7.4 0x17c73d0) 의 mov rdx,[rsi+0x169b0] / mov rdi,[rsi+0x169a8] 와 캐시 채우는 곳(0x2b8b5a0 안 push 0x2b8d48c) 확인 · 근거 REPORT tfm2_custom_playoffs RE 2026-12-02_0.7.4_국제대회_진출배정"
+  },
+  {
+   "name": "클라 ClientData RcBox 경기 맵(MatchNormal)",
+   "value": "0xf8b0 (ctrl) / +8 mask / +0x18 items · 버킷 0xb0 · 키 {u32 1, u64 id} · 레코드 +0x10",
+   "ver": "0.8.0",
+   "src": "src/native.rs client_match_map",
+   "verify": "CLIENT_MATCH_FIND 의 [rdi+0xf8b0]/[rdi+0xf8b8]/[rdi+0xf8c8] 로드와 0xb0 stride 를 대조(런타임 가드 바이트가 같은 값을 맵 오프셋으로 만들어 비교)."
   }
  ],
  "entries": [
@@ -406,6 +414,32 @@
    "bytes": "e8b801080290e92005000048",
    "method": "E8 rel32 대상이 RANK_CREATE 인지 대조.",
    "note": "UI 디스패처 0xe24d70 안 유일 호출. 선택 항목 기록 썽크로 돌린다(진입 [rsp+0x38])."
+  },
+  {
+   "name": "CLIENT_DATA_GET",
+   "value": "0x3c10200",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:114"
+   ],
+   "sect": ".text",
+   "bytes": "55415741565657534883ec48",
+   "method": "클라 DataVtableV1(0x4b4f530) +64 슬롯 == 이 값 + 진입 +0x27 21바이트(`mov r14,[rcx+0x68]; test; je; cmp dword [r14],7; setne; add r14,8`) 대조(refresh_client_matches).",
+   "note": "★v0.2.16 클라 record_get_json. state→[+0x68](tag 7)+8 = 클라 데이터 핸들. kind 5(MatchNormal)→0x3c104f4 call CLIENT_MATCH_FIND · 직렬화 0x3c32100 = 서버 Match 와 같은 함수. RE 2026-12-09_0.8.0-일정-한단계지연 §네이티브."
+  },
+  {
+   "name": "CLIENT_MATCH_FIND",
+   "value": "0x3693f60",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "src/native.rs:114"
+   ],
+   "sect": ".text",
+   "bytes": "5556574883ec40488d6c2440",
+   "method": "+0x14 `mov rdi,[rcx+0x30]; mov rax,[rdi+0x10]` · +0x4a `cmp [rdi+map+0x18],0` · +0x77 `mov rax,[rdi+map]; mov rdx,[rdi+map+8]` · +0xc7 `imul r10,0xb0; cmp dword [..-0xb0],1` · +0xd9 `cmp rsi,[..-0xa8]` 대조.",
+   "note": "★v0.2.16 클라 MatchNormal 조회. 핸들 [+0x30] = Rc<RefCell<ClientData>>(빌림 +0x10) · 맵 RawTable @RcBox+0xf8b0(ctrl·mask·growth·items) · 버킷 0xb0 = {u32 변형 1, u64 id} + 레코드 0xa0. 기존 항목만 덮는다(넣기·빼기 없음)."
   }
  ],
  "exclude": [

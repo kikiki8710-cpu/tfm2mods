@@ -30,4 +30,6 @@ Layout {
         // ★v0.2.9(12-04) 호출 지점 = 디스패처 안 유일한 call(0.7.4 exe 전체 E8 스캔) · 7번째 인자 [rsp+0x30]=lea [rbp+0xa10](16B 선택) ·
         // create 진입 [rbp+0xa90]=진입 rsp+0x38 · 점프테이블 0x431d7a8 태그1 → 0x2e578a3 `mov rbx,[rdx+8]`(LC id) → LC 표(+0xf0f0·0xe0) → rank_len 0x2e57cb3 (0.8.0b 와 같은 모양)
         rank_create: 0x2e54c90, rank_create_call: 0x974a3a,
+        // 클라 경기 사본 갱신은 0.7.4 에서 안 찾았다 → 끔(껐다 켜기 안내)
+        client_data_get: 0, client_match_find: 0, client_match_map: 0,
     }

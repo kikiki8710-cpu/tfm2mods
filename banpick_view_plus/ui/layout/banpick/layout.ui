@@ -269,7 +269,7 @@ main:match_ui {
 
     #next_turn:label {
       @"asset/base/style/main#label";
-      x: -24px;
+      x: -64px;
       anchor_x: 1;
       pivot_x: 1;
       width: 420px;
@@ -565,13 +565,13 @@ main:match_ui {
 
     #need_win:label {
       @"asset/base/style/main#label";
-      height: 28px;
-      width: 66px;
+      height: 26px;
+      width: 60px;
 
       anchor_x: 0.5;
       pivot_x: 0.5;
 
-      y: 8px;
+      y: 55px;
 
       align_x: Center;
       align_y: Center;
@@ -1578,7 +1578,7 @@ main:match_ui {
       align_x: Right;
       align_y: Center;
       color: #8a8c96ff;
-      text: "#asset/base/text/ui?banpick.stat_levels_legend";
+      text: "#asset/base/text/ui?banpick_view_plus.stat_levels_legend";
     }
 
     #up_dot:color {

@@ -2154,7 +2154,7 @@ fn names_line(names: &[String], limit: usize) -> String {
 }
 
 /// 일괄 적용 결과를 두 줄로(성공 / 못 한 리그와 이유 — 같은 이유끼리 묶음)
-fn batch_message(state: &State, batch: &[(usize, Result<String, String>)]) -> (String, String) {
+fn batch_message(state: &State, batch: &[(usize, Result<String, String>)], schedule: &str) -> (String, String) {
     let applied: Vec<String> = batch
         .iter()
         .filter(|(_, result)| result.is_ok())
@@ -2181,7 +2181,8 @@ fn batch_message(state: &State, batch: &[(usize, Result<String, String>)]) -> (S
         )
     };
     let second = match failed.first() {
-        None => crate::lang::l("저장한 뒤 다시 불러오면 일정 화면이 갱신됩니다.", "Save and reload to refresh the schedule screen.").to_string(),
+        // ★v0.2.16(12-09) 일정 안내 = bracket::refresh_schedule 결과(네이티브로 다 덮었으면 「바로 갱신」, 아니면 「껐다 켜기」)
+        None => schedule.to_string(),
         Some((reason, names)) => {
             let count: usize = failed.iter().map(|(_, names)| names.len()).sum();
             let more = if failed.len() > 1 {
@@ -2198,8 +2199,8 @@ fn batch_message(state: &State, batch: &[(usize, Result<String, String>)]) -> (S
     (first, second)
 }
 
-fn finish_batch(state: &mut State, batch: Vec<(usize, Result<String, String>)>) {
-    let (first, second) = batch_message(state, &batch);
+fn finish_batch(state: &mut State, batch: Vec<(usize, Result<String, String>)>, schedule: &str) {
+    let (first, second) = batch_message(state, &batch, schedule);
     let applied: Vec<Target> = batch
         .iter()
         .filter(|(_, result)| result.is_ok())
@@ -2658,6 +2659,7 @@ impl StableExtension for Editor {
             let views = self.bridge.lock().unwrap_or_else(|error| error.into_inner()).brackets.clone();
             let mut overlay = self.overlay.lock().unwrap_or_else(|error| error.into_inner());
             crate::bracket::frame(client, &views, &mut overlay, crate::lang::gen());
+            crate::bracket::schedule_probe(client, frame);
         }
         let options = main
             && client.ui_visible("pause_ui.option") == Some(true)
@@ -2821,8 +2823,11 @@ impl StableExtension for Editor {
         }
         if let Some(((target, reply), batch)) = reply {
             state.wait = None;
+            // ★v0.2.16(12-09) 적용 결과를 받은 이 프레임(클라 스레드)에서 일정 달력이 그리는 클라 경기 사본을 서버 값으로 덮는다
+            let applied = batch.as_ref().map_or(reply.is_ok(), |batch| batch.iter().any(|(_, result)| result.is_ok()));
+            let schedule = if applied { crate::bracket::refresh_schedule(client) } else { String::new() };
             if let Some(batch) = batch {
-                finish_batch(&mut state, batch);
+                finish_batch(&mut state, batch, &schedule);
             } else {
                 state.status = match reply {
                     Ok(message) => {
@@ -2834,7 +2839,7 @@ impl StableExtension for Editor {
                             state.baseline = state.draft.clone();
                             state.undo = None;
                         }
-                        message
+                        if schedule.is_empty() { message } else { format!("{message} {schedule}") }
                     }
                     Err(error) => error,
                 };
@@ -3228,7 +3233,7 @@ mod tests {
             (3, Ok("ok".to_string())),
             (4, Err(started)),
         ];
-        let (first, second) = batch_message(&state, &batch);
+        let (first, second) = batch_message(&state, &batch, "");
         assert_eq!(first, "2개 리그에 적용했습니다: 한국 1부 · 유럽 1부");
         assert_eq!(second, "못 한 리그 2개 — 중국 1부 · 미국 1부: 이 시즌의 플레이오프 일정이 시작되어 새 형식을 적용할 수 없습니다");
         // 적용된 리그의 남은 초안은 버리고, 지금 보고 있는 리그가 적용됐으면 「편집 중」이 아니게
@@ -3240,7 +3245,7 @@ mod tests {
         state.select(Target::League(3));
         state.draft.as_mut().unwrap().format = Preset::Lck2025.format();
         assert_eq!(state.drafts.len(), 1);
-        finish_batch(&mut state, batch);
+        finish_batch(&mut state, batch, "");
         assert_eq!(state.drafts.len(), 1, "중국 1부(못 한 리그)의 초안은 남는다");
         assert!(!state.dirty());
         assert!(state.note.starts_with("못 한 리그 2개"));

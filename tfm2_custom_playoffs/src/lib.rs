@@ -296,6 +296,7 @@ impl StableServerExtension for Server {
                 .take_if(|request| Some(request.nonce) == nonce)
         };
         if let Some(request) = request {
+            season::clear_applied();
             let mut batch = None;
             let result = match request.target {
                 Target::League(_) if request.all_leagues => {

@@ -7,6 +7,19 @@ use std::collections::{BTreeMap, BTreeSet};
 
 type Id = usize;
 type Error = String;
+/// ★v0.2.16(12-09 · 일정 한 단계 지연 진단) 마지막 적용이 서버에 쓴 경기 (id, date, team1, team2 JSON).
+/// 클라이언트가 `cpo_debug.txt` 있을 때 클라 쪽 경기 사본과 대조해 로그로 남긴다(bracket::schedule_probe).
+/// 같은 프로세스 브리지 — 서버 쓰기·클라 읽기 모두 짧게 잡는다.
+pub(crate) static LAST_APPLIED: std::sync::Mutex<Vec<(Id, String, Value, Value)>> = std::sync::Mutex::new(Vec::new());
+/// ★v0.2.16(12-09 · 네이티브 갱신) 같은 적용이 서버에 남긴 경기 레코드 원본(0xa0). 클라이언트가 결과를 받는 프레임에
+/// native::refresh_client_matches 로 클라 경기 사본의 기존 항목을 덮는다(그 뒤 비운다). 명령 하나(리그 일괄 포함)마다 lib.rs 가 비우고 여기서 쌓는다.
+pub(crate) static SERVER_RAW: std::sync::Mutex<Vec<(Id, [u8; 0xa0])>> = std::sync::Mutex::new(Vec::new());
+
+/// 명령 하나를 시작할 때(lib.rs) — 이전 적용의 기록을 지운다
+pub(crate) fn clear_applied() {
+    LAST_APPLIED.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    SERVER_RAW.lock().unwrap_or_else(|e| e.into_inner()).clear();
+}
 const PLAN_PREFIX: &str = "playoffs.v1.";
 const CUP_PLAN_PREFIX: &str = "cups.v1.";
 
@@ -604,8 +617,21 @@ pub(crate) fn apply_schedule(
         }
     }
     if international { game.protect_cup(competition)?; }
+    {
+        let mut written: Vec<(Id, String, Value, Value)> = edits.iter()
+            .map(|(id, _, after)| (*id, after["date"].as_str().unwrap_or("").to_owned(), after["team1"].clone(), after["team2"].clone()))
+            .collect();
+        for (i, new) in scheduled.iter().skip(old.len()).enumerate() {
+            written.push((first_new + i, new.start.stamp(), new.teams[0].json(), new.teams[1].json()));
+        }
+        let raw: Vec<(Id, [u8; 0xa0])> = written.iter().filter_map(|(id, ..)| game.raw_match(*id).map(|bytes| (*id, bytes))).collect();
+        SERVER_RAW.lock().unwrap_or_else(|e| e.into_inner()).extend(raw);
+        LAST_APPLIED.lock().unwrap_or_else(|e| e.into_inner()).extend(written);
+    }
     let name = if international { crate::lang::l("국제대회", "International") } else { crate::lang::l("플레이오프", "Playoffs") };
-    Ok(crate::tr!("{name} {num_matches}경기 적용 완료. 일정 화면은 저장 후 다시 불러오면 갱신됩니다.", "{name}: {num_matches} matches applied. Save and reload to refresh the schedule screen."))
+    // ★v0.2.16(12-09) 일정(달력) 안내는 클라이언트가 붙인다(ui::schedule_note) — 결과를 받는 프레임에 클라 경기 사본을 네이티브로 덮고,
+    // 다 덮었으면 「바로 갱신」, 못 덮었으면 「저장 → 껐다 켜기」(RE 2026-12-09_0.8.0-일정-한단계지연 §네이티브).
+    Ok(crate::tr!("{name} {num_matches}경기 적용 완료.", "{name}: {num_matches} matches applied."))
 }
 
 fn finished(

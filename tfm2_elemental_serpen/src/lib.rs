@@ -306,6 +306,8 @@ fn resolve_render_fp() {
         let Some(prov) = (unsafe { safe_read_u64(game + off) }) else { continue };
         let prov = prov as usize;
         if prov < 0x10000 || prov >= (1usize << 47) { continue; }
+        // ★0.8.0(12-09): 낡은 스택 Game 의 쓰레기 포인터를 VEH 로 역참조하면 seh_faults 가 쌓인다 → 먼저 VirtualQuery.
+        if !unsafe { cdb::readable(prov + SEED_OFF, 8) } { continue; }
         if unsafe { safe_read_u64(prov + SEED_OFF) } != Some(rs) { continue; } // 자기검증
         if let Some(fp) = unsafe { fp_for_world(prov) } {
             RENDER_FP.store(fp, Ordering::Relaxed);
@@ -326,6 +328,7 @@ fn resolve_render_fp() {
         if let Some(p) = unsafe { safe_read_u64(game + off) } {
             let p = p as usize;
             if p > 0x10000 && p < (1usize << 47)
+                && unsafe { cdb::readable(p + SEED_OFF, 8) } // ★0.8.0(12-09) 스캔 fault 154→0
                 && unsafe { safe_read_u64(p + SEED_OFF) } == Some(rs) {
                 if found == 0 { found = off; }
                 n += 1;
@@ -337,7 +340,7 @@ fn resolve_render_fp() {
     }
     if found != 0 {
         GAME_PROV_OFF_DYN.store(found, Ordering::Relaxed);
-        log_push(format!("[{}ms] ★★GAME_PROVIDER_OFF 자동확정 = {:#x} (후보 {}개 중 첫번째 채택; 소스 상수 {:#x}는 틀림 — 재핀 필요)",
+        log_push(format!("[{}ms] ★★GAME_PROVIDER_OFF 자동확정 = {:#x} (후보 {}개 중 첫번째 채택; 고정 후보 {:#x} 실패 — 다시보기 out Game 은 스택 임시라 낡을 수 있음 · 재핀 판단은 LAUNCHER `mov [rsi+off],rax` 정적 대조로)",
             now_ms(), found, n, GAME_PROVIDER_OFF));
     } else {
         log_push(format!("[{}ms] ★Game→provider 스캔 0건 (game={:#x} seed={:#x}) — SEED_OFF 또는 game 포인터 자체 의심",
@@ -1292,14 +1295,22 @@ fn probe_flush() {
         // ★게임이 직접 세는 팀별 처치수(+0xed50/+0xed58)와 우리 Vec 읽기를 대조 — 툴팁 스택수가
         //   2인데 우리 kills가 1건뿐인 원인 규명용(Vec 오프셋/갱신 문제 구분).
         // ★provider = ws.rcx(세르펜 detour rcx). LIVE_PROVIDER는 무효라 쓰레기가 나왔다.
-        let sp = live_ws.map(|w| w.rcx as usize).unwrap_or(0);
-        let (gcb, gcr, vlen) = if sp >= 0x10000 {
+        // ★0.8.0(12-09 1호기): ws.rcx 는 「마지막 세르펜 detour 때의 World」라 경기·다시보기가 끝나면 해제된 포인터다.
+        //   그대로 읽어 포인터 크기 쓰레기값(blue=2726515245056…)이 찍혔다 → 최근 3초 안에 갱신됐고
+        //   (VirtualQuery 로) 읽을 수 있고 seed 가 LIVE_SEED 와 같을 때만 읽는다. 아니면 -1 + 사유.
+        let sp = live_ws.filter(|w| now.saturating_sub(w.last_ms) < 3000).map(|w| w.rcx as usize).unwrap_or(0);
+        let sp_ok = sp >= 0x10000
+            && unsafe { cdb::readable(sp + KILLS_PTR_OFF, KILLS_RED_OFF + 8 - KILLS_PTR_OFF) }
+            && unsafe { cdb::readable(sp + SEED_OFF, 8) }
+            && unsafe { safe_read_u64(sp + SEED_OFF) } == Some(ls);
+        let (gcb, gcr, vlen) = if sp_ok {
             (unsafe { safe_read_u64(sp + KILLS_BLUE_OFF) }.unwrap_or(u64::MAX),
              unsafe { safe_read_u64(sp + KILLS_RED_OFF) }.unwrap_or(u64::MAX),
              unsafe { safe_read_u64(sp + KILLS_LEN_OFF) }.unwrap_or(u64::MAX))
         } else { (u64::MAX, u64::MAX, u64::MAX) };
-        s.push_str(&format!("[게임카운터] blue={} red={} | Vec.len={} (우리 kills={}건)\n",
-            gcb as i64, gcr as i64, vlen as i64, live_ws.map(|w| w.kills.len()).unwrap_or(0)));
+        s.push_str(&format!("[게임카운터] blue={} red={} | Vec.len={} (우리 kills={}건){}\n",
+            gcb as i64, gcr as i64, vlen as i64, live_ws.map(|w| w.kills.len()).unwrap_or(0),
+            if sp_ok { "" } else if live_ws.is_none() { " · 화면경기 없음" } else { " · World 낡음(3초 무갱신·해제·seed 불일치) — 판독 생략" }));
         // ★재생커서 3자 대조: game_time 라벨(정답) vs db+0x1598 vs db+0xBA0 — 어느 db 필드가
         //   화면 tick과 일치하는지 판별(일치하면 문자열 파싱 대신 그 직접 tick 필드로 교체).
         s.push_str(&format!("[재생커서] played={} game_time={:?} | db+0x1630={} db+0x1598={} events.len={} sim={}\n",

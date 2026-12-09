@@ -755,6 +755,75 @@ fn debug(message: &str) {
     }
 }
 
+/// ★v0.2.16(12-09) 일정 한 단계 지연 진단(`cpo_debug.txt` 있을 때만 · ~2초마다 · 바뀔 때만 한 줄).
+/// 마지막 적용이 서버에 쓴 경기(season::LAST_APPLIED)를 클라이언트 쪽 경기 사본과 날짜(앞 10자)·team1·team2 로 대조한다.
+/// stale 이 남아 있으면 「달력이 옛 사본을 그린다」는 뜻이다.
+/// ⚠클라에서 kind `Match`(14)는 다른 맵(+0xf8e0 · 0x368B 기록)이다 — 일정 사본은 `MatchNormal`(5 · 키 변형 1 · +0xf8b0).
+pub fn schedule_probe(client: &StableClient<'_>, frame: u64) {
+    if !debug_on() || frame % 120 != 0 {
+        return;
+    }
+    let Some(line) = schedule_counts(client) else { return };
+    static LAST: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if *last != line {
+        debug(&format!("sched_probe {line}"));
+        *last = line;
+    }
+}
+
+/// 서버가 쓴 경기 ↔ 클라 사본 대조 한 줄 (적용 기록이 없으면 None)
+fn schedule_counts(client: &StableClient<'_>) -> Option<String> {
+    use mod_api_stable::RecordKindV1 as Kind;
+    let written = crate::season::LAST_APPLIED.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    if written.is_empty() {
+        return None;
+    }
+    let (mut same, mut stale, mut missing) = (0usize, 0usize, 0usize);
+    let mut samples = vec![];
+    for (id, date, team1, team2) in &written {
+        let Some(seen) = client.record_get_json(Kind::MatchNormal, *id, "")
+            .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok()) else {
+            missing += 1;
+            continue;
+        };
+        let seen_date = seen.get("date").and_then(|d| d.as_str()).unwrap_or("");
+        let ok = seen_date.get(..10) == date.get(..10) && seen.get("team1") == Some(team1) && seen.get("team2") == Some(team2);
+        if ok {
+            same += 1;
+        } else {
+            stale += 1;
+            if samples.len() < 4 {
+                samples.push(format!("{id}: client {} {} vs {} / server {} {} vs {}",
+                    seen_date.get(..10).unwrap_or("?"), seen.get("team1").map_or("?".into(), |v| v.to_string()),
+                    seen.get("team2").map_or("?".into(), |v| v.to_string()), date.get(..10).unwrap_or("?"), team1, team2));
+            }
+        }
+    }
+    Some(format!("applied={} same={same} stale={stale} missing={missing} {samples:?}", written.len()))
+}
+
+/// ★v0.2.16(12-09 · 네이티브) 적용 결과를 받은 프레임(클라 스레드 post_update)에서 클라 경기 사본의 기존 항목을 서버 값으로 덮고
+/// 상태 줄에 붙일 일정 안내를 돌려준다 — 다 덮었으면 「바로 갱신」, 아니면 「저장 → 껐다 켜기」(fallback).
+/// 진단(`cpo_debug.txt`): 덮기 전·후 stale 수를 `sched_fix` 한 줄로 남긴다.
+pub fn refresh_schedule(client: &StableClient<'_>) -> String {
+    let raw = std::mem::take(&mut *crate::season::SERVER_RAW.lock().unwrap_or_else(|e| e.into_inner()));
+    if raw.is_empty() && crate::season::LAST_APPLIED.lock().unwrap_or_else(|e| e.into_inner()).is_empty() {
+        return String::new(); // 일정을 안 쓴 결과(예: 다음 시즌 규칙만 저장) — 붙일 안내 없음
+    }
+    let before = if debug_on() { schedule_counts(client) } else { None };
+    let result = crate::native::refresh_client_matches(client, &raw);
+    if debug_on() {
+        debug(&format!("sched_fix {result:?} raw={} before=[{}] after=[{}]", raw.len(),
+            before.unwrap_or_default(), schedule_counts(client).unwrap_or_default()));
+    }
+    if result.is_ok_and(|fix| fix.complete()) {
+        crate::lang::l("일정 화면도 바로 갱신했습니다.", "The schedule screen is updated too.").to_string()
+    } else {
+        crate::lang::l("일정 화면은 저장한 뒤 게임을 껐다 켜야 갱신됩니다.", "Save, then quit and restart the game to refresh the schedule screen.").to_string()
+    }
+}
+
 /// 매 프레임: 순위 화면이 모드가 바꾼 리그의 플레이오프를 보여 주면 게임 대진표 대신 모드 대진표를 그린다.
 pub fn frame(client: &mut StableClient<'_>, views: &[View], overlay: &mut Overlay, lang_gen: u64) {
     let target = shown(client);
