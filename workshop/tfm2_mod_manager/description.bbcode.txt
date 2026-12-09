@@ -1,0 +1,28 @@
+[b]A mod manager with folders.[/b]
+The [b]Mods[/b] button on the title screen opens this window instead of the game's own mod list. Sort your mods into folders, turn a whole folder on or off at once, and give mods your own display names.
+
+[h2]Features[/h2]
+[list]
+[*][b]Folders[/b] - create, rename and delete folders, put folders inside folders, and move mods and folders by dragging them or with [b]Move...[/b]. New folders are added at the top of the list.
+[*][b]Turn a folder on or off[/b] - one click turns on (or off) every mod in a folder, including its subfolders. A folder's box shows whether all, some or none of its mods are on.
+[*][b]Reorder[/b] - [b]▲ / ▼[/b] (or Ctrl + Up / Down) moves the selected mod or folder. Ctrl / Shift + click selects several at once.
+[*][b]Your own names[/b] - [b]Rename[/b] (F2) changes the name shown for a mod in this window only. The mod's files are not touched, and [b]Reset name[/b] brings the original name back. Search finds a mod by either name.
+[*][b]Search[/b] by name, mod id, author or folder.
+[*][b]Safety checks[/b] when turning mods on or off: required mods that are off or missing, mods made for another game version, the code mod warning, and mods that need the one you are turning off.
+[*][b]Restart reminder[/b] - if you changed which mods are on, closing the window reminds you that the changes apply after restarting the game.
+[*]Follows the game language (English / Korean).
+[/list]
+
+[h2]How to use[/h2]
+Subscribe, enable the mod in the game's mod manager ([b]Mods[/b] on the title screen), confirm the [b]Code Mod Warning[/b] and restart the game. From then on, [b]Mods[/b] opens the folder window.
+Press [b]F8[/b] on the title screen (or [b]Game's mod window[/b] in the window) to switch back to the game's own mod list; press F8 again to switch back.
+
+[h2]Notes[/h2]
+[list]
+[*]Turning mods on or off takes effect after restarting the game, the same as in the game's own mod list.
+[*]Your folders and names are saved in [b]ModData\tfm2_mod_manager[/b] in the game folder, so Workshop updates do not reset them.
+[*]The window is a web view (Microsoft Edge WebView2, included in Windows 10 / 11).
+[*]You don't need [b]Mod List Reorder[/b] with this mod; the folder window has its own order.
+[*]Built for Teamfight Manager 2 [b]0.8.0[/b]. It does not patch any game code, so it should keep working after game updates; if the Mods button ever stops opening it, the game's own mod list is still there.
+[*]Code mod (native DLL), Windows only.
+[/list]

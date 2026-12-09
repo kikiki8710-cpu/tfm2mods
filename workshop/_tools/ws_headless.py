@@ -17,6 +17,8 @@
 #       --retarget [--title <제목>] [--preview <png>] = 다른 모드로 바꿔 올림(메타데이터 재작성 · 12-10).
 #       --desc <파일> 을 주면 설명도 같이 바꾼다(12-10 · 파일 = 설명 전체 · [Code Mod Notice] 블록 포함).
 #       --yes 없이 돌리면 무엇을 올릴지 보여 주기만 한다(드라이런).
+#   python -I ws_headless.py create <package_dir> --title <제목> --desc <설명 전체> --preview <png> [--shot <png>]... --note <메모> [--yes]
+#       새 항목(12-10): 업로더와 같은 태그·키-값 태그·메타데이터로 만들고 공개 · mod.workshop_id 를 패키지에 쓴다.
 import ctypes, json, os, shutil, sys, tempfile, time
 
 APP_ID = 3009300
@@ -42,6 +44,14 @@ class QueryCompleted(ctypes.Structure):  # SteamUGCQueryCompleted_t (3401)
 
 class SubmitResult(ctypes.Structure):  # SubmitItemUpdateResult_t (3404)
     _fields_ = [('result', i32), ('needs_legal', b_), ('file_id', u64)]
+
+
+class CreateResult(ctypes.Structure):  # CreateItemResult_t (3403)
+    _fields_ = [('result', i32), ('file_id', u64), ('needs_legal', b_)]
+
+
+class ParamStrings(ctypes.Structure):  # SteamParamStringArray_t
+    _fields_ = [('strings', ctypes.POINTER(s_)), ('num', i32)]
 
 
 class Steam:
@@ -170,7 +180,100 @@ def write_mod_info(src, dst, package_id):
     open(dst, 'wb').write(json.dumps(info, ensure_ascii=False, indent=2).encode('utf-8'))
 
 
+def code_meta(package_id, files):
+    # 업로더가 넣는 메타데이터와 같은 모양(정렬·공백 없음 · 12-08 실측)
+    dlls = sorted(rel.replace(BS, '/') for rel, _ in files if rel.lower().endswith(CODE_EXT))
+    meta = {'kind': 'mod', 'package_id': package_id, 'schema': 1, 'tfm2_code_files': dlls,
+            'tfm2_contains_code': True, 'tfm2_mod_type': 'code', 'tfm2_platforms': ['Windows']}
+    return dlls, json.dumps(meta, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+
+
+def create(args):
+    # 새 항목 만들기(12-10 · tfm2_mod_manager 첫 공개). 업로더가 만드는 항목과 같게: 태그 Mod · 키-값 태그
+    # tfm2_mod_type=code·tfm2_contains_code=true · 메타데이터 code_meta · 공개. 만든 뒤 mod.workshop_id 를 패키지에 쓴다.
+    #   create <package_dir> --title <제목> --desc <설명 전체 파일> --preview <png> [--shot <png>]... --note <메모> [--yes]
+    package = os.path.abspath(args[0])
+    opt = lambda k: args[args.index(k) + 1] if k in args else None
+    title, desc_file, preview, note = opt('--title'), opt('--desc'), opt('--preview'), opt('--note')
+    shots = [os.path.abspath(args[i + 1]) for i, a in enumerate(args) if a == '--shot']
+    if not (title and desc_file and preview and note):
+        sys.exit('--title · --desc · --preview · --note 모두 필요')
+    if os.path.exists(os.path.join(package, 'mod.workshop_id')):
+        sys.exit('이미 mod.workshop_id 가 있음 — update 를 쓸 것')
+    desc = open(desc_file, 'rb').read().decode('utf-8')
+    if len(desc) > 8000 or '[Code Mod Notice]' not in desc:
+        sys.exit('설명이 8000자 초과이거나 [Code Mod Notice] 블록이 없음')
+    preview = os.path.abspath(preview)
+    for p in [preview] + shots:
+        if not os.path.isfile(p) or os.path.getsize(p) > 1000000:
+            sys.exit('그림이 없거나 1MB 초과: ' + p)
+    package_id = os.path.basename(os.path.normpath(package))
+    tmp, content, files = stage(package)
+    dlls, meta = code_meta(package_id, files)
+    print('새 항목 ·', title, '· 패키지', package_id)
+    print('올릴 파일', len(files), files)
+    print('메타데이터', meta)
+    print('설명', len(desc), '자 · 미리보기', preview, '· 스크린샷', shots, '· 변경 메모', note)
+    if not go_flag(args):
+        print('드라이런 — 만들려면 --yes')
+        shutil.rmtree(tmp, ignore_errors=True)
+        return
+    st = Steam()
+    try:
+        f = st.f
+        call = f('SteamAPI_ISteamUGC_CreateItem', u64, p_, u32, i32)(st.ugc, APP_ID, 0)  # 0 = k_EWorkshopFileTypeCommunity
+        cr = st.wait(call, CreateResult, 3403)
+        print('CreateItem EResult', cr.result, '· 항목', cr.file_id, '· 약관 동의 필요' if cr.needs_legal else '')
+        if cr.result != 1 or not cr.file_id:
+            sys.exit(1)
+        file_id = cr.file_id
+        # 먼저 패키지에 id 를 적어 둔다(업로드가 실패해도 다음엔 update 로 이어 가게)
+        open(os.path.join(package, 'mod.workshop_id'), 'wb').write(
+            json.dumps({'published_file_id': file_id}, indent=2).encode('utf-8'))
+        h = f('SteamAPI_ISteamUGC_StartItemUpdate', u64, p_, u32, u64)(st.ugc, APP_ID, file_id)
+        if not f('SteamAPI_ISteamUGC_SetItemTitle', b_, p_, u64, s_)(st.ugc, h, title.encode('utf-8')):
+            sys.exit('SetItemTitle 실패')
+        if not f('SteamAPI_ISteamUGC_SetItemDescription', b_, p_, u64, s_)(st.ugc, h, desc.encode('utf-8')):
+            sys.exit('SetItemDescription 실패')
+        if not f('SteamAPI_ISteamUGC_SetItemContent', b_, p_, u64, s_)(st.ugc, h, content.encode('utf-8')):
+            sys.exit('SetItemContent 실패')
+        if not f('SteamAPI_ISteamUGC_SetItemPreview', b_, p_, u64, s_)(st.ugc, h, preview.encode('utf-8')):
+            sys.exit('SetItemPreview 실패')
+        if not f('SteamAPI_ISteamUGC_SetItemMetadata', b_, p_, u64, s_)(st.ugc, h, meta.encode('utf-8')):
+            sys.exit('SetItemMetadata 실패')
+        tags = (s_ * 1)(b'Mod')
+        arr = ParamStrings(tags, 1)
+        if not f('SteamAPI_ISteamUGC_SetItemTags', b_, p_, u64, ctypes.POINTER(ParamStrings))(st.ugc, h, ctypes.byref(arr)):
+            sys.exit('SetItemTags 실패')
+        add_kv = f('SteamAPI_ISteamUGC_AddItemKeyValueTag', b_, p_, u64, s_, s_)
+        for k, v in (('tfm2_mod_type', 'code'), ('tfm2_contains_code', 'true')):
+            if not add_kv(st.ugc, h, k.encode(), v.encode()):
+                sys.exit('AddItemKeyValueTag 실패: ' + k)
+        add_prev = f('SteamAPI_ISteamUGC_AddItemPreviewFile', b_, p_, u64, s_, i32)
+        for p in shots:
+            if not add_prev(st.ugc, h, p.encode('utf-8'), 0):  # 0 = k_EItemPreviewType_Image
+                sys.exit('AddItemPreviewFile 실패: ' + p)
+        if not f('SteamAPI_ISteamUGC_SetItemVisibility', b_, p_, u64, i32)(st.ugc, h, 0):  # 0 = 공개
+            sys.exit('SetItemVisibility 실패')
+        call = f('SteamAPI_ISteamUGC_SubmitItemUpdate', u64, p_, u64, s_)(st.ugc, h, note.encode('utf-8'))
+        res = st.wait(call, SubmitResult, 3404, timeout=900)
+        print('결과 EResult', res.result, '· 약관 동의 필요' if res.needs_legal else '', '· 항목', file_id)
+        if res.result != 1:
+            sys.exit(1)
+        after = query(st, file_id)
+        print('올린 뒤', json.dumps(after, ensure_ascii=False))
+    finally:
+        st.shutdown()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def go_flag(args):
+    return '--yes' in args
+
+
 def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == 'create':
+        return create(sys.argv[2:])
     if len(sys.argv) < 3 or sys.argv[1] not in ('info', 'update'):
         sys.exit(__doc__ or '사용법은 파일 머리말')
     if sys.argv[1] == 'info':
