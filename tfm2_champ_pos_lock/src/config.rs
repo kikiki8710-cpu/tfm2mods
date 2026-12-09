@@ -310,18 +310,21 @@ pub fn edit_discard() {
     if had { EDIT_VER.fetch_add(1, Ordering::Relaxed); }
 }
 /// 「확인」: 사본을 확정 설정에 한 번에 반영하고, 세이브에 쓸 본문을 돌려준다(사본 없음 = 현재 확정본 그대로).
-///   ★본문 = 기존과 같은 `state_text_of(…, true)`(지금 로스터에 있는 챔프만) — 세이브 기록 경로는 바꾸지 않는다.
+///   ★v0.7.13(6번): 본문 = `state_text_of(…, false)` — **로스터 밖 지정도 보존**한다.
+///     ~~`true`(지금 로스터에 있는 챔프만)~~ 이면 모드 챔피언이 잠깐 안 실렸거나 아직 출시 전인 세이브에서 「확인」을 누를 때
+///     그 지정이 세이브·메모리(save_tick 이 본문을 다시 apply) 양쪽에서 영구히 사라졌다(1호기 12-10: 31 → 27).
+///     개수·판정은 이미 로스터로 걸러 세므로(named_count·compute_safety) 남겨 둬도 동작은 같고, 지우려면 「비우기」.
 pub fn edit_commit() -> String {
     let taken = EDIT.write().unwrap_or_else(|e| e.into_inner()).take();
     match taken {
         Some(mut st) => {
             EDIT_VER.fetch_add(1, Ordering::Relaxed);
             st.edit = false;
-            let body = state_text_of(&st, true);
+            let body = state_text_of(&st, false);
             set_state(st);
             body
         }
-        None => state_text(true),
+        None => state_text(false),
     }
 }
 pub fn edit_active() -> bool { EDIT.read().unwrap_or_else(|e| e.into_inner()).is_some() }
@@ -1026,6 +1029,13 @@ mod edit_tests {
         assert!(with_state(|s| s.allowed[1] == vec!["archer".to_string()] && s.allowed[2].len() == 2));
         assert!(state_version() != v0);
         assert!(body.contains("jungle = archer") && body.contains("top = fighter, priest"));
+        // ★6번: 로스터 밖 지정(모드 챔프 미로드·출시 전)은 「확인」 본문에서 지워지지 않는다
+        set_roster(&["fighter".to_string(), "archer".to_string()]);
+        edit_begin();
+        toggle(4, "archer");
+        let body2 = edit_commit();
+        assert!(body2.contains("top = fighter, priest") && body2.contains("mid = mage, priest"), "{body2}");
+        assert_eq!(pos_count(0), 1); // 표시·개수는 여전히 로스터 기준(priest 는 로스터 밖)
         // 사본 없이 들어온 클릭(열기 콜백 전) → 사본을 만들어 거기에만 적용
         toggle(3, "gunner");
         assert!(edit_active() && is_listed(3, "gunner") && with_state(|s| s.allowed[3].is_empty()));
