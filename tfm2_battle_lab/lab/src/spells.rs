@@ -387,7 +387,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
                 if !st[j].alive || st[j].team == st[i].team { continue; }
                 let far = r0 == -1 && arr > hz;
                 if far { eng.tp_stat[6] += 1; }
-                if far && cf.tp_join_on && eng.ready(i, Sp::Teleport, t) { if tp_join(eng, sm, st, i, j, t, arr, hz, out) { continue; } eng.tp_stat[7] += 1; }
+                if far && cf.tp_join_on && t >= tk(cf.tp_join_min_game_s, eng.tps) && eng.ready(i, Sp::Teleport, t) /* 12-09: 경기 시작 N초 전에는 합류 텔레포트 안 함(0 = 제한 없음) */ { if tp_join(eng, sm, st, i, j, t, arr, hz, out) { continue; } eng.tp_stat[7] += 1; }
                 if !cf.ghost_join_on || !eng.ready(i, Sp::Ghost, t) { continue; }
                 let g = cf.ghost_ms_pct.max(0);
                 if far { if cf.ghost_far_on && arr * 100 / (100 + g) <= hz { eng.gh_stat[1] += 1; ghost(eng, sm, st, i, j, t, out, "join_far"); } }

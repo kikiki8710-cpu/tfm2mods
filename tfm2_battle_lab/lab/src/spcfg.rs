@@ -86,7 +86,7 @@ pub struct Cfg {
     pub ghost_ms_pct: i64, pub ghost_s: f64,
     // 12-09 1차 시험: 맵 끝→끝 걷기 ≈ 14초(이속 +0x6C0 ≈ 1000~1200/틱) — 걷기 문턱 기지 방어 8→4초 · 라인 복귀 15→7초
     // 12-09 텔레포트(안드로이드 궁 원형 · REPORT tfm2_summoner_spells 06 §1~2) · 합류·기지 방어 유체화(06 §3 #3·#4)
-    pub tp_channel_s: f64, pub tp_slow_pct: i64, pub tp_join_on: bool, pub tp_defense_on: bool, pub tp_lane_on: bool,
+    pub tp_channel_s: f64, pub tp_slow_pct: i64, pub tp_join_on: bool, pub tp_join_min_game_s: f64, pub tp_defense_on: bool, pub tp_lane_on: bool,
     pub tp_my_hp: i64, pub tp_safe_range: f64, pub tp_ally_near: f64, pub tp_ally_hp: i64, pub tp_balance: i64, pub tp_land_back: f64, pub tp_land_scan: f64, pub tp_land_enemy_plus: i64,
     pub tp_defense_walk_s: f64, pub tp_lane_walk_s: f64, pub tp_lane_tower_enemies: i64, pub tp_home_range: f64,
     pub tag_defense: i64, pub tag_recall: i64, pub tag_line: i64,
@@ -132,7 +132,7 @@ pub fn load() -> Loaded {
         exhaust_slow_pct: i!("exhaust.slow_pct", 30), exhaust_atk_pct: i!("exhaust.attack_down_pct", 35), exhaust_ap_pct: i!("exhaust.magic_down_pct", 35), exhaust_s: f("exhaust.duration_s", 3.0),
         cleanse_toughness: i!("cleanse.toughness", 65), cleanse_s: f("cleanse.duration_s", 3.0),
         ghost_ms_pct: i!("ghost.move_speed_pct", 35), ghost_s: f("ghost.duration_s", 6.0),
-        tp_channel_s: f("teleport.channel_s", 3.0), tp_slow_pct: i!("teleport.channel_slow_pct", 60), tp_join_on: true, tp_defense_on: true, tp_lane_on: true,
+        tp_channel_s: f("teleport.channel_s", 3.0), tp_slow_pct: i!("teleport.channel_slow_pct", 60), tp_join_on: true, tp_join_min_game_s: f("when.teleport.join.min_game_s", 0.0), tp_defense_on: true, tp_lane_on: true,
         tp_my_hp: i!("when.teleport.my_hp_pct", 50), tp_safe_range: f("when.teleport.no_enemy_within", 6.0), tp_ally_near: f("when.teleport.ally_near_target", 8.0), tp_ally_hp: i!("when.teleport.ally_hp_pct", 30),
         tp_balance: i!("when.teleport.ally_minus_enemy_at_least", -1), tp_land_back: f("teleport.land_back", 1.0), tp_land_scan: f("teleport.land_scan", 6.0), tp_land_enemy_plus: i!("teleport.cancel_if_enemies_exceed_allies_by", 2),
         tp_defense_walk_s: f("when.teleport.defense_walk_s", 4.0), tp_lane_walk_s: f("when.teleport.lane_walk_s", 7.0), tp_lane_tower_enemies: i!("when.teleport.lane_tower_max_enemies", 1), tp_home_range: f("when.teleport.home_range", 10.0),
