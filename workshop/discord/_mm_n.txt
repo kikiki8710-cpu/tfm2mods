@@ -1,0 +1,11 @@
+**New mod: Mod Manager (Folders)**
+The **Mods** button on the title screen now opens a mod list with folders:
+• Create folders and folders inside folders; drag mods and folders around.
+• Turn a whole folder on or off with one click.
+• Reorder with ▲ / ▼ (or Ctrl + Up / Down).
+• Rename mods for display only (F2) - the mod files are not touched, and search finds both names.
+• Closing the window reminds you to restart if you changed which mods are on.
+Press F8 on the title screen to switch back to the game's own mod list. English and Korean follow the game language. Your folders are kept in `ModData\tfm2_mod_manager` in the game folder, so Workshop updates don't reset them. You don't need Mod List Reorder with this one.
+
+Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3853602895>
+Zip & source: <https://github.com/kikiki8710-cpu/tfm2-sub-mods/releases/tag/game-0.8.0>

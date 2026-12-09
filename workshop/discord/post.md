@@ -107,3 +107,11 @@ Both are built for 0.7.4 and follow the game language (English / Korean).
 - 방법: 수정 칸·입력 칸 모두 ctrl+a(키) 뒤 javascript 로 paste 이벤트(`_080_*.js`). 붙인 뒤 textbox innerText 로 길이·링크 수 확인하고 Enter.
 - ★12-10 유저 규칙: 공개 글에는 **모드 버전 숫자를 쓰지 않는다**(내부용 · 게임 버전만). 알림 2개를 수정해 버전 숫자와 제목의 「(stable)」을 뺐다(`_080_n1/n2.txt` = 고친 뒤 원고).
   - 수정 칸 함정: ctrl+a 직후 바로 paste 하면 선택이 안 된 채 뒤에 붙는 경우가 있음 → 편집 칸을 한 번 클릭 → ctrl+a → Delete → innerText 길이 확인(≈0) → paste → 길이·중복 확인 → Enter.
+
+## 8. 2026-12-10 Mod Manager (Folders) 추가 (유저 「크롬으로 디스코드 열어 갖고 디스코드에도 알리자 … 포스트 제목도 바꿔야 되고 모드 개수」)
+- 제목: `[0.8.0] SUB's Mods - 16 Workshop items` → `[0.8.0] SUB's Mods - 17 Workshop items` (… → 포스트 수정하기 → 제목 칸 ctrl+a → 입력 → 변경사항 저장하기 · 스레드에 「포스트 제목을 변경」 시스템 메시지가 남는다).
+- 첫 메시지 = `_mm_first.txt`(1,996자 · ⚠2000자 한도에 걸려 「Details: each Workshop page.」 삭제·AI 문구 축약·Battle Lab 설명 축약) · Screens & UI 에 Mod Manager (Folders) 를 Mod List Reorder 앞에 · 링크 17개 확인.
+  - 첫 메시지로 가기 = 주소 끝에 `/<스레드 id>` 를 한 번 더 붙여 이동(스레드 첫 메시지 id = 스레드 id) → 메시지 위 hover → 연필(툴바 오른쪽 셋째).
+- 알림 = `_mm_n.txt`(893자 · 창작마당 3853602895 + game-0.8.0 릴리스 링크) · 메시지 id 1580348679208833145.
+- 원고 생성 = `_mk_mm.py`(⚠역슬래시는 chr(92) — bash heredoc 으로 만든 첫 원고가 `ModData	…` 를 탭으로 깨뜨림, 제어문자 검사로 잡음).
+
