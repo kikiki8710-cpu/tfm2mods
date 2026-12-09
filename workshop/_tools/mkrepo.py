@@ -15,7 +15,7 @@ MODS = ['tfm2_level_cap', 'tfm2_champion_exclude', 'tfm2_comptest_unlock', 'tfm2
         'tfm2_summoner_spells', 'tfm2_custom_playoffs']
 PARTS = {'daram2_view_plus': ['training_view_plus', 'facility_view_plus', 'custom_tier_assignment', 'roster_view_plus',
                               'coaching_staff_view_plus', 'recruitment_view_plus']}
-SKIP_DIRS = {'sim', 'tools', 'art', 'art_minion', 'aseprite_resources', 'target'}
+SKIP_DIRS = {'sim', 'tools', 'art', 'art_minion', 'art_cannon', 'g074', 'aseprite_resources', 'target'}  # g074 = 0.7.4 백포트 도구 · art_cannon = 대포 그림 작업물(작업 메모에 로컬 경로 · 12-10)
 SKIP_NAMES = {'CODEX_HANDOFF.md', '.gitignore', 'pack.py'}
 SKIP_EXT = {'.py', '.ps1', '.bak', '.flag'}
 
