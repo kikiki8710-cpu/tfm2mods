@@ -164,7 +164,8 @@ def load_hints(addrmap_path):
 
     ★판정은 바꾸지 않는다 — 재검증 함수에 「어디를 보면 되나」만 붙인다(콜그래프·바이트 사영은
     지식 유효의 근거가 아니다). 같은 구 함수에 행이 여럿이면: 채택된 대응이 한 주소로만 모이면 채택,
-    채택끼리 갈리면 힌트 없음, 채택이 없고 후보가 한 주소면 후보.
+    채택끼리 갈리면 힌트 없음, 채택이 없고 후보가 한 주소면 후보. 엔진 cands 가 둘 이상인 행은 등급과
+    무관하게 후보로만 센다(바이트 동일 클론 — 아래 multi).
     """
     am = json.load(io.open(addrmap_path, encoding='utf-8'))
     acc = collections.defaultdict(set)
@@ -175,7 +176,12 @@ def load_hints(addrmap_path):
             continue
         o, n = P(oo), P(on)
         owner_conf = any(c and c[0] == 'OWNER' for c in (r.get('conflicts') or []))
-        if r['kind'] == 'FN_START' and not r.get('leaf') and r['grade'] in ('SAME', 'MOVED_BYTES_CHANGED', 'FN_EDITED'):
+        # 엔진 후보가 둘 이상 = 엔진이 골랐을 뿐 → 채택으로 올리지 않는다. 바이트 동일 클론(drop glue)에서
+        # SAME 등급이 엉뚱한 사본을 고른다(0.6.3→0.6.4 CTX_DROP 0x23fb940: SAME 0x1d34200, 정답 0x2409520).
+        multi = len(set(r.get('cands') or [])) > 1
+        if multi:
+            cand[o].add(n)
+        elif r['kind'] == 'FN_START' and not r.get('leaf') and r['grade'] in ('SAME', 'MOVED_BYTES_CHANGED', 'FN_EDITED'):
             acc[o].add(n)
         elif r['kind'] == 'MID' and not owner_conf and r['grade'] != 'MISSING':
             acc[o].add(n)
