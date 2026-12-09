@@ -34,6 +34,7 @@
 
 ## 헤드리스 업데이트 `_tools\ws_headless.py` (2026-12-08)
 - ★2026-12-10 추가: `--desc <파일>` = 설명도 같은 업데이트에서 바꾼다(SetItemDescription). 파일 = 붙일 설명 **전체**(`description.bbcode.txt` + 지금 페이지 끝의 `[Code Mod Notice]` 블록 — 페이지 설명 = 로컬 파일 + 그 블록임을 12-10 15개로 확인 · 공개 API `GetPublishedFileDetails` 로 읽음). 블록이 없거나 8000자를 넘으면 멈춘다. 코드 파일 비교도 `.dll` → `.dll·.exe·.bat`(업로더 `tfm2_code_files` 실측: VR = dll+exe+bat 2 · 전투 재생기 = exe 2) → VR·전투 재생기도 헤드리스로 올라간다.
+- ★12-10 **항목 교체**: 3846486155(옛 Transfer & Salary Fix) = 이제 **Transfer & Salary Rework**(`tfm2_salary_rework` 0.5.3 · 정상화 기능 포함). 항목 폴더 = `tfm2_salary_rework\`(`tfm2_transfer_fix\` 는 옛 기록용 · 같은 `mod.workshop_id`). 교체 = `ws_headless.py update <폴더> --retarget --title ... --preview ... --desc ...`(메타데이터 package_id·코드 파일을 패키지에 맞춰 다시 씀 · 업로더 없이).
 - 0.8.0 정식 일괄(12-10) = `_tools\ws080_batch.py`(15개 · 폴더 = `release\0.8.0\_stage080\` · 확인 = `_tmp\ws080\verify.py`). 대포 미니언 = `3851174295`(창작마당 있음).
 - 이미 올린 항목(`mod.workshop_id` 있는 업로드 폴더)의 **파일과 변경 메모만** 바꾼다. 업로더 창·화면 제어 승인 없이, 이 PC 에서 로그인해 돌고 있는 스팀 클라이언트로 올린다(게임 폴더 `steam_api64.dll` · appid 3009300).
 - **설명은 안 건드린다** → 업로더처럼 평문으로 되돌아가지 않아 BBCode 재적용이 필요 없다. 제목·태그·키-값 태그·메타데이터·미리보기·공개 범위도 그대로.

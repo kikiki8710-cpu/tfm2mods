@@ -14,6 +14,7 @@
 #       "tfm2_code_files":[<dll 들>],"tfm2_contains_code":true,"tfm2_mod_type":"code","tfm2_platforms":["Windows"]} ·
 #       키-값 태그 = tfm2_mod_type=code · tfm2_contains_code=true. 버전은 안 들어간다. 그래서 파일만 바꾸고,
 #       패키지의 dll 목록·폴더명이 지금 메타데이터와 다르면(새 dll·이름 변경) 멈춘다 — 그땐 업로더를 쓴다.
+#       --retarget [--title <제목>] [--preview <png>] = 다른 모드로 바꿔 올림(메타데이터 재작성 · 12-10).
 #       --desc <파일> 을 주면 설명도 같이 바꾼다(12-10 · 파일 = 설명 전체 · [Code Mod Notice] 블록 포함).
 #       --yes 없이 돌리면 무엇을 올릴지 보여 주기만 한다(드라이런).
 import ctypes, json, os, shutil, sys, tempfile, time
@@ -186,6 +187,13 @@ def main():
     # --desc <파일> (12-10): 설명도 같은 업데이트에서 바꾼다(SetItemDescription). 파일 = 붙일 설명 전체
     # (BBCode + 업로더가 붙인 [Code Mod Notice] 블록까지 · 상한 8000자). 없으면 설명은 그대로.
     desc = None
+    # --retarget (12-10): 항목에 다른 모드(package_id·코드 파일이 다른 패키지)를 올린다. 메타데이터를 패키지에 맞춰
+    # 다시 쓴다(키 순서·형식 = 업로더와 같게 정렬·공백 없음). --title <제목> · --preview <png> 도 함께 쓸 수 있다.
+    retarget = '--retarget' in args
+    title = args[args.index('--title') + 1] if '--title' in args else None
+    preview = os.path.abspath(args[args.index('--preview') + 1]) if '--preview' in args else None
+    if preview and (not os.path.isfile(preview) or os.path.getsize(preview) > 1000000):
+        sys.exit('미리보기 파일이 없거나 1MB 초과: %s' % preview)
     if '--desc' in args:
         desc = open(args[args.index('--desc') + 1], 'rb').read().decode('utf-8')
         if len(desc) > 8000 or '[Code Mod Notice]' not in desc:
@@ -197,6 +205,7 @@ def main():
     print('올릴 파일', len(files), files)
     print('변경 메모', note)
     print('설명', '그대로' if desc is None else '바꿈 %d자' % len(desc))
+    print('제목', '그대로' if title is None else title, '· 미리보기', '그대로' if preview is None else preview)
     st = Steam()
     try:
         before = query(st, file_id)
@@ -207,10 +216,16 @@ def main():
         # 업로더의 tfm2_code_files = .dll·.exe·.bat (12-10 실측: VR = dll+exe+bat 2개 · 전투 재생기 = exe 2개)
         dlls = sorted(rel.replace(BS, '/') for rel, _ in files if rel.lower().endswith(CODE_EXT))
         expect_id = os.path.basename(os.path.normpath(package))
-        if meta.get('package_id') != expect_id or sorted(meta.get('tfm2_code_files') or []) != dlls:
+        new_meta = None
+        if retarget:
+            new_meta = dict(meta, package_id=expect_id, tfm2_code_files=dlls)
+            new_meta = json.dumps(new_meta, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+            print('메타데이터 바꿈 →', new_meta)
+        elif meta.get('package_id') != expect_id or sorted(meta.get('tfm2_code_files') or []) != dlls:
             sys.exit('메타데이터가 패키지와 다름(package_id %r vs %r · dll %r vs %r) — 업로더로 올릴 것'
                      % (meta.get('package_id'), expect_id, meta.get('tfm2_code_files'), dlls))
-        print('메타데이터 일치(package_id·dll 목록) — 파일과 변경 메모만 바꾼다')
+        if not retarget:
+            print('메타데이터 일치(package_id·dll 목록) — 파일과 변경 메모만 바꾼다')
         if not go:
             print('드라이런 — 올리려면 --yes')
             return
@@ -220,6 +235,12 @@ def main():
             sys.exit('SetItemContent 실패')
         if desc is not None and not f('SteamAPI_ISteamUGC_SetItemDescription', b_, p_, u64, s_)(st.ugc, h, desc.encode('utf-8')):
             sys.exit('SetItemDescription 실패')
+        if title is not None and not f('SteamAPI_ISteamUGC_SetItemTitle', b_, p_, u64, s_)(st.ugc, h, title.encode('utf-8')):
+            sys.exit('SetItemTitle 실패')
+        if new_meta is not None and not f('SteamAPI_ISteamUGC_SetItemMetadata', b_, p_, u64, s_)(st.ugc, h, new_meta.encode('utf-8')):
+            sys.exit('SetItemMetadata 실패')
+        if preview is not None and not f('SteamAPI_ISteamUGC_SetItemPreview', b_, p_, u64, s_)(st.ugc, h, preview.encode('utf-8')):
+            sys.exit('SetItemPreview 실패')
         call = f('SteamAPI_ISteamUGC_SubmitItemUpdate', u64, p_, u64, s_)(st.ugc, h, note.encode('utf-8'))
         prog = f('SteamAPI_ISteamUGC_GetItemUpdateProgress', i32, p_, u64, ctypes.POINTER(u64), ctypes.POINTER(u64))
         last = [None]

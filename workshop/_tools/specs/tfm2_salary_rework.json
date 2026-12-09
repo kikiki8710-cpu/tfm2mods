@@ -1,0 +1,11 @@
+{
+  "item": "tfm2_salary_rework",
+  "title": "Transfer & Salary Rework",
+  "tagline": "Salaries and transfer values follow current ability. Includes Transfer & Salary Fix",
+  "preview": {"card": {"tiles": [
+    {"value": "Current ability", "label": "Salaries and transfer values use the market rate for what a player is worth now"},
+    {"value": "+50% cap", "label": "Growth and award bonuses are added, not multiplied (+100% for award winners)"},
+    {"value": "2.59× → ~1.25×", "label": "AI asking price floor removed, plus a 5.0× market multiplier cap"}
+  ]}},
+  "shots": []
+}

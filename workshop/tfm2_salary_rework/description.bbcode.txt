@@ -1,0 +1,55 @@
+[b]Makes salaries, transfer values and asking prices follow what a player is worth now.[/b]
+Untested rookies no longer ask more than proven champions. League-wide inflation still follows the game.
+
+[h2]This item used to be "Transfer & Salary Fix"[/h2]
+[list]
+[*]From game 0.8.0 this Workshop item carries [b]Transfer & Salary Rework[/b] (mod ID [i]tfm2_salary_rework[/i]). It includes both fixes of the old Transfer & Salary Fix (parts [3] and [4] below).
+[*]After the update, open the Mod Manager and check that [b]Transfer & Salary Rework[/b] is enabled. It is a new mod ID, so it may start disabled; enable it, confirm the Code Mod Warning and restart the game.
+[*]Settings from [i]tfm2_transfer_fix.cfg[/i] are not carried over. If you changed values there (for example [i]salary_mult_max[/i]), write them into [i]tfm2_salary_rework.cfg[/i]; the key names are the same.
+[*]The old Transfer & Salary Fix 0.2.3 for 0.8.0 stays available as a zip on GitHub (search "tfm2-sub-mods").
+[/list]
+
+[h2]What it changes (four parts, each can be turned off)[/h2]
+[olist]
+[*][b]Salary demands.[/b] Vanilla multiplies the salary curve by the market multiplier, projected future ability, teammates' pay, youth and status, so rookies end up asking several times what proven players ask. The mod uses: asked salary = market rate for the player's [b]current[/b] ability (the game's own salary curve and market multiplier) × (1 + growth bonus + award bonus).
+[list]
+[*]Growth bonus: young players who will improve get half of next year's expected rise, up to [b]+30%[/b].
+[*]Award bonus: individual awards from the last two seasons, up to [b]+80%[/b] (finals MVP +25%, MVP +20%, All-Pro 1st team +15%, playoff MVP +15% and so on; international awards ×1.5). The game does not record team titles on players, so a title counts through the awards won in it.
+[*]Bonuses are added, not multiplied, and capped at [b]+50%[/b] in total ([b]+100%[/b] for award winners).
+[*]The mod still follows the game's own effects of age, contract length and offered squad role: older players ask less, longer contracts lower the yearly ask, and the role you offer changes the ask as in vanilla. Where vanilla asks more than the market rate because of youth, the mod follows only half of that, within the bonus cap.
+[*]By default the result never goes above the vanilla ask, except for the award bonus.
+[/list]
+[*][b]Transfer value.[/b] The game values players on their projected ability up to six years ahead, so prospects cost more than better current players. The mod uses current ability plus the same capped bonuses, times the remaining-contract factor. By default it only lowers values. Selling clubs' asking prices and floors and the AI's trade and loan planning all use it.
+[*][b]Asking-price markup[/b] (from Transfer & Salary Fix). Selling AI clubs always asked at least [b]2.59×[/b] the transfer value; now the markup follows the market, starting around [b]1.25×[/b].
+[*][b]Market multiplier cap[/b] (from Transfer & Salary Fix). The yearly salary / value multiplier has no upper limit in the game; a safety cap (default [b]5.0×[/b]) cuts only runaway growth. If salaries still climb too much, lower [i]salary_mult_max[/i] (3.0, or 2.0 for a stronger effect). It applies right away, even to inflated saves.
+[/olist]
+Only values calculated from now on change. Signed contracts and completed transfers stay as they are. You can add or remove the mod at any point of a career.
+
+[h2]Settings[/h2]
+File: [b]tfm2_salary_rework.cfg[/b] in the mod folder, created on first launch. Restart the game after editing. (The comments in the file are in Korean.) Delete the file to get the defaults back.
+[table]
+[tr][th]Key[/th][th]Default[/th][th]Meaning[/th][/tr]
+[tr][td]enabled[/td][td]1[/td][td]0 = the whole mod off (vanilla).[/td][/tr]
+[tr][td]salary_enabled / fee_enabled[/td][td]1 / 1[/td][td]Parts [1] and [2].[/td][/tr]
+[tr][td]spread_floor_fix / salary_mult_clamp[/td][td]1 / 1[/td][td]Parts [3] and [4].[/td][/tr]
+[tr][td]market_scale / fee_scale[/td][td]1.0 / 1.0[/td][td]Scale all salaries / transfer values (e.g. 1.2 = 20% higher).[/td][/tr]
+[tr][td]follow_vanilla[/td][td]1[/td][td]Follow the game's age, contract-length and role effects. 0 = current-ability market rate only.[/td][/tr]
+[tr][td]salary_only_lower[/td][td]1[/td][td]Never ask more than vanilla. 0 = may also go up.[/td][/tr]
+[tr][td]perf_above_vanilla[/td][td]1[/td][td]Award bonus may go above vanilla.[/td][/tr]
+[tr][td]renew_min / poach_min[/td][td]0 / 0[/td][td]Minimum ask as a multiple of the current salary when re-signing / when signing a player from another team. 0 = none (as in vanilla).[/td][/tr]
+[tr][td]salary_mult_max[/td][td]5.0[/td][td]Market multiplier cap.[/td][/tr]
+[tr][td]dry_run[/td][td]0[/td][td]1 = calculate [1] and [2] only and write the comparison to the log, without changing the game.[/td][/tr]
+[/table]
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for Teamfight Manager 2 [b]0.8.0[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically, and the mod also checks the game code on startup and leaves anything that does not match untouched.
+[*]Do not use together with Transfer & Salary Fix. If both are on, whichever patches first wins and nothing breaks, but it is not defined whose settings apply.
+[*]The log [i]tfm2_salary_rework.txt[/i] in the mod folder shows "[selfcheck] ... PASS" lines when everything is applied (the log is in Korean).
+[*]Code mod (native DLL, Windows only). No in-game text, so it works the same in every game language.
+[/list]
+
+[h2]Notes[/h2]
+[list]
+[*]Checked on the start-of-season transfer market (new game, January) and on a save at the end of Spring. The new-year rollover has not been checked yet; if you see strange values, please share the log file.
+[/list]
