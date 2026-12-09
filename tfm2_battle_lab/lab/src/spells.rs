@@ -59,7 +59,7 @@ pub struct Eng {
     pub esc_fight_skip: u64,
     projlog: bool, proj_seen: std::collections::HashSet<u64>, // 12-02 점멸 회피 조사
     threats: Vec<Threat>,             // 12-02 점멸 회피: 상대 기술의 위험 구역(맞는 시각까지)
-    pub dodge_n: u64, pub dodge_nospot: u64, // 점멸 회피 횟수 · 피할 자리가 없어 그냥 맞은 횟수          // 12-02: 싸우러 가는 중이라 도망 점멸 안 한 횟수              // 12-02: 도망 점멸 착지가 적 포탑 사거리라 버린 횟수                 // 12-02: CC 때문에 못 쓴 판단 횟수(점검용)
+    pub dodge_n: u64, pub dodge_nospot: u64, pub notice: [u64; 6], notice_late: std::collections::HashSet<(usize, usize, usize)>, // 12-09 알아챔: [위협 수, 처음부터 보임, 투사체로 보임, 시전자 나와서 보임, 늦게 알아채 못 피함(숨음), 보였지만 너무 가까워 못 피함] // 점멸 회피 횟수 · 피할 자리가 없어 그냥 맞은 횟수          // 12-02: 싸우러 가는 중이라 도망 점멸 안 한 횟수              // 12-02: 도망 점멸 착지가 적 포탑 사거리라 버린 횟수                 // 12-02: CC 때문에 못 쓴 판단 횟수(점검용)
     commit: Vec<(usize, usize)>,      // 선수별 (잡으러 간 적, 기억 끝 틱)
     pub rchk: (u64, u64, u64, Vec<(usize, usize, i64, i64)>), // 사거리 대조 (건수, 일치, |차| 합, 예)
     pub flash_skip: u64, // 도망 점멸 조건은 됐지만 상대 사거리 밖으로 못 벗어나 아낀 횟수
@@ -90,7 +90,7 @@ impl Eng {
             ld.unknown.iter().map(|k| format!("\"{}\"", esc(k))).collect::<Vec<_>>().join(","),
             ld.used.iter().map(|(k, v)| format!("\"{}\":\"{}\"", esc(k), esc(v))).collect::<Vec<_>>().join(","));
         crate::spcfg::set(ld.cfg);
-        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 8], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], dodge_n: 0, dodge_nospot: 0, commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![] }
+        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 8], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![] }
     }
     /// 선수별 주문 배정(포지션 = player_lane: 0 탑 · 1 정글 · 2 미드 · 3 원딜 · 4 서폿)
     pub unsafe fn setup(&mut self, sm: &Sim, ps: &[u64], out: &mut String) {
@@ -234,7 +234,12 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
     if t == 10 * tps { let foe: usize = (0..n).map(|i| (0..n).filter(|&j| st[j].team != st[i].team && sm.vis(st[i].team, st[j].e)).count()).sum(); let _ = writeln!(out, "{{\"t\":\"vischeck10s\",\"enemy_visible_pairs\":{foe}}}"); }
     // 12-02 점멸 회피: 시전 개시 기록(이번 틱에 잡힌 것)
     for c in crate::probe::take_casts() {
-        if let Some(th) = threat_of(&c, st) { eng.threats.push(th); }
+        if let Some(mut th) = threat_of(&c, st) {
+            // 12-09 알아챔(사용자): 상대 팀이 시전자를 지금 보면 시전 시작 틱에 알아챈다 · 안 보이면 나중에(투사체가 숨은 곳을 벗어나거나 시전자가 나올 때)
+            eng.notice[0] += 1;
+            if crate::spcfg::c().dodge_notice_s < 0.0 || sm.vis(th.team ^ 1, st[c.i].e) { th.seen = c.t; eng.notice[1] += 1; } // 음수 = 끔(12-02 방식: 시전 순간 알고 반응 지연 없음)
+            eng.threats.push(th);
+        }
         if eng.projlog { let _ = writeln!(out, "{{\"t\":\"skillcast\",\"tick\":{t},\"t0\":{},\"i\":{},\"k\":{},\"ct\":{},\"kind\":{},\"a\":{},\"b\":{},\"fire\":{},\"shape\":{:?},\"margin\":{},\"form\":{},\"got\":{},\"cpos\":[{},{}]}}",
             c.t, c.i, c.k, c.ct, c.kind, c.a as i64, c.b as i64, c.fire, c.shape, c.margin, c.form, c.got_shape, st.get(c.i).map_or(0, |p| p.x), st.get(c.i).map_or(0, |p| p.y)); } // 조사 전용(LAB_PROJLOG — 게임 모드에선 안 씀: 1회 13MB)
     }
@@ -247,7 +252,8 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
                 let who = (0..n).find(|&k| st[k].e == *c);
                 let new = eng.proj_seen.insert(*h);
                 let extra = if new { who.map(|k| format!(",\"cd\":{:?},\"cpos\":[{},{}]", st[k].cd, st[k].x, st[k].y)).unwrap_or_default() } else { String::new() };
-                s2 += &format!("{{\"h\":{h},\"x\":{x},\"y\":{y},\"c\":{},\"tm\":{tm},\"end\":{end}{extra}}},", who.map_or(-1, |k| k as i64));
+                let cv = who.map_or(-1, |k| sm.vis(1 - st[k].team.min(1), st[k].e) as i64); // 12-09: 시전자가 상대 팀에 보이나 · 투사체 핸들 그대로 시야 함수에 넣으면?
+                s2 += &format!("{{\"h\":{h},\"x\":{x},\"y\":{y},\"c\":{},\"tm\":{tm},\"end\":{end},\"cv\":{cv},\"pv\":[{},{}]{extra}}},", who.map_or(-1, |k| k as i64), sm.vis(0, *h) as u8, sm.vis(1, *h) as u8);
             }
             s2.pop();
             let _ = writeln!(out, "{{\"t\":\"proj\",\"tick\":{t},\"p\":[{s2}],\"pl\":[{}]}}", (0..n).map(|k| format!("[{},{},{}]", st[k].x, st[k].y, st[k].alive as u8)).collect::<Vec<_>>().join(","));
@@ -261,6 +267,13 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
     }
     // 12-02 점멸 회피: 맞기 react_s 전에 위험 구역 안이면 안전한 자리로 점멸(없으면 그냥 맞음)
     eng.threats.retain(|th| t <= th.until);
+    // 12-09 숨은 시전 알아채기: 날아가는 것(속도>0)은 시전 지점에서 hidden_reveal 칸 날아간 틱(투사체 핸들은 시야 함수에 못 넣음 — 계산기 실측 12-09) · 시전자가 보이게 되면 그 틱
+    //   날아오는 게 없는 숨은 기술(즉발·지연 범위)은 맞는 순간까지 못 알아챔
+    let rv = un(cf.dodge_reveal);
+    for th in eng.threats.iter_mut().filter(|th| th.seen == usize::MAX) {
+        if th.speed > 0 && t >= th.launch + (rv / th.speed) as usize { th.seen = t; eng.notice[2] += 1; }
+        else if st.get(th.caster).map_or(false, |p| p.alive && sm.vis(th.team ^ 1, p.e)) { th.seen = t; eng.notice[3] += 1; }
+    }
     if cf.dodge_on && !eng.threats.is_empty() { for i in 0..n { dodge(eng, sm, st, i, t, out); } }
     // 정화: 매 틱 — 오래 묶이는 CC(기절·속박·도발·공포·매혹·공격/기술 봉인)가 0.4초 이상 남고, 적 챔피언이 6칸 안에 있거나 HP 50% 미만
     for i in 0..n {
@@ -449,7 +462,7 @@ unsafe fn ghost(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, tgt: usize, t: usiz
 // 근거 = 0.7.4 RE(REPORT tfm2_summoner_spells\RE\2026-12-02_점멸회피-시전개시-기술모양.md) · 계산기 실측: 투사체는 t0+fire 보다 2틱 뒤에 나타남 · 모양 속도 단위 = 좌표/틱
 /// 위험 구역: form 2 = 시전자에서 뻗는 선(시작 c · 방향 u · 길이 len · 반폭 r · launch 틱부터 speed 로 진행 · speed 0 = launch+delay 에 한꺼번에) · form 0/1 = 원(중심 c · 반경 r · hit 틱)
 #[derive(Clone, Debug)]
-struct Threat { team: u64, caster: usize, k: usize, form: u8, cx: i64, cy: i64, ux: f64, uy: f64, len: i64, r: i64, launch: usize, delay: usize, speed: i64, hit: usize, until: usize }
+struct Threat { seen: usize, team: u64, caster: usize, k: usize, form: u8, cx: i64, cy: i64, ux: f64, uy: f64, len: i64, r: i64, launch: usize, delay: usize, speed: i64, hit: usize, until: usize }
 fn threat_of(c: &crate::probe::Cast, st: &[P]) -> Option<Threat> {
     if !c.got_shape || !matches!(c.form, 0 | 1 | 2) || c.shape[2] == 0 { return None; } // 모양 없음(지정·근접 등) = 못 피함
     let p = st.get(c.i)?; let (cx, cy) = (p.x, p.y);
@@ -466,10 +479,10 @@ fn threat_of(c: &crate::probe::Cast, st: &[P]) -> Option<Threat> {
     let range = (c.range as i64).max(U);
     match c.form {
         2 => { let len = if c.kind == 1 { range } else { (dl as i64).max(range) }; let fly = if speed > 0 { (len / speed) as usize } else { 0 };
-               Some(Threat { team: p.team, caster: c.i, k: c.k, form: 2, cx, cy, ux, uy, len, r, launch, delay, speed, hit: launch + delay, until: launch + delay + fly + 2 }) }
+               Some(Threat { seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 2, cx, cy, ux, uy, len, r, launch, delay, speed, hit: launch + delay, until: launch + delay + fly + 2 }) }
         1 => { let d = (dl as i64).min(range); let (ex, ey) = (cx + (ux * d as f64) as i64, cy + (uy * d as f64) as i64); let fly = if speed > 0 { (d / speed) as usize } else { 0 };
-               let hit = launch + delay + fly; Some(Threat { team: p.team, caster: c.i, k: c.k, form: 1, cx: ex, cy: ey, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
-        _ => { let hit = launch + delay; Some(Threat { team: p.team, caster: c.i, k: c.k, form: 0, cx, cy, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
+               let hit = launch + delay + fly; Some(Threat { seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 1, cx: ex, cy: ey, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
+        _ => { let hit = launch + delay; Some(Threat { seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 0, cx, cy, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
     }
 }
 /// (x, y) 가 이 구역에 맞는 틱(안 맞으면 None)
@@ -489,7 +502,13 @@ unsafe fn dodge(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut
     let m = un(cf.dodge_margin);
     let react = tk(cf.dodge_react_s, tps).max(1);
     // 지금 자리에서 곧(react 안) 맞는 구역 — HP 조건: hp_below 미만이거나 궁(ult_always)
-    let Some(th) = eng.threats.iter().filter(|th| th.team != st[i].team).filter_map(|th| threat_hit(th, st[i].x, st[i].y, m).filter(|&h| h > t && h - t <= react).map(|h| (h, th))).filter(|(_, th)| hp < cf.dodge_hp_below || (cf.dodge_ult_always && th.k == 3)).min_by_key(|x| x.0).map(|x| x.1.clone()) else { return };
+    let cand: Vec<(usize, Threat)> = eng.threats.iter().filter(|th| th.team != st[i].team).filter_map(|th| threat_hit(th, st[i].x, st[i].y, m).filter(|&h| h > t && h - t <= react).map(|h| (h, th))).filter(|(_, th)| hp < cf.dodge_hp_below || (cf.dodge_ult_always && th.k == 3)).map(|(h, th)| (h, th.clone())).collect();
+    // 12-09 반응 시간(사용자): 알아챈 틱부터 notice_react_s 가 지나야 피한다 — 숨어서 쏜 것·너무 가까운 것은 못 피함
+    let nt = tk(cf.dodge_notice_s, tps);
+    for (h, th) in cand.iter().filter(|(h, th)| th.seen == usize::MAX || th.seen + nt >= *h) { // 맞기 전에 반응 못 함 = 못 피함(한 번만 셈)
+        let _ = h; if eng.notice_late.insert((th.launch, th.caster, i)) { eng.notice[if th.seen < th.launch { 5 } else { 4 }] += 1; }
+    }
+    let Some(th) = cand.into_iter().filter(|(_, th)| th.seen != usize::MAX && t >= th.seen + nt).min_by_key(|x| x.0).map(|x| x.1) else { return };
     // 착지 후보: 16방향 × (점멸 거리 · 그 2/3) — 버림: 벽 · 적 포탑 사거리 · 곧 맞는 다른 구역 · 닿는 적이 지금보다 많고 max_after 초과
     let scan = sq(un(cf.dodge_scan));
     let foes: Vec<usize> = (0..n).filter(|&j| st[j].team != st[i].team && st[j].alive && d2(&st[i], &st[j]) <= scan).collect();
