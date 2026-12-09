@@ -93,6 +93,7 @@ pub fn on_message(m: &Value) -> Option<Value> {
         "hello" | "refresh" => Some(data::scan_mods()),
         "set_enabled" => Some(data::set_enabled(m)),
         "save_tree" => data::save_tree(m),
+        "open_folder" => data::open_folder(m),
         "log" => {
             log(&format!("[web] {}", m["text"].as_str().unwrap_or("")));
             None

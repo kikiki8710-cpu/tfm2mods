@@ -8,6 +8,7 @@ The [b]Mods[/b] button on the title screen opens this window instead of the game
 [*][b]Reorder[/b] - [b]▲ / ▼[/b] (or Ctrl + Up / Down) moves the selected mod or folder. Ctrl / Shift + click selects several at once.
 [*][b]Your own names[/b] - [b]Rename[/b] (F2) changes the name shown for a mod in this window only. The mod's files are not touched, and [b]Reset name[/b] brings the original name back. Search finds a mod by either name.
 [*][b]Search[/b] by name, mod id, author or folder.
+[*][b]Open folder[/b] - opens the folder a mod is installed in with Explorer (from the details panel or the right-click menu). Handy for Workshop mods, whose folders are named by number.
 [*][b]Safety checks[/b] when turning mods on or off: required mods that are off or missing, mods made for another game version, the code mod warning, and mods that need the one you are turning off.
 [*][b]Restart reminder[/b] - if you changed which mods are on, closing the window reminds you that the changes apply after restarting the game.
 [*]Follows the game language (English / Korean).

@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_mod_manager"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2021"
 
 # 폴더형 모드 관리 창 (0.0.1 = S1~S3 시험판 · 0.1.0 = 폴더 기능).

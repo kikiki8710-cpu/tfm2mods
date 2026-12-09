@@ -172,6 +172,38 @@ fn mod_entry(info_path: &Path, source: &str, item: Option<&str>, c: &Ctx) -> Opt
     }))
 }
 
+/// 모드 폴더를 탐색기로 연다(12-10 유저 요청 — 창작마당 모드는 번호 폴더라 찾기 어렵다).
+/// 웹이 준 경로는 믿지 않는다: id 로 설치 목록을 다시 훑어 그 모드의 폴더를 찾고,
+/// 그 폴더가 `<게임>\mods` 나 창작마당 content 폴더 안의 실제 폴더일 때만 연다.
+pub fn open_folder(m: &Value) -> Option<Value> {
+    let id = m["id"].as_str()?;
+    let (_, c) = ctx_now();
+    let dir = installed_mods(&c)
+        .into_iter()
+        .find(|x| x["id"].as_str() == Some(id))
+        .and_then(|x| x["folder"].as_str().map(PathBuf::from));
+    let err = |d: &str| Some(json!({"kind": "error", "code": "open", "detail": d}));
+    let Some(dir) = dir else { return err(id) };
+    let roots: Vec<PathBuf> = [game_dir().map(|g| g.join("mods")), workshop_dir()]
+        .into_iter()
+        .flatten()
+        .filter_map(|r| r.canonicalize().ok())
+        .collect();
+    let Ok(real) = dir.canonicalize() else { return err(&dir.display().to_string()) };
+    if !real.is_dir() || !roots.iter().any(|r| real.starts_with(r) && real != *r) {
+        log(&format!("[open] 거부 {}", real.display()));
+        return err(&dir.display().to_string());
+    }
+    // canonicalize 는 \\?\ 접두를 붙이는데 탐색기가 그 꼴을 못 여는 경우가 있어 원래 경로로 연다
+    match std::process::Command::new("explorer.exe").arg(&dir).spawn() {
+        Ok(_) => {
+            log(&format!("[open] {}", dir.display()));
+            None
+        }
+        Err(e) => err(&e.to_string()),
+    }
+}
+
 fn installed_mods(c: &Ctx) -> Vec<Value> {
     let mut out = Vec::new();
     if let Some(dir) = game_dir().map(|g| g.join("mods")) {

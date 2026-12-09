@@ -74,6 +74,8 @@
   aside .kv { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:5px 10px; font-size:13px; margin-bottom:12px; }
   aside .kv div:nth-child(odd) { color:var(--faint); }
   aside .kv div { word-break:break-all; }
+  aside .kv .path { color:#9fb4ff; cursor:pointer; font-size:12px; }
+  aside .kv .path:hover { text-decoration:underline; }
   aside .desc { white-space:pre-wrap; word-break:break-word; line-height:1.5; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; font-size:13px; }
   aside .actions { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
   .dep { display:flex; gap:6px; align-items:center; font-size:13px; margin:3px 0; }
@@ -166,7 +168,7 @@ const I18N = {
     ver_line: (v, g) => `v${v} · 게임 ${g}`,
     empty_search: "검색 결과가 없습니다.", empty: "모드가 없습니다.",
     b_bad: "버전 안 맞음", b_bad_tip: b => `이 모드가 요구하는 게임 버전: ${b}`, b_dep: "의존 모드 없음",
-    b_pend_tip: "게임을 다시 시작하면 적용", will_on: "켜짐 예정", will_off: "꺼짐 예정", workshop: "창작마당",
+    b_pend_tip: "게임을 다시 시작하면 적용", will_on: "켜짐 예정", will_off: "꺼짐 예정", workshop: "창작마당", open_dir: "폴더 열기", open_dir_tip: "이 모드가 깔린 폴더를 탐색기로 엽니다", k_dir: "위치", err_open: "폴더를 열지 못함",
     multi_title: n => `${n}개 선택`, multi_sub: (n, on) => `모드 ${n}개 (폴더 안 포함) · 켜짐 ${on}`,
     all_on: "전부 켜기", all_off: "전부 끄기", inside_on: "안의 모드 전부 켜기",
     pick_hint: "왼쪽에서 모드나 폴더를 고르면 자세한 정보가 여기 나옵니다.",
@@ -210,7 +212,7 @@ const I18N = {
     ver_line: (v, g) => `v${v} · game ${g}`,
     empty_search: "No matches.", empty: "No mods.",
     b_bad: "Wrong version", b_bad_tip: b => `Requires game version ${b}`, b_dep: "Missing dependency",
-    b_pend_tip: "Applies after restarting the game", will_on: "On after restart", will_off: "Off after restart", workshop: "Workshop",
+    b_pend_tip: "Applies after restarting the game", will_on: "On after restart", will_off: "Off after restart", workshop: "Workshop", open_dir: "Open folder", open_dir_tip: "Open the folder this mod is installed in (Explorer)", k_dir: "Location", err_open: "Could not open the folder",
     multi_title: n => `${n} selected`, multi_sub: (n, on) => `${n} mods (including folder contents) · ${on} enabled`,
     all_on: "Enable all", all_off: "Disable all", inside_on: "Enable everything inside",
     pick_hint: "Pick a mod or folder on the left to see its details here.",
@@ -477,7 +479,7 @@ function renderDetail() {
     : `<span class="mid">${m.enabled ? t("will_on") : t("will_off")}</span> — ${t("applies_later")}`;
   const aliased = m.name !== m.orig;
   el.innerHTML = `<h2>${esc(m.name)}</h2><div class="sub">${esc(m.id)}${where.length ? " · 📁 " + esc(where.join(" › ")) : ""}</div>
-    <div class="actions"><button data-do="${m.enabled ? "off" : "on"}" class="${m.enabled ? "" : "primary"}">${m.enabled ? t("off") : t("on")}</button><button data-do="move">${t("move")}</button><button data-do="rename">${t("rename")}</button>${aliased ? `<button data-do="unalias">${t("reset_name")}</button>` : ""}</div>
+    <div class="actions"><button data-do="${m.enabled ? "off" : "on"}" class="${m.enabled ? "" : "primary"}">${m.enabled ? t("off") : t("on")}</button><button data-do="move">${t("move")}</button><button data-do="rename">${t("rename")}</button>${aliased ? `<button data-do="unalias">${t("reset_name")}</button>` : ""}<button data-do="opendir" title="${esc(t("open_dir_tip"))}">📂 ${t("open_dir")}</button></div>
     <div class="kv">${aliased ? `
       <div>${t("orig_name")}</div><div>${esc(m.orig)}</div>` : ""}
       <div>${t("k_state")}</div><div>${state}</div>
@@ -485,6 +487,7 @@ function renderDetail() {
       <div>${t("k_author")}</div><div>${esc(m.author) || "-"}</div>
       <div>${t("k_game")}</div><div>${compat}</div>
       <div>${t("k_src")}</div><div>${m.source === "workshop" ? t("workshop") + " " + esc(m.item) : t("local")}${m.code ? " · " + t("code_mod") : ""}</div>
+      <div>${t("k_dir")}</div><div class="path" title="${esc(t("open_dir_tip"))}" data-do="opendir">${esc(m.folder || "-")}</div>
     </div>
     <div class="sub" style="margin-bottom:4px">${t("needs")}</div>${deps}
     ${users.length ? `<div class="sub" style="margin:10px 0 4px">${t("needed_by")}</div>${users.map(u => `<div class="dep">• ${esc(u.name)} — ${u.enabled ? `<span class="ok">${t("st_on")}</span>` : t("st_off")}</div>`).join("")}` : ""}
@@ -750,7 +753,7 @@ function openMenu(x, y) {
   const items = [
     [t("on"), "on", selectedModIds().length], [t("off"), "off", selectedModIds().length], null,
     [t("new_folder"), "new", true], [t("sub_folder"), "sub", isF], [t("rename"), "rename", !!one], [t("move"), "move", sel.size], null,
-    [t("up"), "up", sel.size], [t("down"), "down", sel.size], null, [t("del_folder"), "del", anyF],
+    [t("up"), "up", sel.size], [t("down"), "down", sel.size], null, [t("open_dir"), "opendir", one && one.n.t === "m"], [t("del_folder"), "del", anyF],
   ];
   const m = $("menu");
   m.innerHTML = items.map(it => it ? `<div data-do="${it[1]}" class="${it[2] ? "" : "off"}">${it[0]}</div>` : "<hr>").join("");
@@ -766,6 +769,7 @@ function act(what) {
     new: () => makeFolder(false), sub: () => makeFolder(true), rename: startRename, move: moveDialog,
     up: () => moveStep(-1), down: () => moveStep(1), del: deleteFolders,
     unalias: () => { const h = focusKey && locate(focusKey); if (h && h.n.t === "m") { setAlias(h.n.id, ""); render(); } },
+    opendir: () => { const h = sel.size === 1 ? locate([...sel][0]) : (focusKey && locate(focusKey)); if (h && h.n.t === "m" && mods[h.n.id]) post({kind: "open_folder", id: h.n.id}); },
   };
   map[what] && map[what]();
 }
@@ -917,7 +921,7 @@ if (wv) wv.addEventListener("message", e => {
   const m = e.data;
   if (m.kind === "list") reconcile(m);
   else if (m.kind === "opened") { post({kind: "refresh"}); tr.focus(); }
-  else if (m.kind === "error") toast(`${t(m.code === "tree" ? "err_tree" : "err_enable")}: ${m.detail || ""}`);
+  else if (m.kind === "error") toast(`${t(m.code === "tree" ? "err_tree" : m.code === "open" ? "err_open" : "err_enable")}: ${m.detail || ""}`);
   else if (m.kind === "close_request") requestClose();
 });
 window.addEventListener("error", e => post({kind: "log", text: "JS error: " + e.message + " @" + e.lineno}));

@@ -10,7 +10,7 @@ mod title;
 mod web_panel;
 
 pub const MOD_ID: &str = "tfm2_mod_manager";
-pub const VERSION: &str = "0.1.3";
+pub const VERSION: &str = "0.1.4";
 /// 시험판이라 켜 둔다. 정식판 전 false(/deploy 디버그 OFF 목록).
 pub const LOG_ENABLED: bool = false;
 
@@ -74,7 +74,7 @@ impl StableExtension for Ext {
 }
 
 fn init(host: &StableHost) -> StableMod {
-    host.log(LogLevel::Info, "tfm2_mod_manager 0.1.3");
+    host.log(LogLevel::Info, "tfm2_mod_manager 0.1.4");
     let v = host.game_version();
     log(&format!("INIT {} (게임 {}.{}.{} host_abi={})", VERSION, v.major, v.minor, v.patch, host.abi_level()));
     data::init_snapshot((v.major as u32, v.minor as u32, v.patch as u32));
