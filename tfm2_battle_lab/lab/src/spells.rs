@@ -105,6 +105,8 @@ impl Eng {
         self.recall_ticks = crate::read_word(sm.ctx[1] + 0x1368).unwrap_or(0) as i64;
         let _ = writeln!(out, "{{\"t\":\"tphome\",\"home\":{:?},\"recall_ticks\":{}}}", self.home.iter().map(|p| [p.0, p.1]).collect::<Vec<_>>(), self.recall_ticks);
         let _ = writeln!(out, "{}", self.cfgline);
+        // 12-09 선수 능력치 = 선수 구조체(world vtable +0x180) +0xF8 부터 u64 17개(순서 = replay_patch FIELDS · 0.8.0b 계산기 스캔: 기록 선수 +0xc0 블록과 10명 모두 같음)
+        self.ath = ps.iter().map(|h| { let p = unsafe { sm.player_mut(*h) }; let mut b = [0u64; 17]; if p >= 0x10000 { for k in 0..17 { b[k] = crate::read_word(p + 0xf8 + k * 8).unwrap_or(0) as u64; } } b }).collect();
         for (i, a) in self.ath.iter().enumerate() { let _ = writeln!(out, "{{\"t\":\"ath\",\"i\":{i},\"champ\":\"{}\",\"v\":{:?}}}", self.champs.get(i).map_or("?", |s| s.as_str()), a); } // 12-09 능력치 [last_hit, skill_avoid, skill_hit, positioning, control_speed, concentration, …]
         { let own = ps.iter().filter(|h| sm.vis(sm.team_of(**h), sm.ent(**h))).count(); let foe: usize = ps.iter().map(|h| ps.iter().filter(|g| sm.team_of(**g) != sm.team_of(*h) && sm.vis(sm.team_of(*h), sm.ent(**g))).count()).sum(); let _ = writeln!(out, "{{\"t\":\"vischeck\",\"own_visible\":{own},\"of\":{},\"enemy_visible_pairs\":{foe}}}", ps.len()); } // 12-02: 자기 팀은 늘 보여야 함(is_visible id 규약 점검)
         for (i, h) in ps.iter().enumerate() {
@@ -851,7 +853,7 @@ pub fn obj_ep_sum(eng: &Eng) -> [u64; 6] {
 }
 /// 12-09(유저 「능력치 따라 0.15~0.3 · 집중력도 약간 · 랜덤으로 살짝 흔들림」) 상대 시전을 알아챈 뒤 반응할 때까지 틱.
 ///   = 느림 − (느림 − 빠름) × 회피/100  − 집중력 몫 × (집중력 − 50)/50  + 흔들림 × [−1, 1]  → [최소, 최대]
-///   능력치 = 기록 선수 수치 블록(eng.ath · [1] skill_avoid · [5] concentration · 0~100 · replay_patch FIELDS 순서).
+///   능력치 = 선수 구조체 +0xF8 u64 17개(eng.ath · [1] skill_avoid · [5] concentration · 0~100 · replay_patch FIELDS 순서).
 ///   흔들림 = (시전 틱 · 시전자 · 나) 고정 해시 — 같은 경기는 늘 같은 값(재현) · 게임 난수는 안 건드림.
 ///   끔(react_by_stat.on false) 또는 능력치 못 읽음 = 예전처럼 notice_react_s 한 값. notice_react_s 음수 = 반응 지연 없음(12-02 방식) 그대로.
 fn nt_of(eng: &Eng, i: usize, th: &Threat) -> usize {
