@@ -4,7 +4,7 @@ use std::sync::{OnceLock, atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering:
 #[derive(Clone, Copy, Debug)]
 pub enum Src {
     None, Const(u64), Reg(u8), Stack(i32), Mem(u8,i32), StackMem(i32,i32), Mem2(u8,i32,i32),
-    Caller(i32,&'static [Caller]), CachePlayer { operation:u8, entity:u8, team_stack:i32 },
+    Caller(i32,&'static [Caller]), CachePlayer { operation:u8, entity:&'static Src, team_stack:i32 },
     CacheSlot { cache:&'static Src, team:&'static Src, pos:&'static Src, entity:&'static Src },
 }
 #[derive(Clone, Copy, Debug)]
@@ -23,8 +23,13 @@ pub(crate) const CAP:usize=256;
 // 0.7.2 에서 둘 다 -0x28 이동(0.7.1 이하 0x238·0x288). 엔티티 쪽 +0x5b8 은 그대로.
 // 0.8.0b: 캐시 칸 0x210/0x260 그대로(헬퍼 0xe83c00→0xf482d0) · 엔티티 id 칸만 +0x5b8→+0x640(이 모드는 안 읽음).
 // 0.8.0b: Player 판단 필드 Δ+0x60 — athlete 0x810→0x870 · team 0x820→0x880 · position 0x8b0→0x910(GamePlayer Debug 대조 · 0.8.0b 창판정 G1).
-pub(crate) const CACHE_CHAMP:i32=0x210;
-pub(crate) const CACHE_PLAYER:i32=0x260;
+// 0.8.0: 캐시 칸 Δ+0xC8 — 0x210→0x2d8 · 0x260→0x328(헬퍼 0xf482d0→0xf59240 · id 배열 +0x378 신설) · Player 필드 Δ+0xC0(0.8.0 창판정 G1 global_fix).
+pub(crate) const CACHE_CHAMP:i32=0x2d8;
+pub(crate) const CACHE_PLAYER:i32=0x328;
+// Player 판단 필드(athlete id · team · position). 0.8.0b 0x870/0x880/0x910 → 0.8.0 0x930/0x940/0x9d0(GamePlayer Debug 구 0x194a810 ↔ 신 0x216fe40).
+pub(crate) const P_ATHLETE:usize=0x930;
+pub(crate) const P_TEAM:usize=0x940;
+pub(crate) const P_POS:usize=0x9d0;
 static ENABLED:[AtomicBool;tactics::N]=[const{AtomicBool::new(false)};tactics::N];
 static ORIGINAL:[AtomicUsize;CAP]=[const{AtomicUsize::new(0)};CAP];
 static DYNAMIC:[AtomicUsize;CAP]=[const{AtomicUsize::new(0)};CAP];
@@ -75,14 +80,15 @@ impl Frame {
                     if other!=pos && at(cache,CACHE_CHAMP+(team*0x28+other*8) as i32)?==champion{return None;}
                 }
                 let player=at(cache,CACHE_PLAYER+slot)?;
-                if at(player,0x880)?!=team || platform::fast_read_u32(player.wrapping_add(0x910) as usize)? as u64!=pos{return None;}
+                if at(player,P_TEAM as i32)?!=team || platform::fast_read_u32(player.wrapping_add(P_POS as u64) as usize)? as u64!=pos{return None;}
                 if at(cache,CACHE_CHAMP+slot)?!=champion || at(cache,CACHE_PLAYER+slot)?!=player{return None;}
                 if self.scalar(*cache_src)!=Some(cache) || self.scalar(*team_src)!=Some(team) || self.scalar(*pos_src)!=Some(pos){return None;}
                 Some(player)
             }
             Src::CachePlayer{operation,entity,team_stack}=>{
                 let cache=at(self.reg(operation)?,0)?;
-                let entity=self.reg(entity)?;
+                // 0.8.0: #23 hazard_avoid_padding 의 엔티티가 레지스터 → 스택(stack:0x180)으로 옮겨 Src 로 받는다(0.8.0 창판정 G3).
+                let entity=self.scalar(*entity)?;
                 let team=at(self.reg(4)?,team_stack)?;
                 if team>1 || entity<0x10000 {return None;}
                 // cache champion[2][5] / Player[2][5] (CACHE_CHAMP·CACHE_PLAYER).
@@ -95,7 +101,7 @@ impl Frame {
                     found=Some((at(cache,CACHE_PLAYER+slot as i32)?,pos,slot));
                 }
                 let (player,pos,slot)=found?;
-                if at(player,0x880)?!=team || platform::fast_read_u32(player.wrapping_add(0x910) as usize)? as u64!=pos {return None;}
+                if at(player,P_TEAM as i32)?!=team || platform::fast_read_u32(player.wrapping_add(P_POS as u64) as usize)? as u64!=pos {return None;}
                 // 캐시 재사용/불완전한 snapshot은 원래 판단으로 돌린다.
                 if at(cache,CACHE_CHAMP+slot as i32)?!=entity || at(cache,CACHE_PLAYER+slot as i32)?!=player {return None;}
                 Some(player)
@@ -117,9 +123,9 @@ unsafe extern "C" fn dispatch(index:usize,frame:*mut Frame)->usize {
         HITS[index].fetch_add(1,Relaxed);
         let f=&mut *frame;
         let player=match f.src(p.src){Some(v)=>v as usize,None=>{BAD_SUBJECT[index].fetch_add(1,Relaxed);return None;}};
-        let athlete=platform::fast_read_u64(player.wrapping_add(0x870))?;
-        let team=platform::fast_read_u64(player.wrapping_add(0x880))?;
-        let pos=platform::fast_read_u32(player.wrapping_add(0x910))? as usize;
+        let athlete=platform::fast_read_u64(player.wrapping_add(P_ATHLETE))?;
+        let team=platform::fast_read_u64(player.wrapping_add(P_TEAM))?;
+        let pos=platform::fast_read_u32(player.wrapping_add(P_POS))? as usize;
         if team>1 || pos>4 { BAD_SUBJECT[index].fetch_add(1,Relaxed); return None; }
         if !matches!(p.team_chk,Src::None) && f.src(p.team_chk)!=Some(team) {
             BAD_SUBJECT[index].fetch_add(1,Relaxed); return None;
@@ -127,8 +133,10 @@ unsafe extern "C" fn dispatch(index:usize,frame:*mut Frame)->usize {
         if let Ok(k)=SAMPLE_AT.fetch_update(Relaxed,Relaxed,|v|if v<SAMPLES.len(){Some(v+1)}else{None}) {
             let s=&SAMPLES[k]; s.team.store(team,Relaxed);s.pos.store(pos as u64,Relaxed);s.site.store(index,Relaxed);s.athlete.store(athlete,Release);
         }
-        if !tactics::is_my_athlete(athlete) {return None;}
-        MINE[index].fetch_add(1,Relaxed);
+        // 기본 = 내 팀 선수만. 설정 파일에서 그 전술의 「모든 팀」을 켜면 다른 팀 선수도 적용(MINE 은 내 팀 선수만 센다).
+        let mine=tactics::is_my_athlete(athlete);
+        if !mine && !tactics::all_teams(p.tactic) {return None;}
+        if mine {MINE[index].fetch_add(1,Relaxed);}
         if !ENABLED[p.tactic].load(Acquire) {return None;}
         let revision=tactics::config_revision()?;
         let value=tactics::value_for(p.tactic,athlete,pos)?;
@@ -263,7 +271,8 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
         //  + 0.7.1: candidate_move_budget 사전 거르기 창 0xf89cc2 = 208
         //  + 0.7.2: 라인 수비 사전 판정 사본 2(combat_retreat_hp 0x11519b7 · self_risk_ignore_hp 0x1147abd) = 210
         //  + 0.7.2 신설 전술 E001~E004(2+2+11+2) = 227 · 전술 100 → 104
-        assert_eq!(tactics::N,106);assert_eq!(sites::PATCHES.len(),242); // 0.8.0b: 227 - 1(합쳐진 창) + 10(인라인 사본) + 신설 E005 3창 · E006 3창
+        assert_eq!(tactics::N,106);assert_eq!(sites::PATCHES.len(),231); // 0.8.0b: 227 - 1(합쳐진 창) + 10(인라인 사본) + 신설 E005 3창 · E006 3창 = 242
+        // 0.8.0: 242 - 17(합쳐지거나 사라진 사본) - 1(#94 enemy_base_allies_radius 비활성) + 7(인라인 사본 6 · #97 재설계 W2) = 231
         let mut counts=[0usize;tactics::N];
         for p in sites::PATCHES{
             counts[p.tactic]+=1;assert!(!matches!(p.src,Src::None));
@@ -272,13 +281,13 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
         }
         // 0.7.0 비활성(D) = lane_opportunity_enemy_limit(extra_n011) 하나뿐. 그 외 전술은 전부 창이 있어야 한다.
         let unsupported:Vec<&str>=sites::UNSUPPORTED.iter().map(|(id,_)|*id).collect();
-        assert_eq!(unsupported,["extra_n011"]);
+        assert_eq!(unsupported,["extra_n007","extra_n011"]); // 0.8.0: + extra_n007(#94 · game_finish.rs 소멸)
         for (t,n) in counts.iter().enumerate(){assert_eq!(*n==0,unsupported.contains(&tactics::TACTICS[t].knob),"{}",tactics::TACTICS[t].id);}
         tactics::clear_levels();tactics::set_my_athletes(&[101]);tactics::set_armed(true);
         for t in 0..tactics::N{for pos in 0..5{assert_eq!(tactics::value_for(t,101,pos),None);}}
         tactics::set_armed(false);
     }
-    #[repr(C)] struct WideFixture {frame:Frame,stack:[u64;96]}
+    #[repr(C)] struct WideFixture {frame:Frame,stack:[u64;0x600]} // 0.8.0: 사례 Src 에 stack:0x2670 류 큰 변위가 있어 키움(0.8.0b 96)
     fn put_reg(f:&mut Frame,r:u8,v:u64){f.regs[14-ORDER.iter().position(|x|*x==r).unwrap()]=v;}
     fn seed_scalar(s:Src,v:u64,f:&mut WideFixture,parent:&mut [u64],context:&mut [u64],team_mem:&mut [u64]){
         match s {
@@ -296,14 +305,14 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
         } else {out.push((path,s));}
     }
     #[test] fn tactical_roam_self_hp_window_adds_check_only_when_applied(){
-        // 0.7.0 범위 확장: 전술 로밍 경로(0.8.0b 0xfb3d45 `test r14,r14 ; je 0xfb2c9a` · 0.7.4 0xe4b92f · 0.7.3 0xe4fcff · 0.7.2 0xe4300f · 0.7.1 0xe40164) `test rsi,rsi ; je 0xe4af92` 에 자기 HP 검사를 더하는 창.
+        // 0.7.0 범위 확장: 전술 로밍 경로(0.8.0 0xf9920e `test r14,r14 ; je 0xf98906` · 0.8.0b 0xfb3d45 `test r14,r14 ; je 0xfb2c9a` · 0.7.4 0xe4b92f · 0.7.3 0xe4fcff · 0.7.2 0xe4300f · 0.7.1 0xe40164) `test rsi,rsi ; je 0xe4af92` 에 자기 HP 검사를 더하는 창.
         // 창 이름은 버전마다 RVA 가 바뀌므로 전술 + 창 첫 명령(test rsi,rsi)으로 찾는다(0.7.3 회차에 이름 고정이 깨졌다).
         platform::init_safe_reader().unwrap();
         let (i,p)=sites::PATCHES.iter().enumerate().find(|(_,p)|tactics::TACTICS[p.tactic].id=="liner_roam_self_hp"&&p.win.starts_with(&[0x4d,0x85,0xf6])).unwrap();
         assert_eq!(tactics::TACTICS[p.tactic].id,"liner_roam_self_hp");
-        assert_eq!(p.win,&[0x4d,0x85,0xf6,0x0f,0x84,0x4c,0xef,0xff,0xff]);assert_eq!(p.first_len,3);
+        assert_eq!(p.win,&[0x4d,0x85,0xf6,0x0f,0x84,0xef,0xf6,0xff,0xff]); // 0.8.0 0xf9920eassert_eq!(p.first_len,3);
         assert_eq!(p.dynamic,&[0x41,0x53,0x4c,0x8b,0x5c,0x24,0xf8,0x4d,0x85,0xdb,0x41,0x5b]);
-        assert_eq!(p.branches.len(),1);assert_eq!((p.branches[0].off,p.branches[0].cc,p.branches[0].target_rva),(3,Some(4),0xfb2c9a));
+        assert_eq!(p.branches.len(),1);assert_eq!((p.branches[0].off,p.branches[0].cc,p.branches[0].target_rva),(3,Some(4),0xf98906));
         // 원본 경로(기본값) = 창 그대로 재배치 — 앞 3바이트가 원래 test rsi,rsi.
         assert_eq!(&relocated(p,0x140000000,false).unwrap()[..3],&[0x4d,0x85,0xf6]);
         let mut entity=vec![0u64;0x700/8];let e=entity.as_ptr() as u64;
@@ -321,7 +330,7 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
     #[test] fn cache_slot_checks_candidate_identity_and_rejects_ambiguous_sources(){
         platform::init_safe_reader().unwrap();
         let mut f:WideFixture=unsafe{std::mem::zeroed()};
-        let mut cache=vec![0u64;0x300/8];let mut player=vec![0u64;0x980/8];
+        let mut cache=vec![0u64;0x400/8];let mut player=vec![0u64;0xa00/8];
         let mut parent=vec![0u64;0x3000/8];let mut context=[0u64;4];let mut team_mem=[0u64;2];
         let source=Src::CacheSlot{cache:&Src::Mem(10,8),team:&Src::Mem2(10,0x10,0),pos:&Src::Reg(14),entity:&Src::Reg(13)};
         let Src::CacheSlot{cache:cs,team:ts,pos:ps,entity:es}=source else{unreachable!()};
@@ -329,12 +338,12 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
         for team in 0..2u64 {for pos in 0..5u64 {
             cache.fill(0);let slot=(team*0x28+pos*8) as usize;
             cache[(CACHE_CHAMP as usize+slot)/8]=entity;cache[(CACHE_PLAYER as usize+slot)/8]=ptr;
-            player[0x870/8]=0;player[0x880/8]=team;player[0x910/8]=pos;
+            player[P_ATHLETE/8]=0;player[P_TEAM/8]=team;player[P_POS/8]=pos;
             for (s,v) in [(*cs,cache.as_ptr() as u64),(*ts,team),(*ps,pos),(*es,entity)]{seed_scalar(s,v,&mut f,&mut parent,&mut context,&mut team_mem);}
             assert_eq!(f.frame.src(source),Some(ptr));
             put_reg(&mut f.frame,13,entity+1);assert_eq!(f.frame.src(source),None);put_reg(&mut f.frame,13,entity);
-            player[0x880/8]=team^1;assert_eq!(f.frame.src(source),None);player[0x880/8]=team;
-            player[0x910/8]=(pos+1)%5;assert_eq!(f.frame.src(source),None);player[0x910/8]=pos;
+            player[P_TEAM/8]=team^1;assert_eq!(f.frame.src(source),None);player[P_TEAM/8]=team;
+            player[P_POS/8]=(pos+1)%5;assert_eq!(f.frame.src(source),None);player[P_POS/8]=pos;
             let duplicate=(team*0x28+(pos+1)%5*8) as usize;
             cache[(CACHE_CHAMP as usize+duplicate)/8]=entity;assert_eq!(f.frame.src(source),None);cache[(CACHE_CHAMP as usize+duplicate)/8]=0;
             cache[(CACHE_PLAYER as usize+slot)/8]=1;assert_eq!(f.frame.src(source),None);cache[(CACHE_PLAYER as usize+slot)/8]=ptr;
@@ -349,7 +358,7 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
         let mut f:WideFixture=unsafe{std::mem::zeroed()};
         // 0.7.1: jungle_stop 사례가 mem:rbp:0x37e0·0x2ee0 이라 context 도 프레임 크기로(0.7.0 은 stackmem:0x150:0x3490).
         let mut parent=vec![0u64;0x4000/8];let mut context=vec![0u64;0x4000/8];let mut team_mem=[0u64;2];
-        let mut cache=vec![0u64;0x300/8];let mut player=vec![0u64;0x980/8];
+        let mut cache=vec![0u64;0x400/8];let mut player=vec![0u64;0xa00/8];
         let ptr=player.as_ptr() as u64;let entity=0x12345678;let athlete=0x123456789abu64;
         let base=platform::module_base().unwrap();let mut seen=std::collections::HashSet::new();
         tactics::clear_levels();tactics::reset_values();tactics::set_my_athletes(&[athlete]);tactics::set_armed(true);
@@ -361,7 +370,7 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
                 f.frame=unsafe{std::mem::zeroed()};f.stack.fill(0);parent.fill(0);context.fill(0);cache.fill(0);
                 // helper의 현재 RBP는 이미 덮였어도 저장 RBP만으로 복구해야 한다.
                 put_reg(&mut f.frame,5,1);put_reg(&mut f.frame,9,0xdeadbeef);
-                player[0x870/8]=athlete;player[0x880/8]=team;player[0x910/8]=pos;
+                player[P_ATHLETE/8]=athlete;player[P_TEAM/8]=team;player[P_POS/8]=pos;
                 let slot=(team*0x28+pos*8) as usize;cache[(CACHE_CHAMP as usize+slot)/8]=entity;cache[(CACHE_PLAYER as usize+slot)/8]=ptr;
                 for &(off,ret) in &guards {f.stack[off as usize/8]=(base+ret) as u64;}
                 if let Src::CacheSlot{cache:cs,team:ts,pos:ps,entity:es}=source {
@@ -373,7 +382,7 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
                 tactics::set_level(p.tactic,pos as usize,tactics::LV_LOW);
                 assert_eq!(unsafe{dispatch(i,&mut f.frame)},0x20000,"{} team={team} pos={pos}",p.name);
                 assert_eq!(f.frame.value,transform(&p.fields[0],tactics::value_of(p.tactic,1),&f.frame).unwrap());
-                player[0x870/8]=athlete+1;assert_eq!(unsafe{dispatch(i,&mut f.frame)},0x10000);player[0x870/8]=athlete;
+                player[P_ATHLETE/8]=athlete+1;assert_eq!(unsafe{dispatch(i,&mut f.frame)},0x10000);player[P_ATHLETE/8]=athlete;
                 tactics::set_armed(false);assert_eq!(unsafe{dispatch(i,&mut f.frame)},0x10000);tactics::set_armed(true);
                 tactics::clear_levels();assert_eq!(unsafe{dispatch(i,&mut f.frame)},0x10000);tactics::set_level(p.tactic,pos as usize,1);
                 for &(off,ret) in &guards {
@@ -411,7 +420,7 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
         platform::init_safe_reader().unwrap();
         #[repr(C)] struct Fixture { frame:Frame, stack:[u64;32] }
         let mut f:Fixture=unsafe{std::mem::zeroed()};
-        let mut cache=vec![0u64;0x300/8]; let mut player=vec![0u64;0x980/8];
+        let mut cache=vec![0u64;0x400/8]; let mut player=vec![0u64;0xa00/8];
         let operation=[cache.as_ptr() as u64];
         let entity=0x12345678u64;
         f.frame.regs[14-ORDER.iter().position(|r|*r==6).unwrap()]=operation.as_ptr() as u64;
@@ -419,27 +428,27 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
         f.stack[0xe0/8]=1;
         let slot=0x28+3*8;
         cache[(CACHE_CHAMP as usize+slot)/8]=entity; cache[(CACHE_PLAYER as usize+slot)/8]=player.as_ptr() as u64;
-        player[0x870/8]=0; player[0x880/8]=1; player[0x910/8]=3;
-        let source=Src::CachePlayer{operation:6,entity:12,team_stack:0xe0};
+        player[P_ATHLETE/8]=0; player[P_TEAM/8]=1; player[P_POS/8]=3;
+        let source=Src::CachePlayer{operation:6,entity:&Src::Reg(12),team_stack:0xe0};
         for team in 0..2usize {for pos in 0..5usize {
             cache.fill(0); let s=team*0x28+pos*8;
-            f.stack[0xe0/8]=team as u64; player[0x880/8]=team as u64; player[0x910/8]=pos as u64;
+            f.stack[0xe0/8]=team as u64; player[P_TEAM/8]=team as u64; player[P_POS/8]=pos as u64;
             cache[(CACHE_CHAMP as usize+s)/8]=entity;cache[(CACHE_PLAYER as usize+s)/8]=player.as_ptr() as u64;
             assert_eq!(f.frame.src(source),Some(player.as_ptr() as u64));
         }}
-        cache.fill(0); f.stack[0xe0/8]=1;player[0x880/8]=1;player[0x910/8]=3;
+        cache.fill(0); f.stack[0xe0/8]=1;player[P_TEAM/8]=1;player[P_POS/8]=3;
         cache[(CACHE_CHAMP as usize+slot)/8]=entity;cache[(CACHE_PLAYER as usize+slot)/8]=player.as_ptr() as u64;
         assert_eq!(f.frame.src(source),Some(player.as_ptr() as u64));
         cache[(CACHE_CHAMP as usize+0x28)/8]=entity;assert_eq!(f.frame.src(source),None);
         cache[(CACHE_CHAMP as usize+0x28)/8]=0;
-        player[0x880/8]=0; assert_eq!(f.frame.src(source),None);
-        player[0x880/8]=1; player[0x910/8]=2; assert_eq!(f.frame.src(source),None);
-        player[0x910/8]=3; f.stack[0xe0/8]=0; assert_eq!(f.frame.src(source),None);
+        player[P_TEAM/8]=0; assert_eq!(f.frame.src(source),None);
+        player[P_TEAM/8]=1; player[P_POS/8]=2; assert_eq!(f.frame.src(source),None);
+        player[P_POS/8]=3; f.stack[0xe0/8]=0; assert_eq!(f.frame.src(source),None);
         f.stack[0xe0/8]=2; assert_eq!(f.frame.src(source),None);
         f.stack[0xe0/8]=1; cache[(CACHE_CHAMP as usize+slot)/8]=entity+1; assert_eq!(f.frame.src(source),None);
         cache[(CACHE_CHAMP as usize+slot)/8]=entity; cache[(CACHE_PLAYER as usize+slot)/8]=1; assert_eq!(f.frame.src(source),None);
         // 같은 side의 다른 경기 캐시를 가로질러 검색하지 않는다.
-        let empty_cache=vec![0u64;0x300/8]; let other_operation=[empty_cache.as_ptr() as u64];
+        let empty_cache=vec![0u64;0x400/8]; let other_operation=[empty_cache.as_ptr() as u64];
         f.frame.regs[14-ORDER.iter().position(|r|*r==6).unwrap()]=other_operation.as_ptr() as u64;
         assert_eq!(f.frame.src(source),None);
     }
@@ -467,35 +476,41 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
     #[test] fn dispatch_team_position_and_live_value(){
         platform::init_safe_reader().unwrap();
         let athlete=0x123456789abu64;
-        let mut player=vec![0u64;0x980/8];
-        player[0x870/8]=athlete;player[0x880/8]=1;player[0x910/8]=2;
+        let mut player=vec![0u64;0xa00/8];
+        player[P_ATHLETE/8]=athlete;player[P_TEAM/8]=1;player[P_POS/8]=2;
         let mut frame:Frame=unsafe{std::mem::zeroed()};
-        let Src::Reg(subject)=sites::PATCHES[0].src else {panic!("0번 창 주체가 레지스터가 아님")};
-        frame.regs[14-ORDER.iter().position(|r|*r==subject).unwrap()]=player.as_ptr() as u64;
+        // 0.8.0: 0번 창(combat_retreat_hp) 주체 = mem:rbp:0x118(0.8.0b 까지 레지스터).
+        let mut context=vec![0u64;0x400/8];
+        match sites::PATCHES[0].src {
+            Src::Reg(r)=>put_reg(&mut frame,r,player.as_ptr() as u64),
+            Src::Mem(r,off)=>{context[off as usize/8]=player.as_ptr() as u64;put_reg(&mut frame,r,context.as_ptr() as u64);}
+            s=>panic!("0번 창 주체 형식 미지원: {s:?}"),
+        }
+        assert!(matches!(sites::PATCHES[0].team_chk,Src::None));
         ORIGINAL[0].store(0x10000,Release);DYNAMIC[0].store(0x20000,Release);ENABLED[0].store(true,Release);
         tactics::clear_levels();tactics::reset_values();tactics::set_my_athletes(&[athlete]);tactics::set_armed(true);
         tactics::set_level(0,2,tactics::LV_HIGH);
         assert_eq!(unsafe{dispatch(0,&mut frame)},0x20000);assert_eq!(frame.value,50);
         assert!(tactics::set_value(0,tactics::LV_HIGH,60));
         assert_eq!(unsafe{dispatch(0,&mut frame)},0x20000);assert_eq!(frame.value,60);
-        player[0x870/8]=athlete+1;assert_eq!(unsafe{dispatch(0,&mut frame)},0x10000);
-        player[0x870/8]=athlete;player[0x910/8]=1;assert_eq!(unsafe{dispatch(0,&mut frame)},0x10000);
-        player[0x910/8]=2;ENABLED[0].store(false,Release);assert_eq!(unsafe{dispatch(0,&mut frame)},0x10000);
+        player[P_ATHLETE/8]=athlete+1;assert_eq!(unsafe{dispatch(0,&mut frame)},0x10000);
+        player[P_ATHLETE/8]=athlete;player[P_POS/8]=1;assert_eq!(unsafe{dispatch(0,&mut frame)},0x10000);
+        player[P_POS/8]=2;ENABLED[0].store(false,Release);assert_eq!(unsafe{dispatch(0,&mut frame)},0x10000);
         tactics::set_armed(false);tactics::clear_levels();tactics::reset_values();tactics::set_my_athletes(&[]);
     }
     #[test] fn restored_sites_dispatch_only_the_recovered_own_player() {
         platform::init_safe_reader().unwrap();
         #[repr(C)] struct Fixture { frame:Frame, stack:[u64;64] } // 0.7.2 base_defense Caller 반환 0x178
         let mut f:Fixture=unsafe{std::mem::zeroed()};
-        let mut player=vec![0u64;0x980/8]; let ptr=player.as_ptr() as u64;
+        let mut player=vec![0u64;0xa00/8]; let ptr=player.as_ptr() as u64;
         let mut parent=vec![0u64;0x4000/8]; // 사례별 StackMem 두 번째 변위에 Player 를 둔다(0.7.2 handler 0x2fa0 · 0.7.1 base_defense 0x680·handler 0x2ee0).
-        let mut cache=vec![0u64;0x300/8]; let operation=[cache.as_ptr() as u64];
+        let mut cache=vec![0u64;0x400/8]; let operation=[cache.as_ptr() as u64];
         let athlete=0x123456789abu64; let base=platform::module_base().unwrap();
         tactics::clear_levels();tactics::reset_values();tactics::set_my_athletes(&[athlete]);tactics::set_armed(true);
         for (i,p) in sites::PATCHES.iter().enumerate().filter(|(_,p)|p.tactic==23||p.tactic==27) {
             ORIGINAL[i].store(0x10000,Release);DYNAMIC[i].store(0x20000,Release);ENABLED[p.tactic].store(true,Release);
             for team in 0..2u64 {for pos in 0..5usize {
-                player[0x870/8]=athlete;player[0x880/8]=team;player[0x910/8]=pos as u64;
+                player[P_ATHLETE/8]=athlete;player[P_TEAM/8]=team;player[P_POS/8]=pos as u64;
                 f.frame.regs[14-ORDER.iter().position(|r|*r==1).unwrap()]=team;
                 tactics::set_level(p.tactic,if p.tactic==27{5}else{pos},tactics::LV_LOW);
                 let cases=match p.src {Src::Caller(_,cases)=>cases,_=>&[]};
@@ -510,17 +525,19 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
                             _=>panic!("unexpected caller source"),
                         }
                     } else {
-                        f.stack[0xe0/8]=team;
-                        f.frame.regs[14-ORDER.iter().position(|r|*r==6).unwrap()]=operation.as_ptr() as u64;
-                        f.frame.regs[14-ORDER.iter().position(|r|*r==12).unwrap()]=0x12345678;
+                        // 0.8.0: #23 CachePlayer = operation rdi · entity [rsp+0x180](0.8.0b rsi · r12)
+                        let Src::CachePlayer{operation:op,entity:es,team_stack:ts}=p.src else {panic!("unexpected source {:?}",p.src)};
+                        f.stack[ts as usize/8]=team;
+                        put_reg(&mut f.frame,op,operation.as_ptr() as u64);
+                        match *es {Src::Reg(r)=>put_reg(&mut f.frame,r,0x12345678),Src::Stack(d)=>f.stack[d as usize/8]=0x12345678,s=>panic!("entity {s:?}")}
                         cache.fill(0);let slot=team as usize*0x28+pos*8;
                         cache[(CACHE_CHAMP as usize+slot)/8]=0x12345678;cache[(CACHE_PLAYER as usize+slot)/8]=ptr;
                     }
                     assert_eq!(unsafe{dispatch(i,&mut f.frame)},0x20000,"{} team={team} pos={pos} caller={case}",p.name);
                     assert_eq!(f.frame.value,transform(&p.fields[0],tactics::value_of(p.tactic,1),&f.frame).unwrap());
-                    player[0x870/8]=athlete+1;
+                    player[P_ATHLETE/8]=athlete+1;
                     assert_eq!(unsafe{dispatch(i,&mut f.frame)},0x10000); // 같은 team/pos라도 상대 선수면 원본.
-                    player[0x870/8]=athlete;
+                    player[P_ATHLETE/8]=athlete;
                     tactics::set_armed(false);assert_eq!(unsafe{dispatch(i,&mut f.frame)},0x10000);tactics::set_armed(true);
                 }
                 if let Src::Caller(off,_) = p.src {
@@ -536,25 +553,27 @@ pub(crate) fn replay_ab_snapshot()->serde_json::Value {
         // 게임 프로세스/코드를 건드리지 않는다. 테스트 소유 RX 함수에 실제 설치기를 실행.
         platform::init_safe_reader().unwrap();
         let i=sites::PATCHES.iter().position(|p|p.name.starts_with("crowd_retreat_weight_plus2_300@")).unwrap();
-        let p=&sites::PATCHES[i];assert!(p.branches.is_empty());assert!(matches!(p.src,Src::Reg(13)));
+        let p=&sites::PATCHES[i];assert!(p.branches.is_empty());assert!(matches!(p.src,Src::Mem(5,0x118)));assert!(matches!(p.team_chk,Src::None)); // 0.8.0 주체 [rbp+0x118](0.8.0b r13)
         let mut body=p.win.to_vec();body.extend_from_slice(&[0x48,0x89,0xc8,0xc3]); // return rcx
         let target=platform::allocate_code(&body).unwrap();
-        // Windows ABI wrapper: 인수2의 Player를 r13에 놓고 실제 stub을 호출(0.7.2 주체 r13 · 0.7.1 rdi).
-        let wrapper=platform::allocate_code(&[0x41,0x55,0x49,0x89,0xd5,0x48,0x83,0xec,0x20,0x48,0x89,0xc8,0xff,0xd0,0x48,0x83,0xc4,0x20,0x41,0x5d,0xc3]).unwrap();
+        // Windows ABI wrapper: 인수2(context)를 rbp 에 놓고 실제 stub을 호출 — 주체 = [rbp+0x118](0.8.0 · 0.7.2~0.8.0b r13 · 0.7.1 rdi).
+        // push rbp; mov rbp,rdx; sub rsp,0x20; mov rax,rcx; call rax; add rsp,0x20; pop rbp; ret
+        let wrapper=platform::allocate_code(&[0x55,0x48,0x89,0xd5,0x48,0x83,0xec,0x20,0x48,0x89,0xc8,0xff,0xd0,0x48,0x83,0xc4,0x20,0x5d,0xc3]).unwrap();
         let call:unsafe extern "C" fn(usize,usize)->u64=unsafe{std::mem::transmute(wrapper)};
-        let mut player=vec![0u64;0x980/8];player[0x870/8]=0x123456789ab;player[0x880/8]=1;
-        let ptr=player.as_ptr() as usize;
+        let mut player=vec![0u64;0xa00/8];player[P_ATHLETE/8]=0x123456789ab;player[P_TEAM/8]=1;
+        let mut context=vec![0u64;0x200/8];context[0x118/8]=player.as_ptr() as u64;
+        let ptr=context.as_ptr() as usize; // wrapper 가 rbp 로 넘긴다
         assert_eq!(unsafe{call(target,ptr)},300);
         install_site(i,target-p.rva).unwrap();
-        tactics::clear_levels();tactics::reset_values();tactics::set_my_athletes(&[player[0x870/8]]);tactics::set_armed(true);
+        tactics::clear_levels();tactics::reset_values();tactics::set_my_athletes(&[player[P_ATHLETE/8]]);tactics::set_armed(true);
         ENABLED[p.tactic].store(true,Release);
         assert_eq!(unsafe{call(target,ptr)},300); // 기본
         tactics::set_level(p.tactic,0,tactics::LV_LOW);
         assert_eq!(unsafe{call(target,ptr)},150);
         tactics::set_value(p.tactic,tactics::LV_LOW,777);
         assert_eq!(unsafe{call(target,ptr)},777); // 설정 변경 즉시
-        player[0x870/8]+=1;assert_eq!(unsafe{call(target,ptr)},300); // 상대 선수
-        player[0x870/8]-=1;tactics::set_armed(false);assert_eq!(unsafe{call(target,ptr)},300);
+        player[P_ATHLETE/8]+=1;assert_eq!(unsafe{call(target,ptr)},300); // 상대 선수
+        player[P_ATHLETE/8]-=1;tactics::set_armed(false);assert_eq!(unsafe{call(target,ptr)},300);
         // INT3 영구 원본우회(설치 실패 시 경로)도 네이티브 실행으로 확인.
         let mut stopped=platform::SuspendedThreads::acquire(target,p.win.len()).unwrap();
         unsafe{platform::publish_code_byte(target,0xe9,0xcc)}.result.unwrap();

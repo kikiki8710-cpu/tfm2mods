@@ -1,5 +1,5 @@
 {
-  "exe_sha256": "2EAC6113C30D17C0DA875035F2C0F3F7DC2167C06F3869DF857377E529EC5DA3",
+  "exe_sha256": "7AA5B1308F7527B7DE09196EF351A5552546084D93130F5AF46EB0F6F779C794",
   "tactics": [
     {
       "audit_id": "C007",
@@ -17,38 +17,38 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x1121f59",
+          "rva": "0x120f570",
           "win_hex": "48 81 c2 c8 00 00 00",
           "first_len": 7,
           "src": {
             "kind": "caller",
-            "return_off": "0xa8",
+            "return_off": "0x98",
             "cases": [
               {
-                "ret_rva": "0x111590c",
-                "src": "stack:0xe8"
+                "ret_rva": "0x120c225",
+                "src": "stack:0xd8"
               },
               {
-                "ret_rva": "0x111ba63",
+                "ret_rva": "0x11f5d80",
                 "src": {
                   "kind": "caller",
-                  "return_off": "0x1e8",
+                  "return_off": "0x1d8",
                   "cases": [
                     {
-                      "ret_rva": "0x1115939",
-                      "src": "stack:0xe8"
+                      "ret_rva": "0x120c283",
+                      "src": "stack:0xd8"
                     },
                     {
-                      "ret_rva": "0x111bf07",
-                      "src": "stack:0xe8"
+                      "ret_rva": "0x11fc640",
+                      "src": "stack:0xd8"
                     },
                     {
-                      "ret_rva": "0x112b728",
-                      "src": "stack:0xe8"
+                      "ret_rva": "0x11fcbac",
+                      "src": "stack:0xd8"
                     },
                     {
-                      "ret_rva": "0x1130efc",
-                      "src": "stack:0xe8"
+                      "ret_rva": "0x1202727",
+                      "src": "stack:0xd8"
                     }
                   ]
                 }
@@ -64,7 +64,11 @@
           "notes": "allow = sum_ally_hp_pct + A >= sum_enemy_hp_pct + (special_condition ? 0 : 200); A(default)=200; u64 wrap",
           "window_name": "ally_nonempty_bonus",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; add rbx,r11; pop r11",
-          "first_asm": "add rdx, 0xc8"
+          "first_asm": "add rdx, 0xc8",
+          "function": [
+            "0x120f0f0",
+            "0x120f58e"
+          ]
         }
       ]
     },
@@ -84,7 +88,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x114eaff",
+          "rva": "0x106109b",
           "win_hex": "05 82 00 00 00",
           "first_len": 5,
           "src": "reg:r8",
@@ -118,10 +122,10 @@
       "sites": [
         {
           "notes": "reject when otherLine.metric_i64<=-3000 AND stage_i32<-2; push third comparison encodes stage<=-3 via CMP -3/JG inverse (equivalent integer boundary)",
-          "rva": "0x114d805",
+          "rva": "0x105fd6a",
           "win_hex": "49 81 7b 60 48 f4 ff ff",
           "first_len": 8,
-          "src": "reg:r14",
+          "src": "reg:r15",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::collapse_metric"
@@ -133,10 +137,10 @@
         },
         {
           "notes": "reject when otherLine.metric_i64<=-3000 AND stage_i32<-2; push third comparison encodes stage<=-3 via CMP -3/JG inverse (equivalent integer boundary)",
-          "rva": "0x114d80f",
-          "win_hex": "41 83 7b 70 fe 7c 71",
+          "rva": "0x105fd74",
+          "win_hex": "41 83 7b 70 fe 7c 5e",
           "first_len": 5,
-          "src": "reg:r14",
+          "src": "reg:r15",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::collapse_stage"
@@ -148,40 +152,40 @@
         },
         {
           "notes": "reject when otherLine.metric_i64<=-3000 AND stage_i32<-2; push third comparison encodes stage<=-3 via CMP -3/JG inverse (equivalent integer boundary)",
-          "rva": "0x114d839",
-          "win_hex": "49 81 78 60 48 f4 ff ff",
+          "rva": "0x105fd9d",
+          "win_hex": "48 81 7e 60 48 f4 ff ff",
           "first_len": 8,
-          "src": "reg:r14",
+          "src": "reg:r15",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::collapse_metric"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 58 60 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 5e 60 41 5b",
           "window_name": "generic_metric2",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; cmp qword ptr [r8 + 0x10],r11; pop r11",
-          "first_asm": "cmp qword ptr [r8 + 0x60], -0xbb8"
+          "first_asm": "cmp qword ptr [rsi + 0x60], -0xbb8"
         },
         {
           "notes": "reject when otherLine.metric_i64<=-3000 AND stage_i32<-2; push third comparison encodes stage<=-3 via CMP -3/JG inverse (equivalent integer boundary)",
-          "rva": "0x114d843",
-          "win_hex": "41 83 78 70 fe 7c 3d",
-          "first_len": 5,
-          "src": "reg:r14",
+          "rva": "0x105fda7",
+          "win_hex": "83 7e 70 fe 7c 2c",
+          "first_len": 4,
+          "src": "reg:r15",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::collapse_stage"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 39 58 70 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 44 39 5e 70 41 5b",
           "window_name": "generic_stage2",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; cmp dword ptr [r8 + 0x20],r11d; pop r11",
-          "first_asm": "cmp dword ptr [r8 + 0x70], -2"
+          "first_asm": "cmp dword ptr [rsi + 0x70], -2"
         },
         {
           "notes": "reject when otherLine.metric_i64<=-3000 AND stage_i32<-2; push third comparison encodes stage<=-3 via CMP -3/JG inverse (equivalent integer boundary)",
-          "rva": "0x114d877",
+          "rva": "0x105fdc9",
           "win_hex": "48 81 7a 60 48 f4 ff ff",
           "first_len": 8,
-          "src": "reg:r14",
+          "src": "reg:r15",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::collapse_metric"
@@ -193,10 +197,10 @@
         },
         {
           "notes": "reject when otherLine.metric_i64<=-3000 AND stage_i32<-2; push third comparison encodes stage<=-3 via CMP -3/JG inverse (equivalent integer boundary)",
-          "rva": "0x114d881",
-          "win_hex": "83 7a 70 fe 7d 09",
+          "rva": "0x105fdd3",
+          "win_hex": "83 7a 70 fe 7d 10",
           "first_len": 4,
-          "src": "reg:r14",
+          "src": "reg:r15",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::collapse_stage"
@@ -224,10 +228,10 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x12e3b6e",
+          "rva": "0x11ea492",
           "win_hex": "48 ba 01 51 4a 8d 0e 00 00 00",
           "first_len": 10,
-          "src": "mem:rbp:2590",
+          "src": "mem:rbp:24e0",
           "team_chk": null,
           "tf": {
             "kind": "Sq1"
@@ -239,7 +243,7 @@
           "first_asm": "movabs rdx, 0xe8d4a5101"
         },
         {
-          "rva": "0x110416c",
+          "rva": "0x108fe0d",
           "win_hex": "48 ba 00 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "src": "stack:50",
@@ -251,7 +255,71 @@
           "notes": "main d2 < R*R+1; helper d2<=R*R; default R=250000; most-recent/visibility filter preserved",
           "window_name": "ambush_helper_radius_sq",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov rdx,r11; pop r11",
-          "first_asm": "movabs rdx, 0xe8d4a5100"
+          "first_asm": "movabs rdx, 0xe8d4a5100",
+          "function": [
+            "0x108fcc0",
+            "0x108feaa"
+          ]
+        },
+        {
+          "rva": "0x11ea566",
+          "win_hex": "48 ba 01 51 4a 8d 0e 00 00 00",
+          "first_len": 10,
+          "src": "mem:rbp:24e0",
+          "team_chk": null,
+          "tf": {
+            "kind": "Sq1"
+          },
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b",
+          "notes": "main d2 < R*R+1; helper d2<=R*R; default R=250000; most-recent/visibility filter preserved",
+          "window_name": "ambush_radius_sq1",
+          "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov rdx,r11; pop r11",
+          "first_asm": "movabs rdx, 0xe8d4a5101"
+        },
+        {
+          "rva": "0x11ea63a",
+          "win_hex": "48 ba 01 51 4a 8d 0e 00 00 00",
+          "first_len": 10,
+          "src": "mem:rbp:24e0",
+          "team_chk": null,
+          "tf": {
+            "kind": "Sq1"
+          },
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b",
+          "notes": "main d2 < R*R+1; helper d2<=R*R; default R=250000; most-recent/visibility filter preserved",
+          "window_name": "ambush_radius_sq1",
+          "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov rdx,r11; pop r11",
+          "first_asm": "movabs rdx, 0xe8d4a5101"
+        },
+        {
+          "rva": "0x11ea70e",
+          "win_hex": "48 ba 01 51 4a 8d 0e 00 00 00",
+          "first_len": 10,
+          "src": "mem:rbp:24e0",
+          "team_chk": null,
+          "tf": {
+            "kind": "Sq1"
+          },
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b",
+          "notes": "main d2 < R*R+1; helper d2<=R*R; default R=250000; most-recent/visibility filter preserved",
+          "window_name": "ambush_radius_sq1",
+          "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov rdx,r11; pop r11",
+          "first_asm": "movabs rdx, 0xe8d4a5101"
+        },
+        {
+          "rva": "0x11ea7e6",
+          "win_hex": "48 ba 01 51 4a 8d 0e 00 00 00",
+          "first_len": 10,
+          "src": "mem:rbp:24e0",
+          "team_chk": null,
+          "tf": {
+            "kind": "Sq1"
+          },
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b",
+          "notes": "main d2 < R*R+1; helper d2<=R*R; default R=250000; most-recent/visibility filter preserved",
+          "window_name": "ambush_radius_sq1",
+          "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov rdx,r11; pop r11",
+          "first_asm": "movabs rdx, 0xe8d4a5101"
         }
       ]
     },
@@ -271,7 +339,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x1232dfd",
+          "rva": "0x11de5ad",
           "win_hex": "49 83 fd 03 0f 82 cd 00 00 00",
           "first_len": 4,
           "src": {
@@ -279,15 +347,15 @@
             "return_off": "0x68",
             "cases": [
               {
-                "ret_rva": "0x11273b5",
-                "src": "stack:0x90"
+                "ret_rva": "0x11f7fff",
+                "src": "stack:0x60"
               },
               {
-                "ret_rva": "0x1128554",
+                "ret_rva": "0x11f8c2e",
                 "src": "stack:0xc8"
               },
               {
-                "ret_rva": "0x1128867",
+                "ret_rva": "0x11f8f31",
                 "src": "stack:0x60"
               }
             ]
@@ -303,7 +371,7 @@
           "first_asm": "cmp r13, 3"
         },
         {
-          "rva": "0x1232e0b",
+          "rva": "0x11de5bb",
           "win_hex": "48 81 fd d0 07 00 00",
           "first_len": 7,
           "src": {
@@ -311,15 +379,15 @@
             "return_off": "0x68",
             "cases": [
               {
-                "ret_rva": "0x11273b5",
-                "src": "stack:0x90"
+                "ret_rva": "0x11f7fff",
+                "src": "stack:0x60"
               },
               {
-                "ret_rva": "0x1128554",
+                "ret_rva": "0x11f8c2e",
                 "src": "stack:0xc8"
               },
               {
-                "ret_rva": "0x1128867",
+                "ret_rva": "0x11f8f31",
                 "src": "stack:0x60"
               }
             ]
@@ -335,7 +403,7 @@
           "first_asm": "cmp rbp, 0x7d0"
         },
         {
-          "rva": "0x1232e14",
+          "rva": "0x11de5c4",
           "win_hex": "83 7a 70 02 7c 16",
           "first_len": 4,
           "src": {
@@ -343,15 +411,15 @@
             "return_off": "0x68",
             "cases": [
               {
-                "ret_rva": "0x11273b5",
-                "src": "stack:0x90"
+                "ret_rva": "0x11f7fff",
+                "src": "stack:0x60"
               },
               {
-                "ret_rva": "0x1128554",
+                "ret_rva": "0x11f8c2e",
                 "src": "stack:0xc8"
               },
               {
-                "ret_rva": "0x1128867",
+                "ret_rva": "0x11f8f31",
                 "src": "stack:0x60"
               }
             ]
@@ -367,7 +435,7 @@
           "first_asm": "cmp dword ptr [rdx + 0x70], 2"
         },
         {
-          "rva": "0x1232e69",
+          "rva": "0x11de619",
           "win_hex": "49 83 fd 03 72 7d",
           "first_len": 4,
           "src": {
@@ -375,15 +443,15 @@
             "return_off": "0x68",
             "cases": [
               {
-                "ret_rva": "0x11273b5",
-                "src": "stack:0x90"
+                "ret_rva": "0x11f7fff",
+                "src": "stack:0x60"
               },
               {
-                "ret_rva": "0x1128554",
+                "ret_rva": "0x11f8c2e",
                 "src": "stack:0xc8"
               },
               {
-                "ret_rva": "0x1128867",
+                "ret_rva": "0x11f8f31",
                 "src": "stack:0x60"
               }
             ]
@@ -399,7 +467,7 @@
           "first_asm": "cmp r13, 3"
         },
         {
-          "rva": "0x1232e73",
+          "rva": "0x11de623",
           "win_hex": "48 81 fd d0 07 00 00",
           "first_len": 7,
           "src": {
@@ -407,15 +475,15 @@
             "return_off": "0x68",
             "cases": [
               {
-                "ret_rva": "0x11273b5",
-                "src": "stack:0x90"
+                "ret_rva": "0x11f7fff",
+                "src": "stack:0x60"
               },
               {
-                "ret_rva": "0x1128554",
+                "ret_rva": "0x11f8c2e",
                 "src": "stack:0xc8"
               },
               {
-                "ret_rva": "0x1128867",
+                "ret_rva": "0x11f8f31",
                 "src": "stack:0x60"
               }
             ]
@@ -431,7 +499,7 @@
           "first_asm": "cmp rbp, 0x7d0"
         },
         {
-          "rva": "0x1232e7c",
+          "rva": "0x11de62c",
           "win_hex": "41 83 7b 70 02",
           "first_len": 5,
           "src": {
@@ -439,15 +507,15 @@
             "return_off": "0x68",
             "cases": [
               {
-                "ret_rva": "0x11273b5",
-                "src": "stack:0x90"
+                "ret_rva": "0x11f7fff",
+                "src": "stack:0x60"
               },
               {
-                "ret_rva": "0x1128554",
+                "ret_rva": "0x11f8c2e",
                 "src": "stack:0xc8"
               },
               {
-                "ret_rva": "0x1128867",
+                "ret_rva": "0x11f8f31",
                 "src": "stack:0x60"
               }
             ]
@@ -463,7 +531,7 @@
           "first_asm": "cmp dword ptr [r11 + 0x70], 2"
         },
         {
-          "rva": "0x1232ea9",
+          "rva": "0x11de659",
           "win_hex": "49 83 fd 03 72 2e",
           "first_len": 4,
           "src": {
@@ -471,15 +539,15 @@
             "return_off": "0x68",
             "cases": [
               {
-                "ret_rva": "0x11273b5",
-                "src": "stack:0x90"
+                "ret_rva": "0x11f7fff",
+                "src": "stack:0x60"
               },
               {
-                "ret_rva": "0x1128554",
+                "ret_rva": "0x11f8c2e",
                 "src": "stack:0xc8"
               },
               {
-                "ret_rva": "0x1128867",
+                "ret_rva": "0x11f8f31",
                 "src": "stack:0x60"
               }
             ]
@@ -495,7 +563,7 @@
           "first_asm": "cmp r13, 3"
         },
         {
-          "rva": "0x1232eb6",
+          "rva": "0x11de666",
           "win_hex": "48 81 fd d0 07 00 00",
           "first_len": 7,
           "src": {
@@ -503,15 +571,15 @@
             "return_off": "0x68",
             "cases": [
               {
-                "ret_rva": "0x11273b5",
-                "src": "stack:0x90"
+                "ret_rva": "0x11f7fff",
+                "src": "stack:0x60"
               },
               {
-                "ret_rva": "0x1128554",
+                "ret_rva": "0x11f8c2e",
                 "src": "stack:0xc8"
               },
               {
-                "ret_rva": "0x1128867",
+                "ret_rva": "0x11f8f31",
                 "src": "stack:0x60"
               }
             ]
@@ -527,7 +595,7 @@
           "first_asm": "cmp rbp, 0x7d0"
         },
         {
-          "rva": "0x1232ebf",
+          "rva": "0x11de66f",
           "win_hex": "41 83 bb e8 00 00 00 02",
           "first_len": 8,
           "src": {
@@ -535,15 +603,15 @@
             "return_off": "0x68",
             "cases": [
               {
-                "ret_rva": "0x11273b5",
-                "src": "stack:0x90"
+                "ret_rva": "0x11f7fff",
+                "src": "stack:0x60"
               },
               {
-                "ret_rva": "0x1128554",
+                "ret_rva": "0x11f8c2e",
                 "src": "stack:0xc8"
               },
               {
-                "ret_rva": "0x1128867",
+                "ret_rva": "0x11f8f31",
                 "src": "stack:0x60"
               }
             ]
@@ -576,7 +644,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x1015ead",
+          "rva": "0x105b2ed",
           "win_hex": "49 83 ff 15 0f 92 c0",
           "first_len": 4,
           "src": {
@@ -584,7 +652,7 @@
             "return_off": "0x48",
             "cases": [
               {
-                "ret_rva": "0x1011fca",
+                "ret_rva": "0x104657a",
                 "src": "reg:r14"
               }
             ]
@@ -600,7 +668,7 @@
           "first_asm": "cmp r15, 0x15"
         },
         {
-          "rva": "0x1015eb8",
+          "rva": "0x105b2f8",
           "win_hex": "49 83 ff 1f 0f 92 c0",
           "first_len": 4,
           "src": {
@@ -608,7 +676,7 @@
             "return_off": "0x48",
             "cases": [
               {
-                "ret_rva": "0x1011fca",
+                "ret_rva": "0x104657a",
                 "src": "reg:r14"
               }
             ]
@@ -642,34 +710,23 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x10fbb26",
-          "win_hex": "4c 8d 2c 49 49 8d 8c 24 70 05 00 00",
+          "rva": "0x126c1b1",
+          "win_hex": "48 8d 1c 49 eb 02",
           "first_len": 4,
-          "src": "reg:rdi",
+          "src": "mem:rsi:0x18",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::structure_rcx"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 89 dd 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 db 41 5b",
           "notes": "score=common+skillScore+(tag in {11,12} && target.kind32==4 ? K : 0); default K=3",
           "window_name": "structure_bonus_tag12",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov r13,r11; pop r11",
-          "first_asm": "lea r13, [rcx + rcx*2]"
-        },
-        {
-          "rva": "0x10fbb87",
-          "win_hex": "4c 8d 2c 52 49 8d 8c 24 38 05 00 00",
-          "first_len": 4,
-          "src": "reg:rdi",
-          "team_chk": null,
-          "tf": {
-            "calc": "extra_ops::structure_rdx"
-          },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 89 dd 41 5b",
-          "notes": "score=common+skillScore+(tag in {11,12} && target.kind32==4 ? K : 0); default K=3",
-          "window_name": "structure_bonus_tag11",
-          "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov r13,r11; pop r11",
-          "first_asm": "lea r13, [rdx + rdx*2]"
+          "first_asm": "lea rbx, [rcx + rcx*2]",
+          "function": [
+            "0x126c0b0",
+            "0x126c22a"
+          ]
         }
       ]
     },
@@ -689,29 +746,33 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x122e567",
-          "win_hex": "48 83 f9 03 41 0f 93 c0",
+          "rva": "0x1229ea8",
+          "win_hex": "49 83 f8 03 41 0f 93 c3",
           "first_len": 4,
           "src": {
             "kind": "caller",
             "return_off": "0x178",
             "cases": [
               {
-                "ret_rva": "0x112672b",
+                "ret_rva": "0x120999b",
                 "src": "stack:0x138"
               }
             ]
           },
-          "team_chk": "stackmem:0x70:0x880",
+          "team_chk": "stackmem:0x70:0x940",
           "tf": {
             "kind": "Add",
             "value": 0
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d9 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b",
           "notes": "epic final requires (jitteredA_u64>=K || jitteredD==0) alongside previous comparisons; K=3",
           "window_name": "epic_final_nearby_ally_min",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; cmp rcx,r11; pop r11",
-          "first_asm": "cmp rcx, 3"
+          "first_asm": "cmp r8, 3",
+          "function": [
+            "0x1228120",
+            "0x1229f52"
+          ]
         }
       ]
     },
@@ -731,37 +792,45 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x129e438",
+          "rva": "0x1227bb6",
           "win_hex": "48 8d 04 40 48 39 c1",
           "first_len": 4,
           "src": {
             "kind": "caller",
-            "return_off": "0x68",
+            "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfd0e1b",
-                "src": "stack:0x40"
+                "ret_rva": "0xfaef23",
+                "src": "stack:0x48"
               },
               {
-                "ret_rva": "0x122f06b",
-                "src": "stack:0x58"
+                "ret_rva": "0xfaef53",
+                "src": "stack:0x48"
               },
               {
-                "ret_rva": "0x1116dc7",
+                "ret_rva": "0x10a75ef",
                 "src": {
                   "kind": "caller",
-                  "return_off": "0xb8",
+                  "return_off": "0xc8",
                   "cases": [
                     {
-                      "ret_rva": "0xfad4aa",
-                      "src": "mem:rbp:0x32f0"
+                      "ret_rva": "0xf8e9d7",
+                      "src": "stackmem:0x40:0x2b90"
                     },
                     {
-                      "ret_rva": "0xfb9757",
-                      "src": "mem:rbp:0x32f0"
+                      "ret_rva": "0xf9d075",
+                      "src": "stackmem:0x40:0x2158"
                     }
                   ]
                 }
+              },
+              {
+                "ret_rva": "0x1103de4",
+                "src": "stack:0x48"
+              },
+              {
+                "ret_rva": "0x11cee88",
+                "src": "stack:0x68"
               }
             ]
           },
@@ -773,52 +842,11 @@
           "notes": "end=remaining_u64>wrap64(seconds*TPS); remaining=max_u(respawn-now,0); default15, equality continues",
           "window_name": "epic_respawn_seconds",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov rax,r11; pop r11",
-          "first_asm": "lea rax, [rax + rax*2]"
-        },
-        {
-          "rva": "0xf2a045",
-          "win_hex": "48 8d 04 40 48 39 c1",
-          "first_len": 4,
-          "src": {
-            "kind": "caller",
-            "return_off": "0x68",
-            "cases": [
-              {
-                "ret_rva": "0xfd0dd7",
-                "src": "stack:0x40"
-              },
-              {
-                "ret_rva": "0x1191435",
-                "src": "mem:rbp:0x78"
-              },
-              {
-                "ret_rva": "0x1116deb",
-                "src": {
-                  "kind": "caller",
-                  "return_off": "0xb8",
-                  "cases": [
-                    {
-                      "ret_rva": "0xfad4aa",
-                      "src": "mem:rbp:0x32f0"
-                    },
-                    {
-                      "ret_rva": "0xfb9757",
-                      "src": "mem:rbp:0x32f0"
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "team_chk": null,
-          "tf": {
-            "calc": "extra_ops::respawn_seconds"
-          },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
-          "notes": "end=remaining_u64>wrap64(seconds*TPS); remaining=max_u(respawn-now,0); default15, equality continues",
-          "window_name": "serpen_respawn_seconds",
-          "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov rax,r11; pop r11",
-          "first_asm": "lea rax, [rax + rax*2]"
+          "first_asm": "lea rax, [rax + rax*2]",
+          "function": [
+            "0x12279d0",
+            "0x1227c36"
+          ]
         }
       ]
     },
@@ -838,23 +866,23 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x11e237e",
-          "win_hex": "48 83 c1 08 48 8b 95 c8 01 00 00",
+          "rva": "0x102862e",
+          "win_hex": "48 83 c0 08 48 2b 85 f0 00 00 00",
           "first_len": 4,
-          "src": "mem:rbp:0x480",
+          "src": "mem:rbp:0x440",
           "team_chk": null,
           "tf": {
             "kind": "Add",
             "value": 0
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
           "notes": "if ([rbp+298]&1): compare candidateMetric>=wrap64(currentMetric+8) OR distanceAlternative; otherwise bypass this gate as original",
           "window_name": "reposition_metric_improvement",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; add rcx,r11; pop r11",
-          "first_asm": "add rcx, 8",
+          "first_asm": "add rax, 8",
           "function": [
-            "0x11def60",
-            "0x11e2cf6"
+            "0x1025700",
+            "0x1028c88"
           ]
         }
       ]
@@ -875,10 +903,23 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xf6de11",
-          "win_hex": "48 01 c0 49 3b 86 f0 06 00 00",
+          "rva": "0x11080da",
+          "win_hex": "48 01 c0 48 3b 87 f0 06 00 00",
           "first_len": 3,
-          "src": "mem:rbp:90",
+          "src": {
+            "kind": "caller",
+            "return_off": "0x78",
+            "cases": [
+              {
+                "ret_rva": "0x1107603",
+                "src": "stack:0x370"
+              },
+              {
+                "ret_rva": "0x11076f9",
+                "src": "stack:0x370"
+              }
+            ]
+          },
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::damage_increment"
@@ -887,52 +928,11 @@
           "notes": "danger = wrap_u64(predictedDamage*K)>=ownHP && distanceWithin(rangeTerms+20000); default K=2; candidates/fallback as original",
           "window_name": "epic_damage_factor",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; add rax,r11; pop r11",
-          "first_asm": "add rax, rax"
-        },
-        {
-          "rva": "0x10c28f2",
-          "win_hex": "48 01 c0 4c 8b 45 68",
-          "first_len": 3,
-          "src": "mem:rbp:e0",
-          "team_chk": null,
-          "tf": {
-            "calc": "extra_ops::damage_increment"
-          },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
-          "notes": "danger = wrap_u64(predictedDamage*K)>=ownHP && distanceWithin(rangeTerms+20000); default K=2; candidates/fallback as original",
-          "window_name": "serpen_damage_factor",
-          "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; add rax,r11; pop r11",
-          "first_asm": "add rax, rax"
-        },
-        {
-          "rva": "0xf9d8b2",
-          "win_hex": "48 01 c0 48 3b 83 f0 06 00 00",
-          "first_len": 3,
-          "src": "mem:rbp:1c0",
-          "team_chk": null,
-          "tf": {
-            "calc": "extra_ops::damage_increment"
-          },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
-          "notes": "danger = wrap_u64(predictedDamage*K)>=ownHP && distanceWithin(rangeTerms+20000); default K=2; candidates/fallback as original",
-          "window_name": "epic_fallback_damage_factor",
-          "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; add rax,r11; pop r11",
-          "first_asm": "add rax, rax"
-        },
-        {
-          "rva": "0x10d640c",
-          "win_hex": "48 01 c0 49 3b 84 24 f0 06 00 00",
-          "first_len": 3,
-          "src": "mem:rbp:1e0",
-          "team_chk": null,
-          "tf": {
-            "calc": "extra_ops::damage_increment"
-          },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
-          "notes": "danger = wrap_u64(predictedDamage*K)>=ownHP && distanceWithin(rangeTerms+20000); default K=2; candidates/fallback as original",
-          "window_name": "serpen_fallback_damage_factor",
-          "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; add rax,r11; pop r11",
-          "first_asm": "add rax, rax"
+          "first_asm": "add rax, rax",
+          "function": [
+            "0x1107f50",
+            "0x110816b"
+          ]
         }
       ]
     },
@@ -952,34 +952,34 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x11bef06",
-          "win_hex": "4b 8d 04 49 eb 02",
+          "rva": "0x1241c43",
+          "win_hex": "4c 8d 2c 40 eb 03",
           "first_len": 4,
           "src": "reg:rsi",
-          "team_chk": "reg:r12",
+          "team_chk": "mem:rsi:0x940",
           "tf": {
             "calc": "extra_ops::finish_seconds3"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 89 dd 41 5b",
           "notes": "allow if defenderArrival>sat_add(eval_i, commonCost, slack) for all three i; slack=(snapshotByte45==0?3TPS:==1?2TPS:0)",
           "window_name": "finish_slack_3TPS",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; mov r14,r11; pop r11",
-          "first_asm": "lea rax, [r9 + r9*2]"
+          "first_asm": "lea r13, [rax + rax*2]"
         },
         {
-          "rva": "0x11bef00",
-          "win_hex": "4b 8d 04 09 eb 08",
+          "rva": "0x1241c3d",
+          "win_hex": "4c 8d 2c 00 eb 09",
           "first_len": 4,
           "src": "reg:rsi",
-          "team_chk": "reg:r12",
+          "team_chk": "mem:rsi:0x940",
           "tf": {
             "calc": "extra_ops::finish_increment2"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4b 8d 04 19 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4e 8d 2c 18 41 5b",
           "notes": "allow if defenderArrival>sat_add(eval_i, commonCost, slack) for all three i; slack=(snapshotByte45==0?3TPS:==1?2TPS:0)",
           "window_name": "finish_slack_2TPS",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; add r14,r11; pop r11",
-          "first_asm": "lea rax, [r9 + r9]"
+          "first_asm": "lea r13, [rax + rax]"
         }
       ]
     },
@@ -999,10 +999,10 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x107a052",
-          "win_hex": "48 03 45 f8 48 c7 c1 ff ff ff ff",
+          "rva": "0x127f0ac",
+          "win_hex": "48 03 45 08 48 c7 c1 ff ff ff ff",
           "first_len": 4,
-          "src": "mem:rbp:d0",
+          "src": "mem:rbp:e0",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::camp_survival_margin"
@@ -1011,13 +1011,13 @@
           "notes": "survivalBudget compared with sat(fd49d0(Data,ownEntity,kind,side)+marginTPS) in2 paths; final reset if targetHP*100000/f39f00(Context,opponentSlot1,target)<=wrap(ownPathArrival+floorTPS/2), preserving divide/optional guards",
           "window_name": "camp_survival_plus_TPS",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; add rax,r11; pop r11",
-          "first_asm": "add rax, qword ptr [rbp - 8]"
+          "first_asm": "add rax, qword ptr [rbp + 8]"
         },
         {
-          "rva": "0x107a58b",
-          "win_hex": "48 03 45 f8 48 c7 c1 ff ff ff ff",
+          "rva": "0x127f5e5",
+          "win_hex": "48 03 45 08 48 c7 c1 ff ff ff ff",
           "first_len": 4,
-          "src": "mem:rbp:d0",
+          "src": "mem:rbp:e0",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::camp_survival_margin"
@@ -1026,13 +1026,13 @@
           "notes": "survivalBudget compared with sat(fd49d0(Data,ownEntity,kind,side)+marginTPS) in2 paths; final reset if targetHP*100000/f39f00(Context,opponentSlot1,target)<=wrap(ownPathArrival+floorTPS/2), preserving divide/optional guards",
           "window_name": "camp_survival_plus_TPS_copy",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; add rax,r11; pop r11",
-          "first_asm": "add rax, qword ptr [rbp - 8]"
+          "first_asm": "add rax, qword ptr [rbp + 8]"
         },
         {
-          "rva": "0x107a8e2",
+          "rva": "0x127f8ef",
           "win_hex": "48 d1 e9 48 01 c1",
           "first_len": 3,
-          "src": "mem:rbp:d0",
+          "src": "mem:rbp:e0",
           "team_chk": null,
           "tf": {
             "calc": "extra_ops::camp_arrival_margin"
@@ -1061,7 +1061,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x107866c",
+          "rva": "0x127dcf5",
           "win_hex": "49 bb 01 44 40 90 04 00 00 00",
           "first_len": 10,
           "src": {
@@ -1069,7 +1069,7 @@
             "return_off": "0x148",
             "cases": [
               {
-                "ret_rva": "0x119c12d",
+                "ret_rva": "0x10ec30d",
                 "src": "stackmem:140:-8"
               }
             ]
@@ -1085,7 +1085,7 @@
           "first_asm": "movabs r11, 0x490404401"
         },
         {
-          "rva": "0x10786ba",
+          "rva": "0x127dd43",
           "win_hex": "48 b8 01 e4 0b 54 02 00 00 00",
           "first_len": 10,
           "src": {
@@ -1093,7 +1093,7 @@
             "return_off": "0x148",
             "cases": [
               {
-                "ret_rva": "0x119c12d",
+                "ret_rva": "0x10ec30d",
                 "src": "stackmem:140:-8"
               }
             ]
@@ -1109,15 +1109,15 @@
           "first_asm": "movabs rax, 0x2540be401"
         },
         {
-          "rva": "0x107861a",
-          "win_hex": "41 83 7f 70 01",
+          "rva": "0x127dca3",
+          "win_hex": "41 83 7e 70 01",
           "first_len": 5,
           "src": {
             "kind": "caller",
             "return_off": "0x148",
             "cases": [
               {
-                "ret_rva": "0x119c12d",
+                "ret_rva": "0x10ec30d",
                 "src": "stackmem:140:-8"
               }
             ]
@@ -1126,22 +1126,22 @@
           "tf": {
             "calc": "extra_ops::tower_minion_gate"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 39 5f 70 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 39 5e 70 41 5b",
           "notes": "reject empty perceived enemies or enemyLen>ownHealthyLen; E=nearest perceived enemy to own champion; T=nearest enemy tower to E among fixed6+twin Vec; reject if T && signed32(ownMinionLen-enemyMinionLen)>K(1) && d2(E,T)<R_hi(140000)^2+1; reject if T && d2(E,T)<R_lo(100000)^2+1; allow only signed64(from_mid)<=M(3000)",
           "window_name": "minion_count_difference_gate",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; cmp dword ptr [r15 + 0x20],r11d; pop r11",
-          "first_asm": "cmp dword ptr [r15 + 0x70], 1"
+          "first_asm": "cmp dword ptr [r14 + 0x70], 1"
         },
         {
-          "rva": "0x10786c9",
-          "win_hex": "49 81 7f 60 b8 0b 00 00",
+          "rva": "0x127dd52",
+          "win_hex": "49 81 7e 60 b8 0b 00 00",
           "first_len": 8,
           "src": {
             "kind": "caller",
             "return_off": "0x148",
             "cases": [
               {
-                "ret_rva": "0x119c12d",
+                "ret_rva": "0x10ec30d",
                 "src": "stackmem:140:-8"
               }
             ]
@@ -1150,11 +1150,11 @@
           "tf": {
             "calc": "extra_ops::tower_wave_limit"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 5f 60 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 5e 60 41 5b",
           "notes": "reject empty perceived enemies or enemyLen>ownHealthyLen; E=nearest perceived enemy to own champion; T=nearest enemy tower to E among fixed6+twin Vec; reject if T && signed32(ownMinionLen-enemyMinionLen)>K(1) && d2(E,T)<R_hi(140000)^2+1; reject if T && d2(E,T)<R_lo(100000)^2+1; allow only signed64(from_mid)<=M(3000)",
           "window_name": "minion_from_mid_limit",
           "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; cmp qword ptr [r15 + 0x10],r11; pop r11",
-          "first_asm": "cmp qword ptr [r15 + 0x60], 0xbb8"
+          "first_asm": "cmp qword ptr [r14 + 0x60], 0xbb8"
         }
       ]
     }

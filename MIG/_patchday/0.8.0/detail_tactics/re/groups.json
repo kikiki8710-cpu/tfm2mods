@@ -1,0 +1,2503 @@
+{
+ "G1": [
+  {
+   "index": 0,
+   "id": "combat_retreat_hp",
+   "name": "본진 위협 중 후퇴 체력(%)",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 3,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf707d0",
+     "new": "0x11bce20",
+     "loc": "EDITED",
+     "aidiff": null
+    },
+    {
+     "old": "0xf7c1e0",
+     "new": "0x11c7f50",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "id": "line_chase_retreat_hp",
+   "name": "포탑 위험 피하기 체력(%)",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x10d0400",
+     "new": "0x113cb50",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7473 game-ai\\src\\small_action.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "id": "line_chase_target_guard_hp",
+   "name": "포탑에 맞은 뒤 위험 피하기 체력(%)",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x10d0400",
+     "new": "0x113cb50",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7473 game-ai\\src\\small_action.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "id": "crowd_retreat_weight",
+   "name": "수적 열세 후퇴 가중치",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf707d0",
+     "new": "0x11bce20",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "id": "self_risk_ignore_hp",
+   "name": "본진 위협 중 위험 무시 체력(%)",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED",
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf81400",
+     "new": "0x11b7cb0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:629 game-ai\\src\\action_score.rs EDITED"
+    },
+    {
+     "old": "0xf6ef90",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 31,
+   "id": "lowhp_ult_bonus_low",
+   "name": "도주 중 저체력 군중제어 가산점",
+   "tab": "전투·생존",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 1,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x101aa40",
+     "new": "0x10d5250",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 41,
+   "id": "tower_tank_hits",
+   "name": "타워 탱킹 필요 체력(타)",
+   "tab": "푸시·타워",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 1,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1178450",
+     "new": "0xf780b0",
+     "loc": "SHIFTED(local.rs+0, tower_discipline.rs+39, simulation.rs+86)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 42,
+   "id": "kill_bonus_cap",
+   "name": "처치 가산점 상한",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "REG_RENAME",
+   "nwin": 6,
+   "nrev": 6,
+   "codes": [
+    "REG_RENAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf78540",
+     "new": "0x11c4300",
+     "loc": "SHIFTED(-51)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 48,
+   "id": "basic_trade_hp_divisor",
+   "name": "기본공격 교환 체력 여유(분모)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x117bec0",
+     "new": "0xf7b560",
+     "loc": "SHIFTED(+86)",
+     "aidiff": null
+    },
+    {
+     "old": "0x117af50",
+     "new": "0xf7a820",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 49,
+   "id": "support_cap_multiplier",
+   "name": "회복·실드 평가 허용 배수",
+   "tab": "위치·기술",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 4,
+   "nrev": 4,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf81400",
+     "new": "0x11b7cb0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:629 game-ai\\src\\action_score.rs EDITED"
+    },
+    {
+     "old": "0xf73280",
+     "new": "0x11bf4f0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:570 game-ai\\src\\action_score.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 50,
+   "id": "buff_arrival_value_seconds",
+   "name": "지원 기술 도착 가치 기간(초)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf81400",
+     "new": "0x11b7cb0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:629 game-ai\\src\\action_score.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 59,
+   "id": "structure_skill_bonus",
+   "name": "구조물 기술 후보 가산",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x10fb970",
+     "new": "0x11e5860",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5676 game-ai\\src\\plan\\sub_plan\\attack_nexus.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 73,
+   "id": "unseen_self_risk_divisor",
+   "name": "시야 밖 자기 위험 할인(분모)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf81400",
+     "new": "0x11b7cb0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:629 game-ai\\src\\action_score.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 75,
+   "id": "candidate_move_budget_margin",
+   "name": "챔피언 공격 후보 이동 여유(틱)",
+   "tab": "위치·기술",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12a2910",
+     "new": "0x1047240",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:1330 game-ai\\src\\fight_check.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 76,
+   "id": "forward_damage_credit_percent",
+   "name": "전진 후 피해 상쇄 비율(%)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf81400",
+     "new": "0x11b7cb0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:629 game-ai\\src\\action_score.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 77,
+   "id": "battle_move_candidate_penalty",
+   "name": "압박 유지 시 도망 감점",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfa3b70",
+     "new": "0x11eb710",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5734 game-ai\\src\\plan\\sub_plan\\battle.rs EDITED"
+    },
+    {
+     "old": "0xfa2c20",
+     "new": "0x11d4320",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5956 game-ai\\src\\plan\\sub_plan\\death_battle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 92,
+   "id": "support_zero_net_penalty",
+   "name": "지원 기술 평가 0 감점",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf81400",
+     "new": "0x11b7cb0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:629 game-ai\\src\\action_score.rs EDITED"
+    },
+    {
+     "old": "0xf73280",
+     "new": "0x11bf4f0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:570 game-ai\\src\\action_score.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 94,
+   "id": "enemy_base_allies_radius",
+   "name": "넥서스 끝내기 아군 집결 반경",
+   "tab": "갱·로밍",
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12b7d80",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 96,
+   "id": "tracked_target_chase_bonus",
+   "name": "등록 추적대상의 사거리 밖 추격 가산",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfa3b70",
+     "new": "0x11eb710",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5734 game-ai\\src\\plan\\sub_plan\\battle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 97,
+   "id": "champion_ultimate_waste_penalty",
+   "name": "챔피언 대상 궁극기 낭비 억제 감점",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfa3b70",
+     "new": "0x11eb710",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5734 game-ai\\src\\plan\\sub_plan\\battle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 99,
+   "id": "skill_arrival_prediction_margin",
+   "name": "투사체 도달 예측 단축(틱)",
+   "tab": "위치·기술",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x11893b0",
+     "new": "0x1101280",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7776 game-ai\\src\\small_action\\cast.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 102,
+   "id": "enemy_approach_engage_range",
+   "name": "적 접근 시 교전 요청 거리(%)",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 11,
+   "nrev": 11,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfd7970",
+     "new": "0xfb6700",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5260 game-ai\\src\\plan\\handler\\engage.rs EDITED"
+    }
+   ]
+  }
+ ],
+ "G2": [
+  {
+   "index": 5,
+   "id": "combat_avoid_hp",
+   "name": "도주 중 궁극기 사용 체력(%)",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf67fe0",
+     "new": "0x11abd10",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5703 game-ai\\src\\plan\\sub_plan\\battle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "id": "combat_avoid_count_margin",
+   "name": "도주 중 궁극기 사용 인원 차(명)",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf67fe0",
+     "new": "0x11abd10",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5703 game-ai\\src\\plan\\sub_plan\\battle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 23,
+   "id": "hazard_avoid_padding",
+   "name": "위험 구역 비켜 걷기 여유",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "REG_RENAME",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "REG_RENAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x103f2a0",
+     "new": "0x1075f00",
+     "loc": "SHIFTED(abstract_input.rs+0, path_finder.rs+14)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 43,
+   "id": "ally_spacing_radius",
+   "name": "아군 간격 반경",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 5,
+   "nrev": 5,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf9fbe0",
+     "new": "0x11d4f30",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5992 game-ai\\src\\plan\\sub_plan\\death_battle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 44,
+   "id": "near_ally_link_margin",
+   "name": "근접 아군 연계 거리 여유",
+   "tab": null,
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 1,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf23b70",
+     "new": "0x109adb0",
+     "loc": "MODULE_RENAMED(big_plan\\battle.rs→battle\\focus.rs 행-4668)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 47,
+   "id": "shared_battle_role_markers",
+   "name": "집중 대상 따르기 최소 인원(명)",
+   "tab": "갱·로밍",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 2,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf16e60",
+     "new": "0x108d030",
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 62,
+   "id": "boss_reposition_improvement",
+   "name": "보스 사냥 재배치 개선값",
+   "tab": "오브젝트",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x11def60",
+     "new": "0x1025700",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 65,
+   "id": "position_isolation_risk_percent",
+   "name": "고립 위치 위험 가산(%)",
+   "tab": "위치·기술",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12bacf0",
+     "new": "0xf61870",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7197 game-ai\\src\\position_eval.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 66,
+   "id": "front_ally_risk_scale",
+   "name": "튼튼한 아군보다 앞섬 억제(%)",
+   "tab": "위치·기술",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED",
+    "REG_RENAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12bacf0",
+     "new": "0xf61870",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7197 game-ai\\src\\position_eval.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 67,
+   "id": "battle_skill_safety_margin",
+   "name": "교전 기술 안전 거리 여유",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 4,
+   "nrev": 4,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12c8f20",
+     "new": "0xf70ef0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7276 game-ai\\src\\position_eval.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 68,
+   "id": "wave_position_risk_divisor",
+   "name": "라인 웨이브 위치 위험 할인(분모)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12c7540",
+     "new": "0xf6e9d0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7226 game-ai\\src\\position_eval.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 72,
+   "id": "battle_risk_retreat_threshold",
+   "name": "교전 위험 후퇴 문턱",
+   "tab": "전투·생존",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf67fe0",
+     "new": "0x11abd10",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5703 game-ai\\src\\plan\\sub_plan\\battle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 74,
+   "id": "battle_reposition_distance_scale",
+   "name": "교전 재배치 거리 폭(%)",
+   "tab": "위치·기술",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 7,
+   "nrev": 7,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf67fe0",
+     "new": "0x11abd10",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5703 game-ai\\src\\plan\\sub_plan\\battle.rs EDITED"
+    }
+   ]
+  }
+ ],
+ "G3": [
+  {
+   "index": 15,
+   "id": "minion_damage_ratio",
+   "name": "챔피언 공격 시 미니언 피해 민감도(%)",
+   "tab": "라인·이동",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 4,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12cd0a0",
+     "new": "0xffbe90",
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 18,
+   "id": "support_minion_block",
+   "name": "서폿 라인 미니언 처리 금지",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12cfb50",
+     "new": "0xf80480",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 19,
+   "id": "bot_duo_partner",
+   "name": "원딜·서폿 짝 동행 확인",
+   "tab": "라인·이동",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 1,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x125d1e0",
+     "new": "0x12550a0",
+     "loc": "SHIFTED(+34)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 26,
+   "id": "tower_chase_own_hp",
+   "name": "타워 아래 추격 내 체력(%)",
+   "tab": "푸시·타워",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1227500",
+     "new": "0x1056fb0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4237 game-ai\\src\\plan\\big_plan\\fight_model.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 28,
+   "id": "base_defense_hold_retreat_hp",
+   "name": "기지 방어 중 후퇴 체력(%)",
+   "tab": "기지 방어",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x11f09e0",
+     "new": "0x110dca0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:6056 game-ai\\src\\plan\\sub_plan\\defense_nexus.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 29,
+   "id": "base_defense_hold_nexus_hp",
+   "name": "넥서스 위험 체력(%)",
+   "tab": "기지 방어",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x11f09e0",
+     "new": "0x110dca0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:6056 game-ai\\src\\plan\\sub_plan\\defense_nexus.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 30,
+   "id": "base_defense_hold_dmg_ratio",
+   "name": "기지 방어 미니언 피해율 문턱(%)",
+   "tab": "기지 방어",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x11f09e0",
+     "new": "0x110dca0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:6056 game-ai\\src\\plan\\sub_plan\\defense_nexus.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 45,
+   "id": "line_defense_approval_profile",
+   "name": "라인 공격 위험 허용치(%)",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x11bf140",
+     "new": "0x10048c0",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 55,
+   "id": "ambush_engage_radius",
+   "name": "매복 교전 대상 반경",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED",
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12e2d90",
+     "new": "0x11e9490",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:6191 game-ai\\src\\plan\\sub_plan\\hide.rs EDITED"
+    },
+    {
+     "old": "0x1104030",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 58,
+   "id": "defense_leave_hp",
+   "name": "방어 계획 이탈 체력(%)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "REG_RENAME",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "REG_RENAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1015d80",
+     "new": "0x105b1c0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4028 game-ai\\src\\plan\\big_plan\\defense_nexus.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 78,
+   "id": "lane_attack_move_allowance",
+   "name": "라인 공격 접근 여유(틱)",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12cfee0",
+     "new": "0xf80800",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7876 game-ai\\src\\small_action\\lane_minion.rs EDITED"
+    },
+    {
+     "old": "0x11e9220",
+     "new": "0x1034130",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:6379 game-ai\\src\\plan\\sub_plan\\line_defense.rs EDITED"
+    },
+    {
+     "old": "0x10d4ea0",
+     "new": "0x11dbc40",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:6484 game-ai\\src\\plan\\sub_plan\\line_wait.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 79,
+   "id": "lane_defense_support_margin",
+   "name": "라인 방어 지원 인원 여유",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "REG_RENAME",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "REG_RENAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x10d27a0",
+     "new": "0x129e970",
+     "loc": "SHIFTED(ai_utils.rs+18, simulation.rs+86)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 86,
+   "id": "lane_wait_front_minion_distance",
+   "name": "선두 아군 미니언 대기 거리",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x10fc140",
+     "new": "0x11ed3d0",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 95,
+   "id": "ambush_wait_accept_radius",
+   "name": "강 건너 매복 경유 거리",
+   "tab": "갱·로밍",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x12e2d90",
+     "new": "0x11e9490",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:6191 game-ai\\src\\plan\\sub_plan\\hide.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 104,
+   "id": "lane_pressure_wait_radius",
+   "name": "라인 압박 감지 거리(%)",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED",
+    "REG_RENAME",
+    "SITE_MISSING"
+   ],
+   "inherited": false,
+   "owners": [
+    {
+     "old": "0x11e9220",
+     "new": "0x1034130",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:6379 game-ai\\src\\plan\\sub_plan\\line_defense.rs EDITED"
+    },
+    {
+     "old": "0xf872b0",
+     "new": "0x1223fc0",
+     "loc": "SHIFTED(free_dist.rs+0, lane_ops.rs+8, simulation.rs+75, game.rs+0, blackboard.rs-5, map_def.rs+0)",
+     "aidiff": null
+    },
+    {
+     "old": "0xf8a250",
+     "new": "0x1226e30",
+     "loc": "SHIFTED(+8)",
+     "aidiff": null
+    }
+   ]
+  }
+ ],
+ "G4": [
+  {
+   "index": 10,
+   "id": "gank_abort_hp",
+   "name": "갱 포기 체력(%)",
+   "tab": "갱·로밍",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1246ca0",
+     "new": "0x1242d70",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 11,
+   "id": "gank_abort_tower",
+   "name": "로밍 중 내 라인 포탑 공격받으면 중단",
+   "tab": "갱·로밍",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1246ca0",
+     "new": "0x1242d70",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 12,
+   "id": "gank_call_accept_hp",
+   "name": "갱 콜 수락 최소 체력(%)",
+   "tab": "갱·로밍",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfe3c70",
+     "new": "0xfc1cc0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5599 game-ai\\src\\plan\\handler\\signal.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 16,
+   "id": "lane_assign_hp",
+   "name": "라인 배정 체력(%)",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "REG_RENAME",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "REG_RENAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf651c0",
+     "new": "0x11f15e0",
+     "loc": "SHIFTED(+8)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 20,
+   "id": "liner_roam_self_hp",
+   "name": "로밍 최소 자기 체력(%)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfacb00",
+     "new": "0xf9c330",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5023 game-ai\\src\\plan\\handler.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 21,
+   "id": "liner_roam_lane_healthy_hp",
+   "name": "로밍 대상 라인 — 건강 아군 기준(%)",
+   "tab": "갱·로밍",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 5,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xff1ed0",
+     "new": "0xfcef30",
+     "loc": "SHIFTED(scene_feedback.rs+175, simulation.rs+86)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 22,
+   "id": "liner_roam_call_chance",
+   "name": "로밍 팀 콜 확률(/1000)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfacb00",
+     "new": "0xf9c330",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5023 game-ai\\src\\plan\\handler.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 32,
+   "id": "gank_call_rng",
+   "name": "갱 콜 수락 난수",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfe3c70",
+     "new": "0xfc1cc0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5599 game-ai\\src\\plan\\handler\\signal.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 35,
+   "id": "pre_gank_engage_profile",
+   "name": "갱 도착 전 라인 선공",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 6,
+   "nrev": 6,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfd4d60",
+     "new": "0xfb29c0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5340 game-ai\\src\\plan\\handler\\engage.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 37,
+   "id": "battle_call_response_seconds",
+   "name": "교전 콜 응답 시간",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfe2c10",
+     "new": "0xfc0c90",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5572 game-ai\\src\\plan\\handler\\signal.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 39,
+   "id": "same_lane_gank_retry_seconds",
+   "name": "같은 라인 갱 재시도",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfacb00",
+     "new": "0xf9c330",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5023 game-ai\\src\\plan\\handler.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 46,
+   "id": "base_battle_call_range",
+   "name": "기지 교전 콜 허용 폭",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfd7970",
+     "new": "0xfb6700",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5260 game-ai\\src\\plan\\handler\\engage.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 57,
+   "id": "roam_retry_extra_seconds",
+   "name": "로밍 재시도 추가 간격",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfacb00",
+     "new": "0xf9c330",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5023 game-ai\\src\\plan\\handler.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 70,
+   "id": "early_gank_target_min_hp",
+   "name": "조기 갱 대상 최소 체력",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1106d80",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 80,
+   "id": "lane_exchange_advantage_ticks",
+   "name": "라인 교환 시간 우위",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf86680",
+     "new": "0x12233c0",
+     "loc": "SHIFTED(lane_ops.rs+8, map_def.rs+0)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 82,
+   "id": "lane_call_travel_seconds",
+   "name": "라인 갱 콜 이동 상한",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 2,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x125d1e0",
+     "new": "0x12550a0",
+     "loc": "SHIFTED(+34)",
+     "aidiff": null
+    },
+    {
+     "old": "0xfe3c70",
+     "new": "0xfc1cc0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5599 game-ai\\src\\plan\\handler\\signal.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 84,
+   "id": "relay_undying_limit_centiseconds",
+   "name": "운영 신호 불사 잔여 허용",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfe0b40",
+     "new": "0xfbeab0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5441 game-ai\\src\\plan\\handler\\relays.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 85,
+   "id": "gank_lane_tower_wave_profile",
+   "name": "갱 후보 포탑·웨이브 경계",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 4,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED",
+    "REG_RENAME",
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1078250",
+     "new": "0x127d8e0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4687 game-ai\\src\\plan\\big_plan\\passive_jungle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 87,
+   "id": "support_roam_adc_min_hp",
+   "name": "서폿 로밍 원딜 최소 체력",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xff16c0",
+     "new": "0xfce730",
+     "loc": "SHIFTED(lane_ops.rs+8, scene_feedback.rs+188)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 91,
+   "id": "same_lane_partner_radius",
+   "name": "같은라인 동료 근접반경",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 5,
+   "nrev": 5,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x118b780",
+     "new": "0x109c130",
+     "loc": "SHIFTED(+33)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 103,
+   "id": "pre_gank_enemy_check_range",
+   "name": "솔로킬 시도 시 적 확인 거리(%)",
+   "tab": "갱·로밍",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xfd7970",
+     "new": "0xfb6700",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:5260 game-ai\\src\\plan\\handler\\engage.rs EDITED"
+    }
+   ]
+  }
+ ],
+ "G5": [
+  {
+   "index": 3,
+   "id": "lane_retreat_final",
+   "name": "라인 후퇴 점수 문턱",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x11f7c20",
+     "new": "0x11f1fb0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4994 game-ai\\src\\plan\\big_plan\\single_line.rs EDITED"
+    },
+    {
+     "old": "0x11fb650",
+     "new": "0x12492b0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4793 game-ai\\src\\plan\\big_plan\\passive_line.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "id": "jg_gank_hp_start",
+   "name": "눈에 띈 적 갱 시작 체력(%)",
+   "tab": "정글",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1076d20",
+     "new": "0x127c0e0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4604 game-ai\\src\\plan\\big_plan\\passive_jungle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "id": "jg_gank_hp_floor",
+   "name": "갱 출발 최소 체력(%)",
+   "tab": "정글",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1076d20",
+     "new": "0x127c0e0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4604 game-ai\\src\\plan\\big_plan\\passive_jungle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 13,
+   "id": "jungle_safe_radius",
+   "name": "상대 정글 매복 안전 반경",
+   "tab": "정글",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x10983a0",
+     "new": "0x129ba30",
+     "loc": "SHIFTED(+9)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 14,
+   "id": "jungle_stop_hp",
+   "name": "정글링 중단 체력(%)",
+   "tab": "정글",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 4,
+   "nrev": 4,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x10998c0",
+     "new": "0x129cf20",
+     "loc": "SHIFTED(+9)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 27,
+   "id": "base_defense_min_enemies",
+   "name": "기지 방어 출동 기준 적 미니언 수",
+   "tab": "기지 방어",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x10137d0",
+     "new": "0x10594b0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4053 game-ai\\src\\plan\\big_plan\\defense_nexus.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 36,
+   "id": "gank_travel_deadline",
+   "name": "정글 갱 이동 기한",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1076d20",
+     "new": "0x127c0e0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4604 game-ai\\src\\plan\\big_plan\\passive_jungle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 40,
+   "id": "chase_speed_ratio",
+   "name": "추격 속도비 기준(10분율)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf267f0",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    },
+    {
+     "old": "0x1146060",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 53,
+   "id": "gank_reevaluate_seconds",
+   "name": "갱·매복 결정 뒤 쉬는 시간(초)",
+   "tab": "갱·로밍",
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1076d20",
+     "new": "0x127c0e0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4604 game-ai\\src\\plan\\big_plan\\passive_jungle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 54,
+   "id": "gank_candidate_margin",
+   "name": "갱 후보 인원 여유",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1076d20",
+     "new": "0x127c0e0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4604 game-ai\\src\\plan\\big_plan\\passive_jungle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 60,
+   "id": "epic_final_allies_min",
+   "name": "에픽 최종 아군 인원 문턱",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x122ca10",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 61,
+   "id": "boss_respawn_wait_seconds",
+   "name": "보스 리스폰 대기(초)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x129e290",
+     "new": "0x1208b50",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4182 game-ai\\src\\plan\\big_plan\\epic\\hunt_and_poke.rs EDITED"
+    },
+    {
+     "old": "0xf29ea0",
+     "new": "0x1209050",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4964 game-ai\\src\\plan\\big_plan\\serpen\\hunt_and_poke.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 64,
+   "id": "active_recall_slack_profile",
+   "name": "마무리 전략의 귀환 종료 여유(초)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x11bed70",
+     "new": "0x1241aa0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:3926 game-ai\\src\\plan\\big_plan\\active_recall.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 69,
+   "id": "movement_skill_period_margin",
+   "name": "이동기 절약 보행 여유(틱)",
+   "tab": "위치·기술",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 12,
+   "nrev": 12,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x104ba30",
+     "new": "0x1173000",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:3214 game-ai\\src\\path_finder.rs EDITED"
+    },
+    {
+     "old": "0x1060500",
+     "new": "0x11836a0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:3246 game-ai\\src\\path_finder.rs EDITED"
+    },
+    {
+     "old": "0x1071f40",
+     "new": "0x117e550",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:3653 game-ai\\src\\path_finder.rs EDITED"
+    },
+    {
+     "old": "0x107f1b0",
+     "new": "0x11765c0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:3687 game-ai\\src\\path_finder.rs EDITED"
+    },
+    {
+     "old": "0x1089000",
+     "new": "0x117d8f0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:3623 game-ai\\src\\path_finder.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 71,
+   "id": "camp_time_margin_profile",
+   "name": "캠프 경쟁 시간 여유(%)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1079ab0",
+     "new": "0x127eb00",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4576 game-ai\\src\\plan\\big_plan\\passive_jungle.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 88,
+   "id": "purchase_recall_walk_ticks",
+   "name": "구매 귀환 최소 도보시간(틱)",
+   "tab": "라인·이동",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 2,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x117f9f0",
+     "new": "0x10c8aa0",
+     "loc": "SHIFTED(ai_utils.rs+18, map_def.rs+0, utils.rs+0)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 89,
+   "id": "purchase_recall_threat_radius",
+   "name": "구매 귀환 위협 반경",
+   "tab": "라인·이동",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 1,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x117f9f0",
+     "new": "0x10c8aa0",
+     "loc": "SHIFTED(ai_utils.rs+18, map_def.rs+0, utils.rs+0)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 90,
+   "id": "purchase_recall_threat_memory",
+   "name": "구매 귀환 위협 기억",
+   "tab": "라인·이동",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 1,
+   "nrev": 0,
+   "codes": [
+    "SAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x117f9f0",
+     "new": "0x10c8aa0",
+     "loc": "SHIFTED(ai_utils.rs+18, map_def.rs+0, utils.rs+0)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 93,
+   "id": "camp_deadline_arrival_seconds",
+   "name": "캠프 재생성 전 갱·귀환 검토 여유(초)",
+   "tab": "정글",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1095cd0",
+     "new": "0x127fc60",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4654 game-ai\\src\\plan\\big_plan\\passive_jungle.rs EDITED"
+    }
+   ]
+  }
+ ],
+ "G6": [
+  {
+   "index": 17,
+   "id": "lane_opportunity_own_min",
+   "name": "라인 기회 — 건강 아군 최소(명)",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x114eb80",
+     "new": "0x10615b0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7140 game-ai\\src\\plan\\team_plan\\opportunities.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 24,
+   "id": "push_sustain_min_healthy",
+   "name": "교전 뒤 푸시 시작 최소 인원(명)",
+   "tab": "푸시·타워",
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1133080",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 25,
+   "id": "push_sustain_margin",
+   "name": "교전 뒤 푸시 시작 인원 여유(명)",
+   "tab": "푸시·타워",
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1133080",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 33,
+   "id": "pickoff_hp_bands",
+   "name": "픽오프 저체력 기준(%)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1133080",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 34,
+   "id": "structure_retreat_keep_hp",
+   "name": "추격 중 포탑에 맞았을 때 후퇴 체력(%)",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x11b2a80",
+     "new": "0x10b21c0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:8001 game-ai\\src\\small_action\\trace.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 38,
+   "id": "objective_power_allowance",
+   "name": "오브젝트 전력 보완값",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1121b30",
+     "new": "0x12956d0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:881 game-ai\\src\\ai_utils.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 51,
+   "id": "push_start_base",
+   "name": "푸시 개시 기본 점수",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 1,
+   "nrev": 1,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x114ddd0",
+     "new": "0x1060370",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:7115 game-ai\\src\\plan\\team_plan\\opportunities.rs EDITED"
+    }
+   ]
+  },
+  {
+   "index": 52,
+   "id": "other_lane_collapse_profile",
+   "name": "다른 라인 붕괴 경계",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 6,
+   "nrev": 6,
+   "codes": [
+    "LOGIC_CHANGED",
+    "REG_RENAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x114d6f0",
+     "new": "0x105fc60",
+     "loc": "SHIFTED(opportunities.rs+8, simulation.rs+86)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 56,
+   "id": "objective_lane_pressure_profile",
+   "name": "오브젝트 전 라인 압박 문턱",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 9,
+   "nrev": 9,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1232d20",
+     "new": "0x11de4d0",
+     "loc": "IDENTICAL",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 63,
+   "id": "boss_poke_damage_factor",
+   "name": "보스 견제 예상피해 가중치",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "OWNER_MISSING",
+   "nwin": 4,
+   "nrev": 4,
+   "codes": [
+    "LOGIC_CHANGED",
+    "OWNER_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0xf6d9d0",
+     "new": "0x1107f50",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:6162 game-ai\\src\\plan\\sub_plan\\epic_poke.rs EDITED"
+    },
+    {
+     "old": "0x10c24a0",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    },
+    {
+     "old": "0xf9cc70",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    },
+    {
+     "old": "0x10d5840",
+     "new": null,
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 81,
+   "id": "lane_superiority_profile",
+   "name": "라인 수적우세 확정 신중도",
+   "tab": null,
+   "verdict": "REVIEW",
+   "worst": "LOGIC_CHANGED",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x112e420",
+     "new": "0x11ffc70",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 83,
+   "id": "mia_notice_caution_profile",
+   "name": "실종 알림 신중도",
+   "tab": "라인·이동",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 4,
+   "nrev": 4,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x113bd20",
+     "new": "0x1218150",
+     "loc": "EDITED",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 98,
+   "id": "lane_opportunity_enemy_limit",
+   "name": "라인 기회 상대 수 상한",
+   "tab": "라인·이동",
+   "verdict": "AUTO",
+   "worst": "SAME",
+   "nwin": 0,
+   "nrev": 0,
+   "codes": [],
+   "inherited": true,
+   "owners": []
+  },
+  {
+   "index": 100,
+   "id": "nexus_finish_start_range",
+   "name": "넥서스 직행 거리(%)",
+   "tab": "푸시·타워",
+   "verdict": "REVIEW",
+   "worst": "REG_RENAME",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "REG_RENAME"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x111f5f0",
+     "new": "0x12101a0",
+     "loc": "SHIFTED(+44)",
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 101,
+   "id": "weak_team_finish_caution",
+   "name": "판단력 낮을 때 마무리 신중도(%)",
+   "tab": "푸시·타워",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 2,
+   "nrev": 2,
+   "codes": [
+    "SITE_MISSING"
+   ],
+   "inherited": true,
+   "owners": [
+    {
+     "old": "0x1163500",
+     "new": "0x11954f0",
+     "loc": null,
+     "aidiff": null
+    }
+   ]
+  },
+  {
+   "index": 105,
+   "id": "recall_channel_guard",
+   "name": "귀환 채널 보호",
+   "tab": "푸시·타워",
+   "verdict": "REVIEW",
+   "worst": "SITE_MISSING",
+   "nwin": 3,
+   "nrev": 3,
+   "codes": [
+    "LOGIC_CHANGED",
+    "SITE_MISSING"
+   ],
+   "inherited": false,
+   "owners": [
+    {
+     "old": "0x11fb650",
+     "new": "0x12492b0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4793 game-ai\\src\\plan\\big_plan\\passive_line.rs EDITED"
+    },
+    {
+     "old": "0x11fd440",
+     "new": "0x124a490",
+     "loc": "EDITED",
+     "aidiff": null
+    },
+    {
+     "old": "0x1202930",
+     "new": "0x124f3d0",
+     "loc": "EDITED",
+     "aidiff": "aidiff.md:4764 game-ai\\src\\plan\\big_plan\\passive_line.rs EDITED"
+    }
+   ]
+  }
+ ]
+}

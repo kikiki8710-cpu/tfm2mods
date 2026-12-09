@@ -1,0 +1,951 @@
+{
+ "group": "G6",
+ "from": "0.8.0b",
+ "to": "0.8.0",
+ "created": "2026-12-09",
+ "tactics": {
+  "lane_opportunity_own_min": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "라인 기회 잡기의 '건강한 아군 2명 이상' 조건이 그대로 있다. 함수만 opportunities 쪽 새 함수(0x1061120)로 옮겨졌다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "추적기 owner 짝(114eb80→10615b0)이 오짝. 진짜 후신 0x1061120(호출처 1204aa0 @0x12073a0)에서 같은 cmp rax,2 / jb 발견",
+    "user_text": ""
+   },
+   "windows": {
+    "lane_opportunity_own_min_2@0x114efa4": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x1061509",
+      "asm": "cmp rax, 2",
+      "imm_at": 3,
+      "src": "stack:0x28",
+      "team_chk": null
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "push_sustain_min_healthy": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "진행 중 푸시 유지의 'HP 40% 이상 3명' 조건이 line_objectives 새 함수(0x1204aa0) 안에 같은 꼴로 있다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 owner 1133080(objective_handlers.rs) 소멸 → 신 1204aa0(line_objectives.rs). HP 40% 집계(cmp rax,0x28; sbb r10,-1)·popcount 0x4332322132212110 구조 동일",
+    "user_text": ""
+   },
+   "windows": {
+    "push_sustain_min_healthy_3@0x1136539": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x12070f5",
+      "asm": "cmp r10, 3",
+      "imm_at": 3,
+      "src": "reg:r8",
+      "team_chk": "reg:r12"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "push_sustain_margin": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "푸시 유지의 '상대보다 2명 더' 여유 상수(mov eax,3 = 2+1)가 그대로 있다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 1204aa0 @0x12070bb mov eax,3 → 상대 nonnull 가산 구조 동일",
+    "user_text": ""
+   },
+   "windows": {
+    "push_sustain_margin_2@0x11364ff": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x12070bb",
+      "asm": "mov eax, 3",
+      "imm_at": 1,
+      "src": "reg:r8",
+      "team_chk": null
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "pickoff_hp_bands": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "체력 구간(81%/61%) 점수 +50/+120 은 그대로다. 다만 그 앞의 기본 점수 +80 이 붙는 조건이 바뀌었다(추정: 구 '어떤 칸==1' → 신 '어떤 값<2').",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 owner 1133080 소멸 → 신 opportunities.rs 0x10615b0(1204aa0 @0x1207dd1 호출). 두 창 비교·가산 구조 동일, 주체 = A3 [rbp+0x98](쓰기 1회 @0x10615dd)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c002@0x1138127": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x1062980",
+      "win_hex": "49 83 f8 51 42 8d 4c 1a 32",
+      "first_len": 4,
+      "first_asm": "cmp r8, 0x51",
+      "src": "mem:rbp:0x98",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b",
+      "function": [
+       "0x10615b0",
+       "0x1062acc"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 20
+      }
+     }
+    },
+    "extra_c002@0x1138133": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x106298c",
+      "win_hex": "49 83 f8 3d 42 8d 44 1a 78",
+      "first_len": 4,
+      "first_asm": "cmp r8, 0x3d",
+      "src": "mem:rbp:0x98",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b",
+      "function": [
+       "0x10615b0",
+       "0x1062acc"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "structure_retreat_keep_hp": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "구조물 앞 후퇴 시 체력 유지 기준(65%)이 그대로다. 창 바깥 al==0 갈래만 새로 바뀌었고 이 전술과는 무관하다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "추적기 제안 0x10b32b7 · src mem:rbp:0xb90(A5, 쓰기 0회) · team mem:rbp:0xae0(쓰기 1회 @0x10b2243=[A5+0x940]) 그대로 맞음. 유입 @0x10b2f67 jmp 하나, jbe 대상 동일",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c003@0x11b3e52": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "objective_power_allowance": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "오브젝트 전력 여유 +200 계산이 그대로 있다. 판정 버전 4 이상에서만 쓰던 경제 배율이 이제 버전 관계없이 항상 적용되지만 현행 버전(13)에선 결과가 같다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "추적기 짝 12956d0 오짝. 진짜 후신 = ai_utils.rs 새 함수 0x120f0f0(1182B, return_off 0x98). 창 @0x120f570 add rdx,0xc8. A8=stack:0xd8=Player([A8+0x940])",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c007@0x1121f59": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x120f570",
+      "win_hex": "48 81 c2 c8 00 00 00",
+      "first_len": 7,
+      "first_asm": "add rdx, 0xc8",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x98",
+       "cases": [
+        {
+         "ret_rva": "0x120c225",
+         "src": "stack:0xd8"
+        },
+        {
+         "ret_rva": "0x11f5d80",
+         "src": {
+          "kind": "caller",
+          "return_off": "0x1d8",
+          "cases": [
+           {
+            "ret_rva": "0x120c283",
+            "src": "stack:0xd8"
+           },
+           {
+            "ret_rva": "0x11fc640",
+            "src": "stack:0xd8"
+           },
+           {
+            "ret_rva": "0x11fcbac",
+            "src": "stack:0xd8"
+           },
+           {
+            "ret_rva": "0x1202727",
+            "src": "stack:0xd8"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 da 41 5b",
+      "function": [
+       "0x120f0f0",
+       "0x120f58e"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0x120c225: 120a9a0 이 0x120f0f0 직접 호출",
+    "ret 0x11f5d80: 래퍼 11f5c90(구 111b970 · 프레임 0x138 동일) 경유 — 래퍼 호출처 0x120c283·0x11fc640·0x11fcbac·0x1202727"
+   ],
+   "new_candidates": [
+    {
+     "where": "0x120f471/0x120f478",
+     "asm": "cmp rcx, 0x578 / mov eax, 0x578",
+     "src": "c38 과 같은 caller(stack:0xd8)",
+     "meaning": "경제 배율 상한 1400(=140%)",
+     "default": "1400",
+     "why": "구에선 별도 헬퍼 안 · 이번에 같은 함수로 인라인돼 같은 Src 로 잡을 수 있다. 다른 인라인 사본 = 0x120a41a(120a090) · 0x120b752·0x120c81f(120a9a0)"
+    },
+    {
+     "where": "0x120f447",
+     "asm": "imul rax, r13, 0x5dc",
+     "src": "c38 과 같은 caller(stack:0xd8)",
+     "meaning": "경제 배율 기울기 1500",
+     "default": "1500",
+     "why": "위와 같음"
+    }
+   ]
+  },
+  "push_start_base": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "푸시 시작 기본값(+130)이 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "추적기 제안 0x106109b add eax,0x82 · src reg:r8(=A3) 그대로. 호출처 3곳(0x12055cc·0x12071ab=1204aa0 A4, 0x1214fef=1214ee0 A4) 모두 Player",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c022@0x114eaff": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "other_lane_collapse_profile": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "다른 라인 붕괴 판정(지표·단계 3쌍)이 1:1 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0x105fc60 로직 1:1 · src reg:r15(=A2 Player, r12=[A2+0x940]) 맞음 · 호출처 6곳 동일. 창 3·4 의 제안 dyn 이 r8 기준이라 틀림(실제 rsi)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c023@0x114d805": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c023@0x114d80f": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c023@0x114d839": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 5e 60 41 5b"
+     }
+    },
+    "extra_c023@0x114d843": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 44 39 5e 70 41 5b"
+     }
+    },
+    "extra_c023@0x114d877": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c023@0x114d881": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "objective_lane_pressure_profile": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "오브젝트 라인 압박 판정(단계·지표·인원 3모드)이 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "함수 0x11de4d0 IDENTICAL · 창 rva/바이트/dyn 제안 맞음. src 만: 호출처 3곳 재계산(추적기 ret 0x11273b5/stack:0x90 은 소실 · 구 죽은 경로 1231d75 없어짐)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c028@0x1232dfd": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0x11f7fff",
+         "src": "stack:0x60"
+        },
+        {
+         "ret_rva": "0x11f8c2e",
+         "src": "stack:0xc8"
+        },
+        {
+         "ret_rva": "0x11f8f31",
+         "src": "stack:0x60"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c028@0x1232e0b": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0x11f7fff",
+         "src": "stack:0x60"
+        },
+        {
+         "ret_rva": "0x11f8c2e",
+         "src": "stack:0xc8"
+        },
+        {
+         "ret_rva": "0x11f8f31",
+         "src": "stack:0x60"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c028@0x1232e14": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0x11f7fff",
+         "src": "stack:0x60"
+        },
+        {
+         "ret_rva": "0x11f8c2e",
+         "src": "stack:0xc8"
+        },
+        {
+         "ret_rva": "0x11f8f31",
+         "src": "stack:0x60"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c028@0x1232e69": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0x11f7fff",
+         "src": "stack:0x60"
+        },
+        {
+         "ret_rva": "0x11f8c2e",
+         "src": "stack:0xc8"
+        },
+        {
+         "ret_rva": "0x11f8f31",
+         "src": "stack:0x60"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c028@0x1232e73": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0x11f7fff",
+         "src": "stack:0x60"
+        },
+        {
+         "ret_rva": "0x11f8c2e",
+         "src": "stack:0xc8"
+        },
+        {
+         "ret_rva": "0x11f8f31",
+         "src": "stack:0x60"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c028@0x1232e7c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0x11f7fff",
+         "src": "stack:0x60"
+        },
+        {
+         "ret_rva": "0x11f8c2e",
+         "src": "stack:0xc8"
+        },
+        {
+         "ret_rva": "0x11f8f31",
+         "src": "stack:0x60"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c028@0x1232ea9": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0x11f7fff",
+         "src": "stack:0x60"
+        },
+        {
+         "ret_rva": "0x11f8c2e",
+         "src": "stack:0xc8"
+        },
+        {
+         "ret_rva": "0x11f8f31",
+         "src": "stack:0x60"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c028@0x1232eb6": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0x11f7fff",
+         "src": "stack:0x60"
+        },
+        {
+         "ret_rva": "0x11f8c2e",
+         "src": "stack:0xc8"
+        },
+        {
+         "ret_rva": "0x11f8f31",
+         "src": "stack:0x60"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c028@0x1232ebf": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x68",
+       "cases": [
+        {
+         "ret_rva": "0x11f7fff",
+         "src": "stack:0x60"
+        },
+        {
+         "ret_rva": "0x11f8c2e",
+         "src": "stack:0xc8"
+        },
+        {
+         "ret_rva": "0x11f8f31",
+         "src": "stack:0x60"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "boss_poke_damage_factor": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "에픽·세르펜 견제 피해 계수가 이제 한 함수에서 같이 계산된다(창 4개 → 1개). 고블린 라이더 사거리 특례가 새로 생겼다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "epic/serpen poke 가 제네릭 0x1106430(호출 0x128f333·0x128f390)으로 통합 · 판정 헬퍼 0x1107f50(return_off 0x78, rbp 프레임 없음 → 추적기 mem:rbp:90 틀림). damage_increment 입력 rax = call 0x126caa0 반환(구 10a9a50 후신) 동일",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c035@0xf6de11": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0x1107603",
+         "src": "stack:0x370"
+        },
+        {
+         "ret_rva": "0x11076f9",
+         "src": "stack:0x370"
+        }
+       ]
+      },
+      "function": [
+       "0x1107f50",
+       "0x110816b"
+      ]
+     }
+    },
+    "extra_c035@0x10c28f2": {
+     "verdict": "GONE",
+     "fix": {}
+    },
+    "extra_c035@0xf9d8b2": {
+     "verdict": "GONE",
+     "fix": {}
+    },
+    "extra_c035@0x10d640c": {
+     "verdict": "GONE",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [
+    {
+     "name": "extra_c035@0x10c28f2",
+     "why": "serpen 사본 — 제네릭 0x1106430/0x1107f50 로 통합되어 0x11080da 창 하나가 처리"
+    },
+    {
+     "name": "extra_c035@0xf9d8b2",
+     "why": "epic 폴백 사본 — 같은 통합"
+    },
+    {
+     "name": "extra_c035@0x10d640c",
+     "why": "serpen 폴백 사본 — 같은 통합"
+    }
+   ],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0x128f338/0x128f395(call 0x128f333·0x128f390 in 128eee0): 제네릭 1106430 의 epic·serpen 두 호출(kind 서술자 rdx)"
+   ],
+   "new_candidates": []
+  },
+  "lane_superiority_profile": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "라인 우세 판정(HP 25%·인원 2)이 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0x11ffc70 창 3개 바이트·dyn 제안 맞음. src 만 틀림: 제안 mem:rbp:0x620 은 @0x1203af1 에서 다른 값이 쓰이는 칸. 실제 A4 = [rbp+0x678](쓰기 1회 @0x11ffc96). team [rbp+0x668](@0x1200355 = [A4+0x940]) 세 창 지배 확인",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c057@0x113151f": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x678"
+     }
+    },
+    "extra_c057@0x113179f": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x678"
+     }
+    },
+    "extra_c057@0x1131a61": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x678"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "mia_notice_caution_profile": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "실종(MIA) 알림 판단(전역 대기·기억 시간·HP 60·반경)이 그대로다. 구조체 칸이 0x50 앞으로 당겨지고 레지스터 배치가 바뀌었을 뿐이다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 owner 0x1218150 블록 0x121ba01~0x121baa5. 추적기 창2 제안 0x121b2da 는 오짝. TPS 가 rax 로 옮겨져 mia_global·mia_memory 콜백 입력 레지스터를 고쳐야 함",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c060@0x113ee03": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x121ba1a",
+      "win_hex": "48 01 c1 4c 39 d1",
+      "first_len": 3,
+      "first_asm": "add rcx, rax",
+      "src": "mem:rbp:0x288",
+      "team_chk": "reg:r12",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+      "function": [
+       "0x1218150",
+       "0x121bfc0"
+      ],
+      "tf": {
+       "calc": "extra_lane::mia_global"
+      }
+     }
+    },
+    "extra_c060@0x113ee2e": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x121ba3e",
+      "win_hex": "48 8d 04 81 4c 39 d0",
+      "first_len": 4,
+      "first_asm": "lea rax, [rcx + rax*4]",
+      "src": "mem:rbp:0x288",
+      "team_chk": "reg:r12",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
+      "function": [
+       "0x1218150",
+       "0x121bfc0"
+      ],
+      "tf": {
+       "calc": "extra_lane::mia_memory"
+      }
+     }
+    },
+    "extra_c060@0x113ee42": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x121ba52",
+      "win_hex": "4a 83 bc c9 28 0d 00 00 3c",
+      "first_len": 9,
+      "first_asm": "cmp qword ptr [rcx + r9*8 + 0xd28], 0x3c",
+      "src": "mem:rbp:0x288",
+      "team_chk": "reg:r12",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4e 39 9c c9 28 0d 00 00 41 5b",
+      "function": [
+       "0x1218150",
+       "0x121bfc0"
+      ],
+      "tf": {
+       "calc": "extra_lane::mia_hp"
+      }
+     }
+    },
+    "extra_c060@0x113ee64": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "team_chk": "reg:r12",
+      "function": [
+       "0x1218150",
+       "0x121bfc0"
+      ]
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "mia_global",
+     "file": "extra_lane.rs",
+     "old": "valid_tps(f.reg(1)?)",
+     "new": "valid_tps(f.reg(0)?)",
+     "why": "신 @0x121ba05 mov rax,[rax+0x12f8] → TPS 가 rax(구 @0x113edee rcx). 창 add rcx,rax 의 rcx 는 마지막 확인 시각"
+    },
+    {
+     "fn": "mia_memory",
+     "file": "extra_lane.rs",
+     "old": "TPS=reg(1), 기억값=reg(2)",
+     "new": "TPS=reg(0), 기억값=reg(1)",
+     "why": "신 @0x121ba2d rcx=[A1+r9*8+0xcb0](기억값) · 창 lea rax,[rcx+rax*4] (구 lea rcx,[rdx+rcx*4] · rdx=기억값 rcx=TPS)"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "lane_opportunity_enemy_limit": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "0.7.0 부터 창이 없는(비활성) 전술이다. 0.8.0 도 같은 꼴(@0x1060305 cmp r15d,2; jb → 교전 예측 0x105f730 호출)이라 달라진 것 없음.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "비활성 상태 그대로 유지(창 0)",
+    "user_text": ""
+   },
+   "windows": {},
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "nexus_finish_start_range": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "넥서스 마무리 시작 거리(R=250000) 판정이 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "owner 0x12101a0 바이트 동일(진입 검사 칸만 [rcx+0xee6/0xee9]→[rcx+0xe95/0xe98]). 호출처 3곳 1:1. 둘째 경우 src 만 틀림: 0x10bfaf0 에서 A4(Player)는 [rbp+0x270](쓰기 1회 @0x10bfb3d) · [rbp+0x290] 은 이제 A2",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_e001@0x111f687": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x48",
+       "cases": [
+        {
+         "ret_rva": "0xfb82cb",
+         "src": "mem:rbp:0xc00"
+        },
+        {
+         "ret_rva": "0x10bfe62",
+         "src": "mem:rbp:0x270"
+        },
+        {
+         "ret_rva": "0x10a89bc",
+         "src": "stack:0xd0"
+        }
+       ]
+      }
+     }
+    },
+    "extra_e001@0x111f6b1": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x48",
+       "cases": [
+        {
+         "ret_rva": "0xfb82cb",
+         "src": "mem:rbp:0xc00"
+        },
+        {
+         "ret_rva": "0x10bfe62",
+         "src": "mem:rbp:0x270"
+        },
+        {
+         "ret_rva": "0x10a89bc",
+         "src": "stack:0xd0"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "weak_team_finish_caution": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "전력 부족 시 마무리 신중도 계수(195·100+min(할증,95))는 그대로다. 다만 마무리 경주(finish_race)가 이 판단을 직접 부르지 않고 넥서스 처리기를 거쳐 부르게 됐다(추정: 체감 차이 작음).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "owner 0x11954f0(구 1163500 · 115/120 동일) 창 바이트 동일, finish_caution_scale 입력 rcx 앞 코드 동일. 호출처 4→2: 0x106615c(nexus.rs 10660b0) · 0x12061ce(1204aa0). 둘 다 호출자 rsi=Player → callee 가 push 한 rsi 칸 stack:0x68",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_e002@0x116360f": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x88",
+       "cases": [
+        {
+         "ret_rva": "0x106615c",
+         "src": "stack:0x68"
+        },
+        {
+         "ret_rva": "0x12061ce",
+         "src": "stack:0x68"
+        }
+       ]
+      }
+     }
+    },
+    "extra_e002@0x1163645": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x88",
+       "cases": [
+        {
+         "ret_rva": "0x106615c",
+         "src": "stack:0x68"
+        },
+        {
+         "ret_rva": "0x12061ce",
+         "src": "stack:0x68"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0x12061ce: 1204aa0(line_objectives) — 구 ret 0x1134e16(1133080) 후신",
+    "구 ret 0x1124d55·0x11251d3(finish_race 1124c80 직접 호출) 소멸 → 신 finish_race 0x1210840 은 nexus.rs 0x10660b0(@0x12108e4·0x1210dfb)을 거쳐 호출"
+   ],
+   "new_candidates": []
+  },
+  "recall_channel_guard": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "귀환 채널 중인 라이너를 다른 판단이 끊지 않게 하는 보호가 세 곳 모두 그대로 있다. 새 recall_rules.rs 는 '귀환을 시작/유지할지' 규칙 헬퍼로, 이 보호(+0x250 in_recall) 자체는 passive_line 에 남아 있다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창1: 구 cmp byte [rcx+0x250],1 이 신에선 진입부 @0x12492d6 movzx ebx,[rcx+0x250] + @0x12494a9 cmp bl,1(3바이트·뒤가 jne rel8)로 바뀌어 창으로 못 씀 → 같은 AND 사슬의 다음 조건(챔피언 kind==0xf)으로 창 이동, 끔=0x7fffffff(창3과 같은 방식)로 효과 동일. 창2·3 은 바이트·Src 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_e006@0x11fb7cf": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x12494ae",
+      "win_hex": "41 83 bc 24 c8 00 00 00 0f",
+      "first_len": 9,
+      "first_asm": "cmp dword ptr [r12 + 0xc8], 0xf",
+      "src": "mem:rbp:0x108",
+      "team_chk": "reg:rdi",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 39 9c 24 c8 00 00 00 41 5b",
+      "function": [
+       "0x12492b0",
+       "0x1249c08"
+      ],
+      "tf": {
+       "kind": "Map",
+       "on": 15,
+       "off": 2147483647
+      }
+     }
+    },
+    "extra_e006@0x11fd444": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e006@0x12029b9": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "recall_rules.rs 헬퍼 호출: 0x12492b0 → 0x11104d0·0x114b5b0·0x11129e0·0x114ad30 (가드 뒤) · 0x124f3d0 → 0x114aec0·0x114b880 · 0x11f1fb0(라인 후퇴) → 0x11101a0·0x1112410·0x114b5b0 · 0x10a7cb0 → 0x114aec0·0x114b880. 이들 헬퍼는 +0x250 을 읽지 않음",
+    "창2 owner 0x124a490 호출처 = 0xf9104a(f8c430, 구 fb69ba/facb00 후신) · 창3 owner 0x124f3d0 호출처 = 0x10a7de7(10a7cb0)"
+   ],
+   "new_candidates": []
+  }
+ }
+}

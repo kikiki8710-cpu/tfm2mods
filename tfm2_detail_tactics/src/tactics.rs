@@ -272,6 +272,21 @@ pub fn is_my_athlete(ath: u64) -> bool { ath != u64::MAX && MY_ATHLETES.iter().a
 pub fn set_armed(on: bool) { ARMED.store(on, Relaxed); }
 pub fn armed() -> bool { ARMED.load(Relaxed) }
 
+// ───────── 모든 팀 적용(설정 파일 `[적용 범위] 모든 팀 = 켬` 또는 전술 절의 `모든 팀 = 켬`) ─────────
+// 유저 지시(2026-12-09): 「해당 전술이 모든 팀에게 적용되게 하는 설정도 넣어줘」. 기본 = 끔(내 팀만 · 10-22 결정 그대로).
+// 켜면 상대·다른 팀 선수에게도 내 세이브에서 고른 단계(포지션별·팀 전체)를 그대로 쓴다.
+static ALL_TEAMS_GLOBAL: AtomicBool = AtomicBool::new(false);
+static ALL_TEAMS: [AtomicBool; N] = [const { AtomicBool::new(false) }; N];
+pub fn set_all_teams_global(on: bool) { ALL_TEAMS_GLOBAL.store(on, Relaxed); }
+pub fn all_teams_global() -> bool { ALL_TEAMS_GLOBAL.load(Relaxed) }
+pub fn set_all_teams(t: usize, on: bool) { if t < N { ALL_TEAMS[t].store(on, Relaxed); } }
+pub fn reset_all_teams() { ALL_TEAMS_GLOBAL.store(false, Relaxed); for a in ALL_TEAMS.iter() { a.store(false, Relaxed); } }
+/// 이 전술이 내 팀 밖 선수에게도 적용되는가.
+#[inline]
+pub fn all_teams(t: usize) -> bool { t < N && (ALL_TEAMS_GLOBAL.load(Relaxed) || ALL_TEAMS[t].load(Relaxed)) }
+/// 하나라도 모든 팀 적용이 켜져 있는가(UI·로그 표시용).
+pub fn any_all_teams() -> bool { all_teams_global() || ALL_TEAMS.iter().any(|a| a.load(Relaxed)) }
+
 /// ★적용 장치용 단일 진입점. 판단 중인 선수(athlete_id, 포지션 0..4)에게 쓸 값.
 /// None = 원본 그대로(내 팀이 아님 · 단계 기본 · 비무장 · 범위 밖 입력).
 #[inline]
@@ -282,7 +297,8 @@ pub fn value_for(t: usize, athlete_id: u64, pos: usize) -> Option<i64> {
 /// 같은 판정의 단계 번호판(0 = 원본 그대로). 단계별로 미리 만든 코드를 고르는 쪽이 쓴다.
 #[inline]
 pub fn level_for(t: usize, athlete_id: u64, pos: usize) -> u8 {
-    if t >= N || !armed() || !is_my_athlete(athlete_id) || pos > 4 { return LV_BASE; }
+    if t >= N || !armed() || pos > 4 { return LV_BASE; }
+    if !is_my_athlete(athlete_id) && !all_teams(t) { return LV_BASE; }
     let col = if TACTICS[t].scope == Scope::Team { COL_TEAM } else { pos };
     LEVEL[t][col].load(Relaxed)
 }

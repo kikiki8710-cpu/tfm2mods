@@ -85,15 +85,17 @@ pub(crate) fn front_ally_total_cap(_f: &Frame, v: i64) -> Option<u64> {
     Some(n(v, 1, 400)? * 60 / 100)
 }
 /// 0.7.2: 창 0x112c3eb 나눌 위험값 r13 (0.7.1 = r14 · 0.7.0 = r9). 창이 위치평가 바깥 함수로 옮겨 갔다.
+// 0.8.0: 피제수 r10(0.8.0b = r13 · 0.8.0 창판정 G2).
 pub(crate) fn wave_risk_divisor(f: &Frame, v: i64) -> Option<u64> {
-    Some(((f.reg(13)? as i64) / n(v, 1, 32)? as i64) as u64)
+    Some(((f.reg(10)? as i64) / n(v, 1, 32)? as i64) as u64)
 }
 pub(crate) fn risk_retreat_high(_f: &Frame, v: i64) -> Option<u64> {
     Some(n(v, 1, 50)? * 24 / 10)
 }
 /// 0.7.1: 창 0x107afff 시점 H 는 rax (0.7.0 = rcx · 0.6.5 = rax).
+// 0.8.0: H 는 rdx(0.8.0b = rax · 0.8.0 창판정 G2).
 pub(crate) fn risk_retreat_pressure(f: &Frame, v: i64) -> Option<u64> {
-    Some(f.reg(0)?.wrapping_mul(n(v, 1, 50)? * 2))
+    Some(f.reg(2)?.wrapping_mul(n(v, 1, 50)? * 2))
 }
 /// 0.7.2: 피제수 rdi 판(0.7.1 = r12 · 0.7.0 = r14 · 0.6.5 = rdi). 몫은 dyn 이 rax 로 넣는다(창 0x1156e2f).
 pub(crate) fn unseen_risk_divisor(f: &Frame, v: i64) -> Option<u64> {
@@ -116,13 +118,13 @@ pub(crate) fn relocate_self_far(_f: &Frame, v: i64) -> Option<u64> {
 }
 /// 0.7.0: lea rax,[rdx+rcx+0x7530] — 합 레지스터 rcx (0.6.5 = rsi).
 pub(crate) fn relocate_mid_result(f: &Frame, v: i64) -> Option<u64> {
-    // 0.8.0b: f68d1d lea rax,[rdi+rdx+0x7530] — 합 rdi · 대상 rdx (0.7.x = rdx+rcx · 0.8.0b 창판정 G2)
-    Some(f.reg(7)?.wrapping_add(f.reg(2)?).wrapping_add(relocate_mid(f, v)?))
+    // 0.8.0: 합 r14 · 대상 rdx(0.8.0b = rdi · 0.8.0 창판정 G2) · 0.8.0b: f68d1d lea rax,[rdi+rdx+0x7530] (0.7.x = rdx+rcx)
+    Some(f.reg(14)?.wrapping_add(f.reg(2)?).wrapping_add(relocate_mid(f, v)?))
 }
 /// 0.7.0: lea rcx,[rdx+rcx+0x11170] — 합 레지스터 rcx (0.6.5 = rsi).
 pub(crate) fn relocate_outer_result(f: &Frame, v: i64) -> Option<u64> {
-    // 0.8.0b: f68d25 lea rcx,[rdi+rdx+0x11170] — 합 rdi · 대상 rdx (0.8.0b 창판정 G2)
-    Some(f.reg(7)?.wrapping_add(f.reg(2)?).wrapping_add(relocate_outer(f, v)?))
+    // 0.8.0: 합 r14 · 대상 rdx(0.8.0b = rdi · 0.8.0 창판정 G2) · 0.8.0b: f68d25 lea rcx,[rdi+rdx+0x11170]
+    Some(f.reg(14)?.wrapping_add(f.reg(2)?).wrapping_add(relocate_outer(f, v)?))
 }
 pub(crate) fn candidate_move_budget(f: &Frame, v: i64) -> Option<u64> {
     // 동적 명령은 원래 LEA로 RCX=2M을 만들고 마지막 SUB로 뺀다.
@@ -147,4 +149,35 @@ pub(crate) fn move_penalty_result(f: &Frame, v: i64) -> Option<u64> {
 /// 0.8.0b: 창 fa2d67 `lea rbx,[rsi-6]` — 점수가 rsi(구 r12) (0.8.0b 창판정 G1).
 pub(crate) fn move_penalty_result_rsi(f: &Frame, v: i64) -> Option<u64> {
     Some(f.reg(6)?.wrapping_sub(n(v, 0, 1_000)?))
+}
+// ───── 0.8.0 신설(0.8.0 창판정 G1 · 레지스터만 바뀐 판 — 구 판은 이전 버전 기록용으로 둔다) ─────
+/// 0.8.0 support_cap_multiplier: 지원 계산이 0x11bb310 으로 분리 · 치유 합 rax + r8*v(0.8.0b heal_rsi = rcx + rsi*v).
+#[allow(dead_code)]
+pub(crate) fn heal_rax_r8(f: &Frame, v: i64) -> Option<u64> {
+    Some(f.reg(0)?.wrapping_add(f.reg(8)?.wrapping_mul(n(v, 0, 10)?)))
+}
+/// 0.8.0 support_cap_multiplier: 자기 대상 치유 rax + rdx*v(0.8.0b heal_rdx_rcx = rdx + rcx*v).
+#[allow(dead_code)]
+pub(crate) fn heal_rax_rdx(f: &Frame, v: i64) -> Option<u64> {
+    Some(f.reg(0)?.wrapping_add(f.reg(2)?.wrapping_mul(n(v, 0, 10)?)))
+}
+/// 0.8.0 support_cap_multiplier: 보호막 rdx*(v+1)(0.8.0b shield_rcx = rcx*(v+1)).
+#[allow(dead_code)]
+pub(crate) fn shield_rdx(f: &Frame, v: i64) -> Option<u64> {
+    Some(f.reg(2)?.wrapping_mul(n(v, 0, 10)? + 1))
+}
+/// 0.8.0 unseen_self_risk_divisor: 피제수 r12(0.8.0b unseen_risk_divisor = rdi).
+#[allow(dead_code)]
+pub(crate) fn unseen_risk_divisor_r12(f: &Frame, v: i64) -> Option<u64> {
+    Some(((f.reg(12)? as i64) / n(v, 1, 32)? as i64) as u64)
+}
+/// 0.8.0 forward_damage_credit_percent: 원값 r14(0.8.0b forward_credit_percent = rdi).
+#[allow(dead_code)]
+pub(crate) fn forward_credit_percent_r14(f: &Frame, v: i64) -> Option<u64> {
+    Some((f.reg(14)? as u128 * n(v, 0, 100)? as u128 / 100) as u64)
+}
+/// 0.8.0 battle_move_candidate_penalty: 기준 점수 r14(0.8.0b move_penalty_result_rsi = rsi).
+#[allow(dead_code)]
+pub(crate) fn move_penalty_result_r14(f: &Frame, v: i64) -> Option<u64> {
+    Some(f.reg(14)?.wrapping_sub(n(v, 0, 1_000)?))
 }

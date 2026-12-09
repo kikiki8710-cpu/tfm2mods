@@ -1,0 +1,1540 @@
+{
+ "exe_sha256": "7AA5B1308F7527B7DE09196EF351A5552546084D93130F5AF46EB0F6F779C794",
+ "tactics": [
+  {
+   "audit_id": "C002",
+   "id": "pickoff_hp_bands",
+   "name": "픽오프 저체력 기준(%)",
+   "desc": "하단 체력 문턱과 그보다20 높은 문턱을 함께 조절한다. 높을수록 체력 있는 적도 우선한다",
+   "scope": "Player",
+   "default": 61,
+   "low": 41,
+   "high": 71,
+   "min": 1,
+   "max": 80,
+   "kind": "Value",
+   "tab": "갱·로밍",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x1138127",
+     "win_hex": "49 83 f8 51 41 8d 4c 12 32",
+     "first_len": 4,
+     "src": "mem:rbp:0x6d0",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 20
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp r8, 0x51",
+     "review": "OWNER_MISSING — OWNER_MISSING: owner 0x1133080 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.19/0.05)"
+    },
+    {
+     "rva": "0x1138133",
+     "win_hex": "49 83 f8 3d 41 8d 44 12 78",
+     "first_len": 4,
+     "src": "mem:rbp:0x6d0",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp r8, 0x3d",
+     "review": "OWNER_MISSING — OWNER_MISSING: owner 0x1133080 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.19/0.05)"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C003",
+   "id": "structure_retreat_keep_hp",
+   "name": "추격 중 포탑에 맞았을 때 후퇴 체력(%)",
+   "desc": "적을 쫓다 적 포탑에 맞았고 길이 포탑 사정권을 지나면, 체력이 이 값 이하일 때 잠시 물러난다. 높을수록 잘 물러난다",
+   "scope": "Player",
+   "default": 65,
+   "low": 50,
+   "high": 80,
+   "min": 0,
+   "max": 100,
+   "kind": "Value",
+   "tab": "푸시·타워",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x10b32b7",
+     "win_hex": "48 83 f8 41 0f 86 dd fb ff ff",
+     "first_len": 4,
+     "src": "mem:rbp:0xb90",
+     "team_chk": "mem:rbp:0xae0",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp rax, 0x41",
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['trace.rs:229:19', 'trace.rs:229:97', 'trace.rs:233:60'] · 생긴 행 ['ai_utils.rs:22:3', 'trace.rs:213:43', 'trace.rs:217:58']); LOGIC_CHANGED: 창 안 분기 대상 0x11b3a57 → 신 0x10b2e9e ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0xc08→0xba8 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0xbf0 → 0xb90 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0xb50 → 0xae0 재지정 제안 (단0 지역 슬롯 슬롯 3표 +0xbd0→+0xb60 (소수표 [(2944, 1)]) (단0 rbp_off 0x80→0x80))"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C010",
+   "id": "chase_speed_ratio",
+   "name": "추격 속도비 기준(10분율)",
+   "desc": "적 이동속도×10과 내 속도×이 값을 비교한다. 낮을수록 추격을 멈추기 쉽다. 일반 5대5 경기에는 쓰이지 않는다",
+   "scope": "Player",
+   "default": 9,
+   "low": 7,
+   "high": 11,
+   "min": 1,
+   "max": 20,
+   "kind": "Value",
+   "tab": "전투·생존",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf292c5",
+     "win_hex": "48 8d 14 d2 48 39 d0",
+     "first_len": 4,
+     "src": "mem:rbp:0x208",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::chase_ratio_rdx"
+     },
+     "dynamic_hex": "48 8b 54 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "OWNER_MISSING — OWNER_MISSING: owner 0xf267f0 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.12/0.08)"
+    },
+    {
+     "rva": "0x1148b94",
+     "win_hex": "48 8d 0c c9 48 39 c8",
+     "first_len": 4,
+     "src": "mem:rbp:0x360",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::chase_ratio_rcx"
+     },
+     "dynamic_hex": "48 8b 4c 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "OWNER_MISSING — OWNER_MISSING: owner 0x1146060 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.23/0.07)"
+    }
+   ],
+   "reference_windows": [
+    {
+     "rva": "0xe4d54b",
+     "length": 7,
+     "bytes": "48 01 c0 48 8d 04 80",
+     "function": "0xe4a890",
+     "reuse": false,
+     "asm": [
+      "0xe4d54b: add rax, rax",
+      "0xe4d54e: lea rax, [rax + rax*4]"
+     ],
+     "branch_relocation": [],
+     "pass": true,
+     "keep_original": true,
+     "reason": "적속도×10은 원래 ADD/LEA·wrap/flags까지 유지"
+    },
+    {
+     "rva": "0xeee70b",
+     "length": 7,
+     "bytes": "48 01 c0 48 8d 04 80",
+     "function": "0xeebd10",
+     "reuse": false,
+     "asm": [
+      "0xeee70b: add rax, rax",
+      "0xeee70e: lea rax, [rax + rax*4]"
+     ],
+     "branch_relocation": [],
+     "pass": true,
+     "keep_original": true,
+     "reason": "적속도×10은 원래 ADD/LEA·wrap/flags까지 유지"
+    }
+   ],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C011",
+   "id": "tower_tank_hits",
+   "name": "타워 탱킹 필요 체력(타)",
+   "desc": "적 포탑을 대신 맞아 줄 아군에게 필요한 체력(포탑 몇 타). 팀 공통이며 낮을수록 위험을 감수한다. 순서상 첫 후보에만 적용",
+   "scope": "Team",
+   "default": 3,
+   "low": 2,
+   "high": 4,
+   "min": 1,
+   "max": 10,
+   "kind": "Value",
+   "tab": "푸시·타워",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf78613",
+     "win_hex": "48 8d 04 40 48 39 82 f0 06 00 00",
+     "first_len": 4,
+     "src": "stack:0xe0",
+     "team_chk": "stack:0x178",
+     "tf": {
+      "calc": "extra_combat::tower_hits"
+     },
+     "dynamic_hex": "48 8b 44 24 f0",
+     "notes": "알려진5경로 및 dfba90 상위3경로를2단 whitelist로 회수. 알려지지 않은 반환주소는 원본.",
+     "fixture_flags_mask": "0xcd5"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C013",
+   "id": "kill_bonus_cap",
+   "name": "처치 가산점 상한",
+   "desc": "적을 처치할 가능성의 가산점 상한. 높을수록 마무리 공격·기술을 우선한다",
+   "scope": "Player",
+   "default": 100,
+   "low": 50,
+   "high": 150,
+   "min": 0,
+   "max": 1000,
+   "kind": "Value",
+   "tab": "전투·생존",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11c48f4",
+     "win_hex": "48 83 f8 64 be 64 00 00 00",
+     "first_len": 9,
+     "src": "mem:rbp:0x520",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 de 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp rax, 0x64",
+     "function": [
+      "0x11c4300",
+      "0x11c5c93"
+     ],
+     "review": "REG_RENAME — REG_RENAME: 주체 src 0x530 → 0x520 재지정 제안 (단0 지역 슬롯 슬롯 8표 +0x5b0→+0x5a0 (소수표 [(1448, 1)]) (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0x11c49a1",
+     "win_hex": "48 83 f8 64 be 64 00 00 00",
+     "first_len": 9,
+     "src": "mem:rbp:0x520",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 de 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp rax, 0x64",
+     "function": [
+      "0x11c4300",
+      "0x11c5c93"
+     ],
+     "review": "REG_RENAME — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x11c49b1 ≠ 정렬 0x11c49a1 (repin 은 동일 오프셋 가정일 수 있음); REG_RENAME: 주체 src 0x530 → 0x520 재지정 제안 (단0 지역 슬롯 슬롯 8표 +0x5b0→+0x5a0 (소수표 [(1448, 1)]) (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0x11c49ba",
+     "win_hex": "48 83 f8 64 b9 64 00 00 00",
+     "first_len": 9,
+     "src": "mem:rbp:0x520",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp rax, 0x64",
+     "function": [
+      "0x11c4300",
+      "0x11c5c93"
+     ],
+     "review": "REG_RENAME — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x11c49ca ≠ 정렬 0x11c49ba (repin 은 동일 오프셋 가정일 수 있음); REG_RENAME: 주체 src 0x530 → 0x520 재지정 제안 (단0 지역 슬롯 슬롯 8표 +0x5b0→+0x5a0 (소수표 [(1448, 1)]) (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0x11c4a89",
+     "win_hex": "48 83 f8 64 b9 64 00 00 00",
+     "first_len": 9,
+     "src": "mem:rbp:0x520",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp rax, 0x64",
+     "function": [
+      "0x11c4300",
+      "0x11c5c93"
+     ],
+     "review": "REG_RENAME — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x11c4a93 ≠ 정렬 0x11c4a89 (repin 은 동일 오프셋 가정일 수 있음); REG_RENAME: 주체 src 0x530 → 0x520 재지정 제안 (단0 지역 슬롯 슬롯 8표 +0x5b0→+0x5a0 (소수표 [(1448, 1)]) (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0x11c4b62",
+     "win_hex": "48 83 f8 64 b9 64 00 00 00",
+     "first_len": 9,
+     "src": "mem:rbp:0x520",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp rax, 0x64",
+     "function": [
+      "0x11c4300",
+      "0x11c5c93"
+     ],
+     "review": "REG_RENAME — REG_RENAME: 주체 src 0x530 → 0x520 재지정 제안 (단0 지역 슬롯 슬롯 8표 +0x5b0→+0x5a0 (소수표 [(1448, 1)]) (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0x11c4c22",
+     "win_hex": "48 83 f8 64 b9 64 00 00 00",
+     "first_len": 9,
+     "src": "mem:rbp:0x520",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 44 89 d9 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp rax, 0x64",
+     "function": [
+      "0x11c4300",
+      "0x11c5c93"
+     ],
+     "review": "REG_RENAME — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x11c4c2c ≠ 정렬 0x11c4c22 (repin 은 동일 오프셋 가정일 수 있음); REG_RENAME: 주체 src 0x530 → 0x520 재지정 제안 (단0 지역 슬롯 슬롯 8표 +0x5b0→+0x5a0 (소수표 [(1448, 1)]) (단0 rbp_off 0x80→0x80))"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C014",
+   "id": "ally_spacing_radius",
+   "name": "아군 간격 반경",
+   "desc": "가까운 아군끼리 벌어지는 반경. 높을수록 서로 넓게 선다. 데스매치 전용(일반 5대5 경기에는 쓰이지 않는다)",
+   "scope": "Player",
+   "default": 48000,
+   "low": 32000,
+   "high": 60000,
+   "min": 1000,
+   "max": 65535,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xfa020b",
+     "win_hex": "ba ff 3f 54 89",
+     "first_len": 5,
+     "src": "mem:rbp:0x290",
+     "team_chk": "mem:rbp:0x1c8",
+     "tf": {
+      "calc": "extra_combat::radius_square_minus_one"
+     },
+     "dynamic_hex": "8b 54 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xf9fbe0→0x11d4f30 안에서 창 대응 실패 (꼴 후보 8개 ['0x11d5085', '0x11d50a9', '0x11d5180', '0x11d51aa', '0x11d5417', '0x11d54d5', '0x11d55df', '0x11d5651'])"
+    },
+    {
+     "rva": "0xfa022b",
+     "win_hex": "41 b8 80 bb 00 00",
+     "first_len": 6,
+     "src": "mem:rbp:0x290",
+     "team_chk": "mem:rbp:0x1c8",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "44 8b 44 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xf9fbe0→0x11d4f30 안에서 창 대응 실패 (꼴 후보 8개 ['0x11d5085', '0x11d50a9', '0x11d5180', '0x11d51aa', '0x11d5417', '0x11d54d5', '0x11d55df', '0x11d5651'])"
+    },
+    {
+     "rva": "0xfa04bf",
+     "win_hex": "b8 00 40 54 89",
+     "first_len": 5,
+     "src": "mem:rbp:0x290",
+     "team_chk": "mem:rbp:0x1c8",
+     "tf": {
+      "calc": "extra_combat::radius_square"
+     },
+     "dynamic_hex": "8b 44 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xf9fbe0→0x11d4f30 안에서 창 대응 실패 (꼴 후보 8개 ['0x11d5085', '0x11d50a9', '0x11d5180', '0x11d51aa', '0x11d5417', '0x11d54d5', '0x11d55df', '0x11d5651'])"
+    },
+    {
+     "rva": "0xfa04da",
+     "win_hex": "49 69 c6 80 bb 00 00",
+     "first_len": 7,
+     "src": "mem:rbp:0x290",
+     "team_chk": "mem:rbp:0x1c8",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 f0 49 0f af c3 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xc01",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xf9fbe0→0x11d4f30 안에서 창 대응 실패 (꼴 후보 2개 ['0x11d509b', '0x11d51a0'])"
+    },
+    {
+     "rva": "0xfa0513",
+     "win_hex": "48 69 c7 80 bb 00 00",
+     "first_len": 7,
+     "src": "mem:rbp:0x290",
+     "team_chk": "mem:rbp:0x1c8",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 48 89 f8 49 0f af c3 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xc01",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xf9fbe0→0x11d4f30 안에서 창 대응 실패 (꼴 후보 2개 ['0x11d509b', '0x11d51a0'])"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C015",
+   "id": "near_ally_link_margin",
+   "name": "근접 아군 연계 거리 여유",
+   "desc": "아군의 공격 범위 밖에서도 연계할 수 있다고 인정하는 거리 여유. 높을수록 넓게 합을 맞춘다",
+   "scope": "Player",
+   "default": 30000,
+   "low": 15000,
+   "high": 60000,
+   "min": 0,
+   "max": 300000,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x109af91",
+     "win_hex": "48 81 c5 30 75 00 00",
+     "first_len": 7,
+     "src": "stack:0x40",
+     "team_chk": "stack:0x88",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 dd 41 5b",
+     "notes": "현재 RBP는 사거리 누적값이며 프레임이 아님. 원래 RSP 기준 주체40/팀88.",
+     "fixture_flags_mask": "0xcd5"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C019",
+   "id": "basic_trade_hp_divisor",
+   "name": "기본공격 교환 체력 여유(분모)",
+   "desc": "내 최대 체력/이 값과 적 기본공격 피해를 합친 체력보다 높을 때 안전하다고 본다. 높을수록 교환에 적극적",
+   "scope": "Player",
+   "default": 4,
+   "low": 2,
+   "high": 8,
+   "min": 1,
+   "max": 32,
+   "kind": "Value",
+   "tab": "전투·생존",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf7bc49",
+     "win_hex": "48 c1 ea 02 48 01 c2",
+     "first_len": 4,
+     "src": {
+      "kind": "caller",
+      "return_off": "0xb8",
+      "cases": [
+       {
+        "ret_rva": "0x117f046",
+        "src": "stack:0x100"
+       }
+      ]
+     },
+     "team_chk": "reg:r12",
+     "tf": {
+      "calc": "extra_combat::trade_hp_divisor_rdx"
+     },
+     "dynamic_hex": "48 8b 54 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "shr rdx, 2",
+     "function": [
+      "0xf7b560",
+      "0xf7bcb2"
+     ],
+     "review": "SITE_MISSING — owner: Location 대응 없음 → repin 단독; SITE_MISSING: Caller 반환 콜사이트 0x117f046 소실 — call 정렬 실패 · 같은 꼴 후보 8 → 호출 대상 0xf7b560 로 거르면 0; REG_RENAME: 주체 src.cases[0].src 0x100 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단)"
+    },
+    {
+     "rva": "0xf7b4df",
+     "win_hex": "48 c1 e8 02 48 01 d0",
+     "first_len": 4,
+     "src": {
+      "kind": "caller",
+      "return_off": "0x1a8",
+      "cases": [
+       {
+        "ret_rva": "0x117f096",
+        "src": "stack:0x200"
+       }
+      ]
+     },
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::trade_hp_divisor_rax"
+     },
+     "dynamic_hex": "48 8b 44 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "shr rax, 2",
+     "function": [
+      "0xf7a820",
+      "0xf7b55a"
+     ],
+     "review": "SITE_MISSING — owner: Location 대응 없음 → repin 단독; 참고: repin MID_OWNER_CG_NONE_caller → 0xf7b6de ≠ 정렬 0xf7b4df (repin 은 동일 오프셋 가정일 수 있음); REG_RENAME: 창 1번째 명령 레지스터 r8 → rdx; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['game.rs:251:58'] · 생긴 행 []); REG_RENAME: owner 프레임 변화 pushes ['r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx']→['r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'] · sub 0x178→0x168 · rbp_off None→None; REG_RENAME: 주체 src.return_off 0x1b8 → 0x1a8 재지정 제안 (단0 frame 0x1b8→0x1a8 pushes ['r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx']→['r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx']); SITE_MISSING: Caller 반환 콜사이트 0x117f096 소실 — call 정렬 실패 · 같은 꼴 후보 8 → 호출 대상 0xf7a820 로 거르면 0; REG_RENAME: 주체 src.cases[0].src 0x200 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단)"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C020",
+   "id": "support_cap_multiplier",
+   "name": "회복·실드 평가 허용 배수",
+   "desc": "회복은 잃은 체력+피해평가×이 값, 보호막은 피해평가×(이 값+1)까지 가치로 센다. 광역 보호막의 주변 아군 몫은 제외",
+   "scope": "Player",
+   "default": 2,
+   "low": 1,
+   "high": 4,
+   "min": 0,
+   "max": 10,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf83b36",
+     "win_hex": "48 8d 0c 71 48 8b 95 c8 04 00 00",
+     "first_len": 4,
+     "src": "mem:rbp:0x258",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::heal_rsi"
+     },
+     "dynamic_hex": "48 8b 4c 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xf81400→0x11b7cb0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    },
+    {
+     "rva": "0xf83b4f",
+     "win_hex": "48 8d 0c 76 4c 39 c1",
+     "first_len": 4,
+     "src": "mem:rbp:0x258",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::shield_rsi"
+     },
+     "dynamic_hex": "48 8b 4c 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xf81400→0x11b7cb0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    },
+    {
+     "rva": "0x11bf710",
+     "win_hex": "48 8d 04 50 48 39 f8",
+     "first_len": 4,
+     "src": "mem:rbp:0x540",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::heal_rdx_rcx"
+     },
+     "dynamic_hex": "48 8b 54 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 레지스터 rdx → rax; REG_RENAME: 창 0번째 명령 레지스터 rdx/rcx → rax/rdx; LOGIC_CHANGED: 창 1번째 명령 꼴 변화 `mov r12, qword ptr [rbp + 0x498]` → `cmp rax, rdi`; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:2544:9', 'action_score.rs:2544:16', 'action_score.rs:2661:20', 'action_score.rs:2665:23', 'action_score.rs:2674:35'] · 생긴 행 ['action_score.rs:2524:9', 'action_score.rs:2524:16', 'action_score.rs:2558:18', 'action_score.rs:2562:21', 'action_score.rs:2571:33']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x638→0x658 · rbp_off 128→128; REG_RENAME: 주체 src 0x510 → 0x540 재지정 제안 (단0 지역 슬롯 슬롯 8표 +0x590→+0x5c0 (단0 rbp_off 0x80→0x80)); dynamic 재생성 실패: ValueError('unsupported lea'); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `lea rax, [rax + rdx*2]` 에 맞춰 재작성 필요"
+    },
+    {
+     "rva": "0x11bf722",
+     "win_hex": "48 8d 04 52 4c 39 c0",
+     "first_len": 4,
+     "src": "mem:rbp:0x540",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::shield_rcx"
+     },
+     "dynamic_hex": "48 8b 4c 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — COPIES: 같은 꼴 사본 1→2개 (신 ['0x11bf710', '0x11bf722']); REG_RENAME: 창 0번째 명령 레지스터 rcx → rax; REG_RENAME: 창 0번째 명령 레지스터 rcx/rcx → rdx/rdx; REG_RENAME: 창 1번째 명령 레지스터 rcx → rax; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:2544:9', 'action_score.rs:2544:16', 'action_score.rs:2661:20', 'action_score.rs:2665:23', 'action_score.rs:2674:35'] · 생긴 행 ['action_score.rs:2524:9', 'action_score.rs:2524:16', 'action_score.rs:2558:18', 'action_score.rs:2562:21', 'action_score.rs:2571:33']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x638→0x658 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x510 → 0x540 재지정 제안 (단0 지역 슬롯 슬롯 8표 +0x590→+0x5c0 (단0 rbp_off 0x80→0x80)); dynamic 재생성 실패: ValueError('unsupported lea'); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `lea rax, [rdx + rdx*2]` 에 맞춰 재작성 필요"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C021",
+   "id": "buff_arrival_value_seconds",
+   "name": "지원 기술 도착 가치 기간(초)",
+   "desc": "도착이 늦는 지원 기술의 가치를 이 기간에 걸쳐 낮춘다. 높을수록 늦게 도착해도 높게 평가한다",
+   "scope": "Player",
+   "default": 6,
+   "low": 3,
+   "high": 10,
+   "min": 1,
+   "max": 30,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf83fd8",
+     "win_hex": "4c 8d 04 49 4d 85 c0",
+     "first_len": 4,
+     "src": "mem:rbp:0x258",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::buff_arrival_ticks"
+     },
+     "dynamic_hex": "4c 8b 44 24 f0",
+     "notes": "RCX는 직전2TPS. 홀수 입력은 계약 밖으로 보고 원본 복귀.",
+     "fixture_flags_mask": "0xcc5",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xf81400→0x11b7cb0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C038",
+   "id": "position_isolation_risk_percent",
+   "name": "고립 위치 위험 가산(%)",
+   "desc": "주변에 아군이 없고 적이 2명 이상이면 적 1명당(4명까지) 챔피언 위험을 이 %만큼 더한다. 높을수록 혼자 들어가지 않는다",
+   "scope": "Player",
+   "default": 25,
+   "low": 10,
+   "high": 50,
+   "min": 0,
+   "max": 1000,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf69aeb",
+     "win_hex": "48 8d 0c 80 48 89 c8",
+     "first_len": 4,
+     "src": "mem:rbp:0xa88",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::isolated_percent"
+     },
+     "dynamic_hex": "48 8b 4c 24 f0",
+     "notes": "직전 5X의 모듈러 역원으로 X를 회수해 K×X를 만든다. LEA의 flags 불변 유지.",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['position_eval.rs:457:34', 'position_eval.rs:466:36', 'position_eval.rs:987:19', 'position_eval.rs:995:21', 'position_eval.rs:1014:21', 'position_eval.rs:1090:32'] · 생긴 행 ['position_eval.rs:490:34', 'position_eval.rs:499:36', 'position_eval.rs:1081:19', 'position_eval.rs:1089:21', 'position_eval.rs:1108:21', 'position_eval.rs:1184:32']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0xbe8→0xb88 · rbp_off 128→128; REG_RENAME: 주체 src 0xa90 → 0xa88 재지정 제안 (단0 지역 슬롯 슬롯 5표 +0xb10→+0xb08 (소수표 [(2656, 2), (2488, 1), (2176, 1)]) (단0 rbp_off 0x80→0x80))"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C039",
+   "id": "front_ally_risk_scale",
+   "name": "튼튼한 아군보다 앞섬 억제(%)",
+   "desc": "튼튼한 아군보다 앞선 위치의 위험 점수와 두 상한을 함께 비례 조정한다. 높을수록 아군 뒤에 서려 한다",
+   "scope": "Player",
+   "default": 100,
+   "low": 50,
+   "high": 150,
+   "min": 1,
+   "max": 400,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf6b860",
+     "win_hex": "48 b9 cf f7 53 e3 a5 9b c4 20 48 f7 e1 48 c1 ea 09",
+     "first_len": 17,
+     "src": "mem2:rbp:0xba0:0x398",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::front_ally_distance_score"
+     },
+     "dynamic_hex": "48 b9 cf f7 53 e3 a5 9b c4 20 48 f7 e1 48 c1 ea 09 48 8b 54 24 f0",
+     "notes": "원래 MUL의 RAX/RCX와 flags를 재현하고 RDX 점수만 교체. 다음 f83c3a CMP가 산술 flags 전부 덮음.",
+     "fixture_flags_mask": "0x4c5",
+     "review": "REG_RENAME — 참고: owner aidiff EDITED 이지만 창 ±24 명령은 불변; REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0xbe8→0xb88 · rbp_off 128→128; REG_RENAME: 주체 src rbp 대응 근거 부족 — 사람 확인 (근거 명령 대응 없음(정의 0x12bad03 `lea rbp, [rsp + 0x80]`))"
+    },
+    {
+     "rva": "0xf6b871",
+     "win_hex": "48 83 fa 19 b8 19 00 00 00",
+     "first_len": 9,
+     "src": "mem2:rbp:0xba0:0x398",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::front_ally_cap"
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 da 44 89 d8 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "REG_RENAME — 참고: owner aidiff EDITED 이지만 창 ±24 명령은 불변; REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0xbe8→0xb88 · rbp_off 128→128; REG_RENAME: 주체 src rbp 대응 근거 부족 — 사람 확인 (근거 명령 대응 없음(정의 0x12bad03 `lea rbp, [rsp + 0x80]`))"
+    },
+    {
+     "rva": "0xf6b8e4",
+     "win_hex": "49 83 fc 3c be 3c 00 00 00",
+     "first_len": 9,
+     "src": "mem2:rbp:0xba0:0x398",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::front_ally_total_cap"
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 dc 44 89 de 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['position_eval.rs:457:34', 'position_eval.rs:466:36', 'position_eval.rs:987:19', 'position_eval.rs:995:21', 'position_eval.rs:1014:21', 'position_eval.rs:1090:32'] · 생긴 행 ['position_eval.rs:490:34', 'position_eval.rs:499:36', 'position_eval.rs:1081:19', 'position_eval.rs:1089:21', 'position_eval.rs:1108:21', 'position_eval.rs:1184:32']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0xbe8→0xb88 · rbp_off 128→128; REG_RENAME: 주체 src rbp 대응 근거 부족 — 사람 확인 (근거 명령 대응 없음(정의 0x12bad03 `lea rbp, [rsp + 0x80]`))"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C040",
+   "id": "battle_skill_safety_margin",
+   "name": "교전 기술 안전 거리 여유",
+   "desc": "적 사거리에 더하는 안전 여유. 높을수록 더 떨어진 위치를 안전하다고 본다. 일반 5대5 경기에는 쓰이지 않는다",
+   "scope": "Player",
+   "default": 50000,
+   "low": 25000,
+   "high": 75000,
+   "min": 0,
+   "max": 300000,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf7142b",
+     "win_hex": "48 81 c2 50 c3 00 00",
+     "first_len": 7,
+     "src": "mem:rbp:0x1f0",
+     "team_chk": "mem:rbp:0x238",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 da 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — COPIES: 같은 꼴 사본 4→1개 (신 ['0xf7142b']); COPIES: 값 조각 사본 4→1개 (구 `add rcx, 0xc350` · 신 `add rdx, 0xc350` 위치 ['0xf7142b']) — 갈라진 사본마다 지점 추가/삭제 판단; REG_RENAME: 창 0번째 명령 레지스터 rcx → rdx; LOGIC_CHANGED: 소비 명령 변화 `cmp rax, rcx` → `mov qword ptr [rbp + 0x268], rdx` (reg→reg); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['position_eval.rs:2186:21', 'position_eval.rs:2216:62', 'position_eval.rs:2218:19', 'position_eval.rs:2223:32', 'position_eval.rs:2311:51'] · 생긴 행 ['ai_utils.rs:22:3', 'position_eval.rs:2333:62', 'position_eval.rs:2335:19', 'position_eval.rs:2341:61', 'position_eval.rs:2426:51']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x348→0x318 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x240 → 0x1f0 재지정 제안 (단0 지역 슬롯 슬롯 2표 +0x2c0→+0x270 (소수표 [(776, 1)]) (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x238 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 표 갈림 [(624, 1), (768, 1)] (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0xf7142b",
+     "win_hex": "48 81 c2 50 c3 00 00",
+     "first_len": 7,
+     "src": "mem:rbp:0x1f0",
+     "team_chk": "mem:rbp:0x238",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 da 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rdx, 0xc350",
+     "review": "LOGIC_CHANGED — COPIES: 같은 꼴 사본 4→1개 (신 ['0xf7142b']); COPIES: 값 조각 사본 4→1개 (구 `add rbx, 0xc350` · 신 `add rdx, 0xc350` 위치 ['0xf7142b']) — 갈라진 사본마다 지점 추가/삭제 판단; REG_RENAME: 창 0번째 명령 레지스터 rbx → rdx; LOGIC_CHANGED: 소비 명령 변화 `` → `mov qword ptr [rbp + 0x268], rdx` (none→reg); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['position_eval.rs:2186:21', 'position_eval.rs:2216:62', 'position_eval.rs:2218:19', 'position_eval.rs:2223:32', 'position_eval.rs:2311:51'] · 생긴 행 ['ai_utils.rs:22:3', 'position_eval.rs:2333:62', 'position_eval.rs:2335:19', 'position_eval.rs:2341:61', 'position_eval.rs:2426:51']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x348→0x318 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x240 → 0x1f0 재지정 제안 (단0 지역 슬롯 슬롯 2표 +0x2c0→+0x270 (소수표 [(776, 1)]) (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x238 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 표 갈림 [(624, 1), (768, 1)] (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0xf7142b",
+     "win_hex": "48 81 c2 50 c3 00 00",
+     "first_len": 7,
+     "src": "mem:rbp:0x1f0",
+     "team_chk": "mem:rbp:0x238",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 da 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — COPIES: 같은 꼴 사본 4→1개 (신 ['0xf7142b']); COPIES: 값 조각 사본 4→1개 (구 `add rbx, 0xc350` · 신 `add rdx, 0xc350` 위치 ['0xf7142b']) — 갈라진 사본마다 지점 추가/삭제 판단; REG_RENAME: 창 0번째 명령 레지스터 rbx → rdx; LOGIC_CHANGED: 소비 명령 변화 `` → `mov qword ptr [rbp + 0x268], rdx` (none→reg); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['position_eval.rs:2186:21', 'position_eval.rs:2216:62', 'position_eval.rs:2218:19', 'position_eval.rs:2223:32', 'position_eval.rs:2311:51'] · 생긴 행 ['ai_utils.rs:22:3', 'position_eval.rs:2333:62', 'position_eval.rs:2335:19', 'position_eval.rs:2341:61', 'position_eval.rs:2426:51']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x348→0x318 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x240 → 0x1f0 재지정 제안 (단0 지역 슬롯 슬롯 2표 +0x2c0→+0x270 (소수표 [(776, 1)]) (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x238 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 표 갈림 [(624, 1), (768, 1)] (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0xf7142b",
+     "win_hex": "48 81 c2 50 c3 00 00",
+     "first_len": 7,
+     "src": "mem:rbp:0x1f0",
+     "team_chk": "mem:rbp:0x238",
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 da 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — COPIES: 같은 꼴 사본 4→1개 (신 ['0xf7142b']); COPIES: 값 조각 사본 4→1개 (구 `add rbx, 0xc350` · 신 `add rdx, 0xc350` 위치 ['0xf7142b']) — 갈라진 사본마다 지점 추가/삭제 판단; REG_RENAME: 창 0번째 명령 레지스터 rbx → rdx; LOGIC_CHANGED: 소비 명령 변화 `` → `mov qword ptr [rbp + 0x268], rdx` (none→reg); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['position_eval.rs:2186:21', 'position_eval.rs:2216:62', 'position_eval.rs:2218:19', 'position_eval.rs:2223:32', 'position_eval.rs:2311:51'] · 생긴 행 ['ai_utils.rs:22:3', 'position_eval.rs:2333:62', 'position_eval.rs:2335:19', 'position_eval.rs:2341:61', 'position_eval.rs:2426:51']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x348→0x318 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x240 → 0x1f0 재지정 제안 (단0 지역 슬롯 슬롯 2표 +0x2c0→+0x270 (소수표 [(776, 1)]) (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x238 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 표 갈림 [(624, 1), (768, 1)] (단0 rbp_off 0x80→0x80))"
+    }
+   ],
+   "reference_windows": [
+    {
+     "rva": "0xf83934",
+     "length": 7,
+     "bytes": "49 81 cf a0 86 01 00",
+     "function": "0xf83110",
+     "reuse": true,
+     "asm": [
+      "0xf83934: or r15, 0x186a0"
+     ],
+     "branch_relocation": [],
+     "pass": true,
+     "keep_original": true,
+     "reason": "독립 비가시 cap100000/OR(rawVision) 분기는 원본 유지"
+    }
+   ],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C041",
+   "id": "wave_position_risk_divisor",
+   "name": "라인 웨이브 위치 위험 할인(분모)",
+   "desc": "원래 웨이브 안전 조건을 만족할 때 위치 위험을 이 값으로 나눈다. 높을수록 웨이브 주변을 덜 위험하게 본다",
+   "scope": "Player",
+   "default": 4,
+   "low": 2,
+   "high": 8,
+   "min": 1,
+   "max": 32,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf7029f",
+     "win_hex": "49 8d 42 03 4d 85 d2 49 0f 49 c2 48 c1 f8 02",
+     "first_len": 15,
+     "src": "mem:rbp:0x398",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::wave_risk_divisor"
+     },
+     "dynamic_hex": "49 8d 45 03 4d 85 ed 49 0f 49 c5 48 c1 f8 02 48 8b 44 24 f0",
+     "notes": "원래 15B 부수 효과를 유지하고 몫만 교체. f841de CMP가 flags 전부 덮음.",
+     "fixture_flags_mask": "0x4c5",
+     "first_asm": "lea rax, [r10 + 3]",
+     "function": [
+      "0xf6e9d0",
+      "0xf70382"
+     ],
+     "review": "LOGIC_CHANGED — 참고: repin MID_OWNER_CG_NONE → 0xf6ffde ≠ 정렬 0xf7029f (repin 은 동일 오프셋 가정일 수 있음); REG_RENAME: 창 0번째 명령 레지스터 r13/ → r10/; REG_RENAME: 창 1번째 명령 레지스터 r13 → r10; REG_RENAME: 창 1번째 명령 레지스터 r13 → r10; REG_RENAME: 창 2번째 명령 레지스터 r13 → r10; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['position_eval.rs:581:45', 'position_eval.rs:669:28'] · 생긴 행 ['ai_utils.rs:22:3', 'position_eval.rs:614:45', 'position_eval.rs:754:7']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x438→0x428 · rbp_off 128→128; REG_RENAME: 주체 src 0x398 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 근거 1표뿐(꼴 정렬) +0x418→+0x3e0 후보 — 약한 근거, 사람 확인 (단0 rbp_off 0x80→0x80)); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `lea rax, [r10 + 3] ; test r10, r10 ; cmovns rax, r10 ; sar rax, 2` 에 맞춰 재작성 필요"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C042",
+   "id": "movement_skill_period_margin",
+   "name": "이동기 절약 보행 여유(틱)",
+   "desc": "이동기 절약 모드에서 걷는 시간과 기술 주기를 비교할 때 더하는 여유. 높을수록 이동기를 아낀다. 맴돌기 등 일부 이동은 제외",
+   "scope": "Player",
+   "default": 60,
+   "low": 30,
+   "high": 90,
+   "min": 0,
+   "max": 600,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11736d0",
+     "win_hex": "48 83 c1 3c 48 39 c8",
+     "first_len": 4,
+     "src": {
+      "kind": "caller",
+      "return_off": "0x198",
+      "cases": [
+       {
+        "ret_rva": "0x1086e3d",
+        "src": "stackmem:0x290:0x5d0"
+       },
+       {
+        "ret_rva": "0x10883ab",
+        "src": "stackmem:0x290:0x620"
+       },
+       {
+        "ret_rva": "0x10b324d",
+        "src": "stackmem:0x190:0xbf0"
+       },
+       {
+        "ret_rva": "0xf52e57",
+        "src": "stackmem:0x190:0xf60"
+       },
+       {
+        "ret_rva": "0x124f8a1",
+        "src": "stackmem:0x290:0xf60"
+       },
+       {
+        "ret_rva": "0x12569fe",
+        "src": "stackmem:0x290:0xcc0"
+       },
+       {
+        "ret_rva": "0xf5be87",
+        "src": "stackmem:0x190:0xcc0"
+       }
+      ]
+     },
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rcx, 0x3c",
+     "review": "SITE_MISSING — COPIES: 정렬 실패 · 같은 꼴 후보 2개 ['0x11736d0', '0x1173b0f'] (구 owner 안 2개); REG_RENAME: 창 0번째 명령 레지스터 rax → rcx; REG_RENAME: 창 1번째 명령 레지스터 rsi → rax; REG_RENAME: 창 1번째 명령 레지스터 rax → rcx; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['path_finder.rs:480:17', 'path_finder.rs:480:95', 'path_finder.rs:509:14', 'path_finder.rs:529:12', 'path_finder.rs:557:26', 'path_finder.rs:574:26'] · 생긴 행 ['ai_utils.rs:22:3', 'path_finder.rs:482:43', 'path_finder.rs:515:22']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x258→0x158 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x298 → 0x198 재지정 제안 (단0 frame 0x298→0x198 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); SITE_MISSING: Caller 반환 콜사이트 0x1086e3d 소실 — call 정렬 실패 · 같은 꼴 후보 25 → 호출 대상 0x1173000 로 거르면 0; REG_RENAME: 주체 src.cases[0].src 0x290 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x10883ab 소실 — call 정렬 실패 · 같은 꼴 후보 14 → 호출 대상 0x1173000 로 거르면 0; REG_RENAME: 주체 src.cases[1].src 0x290 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0x11b3e10 → 0x10b324d 호출 대상 불일치 — 호출 대상 0x1171dc0 ≠ 기대 0x1173000(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3080, 3144, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 2984, 3048, 128); ca"
+    },
+    {
+     "rva": "0x1173b0f",
+     "win_hex": "48 83 c1 3c 48 39 c8",
+     "first_len": 4,
+     "src": {
+      "kind": "caller",
+      "return_off": "0x198",
+      "cases": [
+       {
+        "ret_rva": "0x1086e3d",
+        "src": "stackmem:0x290:0x5d0"
+       },
+       {
+        "ret_rva": "0x10883ab",
+        "src": "stackmem:0x290:0x620"
+       },
+       {
+        "ret_rva": "0x10b324d",
+        "src": "stackmem:0x190:0xbf0"
+       },
+       {
+        "ret_rva": "0xf52e57",
+        "src": "stackmem:0x190:0xf60"
+       },
+       {
+        "ret_rva": "0x124f8a1",
+        "src": "stackmem:0x290:0xf60"
+       },
+       {
+        "ret_rva": "0x12569fe",
+        "src": "stackmem:0x290:0xcc0"
+       },
+       {
+        "ret_rva": "0xf5be87",
+        "src": "stackmem:0x190:0xcc0"
+       }
+      ]
+     },
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rcx, 0x3c",
+     "review": "SITE_MISSING — COPIES: 정렬 실패 · 같은 꼴 후보 2개 ['0x11736d0', '0x1173b0f'] (구 owner 안 2개); REG_RENAME: 창 0번째 명령 레지스터 rax → rcx; REG_RENAME: 창 1번째 명령 레지스터 rsi → rax; REG_RENAME: 창 1번째 명령 레지스터 rax → rcx; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['path_finder.rs:480:17', 'path_finder.rs:480:95', 'path_finder.rs:509:14', 'path_finder.rs:529:12', 'path_finder.rs:557:26', 'path_finder.rs:574:26'] · 생긴 행 ['ai_utils.rs:22:3', 'path_finder.rs:482:43', 'path_finder.rs:515:22']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x258→0x158 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x298 → 0x198 재지정 제안 (단0 frame 0x298→0x198 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); SITE_MISSING: Caller 반환 콜사이트 0x1086e3d 소실 — call 정렬 실패 · 같은 꼴 후보 25 → 호출 대상 0x1173000 로 거르면 0; REG_RENAME: 주체 src.cases[0].src 0x290 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x10883ab 소실 — call 정렬 실패 · 같은 꼴 후보 14 → 호출 대상 0x1173000 로 거르면 0; REG_RENAME: 주체 src.cases[1].src 0x290 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0x11b3e10 → 0x10b324d 호출 대상 불일치 — 호출 대상 0x1171dc0 ≠ 기대 0x1173000(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3080, 3144, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 2984, 3048, 128); ca"
+    },
+    {
+     "rva": "0x1183bd0",
+     "win_hex": "48 83 c1 3c 48 39 c8",
+     "first_len": 4,
+     "src": {
+      "kind": "caller",
+      "return_off": "0x188",
+      "cases": [
+       {
+        "ret_rva": "0xf4c057",
+        "src": "stackmem:0x180:0x520"
+       }
+      ]
+     },
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rcx, 0x3c",
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 레지스터 rax → rcx; REG_RENAME: 창 1번째 명령 레지스터 r15 → rax; REG_RENAME: 창 1번째 명령 레지스터 rax → rcx; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['path_finder.rs:480:17', 'path_finder.rs:480:95', 'path_finder.rs:499:27', 'path_finder.rs:509:14', 'path_finder.rs:529:12', 'path_finder.rs:557:26'] · 생긴 행 ['ai_utils.rs:22:3', 'path_finder.rs:482:43', 'path_finder.rs:515:22']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x238→0x148 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x278 → 0x188 재지정 제안 (단0 frame 0x278→0x188 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); REG_RENAME: Caller 콜사이트 0x129e1dc → 0xf4c057 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x270 → 0x180 재지정 제안 (단0 저장 rbp ← 단1 근거 4표(rbp→rbp))"
+    },
+    {
+     "rva": "0x1183edd",
+     "win_hex": "48 83 c1 3c 48 39 c8",
+     "first_len": 4,
+     "src": {
+      "kind": "caller",
+      "return_off": "0x188",
+      "cases": [
+       {
+        "ret_rva": "0xf4c057",
+        "src": "stackmem:0x180:0x520"
+       }
+      ]
+     },
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rcx, 0x3c",
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 레지스터 rax → rcx; REG_RENAME: 창 1번째 명령 레지스터 r15 → rax; REG_RENAME: 창 1번째 명령 레지스터 rax → rcx; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['path_finder.rs:480:17', 'path_finder.rs:480:95', 'path_finder.rs:499:27', 'path_finder.rs:509:14', 'path_finder.rs:529:12', 'path_finder.rs:557:26'] · 생긴 행 ['ai_utils.rs:22:3', 'path_finder.rs:482:43', 'path_finder.rs:515:22']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x238→0x148 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x278 → 0x188 재지정 제안 (단0 frame 0x278→0x188 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); REG_RENAME: Caller 콜사이트 0x129e1dc → 0xf4c057 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x270 → 0x180 재지정 제안 (단0 저장 rbp ← 단1 근거 4표(rbp→rbp))"
+    },
+    {
+     "rva": "0x1075bbc",
+     "win_hex": "48 83 c1 3c 48 39 c8",
+     "first_len": 4,
+     "src": "mem:rbp:0x10a0",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rcx, 0x3c",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x1071f40→0x117e550 안에서 창 대응 실패 (꼴 후보 3개 ['0x117e8b1', '0x117eaf3', '0x117ed23'])"
+    },
+    {
+     "rva": "0x1075ed6",
+     "win_hex": "48 83 c1 3c 48 39 c8",
+     "first_len": 4,
+     "src": "mem:rbp:0x10a0",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rcx, 0x3c",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x1071f40→0x117e550 안에서 창 대응 실패 (꼴 후보 3개 ['0x117e8b1', '0x117eaf3', '0x117ed23'])"
+    },
+    {
+     "rva": "0x1080404",
+     "win_hex": "48 83 c0 3c 48 39 c6",
+     "first_len": 4,
+     "src": "mem:rbp:0xd60",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rax, 0x3c",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x107f1b0→0x11765c0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    },
+    {
+     "rva": "0x10806e3",
+     "win_hex": "48 83 c0 3c 48 39 c6",
+     "first_len": 4,
+     "src": "mem:rbp:0xd60",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rax, 0x3c",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x107f1b0→0x11765c0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    },
+    {
+     "rva": "0x1083a23",
+     "win_hex": "48 83 c0 3c 48 39 c3",
+     "first_len": 4,
+     "src": "mem:rbp:0xd60",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rax, 0x3c",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x107f1b0→0x11765c0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    },
+    {
+     "rva": "0x1083d4b",
+     "win_hex": "48 83 c0 3c 49 39 c7",
+     "first_len": 4,
+     "src": "mem:rbp:0xd60",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rax, 0x3c",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x107f1b0→0x11765c0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    },
+    {
+     "rva": "0x108c8ff",
+     "win_hex": "48 83 c1 3c 48 39 c8",
+     "first_len": 4,
+     "src": "mem:rbp:0xcf0",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rcx, 0x3c",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x1089000→0x117d8f0 안에서 창 대응 실패 (꼴 후보 3개 ['0x117dc51', '0x117de93', '0x117e0c3'])"
+    },
+    {
+     "rva": "0x108cc2c",
+     "win_hex": "48 83 c1 3c 48 39 c8",
+     "first_len": 4,
+     "src": "mem:rbp:0xcf0",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+     "notes": "MOV/PUSH/POP은 입력CF를 바꾸지 않음. ADC는 원래 CF를 받아 실행하고 뒤 CMP가 비교 flags 생성.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "add rcx, 0x3c",
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x1089000→0x117d8f0 안에서 창 대응 실패 (꼴 후보 3개 ['0x117dc51', '0x117de93', '0x117e0c3'])"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C048",
+   "id": "battle_risk_retreat_threshold",
+   "name": "교전 위험 후퇴 문턱",
+   "desc": "적 스킬·투사체·돌진에 걸려 있고 위치 위험이 이 값 이상이면 후퇴를 후보에 넣는다. 관련 문턱도 함께 움직인다. 낮을수록 잘 물러난다",
+   "scope": "Player",
+   "default": 10,
+   "low": 5,
+   "high": 15,
+   "min": 1,
+   "max": 50,
+   "kind": "Value",
+   "tab": "전투·생존",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0xf68483",
+     "win_hex": "48 83 fb 0a 0f 9c c0",
+     "first_len": 4,
+     "src": "mem:rbp:0x400",
+     "team_chk": null,
+     "tf": {
+      "kind": "Add",
+      "value": 0
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 db 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "cmp rbx, 0xa",
+     "function": [
+      "0xf67fe0",
+      "0xf6cc3d"
+     ],
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xf67fe0→0x11abd10 안에서 창 대응 실패 (꼴 후보 0개 []) · 참고: 값 조각 `cmp rbx, 0xa` 와 같은 꼴·즉치 위치 1개 ['0x11ac82a'] — 창이 갈라졌거나 명령이 끼었을 수 있음"
+    },
+    {
+     "rva": "0x11ac9d9",
+     "win_hex": "49 83 ff 18 77 61",
+     "first_len": 4,
+     "src": "mem:rbp:0x470",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::risk_retreat_high"
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 df 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 레지스터 rbx → r15; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); LOGIC_CHANGED: 창 안 분기 대상 0xf68671 → 신 0x11aca40 ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0x11aca06",
+     "win_hex": "48 c1 e2 02 48 8d 14 92",
+     "first_len": 8,
+     "src": "mem:rbp:0x470",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::risk_retreat_pressure"
+     },
+     "dynamic_hex": "48 c1 e0 02 48 8d 14 80 48 8b 54 24 f0",
+     "notes": "원래 SHL 부수 flags를 보존하고 H×2K만 교체. 다음 e4f8cf CMP가 모든 산술 flags 덮음.",
+     "fixture_flags_mask": "0x4c5",
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 레지스터 rax → rdx; REG_RENAME: 창 1번째 명령 레지스터 rax/rax → rdx/rdx; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `shl rdx, 2 ; lea rdx, [rdx + rdx*4]` 에 맞춰 재작성 필요"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C049",
+   "id": "unseen_self_risk_divisor",
+   "name": "시야 밖 자기 위험 할인(분모)",
+   "desc": "적 시야에 잡히지 않을 때 기본 자기위험을 이 값으로 나눈다. 다른 위험 가산은 유지하며 높을수록 은폐를 믿는다",
+   "scope": "Player",
+   "default": 3,
+   "low": 2,
+   "high": 6,
+   "min": 1,
+   "max": 32,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11b85bc",
+     "win_hex": "48 ba 56 55 55 55 55 55 55 55 4c 89 e0 48 f7 ea 48 89 d0 48 c1 e8 3f 48 01 d0 84 c9",
+     "first_len": 28,
+     "src": "mem:rbp:0x258",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::unseen_risk_divisor"
+     },
+     "dynamic_hex": "48 ba 56 55 55 55 55 55 55 55 48 89 f8 48 f7 ea 4d 89 f8 49 89 d7 49 c1 ef 3f 49 01 d7 4c 8b 7c 24 f0",
+     "notes": "원래 RAX/RDX와 flags 재현 후 R14 몫만 교체. 직후 e649ea TEST CL,CL가 flags 덮음.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "movabs rdx, 0x5555555555555556",
+     "function": [
+      "0x11b7cb0",
+      "0x11ba040"
+     ],
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 1번째 명령 레지스터 rdi → r12; REG_RENAME: 창 3번째 명령 레지스터 r8 → rax; REG_RENAME: 창 3번째 명령 레지스터 r15 → rdx; LOGIC_CHANGED: 창 4번째 명령 꼴 변화 `mov r15, rdx` → `shr rax, 0x3f`; LOGIC_CHANGED: 창 5번째 명령 꼴 변화 `shr r15, 0x3f` → `add rax, rdx`; LOGIC_CHANGED: 창 6번째 명령 꼴 변화 `add r15, rdx` → `test cl, cl`; LOGIC_CHANGED: 소비 명령 변화 `cmovne r15, rdi` → `cmovne rax, r12` (overwritten→flags); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:1401:15', 'action_score.rs:1401:93', 'action_score.rs:2374:9', 'action_score.rs:2374:35'] · 생긴 행 ['action_score.rs:981:101', 'action_score.rs:1368:41', 'ai_utils.rs:22:3']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x5b8→0x268 · rbp_off 128→128; REG_RENAME: 주체 src 0x258 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 근거 1표뿐(꼴 정렬) +0x2d8→+0x58 후보 — 약한 근거, 사람 확인 (단0 rbp_off 0x80→0x80)); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `movabs rdx, 0x5555555555555556 ; mov rax, r12 ; imul rdx ; mov rax, rdx ; shr rax, 0x3f ; add rax, rdx ; test cl, cl` 에 맞춰 재작성 필요"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C050",
+   "id": "battle_reposition_distance_scale",
+   "name": "교전 재배치 거리 폭(%)",
+   "desc": "교전 중 재배치·카이팅 거리와 포탑 평타 사거리 여유를 함께 조정한다. 높으면 적에게 조금 더 붙고, 막히면 더 멀리서 자리를 찾는다",
+   "scope": "Player",
+   "default": 100,
+   "low": 75,
+   "high": 125,
+   "min": 25,
+   "max": 200,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11afc14",
+     "win_hex": "48 2d 40 1f 00 00",
+     "first_len": 6,
+     "src": "mem:rbp:0x470",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::relocate_inner"
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 29 d9 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — COPIES: 정렬 실패 · 같은 꼴 후보 2개 ['0x11ae4cc', '0x11afc14'] (구 owner 안 2개); REG_RENAME: 창 0번째 명령 레지스터 rcx → rax; LOGIC_CHANGED: 소비 명령 변화 `cmovb rcx, rax` → `cmovae r9, rax` (overwritten→reg); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); dynamic 재생성 실패: ValueError('unsupported dynamic instruction: sub'); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `sub rax, 0x1f40` 에 맞춰 재작성 필요"
+    },
+    {
+     "rva": "0x11b0757",
+     "win_hex": "48 05 30 75 00 00",
+     "first_len": 6,
+     "src": "mem:rbp:0x470",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::relocate_mid"
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — COPIES: 같은 꼴 사본 2→1개 (신 ['0x11b0757']); COPIES: 값 조각 사본 2→1개 (구 `add rax, 0x7530` · 신 `add rax, 0x7530` 위치 ['0x11b0757']) — 갈라진 사본마다 지점 추가/삭제 판단; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0x11ae4cc",
+     "win_hex": "49 81 ee 40 1f 00 00",
+     "first_len": 7,
+     "src": "mem:rbp:0x470",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::relocate_inner"
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 29 d8 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "sub r14, 0x1f40",
+     "review": "LOGIC_CHANGED — COPIES: 정렬 실패 · 같은 꼴 후보 2개 ['0x11ae4cc', '0x11afc14'] (구 owner 안 2개); REG_RENAME: 창 0번째 명령 레지스터 rax → r14; LOGIC_CHANGED: 소비 명령 변화 `cmovae r8, rax` → `cmovb r14, rax` (reg→overwritten); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); dynamic 재생성 실패: ValueError('unsupported dynamic instruction: sub'); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `sub r14, 0x1f40` 에 맞춰 재작성 필요"
+    },
+    {
+     "rva": "0x11afc2c",
+     "win_hex": "49 8d 84 16 30 75 00 00",
+     "first_len": 8,
+     "src": "mem:rbp:0x470",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::relocate_mid_result"
+     },
+     "dynamic_hex": "48 8b 44 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 레지스터 rdi/rdx → r14/rdx; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); dynamic 재생성 실패: ValueError('unsupported lea'); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `lea rax, [r14 + rdx + 0x7530]` 에 맞춰 재작성 필요"
+    },
+    {
+     "rva": "0x11afc34",
+     "win_hex": "49 8d 8c 16 70 11 01 00",
+     "first_len": 8,
+     "src": "mem:rbp:0x470",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::relocate_outer_result"
+     },
+     "dynamic_hex": "48 8b 4c 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 레지스터 rdi/rdx → r14/rdx; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); dynamic 재생성 실패: ValueError('unsupported lea'); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `lea rcx, [r14 + rdx + 0x11170]` 에 맞춰 재작성 필요"
+    },
+    {
+     "rva": "0x11afcd3",
+     "win_hex": "48 c7 45 20 c0 5d 00 00",
+     "first_len": 8,
+     "src": "mem:rbp:0x470",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::relocate_self_near"
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 9d c8 00 00 00 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 스택 변위 0xc8 → 0x20; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); dynamic 재생성 실패: ValueError('None is not in list'); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `mov qword ptr [rbp + 0x20], 0x5dc0` 에 맞춰 재작성 필요"
+    },
+    {
+     "rva": "0x11afcf1",
+     "win_hex": "48 c7 45 38 80 bb 00 00",
+     "first_len": 8,
+     "src": "mem:rbp:0x470",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::relocate_self_far"
+     },
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 9d e0 00 00 00 41 5b",
+     "notes": "",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 스택 변위 0xe0 → 0x38; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); dynamic 재생성 실패: ValueError('None is not in list'); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `mov qword ptr [rbp + 0x38], 0xbb80` 에 맞춰 재작성 필요"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C051",
+   "id": "candidate_move_budget_margin",
+   "name": "챔피언 공격 후보 이동 여유(틱)",
+   "desc": "교전 밖(라인·정글·보스·넥서스)에서 적 챔피언을 노릴 때 사거리에 더하는 이동 여유. 높을수록 먼 적도 노린다",
+   "scope": "Player",
+   "default": 30,
+   "low": 15,
+   "high": 60,
+   "min": 0,
+   "max": 120,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x12a2cc8",
+     "win_hex": "48 8d 14 09 48 c1 e1 05 48 29 d1",
+     "first_len": 11,
+     "src": "mem:rbp:0x198",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::candidate_move_budget_rcx"
+     },
+     "dynamic_hex": "48 8d 14 09 48 8b 4c 24 f0 48 29 d1",
+     "notes": "M의 원래 상대속도 차/0하한을 유지. RCX=2M과 마지막 SUB의 carry/overflow를 정확히 보존; min(base,cap) 뒤 여유.",
+     "fixture_flags_mask": "0xcd5",
+     "review": "SITE_MISSING — owner: owner 대응 불일치: Location 0x1047240 ≠ repin 0x1128c40 (Location 채택); SITE_MISSING: owner 0x12a2910→0x1047240 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    },
+    {
+     "rva": "0x12a3088",
+     "win_hex": "48 8d 0c 00 48 c1 e0 05 48 29 c8",
+     "first_len": 11,
+     "src": "mem:rbp:0x198",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::candidate_move_budget"
+     },
+     "dynamic_hex": "48 8d 0c 00 48 8b 44 24 f0 48 29 c8",
+     "notes": "0.7.1 신설 사전 거르기(호출 0xff03c0 앞). 0xf89e6c 와 같은 M×30+합.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "lea rcx, [rax + rax]",
+     "review": "SITE_MISSING — owner: owner 대응 불일치: Location 0x1047240 ≠ repin 0x1128c40 (Location 채택); SITE_MISSING: owner 0x12a2910→0x1047240 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    },
+    {
+     "rva": "0x12a325e",
+     "win_hex": "48 8d 0c 00 48 c1 e0 05 48 29 c8",
+     "first_len": 11,
+     "src": "mem:rbp:0x198",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::candidate_move_budget"
+     },
+     "dynamic_hex": "48 8d 0c 00 48 8b 44 24 f0 48 29 c8",
+     "notes": "M의 원래 상대속도 차/0하한을 유지. RCX=2M과 마지막 SUB의 carry/overflow를 정확히 보존; min(base,cap) 뒤 여유.",
+     "fixture_flags_mask": "0xcd5",
+     "review": "SITE_MISSING — owner: owner 대응 불일치: Location 0x1047240 ≠ repin 0x1128c40 (Location 채택); SITE_MISSING: owner 0x12a2910→0x1047240 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C052",
+   "id": "forward_damage_credit_percent",
+   "name": "전진 후 피해 상쇄 비율(%)",
+   "desc": "이동 후 위험에서 현재 위치 피해의 이 비율을 빼고0하한을 적용한다. 높을수록 전진을 덜 위험하게 본다",
+   "scope": "Player",
+   "default": 50,
+   "low": 25,
+   "high": 75,
+   "min": 0,
+   "max": 100,
+   "kind": "Value",
+   "tab": "위치·기술",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11b9065",
+     "win_hex": "49 d1 ee 31 ff 4c 29 f0",
+     "first_len": 3,
+     "src": "mem:rbp:0x258",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::forward_credit_percent"
+     },
+     "dynamic_hex": "48 8b 7c 24 f0",
+     "notes": "원래 뒤 XOR ESI/SUB RAX,RDI를 재실행해 borrow와0하한 CMOVAE 보존.",
+     "fixture_flags_mask": "0xcd5",
+     "first_asm": "shr r14, 1",
+     "function": [
+      "0x11b7cb0",
+      "0x11ba040"
+     ],
+     "review": "LOGIC_CHANGED — COPIES: 값 조각 사본 9→7개 (구 `shr rdi, 1` · 신 `shr r14, 1` 위치 ['0x11b81db', '0x11b849c', '0x11b8bf7', '0x11b8def', '0x11b8ffa', '0x11b9065', '0x11b9f38']) — 갈라진 사본마다 지점 추가/삭제 판단; REG_RENAME: 창 0번째 명령 레지스터 rdi → r14; REG_RENAME: 창 1번째 명령 레지스터 esi → edi; REG_RENAME: 창 1번째 명령 레지스터 esi → edi; REG_RENAME: 창 2번째 명령 레지스터 rdi → r14; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:1401:15', 'action_score.rs:1401:93', 'action_score.rs:2374:9', 'action_score.rs:2374:35'] · 생긴 행 ['action_score.rs:981:101', 'action_score.rs:1368:41', 'ai_utils.rs:22:3']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x5b8→0x268 · rbp_off 128→128; REG_RENAME: 주체 src 0x258 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 근거 1표뿐(꼴 정렬) +0x2d8→+0x58 후보 — 약한 근거, 사람 확인 (단0 rbp_off 0x80→0x80)); dynamic 재생성 실패: ValueError('unsupported dynamic instruction: shr'); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `shr r14, 1` 에 맞춰 재작성 필요"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  },
+  {
+   "audit_id": "C053",
+   "id": "battle_move_candidate_penalty",
+   "name": "압박 유지 시 도망 감점",
+   "desc": "거들 대상 곁에 적이 있고 내가 안전할 때 도망·귀환 후보에서 빼는 점수. 높을수록 물러나지 않고 버틴다",
+   "scope": "Player",
+   "default": 6,
+   "low": 0,
+   "high": 12,
+   "min": 0,
+   "max": 1000,
+   "kind": "Value",
+   "tab": "전투·생존",
+   "pos_mask": 31,
+   "sites": [
+    {
+     "rva": "0x11eba9f",
+     "win_hex": "48 29 fe 48 83 c6 fa",
+     "first_len": 7,
+     "src": "mem:rbp:0x220",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::move_penalty_negative"
+     },
+     "dynamic_hex": "4d 29 fc 41 53 4c 8b 5c 24 f8 4d 01 dc 41 5b",
+     "notes": "SUB 양수가 아니라 ADD 음수로 재현해 원래 carry/AF까지 보존.",
+     "fixture_flags_mask": "0xcd5",
+     "review": "LOGIC_CHANGED — 참고: repin MID_OWNER_CG_NONE → 0x11ebac3 ≠ 정렬 0x11eba9f (repin 은 동일 오프셋 가정일 수 있음); REG_RENAME: 창 0번째 명령 레지스터 r12 → rsi; REG_RENAME: 창 0번째 명령 레지스터 r15 → rdi; REG_RENAME: 창 1번째 명령 레지스터 r12 → rsi; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:727:17', 'battle.rs:727:95', 'battle.rs:733:62', 'battle.rs:760:108', 'battle.rs:775:109', 'battle.rs:779:43'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:669:56', 'battle.rs:707:50', 'battle.rs:796:43', 'battle.rs:803:97', 'battle.rs:810:98']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x228→0x238 · rbp_off 128→128; REG_RENAME: 주체 src 0x210 → 0x220 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: dynamic_hex 는 손으로 만든 형식 — 신 조각 `sub rsi, rdi ; add rsi, -6` 에 맞춰 재작성 필요"
+    },
+    {
+     "rva": "0xfa2d67",
+     "win_hex": "48 8d 5e fa 84 c0",
+     "first_len": 4,
+     "src": "mem:rbp:0xe0",
+     "team_chk": null,
+     "tf": {
+      "calc": "extra_combat::move_penalty_result_rsi"
+     },
+     "dynamic_hex": "48 8b 5c 24 f0",
+     "notes": "",
+     "fixture_flags_mask": "0xcc5",
+     "review": "SITE_MISSING — owner: owner 대응 불일치: Location 0x11d4320 ≠ repin 0x11e8910 (Location 채택); SITE_MISSING: owner 0xfa2c20→0x11d4320 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    }
+   ],
+   "reference_windows": [],
+   "default_policy": "기본 단계는 원본 트램폴린. 선택값이 원본과 같으면 동적 연산도 원본과 동일. 주체 회수/내 계약 선수 검증 실패는 원본."
+  }
+ ]
+}

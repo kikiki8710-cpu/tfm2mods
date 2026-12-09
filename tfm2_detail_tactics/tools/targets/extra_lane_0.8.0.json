@@ -1,5 +1,5 @@
 {
-  "exe_sha256": "2EAC6113C30D17C0DA875035F2C0F3F7DC2167C06F3869DF857377E529EC5DA3",
+  "exe_sha256": "7AA5B1308F7527B7DE09196EF351A5552546084D93130F5AF46EB0F6F779C794",
   "tactics": [
     {
       "audit_id": "C001",
@@ -17,11 +17,11 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xfe4045",
+          "rva": "0xfc2134",
           "win_hex": "3d 5e 01 00 00",
           "first_len": 5,
-          "src": "reg:r12",
-          "team_chk": null,
+          "src": "stack:0x50",
+          "team_chk": "reg:r12",
           "tf": {
             "kind": "Add",
             "value": 0
@@ -47,16 +47,16 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xfd4fec",
-          "win_hex": "48 83 f8 23 0f 82 ef fe ff ff",
+          "rva": "0xfb2c36",
+          "win_hex": "48 83 f8 23 0f 82 08 ff ff ff",
           "first_len": 4,
           "src": {
             "kind": "caller",
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbe0"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xc00"
               }
             ]
           },
@@ -65,8 +65,8 @@
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbb8"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xbc8"
               }
             ]
           },
@@ -77,21 +77,21 @@
           "notes": "normal evaluate if ownJunglerDistanceSquared<=40_000_000_000 AND required jungler-slot/nonvisibility guards; otherwise scan five lane enemies and evaluate if any floor_u(wrap64(enemyHP*100)/enemyMaxHP)<T(default35).;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
           "first_asm": "cmp rax, 0x23",
           "function": [
-            "0xfd4d60",
-            "0xfd533f"
+            "0xfb29c0",
+            "0xfb2f8d"
           ]
         },
         {
-          "rva": "0xfd50b4",
-          "win_hex": "48 83 f8 23 0f 82 27 fe ff ff",
+          "rva": "0xfb2d05",
+          "win_hex": "48 83 f8 23 0f 82 39 fe ff ff",
           "first_len": 4,
           "src": {
             "kind": "caller",
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbe0"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xc00"
               }
             ]
           },
@@ -100,8 +100,8 @@
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbb8"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xbc8"
               }
             ]
           },
@@ -112,21 +112,21 @@
           "notes": "normal evaluate if ownJunglerDistanceSquared<=40_000_000_000 AND required jungler-slot/nonvisibility guards; otherwise scan five lane enemies and evaluate if any floor_u(wrap64(enemyHP*100)/enemyMaxHP)<T(default35).;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
           "first_asm": "cmp rax, 0x23",
           "function": [
-            "0xfd4d60",
-            "0xfd533f"
+            "0xfb29c0",
+            "0xfb2f8d"
           ]
         },
         {
-          "rva": "0xfd5178",
-          "win_hex": "48 83 f8 23 0f 82 63 fd ff ff",
+          "rva": "0xfb2dc8",
+          "win_hex": "48 83 f8 23 0f 82 76 fd ff ff",
           "first_len": 4,
           "src": {
             "kind": "caller",
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbe0"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xc00"
               }
             ]
           },
@@ -135,8 +135,8 @@
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbb8"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xbc8"
               }
             ]
           },
@@ -147,21 +147,21 @@
           "notes": "normal evaluate if ownJunglerDistanceSquared<=40_000_000_000 AND required jungler-slot/nonvisibility guards; otherwise scan five lane enemies and evaluate if any floor_u(wrap64(enemyHP*100)/enemyMaxHP)<T(default35).;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
           "first_asm": "cmp rax, 0x23",
           "function": [
-            "0xfd4d60",
-            "0xfd533f"
+            "0xfb29c0",
+            "0xfb2f8d"
           ]
         },
         {
-          "rva": "0xfd523c",
-          "win_hex": "48 83 f8 23 0f 82 9f fc ff ff",
+          "rva": "0xfb2e8b",
+          "win_hex": "48 83 f8 23 0f 82 b3 fc ff ff",
           "first_len": 4,
           "src": {
             "kind": "caller",
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbe0"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xc00"
               }
             ]
           },
@@ -170,8 +170,8 @@
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbb8"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xbc8"
               }
             ]
           },
@@ -182,21 +182,21 @@
           "notes": "normal evaluate if ownJunglerDistanceSquared<=40_000_000_000 AND required jungler-slot/nonvisibility guards; otherwise scan five lane enemies and evaluate if any floor_u(wrap64(enemyHP*100)/enemyMaxHP)<T(default35).;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
           "first_asm": "cmp rax, 0x23",
           "function": [
-            "0xfd4d60",
-            "0xfd533f"
+            "0xfb29c0",
+            "0xfb2f8d"
           ]
         },
         {
-          "rva": "0xfd52fc",
-          "win_hex": "48 83 f8 23 0f 82 df fb ff ff",
+          "rva": "0xfb2f4a",
+          "win_hex": "48 83 f8 23 0f 82 f4 fb ff ff",
           "first_len": 4,
           "src": {
             "kind": "caller",
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbe0"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xc00"
               }
             ]
           },
@@ -205,8 +205,8 @@
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbb8"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xbc8"
               }
             ]
           },
@@ -217,12 +217,12 @@
           "notes": "normal evaluate if ownJunglerDistanceSquared<=40_000_000_000 AND required jungler-slot/nonvisibility guards; otherwise scan five lane enemies and evaluate if any floor_u(wrap64(enemyHP*100)/enemyMaxHP)<T(default35).;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
           "first_asm": "cmp rax, 0x23",
           "function": [
-            "0xfd4d60",
-            "0xfd533f"
+            "0xfb29c0",
+            "0xfb2f8d"
           ]
         },
         {
-          "rva": "0xfd4ecd",
+          "rva": "0xfb2b30",
           "win_hex": "48 b9 00 90 2f 50 09 00 00 00",
           "first_len": 10,
           "src": {
@@ -230,8 +230,8 @@
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbe0"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xc00"
               }
             ]
           },
@@ -240,8 +240,8 @@
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0xfde1a5",
-                "src": "stackmem:0x40:0xbb8"
+                "ret_rva": "0xfbb19e",
+                "src": "stackmem:0x40:0xbc8"
               }
             ]
           },
@@ -252,8 +252,8 @@
           "notes": "normal evaluate if ownJunglerDistanceSquared<=40_000_000_000 AND required jungler-slot/nonvisibility guards; otherwise scan five lane enemies and evaluate if any floor_u(wrap64(enemyHP*100)/enemyMaxHP)<T(default35).;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
           "first_asm": "movabs rcx, 0x9502f9000",
           "function": [
-            "0xfd4d60",
-            "0xfd533f"
+            "0xfb29c0",
+            "0xfb2f8d"
           ]
         }
       ]
@@ -274,11 +274,11 @@
       "pos_mask": 2,
       "sites": [
         {
-          "rva": "0x1077c1f",
-          "win_hex": "4c 8d 3c 40 48 8b 83 90 03 00 00",
+          "rva": "0x127cfac",
+          "win_hex": "4c 8d 3c 40 48 8b 83 58 02 00 00",
           "first_len": 4,
           "src": "mem:rbp:0x240",
-          "team_chk": "mem:rbp:0x1a8",
+          "team_chk": "mem:rbp:0x1b0",
           "tf": {
             "calc": "extra_lane::gank_deadline"
           },
@@ -303,16 +303,20 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xfe31b4",
-          "win_hex": "48 8d 14 89 48 39 d0",
+          "rva": "0xfc123b",
+          "win_hex": "48 8d 0c 89 48 39 c8",
           "first_len": 4,
           "src": {
             "kind": "caller",
-            "return_off": "0xc28",
+            "return_off": "0xc08",
             "cases": [
               {
-                "ret_rva": "0xfe1cdf",
-                "src": "stackmem:0xc20:0x180"
+                "ret_rva": "0xfbf859",
+                "src": "stackmem:0xc00:0x1f0"
+              },
+              {
+                "ret_rva": "0xfc1fb4",
+                "src": "stack:0xbe0"
               }
             ]
           },
@@ -320,15 +324,15 @@
           "tf": {
             "calc": "extra_lane::call_early"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b",
           "notes": "early/general arrival window=5*TPS, diagnostic same5; remote-ult fallback lower bound6*TPS separate. Cache usable can allow arrival>5*TPS.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0xfe33ab",
-          "win_hex": "48 8d 0c 89 49 39 c8",
+          "rva": "0xfc14fd",
+          "win_hex": "48 8d 0c 89 49 39 cc",
           "first_len": 4,
-          "src": "reg:r13",
-          "team_chk": null,
+          "src": "mem:rbp:0xaf8",
+          "team_chk": "mem:rbp:0xb28",
           "tf": {
             "calc": "extra_lane::call_diagnostic"
           },
@@ -336,16 +340,21 @@
           "notes": "early/general arrival window=5*TPS, diagnostic same5; remote-ult fallback lower bound6*TPS separate. Cache usable can allow arrival>5*TPS.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0xfe3532",
-          "win_hex": "48 8d 3c 80 48 89 74 24 28",
+          "rva": "0xfc15f9",
+          "win_hex": "48 8d 0c 89 34 01",
           "first_len": 4,
-          "src": "reg:r8",
-          "team_chk": null,
+          "src": "mem:rbp:0xaf8",
+          "team_chk": "mem:rbp:0xb28",
           "tf": {
             "calc": "extra_lane::call_general"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 df 41 5b",
-          "notes": "early/general arrival window=5*TPS, diagnostic same5; remote-ult fallback lower bound6*TPS separate. Cache usable can allow arrival>5*TPS.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b",
+          "notes": "early/general arrival window=5*TPS, diagnostic same5; remote-ult fallback lower bound6*TPS separate. Cache usable can allow arrival>5*TPS.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "first_asm": "lea rcx, [rcx + rcx*4]",
+          "function": [
+            "0xfc0c90",
+            "0xfc1c29"
+          ]
         }
       ]
     },
@@ -365,16 +374,21 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xfb3922",
+          "rva": "0xf8e16a",
           "win_hex": "48 8d 04 80 48 39 c1",
           "first_len": 4,
-          "src": "mem:rbp:0x32f0",
-          "team_chk": "mem:rbp:0x3298",
+          "src": "mem:rbp:0x2b90",
+          "team_chk": "mem:rbp:0x2b30",
           "tf": {
             "calc": "extra_lane::same_lane_retry"
           },
           "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
-          "notes": "A: prevLane!=FF && prevLane==candidateLane && sat(now-LPH2928)<=seconds*TPS -> reject candidate plan10; B stays original10TPS.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "notes": "A: prevLane!=FF && prevLane==candidateLane && sat(now-LPH2928)<=seconds*TPS -> reject candidate plan10; B stays original10TPS.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "first_asm": "lea rax, [rax + rax*4]",
+          "function": [
+            "0xf8c430",
+            "0xf92de2"
+          ]
         }
       ]
     },
@@ -394,10 +408,10 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x11bf948",
+          "rva": "0x10050c2",
           "win_hex": "48 6b d0 23 48 39 d1",
           "first_len": 4,
-          "src": "mem:rbp:0x1a0",
+          "src": "mem:rbp:0x190",
           "team_chk": null,
           "tf": {
             "calc": "extra_lane::defense_risk"
@@ -406,10 +420,10 @@
           "notes": "long delay>2TPS: signed_score>=25 AND policy lowbit. short delay<=2TPS: policy OR signed_score>=10 OR signed64(wrap64(compositeRisk*100))>=signed64(wrap64(max_u(currentHP,1)*35)). compositeRisk=max_s(prediction,0)+factor88, wrapped.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0x11bf963",
+          "rva": "0x10050dd",
           "win_hex": "49 83 f8 19 0f 9d c1",
           "first_len": 4,
-          "src": "mem:rbp:0x1a0",
+          "src": "mem:rbp:0x190",
           "team_chk": null,
           "tf": {
             "calc": "extra_lane::defense_long"
@@ -418,10 +432,10 @@
           "notes": "long delay>2TPS: signed_score>=25 AND policy lowbit. short delay<=2TPS: policy OR signed_score>=10 OR signed64(wrap64(compositeRisk*100))>=signed64(wrap64(max_u(currentHP,1)*35)). compositeRisk=max_s(prediction,0)+factor88, wrapped.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0x11bf9df",
+          "rva": "0x1005159",
           "win_hex": "49 83 f8 0a 0f 9d c2",
           "first_len": 4,
-          "src": "mem:rbp:0x1a0",
+          "src": "mem:rbp:0x190",
           "team_chk": null,
           "tf": {
             "calc": "extra_lane::defense_short"
@@ -447,11 +461,11 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xfde0b4",
+          "rva": "0xfbb09f",
           "win_hex": "48 3d 89 02 00 00",
           "first_len": 6,
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "tf": {
             "kind": "Add",
             "value": -1
@@ -477,7 +491,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xf16eb6",
+          "rva": "0x108d086",
           "win_hex": "40 80 fe 02 72 d4",
           "first_len": 4,
           "src": "stack:0x0",
@@ -490,12 +504,12 @@
           "notes": "sum(five role markers)>=N (original2); markers are union of roles from both teams with arrival<=6TPS plus current actor role.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
           "first_asm": "cmp sil, 2",
           "function": [
-            "0xf16e60",
-            "0xf16ff4"
+            "0x108d030",
+            "0x108d1c4"
           ]
         },
         {
-          "rva": "0xf16f6c",
+          "rva": "0x108d13c",
           "win_hex": "41 80 f8 02 72 de",
           "first_len": 4,
           "src": "stack:0x0",
@@ -508,8 +522,8 @@
           "notes": "sum(five role markers)>=N (original2); markers are union of roles from both teams with arrival<=6TPS plus current actor role.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
           "first_asm": "cmp r8b, 2",
           "function": [
-            "0xf16e60",
-            "0xf16ff4"
+            "0x108d030",
+            "0x108d1c4"
           ]
         }
       ]
@@ -530,7 +544,7 @@
       "pos_mask": 2,
       "sites": [
         {
-          "rva": "0x1076d75",
+          "rva": "0x127c135",
           "win_hex": "4c 8d 04 76 48 0f 43 c8",
           "first_len": 4,
           "src": "mem:rbp:0x240",
@@ -559,7 +573,7 @@
       "pos_mask": 2,
       "sites": [
         {
-          "rva": "0x1077ac1",
+          "rva": "0x127ce3f",
           "win_hex": "48 ff c0 49 39 c7",
           "first_len": 3,
           "src": "mem:rbp:0x240",
@@ -589,16 +603,21 @@
       "pos_mask": 29,
       "sites": [
         {
-          "rva": "0xfc0f15",
-          "win_hex": "48 01 c9 48 8d 34 89",
+          "rva": "0xf9a808",
+          "win_hex": "48 01 d2 48 8d 1c 92",
           "first_len": 7,
-          "src": "mem:rbp:0x32f0",
-          "team_chk": "mem:rbp:0x3298",
+          "src": "mem:rbp:0xdf0",
+          "team_chk": "mem:rbp:0xd28",
           "tf": {
             "calc": "extra_lane::roam_extra"
           },
-          "dynamic_hex": "48 01 c9 41 53 4c 8b 5c 24 f8 4c 89 de 41 5b",
-          "notes": "if lastRoamTick!=0, allow iff now>=wrap64(lastRoamTick+Config1418+selectedExtraSeconds*TPS); default extra10. last=0 bypass.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "dynamic_hex": "48 01 d2 41 53 4c 8b 5c 24 f8 4c 89 db 41 5b",
+          "notes": "if lastRoamTick!=0, allow iff now>=wrap64(lastRoamTick+Config1418+selectedExtraSeconds*TPS); default extra10. last=0 bypass.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "first_asm": "add rdx, rdx",
+          "function": [
+            "0xf95180",
+            "0xf9bee5"
+          ]
         }
       ]
     },
@@ -618,30 +637,40 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x1106f19",
-          "win_hex": "48 83 f8 27 0f 86 e0 fe ff ff",
+          "rva": "0x109299d",
+          "win_hex": "48 83 f8 27 0f 86 d9 fe ff ff",
           "first_len": 4,
-          "src": "stack:0x58",
+          "src": "stack:0x60",
           "team_chk": null,
           "tf": {
             "kind": "Add",
             "value": -1
           },
           "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
-          "notes": "candidate visible OR seenStamp+120>=worldClock; D2<=250000^2; floor_u(wrap64(enemyHP*100)/enemyMaxHP)>=40; outside requested zone; choose nearest to reference. Default minT40 encoded reject<=T-1(39) in two DIV copies.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "notes": "candidate visible OR seenStamp+120>=worldClock; D2<=250000^2; floor_u(wrap64(enemyHP*100)/enemyMaxHP)>=40; outside requested zone; choose nearest to reference. Default minT40 encoded reject<=T-1(39) in two DIV copies.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "first_asm": "cmp rax, 0x27",
+          "function": [
+            "0x1092810",
+            "0x1092a67"
+          ]
         },
         {
-          "rva": "0x1106f29",
-          "win_hex": "48 83 f8 27 0f 86 d0 fe ff ff",
+          "rva": "0x10929ad",
+          "win_hex": "48 83 f8 27 0f 86 c9 fe ff ff",
           "first_len": 4,
-          "src": "stack:0x58",
+          "src": "stack:0x60",
           "team_chk": null,
           "tf": {
             "kind": "Add",
             "value": -1
           },
           "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
-          "notes": "candidate visible OR seenStamp+120>=worldClock; D2<=250000^2; floor_u(wrap64(enemyHP*100)/enemyMaxHP)>=40; outside requested zone; choose nearest to reference. Default minT40 encoded reject<=T-1(39) in two DIV copies.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "notes": "candidate visible OR seenStamp+120>=worldClock; D2<=250000^2; floor_u(wrap64(enemyHP*100)/enemyMaxHP)>=40; outside requested zone; choose nearest to reference. Default minT40 encoded reject<=T-1(39) in two DIV copies.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "first_asm": "cmp rax, 0x27",
+          "function": [
+            "0x1092810",
+            "0x1092a67"
+          ]
         }
       ]
     },
@@ -661,7 +690,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x12d0457",
+          "rva": "0xf80d7b",
           "win_hex": "48 8d 0c 12 48 c1 e2 05 48 29 ca",
           "first_len": 11,
           "src": "mem:rbp:0xf0",
@@ -673,19 +702,19 @@
           "notes": "reach = original_range_terms + selected_K*snapshot(ownEntity+638), wrap64; default30=32M-2M. Candidate test distanceSquared<=wrap64(reachSquared).;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0x11e9ddb",
-          "win_hex": "48 8d 0c 3f 48 c1 e7 05 48 29 cf",
+          "rva": "0x10350bd",
+          "win_hex": "4b 8d 0c 00 49 c1 e0 05 49 29 c8",
           "first_len": 11,
-          "src": "mem:rbp:0x740",
+          "src": "mem:rbp:0x540",
           "team_chk": null,
           "tf": {
             "calc": "extra_lane::lane_range_b"
           },
-          "dynamic_hex": "48 8d 0c 3f 41 53 4c 8b 5c 24 f8 4c 89 df 41 5b 48 29 cf",
+          "dynamic_hex": "4b 8d 0c 00 41 53 4c 8b 5c 24 f8 4d 89 d8 41 5b 49 29 c8",
           "notes": "reach = original_range_terms + selected_K*snapshot(ownEntity+638), wrap64; default30=32M-2M. Candidate test distanceSquared<=wrap64(reachSquared).;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0x10d5433",
+          "rva": "0x11dc683",
           "win_hex": "4b 8d 0c 36 49 c1 e6 05 49 29 ce",
           "first_len": 11,
           "src": "mem:rbp:0x1b0",
@@ -714,7 +743,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x10d2c03",
+          "rva": "0x129edd3",
           "win_hex": "48 ff c0 48 39 c3",
           "first_len": 3,
           "src": {
@@ -722,7 +751,7 @@
             "return_off": "0x2e8",
             "cases": [
               {
-                "ret_rva": "0x11eb418",
+                "ret_rva": "0x1036767",
                 "src": "reg:r15"
               }
             ]
@@ -735,8 +764,8 @@
           "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
           "notes": "supportOK=(threatVecLen<=nearOtherAllies+margin) AND (rawAbilityPredicateAL&1); default margin1. saved[53b]=!supportOK; later skip special branch if anotherMetricLess OR saved[53b].;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
           "function": [
-            "0x10d27a0",
-            "0x10d3969"
+            "0x129e970",
+            "0x129fb21"
           ]
         }
       ]
@@ -757,7 +786,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xf86ec3",
+          "rva": "0x1223bf1",
           "win_hex": "49 83 f8 3d 0f 9d c1",
           "first_len": 4,
           "src": {
@@ -765,8 +794,8 @@
             "return_off": "0x138",
             "cases": [
               {
-                "ret_rva": "0xfaf152",
-                "src": "stackmem:0x130:0x32f0"
+                "ret_rva": "0xf95e9c",
+                "src": "stackmem:0x130:0xdf0"
               }
             ]
           },
@@ -775,8 +804,8 @@
             "return_off": "0x138",
             "cases": [
               {
-                "ret_rva": "0xfaf152",
-                "src": "stackmem:0x130:0x3298"
+                "ret_rva": "0xf95e9c",
+                "src": "stackmem:0x130:0xd28"
               }
             ]
           },
@@ -805,11 +834,11 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x113151f",
-          "win_hex": "48 83 f8 19 0f 82 80 02 00 00",
+          "rva": "0x1202ce9",
+          "win_hex": "48 83 f8 19 0f 82 72 02 00 00",
           "first_len": 4,
-          "src": "mem:rbp:0x620",
-          "team_chk": "mem:rbp:0x638",
+          "src": "mem:rbp:0x678",
+          "team_chk": "mem:rbp:0x668",
           "tf": {
             "calc": "extra_lane::superiority_hp"
           },
@@ -817,11 +846,11 @@
           "notes": "phase6 lane lifecycle: canonical lane actor absent OR HPpercent<25 ends; else target-chain and providers pass, oldPlanDWORD10 AND healthyOwnCount>=2 AND healthyOwnCount>opponentCount commits. healthyOwn HP>=40 confirmed dd4010; team-common policy only.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0x113179f",
-          "win_hex": "48 83 f8 19 0f 83 a4 00 00 00",
+          "rva": "0x1202f5b",
+          "win_hex": "48 83 f8 19 0f 83 a8 00 00 00",
           "first_len": 4,
-          "src": "mem:rbp:0x620",
-          "team_chk": "mem:rbp:0x638",
+          "src": "mem:rbp:0x678",
+          "team_chk": "mem:rbp:0x668",
           "tf": {
             "calc": "extra_lane::superiority_hp"
           },
@@ -829,15 +858,15 @@
           "notes": "phase6 lane lifecycle: canonical lane actor absent OR HPpercent<25 ends; else target-chain and providers pass, oldPlanDWORD10 AND healthyOwnCount>=2 AND healthyOwnCount>opponentCount commits. healthyOwn HP>=40 confirmed dd4010; team-common policy only.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0x1131a61",
-          "win_hex": "48 83 ff 02 0f 82 97 00 00 00",
+          "rva": "0x12031f7",
+          "win_hex": "48 83 fb 02 0f 82 99 00 00 00",
           "first_len": 4,
-          "src": "mem:rbp:0x620",
-          "team_chk": "mem:rbp:0x638",
+          "src": "mem:rbp:0x678",
+          "team_chk": "mem:rbp:0x668",
           "tf": {
             "calc": "extra_lane::superiority_count"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 df 41 5b",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 db 41 5b",
           "notes": "phase6 lane lifecycle: canonical lane actor absent OR HPpercent<25 ends; else target-chain and providers pass, oldPlanDWORD10 AND healthyOwnCount>=2 AND healthyOwnCount>opponentCount commits. healthyOwn HP>=40 confirmed dd4010; team-common policy only.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         }
       ]
@@ -858,7 +887,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x125d254",
+          "rva": "0x1255114",
           "win_hex": "48 8d 0c 89 48 39 c8",
           "first_len": 4,
           "src": "reg:r15",
@@ -870,16 +899,17 @@
           "notes": "arrivalCost<=selectedSeconds*TPS; default10. Synchronize caller d70430 accepted plan deadline=now+selectedSeconds*TPS. Cost=integer path/waypoint-adjusted distance / max_u(own638,1); independent from jungler12 and retry10.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0xfe4110",
-          "win_hex": "48 8d 04 80 48 01 c0",
+          "rva": "0xfc2205",
+          "win_hex": "48 8d 0c 89 48 8d 04 48",
           "first_len": 4,
-          "src": "reg:r12",
+          "src": "stack:0x50",
           "team_chk": null,
           "tf": {
             "calc": "extra_lane::lane_call_deadline_half"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
-          "notes": "arrivalCost<=selectedSeconds*TPS; default10. Synchronize caller d70430 accepted plan deadline=now+selectedSeconds*TPS. Cost=integer path/waypoint-adjusted distance / max_u(own638,1); independent from jungler12 and retry10.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b",
+          "notes": "arrivalCost<=selectedSeconds*TPS; default10. Synchronize caller d70430 accepted plan deadline=now+selectedSeconds*TPS. Cost=integer path/waypoint-adjusted distance / max_u(own638,1); independent from jungler12 and retry10.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "first_asm": "lea rcx, [rcx + rcx*4]"
         }
       ]
     },
@@ -899,52 +929,71 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x113ee03",
-          "win_hex": "48 01 ca 49 8b 86 90 03 00 00",
+          "rva": "0x121ba1a",
+          "win_hex": "48 01 c1 4c 39 d1",
           "first_len": 3,
-          "src": "mem:rbp:0x2a0",
-          "team_chk": "reg:rdi",
+          "src": "mem:rbp:0x288",
+          "team_chk": "reg:r12",
           "tf": {
             "calc": "extra_lane::mia_global"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 da 41 5b",
-          "notes": "self present: wrap(C90+TPS)<now AND B50!=0 AND wrap(B50+4TPS)<now AND rememberedHP>=60 AND rememberedD2<170000^2 AND B28<wrap(B50+4TPS) -> write B28=now,C90=now,append eventtag1+opponentRole. Values are stored memory, not necessarily current enemy.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+          "notes": "self present: wrap(C90+TPS)<now AND B50!=0 AND wrap(B50+4TPS)<now AND rememberedHP>=60 AND rememberedD2<170000^2 AND B28<wrap(B50+4TPS) -> write B28=now,C90=now,append eventtag1+opponentRole. Values are stored memory, not necessarily current enemy.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "first_asm": "add rcx, rax",
+          "function": [
+            "0x1218150",
+            "0x121bfc0"
+          ]
         },
         {
-          "rva": "0x113ee2e",
-          "win_hex": "48 8d 0c 8a 48 39 c1",
+          "rva": "0x121ba3e",
+          "win_hex": "48 8d 04 81 4c 39 d0",
           "first_len": 4,
-          "src": "mem:rbp:0x2a0",
-          "team_chk": "reg:rdi",
+          "src": "mem:rbp:0x288",
+          "team_chk": "reg:r12",
           "tf": {
             "calc": "extra_lane::mia_memory"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b",
-          "notes": "self present: wrap(C90+TPS)<now AND B50!=0 AND wrap(B50+4TPS)<now AND rememberedHP>=60 AND rememberedD2<170000^2 AND B28<wrap(B50+4TPS) -> write B28=now,C90=now,append eventtag1+opponentRole. Values are stored memory, not necessarily current enemy.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
+          "notes": "self present: wrap(C90+TPS)<now AND B50!=0 AND wrap(B50+4TPS)<now AND rememberedHP>=60 AND rememberedD2<170000^2 AND B28<wrap(B50+4TPS) -> write B28=now,C90=now,append eventtag1+opponentRole. Values are stored memory, not necessarily current enemy.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "first_asm": "lea rax, [rcx + rax*4]",
+          "function": [
+            "0x1218150",
+            "0x121bfc0"
+          ]
         },
         {
-          "rva": "0x113ee42",
-          "win_hex": "4a 83 bc ca 78 0d 00 00 3c",
+          "rva": "0x121ba52",
+          "win_hex": "4a 83 bc c9 28 0d 00 00 3c",
           "first_len": 9,
-          "src": "mem:rbp:0x2a0",
-          "team_chk": "reg:rdi",
+          "src": "mem:rbp:0x288",
+          "team_chk": "reg:r12",
           "tf": {
             "calc": "extra_lane::mia_hp"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4e 39 9c ca 78 0d 00 00 41 5b",
-          "notes": "self present: wrap(C90+TPS)<now AND B50!=0 AND wrap(B50+4TPS)<now AND rememberedHP>=60 AND rememberedD2<170000^2 AND B28<wrap(B50+4TPS) -> write B28=now,C90=now,append eventtag1+opponentRole. Values are stored memory, not necessarily current enemy.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4e 39 9c c9 28 0d 00 00 41 5b",
+          "notes": "self present: wrap(C90+TPS)<now AND B50!=0 AND wrap(B50+4TPS)<now AND rememberedHP>=60 AND rememberedD2<170000^2 AND B28<wrap(B50+4TPS) -> write B28=now,C90=now,append eventtag1+opponentRole. Values are stored memory, not necessarily current enemy.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "first_asm": "cmp qword ptr [rcx + r9*8 + 0xd28], 0x3c",
+          "function": [
+            "0x1218150",
+            "0x121bfc0"
+          ]
         },
         {
-          "rva": "0x113ee64",
-          "win_hex": "48 81 fa 00 93 ba 06",
+          "rva": "0x121ba74",
+          "win_hex": "48 81 f9 00 93 ba 06",
           "first_len": 7,
-          "src": "mem:rbp:0x2a0",
-          "team_chk": "reg:rdi",
+          "src": "mem:rbp:0x288",
+          "team_chk": "reg:r12",
           "tf": {
             "calc": "extra_lane::mia_radius"
           },
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 da 41 5b",
-          "notes": "self present: wrap(C90+TPS)<now AND B50!=0 AND wrap(B50+4TPS)<now AND rememberedHP>=60 AND rememberedD2<170000^2 AND B28<wrap(B50+4TPS) -> write B28=now,C90=now,append eventtag1+opponentRole. Values are stored memory, not necessarily current enemy.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d9 41 5b",
+          "notes": "self present: wrap(C90+TPS)<now AND B50!=0 AND wrap(B50+4TPS)<now AND rememberedHP>=60 AND rememberedD2<170000^2 AND B28<wrap(B50+4TPS) -> write B28=now,C90=now,append eventtag1+opponentRole. Values are stored memory, not necessarily current enemy.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본.",
+          "function": [
+            "0x1218150",
+            "0x121bfc0"
+          ]
         }
       ]
     },
@@ -964,7 +1013,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xfe0d75",
+          "rva": "0xfbece0",
           "win_hex": "4d 3b 99 f8 12 00 00",
           "first_len": 7,
           "src": {
@@ -972,12 +1021,12 @@
             "return_off": "0x568",
             "cases": [
               {
-                "ret_rva": "0xfb27c4",
-                "src": "mem:rbp:0x32f0"
+                "ret_rva": "0xf98553",
+                "src": "mem:rbp:0xdf0"
               },
               {
-                "ret_rva": "0xfc0e65",
-                "src": "mem:rbp:0x32f0"
+                "ret_rva": "0xf9a745",
+                "src": "mem:rbp:0xdf0"
               }
             ]
           },
@@ -986,12 +1035,12 @@
             "return_off": "0x568",
             "cases": [
               {
-                "ret_rva": "0xfb27c4",
-                "src": "mem:rbp:0x3298"
+                "ret_rva": "0xf98553",
+                "src": "mem:rbp:0xd28"
               },
               {
-                "ret_rva": "0xfc0e65",
-                "src": "mem:rbp:0x3298"
+                "ret_rva": "0xf9a745",
+                "src": "mem:rbp:0xd28"
               }
             ]
           },
@@ -1019,10 +1068,10 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x10fc446",
+          "rva": "0x11ed4e8",
           "win_hex": "48 b9 01 c4 30 8b 07 00 00 00",
           "first_len": 10,
-          "src": "mem:rbp:0x1c0",
+          "src": "mem:rbp:0x1b0",
           "team_chk": null,
           "tf": {
             "kind": "Sq1"
@@ -1031,10 +1080,10 @@
           "notes": "same-team front minion=max D2 from own base (ties later); if valid reference and close<=180000, backoff=max(polylineToRef-180000,0) under original gates.;기본프로필은전체원본우회. 미등록주체/불안정읽기/다른팀원본."
         },
         {
-          "rva": "0x10fcb88",
+          "rva": "0x11edbdf",
           "win_hex": "49 81 e8 20 bf 02 00",
           "first_len": 7,
-          "src": "mem:rbp:0x1c0",
+          "src": "mem:rbp:0x1b0",
           "team_chk": null,
           "tf": {
             "kind": "Add",
@@ -1061,7 +1110,7 @@
       "pos_mask": 16,
       "sites": [
         {
-          "rva": "0xff19d8",
+          "rva": "0xfcea42",
           "win_hex": "48 83 f8 33 48 8b 54 24 38",
           "first_len": 4,
           "src": {
@@ -1069,12 +1118,12 @@
             "return_off": "0x88",
             "cases": [
               {
-                "ret_rva": "0xfc107a",
-                "src": "stackmem:0x50:0x32f0"
+                "ret_rva": "0xf992b1",
+                "src": "stackmem:0x50:0xdf0"
               },
               {
-                "ret_rva": "0xfb3dd7",
-                "src": "stackmem:0x50:0x32f0"
+                "ret_rva": "0xf9a970",
+                "src": "stackmem:0x50:0xdf0"
               }
             ]
           },
@@ -1083,12 +1132,12 @@
             "return_off": "0x88",
             "cases": [
               {
-                "ret_rva": "0xfc107a",
-                "src": "stackmem:0x50:0x3298"
+                "ret_rva": "0xf992b1",
+                "src": "stackmem:0x50:0xd28"
               },
               {
-                "ret_rva": "0xfb3dd7",
-                "src": "stackmem:0x50:0x3298"
+                "ret_rva": "0xf9a970",
+                "src": "stackmem:0x50:0xd28"
               }
             ]
           },

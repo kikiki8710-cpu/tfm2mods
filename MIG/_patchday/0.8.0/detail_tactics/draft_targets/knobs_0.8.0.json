@@ -1,0 +1,1464 @@
+{
+ "game_version": "0.8.0",
+ "exe_sha256": "7AA5B1308F7527B7DE09196EF351A5552546084D93130F5AF46EB0F6F779C794",
+ "source": "tfm2_tactics_verify targets 0.6.5 + gen_sites KNOBS",
+ "knobs": [
+  {
+   "id": "combat_retreat_hp_35",
+   "tactic": [
+    "전투 중 후퇴 — HP 35% 이하에서만 후퇴 점수 계산"
+   ],
+   "func_rva_note": [
+    "0xdda090"
+   ],
+   "default": 35,
+   "min": 0,
+   "max": 126,
+   "sites": [
+    {
+     "entry": "combat_retreat_hp_35",
+     "key": "0xddaf46",
+     "rva": "0x11bddc5",
+     "asm": "cmp rax, 0x23",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary(후퇴 카테고리)",
+     "operand_meaning": "자기 HP% floor (category0=후퇴. 32/64 나눗셈 경로가 0xddaf31 로 합류)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "76 37",
+      "jcc": "jbe 0xddaf83",
+      "taken_means": "HP% <= 35 → 0xddaf83 후퇴 점수 계산 진행",
+      "not_taken_means": "HP% > 35 → 0xfca3e0 flags&0x10001 !=0 이면 점수 -99999(0xfffe7961) 로 후퇴 거부, 0 이면 진행"
+     },
+     "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; 참고: repin MID_OWNER_CG_NONE → 0x11be5d2 ≠ 정렬 0x11bddc5 (repin 은 동일 오프셋 가정일 수 있음); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:887:15', 'action_score.rs:887:93', 'action_score.rs:957:26', 'action_score.rs:958:30', 'action_score.rs:1057:12', 'action_score.rs:1058:12'] · 생긴 행 ['action_score.rs:920:41', 'action_score.rs:1021:127', 'action_score.rs:1041:20', 'action_score.rs:1042:24', 'action_score.rs:1143:6', 'action_score.rs:1144:6']); LOGIC_CHANGED: 창 안 분기 대상 0xf71fea → 신 0x11bddfc ≠ 기대 0x11bde03 (owner 내부); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src r13 대응 근거 부족 — 사람 확인 (근거 명령 대응 없음(정의 0xf71b92 `movabs r13, 0x53d1ac100`))"
+    },
+    {
+     "entry": "combat_retreat_hp_35",
+     "key": "0xdda2cf",
+     "rva": "0x11bd104",
+     "asm": "imul rcx, rcx, 0x23",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "copy(공용 gate, 교차곱 경계 — floor 경계와 35.x% 에서 다름)",
+     "operand_meaning": "rcx = max(maxHP,1)×35 (교차곱). 다음 0xdda2d3 cmp rax,rcx 에서 rax = HP×100",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "0f 86 80 02 00 00",
+      "jcc": "jbe 0xdda55c",
+      "taken_means": "HP×100 <= maxHP×35 → 0xdda55c gate([rbp+0x1b0]) 거짓",
+      "not_taken_means": "초과 → gate = (0xfca3e0 flags&0x10001)!=0"
+     },
+     "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:887:15', 'action_score.rs:887:93', 'action_score.rs:957:26', 'action_score.rs:958:30', 'action_score.rs:1057:12', 'action_score.rs:1058:12'] · 생긴 행 ['action_score.rs:920:41', 'action_score.rs:1021:127', 'action_score.rs:1041:20', 'action_score.rs:1042:24', 'action_score.rs:1143:6', 'action_score.rs:1144:6']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128"
+    },
+    {
+     "rva": "0x11c819e",
+     "asm": "cmp rax, 0x24",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 1",
+     "role": "0.7.2 라인 수비 사전 판정 사본(0x1151760)",
+     "operand_meaning": "HP% (jb = HP% < 36 = 35 이하면 거부 판단으로 안 감)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "72 25",
+      "jcc": "jb 0x11519e2",
+      "taken_means": "HP% <= 35 → 0x11519e2 후퇴 점수 계산 진행",
+      "not_taken_means": "HP% > 35 → 0xfcb940 넥서스 방어 판단 참이면 (1, -99999) 거부"
+     },
+     "entry": "combat_retreat_hp_35"
+    }
+   ]
+  },
+  {
+   "id": "line_chase_retreat_hp_45",
+   "tactic": [
+    "라인·추적 중 후퇴 — HP 45% 이하 바로 후퇴"
+   ],
+   "func_rva_note": [
+    "0xf7cde0"
+   ],
+   "default": 45,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "line_chase_retreat_hp_45",
+     "key": "0xde789d",
+     "rva": "0x113cbdd",
+     "asm": "cmp rax, 0x2d",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary(64비트 div 경로)",
+     "operand_meaning": "자기 HP% ([r12+0x668]*100/[r12+0x620])",
+     "branch": {
+      "rva": "0xf7ce71",
+      "bytes_hex": "77 19",
+      "jcc": "ja 0xf7ce8c",
+      "taken_means": "HP% > 45 → 0xf7ce8c (일반 경로)",
+      "not_taken_means": "HP% <= 45 → 0xf7d019 바로 후퇴 경로"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['small_action.rs:173:21'] · 생긴 행 ['ai_utils.rs:22:3'])"
+    },
+    {
+     "entry": "line_chase_retreat_hp_45",
+     "key": "0xde78b2",
+     "rva": "0x113cbf2",
+     "asm": "cmp rax, 0x2d",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "copy(32비트 div 경로)",
+     "operand_meaning": "자기 HP% (같은 판정 사본)",
+     "branch": {
+      "rva": "0xf7ce86",
+      "bytes_hex": "0f 86 8d 01 00 00",
+      "jcc": "jbe 0xf7d019",
+      "taken_means": "HP% <= 45 → 0xf7d019 바로 후퇴",
+      "not_taken_means": "HP% > 45 → 일반 경로"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['small_action.rs:173:21'] · 생긴 행 ['ai_utils.rs:22:3'])"
+    }
+   ]
+  },
+  {
+   "id": "line_chase_target_guard_hp_65",
+   "tactic": [
+    "라인·추적 중 후퇴 — HP 65% 이하면 현재 표적 소비 가드"
+   ],
+   "func_rva_note": [
+    "0xf7cde0"
+   ],
+   "default": 65,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "line_chase_target_guard_hp_65",
+     "key": "0xde7cd4",
+     "rva": "0x113d06a",
+     "asm": "cmp qword ptr [rsp + 0x40], 0x41",
+     "imm_at": 5,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "자기 HP% (스택 [rsp+0x30] 에 저장된 위 HP%)",
+     "branch": {
+      "rva": "0xf7d2aa",
+      "bytes_hex": "77 57",
+      "jcc": "ja 0xf7d303",
+      "taken_means": "HP% > 65 → 0xf7d303 (현재 표적 소비 가드 통과 안 함)",
+      "not_taken_means": "HP% <= 65 → 현재 표적 소비 가드 경로"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['small_action.rs:173:21'] · 생긴 행 ['ai_utils.rs:22:3'])"
+    }
+   ]
+  },
+  {
+   "id": "lane_retreat_final_50",
+   "tactic": [
+    "라인 후퇴(passive_line) — 최종 점수 문턱 50",
+    "라인 후퇴(single_line) — 최종 점수 문턱 50"
+   ],
+   "func_rva_note": [
+    "0xf06730",
+    "0xfc42d0"
+   ],
+   "default": 50,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "lane_retreat_final_score_50_single",
+     "key": "0xfc57bc",
+     "rva": "0x11f90cb",
+     "asm": "cmp r13, 0x32",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "signed 후퇴 점수 = 기본점수(60/70/80) + 플랜 가산(100/70/60/30/5) − 감점(−5/−10)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "0f 9d c3",
+      "jcc": "setge bl",
+      "taken_means": "setge bl: 점수 >= 50 → bl=1 → self+0x18 = 후퇴 true (0xfc58a1)",
+      "not_taken_means": "bl=0"
+     },
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x11f7c20→0x11f1fb0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    },
+    {
+     "entry": "lane_retreat_final_score_50_passive",
+     "key": "0xf07f93",
+     "rva": "0x11fcd74",
+     "asm": "cmp r12, 0x32",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "signed 후퇴 점수 = 기본점수(60/70/80) + 플랜 가산 − 감점",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "0f 9d c0",
+      "jcc": "setge al",
+      "taken_means": "setge al: 점수 >= 50 → al=1 → (al 보존) 0xf080cd mov [r13+0x110],al = 후퇴 true",
+      "not_taken_means": "al=0"
+     },
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x11fb650→0x12492b0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    }
+   ]
+  },
+  {
+   "id": "crowd_retreat_weight_plus2_300",
+   "tactic": [
+    "수적 열세·우세 공격성 — 적이 2명 이상 많을 때 후퇴 배율 300"
+   ],
+   "func_rva_note": [
+    "0xe5a690"
+   ],
+   "default": 300,
+   "min": 0,
+   "max": 100000,
+   "sites": [
+    {
+     "entry": "crowd_retreat_weight_plus2_300",
+     "key": "0xddc37e",
+     "rva": "0x11be96c",
+     "asm": "mov ecx, 0x12c",
+     "imm_at": 1,
+     "width": 4,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "후퇴 gain 배율(적−아군 차 >= +2 일 때 쓰는 값). 다음 cmp rax,1 / jg 0xe5c9a2 가 차이 >1 이면 이 300 을 그대로 씀",
+     "branch": {
+      "rva": "0xe5c987",
+      "bytes_hex": "7f 19",
+      "jcc": "jg 0xe5c9a2",
+      "taken_means": "(다음 jg) 차이 > 1 → 배율 300 채택",
+      "not_taken_means": "차이 <= 1 → 40(0xe5c98c) 또는 표 0x3b1e2b8 [75,100,200]"
+     },
+     "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:887:15', 'action_score.rs:887:93', 'action_score.rs:957:26', 'action_score.rs:958:30', 'action_score.rs:1057:12', 'action_score.rs:1058:12'] · 생긴 행 ['action_score.rs:920:41', 'action_score.rs:1021:127', 'action_score.rs:1041:20', 'action_score.rs:1042:24', 'action_score.rs:1143:6', 'action_score.rs:1144:6']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; REG_RENAME: 주체 src r13 대응 근거 부족 — 사람 확인 (근거 명령 대응 없음(정의 0xf72813 `pop r13`))"
+    }
+   ]
+  },
+  {
+   "id": "combat_avoid_hp_41",
+   "tactic": [
+    "교전 회피 성향 — 인원 무시 후퇴 HP 41%(미만이면 인원 조건 생략)"
+   ],
+   "func_rva_note": [
+    "0xdd1fb0"
+   ],
+   "default": 41,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "combat_avoid_hp_41",
+     "key": "0xdd56c3",
+     "rva": "0x11aedb5",
+     "asm": "cmp qword ptr [rbp + 0x398], 0x29",
+     "imm_at": 7,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "rax = [rbp+0x318] = 자기 HP%",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "72 0d",
+      "jcc": "jb 0xdd56d6",
+      "taken_means": "HP% < 41 → 0xdd56d6 인원 조건 없이 중간지점(300000) 후퇴 검토",
+      "not_taken_means": ">= 41 → 0xdd56c9 적−아군 >= 2 검사"
+     },
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 스택 변위 0x338 → 0x398; LOGIC_CHANGED: 소비 분기 `jb 0xf6ab93` 대상 0xf6ab93 → 신 0x11aedcc ≠ 기대 ? (대상 명령 정렬 안 됨); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x330 → 0x3b0 재지정 제안 (단0 지역 슬롯 슬롯 3표 +0x3b0→+0x430 (소수표 [(1104, 1)]) (단0 rbp_off 0x80→0x80))"
+    }
+   ]
+  },
+  {
+   "id": "combat_avoid_count_margin_2",
+   "tactic": [
+    "교전 회피 성향 — HP 41% 이상이면 적 >= 아군 + 2 일 때만 후퇴"
+   ],
+   "func_rva_note": [
+    "0xdd1fb0"
+   ],
+   "default": 2,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "combat_avoid_count_margin_2",
+     "key": "0xdd56c9",
+     "rva": "0x11aedbf",
+     "asm": "add rdx, 2",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "여유 +2",
+     "operand_meaning": "rdx = 150000 이내 아군 수(동일 ID 제외) → +2",
+     "branch": null,
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 1번째 명령 레지스터 r12 → r14; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x330 → 0x3b0 재지정 제안 (단0 지역 슬롯 슬롯 3표 +0x3b0→+0x430 (소수표 [(1104, 1)]) (단0 rbp_off 0x80→0x80))"
+    }
+   ]
+  },
+  {
+   "id": "self_risk_ignore_hp_35",
+   "tactic": [
+    "자기 위험 무시 — HP×100 > maxHP×35 일 때만 억제 가능"
+   ],
+   "func_rva_note": [
+    "0xde3fa0"
+   ],
+   "default": 35,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "self_risk_ignore_hp_35",
+     "key": "0xde40c5",
+     "rva": "0x11b7f21",
+     "asm": "imul rcx, rcx, 0x23",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary(계수)",
+     "operand_meaning": "rdx = max(maxHP(r15+0x620),1)×35 (교차곱). r15 = 자기 champion 엔티티",
+     "branch": null,
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:1401:15', 'action_score.rs:1401:93', 'action_score.rs:2374:9', 'action_score.rs:2374:35'] · 생긴 행 ['action_score.rs:981:101', 'action_score.rs:1368:41', 'ai_utils.rs:22:3']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x5b8→0x268 · rbp_off 128→128; REG_RENAME: 주체 src 0x258 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 근거 1표뿐(꼴 정렬) +0x2d8→+0x58 후보 — 약한 근거, 사람 확인 (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "rva": "0xf6f1fd",
+     "asm": "imul rcx, rcx, 0x23",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "0.7.2 라인 수비 간이 위험 판정 사본(0x1147850 · 유일 호출 0x1151997)",
+     "operand_meaning": "rcx = max(maxHP,1)×35 (교차곱) · 다음 cmp rax,rcx; jbe",
+     "branch": null,
+     "entry": "self_risk_ignore_hp_35",
+     "review": "OWNER_MISSING — OWNER_MISSING: owner 0xf6ef90 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.13/0.12)"
+    }
+   ]
+  },
+  {
+   "id": "jg_gank_hp_start_50",
+   "tactic": [
+    "갱 개시 — 갱 팔 진입·후보 HP 50%(이상 필요)"
+   ],
+   "func_rva_note": [
+    "0xee42c0"
+   ],
+   "default": 50,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "jg_gank_hp_start_50",
+     "key": "0xee44d5",
+     "rva": "0x127c385",
+     "asm": "cmp qword ptr [rbp + 0x1c0], 0x32",
+     "imm_at": 7,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary(갱 팔 진입 게이트)",
+     "operand_meaning": "자기 HP% (0xee44a2 에서 저장. 엔티티 = [rbp+0x88][[rbp+0x80]] = Cache+0x238+team×0x28 [Player+0x890] = 자기 슬롯 재조회)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "72 35",
+      "jcc": "jb 0xee4514",
+      "taken_means": "HP% < 50 → 0xee4514: 출력 -1 후 기본 위임(EE60A0). 갱 팔(이력/후보) 진입 안 함",
+      "not_taken_means": "HP% >= 50 → 상대팀 선수 존재 + 0x16ef1b0 거짓이면 0xee4681 갱 팔"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['passive_jungle.rs:727:17'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 team_chk 0x1a8 → 0x1b0 재지정 제안 (단0 지역 슬롯 슬롯 12표 +0x228→+0x230 (소수표 [(712, 1)]) (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "entry": "jg_gank_hp_start_50",
+     "key": "0xee4e8a",
+     "rva": "0x127cd68",
+     "asm": "cmp rax, 0x32",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "copy(후보 팔 재검사)",
+     "operand_meaning": "자기 HP% (후보 팔, 같은 슬롯 재조회. 32/64 나눗셈 경로가 여기로 합류)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "0f 82 c1 f8 ff ff",
+      "jcc": "jb 0xee475c",
+      "taken_means": "HP% < 50 → 0xee475c 이 kind 건너뜀(다음 kind)",
+      "not_taken_means": "HP% >= 50 → 0xf609b0 상대 후보 수집"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['passive_jungle.rs:727:17'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 team_chk 0x1a8 → 0x1b0 재지정 제안 (단0 지역 슬롯 슬롯 12표 +0x228→+0x230 (소수표 [(712, 1)]) (단0 rbp_off 0x80→0x80))"
+    }
+   ]
+  },
+  {
+   "id": "jg_gank_hp_floor_40",
+   "tactic": [
+    "갱 개시 — 진행 HP 40%(strict, 이하면 즉시 -1)"
+   ],
+   "func_rva_note": [
+    "0xee42c0"
+   ],
+   "default": 40,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "jg_gank_hp_floor_40",
+     "key": "0xee4418",
+     "rva": "0x127c23d",
+     "asm": "cmp rax, 0x28",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "자기 HP% (64비트 나눗셈 경로). r15 = 자기 엔티티(Cache+0x238+team×0x28 [Player+0x890 role])",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "77 2c",
+      "jcc": "ja 0xee444a",
+      "taken_means": "HP% > 40 → 다음 단계(0xee444a: 50% 검사)로",
+      "not_taken_means": "HP% <= 40 → 0xee441e 출력 tag=-1 쓰고 즉시 반환(기본 위임도 안 함)"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['passive_jungle.rs:727:17'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 team_chk 0x1a8 → 0x1b0 재지정 제안 (단0 지역 슬롯 슬롯 12표 +0x228→+0x230 (소수표 [(712, 1)]) (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "entry": "jg_gank_hp_floor_40",
+     "key": "0xee4444",
+     "rva": "0x127c263",
+     "asm": "cmp rax, 0x28",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "copy(32비트 div 경로)",
+     "operand_meaning": "자기 HP% (32비트 나눗셈 경로 — 같은 판정의 사본)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "76 d4",
+      "jcc": "jbe 0xee441e",
+      "taken_means": "HP% <= 40 → 0xee441e 출력 -1 반환",
+      "not_taken_means": "HP% > 40 → 0xee444a"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['passive_jungle.rs:727:17'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 team_chk 0x1a8 → 0x1b0 재지정 제안 (단0 지역 슬롯 슬롯 12표 +0x228→+0x230 (소수표 [(712, 1)]) (단0 rbp_off 0x80→0x80))"
+    }
+   ]
+  },
+  {
+   "id": "gank_abort_hp_41",
+   "tactic": [
+    "갱 포기 — 자기 HP 41% 미만이면 종료(이유 1)"
+   ],
+   "func_rva_note": [
+    "0xf7bb80"
+   ],
+   "default": 41,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "gank_abort_hp_41",
+     "key": "0xf7bbf6",
+     "rva": "0x1242ee7",
+     "asm": "cmp rax, 0x29",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "자기 HP% (64비트 나눗셈 경로). r14 = 자기 엔티티",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "73 3d",
+      "jcc": "jae 0xf7bc39",
+      "taken_means": "HP% >= 41 → 0xf7bc39 계속(구조물 위협 검사)",
+      "not_taken_means": "HP% < 41 → 0xf7bbfc: 로그 WORD 0x0011 push, State+0x30=1, State+0x35=1(이유1), 종료"
+     },
+     "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['ganker.rs:116:17', 'ganker.rs:116:95', 'ganker.rs:476:7'] · 생긴 행 ['ai_utils.rs:22:3', 'ganker.rs:119:43']); LOGIC_CHANGED: 창 안 분기 대상 0x12470b5 → 신 0x1243155 ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; REG_RENAME: 주체 team_chk r13 → rbx 재지정 제안 (근거 1표(r13→rbx) · 정렬 안 된 근거 3)"
+    },
+    {
+     "entry": "gank_abort_hp_41",
+     "key": "0xf7bc33",
+     "rva": "0x124314b",
+     "asm": "cmp rax, 0x29",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "copy(32비트 div 경로)",
+     "operand_meaning": "자기 HP% (32비트 나눗셈 경로 사본)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "72 c3",
+      "jcc": "jb 0xf7bbfc",
+      "taken_means": "HP% < 41 → 0xf7bbfc 종료(이유1)",
+      "not_taken_means": "HP% >= 41 → 0xf7bc39"
+     },
+     "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['ganker.rs:116:17', 'ganker.rs:116:95', 'ganker.rs:476:7'] · 생긴 행 ['ai_utils.rs:22:3', 'ganker.rs:119:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; REG_RENAME: 주체 team_chk r13 → r15 재지정 제안 (근거 2표(r13→r15))"
+    }
+   ]
+  },
+  {
+   "id": "gank_abort_tower_reason9",
+   "tactic": [
+    "갱 포기 — 라인 구조물이 대상과 상호 교전이면 종료(이유 9) 켬/끔"
+   ],
+   "func_rva_note": [
+    "0xf7bb80"
+   ],
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "sites": [
+    {
+     "entry": "gank_abort_tower_reason9",
+     "key": "0xf7bd27",
+     "rva": "0x124339e",
+     "asm": "jne 0x12433bb",
+     "imm_at": 0,
+     "width": 1,
+     "tf": "'toggle', b'\\x75', b'\\xeb'",
+     "role": "toggle",
+     "operand_meaning": null,
+     "branch": null,
+     "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; REG_RENAME: 창 1번째 명령 레지스터 rsi/ → rdi/; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['ganker.rs:116:17', 'ganker.rs:116:95', 'ganker.rs:476:7'] · 생긴 행 ['ai_utils.rs:22:3', 'ganker.rs:119:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; REG_RENAME: 주체 src r9 대응 근거 부족 — 사람 확인 (근거 명령 대응 없음(정의 0x12472f3 `mov r9, r15`)); REG_RENAME: 주체 team_chk r13 대응 근거 부족 — 사람 확인 (표 갈림 {'r12': 1, 'rbx': 2} (다수 rbx 를 제안))"
+    }
+   ]
+  },
+  {
+   "id": "gank_call_accept_hp_60",
+   "tactic": [
+    "갱 콜 수락 — 라이너 HP 60% 이상(59 이하 거부)"
+   ],
+   "func_rva_note": [
+    "0xd59d00"
+   ],
+   "default": 60,
+   "min": 1,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "gank_call_accept_hp_60",
+     "key": "0xd5a06f",
+     "rva": "0xfc2106",
+     "asm": "cmp rax, 0x3b",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -1",
+     "role": "primary",
+     "operand_meaning": "자기(라이너) HP% floor (rbp = 자기 엔티티, 32/64 나눗셈 합류)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "0f 86 7b 01 00 00",
+      "jcc": "jbe 0xd5a1f4",
+      "taken_means": "HP% <= 59 → 0xd5a1f4 수락 안 함(후처리)",
+      "not_taken_means": ">= 60 → 0xef2d80 갱 기회 점수"
+     },
+     "review": "LOGIC_CHANGED — 참고: repin MID_OWNER_CG_NONE → 0xfc2059 ≠ 정렬 0xfc2106 (repin 은 동일 오프셋 가정일 수 있음); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['signal.rs:239:23', 'signal.rs:244:77', 'signal.rs:259:22', 'signal.rs:274:28'] · 생긴 행 ['ai_utils.rs:22:3', 'signal.rs:264:14', 'signal.rs:269:16']); LOGIC_CHANGED: 창 안 분기 대상 0xfe41d7 → 신 0xfc1dbb ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx']→['r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'] · sub 0x588→0x598 · rbp_off None→None; REG_RENAME: 주체 src r12 대응 근거 부족 — 사람 확인 (신 rcx 가 창 전 0xfc2089 에서 재정의 `mov rcx, qword ptr [rsp + 0x48]`)"
+    }
+   ]
+  },
+  {
+   "id": "jungle_safe_radius_150000",
+   "tactic": [
+    "정글 안전 거리 — 노리는 캠프 근처 적 반경 150000(거리², 포함)"
+   ],
+   "func_rva_note": [
+    "0xef2410"
+   ],
+   "default": 150000,
+   "min": 1000,
+   "max": 2000000,
+   "sites": [
+    {
+     "entry": "jungle_safe_radius_150000",
+     "key": "0xef243c",
+     "rva": "0x129ba5c",
+     "asm": "movabs rcx, 0x53d1ac101",
+     "imm_at": 2,
+     "width": 8,
+     "tf": "'sq1',",
+     "role": "primary(단일 상수)",
+     "operand_meaning": "rcx = 150000²+1 = 0x53d1ac101 (4번 비교가 공유)",
+     "branch": null,
+     "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x107b0b3 → 0x127ff7a 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x1078dd4 소실 — caller 함수 대응 없음(NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.07/0.06); REG_RENAME: 주체 src.cases[1].src 0x100 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단)"
+    }
+   ]
+  },
+  {
+   "id": "jungle_stop_hp_41",
+   "tactic": [
+    "정글링 중단 체력 — HP 밴드(회복 없음 21/41, 있음 11/21)를 함께 이동"
+   ],
+   "func_rva_note": [
+    "0x1018cb0"
+   ],
+   "default": 41,
+   "min": 30,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "jungle_stop_hp_41",
+     "key": "0xef376d",
+     "rva": "0x129d179",
+     "asm": "cmp rax, 0x29",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "회복 수단 없음: 70점 상한(41)",
+     "operand_meaning": "자기 HP% (회복 수단 없음 경로)",
+     "branch": {
+      "rva": "0x1018e48",
+      "bytes_hex": "48 0f 43 ca",
+      "jcc": "cmovae rcx, rdx (0x1018f01 jmp 0x1018e43 경유)",
+      "taken_means": "(0x1018e43 공유 후 cmovae) HP% >= 41 → 0점(계속)",
+      "not_taken_means": "HP% < 41 → 70점(49 초과 = 중단)"
+     },
+     "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x1076e4b → 0x127c20b 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0x107a2c0 → 0x127f30f 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 232, 296, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 248, 312, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0xd0 → 0xe0 재지정 제안 (단1 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단1 rbp_off 0x80→0x80)); REG_RENAME: Caller 콜사이트 0x107af12 → 0x127fe66 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x107b83a 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[3].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x107bb14 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[4].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0xfb302f → 0xfa1440 호출 대상 불일치 — 호출 대상 0x10f38c0 ≠ 기대 0x129c610(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 13304, 13368, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 8808, 8872, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[5].src.cases[0].src 0x32f0 대응 근거 부족 — 사람 확인 (단2 지역 슬롯 슬롯 표 갈림 [(8912, 1), (8656, "
+    },
+    {
+     "entry": "jungle_stop_hp_41",
+     "key": "0xef3761",
+     "rva": "0x129d16d",
+     "asm": "cmp rax, 0x15",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -20",
+     "role": "회복 수단 없음: 80점(21)",
+     "operand_meaning": "자기 HP% (회복 수단 없음 경로)",
+     "branch": {
+      "rva": "0x1018ef5",
+      "bytes_hex": "0f 82 51 ff ff ff",
+      "jcc": "jb 0x1018e4c",
+      "taken_means": "HP% < 21 → 80점 반환",
+      "not_taken_means": "HP% >= 21 → 41 비교로"
+     },
+     "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x1076e4b → 0x127c20b 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0x107a2c0 → 0x127f30f 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 232, 296, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 248, 312, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0xd0 → 0xe0 재지정 제안 (단1 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단1 rbp_off 0x80→0x80)); REG_RENAME: Caller 콜사이트 0x107af12 → 0x127fe66 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x107b83a 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[3].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x107bb14 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[4].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0xfb302f → 0xfa1440 호출 대상 불일치 — 호출 대상 0x10f38c0 ≠ 기대 0x129c610(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 13304, 13368, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 8808, 8872, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[5].src.cases[0].src 0x32f0 대응 근거 부족 — 사람 확인 (단2 지역 슬롯 슬롯 표 갈림 [(8912, 1), (8656, "
+    },
+    {
+     "entry": "jungle_stop_hp_41",
+     "key": "0xef36af",
+     "rva": "0x129d0b9",
+     "asm": "cmp rax, 0x15",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -20",
+     "role": "회복 수단 있음: 70점 상한(21)",
+     "operand_meaning": "자기 HP% (회복 수단 있음 경로)",
+     "branch": {
+      "rva": "0x1018e48",
+      "bytes_hex": "48 0f 43 ca",
+      "jcc": "cmovae rcx, rdx",
+      "taken_means": "HP% >= 21 → 0점",
+      "not_taken_means": "HP% < 21 → 70점"
+     },
+     "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x1076e4b → 0x127c20b 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0x107a2c0 → 0x127f30f 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 232, 296, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 248, 312, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0xd0 → 0xe0 재지정 제안 (단1 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단1 rbp_off 0x80→0x80)); REG_RENAME: Caller 콜사이트 0x107af12 → 0x127fe66 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x107b83a 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[3].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x107bb14 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[4].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0xfb302f → 0xfa1440 호출 대상 불일치 — 호출 대상 0x10f38c0 ≠ 기대 0x129c610(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 13304, 13368, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 8808, 8872, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[5].src.cases[0].src 0x32f0 대응 근거 부족 — 사람 확인 (단2 지역 슬롯 슬롯 표 갈림 [(8912, 1), (8656, "
+    },
+    {
+     "entry": "jungle_stop_hp_41",
+     "key": "0xef36a7",
+     "rva": "0x129d0b1",
+     "asm": "cmp rax, 0xb",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -30",
+     "role": "회복 수단 있음: 80점(11)",
+     "operand_meaning": "자기 HP% (회복 수단 있음 경로)",
+     "branch": {
+      "rva": "0x1018e3b",
+      "bytes_hex": "72 0f",
+      "jcc": "jb 0x1018e4c",
+      "taken_means": "HP% < 11 → 80점",
+      "not_taken_means": "HP% >= 11 → 21 비교로"
+     },
+     "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x1076e4b → 0x127c20b 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0x107a2c0 → 0x127f30f 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 232, 296, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 248, 312, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0xd0 → 0xe0 재지정 제안 (단1 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단1 rbp_off 0x80→0x80)); REG_RENAME: Caller 콜사이트 0x107af12 → 0x127fe66 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x107b83a 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[3].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x107bb14 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[4].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0xfb302f → 0xfa1440 호출 대상 불일치 — 호출 대상 0x10f38c0 ≠ 기대 0x129c610(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 13304, 13368, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 8808, 8872, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[5].src.cases[0].src 0x32f0 대응 근거 부족 — 사람 확인 (단2 지역 슬롯 슬롯 표 갈림 [(8912, 1), (8656, "
+    }
+   ]
+  },
+  {
+   "id": "minion_damage_ratio_49",
+   "tactic": [
+    "미니언 피해 민감도 — 미니언 피해를 위험으로 치는 피해율 49/29/17/10(함께 이동)"
+   ],
+   "func_rva_note": [
+    "0xf11ef0"
+   ],
+   "default": 49,
+   "min": 39,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "minion_damage_ratio_49",
+     "key": "0xfc7aec",
+     "rva": "0xffbf1c",
+     "asm": "cmp rax, 0x31",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "피해율 상한(항상)",
+     "operand_meaning": "예상 미니언 피해율% (rax = 피해 rcx×100/자기 HP r9). 피해 >= HP 면 이 전에 위험 반환",
+     "branch": {
+      "rva": "0xf11f80",
+      "bytes_hex": "77 29",
+      "jcc": "ja 0xf11fab",
+      "taken_means": "피해율 > 49 → 0xf11fab 위험(피해 값 반환)",
+      "not_taken_means": "<= 49 → HP 단계 검사"
+     }
+    },
+    {
+     "entry": "minion_damage_ratio_49",
+     "key": "0xfc7af8",
+     "rva": "0xffbf28",
+     "asm": "cmp rax, 0x1d",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -20",
+     "role": "HP<=65 단계",
+     "operand_meaning": "예상 피해율% (HP% r8 <= 65 일 때만 도달)",
+     "branch": {
+      "rva": "0xf11f8c",
+      "bytes_hex": "77 1d",
+      "jcc": "ja 0xf11fab",
+      "taken_means": "피해율 > 29 → 위험",
+      "not_taken_means": "<= 29 → 다음 단계"
+     }
+    },
+    {
+     "entry": "minion_damage_ratio_49",
+     "key": "0xfc7b04",
+     "rva": "0xffbf34",
+     "asm": "cmp rax, 0x11",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -32",
+     "role": "HP<=40 단계",
+     "operand_meaning": "예상 피해율% (HP% <= 40 일 때만)",
+     "branch": {
+      "rva": "0xf11f98",
+      "bytes_hex": "77 11",
+      "jcc": "ja 0xf11fab",
+      "taken_means": "피해율 > 17 → 위험",
+      "not_taken_means": "<= 17 → 다음 단계"
+     }
+    },
+    {
+     "entry": "minion_damage_ratio_49",
+     "key": "0xfc7b10",
+     "rva": "0xffbf40",
+     "asm": "cmp rax, 0xa",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -39",
+     "role": "HP<=25 단계",
+     "operand_meaning": "예상 피해율% (HP% <= 25 일 때만)",
+     "branch": {
+      "rva": "0xf11fa9",
+      "bytes_hex": "72 03",
+      "jcc": "jb 0xf11fae",
+      "taken_means": "피해율 < 10 → 0 반환(무시)",
+      "not_taken_means": "피해율 >= 10 → 위험(피해 값 반환)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lane_assign_hp_30",
+   "tactic": [
+    "라인 배정 체력 — 후보 HP 30% 이상이어야 승인"
+   ],
+   "func_rva_note": [
+    "0xfd4260"
+   ],
+   "default": 30,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "lane_assign_hp_30",
+     "key": "0xfd43f8",
+     "rva": "0x11f177e",
+     "asm": "cmp rax, 0x1e",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "후보(RDX=candidateID 0..4) 슬롯 엔티티 HP% floor (32/64 나눗셈 합류)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "0f 93 c0",
+      "jcc": "setae al",
+      "taken_means": "setae al: HP% >= 30 → AL=1(후보 승인) 반환",
+      "not_taken_means": "AL=0"
+     },
+     "review": "REG_RENAME — REG_RENAME: Caller 콜사이트 0xf876ed → 0x12243aa 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 632, 696, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 616, 680, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0xf87737 → 0x12243f4 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 632, 696, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 616, 680, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0xf8777d → 0x122443a 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 632, 696, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 616, 680, 128); caller 콜사이트 ±24 명령 다름"
+    }
+   ]
+  },
+  {
+   "id": "lane_opportunity_own_min_2",
+   "tactic": [
+    "라인 기회 잡기 — 라인 영역 건강 아군 2명 이상"
+   ],
+   "func_rva_note": [
+    "0xfb3830"
+   ],
+   "default": 2,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "lane_opportunity_own_min_2",
+     "key": "0xf2541e",
+     "rva": "0x114efa4",
+     "asm": "cmp rax, 2",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "라인 영역 건강(HP>49) 아군 수 (call 0xfb60b0 반환)",
+     "branch": {
+      "rva": "0x103d1e1",
+      "bytes_hex": "72 1f",
+      "jcc": "jb 0x103d202",
+      "taken_means": "아군 수 < 2 → 0xfb3e1d 거절",
+      "not_taken_means": ">= 2 → 다음 조건"
+     },
+     "review": "SITE_MISSING — SITE_MISSING: owner 0x114eb80→0x10615b0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+    }
+   ]
+  },
+  {
+   "id": "support_minion_block_role_4",
+   "tactic": [
+    "서폿 미니언 처리 허용 — 포지션 4(서폿)면 라인 미니언 처리 거부"
+   ],
+   "func_rva_note": [
+    "0xdef830"
+   ],
+   "default": 4,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "support_minion_block_role_4",
+     "key": "0xfe285a",
+     "rva": "0xf804c2",
+     "asm": "cmp rdx, 4",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "자기 포지션 [rsi+0x8b0] (0 탑 … 3 원딜, 4 서폿)",
+     "branch": {
+      "rva": "0xdef86e",
+      "bytes_hex": "0f 84 19 03 00 00",
+      "jcc": "je 0xdefb8d",
+      "taken_means": "포지션 == 4 → 0xdefb8d 즉시 거부(라인 미니언 접근 상태 안 만듦)",
+      "not_taken_means": "포지션 != 4 → 후보 상태 수집"
+     },
+     "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['lane_minion.rs:36:15'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 src rsi → rdi 재지정 제안 (근거 1표(rsi→rdi) · 정렬 안 된 근거 1)"
+    }
+   ]
+  },
+  {
+   "id": "bot_duo_partner_required",
+   "tactic": [
+    "봇 듀오 동행 — 원딜·서폿은 짝 확인(끄면 단독 허용)"
+   ],
+   "func_rva_note": [
+    "0xfe33c0"
+   ],
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "sites": [
+    {
+     "entry": "bot_duo_partner_required",
+     "key": "0xf98dbb",
+     "rva": "0x1255137",
+     "asm": "jb 0x125511f",
+     "imm_at": 0,
+     "width": 1,
+     "tf": "'toggle', b'\\x72', b'\\xeb'",
+     "role": "toggle",
+     "operand_meaning": "선행 비교 0xfe3468 cmp ecx,1 (ecx = 포지션−3, 부호없음). 3/4 가 아니면 ja 로 바로 허용(al=1) 반환",
+     "branch": {
+      "rva": "0xfe346b",
+      "bytes_hex": "77 e4",
+      "jcc": "ja 0xfe3451",
+      "taken_means": "포지션−3 > 1 (원딜·서폿 아님) → 0xfe3451 허용 반환",
+      "not_taken_means": "원딜·서폿 → 짝(3↔4) 챔피언 상태 확인 후 거부 가능"
+     }
+    }
+   ]
+  },
+  {
+   "id": "liner_roam_self_hp_41",
+   "tactic": [
+    "라이너 로밍 — 자기 HP 41% 이상이어야 로밍"
+   ],
+   "func_rva_note": [
+    "0xd40740"
+   ],
+   "default": 41,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "liner_roam_self_hp_41",
+     "key": "0xd4a9aa",
+     "rva": "0xfc0ffc",
+     "asm": "cmp rax, 0x29",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "로밍 후보 선수 HP% (r14 = 후보 Player, wrap100HP/max(maxHP,1)). 64/32 div 합류 후",
+     "branch": {
+      "rva": "0xd4b2ce",
+      "bytes_hex": "0f 82 2e b0 ff ff",
+      "jcc": "jb 0xd46302",
+      "taken_means": "HP% < 41 → 0xd46302 거부",
+      "not_taken_means": "HP% >= 41 → 로밍 계속"
+     },
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xfacb00→0xf9c330 안에서 창 대응 실패 (꼴 후보 9개 ['0xf9fdb7', '0xf9fde6', '0xf9fe11', '0xf9fe32', '0xf9fe51', '0xf9ff62', '0xf9ff88', '0xfa033e'])"
+    },
+    {
+     "form": "extra",
+     "entry": "liner_roam_self_hp_tactical",
+     "rva": "0xf9ecc3",
+     "win_hex": "4d 85 f6 0f 84 4c ef ff ff",
+     "first_len": 3,
+     "first_asm": "test r14, r14",
+     "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 85 db 41 5b",
+     "dynamic_asm": "push r11; mov r11,qword ptr [rsp-8]; test r11,r11; pop r11",
+     "tf": {
+      "calc": "extra_lane::tactical_roam_self_hp"
+     },
+     "role": "0.7.0 전술 로밍 경로(Player+0x2c5) — 원본엔 HP 검사 없음. 기본값이 아닐 때만 HP%<값 이면 거부(je 0xe3eafb)",
+     "operand_meaning": "r14 = 자기 엔티티([[rbp+0x1b48]+[rbp+0x1b90]*8]). calc 가 HP%=[r14+0x668]*100/max([r14+0x620],1) < 값 이면 0, 아니면 r14",
+     "asm": "test rax, rax",
+     "review": "LOGIC_CHANGED — COPIES: 정렬 실패 · 같은 꼴 후보 83개 ['0xf9c53c', '0xf9c577', '0xf9c5a3', '0xf9c5cb', '0xf9c5f3', '0xf9c720', '0xf9c84a', '0xf9c9aa'] (구 owner 안 205개); REG_RENAME: 창 0번째 명령 레지스터 r14 → rax; REG_RENAME: 창 0번째 명령 레지스터 r14 → rax; REG_RENAME: 창 1번째 명령 인코딩 변화 `je 0xfb2c9a` → `je 0xf9ecd4` (창 재구성 필요); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['handler.rs:483:10', 'handler.rs:776:26', 'handler.rs:922:60', 'handler.rs:1049:10', 'handler.rs:1156:14', 'handler.rs:1166:12'] · 생긴 행 ['ai_utils.rs:22:3', 'handler.rs:481:10', 'obs.rs:490:45', 'obs.rs:602:34', 'obs.rs:1038:31', 'obs.rs:1091:43']); LOGIC_CHANGED: 창 안 분기 대상 0xfb2c9a → 신 0xf9ecd4 ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x33f8→0x2268 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x32f0 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 근거 1표뿐(꼴 정렬) +0x3370→+0x2198 후보 — 약한 근거, 사람 확인 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x3298 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 근거 없음 (단0 rbp_off 0x80→0x80))"
+    }
+   ]
+  },
+  {
+   "id": "liner_roam_lane_healthy_hp_41",
+   "tactic": [
+    "라이너 로밍 — 갈 라인 비교에서 건강 아군으로 칠 HP 41%"
+   ],
+   "func_rva_note": [
+    "0xd7be30"
+   ],
+   "default": 41,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "liner_roam_lane_healthy_hp_41",
+     "key": "0xd7b3c0",
+     "rva": "0xfcf56e",
+     "asm": "cmp rax, 0x29",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "슬롯1",
+     "operand_meaning": "같은 라인 자기팀 슬롯1 HP%",
+     "branch": {
+      "rva": "0xd7c454",
+      "bytes_hex": "0f 93 c1",
+      "jcc": "setae cl",
+      "taken_means": "HP% >= 41 → 건강 아군 +1",
+      "not_taken_means": "HP% < 41 → 미포함"
+     }
+    },
+    {
+     "entry": "liner_roam_lane_healthy_hp_41",
+     "key": "0xd7b426",
+     "rva": "0xfcf5d4",
+     "asm": "cmp rax, 0x29",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "슬롯2",
+     "operand_meaning": "같은 라인 자기팀 슬롯2 HP%",
+     "branch": {
+      "rva": "0xd7c4ba",
+      "bytes_hex": "48 83 d9 ff",
+      "jcc": "sbb rcx, -1",
+      "taken_means": "HP% >= 41 → 건강 아군 +1",
+      "not_taken_means": "HP% < 41 → 미포함"
+     }
+    },
+    {
+     "entry": "liner_roam_lane_healthy_hp_41",
+     "key": "0xd7b489",
+     "rva": "0xfcf637",
+     "asm": "cmp rax, 0x29",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "슬롯3",
+     "operand_meaning": "같은 라인 자기팀 슬롯3 HP%",
+     "branch": {
+      "rva": "0xd7c51d",
+      "bytes_hex": "48 83 d9 ff",
+      "jcc": "sbb rcx, -1",
+      "taken_means": "HP% >= 41 → 건강 아군 +1",
+      "not_taken_means": "HP% < 41 → 미포함"
+     }
+    },
+    {
+     "entry": "liner_roam_lane_healthy_hp_41",
+     "key": "0xd7b4ec",
+     "rva": "0xfcf69a",
+     "asm": "cmp rax, 0x29",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "슬롯4",
+     "operand_meaning": "같은 라인 자기팀 슬롯4 HP%",
+     "branch": {
+      "rva": "0xd7c580",
+      "bytes_hex": "48 83 d9 ff",
+      "jcc": "sbb rcx, -1",
+      "taken_means": "HP% >= 41 → 건강 아군 +1",
+      "not_taken_means": "HP% < 41 → 미포함"
+     }
+    },
+    {
+     "entry": "liner_roam_lane_healthy_hp_41",
+     "key": "0xd7b505",
+     "rva": "0xfcf6b3",
+     "asm": "cmp rax, 0x29",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "슬롯5",
+     "operand_meaning": "같은 라인 자기팀 슬롯5 HP%",
+     "branch": {
+      "rva": "0xd7c599",
+      "bytes_hex": "48 83 d9 ff",
+      "jcc": "sbb rcx, -1",
+      "taken_means": "HP% >= 41 → 건강 아군 +1",
+      "not_taken_means": "HP% < 41 → 미포함"
+     }
+    }
+   ]
+  },
+  {
+   "id": "liner_roam_call_chance_700",
+   "tactic": [
+    "라이너 로밍 — 로밍 팀 콜 확률 700/1000"
+   ],
+   "func_rva_note": [
+    "0xd40740"
+   ],
+   "default": 700,
+   "min": 0,
+   "max": 1001,
+   "sites": [
+    {
+     "entry": "liner_roam_call_chance_700",
+     "key": "0xd51340",
+     "rva": "0xfc1e0b",
+     "asm": "cmp rax, 0x2bc",
+     "imm_at": 2,
+     "width": 4,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "난수 0..999 (call 0xe8df30, r8d=1000)",
+     "branch": {
+      "rva": "0xd5201a",
+      "bytes_hex": "73 58",
+      "jcc": "jae 0xd52074",
+      "taken_means": "(jae) 난수 >= 700 → 0xd52074 (팀 콜 tag11 안 넣음)",
+      "not_taken_means": "난수 < 700 → tag11 큐(팀 로밍 콜)"
+     },
+     "review": "SITE_MISSING — SITE_MISSING: owner 0xfacb00→0xf9c330 안에서 창 대응 실패 (꼴 후보 107개 ['0xf9c3a8', '0xf9c425', '0xf9c54f', '0xf9c72f', '0xf9c7d6', '0xf9c818', '0xf9c9f0', '0xf9d00e'])"
+    }
+   ]
+  },
+  {
+   "id": "hazard_avoid_padding_6000",
+   "tactic": [
+    "위험 구역 비켜 걷기 — 위험 구역 기본 여유 6000"
+   ],
+   "func_rva_note": [
+    "0xf0f5b0"
+   ],
+   "default": 6000,
+   "min": 0,
+   "max": 1000000,
+   "sites": [
+    {
+     "entry": "hazard_avoid_padding_6000",
+     "key": "0xdea2b6",
+     "rva": "0x10763c9",
+     "asm": "add rax, 0x1770",
+     "imm_at": 2,
+     "width": 4,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "위험 반경 확장량의 기본값 6000 (+ 성향×400 은 앞 imul 0xf0fc5e)",
+     "branch": null,
+     "review": "REG_RENAME — REG_RENAME: 주체 src.operation rsi → rdi 재지정 제안 (근거 2표(rsi→rdi) · 정렬 안 된 근거 2); REG_RENAME: 주체 src.entity r12 → rcx 재지정 제안 (근거 1표(r12→rcx) · 정렬 안 된 근거 2)"
+    }
+   ]
+  },
+  {
+   "id": "push_sustain_min_healthy_3",
+   "tactic": [
+    "진행 중 푸시 유지 — 건강(HP 40%↑) 자기 인원 >= 3"
+   ],
+   "func_rva_note": [
+    "0xda5e90"
+   ],
+   "default": 3,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "push_sustain_min_healthy_3",
+     "key": "0xda8804",
+     "rva": "0x1136539",
+     "asm": "cmp r8, 3",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "r8 = 자기 5슬롯 중 HP% >= 40 인원 (0xda8678 setae + 0xda86c7/870b/874f/8793 sbb r8,-1)",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "0f 82 57 01 00 00",
+      "jcc": "jb 0xda8965",
+      "taken_means": "< 3 → 0xda8965 실패(푸시 유지 안 함, mode/폴백 경로)",
+      "not_taken_means": ">= 3 → 상대 비교"
+     },
+     "review": "OWNER_MISSING — OWNER_MISSING: owner 0x1133080 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.19/0.05)"
+    }
+   ]
+  },
+  {
+   "id": "push_sustain_margin_2",
+   "tactic": [
+    "진행 중 푸시 유지 — 건강 인원 >= 상대 인원 + 2"
+   ],
+   "func_rva_note": [
+    "0xda5e90"
+   ],
+   "default": 2,
+   "min": 0,
+   "max": 126,
+   "sites": [
+    {
+     "entry": "push_sustain_margin_2",
+     "key": "0xda87ca",
+     "rva": "0x11364ff",
+     "asm": "mov eax, 3",
+     "imm_at": 1,
+     "width": 1,
+     "tf": "'v', 1",
+     "role": "여유 상수(+1 내장)",
+     "operand_meaning": "eax = 3 = 여유 2 + 1. 다음 0xda87cf sbb rax,0 (상대 slot0 null 이면 −1) 후 0xda8812 popcount(slot1~4 nonnull) 가산 → rax = 2 + 상대 nonnull 수",
+     "branch": null,
+     "review": "OWNER_MISSING — OWNER_MISSING: owner 0x1133080 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.19/0.05)"
+    }
+   ]
+  },
+  {
+   "id": "tower_chase_own_hp_35",
+   "tactic": [
+    "타워 아래 추격 — 괜찮은 교전 내 HP 문턱(25/35/45를 함께 이동)"
+   ],
+   "func_rva_note": [
+    "0xf542b0"
+   ],
+   "default": 35,
+   "min": 10,
+   "max": 117,
+   "sites": [
+    {
+     "entry": "tower_chase_own_hp_35",
+     "key": "0xe6a9c5",
+     "rva": "0x105785f",
+     "asm": "cmp rcx, 0x19",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -10",
+     "role": "goodA(내 HP 25)",
+     "operand_meaning": "자기 HP% (rcx). goodA = 수적 우위(아군>=2·아군>적) && HP>=25",
+     "branch": {
+      "rva": "0xf54b79",
+      "bytes_hex": "41 0f 93 c2",
+      "jcc": "setae r10b",
+      "taken_means": "HP% >= 25 → r10b=1 (goodA 성립 후보)",
+      "not_taken_means": "HP% < 25 → goodA 불성립"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['fight_model.rs:2225:21'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 src 0x40 → 0x38 재지정 제안 (단0 지역 슬롯 슬롯 4표 +0x40→+0x38 (소수표 [(64, 1)]))"
+    },
+    {
+     "entry": "tower_chase_own_hp_35",
+     "key": "0xe6a9d8",
+     "rva": "0x1057872",
+     "asm": "cmp rcx, 0x23",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "goodB(내 HP 35)",
+     "operand_meaning": "자기 HP% (rcx). goodB = 대상 HP<26 && HP>=35",
+     "branch": {
+      "rva": "0xf54b8c",
+      "bytes_hex": "41 0f 93 c3",
+      "jcc": "setae r11b",
+      "taken_means": "HP% >= 35 → r11b=1",
+      "not_taken_means": "HP% < 35 → goodB 불성립"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['fight_model.rs:2225:21'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 src 0x40 → 0x38 재지정 제안 (단0 지역 슬롯 슬롯 4표 +0x40→+0x38 (소수표 [(64, 1)]))"
+    },
+    {
+     "entry": "tower_chase_own_hp_35",
+     "key": "0xe6a9e9",
+     "rva": "0x1057883",
+     "asm": "cmp rcx, 0x2d",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 10",
+     "role": "goodC(내 HP 45)",
+     "operand_meaning": "자기 HP% (rcx). goodC = 대상 HP<51 && 140000 안 수적 우위 && HP>=45",
+     "branch": {
+      "rva": "0xf54b9d",
+      "bytes_hex": "0f 93 c1",
+      "jcc": "setae cl",
+      "taken_means": "HP% >= 45 → cl=1",
+      "not_taken_means": "HP% < 45 → goodC 불성립"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['fight_model.rs:2225:21'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 src 0x40 → 0x38 재지정 제안 (단0 지역 슬롯 슬롯 4표 +0x40→+0x38 (소수표 [(64, 1)]))"
+    }
+   ]
+  },
+  {
+   "id": "base_defense_min_enemies_6",
+   "tactic": [
+    "기지 방어 출동 — 뚫린 라인 상대 6명 이상(라인별 3곳)"
+   ],
+   "func_rva_note": [
+    "0xfcbbb0"
+   ],
+   "default": 6,
+   "min": 1,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "base_defense_min_enemies_6",
+     "key": "0xfcbd0c",
+     "rva": "0x1059b8c",
+     "asm": "cmp rdi, 5",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "lane0 (>=)",
+     "operand_meaning": "lane0 상대 목록(Cache+0x10+opp×0x20) 중 기지(Cache+0x1C8+team×8)와 거리² <= 기준(기지↔자기팀 첫 엔티티 거리²)인 수",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "0f 83 5c 01 00 00",
+      "jcc": "jae 0xfcbe72",
+      "taken_means": "count >= 6 → 0xfcbe72 AL=1",
+      "not_taken_means": "아니면 다음 라인/AL=0"
+     },
+     "review": "SITE_MISSING — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x1059bfc ≠ 정렬 0x1059b8c (repin 은 동일 오프셋 가정일 수 있음); COPIES: 같은 꼴 사본 1→2개 (신 ['0x1059b8c', '0x1059c3c']); COPIES: 값 조각 사본 1→2개 (구 `cmp rdi, 6` · 신 `cmp rdi, 5` 위치 ['0x1059b8c', '0x1059c3c']) — 갈라진 사본마다 지점 추가/삭제 판단; 참고: 정렬 위치의 값 조각이 구와 다른데(꼴·즉치·필드), 구 조각 `cmp rdi, 6` 와 같은 명령이 신 owner ['0x1059cec'] 에 있음 — 정렬이 다른 사본을 짚었을 수 있다(VALUE_CHANGED 면 기본값 변경으로 단정하기 전에 확인); VALUE_CHANGED: 창 0번째 명령 즉치 0x6 → 0x5; LOGIC_CHANGED: 창 1번째 명령 꼴 변화 `jae 0x10140b2` → `ja 0x1059cf2`; LOGIC_CHANGED: 소비 명령 변화 `jae 0x10140b2` → `ja 0x1059cf2` (flags→flags); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:856:50'] · 생긴 행 ['defense_nexus.rs:889:50']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x138→0x128 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x178 → 0x168 재지정 제안 (단0 frame 0x178→0x168 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); REG_RENAME: Caller 콜사이트 0xfcaccd → 0xfa8eb4 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x148 → 0x138 재지정 제안 (단0 저장 rsi ← 단1 근거 3표(rsi→rsi)); REG_RENAME: Caller 콜사이트 0xfd9923 → 0xfb8adc 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3224, 3288, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3256, 3320, 128); caller 콜사이트"
+    },
+    {
+     "entry": "base_defense_min_enemies_6",
+     "key": "0xfcbdac",
+     "rva": "0x1059c3c",
+     "asm": "cmp rdi, 5",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -1",
+     "role": "lane1 (>5)",
+     "operand_meaning": "lane1 상대 목록(Cache+0x90+opp×0x20) 같은 집계",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "0f 87 bc 00 00 00",
+      "jcc": "ja 0xfcbe72",
+      "taken_means": "count > 5 → 0xfcbe72 AL=1",
+      "not_taken_means": "아니면 계속"
+     },
+     "review": "SITE_MISSING — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x1059cbc ≠ 정렬 0x1059c3c (repin 은 동일 오프셋 가정일 수 있음); COPIES: 같은 꼴 사본 1→2개 (신 ['0x1059b8c', '0x1059c3c']); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:856:50'] · 생긴 행 ['defense_nexus.rs:889:50']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x138→0x128 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x178 → 0x168 재지정 제안 (단0 frame 0x178→0x168 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); REG_RENAME: Caller 콜사이트 0xfcaccd → 0xfa8eb4 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x148 → 0x138 재지정 제안 (단0 저장 rsi ← 단1 근거 3표(rsi→rsi)); REG_RENAME: Caller 콜사이트 0xfd9923 → 0xfb8adc 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3224, 3288, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3256, 3320, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0x170 → 0x160 재지정 제안 (단0 저장 rbp ← 단1 근거 1표(rbp→rbp) · 정렬 안 된 근거 3); REG_RENAME: Caller 콜사이트 0xfe0c2f → 0xfbebaa 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x150 → 0x140 재지정 제안 (단0 저장 r12 ← 단1 근거 3표(r12→r12)); REG_RENAME: Caller 콜사이트 0xfe22eb → 0xfc036b 변화 — caller 프레임 (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 1352, 1416, None) → (('r15', 'r14', 'r13'"
+    },
+    {
+     "entry": "base_defense_min_enemies_6",
+     "key": "0xfcbe6c",
+     "rva": "0x1059cec",
+     "asm": "cmp r11, 6",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', -1",
+     "role": "lane2 (>5)",
+     "operand_meaning": "lane2 상대 목록(Cache+0xD0+opp×0x20) 같은 집계",
+     "branch": {
+      "rva": null,
+      "bytes_hex": "76 04",
+      "jcc": "jbe 0xfcbe76",
+      "taken_means": "count <= 5 → 0xfcbe76 AL=0",
+      "not_taken_means": "count > 5 → 0xfcbe72 AL=1"
+     },
+     "review": "SITE_MISSING — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x1059d8c ≠ 정렬 0x1059cec (repin 은 동일 오프셋 가정일 수 있음); COPIES: 값 조각 사본 2→1개 (구 `cmp r11, 5` · 신 `cmp r11, 6` 위치 ['0x1059cec']) — 갈라진 사본마다 지점 추가/삭제 판단; 참고: 정렬 위치의 값 조각이 구와 다른데(꼴·즉치·필드), 구 조각 `cmp r11, 5` 와 같은 명령이 신 owner ['0x1059b8c', '0x1059c3c'] 에 있음 — 정렬이 다른 사본을 짚었을 수 있다(VALUE_CHANGED 면 기본값 변경으로 단정하기 전에 확인); VALUE_CHANGED: 창 0번째 명령 즉치 0x5 → 0x6; LOGIC_CHANGED: 창 1번째 명령 꼴 변화 `jbe 0x10140c0` → `jb 0x1059d00`; LOGIC_CHANGED: 소비 명령 변화 `jbe 0x10140c0` → `jb 0x1059d00` (flags→flags); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:856:50'] · 생긴 행 ['defense_nexus.rs:889:50']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x138→0x128 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x178 → 0x168 재지정 제안 (단0 frame 0x178→0x168 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); REG_RENAME: Caller 콜사이트 0xfcaccd → 0xfa8eb4 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x148 → 0x138 재지정 제안 (단0 저장 rsi ← 단1 근거 3표(rsi→rsi)); REG_RENAME: Caller 콜사이트 0xfd9923 → 0xfb8adc 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3224, 3288, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3256, 3320, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0x170 → 0"
+    }
+   ],
+   "review": "VALUE_CHANGED — 게임 기본값 6 → [5, 7] · 낮게/높게·min/max 재검토 · tactics.rs 기본32 표(손으로 쓴 default)도 수정 필요"
+  },
+  {
+   "id": "base_defense_hold_retreat_hp_45",
+   "tactic": [
+    "기지 방어 중 버팀 — 후퇴 HP 45%"
+   ],
+   "func_rva_note": [
+    "0xea6800"
+   ],
+   "default": 45,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "base_defense_hold_retreat_hp_45",
+     "key": "0xed6fa0",
+     "rva": "0x110e277",
+     "asm": "cmp r14, 0x2d",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "자기 HP% (r13 = [rbx+0x668]*100/[rbx+0x620], 64/32 div 합류 후). 0xea6d2b cmp r14,rbx(예상 피해 < 현재 HP) 일 때만 도달",
+     "branch": {
+      "rva": "0xea6d34",
+      "bytes_hex": "0f 87 e4 00 00 00",
+      "jcc": "ja 0xea6e1e",
+      "taken_means": "HP% > 45 → 0xea6e1e (후퇴 안 함)",
+      "not_taken_means": "HP% <= 45 → 후퇴 후보(0xea6d3a~)"
+     },
+     "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 레지스터 r13 → r14; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:30:8', 'defense_nexus.rs:96:95', 'defense_nexus.rs:134:95', 'defense_nexus.rs:228:19', 'defense_nexus.rs:228:97'] · 생긴 행 ['ai_utils.rs:22:3', 'defense_nexus.rs:96:43', 'defense_nexus.rs:124:43', 'defense_nexus.rs:218:45']); LOGIC_CHANGED: 창 안 분기 대상 0x11f1411 → 신 0x110e4b7 ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x2e8→0x2c8 · rbp_off 128→128; REG_RENAME: 주체 src 0x2d0 → 0x2b0 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x250 → 0x200 재지정 제안 (단0 지역 슬롯 슬롯 5표 +0x2d0→+0x280 (단0 rbp_off 0x80→0x80))"
+    }
+   ]
+  },
+  {
+   "id": "base_defense_hold_nexus_hp_50",
+   "tactic": [
+    "기지 방어 중 버팀 — 넥서스 HP 50% 이하면 위협 확인 후 치명 피해만 후퇴"
+   ],
+   "func_rva_note": [
+    "0xea6800"
+   ],
+   "default": 50,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "base_defense_hold_nexus_hp_50",
+     "key": "0xed6f62",
+     "rva": "0x110e23c",
+     "asm": "cmp rax, 0x32",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary(64비트 div 경로)",
+     "operand_meaning": "아군 넥서스 HP% ([r15+r12*8+0x1c8] 엔티티)",
+     "branch": {
+      "rva": "0xea6cf6",
+      "bytes_hex": "77 28",
+      "jcc": "ja 0xea6d20",
+      "taken_means": "HP% > 50 → 0xea6d20 (위협 확인 생략)",
+      "not_taken_means": "HP% <= 50 → 0xea6cf8 위협 확인 call 0xf1aa60(240000)"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:30:8', 'defense_nexus.rs:96:95', 'defense_nexus.rs:134:95', 'defense_nexus.rs:228:19', 'defense_nexus.rs:228:97'] · 생긴 행 ['ai_utils.rs:22:3', 'defense_nexus.rs:96:43', 'defense_nexus.rs:124:43', 'defense_nexus.rs:218:45']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x2e8→0x2c8 · rbp_off 128→128; REG_RENAME: 주체 src 0x2d0 → 0x2b0 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x250 → 0x200 재지정 제안 (단0 지역 슬롯 슬롯 5표 +0x2d0→+0x280 (단0 rbp_off 0x80→0x80))"
+    },
+    {
+     "entry": "base_defense_hold_nexus_hp_50",
+     "key": "0xed6f8a",
+     "rva": "0x110e261",
+     "asm": "cmp rax, 0x32",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "copy(32비트 div 경로)",
+     "operand_meaning": "아군 넥서스 HP% (같은 판정 사본)",
+     "branch": {
+      "rva": "0xea6d1e",
+      "bytes_hex": "76 d8",
+      "jcc": "jbe 0xea6cf8",
+      "taken_means": "HP% <= 50 → 0xea6cf8 위협 확인",
+      "not_taken_means": "HP% > 50 → 0xea6d20"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:30:8', 'defense_nexus.rs:96:95', 'defense_nexus.rs:134:95', 'defense_nexus.rs:228:19', 'defense_nexus.rs:228:97'] · 생긴 행 ['ai_utils.rs:22:3', 'defense_nexus.rs:96:43', 'defense_nexus.rs:124:43', 'defense_nexus.rs:218:45']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x2e8→0x2c8 · rbp_off 128→128; REG_RENAME: 주체 src 0x2d0 → 0x2b0 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x250 → 0x200 재지정 제안 (단0 지역 슬롯 슬롯 5표 +0x2d0→+0x280 (단0 rbp_off 0x80→0x80))"
+    }
+   ]
+  },
+  {
+   "id": "base_defense_hold_dmg_ratio_49",
+   "tactic": [
+    "기지 방어 중 버팀 — 피해율 49% 초과면 HP 와 무관하게 피해로 침"
+   ],
+   "func_rva_note": [
+    "0xea6800"
+   ],
+   "default": 49,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "base_defense_hold_dmg_ratio_49",
+     "key": "0xed6ee3",
+     "rva": "0x110e1be",
+     "asm": "cmp rax, 0x31",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "예상 피해율% (rax = 2×TPS 예측 피해 r14 ×100 / 자기 HP rbx). 피해 >= HP 이면 이 비교 전에 0xea6cb9 로 감",
+     "branch": {
+      "rva": "0xea6c77",
+      "bytes_hex": "77 40",
+      "jcc": "ja 0xea6cb9",
+      "taken_means": "피해율 > 49 → 0xea6cb9 (피해 유지 = 후퇴 검토 대상)",
+      "not_taken_means": "피해율 <= 49 → HP 단계표(65/29·40/17·25/10) 검사로"
+     },
+     "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:30:8', 'defense_nexus.rs:96:95', 'defense_nexus.rs:134:95', 'defense_nexus.rs:228:19', 'defense_nexus.rs:228:97'] · 생긴 행 ['ai_utils.rs:22:3', 'defense_nexus.rs:96:43', 'defense_nexus.rs:124:43', 'defense_nexus.rs:218:45']); LOGIC_CHANGED: 창 안 분기 대상 0x11f0f62 → 신 0x110e203 ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x2e8→0x2c8 · rbp_off 128→128; REG_RENAME: 주체 src 0x2d0 → 0x2b0 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x250 → 0x200 재지정 제안 (단0 지역 슬롯 슬롯 5표 +0x2d0→+0x280 (단0 rbp_off 0x80→0x80))"
+    }
+   ]
+  },
+  {
+   "id": "lowhp_ult_bonus_low_14",
+   "tactic": [
+    "저체력 궁극기 사용 — HP 45% 미만이면 궁 행동 점수 +14"
+   ],
+   "func_rva_note": [
+    "0xe690a0"
+   ],
+   "default": 14,
+   "min": 0,
+   "max": 127,
+   "sites": [
+    {
+     "entry": "lowhp_ult_bonus_low_14",
+     "key": "0xdec0fb",
+     "rva": "0x10d570d",
+     "asm": "lea rax, [rdx + 0xe]",
+     "imm_at": 3,
+     "width": 1,
+     "tf": "'v', 0",
+     "role": "primary",
+     "operand_meaning": "저HP(<45%) 가산 점수 14: rax = rdx+14 (rdx = 누적 점수)",
+     "branch": {
+      "rva": "0xe69574",
+      "bytes_hex": "4c 0f 42 f0",
+      "jcc": "cmovb r14, rax",
+      "taken_means": "(0xe69574 cmovb) HP% < 45 → 점수 = rdx+14",
+      "not_taken_means": "HP% >= 45 → +6 또는 +0"
+     }
+    }
+   ]
+  }
+ ]
+}

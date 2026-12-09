@@ -1,0 +1,28 @@
+sites 0.8.0 · 창 231 · 전술표 106
+일치 204 · 불일치(값·출구·메모리) 25 · 플래그만 다름 1 · 표본 부족 0 · 제외 1
+✗ extra_c005@0x127cfac gank_travel_deadline gank_deadline v=12 12/12 ['r15 0x1b6c≠0xc0600'] val 0xc0600
+✗ extra_c006@0xfc15f9 battle_call_response_seconds call_general v=5 12/12 ['rcx 0x2d3a2≠0x6cc9b'] val 0x6cc9b
+✗ extra_c019@0xf7bc49 basic_trade_hp_divisor trade_hp_divisor_rdx v=4 12/12 ['rdx 0x16961≠0x13869'] val 0x21a1
+✗ extra_c020@0x11bb586 support_cap_multiplier heal_rax_r8 v=2 12/12 ['rax 0x2cc4d≠0x2668a'] val 0x2668a
+✗ extra_c020@0x11bf710 support_cap_multiplier heal_rax_rdx v=2 12/12 ['rax 0x3651c≠0x280c9'] val 0x280c9
+✗ extra_c020@0x11bf722 support_cap_multiplier shield_rdx v=2 12/12 ['rax 0x26088≠0x16f9e'] val 0x16f9e
+✗ extra_c025@0x127c135 gank_reevaluate_seconds gank_recheck v=3 12/12 ['r8 0x33834≠0x2fd03'] val 0x2fd03
+✗ extra_c029@0xf9a808 roam_retry_extra_seconds roam_extra v=10 12/12 ['rbx 0x22808≠0xef060'] val 0xef060
+✗ extra_c037@0x1241c43 active_recall_slack_profile finish_seconds3 v=3 12/12 ['r13 0x2c025≠0x3f792'] val 0x3f792
+✗ extra_c037@0x1241c3d active_recall_slack_profile finish_increment2 v=3 12/12 ['r13 0x880e≠0x8213'] val 0x3e0c
+✗ extra_c041@0xf7029f wave_position_risk_divisor wave_risk_divisor v=4 12/12 ['rax 0x56ca≠0x1ac7'] val 0x1ac7
+✗ extra_c045@0x127f0ac camp_time_margin_profile camp_survival_margin v=100 12/12 ['rax 0x19416≠0xd5d6'] val 0x8920
+✗ extra_c045@0x127f5e5 camp_time_margin_profile camp_survival_margin v=100 12/12 ['rax 0x1cd82≠0x10f42'] val 0x8920
+✗ extra_c048@0x11aca06 battle_risk_retreat_threshold risk_retreat_pressure v=10 12/12 ['rdx 0x1d0a10≠0xf02d0'] val 0xf02d0
+✗ extra_c049@0x11b85bc unseen_self_risk_divisor unseen_risk_divisor_r12 v=3 12/12 ['rax 0x2650≠0xf10'] val 0xf10
+✗ extra_c050@0x11afc2c battle_reposition_distance_scale relocate_mid_result v=100 12/12 ['rax 0xd8aa≠0xd6d4'] val 0xd6d4
+✗ extra_c050@0x11afc34 battle_reposition_distance_scale relocate_outer_result v=100 12/12 ['rcx 0x26247≠0x1c4a2'] val 0x1c4a2
+✗ extra_c052@0x11b9065 forward_damage_credit_percent forward_credit_percent_r14 v=50 12/12 ['rax 0x7d92≠0x2126', 'r14 0x17b≠0x5de7'] val 0x5de7
+✗ extra_c053@0x11e8a4e battle_move_candidate_penalty move_penalty_result_r14 v=6 12/12 ['r15 0x8944≠0x13fe1'] val 0x13fe1
+✗ extra_c054@0x10350bd lane_attack_move_allowance lane_range_b v=30 12/12 ['r8 0x23cd3c≠0x135f7c'] val 0x15c280
+✗ extra_c054@0x11dc683 lane_attack_move_allowance lane_range_c v=30 12/12 ['r14 0x26da68≠0xd73a8'] val 0x100ac0
+✗ extra_c058@0x1255114 lane_call_travel_seconds lane_call_cap v=10 12/12 ['rcx 0xa44c0≠0xa16d0'] val 0xa16d0
+✗ extra_c060@0x121ba1a mia_notice_caution_profile mia_global v=100 12/12 ['rcx 0x17302≠0x21ee4'] val 0x10f72
+✗ extra_c060@0x121ba3e mia_notice_caution_profile mia_memory v=100 12/12 ['rax 0x1eac3≠0x3271b'] val 0x3271b
+✗ extra_n009@0x11ec296 tracked_target_chase_bonus combat_rsi_add v=10 12/12 ['rcx 0x88fc≠0x15cd9'] val 0x15cd9
+△ extra_n010@0x11ecc89 champion_ultimate_waste_penalty ult_waste_delta flags ('0x50', '0x0') 12/12

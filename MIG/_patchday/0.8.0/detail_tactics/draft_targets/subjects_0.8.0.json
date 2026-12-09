@@ -1,0 +1,666 @@
+{
+ "game_version": "0.8.0",
+ "note": "지점 시점(창 첫 명령 직전)에 판단 중인 선수(Player=PlayerState) 포인터가 어디 있는가. 근거 = mods_report/tfm2_detail_tactics/RE/2026-10-22_판단주체위치_전반16.md·후반16.md. 형식: reg:<r> / stack:<d>([진입 rsp+d]) / mem:<r>:<d>([r+d]) / stackmem:<d1>:<d2>([[진입 rsp+d1]+d2]). team_chk = 같은 시점 팀 값 위치(교차 확인, 다르면 원본). unsupported = 이번 버전에서 주체를 못 잡아 원본 유지(이유).",
+ "sites": {
+  "0x11bddc5": {
+   "src": "reg:r13",
+   "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; 참고: repin MID_OWNER_CG_NONE → 0x11be5d2 ≠ 정렬 0x11bddc5 (repin 은 동일 오프셋 가정일 수 있음); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:887:15', 'action_score.rs:887:93', 'action_score.rs:957:26', 'action_score.rs:958:30', 'action_score.rs:1057:12', 'action_score.rs:1058:12'] · 생긴 행 ['action_score.rs:920:41', 'action_score.rs:1021:127', 'action_score.rs:1041:20', 'action_score.rs:1042:24', 'action_score.rs:1143:6', 'action_score.rs:1144:6']); LOGIC_CHANGED: 창 안 분기 대상 0xf71fea → 신 0x11bddfc ≠ 기대 0x11bde03 (owner 내부); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src r13 대응 근거 부족 — 사람 확인 (근거 명령 대응 없음(정의 0xf71b92 `movabs r13, 0x53d1ac100`))"
+  },
+  "0x11bd104": {
+   "src": "reg:r13",
+   "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:887:15', 'action_score.rs:887:93', 'action_score.rs:957:26', 'action_score.rs:958:30', 'action_score.rs:1057:12', 'action_score.rs:1058:12'] · 생긴 행 ['action_score.rs:920:41', 'action_score.rs:1021:127', 'action_score.rs:1041:20', 'action_score.rs:1042:24', 'action_score.rs:1143:6', 'action_score.rs:1144:6']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128"
+  },
+  "0x113cbdd": {
+   "src": "stack:0x78",
+   "team_chk": "reg:rdi",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['small_action.rs:173:21'] · 생긴 행 ['ai_utils.rs:22:3'])"
+  },
+  "0x113cbf2": {
+   "src": "stack:0x78",
+   "team_chk": "reg:rdi",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['small_action.rs:173:21'] · 생긴 행 ['ai_utils.rs:22:3'])"
+  },
+  "0x113d06a": {
+   "src": "stack:0x78",
+   "team_chk": "reg:rdi",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['small_action.rs:173:21'] · 생긴 행 ['ai_utils.rs:22:3'])"
+  },
+  "0x11f90cb": {
+   "src": "mem:rbp:0x178",
+   "review": "SITE_MISSING — SITE_MISSING: owner 0x11f7c20→0x11f1fb0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+  },
+  "0x11be96c": {
+   "src": "reg:r13",
+   "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:887:15', 'action_score.rs:887:93', 'action_score.rs:957:26', 'action_score.rs:958:30', 'action_score.rs:1057:12', 'action_score.rs:1058:12'] · 생긴 행 ['action_score.rs:920:41', 'action_score.rs:1021:127', 'action_score.rs:1041:20', 'action_score.rs:1042:24', 'action_score.rs:1143:6', 'action_score.rs:1144:6']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; REG_RENAME: 주체 src r13 대응 근거 부족 — 사람 확인 (근거 명령 대응 없음(정의 0xf72813 `pop r13`))"
+  },
+  "0x11aedbf": {
+   "src": "mem:rbp:0x470",
+   "team_chk": "mem:rbp:0x3b0",
+   "review": "LOGIC_CHANGED — REG_RENAME: 창 1번째 명령 레지스터 r12 → r14; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x330 → 0x3b0 재지정 제안 (단0 지역 슬롯 슬롯 3표 +0x3b0→+0x430 (소수표 [(1104, 1)]) (단0 rbp_off 0x80→0x80))"
+  },
+  "0x127cd68": {
+   "src": "mem:rbp:0x240",
+   "team_chk": "mem:rbp:0x1b0",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['passive_jungle.rs:727:17'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 team_chk 0x1a8 → 0x1b0 재지정 제안 (단0 지역 슬롯 슬롯 12표 +0x228→+0x230 (소수표 [(712, 1)]) (단0 rbp_off 0x80→0x80))"
+  },
+  "0x127c23d": {
+   "src": "mem:rbp:0x240",
+   "team_chk": "mem:rbp:0x1b0",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['passive_jungle.rs:727:17'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 team_chk 0x1a8 → 0x1b0 재지정 제안 (단0 지역 슬롯 슬롯 12표 +0x228→+0x230 (소수표 [(712, 1)]) (단0 rbp_off 0x80→0x80))"
+  },
+  "0x127c263": {
+   "src": "mem:rbp:0x240",
+   "team_chk": "mem:rbp:0x1b0",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['passive_jungle.rs:727:17'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 team_chk 0x1a8 → 0x1b0 재지정 제안 (단0 지역 슬롯 슬롯 12표 +0x228→+0x230 (소수표 [(712, 1)]) (단0 rbp_off 0x80→0x80))"
+  },
+  "0x1242ee7": {
+   "src": "reg:r9",
+   "team_chk": "reg:rbx",
+   "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['ganker.rs:116:17', 'ganker.rs:116:95', 'ganker.rs:476:7'] · 생긴 행 ['ai_utils.rs:22:3', 'ganker.rs:119:43']); LOGIC_CHANGED: 창 안 분기 대상 0x12470b5 → 신 0x1243155 ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; REG_RENAME: 주체 team_chk r13 → rbx 재지정 제안 (근거 1표(r13→rbx) · 정렬 안 된 근거 3)"
+  },
+  "0x124339e": {
+   "src": "reg:r9",
+   "team_chk": "reg:rbx",
+   "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; REG_RENAME: 창 1번째 명령 레지스터 rsi/ → rdi/; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['ganker.rs:116:17', 'ganker.rs:116:95', 'ganker.rs:476:7'] · 생긴 행 ['ai_utils.rs:22:3', 'ganker.rs:119:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; REG_RENAME: 주체 src r9 대응 근거 부족 — 사람 확인 (근거 명령 대응 없음(정의 0x12472f3 `mov r9, r15`)); REG_RENAME: 주체 team_chk r13 대응 근거 부족 — 사람 확인 (표 갈림 {'r12': 1, 'rbx': 2} (다수 rbx 를 제안))"
+  },
+  "0xfc2106": {
+   "src": "reg:r12",
+   "review": "LOGIC_CHANGED — 참고: repin MID_OWNER_CG_NONE → 0xfc2059 ≠ 정렬 0xfc2106 (repin 은 동일 오프셋 가정일 수 있음); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['signal.rs:239:23', 'signal.rs:244:77', 'signal.rs:259:22', 'signal.rs:274:28'] · 생긴 행 ['ai_utils.rs:22:3', 'signal.rs:264:14', 'signal.rs:269:16']); LOGIC_CHANGED: 창 안 분기 대상 0xfe41d7 → 신 0xfc1dbb ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx']→['r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'] · sub 0x588→0x598 · rbp_off None→None; REG_RENAME: 주체 src r12 대응 근거 부족 — 사람 확인 (신 rcx 가 창 전 0xfc2089 에서 재정의 `mov rcx, qword ptr [rsp + 0x48]`)"
+  },
+  "0x129ba5c": {
+   "src": {
+    "kind": "caller",
+    "return_off": "0x28",
+    "cases": [
+     {
+      "ret_rva": "0x127ff7a",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x1078dd4",
+      "src": "stackmem:0x100:0x38f0"
+     }
+    ]
+   },
+   "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x107b0b3 → 0x127ff7a 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x1078dd4 소실 — caller 함수 대응 없음(NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.07/0.06); REG_RENAME: 주체 src.cases[1].src 0x100 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단)"
+  },
+  "0x129d179": {
+   "src": {
+    "kind": "caller",
+    "return_off": "0x188",
+    "cases": [
+     {
+      "ret_rva": "0x127c20b",
+      "src": "mem:rbp:0x240"
+     },
+     {
+      "ret_rva": "0x127f30f",
+      "src": "mem:rbp:0xe0"
+     },
+     {
+      "ret_rva": "0x127fe66",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x107b83a",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x107bb14",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x129c68a",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x1b8",
+       "cases": [
+        {
+         "ret_rva": "0xfa1440",
+         "src": "mem:rbp:0x32f0"
+        },
+        {
+         "ret_rva": "0xfb3d6b",
+         "src": "mem:rbp:0x32f0"
+        },
+        {
+         "ret_rva": "0xfb4074",
+         "src": "mem:rbp:0x32f0"
+        }
+       ]
+      }
+     },
+     {
+      "ret_rva": "0xfbe55b",
+      "src": "stack:0x160"
+     }
+    ]
+   },
+   "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x1076e4b → 0x127c20b 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0x107a2c0 → 0x127f30f 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 232, 296, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 248, 312, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0xd0 → 0xe0 재지정 제안 (단1 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단1 rbp_off 0x80→0x80)); REG_RENAME: Caller 콜사이트 0x107af12 → 0x127fe66 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x107b83a 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[3].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x107bb14 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[4].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0xfb302f → 0xfa1440 호출 대상 불일치 — 호출 대상 0x10f38c0 ≠ 기대 0x129c610(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 13304, 13368, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 8808, 8872, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[5].src.cases[0].src 0x32f0 대응 근거 부족 — 사람 확인 (단2 지역 슬롯 슬롯 표 갈림 [(8912, 1), (8656, "
+  },
+  "0x129d16d": {
+   "src": {
+    "kind": "caller",
+    "return_off": "0x188",
+    "cases": [
+     {
+      "ret_rva": "0x127c20b",
+      "src": "mem:rbp:0x240"
+     },
+     {
+      "ret_rva": "0x127f30f",
+      "src": "mem:rbp:0xe0"
+     },
+     {
+      "ret_rva": "0x127fe66",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x107b83a",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x107bb14",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x129c68a",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x1b8",
+       "cases": [
+        {
+         "ret_rva": "0xfa1440",
+         "src": "mem:rbp:0x32f0"
+        },
+        {
+         "ret_rva": "0xfb3d6b",
+         "src": "mem:rbp:0x32f0"
+        },
+        {
+         "ret_rva": "0xfb4074",
+         "src": "mem:rbp:0x32f0"
+        }
+       ]
+      }
+     },
+     {
+      "ret_rva": "0xfbe55b",
+      "src": "stack:0x160"
+     }
+    ]
+   },
+   "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x1076e4b → 0x127c20b 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0x107a2c0 → 0x127f30f 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 232, 296, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 248, 312, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0xd0 → 0xe0 재지정 제안 (단1 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단1 rbp_off 0x80→0x80)); REG_RENAME: Caller 콜사이트 0x107af12 → 0x127fe66 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x107b83a 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[3].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x107bb14 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[4].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0xfb302f → 0xfa1440 호출 대상 불일치 — 호출 대상 0x10f38c0 ≠ 기대 0x129c610(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 13304, 13368, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 8808, 8872, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[5].src.cases[0].src 0x32f0 대응 근거 부족 — 사람 확인 (단2 지역 슬롯 슬롯 표 갈림 [(8912, 1), (8656, "
+  },
+  "0x129d0b9": {
+   "patch_start": "0x129d0b7",
+   "prefix_hex": "31 d2",
+   "src": {
+    "kind": "caller",
+    "return_off": "0x188",
+    "cases": [
+     {
+      "ret_rva": "0x127c20b",
+      "src": "mem:rbp:0x240"
+     },
+     {
+      "ret_rva": "0x127f30f",
+      "src": "mem:rbp:0xe0"
+     },
+     {
+      "ret_rva": "0x127fe66",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x107b83a",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x107bb14",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x129c68a",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x1b8",
+       "cases": [
+        {
+         "ret_rva": "0xfa1440",
+         "src": "mem:rbp:0x32f0"
+        },
+        {
+         "ret_rva": "0xfb3d6b",
+         "src": "mem:rbp:0x32f0"
+        },
+        {
+         "ret_rva": "0xfb4074",
+         "src": "mem:rbp:0x32f0"
+        }
+       ]
+      }
+     },
+     {
+      "ret_rva": "0xfbe55b",
+      "src": "stack:0x160"
+     }
+    ]
+   },
+   "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x1076e4b → 0x127c20b 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0x107a2c0 → 0x127f30f 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 232, 296, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 248, 312, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0xd0 → 0xe0 재지정 제안 (단1 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단1 rbp_off 0x80→0x80)); REG_RENAME: Caller 콜사이트 0x107af12 → 0x127fe66 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x107b83a 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[3].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x107bb14 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[4].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0xfb302f → 0xfa1440 호출 대상 불일치 — 호출 대상 0x10f38c0 ≠ 기대 0x129c610(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 13304, 13368, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 8808, 8872, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[5].src.cases[0].src 0x32f0 대응 근거 부족 — 사람 확인 (단2 지역 슬롯 슬롯 표 갈림 [(8912, 1), (8656, "
+  },
+  "0x129d0b1": {
+   "src": {
+    "kind": "caller",
+    "return_off": "0x188",
+    "cases": [
+     {
+      "ret_rva": "0x127c20b",
+      "src": "mem:rbp:0x240"
+     },
+     {
+      "ret_rva": "0x127f30f",
+      "src": "mem:rbp:0xe0"
+     },
+     {
+      "ret_rva": "0x127fe66",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x107b83a",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x107bb14",
+      "src": "mem:rbp:0x38f0"
+     },
+     {
+      "ret_rva": "0x129c68a",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x1b8",
+       "cases": [
+        {
+         "ret_rva": "0xfa1440",
+         "src": "mem:rbp:0x32f0"
+        },
+        {
+         "ret_rva": "0xfb3d6b",
+         "src": "mem:rbp:0x32f0"
+        },
+        {
+         "ret_rva": "0xfb4074",
+         "src": "mem:rbp:0x32f0"
+        }
+       ]
+      }
+     },
+     {
+      "ret_rva": "0xfbe55b",
+      "src": "stack:0x160"
+     }
+    ]
+   },
+   "review": "SITE_MISSING — REG_RENAME: Caller 콜사이트 0x1076e4b → 0x127c20b 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0x107a2c0 → 0x127f30f 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 232, 296, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 248, 312, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0xd0 → 0xe0 재지정 제안 (단1 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단1 rbp_off 0x80→0x80)); REG_RENAME: Caller 콜사이트 0x107af12 → 0x127fe66 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 14600, 14664, 128) → (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 9336, 9400, None); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x38f0 대응 근거 부족 — 사람 확인 (신 단1 에 rbp 프레임 없음); SITE_MISSING: Caller 반환 콜사이트 0x107b83a 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[3].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); SITE_MISSING: Caller 반환 콜사이트 0x107bb14 소실 — call 정렬 실패 · 같은 꼴 후보 96 → 호출 대상 0x129cf20 로 거르면 3; REG_RENAME: 주체 src.cases[4].src 0x38f0 대응 근거 부족 — 사람 확인 (체인 중 신 대응 없는 단); LOGIC_CHANGED: Caller 콜사이트 0xfb302f → 0xfa1440 호출 대상 불일치 — 호출 대상 0x10f38c0 ≠ 기대 0x129c610(창 owner); caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 13304, 13368, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 8808, 8872, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[5].src.cases[0].src 0x32f0 대응 근거 부족 — 사람 확인 (단2 지역 슬롯 슬롯 표 갈림 [(8912, 1), (8656, "
+  },
+  "0xffbf1c": {
+   "src": "mem:rbp:0x258"
+  },
+  "0xffbf28": {
+   "src": "mem:rbp:0x258"
+  },
+  "0xffbf34": {
+   "src": "mem:rbp:0x258"
+  },
+  "0xffbf40": {
+   "src": "mem:rbp:0x258"
+  },
+  "0x11f177e": {
+   "src": {
+    "kind": "caller",
+    "return_off": "0x28",
+    "cases": [
+     {
+      "ret_rva": "0x12243aa",
+      "src": {
+       "kind": "cache_slot",
+       "cache": "mem:r10:0x8",
+       "team": "mem2:r10:0x10:0x0",
+       "pos": "const:0"
+      }
+     },
+     {
+      "ret_rva": "0x12243f4",
+      "src": {
+       "kind": "cache_slot",
+       "cache": "mem:r10:0x8",
+       "team": "mem2:r10:0x10:0x0",
+       "pos": "const:2"
+      }
+     },
+     {
+      "ret_rva": "0x122443a",
+      "src": {
+       "kind": "cache_slot",
+       "cache": "mem:r10:0x8",
+       "team": "mem2:r10:0x10:0x0",
+       "pos": "const:3"
+      }
+     },
+     {
+      "ret_rva": "0x125a581",
+      "src": {
+       "kind": "cache_slot",
+       "cache": "mem:r10:0x8",
+       "team": "mem2:r10:0x10:0x0",
+       "pos": "reg:r14"
+      }
+     },
+     {
+      "ret_rva": "0x125a617",
+      "src": {
+       "kind": "cache_slot",
+       "cache": "mem:r10:0x8",
+       "team": "mem2:r10:0x10:0x0",
+       "pos": "reg:r12"
+      }
+     }
+    ]
+   },
+   "team_chk": "mem2:r10:0x10:0x0",
+   "review": "REG_RENAME — REG_RENAME: Caller 콜사이트 0xf876ed → 0x12243aa 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 632, 696, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 616, 680, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0xf87737 → 0x12243f4 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 632, 696, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 616, 680, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: Caller 콜사이트 0xf8777d → 0x122443a 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 632, 696, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 616, 680, 128); caller 콜사이트 ±24 명령 다름"
+  },
+  "0x114efa4": {
+   "src": "reg:rdi",
+   "review": "SITE_MISSING — SITE_MISSING: owner 0x114eb80→0x10615b0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+  },
+  "0xf804c2": {
+   "src": "reg:rdi",
+   "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['lane_minion.rs:36:15'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 src rsi → rdi 재지정 제안 (근거 1표(rsi→rdi) · 정렬 안 된 근거 1)"
+  },
+  "0xfcf56e": {
+   "src": "stackmem:0x50:0x32f0",
+   "team_chk": "reg:r15"
+  },
+  "0xfcf5d4": {
+   "src": "stackmem:0x50:0x32f0",
+   "team_chk": "reg:r15"
+  },
+  "0xfcf637": {
+   "src": "stackmem:0x50:0x32f0",
+   "team_chk": "reg:r15"
+  },
+  "0xfcf69a": {
+   "src": "stackmem:0x50:0x32f0",
+   "team_chk": "reg:r15"
+  },
+  "0xfcf6b3": {
+   "src": "stackmem:0x50:0x32f0",
+   "team_chk": "reg:r15"
+  },
+  "0xfc1e0b": {
+   "src": "mem:rbp:0x32f0",
+   "review": "SITE_MISSING — SITE_MISSING: owner 0xfacb00→0xf9c330 안에서 창 대응 실패 (꼴 후보 107개 ['0xf9c3a8', '0xf9c425', '0xf9c54f', '0xf9c72f', '0xf9c7d6', '0xf9c818', '0xf9c9f0', '0xf9d00e'])"
+  },
+  "0x10763c9": {
+   "src": {
+    "kind": "cache_player",
+    "operation": "rdi",
+    "entity": "rcx",
+    "team_stack": "0xe0"
+   },
+   "team_chk": "stack:0xe0",
+   "why": "현재 cache champion+0x238 / Player+0x288 동일 team/pos 슬롯; RE/2026-10-23_위험회피_선수복구.md",
+   "review": "REG_RENAME — REG_RENAME: 주체 src.operation rsi → rdi 재지정 제안 (근거 2표(rsi→rdi) · 정렬 안 된 근거 2); REG_RENAME: 주체 src.entity r12 → rcx 재지정 제안 (근거 1표(r12→rcx) · 정렬 안 된 근거 2)"
+  },
+  "0x1136539": {
+   "src": "reg:rsi",
+   "team_chk": "reg:r13",
+   "review": "OWNER_MISSING — OWNER_MISSING: owner 0x1133080 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.19/0.05)"
+  },
+  "0x11364ff": {
+   "src": "reg:rsi",
+   "review": "OWNER_MISSING — OWNER_MISSING: owner 0x1133080 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.19/0.05)"
+  },
+  "0x105785f": {
+   "src": "stack:0x38",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['fight_model.rs:2225:21'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 src 0x40 → 0x38 재지정 제안 (단0 지역 슬롯 슬롯 4표 +0x40→+0x38 (소수표 [(64, 1)]))"
+  },
+  "0x1057872": {
+   "src": "stack:0x38",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['fight_model.rs:2225:21'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 src 0x40 → 0x38 재지정 제안 (단0 지역 슬롯 슬롯 4표 +0x40→+0x38 (소수표 [(64, 1)]))"
+  },
+  "0x1057883": {
+   "src": "stack:0x38",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['fight_model.rs:2225:21'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 src 0x40 → 0x38 재지정 제안 (단0 지역 슬롯 슬롯 4표 +0x40→+0x38 (소수표 [(64, 1)]))"
+  },
+  "0x110e277": {
+   "src": "mem:rbp:0x2b0",
+   "team_chk": "mem:rbp:0x200",
+   "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 레지스터 r13 → r14; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:30:8', 'defense_nexus.rs:96:95', 'defense_nexus.rs:134:95', 'defense_nexus.rs:228:19', 'defense_nexus.rs:228:97'] · 생긴 행 ['ai_utils.rs:22:3', 'defense_nexus.rs:96:43', 'defense_nexus.rs:124:43', 'defense_nexus.rs:218:45']); LOGIC_CHANGED: 창 안 분기 대상 0x11f1411 → 신 0x110e4b7 ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x2e8→0x2c8 · rbp_off 128→128; REG_RENAME: 주체 src 0x2d0 → 0x2b0 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x250 → 0x200 재지정 제안 (단0 지역 슬롯 슬롯 5표 +0x2d0→+0x280 (단0 rbp_off 0x80→0x80))"
+  },
+  "0x110e23c": {
+   "src": "mem:rbp:0x2b0",
+   "team_chk": "mem:rbp:0x200",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:30:8', 'defense_nexus.rs:96:95', 'defense_nexus.rs:134:95', 'defense_nexus.rs:228:19', 'defense_nexus.rs:228:97'] · 생긴 행 ['ai_utils.rs:22:3', 'defense_nexus.rs:96:43', 'defense_nexus.rs:124:43', 'defense_nexus.rs:218:45']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x2e8→0x2c8 · rbp_off 128→128; REG_RENAME: 주체 src 0x2d0 → 0x2b0 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x250 → 0x200 재지정 제안 (단0 지역 슬롯 슬롯 5표 +0x2d0→+0x280 (단0 rbp_off 0x80→0x80))"
+  },
+  "0x110e261": {
+   "src": "mem:rbp:0x2b0",
+   "team_chk": "mem:rbp:0x200",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:30:8', 'defense_nexus.rs:96:95', 'defense_nexus.rs:134:95', 'defense_nexus.rs:228:19', 'defense_nexus.rs:228:97'] · 생긴 행 ['ai_utils.rs:22:3', 'defense_nexus.rs:96:43', 'defense_nexus.rs:124:43', 'defense_nexus.rs:218:45']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x2e8→0x2c8 · rbp_off 128→128; REG_RENAME: 주체 src 0x2d0 → 0x2b0 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x250 → 0x200 재지정 제안 (단0 지역 슬롯 슬롯 5표 +0x2d0→+0x280 (단0 rbp_off 0x80→0x80))"
+  },
+  "0x110e1be": {
+   "src": "mem:rbp:0x2b0",
+   "team_chk": "mem:rbp:0x200",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:30:8', 'defense_nexus.rs:96:95', 'defense_nexus.rs:134:95', 'defense_nexus.rs:228:19', 'defense_nexus.rs:228:97'] · 생긴 행 ['ai_utils.rs:22:3', 'defense_nexus.rs:96:43', 'defense_nexus.rs:124:43', 'defense_nexus.rs:218:45']); LOGIC_CHANGED: 창 안 분기 대상 0x11f0f62 → 신 0x110e203 ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x2e8→0x2c8 · rbp_off 128→128; REG_RENAME: 주체 src 0x2d0 → 0x2b0 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x250 → 0x200 재지정 제안 (단0 지역 슬롯 슬롯 5표 +0x2d0→+0x280 (단0 rbp_off 0x80→0x80))"
+  },
+  "0x10d570d": {
+   "src": "stack:0x78",
+   "team_chk": "stack:0xa0"
+  },
+  "0x11fcd74": {
+   "src": {
+    "kind": "caller",
+    "return_off": "0x2e8",
+    "cases": [
+     {
+      "ret_rva": "0x11ff60c",
+      "src": "mem:rbp:0x1e8"
+     },
+     {
+      "ret_rva": "0x11fd227",
+      "src": "mem:rbp:0x1e8"
+     }
+    ]
+   },
+   "team_chk": "mem:rbp:0x1c0",
+   "review": "SITE_MISSING — SITE_MISSING: owner 0x11fb650→0x12492b0 안에서 창 대응 실패 (꼴 후보 0개 [])"
+  },
+  "0x11b7f21": {
+   "src": "mem:rbp:0x258",
+   "team_chk": null,
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['action_score.rs:1401:15', 'action_score.rs:1401:93', 'action_score.rs:2374:9', 'action_score.rs:2374:35'] · 생긴 행 ['action_score.rs:981:101', 'action_score.rs:1368:41', 'ai_utils.rs:22:3']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x5b8→0x268 · rbp_off 128→128; REG_RENAME: 주체 src 0x258 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 근거 1표뿐(꼴 정렬) +0x2d8→+0x58 후보 — 약한 근거, 사람 확인 (단0 rbp_off 0x80→0x80))"
+  },
+  "0x1059b8c": {
+   "src": {
+    "kind": "caller",
+    "return_off": "0x168",
+    "cases": [
+     {
+      "ret_rva": "0xfa8eb4",
+      "src": "stack:0x138"
+     },
+     {
+      "ret_rva": "0xfb8adc",
+      "src": "stackmem:0x160:0xbe0"
+     },
+     {
+      "ret_rva": "0xfbebaa",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0xfc036b",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0x10668a1",
+      "src": "stack:0x148"
+     },
+     {
+      "ret_rva": "0x1209f5a",
+      "src": "stack:0x130"
+     },
+     {
+      "ret_rva": "0x11263d4",
+      "src": "stack:0x138"
+     },
+     {
+      "ret_rva": "0x113378f",
+      "src": "stack:0x148"
+     },
+     {
+      "ret_rva": "0x1217ae0",
+      "src": "stack:0x130"
+     }
+    ]
+   },
+   "team_chk": "stack:0xf0",
+   "review": "SITE_MISSING — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x1059bfc ≠ 정렬 0x1059b8c (repin 은 동일 오프셋 가정일 수 있음); COPIES: 같은 꼴 사본 1→2개 (신 ['0x1059b8c', '0x1059c3c']); COPIES: 값 조각 사본 1→2개 (구 `cmp rdi, 6` · 신 `cmp rdi, 5` 위치 ['0x1059b8c', '0x1059c3c']) — 갈라진 사본마다 지점 추가/삭제 판단; 참고: 정렬 위치의 값 조각이 구와 다른데(꼴·즉치·필드), 구 조각 `cmp rdi, 6` 와 같은 명령이 신 owner ['0x1059cec'] 에 있음 — 정렬이 다른 사본을 짚었을 수 있다(VALUE_CHANGED 면 기본값 변경으로 단정하기 전에 확인); VALUE_CHANGED: 창 0번째 명령 즉치 0x6 → 0x5; LOGIC_CHANGED: 창 1번째 명령 꼴 변화 `jae 0x10140b2` → `ja 0x1059cf2`; LOGIC_CHANGED: 소비 명령 변화 `jae 0x10140b2` → `ja 0x1059cf2` (flags→flags); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:856:50'] · 생긴 행 ['defense_nexus.rs:889:50']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x138→0x128 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x178 → 0x168 재지정 제안 (단0 frame 0x178→0x168 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); REG_RENAME: Caller 콜사이트 0xfcaccd → 0xfa8eb4 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x148 → 0x138 재지정 제안 (단0 저장 rsi ← 단1 근거 3표(rsi→rsi)); REG_RENAME: Caller 콜사이트 0xfd9923 → 0xfb8adc 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3224, 3288, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3256, 3320, 128); caller 콜사이트"
+  },
+  "0x1059c3c": {
+   "src": {
+    "kind": "caller",
+    "return_off": "0x168",
+    "cases": [
+     {
+      "ret_rva": "0xfa8eb4",
+      "src": "stack:0x138"
+     },
+     {
+      "ret_rva": "0xfb8adc",
+      "src": "stackmem:0x160:0xbe0"
+     },
+     {
+      "ret_rva": "0xfbebaa",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0xfc036b",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0x10668a1",
+      "src": "stack:0x148"
+     },
+     {
+      "ret_rva": "0x1209f5a",
+      "src": "stack:0x130"
+     },
+     {
+      "ret_rva": "0x11263d4",
+      "src": "stack:0x138"
+     },
+     {
+      "ret_rva": "0x113378f",
+      "src": "stack:0x148"
+     },
+     {
+      "ret_rva": "0x1217ae0",
+      "src": "stack:0x130"
+     }
+    ]
+   },
+   "team_chk": "stack:0xf0",
+   "review": "SITE_MISSING — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x1059cbc ≠ 정렬 0x1059c3c (repin 은 동일 오프셋 가정일 수 있음); COPIES: 같은 꼴 사본 1→2개 (신 ['0x1059b8c', '0x1059c3c']); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:856:50'] · 생긴 행 ['defense_nexus.rs:889:50']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x138→0x128 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x178 → 0x168 재지정 제안 (단0 frame 0x178→0x168 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); REG_RENAME: Caller 콜사이트 0xfcaccd → 0xfa8eb4 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x148 → 0x138 재지정 제안 (단0 저장 rsi ← 단1 근거 3표(rsi→rsi)); REG_RENAME: Caller 콜사이트 0xfd9923 → 0xfb8adc 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3224, 3288, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3256, 3320, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0x170 → 0x160 재지정 제안 (단0 저장 rbp ← 단1 근거 1표(rbp→rbp) · 정렬 안 된 근거 3); REG_RENAME: Caller 콜사이트 0xfe0c2f → 0xfbebaa 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[2].src 0x150 → 0x140 재지정 제안 (단0 저장 r12 ← 단1 근거 3표(r12→r12)); REG_RENAME: Caller 콜사이트 0xfe22eb → 0xfc036b 변화 — caller 프레임 (('r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbp', 'rbx'), 1352, 1416, None) → (('r15', 'r14', 'r13'"
+  },
+  "0x1059cec": {
+   "src": {
+    "kind": "caller",
+    "return_off": "0x168",
+    "cases": [
+     {
+      "ret_rva": "0xfa8eb4",
+      "src": "stack:0x138"
+     },
+     {
+      "ret_rva": "0xfb8adc",
+      "src": "stackmem:0x160:0xbe0"
+     },
+     {
+      "ret_rva": "0xfbebaa",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0xfc036b",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0x10668a1",
+      "src": "stack:0x148"
+     },
+     {
+      "ret_rva": "0x1209f5a",
+      "src": "stack:0x130"
+     },
+     {
+      "ret_rva": "0x11263d4",
+      "src": "stack:0x138"
+     },
+     {
+      "ret_rva": "0x113378f",
+      "src": "stack:0x148"
+     },
+     {
+      "ret_rva": "0x1217ae0",
+      "src": "stack:0x130"
+     }
+    ]
+   },
+   "team_chk": "stack:0xf0",
+   "review": "SITE_MISSING — 참고: repin MID_OWNER_HEAD_UNIQUE → 0x1059d8c ≠ 정렬 0x1059cec (repin 은 동일 오프셋 가정일 수 있음); COPIES: 값 조각 사본 2→1개 (구 `cmp r11, 5` · 신 `cmp r11, 6` 위치 ['0x1059cec']) — 갈라진 사본마다 지점 추가/삭제 판단; 참고: 정렬 위치의 값 조각이 구와 다른데(꼴·즉치·필드), 구 조각 `cmp r11, 5` 와 같은 명령이 신 owner ['0x1059b8c', '0x1059c3c'] 에 있음 — 정렬이 다른 사본을 짚었을 수 있다(VALUE_CHANGED 면 기본값 변경으로 단정하기 전에 확인); VALUE_CHANGED: 창 0번째 명령 즉치 0x5 → 0x6; LOGIC_CHANGED: 창 1번째 명령 꼴 변화 `jbe 0x10140c0` → `jb 0x1059d00`; LOGIC_CHANGED: 소비 명령 변화 `jbe 0x10140c0` → `jb 0x1059d00` (flags→flags); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['defense_nexus.rs:856:50'] · 생긴 행 ['defense_nexus.rs:889:50']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x138→0x128 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src.return_off 0x178 → 0x168 재지정 제안 (단0 frame 0x178→0x168 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']); REG_RENAME: Caller 콜사이트 0xfcaccd → 0xfa8eb4 변화 — caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[0].src 0x148 → 0x138 재지정 제안 (단0 저장 rsi ← 단1 근거 3표(rsi→rsi)); REG_RENAME: Caller 콜사이트 0xfd9923 → 0xfb8adc 변화 — caller 프레임 (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3224, 3288, 128) → (('rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'), 3256, 3320, 128); caller 콜사이트 ±24 명령 다름; REG_RENAME: 주체 src.cases[1].src 0x170 → 0"
+  },
+  "0x11c819e": {
+   "src": "reg:r14",
+   "team_chk": "reg:rbx"
+  },
+  "0xf6f1fd": {
+   "src": "mem:rbp:0x140",
+   "review": "OWNER_MISSING — OWNER_MISSING: owner 0xf6ef90 대응 없음 (Location LOC_GONE · repin NONE skel 후보0 / head후보 0 | midpin A:ALIGN_AMBIG 0.13/0.12)"
+  },
+  "0x127c385": {
+   "src": "mem:rbp:0x240",
+   "team_chk": "mem:rbp:0x1b0",
+   "review": "LOGIC_CHANGED — LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['passive_jungle.rs:727:17'] · 생긴 행 ['ai_utils.rs:22:3']); REG_RENAME: 주체 team_chk 0x1a8 → 0x1b0 재지정 제안 (단0 지역 슬롯 슬롯 12표 +0x228→+0x230 (소수표 [(712, 1)]) (단0 rbp_off 0x80→0x80))"
+  },
+  "0x11aedb5": {
+   "src": "mem:rbp:0x470",
+   "team_chk": "mem:rbp:0x3b0",
+   "review": "LOGIC_CHANGED — REG_RENAME: 창 0번째 명령 스택 변위 0x338 → 0x398; LOGIC_CHANGED: 소비 분기 `jb 0xf6ab93` 대상 0xf6ab93 → 신 0x11aedcc ≠ 기대 ? (대상 명령 정렬 안 됨); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['battle.rs:174:97', 'battle.rs:200:97', 'battle.rs:236:99', 'battle.rs:243:62', 'battle.rs:246:65', 'battle.rs:253:67'] · 생긴 행 ['ai_utils.rs:22:3', 'battle.rs:96:53', 'battle.rs:98:62', 'battle.rs:107:46', 'battle.rs:116:41', 'battle.rs:231:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x418→0x488 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x400 → 0x470 재지정 제안 (단0 진입 인자 영역 +0x28(ABI 고정·시그니처 불변 가정) — 프레임 변화로 사이트 기준 재계산 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x330 → 0x3b0 재지정 제안 (단0 지역 슬롯 슬롯 3표 +0x3b0→+0x430 (소수표 [(1104, 1)]) (단0 rbp_off 0x80→0x80))"
+  },
+  "0x124314b": {
+   "src": "reg:r9",
+   "team_chk": "reg:r15",
+   "review": "LOGIC_CHANGED — owner: Location 대응 없음 → repin 단독; LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['ganker.rs:116:17', 'ganker.rs:116:95', 'ganker.rs:476:7'] · 생긴 행 ['ai_utils.rs:22:3', 'ganker.rs:119:43']); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x1e8→0x1c8 · rbp_off 128→128; REG_RENAME: 주체 team_chk r13 → r15 재지정 제안 (근거 2표(r13→r15))"
+  },
+  "0x1255137": {
+   "src": "reg:r15",
+   "team_chk": "reg:rdi"
+  },
+  "0xfc0ffc": {
+   "src": "mem:rbp:0x32f0",
+   "team_chk": "mem:rbp:0x3298",
+   "review": "SITE_MISSING — SITE_MISSING: owner 0xfacb00→0xf9c330 안에서 창 대응 실패 (꼴 후보 9개 ['0xf9fdb7', '0xf9fde6', '0xf9fe11', '0xf9fe32', '0xf9fe51', '0xf9ff62', '0xf9ff88', '0xfa033e'])"
+  },
+  "0xf9ecc3": {
+   "src": "mem:rbp:0x32f0",
+   "team_chk": "mem:rbp:0x3298",
+   "review": "LOGIC_CHANGED — COPIES: 정렬 실패 · 같은 꼴 후보 83개 ['0xf9c53c', '0xf9c577', '0xf9c5a3', '0xf9c5cb', '0xf9c5f3', '0xf9c720', '0xf9c84a', '0xf9c9aa'] (구 owner 안 205개); REG_RENAME: 창 0번째 명령 레지스터 r14 → rax; REG_RENAME: 창 0번째 명령 레지스터 r14 → rax; REG_RENAME: 창 1번째 명령 인코딩 변화 `je 0xfb2c9a` → `je 0xf9ecd4` (창 재구성 필요); LOGIC_CHANGED: owner 소스 변경(aidiff EDITED) + 창 주변 변화 (사라진 행 ['handler.rs:483:10', 'handler.rs:776:26', 'handler.rs:922:60', 'handler.rs:1049:10', 'handler.rs:1156:14', 'handler.rs:1166:12'] · 생긴 행 ['ai_utils.rs:22:3', 'handler.rs:481:10', 'obs.rs:490:45', 'obs.rs:602:34', 'obs.rs:1038:31', 'obs.rs:1091:43']); LOGIC_CHANGED: 창 안 분기 대상 0xfb2c9a → 신 0xf9ecd4 ≠ 기대 ? (대상 명령 정렬 안 됨); REG_RENAME: owner 프레임 변화 pushes ['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx']→['rbp', 'r15', 'r14', 'r13', 'r12', 'rsi', 'rdi', 'rbx'] · sub 0x33f8→0x2268 · rbp_off 128→128; LOGIC_CHANGED: 창 ±8 명령의 비교·분기 구조 변화(정렬 기준); REG_RENAME: 주체 src 0x32f0 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 근거 1표뿐(꼴 정렬) +0x3370→+0x2198 후보 — 약한 근거, 사람 확인 (단0 rbp_off 0x80→0x80)); REG_RENAME: 주체 team_chk 0x3298 대응 근거 부족 — 사람 확인 (단0 지역 슬롯 슬롯 근거 없음 (단0 rbp_off 0x80→0x80))"
+  }
+ },
+ "toggle_by_value": {
+  "support_minion_block_role_4": {
+   "on": 4,
+   "off": 127,
+   "why": "cmp rdx,4 ; je → 서폿(4)만 막는다. 끔 = 127(어떤 포지션과도 같지 않음)"
+  }
+ }
+}

@@ -1,243 +1,233 @@
-[창] combat_retreat_hp_35 0xf71f82 len=6 cmp rax, 0x23 ; jbe 0x140f71fea | 함수 0xf707d0 | 주체 reg:r13
-[창] combat_retreat_hp_35 0xf70acc len=7 imul rcx, rcx, 0x23 ; cmp rax, rcx | 함수 0xf707d0 | 주체 reg:r13
-[창] combat_retreat_hp_35 0xf7c437 len=6 cmp rax, 0x24 ; jb 0x140f7c462 | 함수 0xf7c1e0 | 주체 reg:r14
-[창] line_chase_retreat_hp_45 0x10d048d len=6 cmp rax, 0x2d ; ja 0x1410d04ac | 함수 0x10d0400 | 주체 stack:0x78
-[창] line_chase_retreat_hp_45 0x10d04a2 len=10 cmp rax, 0x2d ; jbe 0x1410d067d | 함수 0x10d0400 | 주체 stack:0x78
-[창] line_chase_target_guard_hp_65 0x10d091a len=6 cmp qword ptr [rsp + 0x40], 0x41 | 함수 0x10d0400 | 주체 stack:0x78
-[창] lane_retreat_final_50 0x11f90cb len=8 cmp r13, 0x32 ; setge sil | 함수 0x11f7c20 | 주체 mem:rbp:0x178
-[창] lane_retreat_final_50 0x11fcd74 len=7 cmp r12, 0x32 ; setge al | 함수 0x11fb650 | 주체 {'kind': 'caller', 'return_off': '0x2e8', 'cases': [{'ret_rva': '0x11ff60c', 'src': 'mem:rbp:0x1e8'}, {'ret_rva': '0x11fd227', 'src': 'mem:rbp:0x1e8'}]}
-[창] crowd_retreat_weight_plus2_300 0xf72962 len=5 mov ecx, 0x12c | 함수 0xf707d0 | 주체 reg:r13
-[창] combat_avoid_hp_41 0xf6ab7c len=8 cmp qword ptr [rbp + 0x338], 0x29 | 함수 0xf67fe0 | 주체 mem:rbp:0x400
-[창] combat_avoid_count_margin_2 0xf6ab86 len=7 add rdx, 2 ; cmp r12, rdx | 함수 0xf67fe0 | 주체 mem:rbp:0x400
-[창] self_risk_ignore_hp_35 0xf815e9 len=7 imul rcx, rcx, 0x23 ; cmp rax, rcx | 함수 0xf81400 | 주체 mem:rbp:0x258
-[창] self_risk_ignore_hp_35 0xf6f1fd len=7 imul rcx, rcx, 0x23 ; cmp rax, rcx | 함수 0xf6ef90 | 주체 mem:rbp:0x140
-[창] jg_gank_hp_start_50 0x1076fd5 len=8 cmp qword ptr [rbp + 0x1c0], 0x32 | 함수 0x1076d20 | 주체 mem:rbp:0x240
-[창] jg_gank_hp_start_50 0x10779cd len=11 cmp rax, 0x32 ; mov rdx, qword ptr [rbp + 0x1c0] | 함수 0x1076d20 | 주체 mem:rbp:0x240
-[창] jg_gank_hp_floor_40 0x1076e7d len=6 cmp rax, 0x28 ; ja 0x141076ea9 | 함수 0x1076d20 | 주체 mem:rbp:0x240
-[창] jg_gank_hp_floor_40 0x1076ea3 len=6 cmp rax, 0x28 ; jbe 0x141076e83 | 함수 0x1076d20 | 주체 mem:rbp:0x240
-[창] gank_abort_hp_41 0x1246e4e len=10 cmp rax, 0x29 ; jae 0x1412470b5 | 함수 0x1246ca0 | 주체 reg:r9
-[창] gank_abort_hp_41 0x12470ab len=10 cmp rax, 0x29 ; jb 0x141246e58 | 함수 0x1246ca0 | 주체 reg:r9
-[창] gank_abort_tower_reason9 0x124731b len=9 jne 0x141247338 ; mov byte ptr [rsi + 0xb0], 1 | 함수 0x1246ca0 | 주체 reg:r9
-[창] gank_call_accept_hp_60 0xfe4009 len=10 cmp rax, 0x3b ; jbe 0x140fe41d7 | 함수 0xfe3c70 | 주체 reg:r12
-[창] jungle_safe_radius_150000 0x10983cc len=10 movabs rcx, 0x53d1ac101 | 함수 0x10983a0 | 주체 {'kind': 'caller', 'return_off': '0x28', 'cases': [{'ret_rva': '0x107b0b3', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x1078dd4', 'src': 'stackmem:0x100:0x38f0'}]}
-[창] jungle_stop_hp_41 0x1099b19 len=9 cmp rax, 0x29 ; jmp 0x141099a5d | 함수 0x10998c0 | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0x1076e4b', 'src': 'mem:rbp:0x240'}, {'ret_rva': '0x107a2c0', 'src': 'mem:rbp:0xd0'}, {'ret_rva': '0x107af12', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x107b83a', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x107bb14', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x109901a', 'src': {'kind': 'caller', 'return_off': '0x1b8', 'cases': [{'ret_rva': '0xfb302f', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb3d6b', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb4074', 'src': 'mem:rbp:0x32f0'}]}}, {'ret_rva': '0xfaac1c', 'src': 'stack:0x160'}]}
-[창] jungle_stop_hp_41 0x1099b0d len=10 cmp rax, 0x15 ; jb 0x141099a66 | 함수 0x10998c0 | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0x1076e4b', 'src': 'mem:rbp:0x240'}, {'ret_rva': '0x107a2c0', 'src': 'mem:rbp:0xd0'}, {'ret_rva': '0x107af12', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x107b83a', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x107bb14', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x109901a', 'src': {'kind': 'caller', 'return_off': '0x1b8', 'cases': [{'ret_rva': '0xfb302f', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb3d6b', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb4074', 'src': 'mem:rbp:0x32f0'}]}}, {'ret_rva': '0xfaac1c', 'src': 'stack:0x160'}]}
-[창] jungle_stop_hp_41 0x1099a59 len=6 xor edx, edx ; cmp rax, 0x15 | 함수 0x10998c0 | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0x1076e4b', 'src': 'mem:rbp:0x240'}, {'ret_rva': '0x107a2c0', 'src': 'mem:rbp:0xd0'}, {'ret_rva': '0x107af12', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x107b83a', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x107bb14', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x109901a', 'src': {'kind': 'caller', 'return_off': '0x1b8', 'cases': [{'ret_rva': '0xfb302f', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb3d6b', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb4074', 'src': 'mem:rbp:0x32f0'}]}}, {'ret_rva': '0xfaac1c', 'src': 'stack:0x160'}]}
-[창] jungle_stop_hp_41 0x1099a51 len=6 cmp rax, 0xb ; jb 0x141099a66 | 함수 0x10998c0 | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0x1076e4b', 'src': 'mem:rbp:0x240'}, {'ret_rva': '0x107a2c0', 'src': 'mem:rbp:0xd0'}, {'ret_rva': '0x107af12', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x107b83a', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x107bb14', 'src': 'mem:rbp:0x38f0'}, {'ret_rva': '0x109901a', 'src': {'kind': 'caller', 'return_off': '0x1b8', 'cases': [{'ret_rva': '0xfb302f', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb3d6b', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb4074', 'src': 'mem:rbp:0x32f0'}]}}, {'ret_rva': '0xfaac1c', 'src': 'stack:0x160'}]}
-[창] minion_damage_ratio_49 0x12cd12c len=6 cmp rax, 0x31 ; ja 0x1412cd15b | 함수 0x12cd0a0 | 주체 mem:rbp:0x258
-[창] minion_damage_ratio_49 0x12cd138 len=6 cmp rax, 0x1d ; ja 0x1412cd15b | 함수 0x12cd0a0 | 주체 mem:rbp:0x258
-[창] minion_damage_ratio_49 0x12cd144 len=6 cmp rax, 0x11 ; ja 0x1412cd15b | 함수 0x12cd0a0 | 주체 mem:rbp:0x258
-[창] minion_damage_ratio_49 0x12cd150 len=9 cmp rax, 0xa ; mov eax, 0 | 함수 0x12cd0a0 | 주체 mem:rbp:0x258
-[창] lane_assign_hp_30 0xf6535e len=7 cmp rax, 0x1e ; setae al | 함수 0xf651c0 | 주체 {'kind': 'caller', 'return_off': '0x28', 'cases': [{'ret_rva': '0xf876ed', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'const:0'}}, {'ret_rva': '0xf87737', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'const:2'}}, {'ret_rva': '0xf8777d', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'const:3'}}, {'ret_rva': '0x1262f41', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'reg:r14'}}, {'ret_rva': '0x1262fd7', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'reg:r12'}}]}
-[창] lane_opportunity_own_min_2 0x114efa4 len=6 cmp rax, 2 ; jb 0x14114efc9 | 함수 0x114eb80 | 주체 reg:rdi
-[창] support_minion_block_role_4 0x12cfb92 len=10 cmp rdx, 4 ; je 0x1412cfe68 | 함수 0x12cfb50 | 주체 reg:rsi
-[창] bot_duo_partner_required 0x125d277 len=5 jb 0x14125d25f ; sete al | 함수 0x125d1e0 | 주체 reg:r15
-[창] liner_roam_self_hp_41 0xfc0ffc len=10 cmp rax, 0x29 ; jb 0x140fb27e7 | 함수 0xfacb00 | 주체 mem:rbp:0x32f0
-[추가검사창] liner_roam_self_hp_41 0xfb3d45 test r14, r14 ; je 0x140fb2c9a | 주체 mem:rbp:0x32f0
-[창] liner_roam_lane_healthy_hp_41 0xff254a len=7 cmp rax, 0x29 ; setae cl | 함수 0xff1ed0 | 주체 stackmem:0x50:0x32f0
-[창] liner_roam_lane_healthy_hp_41 0xff25b0 len=8 cmp rax, 0x29 ; sbb rcx, -1 | 함수 0xff1ed0 | 주체 stackmem:0x50:0x32f0
-[창] liner_roam_lane_healthy_hp_41 0xff2613 len=8 cmp rax, 0x29 ; sbb rcx, -1 | 함수 0xff1ed0 | 주체 stackmem:0x50:0x32f0
-[창] liner_roam_lane_healthy_hp_41 0xff2676 len=8 cmp rax, 0x29 ; sbb rcx, -1 | 함수 0xff1ed0 | 주체 stackmem:0x50:0x32f0
-[창] liner_roam_lane_healthy_hp_41 0xff268f len=8 cmp rax, 0x29 ; sbb rcx, -1 | 함수 0xff1ed0 | 주체 stackmem:0x50:0x32f0
-[창] liner_roam_call_chance_700 0xfc1e0b len=6 cmp rax, 0x2bc | 함수 0xfacb00 | 주체 mem:rbp:0x32f0
-[창] hazard_avoid_padding_6000 0x103f9aa len=6 add rax, 0x1770 | 함수 0x103f2a0 | 주체 {'kind': 'cache_player', 'operation': 'rsi', 'entity': 'r12', 'team_stack': '0xe0'}
-[창] push_sustain_min_healthy_3 0x1136539 len=10 cmp r8, 3 ; jb 0x1411366a3 | 함수 0x1133080 | 주체 reg:rsi
-[창] push_sustain_margin_2 0x11364ff len=5 mov eax, 3 | 함수 0x1133080 | 주체 reg:rsi
-[창] tower_chase_own_hp_35 0x1227d4b len=8 cmp rcx, 0x19 ; setae r9b | 함수 0x1227500 | 주체 stack:0x40
-[창] tower_chase_own_hp_35 0x1227d5e len=8 cmp rcx, 0x23 ; setae r11b | 함수 0x1227500 | 주체 stack:0x40
-[창] tower_chase_own_hp_35 0x1227d6f len=7 cmp rcx, 0x2d ; setae cl | 함수 0x1227500 | 주체 stack:0x40
-[창] base_defense_min_enemies_6 0x1013f1c len=10 cmp rdi, 6 ; jae 0x1410140b2 | 함수 0x10137d0 | 주체 {'kind': 'caller', 'return_off': '0x178', 'cases': [{'ret_rva': '0xfcaccd', 'src': 'stack:0x148'}, {'ret_rva': '0xfd9923', 'src': 'stackmem:0x170:0xbe0'}, {'ret_rva': '0xfe0c2f', 'src': 'stack:0x150'}, {'ret_rva': '0xfe22eb', 'src': 'stack:0x150'}, {'ret_rva': '0x109a691', 'src': 'stack:0x158'}, {'ret_rva': '0x1125ad8', 'src': 'stack:0x170'}, {'ret_rva': '0x11263d4', 'src': 'stack:0x138'}, {'ret_rva': '0x113378f', 'src': 'stack:0x148'}, {'ret_rva': '0x113b760', 'src': 'stack:0x140'}]}
-[창] base_defense_min_enemies_6 0x1013fdc len=10 cmp rdi, 5 ; ja 0x1410140b2 | 함수 0x10137d0 | 주체 {'kind': 'caller', 'return_off': '0x178', 'cases': [{'ret_rva': '0xfcaccd', 'src': 'stack:0x148'}, {'ret_rva': '0xfd9923', 'src': 'stackmem:0x170:0xbe0'}, {'ret_rva': '0xfe0c2f', 'src': 'stack:0x150'}, {'ret_rva': '0xfe22eb', 'src': 'stack:0x150'}, {'ret_rva': '0x109a691', 'src': 'stack:0x158'}, {'ret_rva': '0x1125ad8', 'src': 'stack:0x170'}, {'ret_rva': '0x11263d4', 'src': 'stack:0x138'}, {'ret_rva': '0x113378f', 'src': 'stack:0x148'}, {'ret_rva': '0x113b760', 'src': 'stack:0x140'}]}
-[창] base_defense_min_enemies_6 0x10140ac len=6 cmp r11, 5 ; jbe 0x1410140c0 | 함수 0x10137d0 | 주체 {'kind': 'caller', 'return_off': '0x178', 'cases': [{'ret_rva': '0xfcaccd', 'src': 'stack:0x148'}, {'ret_rva': '0xfd9923', 'src': 'stackmem:0x170:0xbe0'}, {'ret_rva': '0xfe0c2f', 'src': 'stack:0x150'}, {'ret_rva': '0xfe22eb', 'src': 'stack:0x150'}, {'ret_rva': '0x109a691', 'src': 'stack:0x158'}, {'ret_rva': '0x1125ad8', 'src': 'stack:0x170'}, {'ret_rva': '0x11263d4', 'src': 'stack:0x138'}, {'ret_rva': '0x113378f', 'src': 'stack:0x148'}, {'ret_rva': '0x113b760', 'src': 'stack:0x140'}]}
-[창] base_defense_hold_retreat_hp_45 0x11f0fdd len=10 cmp r13, 0x2d ; jbe 0x1411f1411 | 함수 0x11f09e0 | 주체 mem:rbp:0x2d0
-[창] base_defense_hold_nexus_hp_50 0x11f0fa2 len=6 cmp rax, 0x32 ; ja 0x1411f0fcd | 함수 0x11f09e0 | 주체 mem:rbp:0x2d0
-[창] base_defense_hold_nexus_hp_50 0x11f0fc7 len=6 cmp rax, 0x32 ; jbe 0x1411f0fa8 | 함수 0x11f09e0 | 주체 mem:rbp:0x2d0
-[창] base_defense_hold_dmg_ratio_49 0x11f0f16 len=6 cmp rax, 0x31 ; ja 0x1411f0f62 | 함수 0x11f09e0 | 주체 mem:rbp:0x2d0
-[창] lowhp_ult_bonus_low_14 0x101af09 len=8 lea rax, [rdx + 0xe] ; lea r14, [rdx + 6] | 함수 0x101aa40 | 주체 stack:0x78
-[추가창] C001 0xfe4045 cmp eax, 0x15e | 주체 reg:r12
-[추가창] C002 0x1138127 cmp r8, 0x51 ; lea ecx, [r10 + rdx + 0x32] | 주체 mem:rbp:0x6d0
-[추가창] C002 0x1138133 cmp r8, 0x3d ; lea eax, [r10 + rdx + 0x78] | 주체 mem:rbp:0x6d0
-[추가창] C003 0x11b3e52 cmp rax, 0x41 ; jbe 0x1411b3a57 | 주체 mem:rbp:0xbf0
-[추가창] C004 0xfd4fec cmp rax, 0x23 ; jb 0x140fd4ee5 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfde1a5', 'src': 'stackmem:0x40:0xbe0'}]}
-[추가창] C004 0xfd50b4 cmp rax, 0x23 ; jb 0x140fd4ee5 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfde1a5', 'src': 'stackmem:0x40:0xbe0'}]}
-[추가창] C004 0xfd5178 cmp rax, 0x23 ; jb 0x140fd4ee5 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfde1a5', 'src': 'stackmem:0x40:0xbe0'}]}
-[추가창] C004 0xfd523c cmp rax, 0x23 ; jb 0x140fd4ee5 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfde1a5', 'src': 'stackmem:0x40:0xbe0'}]}
-[추가창] C004 0xfd52fc cmp rax, 0x23 ; jb 0x140fd4ee5 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfde1a5', 'src': 'stackmem:0x40:0xbe0'}]}
-[추가창] C004 0xfd4ecd movabs rcx, 0x9502f9000 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfde1a5', 'src': 'stackmem:0x40:0xbe0'}]}
-[추가창] C005 0x1077c1f lea r15, [rax + rax*2] ; mov rax, qword ptr [rbx + 0x390] | 주체 mem:rbp:0x240
-[추가창] C006 0xfe31b4 lea rdx, [rcx + rcx*4] ; cmp rax, rdx | 주체 {'kind': 'caller', 'return_off': '0xc28', 'cases': [{'ret_rva': '0xfe1cdf', 'src': 'stackmem:0xc20:0x180'}]}
-[추가창] C006 0xfe33ab lea rcx, [rcx + rcx*4] ; cmp r8, rcx | 주체 reg:r13
-[추가창] C006 0xfe3532 lea rdi, [rax + rax*4] ; mov qword ptr [rsp + 0x28], rsi | 주체 reg:r8
-[추가창] C007 0x1121f59 add rdx, 0xc8 | 주체 {'kind': 'caller', 'return_off': '0xa8', 'cases': [{'ret_rva': '0x111590c', 'src': 'stack:0xe8'}, {'ret_rva': '0x111ba63', 'src': {'kind': 'caller', 'return_off': '0x1e8', 'cases': [{'ret_rva': '0x1115939', 'src': 'stack:0xe8'}, {'ret_rva': '0x111bf07', 'src': 'stack:0xe8'}, {'ret_rva': '0x112b728', 'src': 'stack:0xe8'}, {'ret_rva': '0x1130efc', 'src': 'stack:0xe8'}]}}]}
-[추가창] C008 0xfb3922 lea rax, [rax + rax*4] ; cmp rcx, rax | 주체 mem:rbp:0x32f0
-[추가창] C010 0xf292c5 lea rdx, [rdx + rdx*8] ; cmp rax, rdx | 주체 mem:rbp:0x208
-[추가창] C010 0x1148b94 lea rcx, [rcx + rcx*8] ; cmp rax, rcx | 주체 mem:rbp:0x360
-[추가창] C011 0x11789b3 lea rax, [rax + rax*2] ; cmp qword ptr [rdx + 0x6f0], rax | 주체 stack:0xe0
-[추가창] C013 0xf78b4a cmp rax, 0x64 ; mov esi, 0x64 | 주체 mem:rbp:0x530
-[추가창] C013 0xf78bf1 cmp rax, 0x64 ; mov esi, 0x64 | 주체 mem:rbp:0x530
-[추가창] C013 0xf78c0a cmp rax, 0x64 ; mov ecx, 0x64 | 주체 mem:rbp:0x530
-[추가창] C013 0xf78cd3 cmp rax, 0x64 ; mov ecx, 0x64 | 주체 mem:rbp:0x530
-[추가창] C013 0xf78db2 cmp rax, 0x64 ; mov ecx, 0x64 | 주체 mem:rbp:0x530
-[추가창] C013 0xf78e6c cmp rax, 0x64 ; mov ecx, 0x64 | 주체 mem:rbp:0x530
-[추가창] C014 0xfa020b mov edx, 0x89543fff | 주체 mem:rbp:0x290
-[추가창] C014 0xfa022b mov r8d, 0xbb80 | 주체 mem:rbp:0x290
-[추가창] C014 0xfa04bf mov eax, 0x89544000 | 주체 mem:rbp:0x290
-[추가창] C014 0xfa04da imul rax, r14, 0xbb80 | 주체 mem:rbp:0x290
-[추가창] C014 0xfa0513 imul rax, rdi, 0xbb80 | 주체 mem:rbp:0x290
-[추가창] C015 0xf23d51 add rbp, 0x7530 | 주체 stack:0x40
-[추가창] C016 0x11bf948 imul rdx, rax, 0x23 ; cmp rcx, rdx | 주체 mem:rbp:0x1a0
-[추가창] C016 0x11bf963 cmp r8, 0x19 ; setge cl | 주체 mem:rbp:0x1a0
-[추가창] C016 0x11bf9df cmp r8, 0xa ; setge dl | 주체 mem:rbp:0x1a0
-[추가창] C017 0xfde0b4 cmp rax, 0x289 | 주체 mem:rbp:0xbe0
-[추가창] C018 0xf16eb6 cmp sil, 2 ; jb 0x140f16e90 | 주체 stack:0x0
-[추가창] C018 0xf16f6c cmp r8b, 2 ; jb 0x140f16f50 | 주체 stack:0x0
-[추가창] C019 0x117c5af shr rdx, 2 ; add rdx, rax | 주체 {'kind': 'caller', 'return_off': '0xb8', 'cases': [{'ret_rva': '0x117f046', 'src': 'stack:0x100'}]}
-[추가창] C019 0x117be0e shr rax, 2 ; add rax, r8 | 주체 {'kind': 'caller', 'return_off': '0x1b8', 'cases': [{'ret_rva': '0x117f096', 'src': 'stack:0x200'}]}
-[추가창] C020 0xf83b36 lea rcx, [rcx + rsi*2] ; mov rdx, qword ptr [rbp + 0x4c8] | 주체 mem:rbp:0x258
-[추가창] C020 0xf83b4f lea rcx, [rsi + rsi*2] ; cmp rcx, r8 | 주체 mem:rbp:0x258
-[추가창] C020 0xf735ee lea rdx, [rdx + rcx*2] ; mov r12, qword ptr [rbp + 0x498] | 주체 mem:rbp:0x510
-[추가창] C020 0xf73607 lea rcx, [rcx + rcx*2] ; cmp rcx, r8 | 주체 mem:rbp:0x510
-[추가창] C021 0xf83fd8 lea r8, [rcx + rcx*2] ; test r8, r8 | 주체 mem:rbp:0x258
-[추가창] C022 0x114eaff add eax, 0x82 | 주체 reg:r8
-[추가창] C023 0x114d805 cmp qword ptr [r11 + 0x60], -0xbb8 | 주체 reg:r14
-[추가창] C023 0x114d80f cmp dword ptr [r11 + 0x70], -2 ; jl 0x14114d887 | 주체 reg:r14
-[추가창] C023 0x114d839 cmp qword ptr [r8 + 0x60], -0xbb8 | 주체 reg:r14
-[추가창] C023 0x114d843 cmp dword ptr [r8 + 0x70], -2 ; jl 0x14114d887 | 주체 reg:r14
-[추가창] C023 0x114d877 cmp qword ptr [rdx + 0x60], -0xbb8 | 주체 reg:r14
-[추가창] C023 0x114d881 cmp dword ptr [rdx + 0x70], -2 ; jge 0x14114d890 | 주체 reg:r14
-[추가창] C025 0x1076d75 lea r8, [rsi + rsi*2] ; cmovae rcx, rax | 주체 mem:rbp:0x240
-[추가창] C026 0x1077ac1 inc rax ; cmp r15, rax | 주체 mem:rbp:0x240
-[추가창] C027 0x12e3b6e movabs rdx, 0xe8d4a5101 | 주체 mem:rbp:2590
-[추가창] C027 0x110416c movabs rdx, 0xe8d4a5100 | 주체 stack:50
-[추가창] C028 0x1232dfd cmp r13, 3 ; jb 0x141232ed4 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11273b5', 'src': 'stack:0x90'}, {'ret_rva': '0x1128554', 'src': 'stack:0xc8'}, {'ret_rva': '0x1128867', 'src': 'stack:0x60'}]}
-[추가창] C028 0x1232e0b cmp rbp, 0x7d0 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11273b5', 'src': 'stack:0x90'}, {'ret_rva': '0x1128554', 'src': 'stack:0xc8'}, {'ret_rva': '0x1128867', 'src': 'stack:0x60'}]}
-[추가창] C028 0x1232e14 cmp dword ptr [rdx + 0x70], 2 ; jl 0x141232e30 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11273b5', 'src': 'stack:0x90'}, {'ret_rva': '0x1128554', 'src': 'stack:0xc8'}, {'ret_rva': '0x1128867', 'src': 'stack:0x60'}]}
-[추가창] C028 0x1232e69 cmp r13, 3 ; jb 0x141232eec | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11273b5', 'src': 'stack:0x90'}, {'ret_rva': '0x1128554', 'src': 'stack:0xc8'}, {'ret_rva': '0x1128867', 'src': 'stack:0x60'}]}
-[추가창] C028 0x1232e73 cmp rbp, 0x7d0 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11273b5', 'src': 'stack:0x90'}, {'ret_rva': '0x1128554', 'src': 'stack:0xc8'}, {'ret_rva': '0x1128867', 'src': 'stack:0x60'}]}
-[추가창] C028 0x1232e7c cmp dword ptr [r11 + 0x70], 2 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11273b5', 'src': 'stack:0x90'}, {'ret_rva': '0x1128554', 'src': 'stack:0xc8'}, {'ret_rva': '0x1128867', 'src': 'stack:0x60'}]}
-[추가창] C028 0x1232ea9 cmp r13, 3 ; jb 0x141232edd | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11273b5', 'src': 'stack:0x90'}, {'ret_rva': '0x1128554', 'src': 'stack:0xc8'}, {'ret_rva': '0x1128867', 'src': 'stack:0x60'}]}
-[추가창] C028 0x1232eb6 cmp rbp, 0x7d0 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11273b5', 'src': 'stack:0x90'}, {'ret_rva': '0x1128554', 'src': 'stack:0xc8'}, {'ret_rva': '0x1128867', 'src': 'stack:0x60'}]}
-[추가창] C028 0x1232ebf cmp dword ptr [r11 + 0xe8], 2 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11273b5', 'src': 'stack:0x90'}, {'ret_rva': '0x1128554', 'src': 'stack:0xc8'}, {'ret_rva': '0x1128867', 'src': 'stack:0x60'}]}
-[추가창] C029 0xfc0f15 add rcx, rcx ; lea rsi, [rcx + rcx*4] | 주체 mem:rbp:0x32f0
-[추가창] C030 0x1015ead cmp r15, 0x15 ; setb al | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0x1011fca', 'src': 'reg:r14'}]}
-[추가창] C030 0x1015eb8 cmp r15, 0x1f ; setb al | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0x1011fca', 'src': 'reg:r14'}]}
-[추가창] C031 0x10fbb26 lea r13, [rcx + rcx*2] ; lea rcx, [r12 + 0x570] | 주체 reg:rdi
-[추가창] C031 0x10fbb87 lea r13, [rdx + rdx*2] ; lea rcx, [r12 + 0x538] | 주체 reg:rdi
-[추가창] C032 0x122e567 cmp rcx, 3 ; setae r8b | 주체 {'kind': 'caller', 'return_off': '0x178', 'cases': [{'ret_rva': '0x112672b', 'src': 'stack:0x138'}]}
-[추가창] C033 0x129e438 lea rax, [rax + rax*2] ; cmp rcx, rax | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0xfd0e1b', 'src': 'stack:0x40'}, {'ret_rva': '0x122f06b', 'src': 'stack:0x58'}, {'ret_rva': '0x1116dc7', 'src': {'kind': 'caller', 'return_off': '0xb8', 'cases': [{'ret_rva': '0xfad4aa', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb9757', 'src': 'mem:rbp:0x32f0'}]}}]}
-[추가창] C033 0xf2a045 lea rax, [rax + rax*2] ; cmp rcx, rax | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0xfd0dd7', 'src': 'stack:0x40'}, {'ret_rva': '0x1191435', 'src': 'mem:rbp:0x78'}, {'ret_rva': '0x1116deb', 'src': {'kind': 'caller', 'return_off': '0xb8', 'cases': [{'ret_rva': '0xfad4aa', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfb9757', 'src': 'mem:rbp:0x32f0'}]}}]}
-[추가창] C034 0x11e237e add rcx, 8 ; mov rdx, qword ptr [rbp + 0x1c8] | 주체 mem:rbp:0x480
-[추가창] C035 0xf6de11 add rax, rax ; cmp rax, qword ptr [r14 + 0x6f0] | 주체 mem:rbp:90
-[추가창] C035 0x10c28f2 add rax, rax ; mov r8, qword ptr [rbp + 0x68] | 주체 mem:rbp:e0
-[추가창] C035 0xf9d8b2 add rax, rax ; cmp rax, qword ptr [rbx + 0x6f0] | 주체 mem:rbp:1c0
-[추가창] C035 0x10d640c add rax, rax ; cmp rax, qword ptr [r12 + 0x6f0] | 주체 mem:rbp:1e0
-[추가창] C037 0x11bef06 lea rax, [r9 + r9*2] ; jmp 0x1411bef0e | 주체 reg:rsi
-[추가창] C037 0x11bef00 lea rax, [r9 + r9] ; jmp 0x1411bef0e | 주체 reg:rsi
-[추가창] C038 0x12c2af4 lea rcx, [rax + rax*4] ; mov rax, rcx | 주체 mem:rbp:0xa90
-[추가창] C039 0x12c43b0 movabs rcx, 0x20c49ba5e353f7cf ; mul rcx ; shr rdx, 9 | 주체 mem2:rbp:0xba0:0x398
-[추가창] C039 0x12c43c1 cmp rdx, 0x19 ; mov eax, 0x19 | 주체 mem2:rbp:0xba0:0x398
-[추가창] C039 0x12c4434 cmp r12, 0x3c ; mov esi, 0x3c | 주체 mem2:rbp:0xba0:0x398
-[추가창] C040 0x12c96a1 add rcx, 0xc350 | 주체 mem:rbp:0x240
-[추가창] C040 0x12c993a add rbx, 0xc350 | 주체 mem:rbp:0x240
-[추가창] C040 0x12c9bc7 add rbx, 0xc350 | 주체 mem:rbp:0x240
-[추가창] C040 0x12c9e4f add rbx, 0xc350 | 주체 mem:rbp:0x240
-[추가창] C041 0x12c8b4e lea rax, [r13 + 3] ; test r13, r13 ; cmovns rax, r13 ; sar rax, 2 | 주체 mem:rbp:0x398
-[추가창] C042 0x104c22d add rax, 0x3c ; cmp rsi, rax | 주체 {'kind': 'caller', 'return_off': '0x298', 'cases': [{'ret_rva': '0x1086e3d', 'src': 'stackmem:0x290:0x5d0'}, {'ret_rva': '0x10883ab', 'src': 'stackmem:0x290:0x620'}, {'ret_rva': '0x11b3e10', 'src': 'stackmem:0x290:0xbf0'}, {'ret_rva': '0x124dacb', 'src': 'stackmem:0x290:0xf60'}, {'ret_rva': '0x124f8a1', 'src': 'stackmem:0x290:0xf60'}, {'ret_rva': '0x12569fe', 'src': 'stackmem:0x290:0xcc0'}, {'ret_rva': '0x1258271', 'src': 'stackmem:0x290:0xcc0'}]}
-[추가창] C042 0x104c667 add rax, 0x3c ; cmp rsi, rax | 주체 {'kind': 'caller', 'return_off': '0x298', 'cases': [{'ret_rva': '0x1086e3d', 'src': 'stackmem:0x290:0x5d0'}, {'ret_rva': '0x10883ab', 'src': 'stackmem:0x290:0x620'}, {'ret_rva': '0x11b3e10', 'src': 'stackmem:0x290:0xbf0'}, {'ret_rva': '0x124dacb', 'src': 'stackmem:0x290:0xf60'}, {'ret_rva': '0x124f8a1', 'src': 'stackmem:0x290:0xf60'}, {'ret_rva': '0x12569fe', 'src': 'stackmem:0x290:0xcc0'}, {'ret_rva': '0x1258271', 'src': 'stackmem:0x290:0xcc0'}]}
-[추가창] C042 0x1060e2a add rax, 0x3c ; cmp r15, rax | 주체 {'kind': 'caller', 'return_off': '0x278', 'cases': [{'ret_rva': '0x129e1dc', 'src': 'stackmem:0x270:0x520'}]}
-[추가창] C042 0x1061133 add rax, 0x3c ; cmp r15, rax | 주체 {'kind': 'caller', 'return_off': '0x278', 'cases': [{'ret_rva': '0x129e1dc', 'src': 'stackmem:0x270:0x520'}]}
-[추가창] C042 0x1075bbc add rcx, 0x3c ; cmp rax, rcx | 주체 mem:rbp:0x10a0
-[추가창] C042 0x1075ed6 add rcx, 0x3c ; cmp rax, rcx | 주체 mem:rbp:0x10a0
-[추가창] C042 0x1080404 add rax, 0x3c ; cmp rsi, rax | 주체 mem:rbp:0xd60
-[추가창] C042 0x10806e3 add rax, 0x3c ; cmp rsi, rax | 주체 mem:rbp:0xd60
-[추가창] C042 0x1083a23 add rax, 0x3c ; cmp rbx, rax | 주체 mem:rbp:0xd60
-[추가창] C042 0x1083d4b add rax, 0x3c ; cmp r15, rax | 주체 mem:rbp:0xd60
-[추가창] C042 0x108c8ff add rcx, 0x3c ; cmp rax, rcx | 주체 mem:rbp:0xcf0
-[추가창] C042 0x108cc2c add rcx, 0x3c ; cmp rax, rcx | 주체 mem:rbp:0xcf0
-[추가창] C044 0x1106f19 cmp rax, 0x27 ; jbe 0x141106e03 | 주체 stack:0x58
-[추가창] C044 0x1106f29 cmp rax, 0x27 ; jbe 0x141106e03 | 주체 stack:0x58
-[추가창] C045 0x107a052 add rax, qword ptr [rbp - 8] ; mov rcx, 0xffffffffffffffff | 주체 mem:rbp:d0
-[추가창] C045 0x107a58b add rax, qword ptr [rbp - 8] ; mov rcx, 0xffffffffffffffff | 주체 mem:rbp:d0
-[추가창] C045 0x107a8e2 shr rcx, 1 ; add rcx, rax | 주체 mem:rbp:d0
-[추가창] C048 0xf68483 cmp rbx, 0xa ; setl al | 주체 mem:rbp:0x400
-[추가창] C048 0xf6862d cmp rbx, 0x18 ; ja 0x140f68671 | 주체 mem:rbp:0x400
-[추가창] C048 0xf68653 shl rax, 2 ; lea rdx, [rax + rax*4] | 주체 mem:rbp:0x400
-[추가창] C049 0xf81c35 movabs rdx, 0x5555555555555556 ; mov rax, rdi ; imul rdx ; mov r8, r15 ; mov r15, rdx ; shr r15, 0x3f ; add r15, rdx | 주체 mem:rbp:0x258
-[추가창] C050 0xf6c2a5 sub rcx, 0x1f40 | 주체 mem:rbp:0x400
-[추가창] C050 0xf6b392 add rax, 0x7530 | 주체 mem:rbp:0x400
-[추가창] C050 0xf68d05 sub rax, 0x1f40 | 주체 mem:rbp:0x400
-[추가창] C050 0xf68d1d lea rax, [rdi + rdx + 0x7530] | 주체 mem:rbp:0x400
-[추가창] C050 0xf68d25 lea rcx, [rdi + rdx + 0x11170] | 주체 mem:rbp:0x400
-[추가창] C050 0xf68de1 mov qword ptr [rbp + 0xc8], 0x5dc0 | 주체 mem:rbp:0x400
-[추가창] C050 0xf68e08 mov qword ptr [rbp + 0xe0], 0xbb80 | 주체 mem:rbp:0x400
-[추가창] C051 0x12a2cc8 lea rdx, [rcx + rcx] ; shl rcx, 5 ; sub rcx, rdx | 주체 mem:rbp:0x198
-[추가창] C051 0x12a3088 lea rcx, [rax + rax] ; shl rax, 5 ; sub rax, rcx | 주체 mem:rbp:0x198
-[추가창] C051 0x12a325e lea rcx, [rax + rax] ; shl rax, 5 ; sub rax, rcx | 주체 mem:rbp:0x198
-[추가창] C052 0xf826e0 shr rdi, 1 ; xor esi, esi ; sub rax, rdi | 주체 mem:rbp:0x258
-[추가창] C053 0xfa3f23 sub r12, r15 ; add r12, -6 | 주체 mem:rbp:0x210
-[추가창] C053 0xfa2d67 lea rbx, [rsi - 6] ; test al, al | 주체 mem:rbp:0xe0
-[추가창] C054 0x12d0457 lea rcx, [rdx + rdx] ; shl rdx, 5 ; sub rdx, rcx | 주체 mem:rbp:0xf0
-[추가창] C054 0x11e9ddb lea rcx, [rdi + rdi] ; shl rdi, 5 ; sub rdi, rcx | 주체 mem:rbp:0x740
-[추가창] C054 0x10d5433 lea rcx, [r14 + r14] ; shl r14, 5 ; sub r14, rcx | 주체 mem:rbp:0x1b0
-[추가창] C055 0x10d2c03 inc rax ; cmp rbx, rax | 주체 {'kind': 'caller', 'return_off': '0x2e8', 'cases': [{'ret_rva': '0x11eb418', 'src': 'reg:r15'}]}
-[추가창] C056 0xf86ec3 cmp r8, 0x3d ; setge cl | 주체 {'kind': 'caller', 'return_off': '0x138', 'cases': [{'ret_rva': '0xfaf152', 'src': 'stackmem:0x130:0x32f0'}]}
-[추가창] C057 0x113151f cmp rax, 0x19 ; jb 0x1411317a9 | 주체 mem:rbp:0x620
-[추가창] C057 0x113179f cmp rax, 0x19 ; jae 0x14113184d | 주체 mem:rbp:0x620
-[추가창] C057 0x1131a61 cmp rdi, 2 ; jb 0x141131b02 | 주체 mem:rbp:0x620
-[추가창] C058 0x125d254 lea rcx, [rcx + rcx*4] ; cmp rax, rcx | 주체 reg:r15
-[추가창] C058 0xfe4110 lea rax, [rax + rax*4] ; add rax, rax | 주체 reg:r12
-[추가창] C060 0x113ee03 add rdx, rcx ; mov rax, qword ptr [r14 + 0x390] | 주체 mem:rbp:0x2a0
-[추가창] C060 0x113ee2e lea rcx, [rdx + rcx*4] ; cmp rcx, rax | 주체 mem:rbp:0x2a0
-[추가창] C060 0x113ee42 cmp qword ptr [rdx + r9*8 + 0xd78], 0x3c | 주체 mem:rbp:0x2a0
-[추가창] C060 0x113ee64 cmp rdx, 0x6ba9300 | 주체 mem:rbp:0x2a0
-[추가창] C061 0xfe0d75 cmp r11, qword ptr [r9 + 0x12f8] | 주체 {'kind': 'caller', 'return_off': '0x568', 'cases': [{'ret_rva': '0xfb27c4', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfc0e65', 'src': 'mem:rbp:0x32f0'}]}
-[추가창] D001 0x107866c movabs r11, 0x490404401 | 주체 {'kind': 'caller', 'return_off': '0x148', 'cases': [{'ret_rva': '0x119c12d', 'src': 'stackmem:140:-8'}]}
-[추가창] D001 0x10786ba movabs rax, 0x2540be401 | 주체 {'kind': 'caller', 'return_off': '0x148', 'cases': [{'ret_rva': '0x119c12d', 'src': 'stackmem:140:-8'}]}
-[추가창] D001 0x107861a cmp dword ptr [r15 + 0x70], 1 | 주체 {'kind': 'caller', 'return_off': '0x148', 'cases': [{'ret_rva': '0x119c12d', 'src': 'stackmem:140:-8'}]}
-[추가창] D001 0x10786c9 cmp qword ptr [r15 + 0x60], 0xbb8 | 주체 {'kind': 'caller', 'return_off': '0x148', 'cases': [{'ret_rva': '0x119c12d', 'src': 'stackmem:140:-8'}]}
-[추가창] D002 0x10fc446 movabs rcx, 0x78b30c401 | 주체 mem:rbp:0x1c0
-[추가창] D002 0x10fcb88 sub r8, 0x2bf20 | 주체 mem:rbp:0x1c0
-[추가창] D004 0xff19d8 cmp rax, 0x33 ; mov rdx, qword ptr [rsp + 0x38] | 주체 {'kind': 'caller', 'return_off': '0x88', 'cases': [{'ret_rva': '0xfc107a', 'src': 'stackmem:0x50:0x32f0'}, {'ret_rva': '0xfb3dd7', 'src': 'stackmem:0x50:0x32f0'}]}
-[추가창] N001 0x117fc16 cmp rax, 0xd3 | 주체 {'kind': 'caller', 'return_off': '0xe8', 'cases': [{'ret_rva': '0x103ca49', 'src': 'stack:0xb8'}]}
-[추가창] N001 0x117fc70 cmp rax, 0xd3 | 주체 {'kind': 'caller', 'return_off': '0xe8', 'cases': [{'ret_rva': '0x103ca49', 'src': 'stack:0xb8'}]}
-[추가창] N002 0x117fcc8 movabs rbp, 0x9502f9001 | 주체 {'kind': 'caller', 'return_off': '0xe8', 'cases': [{'ret_rva': '0x103ca49', 'src': 'stack:0xb8'}]}
-[추가창] N003 0x117fd93 add r15, 0x78 ; mov rcx, rsi | 주체 {'kind': 'caller', 'return_off': '0xe8', 'cases': [{'ret_rva': '0x103ca49', 'src': 'stack:0xb8'}]}
-[추가창] N004 0x118b854 cmp r15, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xfb6e74', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfcebad', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfd0664', 'src': 'mem:rbp:0x1500'}]}
-[추가창] N004 0x118b909 cmp r15, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xfb6e74', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfcebad', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfd0664', 'src': 'mem:rbp:0x1500'}]}
-[추가창] N004 0x118b9be cmp r15, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xfb6e74', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfcebad', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfd0664', 'src': 'mem:rbp:0x1500'}]}
-[추가창] N004 0x118ba73 cmp r15, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xfb6e74', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfcebad', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfd0664', 'src': 'mem:rbp:0x1500'}]}
-[추가창] N004 0x118bb1c cmp r11, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xfb6e74', 'src': 'mem:rbp:0x32f0'}, {'ret_rva': '0xfcebad', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfd0664', 'src': 'mem:rbp:0x1500'}]}
-[추가창] N005 0xf84812 mov rdx, 0xfffffffffffffff6 | 주체 mem:rbp:0x258
-[추가창] N005 0xf762a0 mov rcx, 0xfffffffffffffff6 | 주체 mem:rbp:0x510
-[추가창] N006 0x1095f75 add rax, qword ptr [rcx + 0x12f8] | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0x107bc8c', 'src': 'stackmem:0x40:0x38f0'}]}
-[추가창] N007 0x12b7dcd movabs r8, 0x53d1ac1000 | 주체 {'kind': 'caller', 'return_off': '0x38', 'cases': [{'ret_rva': '0x12b9173', 'src': 'reg:r14'}, {'ret_rva': '0x12b91c1', 'src': 'reg:r14'}, {'ret_rva': '0x12b950c', 'src': 'reg:r14'}, {'ret_rva': '0x12b758c', 'src': 'reg:r14'}]}
-[추가창] N008 0x12e327e movabs rcx, 0x2540be401 | 주체 mem:rbp:2590
-[추가창] N008 0x12e3784 movabs rax, 0x2540be400 | 주체 mem:rbp:2590
-[추가창] N009 0xfa4aa2 lea rcx, [r12 + 0xa] ; cmp r9, rax | 주체 mem:rbp:0x210
-[추가창] N010 0xfa5301 add r12, -0x1e ; jmp 0x140fa51e6 | 주체 mem:rbp:0x210
-[추가창] N010 0xfa52ed mov r9, 0xffffffffffffffe2 | 주체 mem:rbp:0x210
+[창] combat_retreat_hp_35 0x11bddc5 len=6 cmp rax, 0x23 ; jbe 0x1411bddfc | 함수 0x11bce20 | 주체 mem:rbp:0x118
+[창] combat_retreat_hp_35 0x11bd104 len=7 imul rcx, rcx, 0x23 ; cmp rax, rcx | 함수 0x11bce20 | 주체 mem:rbp:0x118
+[창] combat_retreat_hp_35 0x11c819e len=6 cmp rax, 0x24 ; jb 0x1411c81c9 | 함수 0x11c7f50 | 주체 reg:r14
+[창] line_chase_retreat_hp_45 0x113cbdd len=6 cmp rax, 0x2d ; ja 0x14113cbfc | 함수 0x113cb50 | 주체 stack:0x78
+[창] line_chase_retreat_hp_45 0x113cbf2 len=10 cmp rax, 0x2d ; jbe 0x14113cdcd | 함수 0x113cb50 | 주체 stack:0x78
+[창] line_chase_target_guard_hp_65 0x113d06a len=6 cmp qword ptr [rsp + 0x40], 0x41 | 함수 0x113cb50 | 주체 stack:0x78
+[창] lane_retreat_final_50 0x111293f len=6 cmp rdi, 0x32 ; jl 0x141112966 | 함수 0x1112410 | 주체 stack:0x60
+[창] lane_retreat_final_50 0x1112f86 len=6 cmp rdi, 0x32 ; jl 0x141112fad | 함수 0x11129e0 | 주체 stackmem:0x60:0x108
+[창] crowd_retreat_weight_plus2_300 0x11be96c len=5 mov ecx, 0x12c | 함수 0x11bce20 | 주체 mem:rbp:0x118
+[창] combat_avoid_hp_41 0x11aedb5 len=8 cmp qword ptr [rbp + 0x398], 0x29 | 함수 0x11abd10 | 주체 mem:rbp:0x470
+[창] combat_avoid_count_margin_2 0x11aedbf len=7 add rdx, 2 ; cmp r14, rdx | 함수 0x11abd10 | 주체 mem:rbp:0x470
+[창] self_risk_ignore_hp_35 0x11b7f21 len=7 imul rcx, rcx, 0x23 ; cmp rax, rcx | 함수 0x11b7cb0 | 주체 mem:rbp:0x178
+[창] self_risk_ignore_hp_35 0x11ba929 len=7 imul rdx, rdx, 0x23 ; cmp rcx, rdx | 함수 0x11ba790 | 주체 stack:0x40
+[창] jg_gank_hp_start_50 0x127c385 len=8 cmp qword ptr [rbp + 0x1c0], 0x32 | 함수 0x127c0e0 | 주체 mem:rbp:0x240
+[창] jg_gank_hp_start_50 0x127cd68 len=11 cmp rax, 0x32 ; mov rdx, qword ptr [rbp + 0x1c0] | 함수 0x127c0e0 | 주체 mem:rbp:0x240
+[창] jg_gank_hp_floor_40 0x127c23d len=6 cmp rax, 0x28 ; ja 0x14127c269 | 함수 0x127c0e0 | 주체 mem:rbp:0x240
+[창] jg_gank_hp_floor_40 0x127c263 len=6 cmp rax, 0x28 ; jbe 0x14127c243 | 함수 0x127c0e0 | 주체 mem:rbp:0x240
+[창] gank_abort_hp_41 0x1242ee7 len=10 cmp rax, 0x29 ; jae 0x141243155 | 함수 0x1242d70 | 주체 reg:r9
+[창] gank_abort_hp_41 0x124314b len=10 cmp rax, 0x29 ; jb 0x141242ef1 | 함수 0x1242d70 | 주체 reg:r9
+[창] gank_abort_tower_reason9 0x124339e len=9 jne 0x1412433bb ; mov byte ptr [rdi + 0xb0], 1 | 함수 0x1242d70 | 주체 reg:r13
+[창] gank_call_accept_hp_60 0xfc2106 len=10 cmp rax, 0x3b ; jbe 0x140fc1dbb | 함수 0xfc1cc0 | 주체 stack:0x50
+[창] jungle_safe_radius_150000 0x129ba5c len=10 movabs rcx, 0x53d1ac101 | 함수 0x129ba30 | 주체 {'kind': 'caller', 'return_off': '0x28', 'cases': [{'ret_rva': '0x127ff7a', 'src': 'stack:0x2510'}, {'ret_rva': '0x1282387', 'src': 'stack:0x2510'}]}
+[창] jungle_stop_hp_41 0x129d179 len=9 cmp rax, 0x29 ; jmp 0x14129d0bd | 함수 0x129cf20 | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0x127c20b', 'src': 'mem:rbp:0x240'}, {'ret_rva': '0x127f30f', 'src': 'mem:rbp:0xe0'}, {'ret_rva': '0x127fe66', 'src': 'stack:0x2670'}, {'ret_rva': '0x12806de', 'src': 'stack:0x2670'}, {'ret_rva': '0x1280a6a', 'src': 'stack:0x2670'}, {'ret_rva': '0x129c68a', 'src': {'kind': 'caller', 'return_off': '0x1b8', 'cases': [{'ret_rva': '0xf99234', 'src': 'mem:rbp:0xdf0'}, {'ret_rva': '0xf99688', 'src': 'mem:rbp:0xdf0'}]}}, {'ret_rva': '0xf98c3f', 'src': 'mem:rbp:0xdf0'}, {'ret_rva': '0xfbe55b', 'src': 'stack:0x160'}]}
+[창] jungle_stop_hp_41 0x129d16d len=10 cmp rax, 0x15 ; jb 0x14129d0c6 | 함수 0x129cf20 | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0x127c20b', 'src': 'mem:rbp:0x240'}, {'ret_rva': '0x127f30f', 'src': 'mem:rbp:0xe0'}, {'ret_rva': '0x127fe66', 'src': 'stack:0x2670'}, {'ret_rva': '0x12806de', 'src': 'stack:0x2670'}, {'ret_rva': '0x1280a6a', 'src': 'stack:0x2670'}, {'ret_rva': '0x129c68a', 'src': {'kind': 'caller', 'return_off': '0x1b8', 'cases': [{'ret_rva': '0xf99234', 'src': 'mem:rbp:0xdf0'}, {'ret_rva': '0xf99688', 'src': 'mem:rbp:0xdf0'}]}}, {'ret_rva': '0xf98c3f', 'src': 'mem:rbp:0xdf0'}, {'ret_rva': '0xfbe55b', 'src': 'stack:0x160'}]}
+[창] jungle_stop_hp_41 0x129d0b9 len=6 xor edx, edx ; cmp rax, 0x15 | 함수 0x129cf20 | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0x127c20b', 'src': 'mem:rbp:0x240'}, {'ret_rva': '0x127f30f', 'src': 'mem:rbp:0xe0'}, {'ret_rva': '0x127fe66', 'src': 'stack:0x2670'}, {'ret_rva': '0x12806de', 'src': 'stack:0x2670'}, {'ret_rva': '0x1280a6a', 'src': 'stack:0x2670'}, {'ret_rva': '0x129c68a', 'src': {'kind': 'caller', 'return_off': '0x1b8', 'cases': [{'ret_rva': '0xf99234', 'src': 'mem:rbp:0xdf0'}, {'ret_rva': '0xf99688', 'src': 'mem:rbp:0xdf0'}]}}, {'ret_rva': '0xf98c3f', 'src': 'mem:rbp:0xdf0'}, {'ret_rva': '0xfbe55b', 'src': 'stack:0x160'}]}
+[창] jungle_stop_hp_41 0x129d0b1 len=6 cmp rax, 0xb ; jb 0x14129d0c6 | 함수 0x129cf20 | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0x127c20b', 'src': 'mem:rbp:0x240'}, {'ret_rva': '0x127f30f', 'src': 'mem:rbp:0xe0'}, {'ret_rva': '0x127fe66', 'src': 'stack:0x2670'}, {'ret_rva': '0x12806de', 'src': 'stack:0x2670'}, {'ret_rva': '0x1280a6a', 'src': 'stack:0x2670'}, {'ret_rva': '0x129c68a', 'src': {'kind': 'caller', 'return_off': '0x1b8', 'cases': [{'ret_rva': '0xf99234', 'src': 'mem:rbp:0xdf0'}, {'ret_rva': '0xf99688', 'src': 'mem:rbp:0xdf0'}]}}, {'ret_rva': '0xf98c3f', 'src': 'mem:rbp:0xdf0'}, {'ret_rva': '0xfbe55b', 'src': 'stack:0x160'}]}
+[창] minion_damage_ratio_49 0xffbf1c len=6 cmp rax, 0x31 ; ja 0x140ffbf4b | 함수 0xffbe90 | 주체 mem:rbp:0x178
+[창] minion_damage_ratio_49 0xffbf28 len=6 cmp rax, 0x1d ; ja 0x140ffbf4b | 함수 0xffbe90 | 주체 mem:rbp:0x178
+[창] minion_damage_ratio_49 0xffbf34 len=6 cmp rax, 0x11 ; ja 0x140ffbf4b | 함수 0xffbe90 | 주체 mem:rbp:0x178
+[창] minion_damage_ratio_49 0xffbf40 len=9 cmp rax, 0xa ; mov eax, 0 | 함수 0xffbe90 | 주체 mem:rbp:0x178
+[창] lane_assign_hp_30 0x11f177e len=7 cmp rax, 0x1e ; setae al | 함수 0x11f15e0 | 주체 {'kind': 'caller', 'return_off': '0x28', 'cases': [{'ret_rva': '0x12243aa', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'const:0'}}, {'ret_rva': '0x12243f4', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'const:2'}}, {'ret_rva': '0x122443a', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'const:3'}}, {'ret_rva': '0x125a581', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'reg:r14'}}, {'ret_rva': '0x125a617', 'src': {'kind': 'cache_slot', 'cache': 'mem:r10:0x8', 'team': 'mem2:r10:0x10:0x0', 'pos': 'reg:r12'}}]}
+[창] lane_opportunity_own_min_2 0x1061509 len=6 cmp rax, 2 ; jb 0x141061530 | 함수 0x1061120 | 주체 stack:0x28
+[창] support_minion_block_role_4 0xf804c2 len=10 cmp rdx, 4 ; je 0x140f80786 | 함수 0xf80480 | 주체 reg:rdi
+[창] bot_duo_partner_required 0x1255137 len=5 jb 0x14125511f ; sete al | 함수 0x12550a0 | 주체 reg:r15
+[창] liner_roam_self_hp_41 0xf9a8f2 len=10 cmp rax, 0x29 ; jb 0x140f98576 | 함수 0xf95180 | 주체 mem:rbp:0xdf0
+[추가검사창] liner_roam_self_hp_41 0xf9920e test r14, r14 ; je 0x140f98906 | 주체 mem:rbp:0xdf0
+[창] liner_roam_lane_healthy_hp_41 0xfcf56e len=7 cmp rax, 0x29 ; setae cl | 함수 0xfcef30 | 주체 stackmem:0x50:0xdf0
+[창] liner_roam_lane_healthy_hp_41 0xfcf5d4 len=8 cmp rax, 0x29 ; sbb rcx, -1 | 함수 0xfcef30 | 주체 stackmem:0x50:0xdf0
+[창] liner_roam_lane_healthy_hp_41 0xfcf637 len=8 cmp rax, 0x29 ; sbb rcx, -1 | 함수 0xfcef30 | 주체 stackmem:0x50:0xdf0
+[창] liner_roam_lane_healthy_hp_41 0xfcf69a len=8 cmp rax, 0x29 ; sbb rcx, -1 | 함수 0xfcef30 | 주체 stackmem:0x50:0xdf0
+[창] liner_roam_lane_healthy_hp_41 0xfcf6b3 len=8 cmp rax, 0x29 ; sbb rcx, -1 | 함수 0xfcef30 | 주체 stackmem:0x50:0xdf0
+[창] liner_roam_call_chance_700 0xf9bba0 len=6 cmp rax, 0x2bc | 함수 0xf95180 | 주체 mem:rbp:0xdf0
+[창] hazard_avoid_padding_6000 0x10763c9 len=6 add rax, 0x1770 | 함수 0x1075f00 | 주체 {'kind': 'cache_player', 'operation': 'rdi', 'entity': 'stack:0x180', 'team_stack': '0xe0'}
+[창] push_sustain_min_healthy_3 0x12070f5 len=10 cmp r10, 3 ; jb 0x141207245 | 함수 0x1204aa0 | 주체 reg:r8
+[창] push_sustain_margin_2 0x12070bb len=5 mov eax, 3 | 함수 0x1204aa0 | 주체 reg:r8
+[창] tower_chase_own_hp_35 0x105785f len=8 cmp rcx, 0x19 ; setae r9b | 함수 0x1056fb0 | 주체 stack:0x38
+[창] tower_chase_own_hp_35 0x1057872 len=8 cmp rcx, 0x23 ; setae r11b | 함수 0x1056fb0 | 주체 stack:0x38
+[창] tower_chase_own_hp_35 0x1057883 len=7 cmp rcx, 0x2d ; setae cl | 함수 0x1056fb0 | 주체 stack:0x38
+[창] base_defense_min_enemies_6 0x1059b8c len=10 cmp rdi, 5 ; ja 0x141059cf2 | 함수 0x10594b0 | 주체 {'kind': 'caller', 'return_off': '0x168', 'cases': [{'ret_rva': '0xf97dd4', 'src': 'stackmem:0x160:0xdf0'}, {'ret_rva': '0xfa8eb4', 'src': 'stack:0x138'}, {'ret_rva': '0xfb8adc', 'src': 'stackmem:0x160:0xc00'}, {'ret_rva': '0xfbebaa', 'src': 'stack:0x140'}, {'ret_rva': '0xfc036b', 'src': 'stack:0x140'}, {'ret_rva': '0x10668a1', 'src': 'stack:0x148'}, {'ret_rva': '0x1205192', 'src': 'stack:0x130'}, {'ret_rva': '0x1209f5a', 'src': 'stack:0x128'}, {'ret_rva': '0x1217ae0', 'src': 'stack:0x130'}]}
+[창] base_defense_min_enemies_6 0x1059c3c len=10 cmp rdi, 5 ; ja 0x141059cf2 | 함수 0x10594b0 | 주체 {'kind': 'caller', 'return_off': '0x168', 'cases': [{'ret_rva': '0xf97dd4', 'src': 'stackmem:0x160:0xdf0'}, {'ret_rva': '0xfa8eb4', 'src': 'stack:0x138'}, {'ret_rva': '0xfb8adc', 'src': 'stackmem:0x160:0xc00'}, {'ret_rva': '0xfbebaa', 'src': 'stack:0x140'}, {'ret_rva': '0xfc036b', 'src': 'stack:0x140'}, {'ret_rva': '0x10668a1', 'src': 'stack:0x148'}, {'ret_rva': '0x1205192', 'src': 'stack:0x130'}, {'ret_rva': '0x1209f5a', 'src': 'stack:0x128'}, {'ret_rva': '0x1217ae0', 'src': 'stack:0x130'}]}
+[창] base_defense_min_enemies_6 0x1059cec len=6 cmp r11, 6 ; jb 0x141059d00 | 함수 0x10594b0 | 주체 {'kind': 'caller', 'return_off': '0x168', 'cases': [{'ret_rva': '0xf97dd4', 'src': 'stackmem:0x160:0xdf0'}, {'ret_rva': '0xfa8eb4', 'src': 'stack:0x138'}, {'ret_rva': '0xfb8adc', 'src': 'stackmem:0x160:0xc00'}, {'ret_rva': '0xfbebaa', 'src': 'stack:0x140'}, {'ret_rva': '0xfc036b', 'src': 'stack:0x140'}, {'ret_rva': '0x10668a1', 'src': 'stack:0x148'}, {'ret_rva': '0x1205192', 'src': 'stack:0x130'}, {'ret_rva': '0x1209f5a', 'src': 'stack:0x128'}, {'ret_rva': '0x1217ae0', 'src': 'stack:0x130'}]}
+[창] base_defense_hold_retreat_hp_45 0x110e277 len=10 cmp r14, 0x2d ; jbe 0x14110e4b7 | 함수 0x110dca0 | 주체 mem:rbp:0x2b0
+[창] base_defense_hold_nexus_hp_50 0x110e23c len=6 cmp rax, 0x32 ; ja 0x14110e267 | 함수 0x110dca0 | 주체 mem:rbp:0x2b0
+[창] base_defense_hold_nexus_hp_50 0x110e261 len=6 cmp rax, 0x32 ; jbe 0x14110e242 | 함수 0x110dca0 | 주체 mem:rbp:0x2b0
+[창] base_defense_hold_dmg_ratio_49 0x110e1be len=6 cmp rax, 0x31 ; ja 0x14110e203 | 함수 0x110dca0 | 주체 mem:rbp:0x2b0
+[창] lowhp_ult_bonus_low_14 0x10d570d len=8 lea rax, [rdx + 0xe] ; lea r14, [rdx + 6] | 함수 0x10d5250 | 주체 stack:0x78
+[추가창] C001 0xfc2134 cmp eax, 0x15e | 주체 stack:0x50
+[추가창] C002 0x1062980 cmp r8, 0x51 ; lea ecx, [rdx + r11 + 0x32] | 주체 mem:rbp:0x98
+[추가창] C002 0x106298c cmp r8, 0x3d ; lea eax, [rdx + r11 + 0x78] | 주체 mem:rbp:0x98
+[추가창] C003 0x10b32b7 cmp rax, 0x41 ; jbe 0x1410b2e9e | 주체 mem:rbp:0xb90
+[추가창] C004 0xfb2c36 cmp rax, 0x23 ; jb 0x140fb2b48 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfbb19e', 'src': 'stackmem:0x40:0xc00'}]}
+[추가창] C004 0xfb2d05 cmp rax, 0x23 ; jb 0x140fb2b48 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfbb19e', 'src': 'stackmem:0x40:0xc00'}]}
+[추가창] C004 0xfb2dc8 cmp rax, 0x23 ; jb 0x140fb2b48 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfbb19e', 'src': 'stackmem:0x40:0xc00'}]}
+[추가창] C004 0xfb2e8b cmp rax, 0x23 ; jb 0x140fb2b48 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfbb19e', 'src': 'stackmem:0x40:0xc00'}]}
+[추가창] C004 0xfb2f4a cmp rax, 0x23 ; jb 0x140fb2b48 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfbb19e', 'src': 'stackmem:0x40:0xc00'}]}
+[추가창] C004 0xfb2b30 movabs rcx, 0x9502f9000 | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfbb19e', 'src': 'stackmem:0x40:0xc00'}]}
+[추가창] C005 0x127cfac lea r15, [rax + rax*2] ; mov rax, qword ptr [rbx + 0x258] | 주체 mem:rbp:0x240
+[추가창] C006 0xfc123b lea rcx, [rcx + rcx*4] ; cmp rax, rcx | 주체 {'kind': 'caller', 'return_off': '0xc08', 'cases': [{'ret_rva': '0xfbf859', 'src': 'stackmem:0xc00:0x1f0'}, {'ret_rva': '0xfc1fb4', 'src': 'stack:0xbe0'}]}
+[추가창] C006 0xfc14fd lea rcx, [rcx + rcx*4] ; cmp r12, rcx | 주체 mem:rbp:0xaf8
+[추가창] C006 0xfc15f9 lea rcx, [rcx + rcx*4] ; xor al, 1 | 주체 mem:rbp:0xaf8
+[추가창] C007 0x120f570 add rdx, 0xc8 | 주체 {'kind': 'caller', 'return_off': '0x98', 'cases': [{'ret_rva': '0x120c225', 'src': 'stack:0xd8'}, {'ret_rva': '0x11f5d80', 'src': {'kind': 'caller', 'return_off': '0x1d8', 'cases': [{'ret_rva': '0x120c283', 'src': 'stack:0xd8'}, {'ret_rva': '0x11fc640', 'src': 'stack:0xd8'}, {'ret_rva': '0x11fcbac', 'src': 'stack:0xd8'}, {'ret_rva': '0x1202727', 'src': 'stack:0xd8'}]}}]}
+[추가창] C008 0xf8e16a lea rax, [rax + rax*4] ; cmp rcx, rax | 주체 mem:rbp:0x2b90
+[추가창] C010 0x1278e3a lea rcx, [rcx + rcx*8] ; cmp rax, rcx | 주체 mem:rbp:0x270
+[추가창] C011 0xf78613 lea rax, [rax + rax*2] ; cmp qword ptr [rdx + 0x6f0], rax | 주체 stack:0xe0
+[추가창] C013 0x11c48f4 cmp rax, 0x64 ; mov esi, 0x64 | 주체 mem:rbp:0x520
+[추가창] C013 0x11c49a1 cmp rax, 0x64 ; mov esi, 0x64 | 주체 mem:rbp:0x520
+[추가창] C013 0x11c49ba cmp rax, 0x64 ; mov ecx, 0x64 | 주체 mem:rbp:0x520
+[추가창] C013 0x11c4a89 cmp rax, 0x64 ; mov ecx, 0x64 | 주체 mem:rbp:0x520
+[추가창] C013 0x11c4b62 cmp rax, 0x64 ; mov ecx, 0x64 | 주체 mem:rbp:0x520
+[추가창] C013 0x11c4c22 cmp rax, 0x64 ; mov ecx, 0x64 | 주체 mem:rbp:0x520
+[추가창] C014 0x11e605a mov edx, 0x89543fff | 주체 mem:rbp:0x290
+[추가창] C014 0x11e607a mov r8d, 0xbb80 | 주체 mem:rbp:0x290
+[추가창] C014 0x11e6191 mov eax, 0x89544000 | 주체 mem:rbp:0x290
+[추가창] C014 0x11e61ac imul rax, qword ptr [rbp + 0x1d0], 0xbb80 | 주체 mem:rbp:0x290
+[추가창] C014 0x11e61ea imul rax, rsi, 0xbb80 | 주체 mem:rbp:0x290
+[추가창] C015 0x109af91 add rbp, 0x7530 | 주체 stack:0x40
+[추가창] C016 0x10050c2 imul rdx, rax, 0x23 ; cmp rcx, rdx | 주체 mem:rbp:0x190
+[추가창] C016 0x10050dd cmp r8, 0x19 ; setge cl | 주체 mem:rbp:0x190
+[추가창] C016 0x1005159 cmp r8, 0xa ; setge dl | 주체 mem:rbp:0x190
+[추가창] C017 0xfbb09f cmp rax, 0x289 | 주체 mem:rbp:0xc00
+[추가창] C018 0x108d086 cmp sil, 2 ; jb 0x14108d060 | 주체 stack:0x0
+[추가창] C018 0x108d13c cmp r8b, 2 ; jb 0x14108d120 | 주체 stack:0x0
+[추가창] C019 0xf7bc49 shr rdx, 2 ; add rdx, rax | 주체 {'kind': 'caller', 'return_off': '0xb8', 'cases': [{'ret_rva': '0xf7ea68', 'src': 'stack:0x100'}]}
+[추가창] C019 0xf7b4df shr rax, 2 ; add rax, rdx | 주체 {'kind': 'caller', 'return_off': '0x1a8', 'cases': [{'ret_rva': '0xf7eab8', 'src': 'stack:0x1f0'}]}
+[추가창] C020 0x11bb586 lea rax, [rax + r8*2] ; cmp rax, r14 | 주체 mem:rbp:0x448
+[추가창] C020 0x11bb591 lea rax, [r8 + r8*2] ; cmp rax, rsi | 주체 mem:rbp:0x448
+[추가창] C020 0x11bf710 lea rax, [rax + rdx*2] ; cmp rax, rdi | 주체 mem:rbp:0x540
+[추가창] C020 0x11bf722 lea rax, [rdx + rdx*2] ; cmp rax, r8 | 주체 mem:rbp:0x540
+[추가창] C021 0x11bb920 lea r8, [rcx + rcx*2] ; test r8, r8 | 주체 mem:rbp:0x448
+[추가창] C022 0x106109b add eax, 0x82 | 주체 reg:r8
+[추가창] C023 0x105fd6a cmp qword ptr [r11 + 0x60], -0xbb8 | 주체 reg:r15
+[추가창] C023 0x105fd74 cmp dword ptr [r11 + 0x70], -2 ; jl 0x14105fdd9 | 주체 reg:r15
+[추가창] C023 0x105fd9d cmp qword ptr [rsi + 0x60], -0xbb8 | 주체 reg:r15
+[추가창] C023 0x105fda7 cmp dword ptr [rsi + 0x70], -2 ; jl 0x14105fdd9 | 주체 reg:r15
+[추가창] C023 0x105fdc9 cmp qword ptr [rdx + 0x60], -0xbb8 | 주체 reg:r15
+[추가창] C023 0x105fdd3 cmp dword ptr [rdx + 0x70], -2 ; jge 0x14105fde9 | 주체 reg:r15
+[추가창] C025 0x127c135 lea r8, [rsi + rsi*2] ; cmovae rcx, rax | 주체 mem:rbp:0x240
+[추가창] C026 0x127ce3f inc rax ; cmp r15, rax | 주체 mem:rbp:0x240
+[추가창] C027 0x11ea492 movabs rdx, 0xe8d4a5101 | 주체 mem:rbp:24e0
+[추가창] C027 0x108fe0d movabs rdx, 0xe8d4a5100 | 주체 stack:50
+[추가창] C027 0x11ea566 movabs rdx, 0xe8d4a5101 | 주체 mem:rbp:24e0
+[추가창] C027 0x11ea63a movabs rdx, 0xe8d4a5101 | 주체 mem:rbp:24e0
+[추가창] C027 0x11ea70e movabs rdx, 0xe8d4a5101 | 주체 mem:rbp:24e0
+[추가창] C027 0x11ea7e6 movabs rdx, 0xe8d4a5101 | 주체 mem:rbp:24e0
+[추가창] C028 0x11de5ad cmp r13, 3 ; jb 0x1411de684 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11f7fff', 'src': 'stack:0x60'}, {'ret_rva': '0x11f8c2e', 'src': 'stack:0xc8'}, {'ret_rva': '0x11f8f31', 'src': 'stack:0x60'}]}
+[추가창] C028 0x11de5bb cmp rbp, 0x7d0 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11f7fff', 'src': 'stack:0x60'}, {'ret_rva': '0x11f8c2e', 'src': 'stack:0xc8'}, {'ret_rva': '0x11f8f31', 'src': 'stack:0x60'}]}
+[추가창] C028 0x11de5c4 cmp dword ptr [rdx + 0x70], 2 ; jl 0x1411de5e0 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11f7fff', 'src': 'stack:0x60'}, {'ret_rva': '0x11f8c2e', 'src': 'stack:0xc8'}, {'ret_rva': '0x11f8f31', 'src': 'stack:0x60'}]}
+[추가창] C028 0x11de619 cmp r13, 3 ; jb 0x1411de69c | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11f7fff', 'src': 'stack:0x60'}, {'ret_rva': '0x11f8c2e', 'src': 'stack:0xc8'}, {'ret_rva': '0x11f8f31', 'src': 'stack:0x60'}]}
+[추가창] C028 0x11de623 cmp rbp, 0x7d0 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11f7fff', 'src': 'stack:0x60'}, {'ret_rva': '0x11f8c2e', 'src': 'stack:0xc8'}, {'ret_rva': '0x11f8f31', 'src': 'stack:0x60'}]}
+[추가창] C028 0x11de62c cmp dword ptr [r11 + 0x70], 2 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11f7fff', 'src': 'stack:0x60'}, {'ret_rva': '0x11f8c2e', 'src': 'stack:0xc8'}, {'ret_rva': '0x11f8f31', 'src': 'stack:0x60'}]}
+[추가창] C028 0x11de659 cmp r13, 3 ; jb 0x1411de68d | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11f7fff', 'src': 'stack:0x60'}, {'ret_rva': '0x11f8c2e', 'src': 'stack:0xc8'}, {'ret_rva': '0x11f8f31', 'src': 'stack:0x60'}]}
+[추가창] C028 0x11de666 cmp rbp, 0x7d0 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11f7fff', 'src': 'stack:0x60'}, {'ret_rva': '0x11f8c2e', 'src': 'stack:0xc8'}, {'ret_rva': '0x11f8f31', 'src': 'stack:0x60'}]}
+[추가창] C028 0x11de66f cmp dword ptr [r11 + 0xe8], 2 | 주체 {'kind': 'caller', 'return_off': '0x68', 'cases': [{'ret_rva': '0x11f7fff', 'src': 'stack:0x60'}, {'ret_rva': '0x11f8c2e', 'src': 'stack:0xc8'}, {'ret_rva': '0x11f8f31', 'src': 'stack:0x60'}]}
+[추가창] C029 0xf9a808 add rdx, rdx ; lea rbx, [rdx + rdx*4] | 주체 mem:rbp:0xdf0
+[추가창] C030 0x105b2ed cmp r15, 0x15 ; setb al | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0x104657a', 'src': 'reg:r14'}]}
+[추가창] C030 0x105b2f8 cmp r15, 0x1f ; setb al | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0x104657a', 'src': 'reg:r14'}]}
+[추가창] C031 0x126c1b1 lea rbx, [rcx + rcx*2] ; jmp 0x14126c1b9 | 주체 mem:rsi:0x18
+[추가창] C032 0x1229ea8 cmp r8, 3 ; setae r11b | 주체 {'kind': 'caller', 'return_off': '0x178', 'cases': [{'ret_rva': '0x120999b', 'src': 'stack:0x138'}]}
+[추가창] C033 0x1227bb6 lea rax, [rax + rax*2] ; cmp rcx, rax | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0xfaef23', 'src': 'stack:0x48'}, {'ret_rva': '0xfaef53', 'src': 'stack:0x48'}, {'ret_rva': '0x10a75ef', 'src': {'kind': 'caller', 'return_off': '0xc8', 'cases': [{'ret_rva': '0xf8e9d7', 'src': 'stackmem:0x40:0x2b90'}, {'ret_rva': '0xf9d075', 'src': 'stackmem:0x40:0x2158'}]}}, {'ret_rva': '0x1103de4', 'src': 'stack:0x48'}, {'ret_rva': '0x11cee88', 'src': 'stack:0x68'}]}
+[추가창] C034 0x102862e add rax, 8 ; sub rax, qword ptr [rbp + 0xf0] | 주체 mem:rbp:0x440
+[추가창] C035 0x11080da add rax, rax ; cmp rax, qword ptr [rdi + 0x6f0] | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0x1107603', 'src': 'stack:0x370'}, {'ret_rva': '0x11076f9', 'src': 'stack:0x370'}]}
+[추가창] C037 0x1241c43 lea r13, [rax + rax*2] ; jmp 0x141241c4c | 주체 reg:rsi
+[추가창] C037 0x1241c3d lea r13, [rax + rax] ; jmp 0x141241c4c | 주체 reg:rsi
+[추가창] C038 0xf69aeb lea rcx, [rax + rax*4] ; mov rax, rcx | 주체 mem:rbp:0x9e0
+[추가창] C039 0xf6b860 movabs rcx, 0x20c49ba5e353f7cf ; mul rcx ; shr rdx, 9 | 주체 mem2:rbp:0xb40:0x378
+[추가창] C039 0xf6b871 cmp rdx, 0x19 ; mov eax, 0x19 | 주체 mem2:rbp:0xb40:0x378
+[추가창] C039 0xf6b8e4 cmp r12, 0x3c ; mov esi, 0x3c | 주체 mem2:rbp:0xb40:0x378
+[추가창] C040 0xf7142b add rdx, 0xc350 | 주체 mem:rbp:0x1f0
+[추가창] C041 0xf7029f lea rax, [r10 + 3] ; test r10, r10 ; cmovns rax, r10 ; sar rax, 2 | 주체 mem:rbp:0x378
+[추가창] C042 0x11723b3 add rcx, 0x3c ; cmp rax, rcx | 주체 {'kind': 'caller', 'return_off': '0x198', 'cases': [{'ret_rva': '0xf52e57', 'src': 'stackmem:0x190:0xf40'}, {'ret_rva': '0xf57008', 'src': 'stackmem:0x190:0xf40'}, {'ret_rva': '0xf5b751', 'src': 'stackmem:0x190:0xc80'}, {'ret_rva': '0xf5be87', 'src': 'stackmem:0x190:0xc80'}, {'ret_rva': '0x100f4aa', 'src': 'stack:0x190'}, {'ret_rva': '0x100fecb', 'src': 'stackmem:0x190:0x510'}, {'ret_rva': '0x10b324d', 'src': 'stackmem:0x190:0xb90'}]}
+[추가창] C042 0x11727ab add rcx, 0x3c ; cmp rax, rcx | 주체 {'kind': 'caller', 'return_off': '0x198', 'cases': [{'ret_rva': '0xf52e57', 'src': 'stackmem:0x190:0xf40'}, {'ret_rva': '0xf57008', 'src': 'stackmem:0x190:0xf40'}, {'ret_rva': '0xf5b751', 'src': 'stackmem:0x190:0xc80'}, {'ret_rva': '0xf5be87', 'src': 'stackmem:0x190:0xc80'}, {'ret_rva': '0x100f4aa', 'src': 'stack:0x190'}, {'ret_rva': '0x100fecb', 'src': 'stackmem:0x190:0x510'}, {'ret_rva': '0x10b324d', 'src': 'stackmem:0x190:0xb90'}]}
+[추가창] C042 0x1183bd0 add rcx, 0x3c ; cmp rax, rcx | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0xf4c057', 'src': 'stackmem:0x180:0x520'}, {'ret_rva': '0x1004406', 'src': 'stackmem:0x180:0xb10'}, {'ret_rva': '0x100c6d3', 'src': 'stackmem:0x180:0x730'}, {'ret_rva': '0x1011134', 'src': 'stackmem:0x180:0x720'}]}
+[추가창] C042 0x1183edd add rcx, 0x3c ; cmp rax, rcx | 주체 {'kind': 'caller', 'return_off': '0x188', 'cases': [{'ret_rva': '0xf4c057', 'src': 'stackmem:0x180:0x520'}, {'ret_rva': '0x1004406', 'src': 'stackmem:0x180:0xb10'}, {'ret_rva': '0x100c6d3', 'src': 'stackmem:0x180:0x730'}, {'ret_rva': '0x1011134', 'src': 'stackmem:0x180:0x720'}]}
+[추가창] C042 0x11736d0 add rcx, 0x3c ; cmp rax, rcx | 주체 {'kind': 'caller', 'return_off': '0x198', 'cases': [{'ret_rva': '0x100b55a', 'src': 'stackmem:0x190:0x730'}]}
+[추가창] C042 0x1173b0f add rcx, 0x3c ; cmp rax, rcx | 주체 {'kind': 'caller', 'return_off': '0x198', 'cases': [{'ret_rva': '0x100b55a', 'src': 'stackmem:0x190:0x730'}]}
+[추가창] C044 0x109299d cmp rax, 0x27 ; jbe 0x141092880 | 주체 stack:0x60
+[추가창] C044 0x10929ad cmp rax, 0x27 ; jbe 0x141092880 | 주체 stack:0x60
+[추가창] C045 0x127f0ac add rax, qword ptr [rbp + 8] ; mov rcx, 0xffffffffffffffff | 주체 mem:rbp:e0
+[추가창] C045 0x127f5e5 add rax, qword ptr [rbp + 8] ; mov rcx, 0xffffffffffffffff | 주체 mem:rbp:e0
+[추가창] C045 0x127f8ef shr rcx, 1 ; add rcx, rax | 주체 mem:rbp:e0
+[추가창] C048 0x11ac82a cmp r15, 0xa ; setge al | 주체 mem:rbp:0x470
+[추가창] C048 0x11ac9d9 cmp r15, 0x18 ; ja 0x1411aca40 | 주체 mem:rbp:0x470
+[추가창] C048 0x11aca06 shl rdx, 2 ; lea rdx, [rdx + rdx*4] | 주체 mem:rbp:0x470
+[추가창] C049 0x11b85bc movabs rdx, 0x5555555555555556 ; mov rax, r12 ; imul rdx ; mov rax, rdx ; shr rax, 0x3f ; add rax, rdx | 주체 mem:rbp:0x178
+[추가창] C050 0x11ae4cc sub r14, 0x1f40 | 주체 mem:rbp:0x470
+[추가창] C050 0x11b0757 add rax, 0x7530 | 주체 mem:rbp:0x470
+[추가창] C050 0x11afc14 sub rax, 0x1f40 | 주체 mem:rbp:0x470
+[추가창] C050 0x11afc2c lea rax, [r14 + rdx + 0x7530] | 주체 mem:rbp:0x470
+[추가창] C050 0x11afc34 lea rcx, [r14 + rdx + 0x11170] | 주체 mem:rbp:0x470
+[추가창] C050 0x11afcd3 mov qword ptr [rbp + 0x20], 0x5dc0 | 주체 mem:rbp:0x470
+[추가창] C050 0x11afcf1 mov qword ptr [rbp + 0x38], 0xbb80 | 주체 mem:rbp:0x470
+[추가창] C051 0x1128ff8 lea rdx, [rcx + rcx] ; shl rcx, 5 ; sub rcx, rdx | 주체 mem:rbp:0x198
+[추가창] C051 0x11293b8 lea rcx, [rax + rax] ; shl rax, 5 ; sub rax, rcx | 주체 mem:rbp:0x198
+[추가창] C051 0x112958e lea rcx, [rax + rax] ; shl rax, 5 ; sub rax, rcx | 주체 mem:rbp:0x198
+[추가창] C052 0x11b9065 shr r14, 1 ; xor edi, edi ; sub rax, r14 | 주체 mem:rbp:0x178
+[추가창] C053 0x11eba9f sub rsi, rdi ; add rsi, -6 | 주체 mem:rbp:0x220
+[추가창] C053 0x11e8a4e lea r15, [r14 - 6] ; test al, al | 주체 mem:rbp:0xd0
+[추가창] C054 0xf80d7b lea rcx, [rdx + rdx] ; shl rdx, 5 ; sub rdx, rcx | 주체 mem:rbp:0xf0
+[추가창] C054 0x10350bd lea rcx, [r8 + r8] ; shl r8, 5 ; sub r8, rcx | 주체 mem:rbp:0x540
+[추가창] C054 0x11dc683 lea rcx, [r14 + r14] ; shl r14, 5 ; sub r14, rcx | 주체 mem:rbp:0x1b0
+[추가창] C055 0x129edd3 inc rax ; cmp rbx, rax | 주체 {'kind': 'caller', 'return_off': '0x2e8', 'cases': [{'ret_rva': '0x1036767', 'src': 'reg:r15'}]}
+[추가창] C056 0x1223bf1 cmp r8, 0x3d ; setge cl | 주체 {'kind': 'caller', 'return_off': '0x138', 'cases': [{'ret_rva': '0xf95e9c', 'src': 'stackmem:0x130:0xdf0'}]}
+[추가창] C057 0x1202ce9 cmp rax, 0x19 ; jb 0x141202f65 | 주체 mem:rbp:0x678
+[추가창] C057 0x1202f5b cmp rax, 0x19 ; jae 0x14120300d | 주체 mem:rbp:0x678
+[추가창] C057 0x12031f7 cmp rbx, 2 ; jb 0x14120329a | 주체 mem:rbp:0x678
+[추가창] C058 0x1255114 lea rcx, [rcx + rcx*4] ; cmp rax, rcx | 주체 reg:r15
+[추가창] C058 0xfc2205 lea rcx, [rcx + rcx*4] ; lea rax, [rax + rcx*2] | 주체 stack:0x50
+[추가창] C060 0x121ba1a add rcx, rax ; cmp rcx, r10 | 주체 mem:rbp:0x288
+[추가창] C060 0x121ba3e lea rax, [rcx + rax*4] ; cmp rax, r10 | 주체 mem:rbp:0x288
+[추가창] C060 0x121ba52 cmp qword ptr [rcx + r9*8 + 0xd28], 0x3c | 주체 mem:rbp:0x288
+[추가창] C060 0x121ba74 cmp rcx, 0x6ba9300 | 주체 mem:rbp:0x288
+[추가창] C061 0xfbece0 cmp r11, qword ptr [r9 + 0x12f8] | 주체 {'kind': 'caller', 'return_off': '0x568', 'cases': [{'ret_rva': '0xf98553', 'src': 'mem:rbp:0xdf0'}, {'ret_rva': '0xf9a745', 'src': 'mem:rbp:0xdf0'}]}
+[추가창] D001 0x127dcf5 movabs r11, 0x490404401 | 주체 {'kind': 'caller', 'return_off': '0x148', 'cases': [{'ret_rva': '0x10ec30d', 'src': 'stackmem:140:-8'}]}
+[추가창] D001 0x127dd43 movabs rax, 0x2540be401 | 주체 {'kind': 'caller', 'return_off': '0x148', 'cases': [{'ret_rva': '0x10ec30d', 'src': 'stackmem:140:-8'}]}
+[추가창] D001 0x127dca3 cmp dword ptr [r14 + 0x70], 1 | 주체 {'kind': 'caller', 'return_off': '0x148', 'cases': [{'ret_rva': '0x10ec30d', 'src': 'stackmem:140:-8'}]}
+[추가창] D001 0x127dd52 cmp qword ptr [r14 + 0x60], 0xbb8 | 주체 {'kind': 'caller', 'return_off': '0x148', 'cases': [{'ret_rva': '0x10ec30d', 'src': 'stackmem:140:-8'}]}
+[추가창] D002 0x11ed4e8 movabs rcx, 0x78b30c401 | 주체 mem:rbp:0x1b0
+[추가창] D002 0x11edbdf sub r8, 0x2bf20 | 주체 mem:rbp:0x1b0
+[추가창] D004 0xfcea42 cmp rax, 0x33 ; mov rdx, qword ptr [rsp + 0x38] | 주체 {'kind': 'caller', 'return_off': '0x88', 'cases': [{'ret_rva': '0xf992b1', 'src': 'stackmem:0x50:0xdf0'}, {'ret_rva': '0xf9a970', 'src': 'stackmem:0x50:0xdf0'}]}
+[추가창] N001 0x10c8cc0 cmp rax, 0xd3 | 주체 {'kind': 'caller', 'return_off': '0xe8', 'cases': [{'ret_rva': '0xf6048d', 'src': 'stack:0xb8'}]}
+[추가창] N001 0x10c8d20 cmp rax, 0xd3 | 주체 {'kind': 'caller', 'return_off': '0xe8', 'cases': [{'ret_rva': '0xf6048d', 'src': 'stack:0xb8'}]}
+[추가창] N002 0x10c8d78 movabs rbp, 0x9502f9001 | 주체 {'kind': 'caller', 'return_off': '0xe8', 'cases': [{'ret_rva': '0xf6048d', 'src': 'stack:0xb8'}]}
+[추가창] N003 0x10c8e43 add r15, 0x78 ; mov rcx, rsi | 주체 {'kind': 'caller', 'return_off': '0xe8', 'cases': [{'ret_rva': '0xf6048d', 'src': 'stack:0xb8'}]}
+[추가창] N004 0x109c204 cmp r15, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xf914b8', 'src': 'mem:rbp:0x2b90'}, {'ret_rva': '0xface87', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfae87a', 'src': 'mem:rbp:0x1500'}]}
+[추가창] N004 0x109c2b9 cmp r15, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xf914b8', 'src': 'mem:rbp:0x2b90'}, {'ret_rva': '0xface87', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfae87a', 'src': 'mem:rbp:0x1500'}]}
+[추가창] N004 0x109c36e cmp r15, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xf914b8', 'src': 'mem:rbp:0x2b90'}, {'ret_rva': '0xface87', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfae87a', 'src': 'mem:rbp:0x1500'}]}
+[추가창] N004 0x109c423 cmp r15, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xf914b8', 'src': 'mem:rbp:0x2b90'}, {'ret_rva': '0xface87', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfae87a', 'src': 'mem:rbp:0x1500'}]}
+[추가창] N004 0x109c4cc cmp r11, 0x53d1ac1 | 주체 {'kind': 'caller', 'return_off': '0x58', 'cases': [{'ret_rva': '0xf914b8', 'src': 'mem:rbp:0x2b90'}, {'ret_rva': '0xface87', 'src': 'mem:rbp:0x1500'}, {'ret_rva': '0xfae87a', 'src': 'mem:rbp:0x1500'}]}
+[추가창] N005 0x11bc098 mov rax, 0xfffffffffffffff6 | 주체 mem:rbp:0x448
+[추가창] N005 0x11c23f4 mov rdx, 0xfffffffffffffff6 | 주체 mem:rbp:0x540
+[추가창] N006 0x1299ed5 add rax, qword ptr [rcx + 0x12f8] | 주체 {'kind': 'caller', 'return_off': '0x78', 'cases': [{'ret_rva': '0x1281c2d', 'src': 'stack:0x2560'}]}
+[미지원] extra_n007 (enemy_base_allies_radius): 0.8.0 에서 게임이 이 판단(적 본진 근처 아군 600 반경 집계)을 없앴습니다
+[추가창] N008 0x11e983a movabs rcx, 0x2540be401 | 주체 mem:rbp:24e0
+[추가창] N008 0x11ea1e2 movabs rax, 0x2540be400 | 주체 mem:rbp:24e0
+[추가창] N009 0x11ec296 lea rcx, [rsi + 0xa] ; cmp r9, rax | 주체 mem:rbp:0x220
+[추가창] N010 0x11ecbfb cmp byte ptr [r14 + 0xf8], 1 ; jne 0x1411ecc97 | 주체 mem:rbp:0x220
+[추가창] N010 0x11ecc74 mov qword ptr [rax + rcx*8 + 0x18], 0xffffffffffffffe2 | 주체 mem:rbp:0x220
+[추가창] N010 0x11ecc89 mov rcx, qword ptr [rbp + 0x228] ; mov r8, qword ptr [rbp + 0x178] | 주체 mem:rbp:0x220
 [미지원] extra_n011 (lane_opportunity_enemy_limit): 0.7.0 판단 소멸(근접 적 >1 거절 → 교전 예측 위임) · 추적기 후보 0x103d093 = 팀 인덱스 범위검사(주입 시 ud2 위험)
-[추가창] N012 0x1189743 sub rax, 0xa ; cmovae r13, rax | 주체 reg:rdi
-[추가창] E001 0x111f687 movabs r9, 0xe8d51f221 | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0xfd9634', 'src': 'mem:rbp:0xbe0'}, {'ret_rva': '0xf4247c', 'src': 'mem:rbp:0x290'}, {'ret_rva': '0x10b2c7c', 'src': 'stack:0xd0'}]}
-[추가창] E001 0x111f6b1 movabs r11, 0xe8d51f220 | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0xfd9634', 'src': 'mem:rbp:0xbe0'}, {'ret_rva': '0xf4247c', 'src': 'mem:rbp:0x290'}, {'ret_rva': '0x10b2c7c', 'src': 'stack:0xd0'}]}
-[추가창] E002 0x116360f mov ecx, 0xc3 | 주체 {'kind': 'caller', 'return_off': '0x88', 'cases': [{'ret_rva': '0x11251d3', 'src': 'stack:0x68'}, {'ret_rva': '0x1134e16', 'src': 'stack:0x60'}, {'ret_rva': '0x1099e4f', 'src': 'stack:0x68'}, {'ret_rva': '0x1124d55', 'src': 'stack:0x68'}]}
-[추가창] E002 0x1163645 add ecx, 0x64 ; movzx ecx, cx | 주체 {'kind': 'caller', 'return_off': '0x88', 'cases': [{'ret_rva': '0x11251d3', 'src': 'stack:0x68'}, {'ret_rva': '0x1134e16', 'src': 'stack:0x60'}, {'ret_rva': '0x1099e4f', 'src': 'stack:0x68'}, {'ret_rva': '0x1124d55', 'src': 'stack:0x68'}]}
-[추가창] E003 0xfdc854 movabs r13, 0xc5115f100 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdcfa6 movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdd080 movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdd15a movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdd234 movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdd30a movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdcc04 movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdcca4 movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdcd44 movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdcde4 movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xbe0
-[추가창] E003 0xfdce8c movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xbe0
-[추가창] E004 0xfde1f0 movabs rcx, 0xe8d4a5100 | 주체 mem:rbp:0xbe0
-[추가창] E004 0xfde1fa movabs rax, 0x53d1ac100 | 주체 mem:rbp:0xbe0
-[추가창] E005 0x11ec4ab movabs rcx, 0x1e2cef021 | 주체 mem:rbp:0x740
-[추가창] E005 0xf87ea1 movabs rax, 0x1e2cef021 | 주체 mem:rbp:0xf0
-[추가창] E005 0xf8a33a movabs rdx, 0x1e2cef020 | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0xfb6eda', 'src': 'stackmem:0x28:0x32f0'}, {'ret_rva': '0x118bef0', 'src': 'stackmem:0x28:0x32f0'}, {'ret_rva': '0xfd0f28', 'src': 'stack:0x40'}, {'ret_rva': '0xfcd5f5', 'src': 'stackmem:0x28:0x1500'}, {'ret_rva': '0xfcdc26', 'src': 'stackmem:0x28:0x1500'}]}
-[추가창] E006 0x11fb7cf cmp byte ptr [rcx + 0x250], 1 | 주체 reg:rdi
-[추가창] E006 0x11fd444 cmp byte ptr [r8 + 0x250], 1 | 주체 reg:r9
-[추가창] E006 0x12029b9 cmp dword ptr [rax + 0xc8], 0xf | 주체 reg:rdi
+[추가창] N012 0x1101613 sub rax, 0xa ; cmovae r13, rax | 주체 reg:rdi
+[추가창] E001 0x1210237 movabs r9, 0xe8d51f221 | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0xfb82cb', 'src': 'mem:rbp:0xc00'}, {'ret_rva': '0x10bfe62', 'src': 'mem:rbp:0x270'}, {'ret_rva': '0x10a89bc', 'src': 'stack:0xd0'}]}
+[추가창] E001 0x1210261 movabs r11, 0xe8d51f220 | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0xfb82cb', 'src': 'mem:rbp:0xc00'}, {'ret_rva': '0x10bfe62', 'src': 'mem:rbp:0x270'}, {'ret_rva': '0x10a89bc', 'src': 'stack:0xd0'}]}
+[추가창] E002 0x11955ff mov ecx, 0xc3 | 주체 {'kind': 'caller', 'return_off': '0x88', 'cases': [{'ret_rva': '0x106615c', 'src': 'stack:0x68'}, {'ret_rva': '0x12061ce', 'src': 'stack:0x68'}]}
+[추가창] E002 0x1195635 add ecx, 0x64 ; movzx ecx, cx | 주체 {'kind': 'caller', 'return_off': '0x88', 'cases': [{'ret_rva': '0x106615c', 'src': 'stack:0x68'}, {'ret_rva': '0x12061ce', 'src': 'stack:0x68'}]}
+[추가창] E003 0xfbb65a movabs rax, 0xc5115f100 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbbace movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbbba8 movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbbc82 movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbbd5c movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbbe36 movabs rdx, 0xe8d4a5100 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbb733 movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbb7cd movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbb867 movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbb901 movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xc00
+[추가창] E003 0xfbb9a3 movabs rax, 0xe8d4a5101 | 주체 mem:rbp:0xc00
+[추가창] E004 0xfbb1d8 mov eax, 0x3d090 | 주체 mem:rbp:0xc00
+[추가창] E004 0xfbb1dd mov ecx, 0x249f0 | 주체 mem:rbp:0xc00
+[추가창] E005 0x10377e2 movabs rcx, 0x1e2cef021 | 주체 mem:rbp:0x540
+[추가창] E005 0x1224b61 movabs rax, 0x1e2cef021 | 주체 mem:rbp:0xf8
+[추가창] E005 0x1226f1a movabs rdx, 0x1e2cef020 | 주체 {'kind': 'caller', 'return_off': '0x48', 'cases': [{'ret_rva': '0xf9151a', 'src': 'stackmem:0x28:0x2b90'}, {'ret_rva': '0x109c980', 'src': 'stackmem:0x28:0x2b90'}, {'ret_rva': '0xfaf058', 'src': 'stack:0x40'}, {'ret_rva': '0xfab905', 'src': 'stackmem:0x28:0x1500'}, {'ret_rva': '0xfabf2a', 'src': 'stackmem:0x28:0x1500'}]}
+[추가창] E006 0x12494ae cmp dword ptr [r12 + 0xc8], 0xf | 주체 mem:rbp:0x108
+[추가창] E006 0x124a494 cmp byte ptr [r8 + 0x250], 1 | 주체 reg:r9
+[추가창] E006 0x124f463 cmp dword ptr [rax + 0xc8], 0xf | 주체 reg:rdi

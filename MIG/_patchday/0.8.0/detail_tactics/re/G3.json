@@ -1,0 +1,564 @@
+{
+ "group": "G3",
+ "from": "0.8.0b",
+ "to": "0.8.0",
+ "tactics": {
+  "minion_damage_ratio": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "미니언 피해 민감도 판단(피해율 49/29/17/10 단계)은 그대로다. 함수 0xffbe90 바이트 동일(창 4개 SAME).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 4개 바이트 동일. 단 주체 Src 만 추적기 제안(0x258)이 틀려 [rbp+0x178] 로 고친다.",
+    "user_text": ""
+   },
+   "windows": {
+    "minion_damage_ratio_49@0x12cd12c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x178"
+     }
+    },
+    "minion_damage_ratio_49@0x12cd138": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x178"
+     }
+    },
+    "minion_damage_ratio_49@0x12cd144": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x178"
+     }
+    },
+    "minion_damage_ratio_49@0x12cd150": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x178"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "support_minion_block": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "서폿 라인 미니언 처리 금지 판단(포지션==4) 그대로. 함수 0xf80480 변화는 분기→표 조회 코드젠뿐.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 cmp rdx,4 동일 · src reg:rdi(=Player) 추적기 제안 맞음.",
+    "user_text": ""
+   },
+   "windows": {
+    "support_minion_block_role_4@0x12cfb92": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "bot_duo_partner": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "원딜·서폿 짝 확인 그대로(창 바이트 동일).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 SAME · flow 로 r15=A2(Player) 확인 · 호출처 2곳(fc2158·124daef).",
+    "user_text": ""
+   },
+   "windows": {
+    "bot_duo_partner_required@0x125d277": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "tower_chase_own_hp": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "타워 아래 추격 체력 판단 그대로. 호출처가 5→4 로 줄었으나(대형 계획 death_battle 직접 호출 사라짐) lite_battle 0x1277620 경유로 같은 장면에서 불린다(추정).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 3개 바이트 동일 · src stack:0x38(A2) 추적기 제안 맞음.",
+    "user_text": ""
+   },
+   "windows": {
+    "tower_chase_own_hp_35@0x1227d4b": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "tower_chase_own_hp_35@0x1227d5e": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "tower_chase_own_hp_35@0x1227d6f": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0x12791d9: big_plan lite_battle 0x1277620 → 0x1056fb0 (구 0x1146060 death_battle 직접 호출 0x1149322 대체 · lite_battle 은 0x11b62a0·0x10a7660·0xfa9f90 가 부름)"
+   ],
+   "new_candidates": []
+  },
+  "base_defense_hold_retreat_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "기지 방어 버팀 판단(피해율 49·넥서스 HP 50·후퇴 HP 45) 그대로. 창 뒤 대상 고르기 블록이 새 헬퍼 0x1104cf0 으로 빠졌을 뿐(추정 — 의미 변화 못 봄).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 동일 · src mem:rbp:0x2b0(A5) 맞음 · team_chk 만 추적기 제안 mem:rbp:0x200(=포지션 칸)이 틀려 reg:r12(=[A5+0x940]) 로 고친다.",
+    "user_text": ""
+   },
+   "windows": {
+    "base_defense_hold_retreat_hp_45@0x11f0fdd": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "team_chk": "reg:r12"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "base_defense_hold_nexus_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "기지 방어 버팀 판단(피해율 49·넥서스 HP 50·후퇴 HP 45) 그대로. 창 뒤 대상 고르기 블록이 새 헬퍼 0x1104cf0 으로 빠졌을 뿐(추정 — 의미 변화 못 봄).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 동일 · src mem:rbp:0x2b0(A5) 맞음 · team_chk 만 추적기 제안 mem:rbp:0x200(=포지션 칸)이 틀려 reg:r12(=[A5+0x940]) 로 고친다.",
+    "user_text": ""
+   },
+   "windows": {
+    "base_defense_hold_nexus_hp_50@0x11f0fa2": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "team_chk": "reg:r12"
+     }
+    },
+    "base_defense_hold_nexus_hp_50@0x11f0fc7": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "team_chk": "reg:r12"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "base_defense_hold_dmg_ratio": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "기지 방어 버팀 판단(피해율 49·넥서스 HP 50·후퇴 HP 45) 그대로. 창 뒤 대상 고르기 블록이 새 헬퍼 0x1104cf0 으로 빠졌을 뿐(추정 — 의미 변화 못 봄).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 동일 · src mem:rbp:0x2b0(A5) 맞음 · team_chk 만 추적기 제안 mem:rbp:0x200(=포지션 칸)이 틀려 reg:r12(=[A5+0x940]) 로 고친다.",
+    "user_text": ""
+   },
+   "windows": {
+    "base_defense_hold_dmg_ratio_49@0x11f0f16": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "team_chk": "reg:r12"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "line_defense_approval_profile": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "라인 공격 위험 허용 판단 그대로(창 3개 바이트 동일).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "src mem:rbp:0x190(A4) 추적기 제안 맞음.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c016@0x11bf948": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c016@0x11bf963": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c016@0x11bf9df": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "ambush_engage_radius": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "매복 교전 반경 판단 그대로. 게임이 적 5명 확인 루프를 5벌로 펼쳐서 창이 5곳이 됐다 — 5곳 모두 잡아야 전과 같은 효과.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "주 창 0x11ea492 EQUIV + 펼친 사본 4곳 add_windows · 헬퍼 창은 0x1104030→0x108fcc0 로 옮겨감(MOVED).",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c027@0x12e3b6e": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c027@0x110416c": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x108fe0d",
+      "win_hex": "48 ba 00 51 4a 8d 0e 00 00 00",
+      "first_len": 10,
+      "first_asm": "movabs rdx, 0xe8d4a5100",
+      "src": "stack:50",
+      "team_chk": null,
+      "tf": {
+       "calc": "extra_ops::radius_squared"
+      },
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b",
+      "function": [
+       "0x108fcc0",
+       "0x108feaa"
+      ]
+     }
+    }
+   },
+   "add_windows": [
+    {
+     "from": "extra_c027@0x12e3b6e",
+     "fix": {
+      "rva": "0x11ea566",
+      "win_hex": "48 ba 01 51 4a 8d 0e 00 00 00",
+      "first_len": 10,
+      "first_asm": "movabs rdx, 0xe8d4a5101",
+      "src": "mem:rbp:24e0",
+      "team_chk": null,
+      "tf": {
+       "kind": "Sq1"
+      },
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b"
+     },
+     "why": "구 적 슬롯 루프(창 1개)가 신 0x11e9490 에서 5사본으로 펼쳐짐 — 0x11ea492/566/63a/70e/7e6 모두 movabs rdx,0xe8d4a5101; cmp r8,rdx; jae · src [rbp+0x24e0]=A5 flow 확인 · jchk 통과"
+    },
+    {
+     "from": "extra_c027@0x12e3b6e",
+     "fix": {
+      "rva": "0x11ea63a",
+      "win_hex": "48 ba 01 51 4a 8d 0e 00 00 00",
+      "first_len": 10,
+      "first_asm": "movabs rdx, 0xe8d4a5101",
+      "src": "mem:rbp:24e0",
+      "team_chk": null,
+      "tf": {
+       "kind": "Sq1"
+      },
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b"
+     },
+     "why": "구 적 슬롯 루프(창 1개)가 신 0x11e9490 에서 5사본으로 펼쳐짐 — 0x11ea492/566/63a/70e/7e6 모두 movabs rdx,0xe8d4a5101; cmp r8,rdx; jae · src [rbp+0x24e0]=A5 flow 확인 · jchk 통과"
+    },
+    {
+     "from": "extra_c027@0x12e3b6e",
+     "fix": {
+      "rva": "0x11ea70e",
+      "win_hex": "48 ba 01 51 4a 8d 0e 00 00 00",
+      "first_len": 10,
+      "first_asm": "movabs rdx, 0xe8d4a5101",
+      "src": "mem:rbp:24e0",
+      "team_chk": null,
+      "tf": {
+       "kind": "Sq1"
+      },
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b"
+     },
+     "why": "구 적 슬롯 루프(창 1개)가 신 0x11e9490 에서 5사본으로 펼쳐짐 — 0x11ea492/566/63a/70e/7e6 모두 movabs rdx,0xe8d4a5101; cmp r8,rdx; jae · src [rbp+0x24e0]=A5 flow 확인 · jchk 통과"
+    },
+    {
+     "from": "extra_c027@0x12e3b6e",
+     "fix": {
+      "rva": "0x11ea7e6",
+      "win_hex": "48 ba 01 51 4a 8d 0e 00 00 00",
+      "first_len": 10,
+      "first_asm": "movabs rdx, 0xe8d4a5101",
+      "src": "mem:rbp:24e0",
+      "team_chk": null,
+      "tf": {
+       "kind": "Sq1"
+      },
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b"
+     },
+     "why": "구 적 슬롯 루프(창 1개)가 신 0x11e9490 에서 5사본으로 펼쳐짐 — 0x11ea492/566/63a/70e/7e6 모두 movabs rdx,0xe8d4a5101; cmp r8,rdx; jae · src [rbp+0x24e0]=A5 flow 확인 · jchk 통과"
+    }
+   ],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0x11ea851: hide 0x11e9490 → 헬퍼 0x108fcc0 (구 0x1104030 대응 · 호출처 1곳)"
+   ],
+   "new_candidates": []
+  },
+  "defense_leave_hp": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "방어 이탈 체력 판단 그대로(창 바이트 동일).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "Caller return_off 0x48 · ret 0x104657a · r14=A1 Player 추적기 제안 맞음. 두 번째 호출처 0x1273ada(goal_data)는 구와 같이 범위 밖.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c030@0x1015ead": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c030@0x1015eb8": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "lane_attack_move_allowance": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "0.8.0b 대비 변화 없음. 사거리 헬퍼(구 0x11be440)가 line_defense 안으로 인라인돼 창 B 의 레지스터만 rdi→r8 로 바뀌었다. 0.8.0b 의 제약(라인 대기 중 +8000 보정 0xf78c3b)은 그대로 남아 있다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 A EQUIV · 창 B dynamic_hex·콜백 레지스터 수정 · 창 C 신 owner 0x11dc0f0 안 0x11dc683 으로 재지정(추적기 owner 오짝 0x11dbc40).",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c054@0x12d0457": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c054@0x11e9ddb": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "4b 8d 0c 00 41 53 4c 8b 5c 24 f8 4d 89 d8 41 5b 49 29 c8"
+     }
+    },
+    "extra_c054@0x10d5433": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x11dc683",
+      "win_hex": "4b 8d 0c 36 49 c1 e6 05 49 29 ce",
+      "first_len": 11,
+      "src": "mem:rbp:0x1b0",
+      "team_chk": null,
+      "tf": {
+       "calc": "extra_lane::lane_range_c"
+      },
+      "dynamic_hex": "4b 8d 0c 36 41 53 4c 8b 5c 24 f8 4d 89 de 41 5b 49 29 ce"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "lane_range_b",
+     "file": "extra_lane.rs",
+     "old": "f.reg(7)",
+     "new": "f.reg(8)",
+     "why": "신 창 0x10350bd 의 R(속도×사거리 항)이 r8: 1034c97 mov r10,[r13+0x6c0] → 1034d0a 로 [rbp+0x2f8] 에서 r8 적재, 모든 경로가 1034d0a 경유(CFG 검사)"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "lane_defense_support_margin": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "서폿 라인 방어 여유 판단 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "헬퍼 0x129e970 창 0x129edd3 · return_off 0x2e8 · ret 0x1036767(r9=A5) 추적기 제안 맞음. 호출처 4→3(serpen_poke 쪽 사라짐, 범위 밖).",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c055@0x10d2c03": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "lane_wait_front_minion_distance": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "라인 대기 선두 미니언 거리 판단 그대로. 앞쪽 '넥서스-타워-미니언 거리 비교' 블록이 새 헬퍼 0x11dbad0(line_wait.rs:159~160)으로 빠졌는데 계산이 구와 같다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 2개 바이트 동일 · src mem:rbp:0x1b0(A5) 맞음.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_d002@0x10fc446": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_d002@0x10fcb88": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "ambush_wait_accept_radius": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "매복 대기 수락 반경 판단 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 0x11e983a·0x11ea1e2 동일 · src mem:rbp:24e0(A5).",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n008@0x12e327e": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_n008@0x12e3784": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "lane_pressure_wait_radius": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "라인 압박 대기 반경(3곳) 판단 그대로. 처리기(handler)가 둘로 쪼개져 세 번째 창의 호출자 프레임 칸만 바뀌었다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 3개 바이트 동일 · 창1·2 추적기 제안 맞음 · 창3 Caller 갈래의 핸들러 Player 칸 0x32f0→0x2b90 (추적기가 2갈래를 틀림).",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_e005@0x11ec4ab": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e005@0xf87ea1": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e005@0xf8a33a": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x1226f1a",
+      "win_hex": "48 ba 20 f0 ce e2 01 00 00 00",
+      "first_len": 10,
+      "first_asm": "movabs rdx, 0x1e2cef020",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x48",
+       "cases": [
+        {
+         "ret_rva": "0xf9151a",
+         "src": "stackmem:0x28:0x2b90"
+        },
+        {
+         "ret_rva": "0x109c980",
+         "src": "stackmem:0x28:0x2b90"
+        },
+        {
+         "ret_rva": "0xfaf058",
+         "src": "stack:0x40"
+        },
+        {
+         "ret_rva": "0xfab905",
+         "src": "stackmem:0x28:0x1500"
+        },
+        {
+         "ret_rva": "0xfabf2a",
+         "src": "stackmem:0x28:0x1500"
+        }
+       ]
+      },
+      "team_chk": "reg:r14",
+      "dynamic_hex": "48 8b 54 24 f0",
+      "tf": {
+       "calc": "extra_lane::lane_press_reach_le"
+      },
+      "function": [
+       "0x1226e30",
+       "0x1226f67"
+      ]
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0xf9151a: handler 0xf8c430 → 0x1226e30 (구 0xfb6eda · 구 핸들러 0xfacb00 이 0xf8c430/0xf95180 으로 쪼개짐)",
+    "ret 0x1224b61 의 owner 0x1223fc0 호출자 = 0xf95180(relays/lane_ops) ret 0xf95ef4 (구 0xfacb00 안 0xfaf1aa)"
+   ],
+   "new_candidates": []
+  }
+ }
+}

@@ -1,0 +1,1096 @@
+{
+ "tactics": {
+  "gank_abort_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "갱 포기 HP 41% 판단은 그대로다. 함수 주소·레지스터만 바뀌었다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "owner 0x1246ca0->0x1242d70 바이트 1:1(변위·레지스터만). 64비트 창 0x1242ee7 그대로, 32비트 창 0x124314b 는 team_chk 만 rbx(r15=A5 캐시라 틀림).",
+    "user_text": ""
+   },
+   "windows": {
+    "gank_abort_hp_41@0x1246e4e": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "gank_abort_hp_41@0x12470ab": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "team_chk": "reg:rbx"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "aidiff 짝 오류: aidiff 는 0x1264d60->0x1242d70 으로 짝지었으나 실제 구 0x1246ca0(갱커 점검)의 신 대응이 0x1242d70(바이트 1:1)."
+   ],
+   "new_candidates": []
+  },
+  "gank_abort_tower": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "갱 중 포탑 위협 포기(이유 9) 토글은 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창 0x124339e jne 0x12433bb(뒤 [rdi+0xb0]=1,[rdi+0xb5]=9) 1:1. 앞의 vcall [rax+0x208] 이 r9 를 파괴(구는 r15 로 보존) -> Player 는 0x1243155 mov r13,r9 의 r13.",
+    "user_text": ""
+   },
+   "windows": {
+    "gank_abort_tower_reason9@0x124731b": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "reg:r13"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "gank_call_accept_hp": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "갱 콜 수락 HP 60% 기준은 그대로다. 다만 정식에서 '라인 표 플래그'로 수락 점수 계산을 건너뛰는 새 우회 경로가 생겼고, 그 경로에도 이 HP 기준은 그대로 적용된다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "owner 0xfe3c70->0xfc1cc0. 창 0xfc2106 cmp rax,0x3b 동일. Player=A4 는 [rsp+0x50](쓰기 1곳 fc2016), r12=[A4+0x940]=팀(추적기 src reg:r12 는 팀 값이라 틀림).",
+    "user_text": ""
+   },
+   "windows": {
+    "gank_call_accept_hp_60@0xfe4009": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stack:0x50",
+      "team_chk": "reg:r12"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "0xfc1cc0 신 우회: world vt+0x40==0 이고 call 0x12227c0(rdi,r15d) 참이면 라인 표 [[A5+0x10]+팀*0x1018(+0x78/+0xf0)+0x74] 플래그로 BigPlan 수락 호출(0x124f200, 구 0xff3e10)을 건너뛰고 바로 HP 창으로(플래그 0 이면 거부). HP·RNG 창은 두 경로 모두 지난다. 호출처 2곳 fc08c5·fc0a8f(in 0xfc0750)."
+   ],
+   "new_candidates": []
+  },
+  "lane_assign_hp": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "라인 배정 후보 HP 30% 기준은 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0xf651c0->0x11f15e0, 창 0x11f177e cmp rax,0x1e ; setae al 동일. 호출처 5곳(0x12243aa/0x12243f4/0x122443a in 0x1223fc0 · 0x125a581/0x125a617 in 0x125a510) 추적기 제안 그대로. CacheSlot 챔프 배열 +0x210->+0x2d8 은 G1 전제(micro.rs 수정 필요).",
+    "user_text": ""
+   },
+   "windows": {
+    "lane_assign_hp_30@0xf6535e": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "liner_roam_self_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "라이너 로밍 자기 HP 41% 기준은 그대로다. 구 핸들러가 쪼개져 로밍 하위함수 0xf95180 으로 옮겨갔을 뿐이다(추정: 창 밖 로직 변화 없음).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 핸들러 0xfacb00 이 0xf8c430(주)+0xf95180(로밍)+0xf9c330 으로 분할. 고전창은 0xf9a8f2(64비트 jmp 합류, 뒤 call 0xfceae0=구 0xff1a80 -> D004 0xfce730), 전술로밍창은 0xf9920e. 추적기 0xf9ecc3(0xf9c330 안)은 오짝. f95180 은 rbp=rsp+0x80 쓰기 0, Player=A5 [rbp+0xdf0](쓰기 0), 팀 [rbp+0xd28](쓰기 1곳 f953be).",
+    "user_text": ""
+   },
+   "windows": {
+    "liner_roam_self_hp_41@0xfc0ffc": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0xf9a8f2",
+      "asm": "cmp rax, 0x29",
+      "imm_at": 3,
+      "src": "mem:rbp:0xdf0",
+      "team_chk": "mem:rbp:0xd28"
+     }
+    },
+    "liner_roam_self_hp_41@0xfb3d45": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0xf9920e",
+      "win_hex": "4d 85 f6 0f 84 ef f6 ff ff",
+      "first_len": 3,
+      "first_asm": "test r14, r14",
+      "src": "mem:rbp:0xdf0",
+      "team_chk": "mem:rbp:0xd28",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 85 db 41 5b",
+      "function": [
+       "0xf95180",
+       "0xf9bee5"
+      ],
+      "tf": {
+       "calc": "extra_lane::tactical_roam_self_hp"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "0xf998db (in 0xf95180) cmp rax,0x29 = 매복 갈래 HP 41% — 다른 판단(dbg 0x0D 계열)이라 이 전술에 넣지 않음."
+   ],
+   "new_candidates": []
+  },
+  "liner_roam_lane_healthy_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "라인 동료 건강 41% 기준은 그대로다. 함수가 옮겨져 주체 위치만 바뀌었다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "AUTO 였으나 Src 사각지대: 0xff1ed0->0xfcef30(push r15..rbp,rbx + 0x48, 저장 rbp=[rsp+0x50]). 호출처 3곳 모두 0xf95180(f9b7f3/f9b885/f9b91d) -> caller rbp 프레임의 Player 는 [rbp+0xdf0]. 추적기 stackmem:0x50:0x32f0 그대로면 조용히 꺼짐.",
+    "user_text": ""
+   },
+   "windows": {
+    "liner_roam_lane_healthy_hp_41@0xff254a": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stackmem:0x50:0xdf0"
+     }
+    },
+    "liner_roam_lane_healthy_hp_41@0xff25b0": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stackmem:0x50:0xdf0"
+     }
+    },
+    "liner_roam_lane_healthy_hp_41@0xff2613": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stackmem:0x50:0xdf0"
+     }
+    },
+    "liner_roam_lane_healthy_hp_41@0xff2676": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stackmem:0x50:0xdf0"
+     }
+    },
+    "liner_roam_lane_healthy_hp_41@0xff268f": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stackmem:0x50:0xdf0"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "liner_roam_call_chance": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "라이너 로밍 팀 콜 확률 70% 는 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0xf9bba0 cmp rax,0x2bc ; jae 0xf9bc02 (앞 mov r8d,0x3e8 ; rcx=[rbp+0xcb8] ; call 0x1170fa0 난수, 뒤 큐 태그 LPH+0x25d8/0x25c8/0x25d0) in 0xf95180.",
+    "user_text": ""
+   },
+   "windows": {
+    "liner_roam_call_chance_700@0xfc1e0b": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0xf9bba0",
+      "asm": "cmp rax, 0x2bc",
+      "imm_at": 2,
+      "src": "mem:rbp:0xdf0",
+      "team_chk": "mem:rbp:0xd28"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "gank_call_rng": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "갱 콜 난수 문턱(350)은 그대로다. gank_call_accept_hp 와 같은 새 우회 경로에도 적용된다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0xfc2134 cmp eax,0x15e 바이트 동일. Player=[rsp+0x50], 팀=r12.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c001@0xfe4045": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "stack:0x50",
+      "team_chk": "reg:r12"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "pre_gank_engage_profile": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "갱 선공 관문(정글 거리 200000 · 라인 적 HP 35%)은 그대로다. 함수 0xfb29c0 이 구 0xfd4d60 과 변위만 다르다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "관문 0xfd4d60->0xfb29c0(8push+0x38 -> return_off 0x78, 저장 rbp=[rsp+0x40]) fdiff = 캐시 변위·레지스터만. 호출처 0xfbb199(ret 0xfbb19e, 구 0xfde1a5 대응)·0xfbceb4(ret 0xfbceb9, 구 0xfdeff7 대응) in engage 0xfb6700(rbp=rsp+0x80 쓰기 0, Player [rbp+0xc00] 쓰기 1곳 fb6796=r9, 팀 [rbp+0xbc8] 쓰기 1곳 fb67a4=[r9+0x940]). 추적기 ret 0xfde1a5·0xbe0/0xbb8 는 구값.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c004@0xfd4fec": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xc00"
+        }
+       ]
+      },
+      "team_chk": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xbc8"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c004@0xfd50b4": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xc00"
+        }
+       ]
+      },
+      "team_chk": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xbc8"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c004@0xfd5178": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xc00"
+        }
+       ]
+      },
+      "team_chk": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xbc8"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c004@0xfd523c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xc00"
+        }
+       ]
+      },
+      "team_chk": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xbc8"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c004@0xfd52fc": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xc00"
+        }
+       ]
+      },
+      "team_chk": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xbc8"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c004@0xfd4ecd": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xc00"
+        }
+       ]
+      },
+      "team_chk": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfbb19e",
+         "src": "stackmem:0x40:0xbc8"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0xfbceb9 (engage 0xfbceb4, 구 0xfdeff7 = TOWEROPEN 추정 새 경로): 0.8.0b 와 같은 범위 유지로 사례에서 제외. 넣으면 같은 Src(stackmem:0x40:0xc00/0xbc8)로 포탑 다이브 경로에도 적용(유저 결정)."
+   ],
+   "new_candidates": []
+  },
+  "battle_call_response_seconds": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "전투 콜 응답 5초 창 셋은 같은 뜻으로 남았다. 4초 재사용 대기 검사가 앞쪽으로 옮겨지고 일반 창이 cmova 식으로 재구성됐지만 체감 효과는 같다(추정).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "signal 0xfe2c10->0xfc0c90(8push(rbp 첫)+0xbc8 -> return_off 0xc08, 저장 rbp [rsp+0xc00], 저장 r12 [rsp+0xbe0]; rbp=rsp+0x80 쓰기 0). 호출처 fbf854(relays 0xfbf3d0, ret 0xfbf859, Player [rbp+0x1f0] 쓰기 1곳 fbf5e1)·fc1faf(갱 콜 0xfc1cc0, ret 0xfc1fb4, r9=r12=A4). 진단·일반 창 시점 Player=[rbp+0xaf8](쓰기 1곳 fc14ca), 팀=[rbp+0xb28].",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c006@0xfe31b4": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0xc08",
+       "cases": [
+        {
+         "ret_rva": "0xfbf859",
+         "src": "stackmem:0xc00:0x1f0"
+        },
+        {
+         "ret_rva": "0xfc1fb4",
+         "src": "stack:0xbe0"
+        }
+       ]
+      },
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b"
+     }
+    },
+    "extra_c006@0xfe33ab": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0xaf8",
+      "team_chk": "mem:rbp:0xb28"
+     }
+    },
+    "extra_c006@0xfe3532": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xfc15f9",
+      "win_hex": "48 8d 0c 89 34 01",
+      "first_len": 4,
+      "first_asm": "lea rcx, [rcx + rcx*4]",
+      "src": "mem:rbp:0xaf8",
+      "team_chk": "mem:rbp:0xb28",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b",
+      "function": [
+       "0xfc0c90",
+       "0xfc1c29"
+      ],
+      "tf": {
+       "calc": "extra_lane::call_general"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "call_general",
+     "file": "extra_lane.rs",
+     "old": "f.reg(0)",
+     "new": "f.reg(1)",
+     "why": "신 일반창 0xfc15f9 lea rcx,[rcx+rcx*4] — TPS 가 rcx([[r13+8]+0x12f8], fc15ee/fc15f2). 구는 lea rdi,[rax+rax*4] 로 rax."
+    }
+   ],
+   "new_paths": [
+    "ret 0xfc1fb4 (갱 콜 0xfc1cc0 -> signal): 초기창 caller 사례에 stack:0xbe0(signal 이 저장한 호출자 r12 = A4)로 추가. 이 경로가 초기창에 실제 도달하는지는 미확인(0.8.0b 판정은 미도달) — 도달 안 하면 무해."
+   ],
+   "new_candidates": []
+  },
+  "same_lane_gank_retry_seconds": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "같은 라인 재갱 대기 10초는 그대로다. 구 핸들러가 쪼개져 주 핸들러 0xf8c430 으로 갔다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0xf8e16a lea rax,[rax+rax*4] ; cmp rcx,rax ; jbe 0xf8e39c (앞 cmp ebx,0xa · LPH+0x29db!=0xff 이고 ==[rbp+0x1f2b] · sat(now-LPH+0x2820) · rax=TPS*2) in 0xf8c430(Player [rbp+0x2b90] 쓰기 1곳 f8c497, 팀 [rbp+0x2b30]). 추적기 0xf9f51e 오짝.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c008@0xfb3922": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xf8e16a",
+      "win_hex": "48 8d 04 80 48 39 c1",
+      "first_len": 4,
+      "first_asm": "lea rax, [rax + rax*4]",
+      "src": "mem:rbp:0x2b90",
+      "team_chk": "mem:rbp:0x2b30",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
+      "function": [
+       "0xf8c430",
+       "0xf92de2"
+      ],
+      "tf": {
+       "calc": "extra_lane::same_lane_retry"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "0xf99f6b (in 0xf95180) 매복 갈래 같은 라인 재시도(LPH+0x29db vs [rbp+0xd4f]) — 사본 후보, 기본 비포함.",
+    "0xfac16b/0xfac16f (in 0xfab320 = 구 assign 0xfcd000 추정) lea r8,[rax+rax]; lea r8,[r8+r8*4]; cmp rdx,r8; ja — 같은 10초 사본 후보, 기본 비포함."
+   ],
+   "new_candidates": []
+  },
+  "base_battle_call_range": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "기지 지원 콜 수락 범위(650)는 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "engage 0xfb6700 0xfbb09f cmp rax,0x289 ; ja (앞 call 0x1170fa0 난수 1000) 구 0xfde0b4 와 1:1. Player [rbp+0xc00]·팀 [rbp+0xbc8] 단일 쓰기 확인.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c017@0xfde0b4": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "roam_retry_extra_seconds": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "재로밍 추가 대기 10초는 그대로다. 로밍 하위함수로 옮겨가 TPS 레지스터가 rdx 로 바뀌었다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0xf9a808 add rdx,rdx ; lea rbx,[rdx+rdx*4](rdx=TPS flow 확인, 결과 rbx). 소비 3곳 f9a822 add rax,rbx · f9ba54 cmp rcx,rbx · f9bc4a add rbx,rdi — 구 3곳과 1:1(도달은 추정, f9ab40 mov rbx 재정의 분기 있음).",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c029@0xfc0f15": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0xf9a808",
+      "win_hex": "48 01 d2 48 8d 1c 92",
+      "first_len": 7,
+      "first_asm": "add rdx, rdx",
+      "src": "mem:rbp:0xdf0",
+      "team_chk": "mem:rbp:0xd28",
+      "dynamic_hex": "48 01 d2 41 53 4c 8b 5c 24 f8 4c 89 db 41 5b",
+      "function": [
+       "0xf95180",
+       "0xf9bee5"
+      ],
+      "tf": {
+       "calc": "extra_lane::roam_extra"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "roam_extra",
+     "file": "extra_lane.rs",
+     "old": "f.reg(1)",
+     "new": "f.reg(2)",
+     "why": "신 창 0xf9a808 의 TPS 는 rdx(구 add rcx,rcx 의 rcx)."
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "early_gank_target_min_hp": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "초반 갱 대상 HP 40% 하한은 그대로다. 대상 선택 함수가 새 헬퍼로 옮겨졌고 '요청 구역 밖' 조건이 고정 구역 검사에서 호출자가 넘기는 판정 함수로 바뀌었다(추정: 갱커 경로에서는 같은 효과).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 0x1106d80(ganker.rs, 호출 124b612 in 0x1247a00) 은 사라짐 -> 신 0x1092810(같은 프레임 8push+0x68, 호출처 1255059 in 0x1254a30 <- ganker 0x1243b30 의 12456f3·1245bcd). 창 2벌 0x109299d/0x10929ad cmp rax,0x27 ; jbe 유지. Player=[rsp+0x60]=[ctx+0x18](쓰기 1곳 1092862, [P+0x940]=팀 읽기 109289b). 구역 검사 call 0x213bb40 -> call [[ctx+0x30]+0x28].",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c044@0x1106f19": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x109299d",
+      "win_hex": "48 83 f8 27 0f 86 d9 fe ff ff",
+      "first_len": 4,
+      "first_asm": "cmp rax, 0x27",
+      "src": "stack:0x60",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+      "function": [
+       "0x1092810",
+       "0x1092a67"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": -1
+      }
+     }
+    },
+    "extra_c044@0x1106f29": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x10929ad",
+      "win_hex": "48 83 f8 27 0f 86 c9 fe ff ff",
+      "first_len": 4,
+      "first_asm": "cmp rax, 0x27",
+      "src": "stack:0x60",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 39 d8 41 5b",
+      "function": [
+       "0x1092810",
+       "0x1092a67"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": -1
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "0x1254a30 이 ganker 0x1243b30 에서 2번(12456f3·1245bcd) 불린다 — 둘 다 같은 창을 지나며 Src 는 자기 프레임이라 둘 다 덮임."
+   ],
+   "new_candidates": []
+  },
+  "lane_exchange_advantage_ticks": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "라인 교환 우위 61틱 기준은 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0xf86680->0x12233c0(8push(rbp 첫)+0xf8 -> return_off 0x138, 저장 rbp [rsp+0x130]) 창 0x1223bf1 동일. 유일 호출처 f95e97 in 0xf95180(ret 0xf95e9c) -> Player [rbp+0xdf0]·팀 [rbp+0xd28]. 추적기 ret 0xfaf152·0x32f0/0x3298 는 구값.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c056@0xf86ec3": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x138",
+       "cases": [
+        {
+         "ret_rva": "0xf95e9c",
+         "src": "stackmem:0x130:0xdf0"
+        }
+       ]
+      },
+      "team_chk": {
+       "kind": "caller",
+       "return_off": "0x138",
+       "cases": [
+        {
+         "ret_rva": "0xf95e9c",
+         "src": "stackmem:0x130:0xd28"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "lane_call_travel_seconds": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "라인 콜 이동 시간 10초는 그대로다. 갱 콜 쪽 창은 계산 모양만 바뀌었고, gank_call_accept_hp 와 같은 새 우회 경로가 생겼다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "창1 0x1255114(in 0x12550a0, 구 0x125d1e0 SHIFTED) 동일 — src r15/team rdi, lane_call_cap 의 Mem2(6,8,0x12f8) rsi 유효. 창2 0xfc2205 lea rcx,[rcx+rcx*4] ; lea rax,[rax+rcx*2](rcx=TPS, rax=now) — 구는 rax=TPS·add rax,rax·add [r14+0x390].",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c058@0x125d254": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c058@0xfe4110": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "win_hex": "48 8d 0c 89 48 8d 04 48",
+      "first_len": 4,
+      "first_asm": "lea rcx, [rcx + rcx*4]",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b",
+      "src": "stack:0x50",
+      "team_chk": null
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "lane_call_deadline_half",
+     "file": "extra_lane.rs",
+     "old": "f.reg(0)",
+     "new": "f.reg(1)",
+     "why": "신 창 0xfc2205 의 TPS 는 rcx. rax 는 now 시각이라 mov rax,r11 로 덮으면 기한이 틀어진다(dyn 도 mov rcx,r11)."
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "relay_undying_limit_centiseconds": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "불사 대기 한도 비교는 그대로다. 창 뒤에 'LPH 단계 2 이상일 때만 사유 0x16 기록' 조건이 새로 붙었다(효과 거의 같음, 추정).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "relays 0xfe0b40->0xfbeab0(6push+0x538 -> return_off 0x568, rbp 미사용) 창 0xfbece0 cmp r11,[r9+0x12f8] 동일, calc Mem(9,0x12f8) 유효. 호출처 2곳 모두 0xf95180: ret 0xf98553·0xf9a745.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c061@0xfe0d75": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x568",
+       "cases": [
+        {
+         "ret_rva": "0xf98553",
+         "src": "mem:rbp:0xdf0"
+        },
+        {
+         "ret_rva": "0xf9a745",
+         "src": "mem:rbp:0xdf0"
+        }
+       ]
+      },
+      "team_chk": {
+       "kind": "caller",
+       "return_off": "0x568",
+       "cases": [
+        {
+         "ret_rva": "0xf98553",
+         "src": "mem:rbp:0xd28"
+        },
+        {
+         "ret_rva": "0xf9a745",
+         "src": "mem:rbp:0xd28"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "gank_lane_tower_wave_profile": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "갱 라인 포탑·웨이브 조건은 그대로다. 웨이브 구조체 레지스터가 r15->r14 로 바뀌었다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0x1078250->0x127d8e0 fdiff = 변위·레지스터만. 웨이브 포인터: 구 r15=[rbp+0x68]=[r9+0x10], 신 r14=[r9+0x10](127da93, 이후 쓰기 없음). caller 0x10ec0e0(ret 0x10ec30d) 프레임 동일([rbp-8]=[A2+0x40] movups 복사) -> Src 그대로.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_d001@0x107866c": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_d001@0x10786ba": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_d001@0x107861a": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 39 5e 70 41 5b"
+     }
+    },
+    "extra_d001@0x10786c9": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 5e 60 41 5b"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "support_roam_adc_min_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "서폿 로밍 시 원딜 HP 51% 기준은 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0xff16c0->0xfce730 fdiff = 캐시 변위 1줄. return_off 0x88(8push+0x48), 저장 rbp [rsp+0x50]. 호출처 2곳 모두 0xf95180: f992ac(ret 0xf992b1, 전술로밍 뒤)·f9a96b(ret 0xf9a970, 고전 로밍 뒤).",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_d004@0xff19d8": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x88",
+       "cases": [
+        {
+         "ret_rva": "0xf992b1",
+         "src": "stackmem:0x50:0xdf0"
+        },
+        {
+         "ret_rva": "0xf9a970",
+         "src": "stackmem:0x50:0xdf0"
+        }
+       ]
+      },
+      "team_chk": {
+       "kind": "caller",
+       "return_off": "0x88",
+       "cases": [
+        {
+         "ret_rva": "0xf992b1",
+         "src": "stackmem:0x50:0xd28"
+        },
+        {
+         "ret_rva": "0xf9a970",
+         "src": "stackmem:0x50:0xd28"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "same_lane_partner_radius": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "같은 라인 동료 반경 판단은 그대로다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "0x118b780->0x109c130(7push+0x20 -> return_off 0x58, rbp 미사용) fdiff = +0x210->+0x2d8 2줄. 호출처 3곳: f914b3(in 0xf8c430, ret 0xf914b8, Player [rbp+0x2b90]) · face82/fae875(in 0xfab320, ret 0xface87/0xfae87a, Player=A5 [rbp+0x1500] 쓰기 0, [A5+0x940]=팀 flow 확인). 추적기 ret 0xfb6e74·0x32f0 는 구값.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n004@0x118b854": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x58",
+       "cases": [
+        {
+         "ret_rva": "0xf914b8",
+         "src": "mem:rbp:0x2b90"
+        },
+        {
+         "ret_rva": "0xface87",
+         "src": "mem:rbp:0x1500"
+        },
+        {
+         "ret_rva": "0xfae87a",
+         "src": "mem:rbp:0x1500"
+        }
+       ]
+      }
+     }
+    },
+    "extra_n004@0x118b909": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x58",
+       "cases": [
+        {
+         "ret_rva": "0xf914b8",
+         "src": "mem:rbp:0x2b90"
+        },
+        {
+         "ret_rva": "0xface87",
+         "src": "mem:rbp:0x1500"
+        },
+        {
+         "ret_rva": "0xfae87a",
+         "src": "mem:rbp:0x1500"
+        }
+       ]
+      }
+     }
+    },
+    "extra_n004@0x118b9be": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x58",
+       "cases": [
+        {
+         "ret_rva": "0xf914b8",
+         "src": "mem:rbp:0x2b90"
+        },
+        {
+         "ret_rva": "0xface87",
+         "src": "mem:rbp:0x1500"
+        },
+        {
+         "ret_rva": "0xfae87a",
+         "src": "mem:rbp:0x1500"
+        }
+       ]
+      }
+     }
+    },
+    "extra_n004@0x118ba73": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x58",
+       "cases": [
+        {
+         "ret_rva": "0xf914b8",
+         "src": "mem:rbp:0x2b90"
+        },
+        {
+         "ret_rva": "0xface87",
+         "src": "mem:rbp:0x1500"
+        },
+        {
+         "ret_rva": "0xfae87a",
+         "src": "mem:rbp:0x1500"
+        }
+       ]
+      }
+     }
+    },
+    "extra_n004@0x118bb1c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x58",
+       "cases": [
+        {
+         "ret_rva": "0xf914b8",
+         "src": "mem:rbp:0x2b90"
+        },
+        {
+         "ret_rva": "0xface87",
+         "src": "mem:rbp:0x1500"
+        },
+        {
+         "ret_rva": "0xfae87a",
+         "src": "mem:rbp:0x1500"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "pre_gank_enemy_check_range": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "갱 전 적 확인 거리(250000 / 시야모드 150000)는 그대로다. 비교가 판정 함수(클로저)로 옮겨져 상수가 제곱값이 아니라 반경 그대로가 됐다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "engage 0xfbb1d5 test rax,rax ; 0xfbb1d8 mov eax,0x3d090 ; 0xfbb1dd mov ecx,0x249f0 ; cmove rcx,rax -> [rbp+0x548] 에 반경 저장, 0x12320f0 이 imul rax,rax 후 d2<=R2(setbe). 구 movabs 제곱 2개와 같은 뜻. 추적기 0xfbbe36 은 다른 전술(enemy_approach_engage_range)의 창 — 오짝.",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_e004@0xfde1f0": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0xfbb1d8",
+      "win_hex": "b8 90 d0 03 00",
+      "first_len": 5,
+      "first_asm": "mov eax, 0x3d090",
+      "src": "mem:rbp:0xc00",
+      "team_chk": "mem:rbp:0xbc8",
+      "dynamic_hex": "48 8b 44 24 f0",
+      "function": [
+       "0xfb6700",
+       "0xfbd385"
+      ],
+      "tf": {
+       "calc": "extra_lane::pregank_enemy_radius"
+      }
+     }
+    },
+    "extra_e004@0xfde1fa": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0xfbb1dd",
+      "win_hex": "b9 f0 49 02 00",
+      "first_len": 5,
+      "first_asm": "mov ecx, 0x249f0",
+      "src": "mem:rbp:0xc00",
+      "team_chk": "mem:rbp:0xbc8",
+      "dynamic_hex": "48 8b 4c 24 f0",
+      "function": [
+       "0xfb6700",
+       "0xfbd385"
+      ],
+      "tf": {
+       "calc": "extra_lane::pregank_enemy_radius_alt"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "pregank_enemy_radius",
+     "file": "extra_lane.rs",
+     "old": "Some(r.wrapping_mul(r))",
+     "new": "Some(r)",
+     "why": "신 창은 반경 imm32(mov eax,0x3d090)이고 제곱은 0x12320f0 안 imul rax,rax 가 한다."
+    },
+    {
+     "fn": "pregank_enemy_radius_alt",
+     "file": "extra_lane.rs",
+     "old": "Some(r.wrapping_mul(r))",
+     "new": "Some(r)",
+     "why": "신 창 mov ecx,0x249f0 = 반경 150000 그대로."
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  }
+ }
+}

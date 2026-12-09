@@ -18,11 +18,13 @@ pub fn default_text() -> String {
     s.push_str("# 숫자만 고치면 된다(게임 실행 중에 고쳐도 몇 초 안에 다시 읽음). '기본' 줄은 원본값 표시용이라 고쳐도 무시한다.\n");
     s.push_str("# 범위 밖 값은 그 단계만 원본값으로 돌아간다(로그 detail_tactics.log 에 경고). 켬·끔 전술은 값이 없다.\n");
     s.push_str("# 파일을 지우면 다음 실행 때 기본 내용으로 다시 만든다.\n\n");
+    s.push_str(&scope_section());
     for d in TACTICS {
         s.push_str(&format!("[{}]\n", d.id));
         s.push_str(&format!("이름 = {}\n", d.name));
         s.push_str(&format!("설명 = {}\n", d.desc));
         s.push_str(&format!("적용 = {}\n", if d.scope == Scope::Team { "팀 전체" } else { "선수(포지션별)" }));
+        s.push_str("모든 팀 = 끔      # 켬 = 이 전술만 상대·다른 팀 선수에게도 적용([적용 범위] 가 켬이면 이 줄과 관계없이 적용)\n");
         match d.kind {
             Kind::Toggle => s.push_str("기본 = 켬      # 켬·끔 전술 — 모달에서 '끔'을 고르면 꺼진다\n"),
             Kind::Value => {
@@ -37,6 +39,26 @@ pub fn default_text() -> String {
     s
 }
 
+/// 적용 범위 절(파일 맨 앞 · 설치 때 기존 설정 파일에 없으면 이 절만 보충된다).
+pub const SCOPE_SECTION: &str = "적용 범위";
+pub fn scope_section() -> String {
+    let mut s = String::new();
+    s.push_str(&format!("[{}]\n", SCOPE_SECTION));
+    s.push_str("# 끔(기본) = 상세전술은 내 팀 선수에게만 적용된다(상대 팀은 원래 판단 그대로).\n");
+    s.push_str("# 켬 = 모든 전술이 모든 팀 선수(상대 팀·다른 경기 포함)에게 적용된다 — 값은 이 세이브에서 고른 단계(포지션별·팀 전체)를 그대로 쓴다.\n");
+    s.push_str("# 일부 전술만 모든 팀에 적용하려면 여기는 끔으로 두고, 그 전술 절에 '모든 팀 = 켬' 을 쓴다.\n");
+    s.push_str("모든 팀 = 끔\n\n");
+    s
+}
+/// 켬/끔 값 읽기.
+fn parse_on_off(v: &str) -> Option<bool> {
+    match v.trim().to_lowercase().as_str() {
+        "켬" | "켜기" | "on" | "true" | "yes" | "1" => Some(true),
+        "끔" | "끄기" | "off" | "false" | "no" | "0" => Some(false),
+        _ => None,
+    }
+}
+
 /// 읽은 결과: 적용한 값 수, 경고 목록.
 pub struct Parsed { pub applied: usize, pub warnings: Vec<String> }
 
@@ -44,16 +66,29 @@ pub struct Parsed { pub applied: usize, pub warnings: Vec<String> }
 pub fn apply_text(txt: &str) -> Parsed {
     let _update=tactics::config_update();
     tactics::reset_values();
+    tactics::reset_all_teams();
     let txt = txt.trim_start_matches('\u{feff}');
     let mut cur: Option<usize> = None;
+    let mut in_scope = false;
     let mut out = Parsed { applied: 0, warnings: Vec::new() };
     for (no, raw) in txt.lines().enumerate() {
         let line = raw.split('#').next().unwrap_or("").trim();
         if line.is_empty() { continue; }
         if line.starts_with('[') && line.ends_with(']') {
             let id = line[1..line.len() - 1].trim();
+            in_scope = id == SCOPE_SECTION || id == "scope";
             cur = tactics::index_of(id);
-            if cur.is_none() { out.warnings.push(format!("{}행: 모르는 전술 [{}] — 건너뜀", no + 1, id)); }
+            if cur.is_none() && !in_scope { out.warnings.push(format!("{}행: 모르는 전술 [{}] — 건너뜀", no + 1, id)); }
+            continue;
+        }
+        if in_scope {
+            let Some((k, v)) = line.split_once('=') else { continue };
+            if matches!(k.trim(), "모든 팀" | "all_teams") {
+                match parse_on_off(v) {
+                    Some(on) => tactics::set_all_teams_global(on),
+                    None => out.warnings.push(format!("{}행: [{}] 모든 팀 = '{}' 는 켬/끔이 아님 — 끔으로 둠", no + 1, SCOPE_SECTION, v.trim())),
+                }
+            }
             continue;
         }
         let Some(t) = cur else { continue };
@@ -61,6 +96,13 @@ pub fn apply_text(txt: &str) -> Parsed {
             out.warnings.push(format!("{}행: '키 = 값' 꼴이 아님 — 건너뜀", no + 1));
             continue;
         };
+        if matches!(k.trim(), "모든 팀" | "all_teams") {
+            match parse_on_off(v) {
+                Some(on) => tactics::set_all_teams(t, on),
+                None => out.warnings.push(format!("{}행: [{}] 모든 팀 = '{}' 는 켬/끔이 아님 — 끔으로 둠", no + 1, TACTICS[t].id, v.trim())),
+            }
+            continue;
+        }
         let lv = match k.trim() {
             "낮게" | "low" => LV_LOW,
             "높게" | "high" => LV_HIGH,
@@ -115,12 +157,17 @@ pub fn reload_if_changed(frame: u64, force: bool) -> Vec<String> {
         Ok(bytes) => {
             let txt = String::from_utf8_lossy(&bytes);
             let p = apply_text(&txt);
-            log.push(format!("설정 파일 읽음: 값 {}개 적용 · 경고 {}건", p.applied, p.warnings.len()));
+            let scope = if tactics::all_teams_global() { "전체 켬".to_string() } else {
+                let n = (0..tactics::N).filter(|t| tactics::all_teams(*t)).count();
+                if n == 0 { "끔(내 팀만)".to_string() } else { format!("전술 {n}개") }
+            };
+            log.push(format!("설정 파일 읽음: 값 {}개 적용 · 경고 {}건 · 모든 팀 적용 = {}", p.applied, p.warnings.len(), scope));
             log.extend(p.warnings);
         }
         Err(e) => {
             let _update=tactics::config_update();
             tactics::reset_values();
+            tactics::reset_all_teams();
             log.push(format!("설정 파일 읽기 실패({e}) — 정의 기본값 사용"));
         }
     }
@@ -156,5 +203,30 @@ mod tests {
         assert_eq!(p.warnings.len(), 2);
         apply_text("");
         assert_eq!(value_of(t, LV_LOW), TACTICS[t].low); // 다시 읽으면 정의 기본값부터
+    }
+    #[test]
+    fn all_teams_switch() {
+        use crate::tactics::{all_teams, all_teams_global, any_all_teams, level_for, set_armed, set_level, set_my_athletes, clear_levels, N};
+        let a = index_of("combat_retreat_hp").unwrap();
+        let b = index_of("combat_avoid_hp").unwrap();
+        // 기본 내용 = 끔
+        assert!(apply_text(&default_text()).warnings.is_empty());
+        assert!(!any_all_teams());
+        // 전술 하나만
+        let p = apply_text("[combat_retreat_hp]\n모든 팀 = 켬\n[combat_avoid_hp]\n모든 팀 = 몰라\n");
+        assert_eq!(p.warnings.len(), 1);
+        assert!(all_teams(a) && !all_teams(b) && !all_teams_global());
+        // 전체
+        apply_text("[적용 범위]\n모든 팀 = 켬 # 주석\n");
+        assert!(all_teams_global() && (0..N).all(all_teams));
+        // 적용 판단: 내 팀 아닌 선수(202)는 켰을 때만 단계가 나온다
+        clear_levels(); set_my_athletes(&[101]); set_armed(true);
+        for col in 0..6 { set_level(a, col, LV_LOW); }
+        assert_eq!(level_for(a, 202, 0), LV_LOW);
+        apply_text("");
+        assert!(!any_all_teams());
+        assert_eq!(level_for(a, 202, 0), 0);
+        assert_eq!(level_for(a, 101, 0), LV_LOW);
+        clear_levels(); set_my_athletes(&[]); set_armed(false);
     }
 }

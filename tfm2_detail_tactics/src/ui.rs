@@ -176,7 +176,7 @@ pub fn tick(ctx:&mut StableClient<'_>,frame:u64){
         if !DROPDOWN_OPEN.load(Relaxed){e.dropdown=None;}
     }else{let _=dd::click_edge();}
     if !e.dirty&&frame%120!=0{return;}e.dirty=false;
-    text(ctx,&format!("{POP}.status"),lang::ui(if tactics::armed(){"내 팀 적용 준비됨"}else{"내 팀 선수 / 세이브 설정을 확인 중입니다. 확인이 끝나면 자동 적용합니다."}));
+    text(ctx,&format!("{POP}.status"),lang::ui(if tactics::armed(){if tactics::any_all_teams(){"적용 준비됨 · 모든 팀 적용 켜짐(설정 파일)"}else{"내 팀 적용 준비됨"}}else{"내 팀 선수 / 세이브 설정을 확인 중입니다. 확인이 끝나면 자동 적용합니다."}));
     // 창을 만들 때 넣은 고정 문구도 현재 언어로(게임 중 언어 변경 대응 · text 는 같으면 쓰지 않는다)
     for(id,s)in [("title","상세전술"),("hint","종류별 탭에서 전술을 고르고 풀다운으로 설정합니다. 확인하면 내 팀에 적용합니다. 게임을 저장(저장하기·자동 저장)해야 다음 실행에도 남습니다."),("name_header","전술 / 적용 상태"),
                  ("config","단계별 숫자는 모드 폴더의 detail_tactics_values.cfg에서 바꾸면 자동 반영됩니다."),("reset.caption","전부 기본으로"),("cancel.caption","취소"),("ok.caption","확인")]{text(ctx,&format!("{POP}.{id}"),lang::ui(s));}
@@ -271,7 +271,7 @@ pub fn leave(){let mut e=EDIT.lock().unwrap_or_else(|e|e.into_inner());close_dro
         let mut all=vec![source(),button("dt_open",710,15,216,lang::ui("상세전술")),cell_choice(0,None)];
         for t in 0..tactics::N{all.push(lang::tactic_name(t).into());all.push(lang::tactic_desc(t).into());for lv in 0..3{all.push(choice(t,lv));}}
         for c in CATEGORIES{all.push(lang::category_info(c.name,c.ids.len()));}
-        for s in ["내 팀 적용 준비됨","내 팀 선수 / 세이브 설정을 확인 중입니다. 확인이 끝나면 자동 적용합니다."," · 이번 버전 미지원"," · 설치 실패(원본 유지)"," · 준비 중","원본 유지"]{all.push(lang::ui(s).into());}
+        for s in ["내 팀 적용 준비됨","적용 준비됨 · 모든 팀 적용 켜짐(설정 파일)","내 팀 선수 / 세이브 설정을 확인 중입니다. 확인이 끝나면 자동 적용합니다."," · 이번 버전 미지원"," · 설치 실패(원본 유지)"," · 준비 중","원본 유지"]{all.push(lang::ui(s).into());}
         lang::set_ko_for_test(true);
         for s in &all{assert!(!hangul(s),"영어 모드 한글: {}",s.chars().take(80).collect::<String>());}
         // 한국어 모드는 지금 문구 그대로(창 정의가 영어 판과 달라야 하고 원래 제목을 담는다)

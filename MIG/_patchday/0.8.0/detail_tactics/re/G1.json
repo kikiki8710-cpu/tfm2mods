@@ -1,0 +1,974 @@
+{
+ "tactics": {
+  "combat_retreat_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "전투 중 체력 35% 미만 후퇴 판단은 그대로다. 함수 프레임만 바뀌어 주체(선수) 위치만 고친다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x11bce20(구 f707d0) 비교 cmp rax,0x23 · imul rcx,rcx,0x23 바이트·분기 동일 · 주체 = A3 = [rbp+0x118](쓰기 1회) · r13 은 이제 A2(Player 아님)",
+    "user_text": ""
+   },
+   "windows": {
+    "combat_retreat_hp_35@0xf71f82": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x118"
+     }
+    },
+    "combat_retreat_hp_35@0xf70acc": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x118"
+     }
+    },
+    "combat_retreat_hp_35@0xf7c437": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "line_chase_retreat_hp": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "라인 추격 중 체력 45% 후퇴 판단 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x113cb50 cmp rax,0x2d 2곳 바이트·분기 동일 · flow [winrsp+0x78]<-A2 · rdi<-[A2+0x940]",
+    "user_text": ""
+   },
+   "windows": {
+    "line_chase_retreat_hp_45@0x10d048d": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "line_chase_retreat_hp_45@0x10d04a2": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "line_chase_target_guard_hp": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "추격 대상 체력 65% 보호 판단 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x113d06a cmp qword [rsp+0x40],0x41 동일 · src stack:0x78=A2 · team rdi",
+    "user_text": ""
+   },
+   "windows": {
+    "line_chase_target_guard_hp_65@0x10d091a": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "crowd_retreat_weight": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "적 머릿수 후퇴 가중치(300) 그대로. 주체 위치만 고친다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x11be96c mov ecx,0x12c 동일(0x11bce20 안) · 주체 [rbp+0x118]",
+    "user_text": ""
+   },
+   "windows": {
+    "crowd_retreat_weight_plus2_300@0xf72962": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x118"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "self_risk_ignore_hp": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "자기 위험 무시 체력 35% 판단은 그대로다. 둘째 사본은 다른 함수(0x11ba790)로 옮겨 갔다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "①신 0x11b7cb0(구 f81400) @11b7f21 imul rcx,rcx,0x23 동일 · A3=[rbp+0x178](쓰기 1회 @11b7e06) ②구 f6ef90@f6f1fd ↔ 신 0x11ba790@0x11ba929 imul rdx,rdx,0x23; cmp rcx,rdx; jbe (호출처 구 f7c41c←f7c1e0 ↔ 신 11c8181←11c7f50 · 105b510=구 10160e0) · rbp 프레임 없음 → 주체 A2=[rsp+0x40]",
+    "user_text": ""
+   },
+   "windows": {
+    "self_risk_ignore_hp_35@0xf815e9": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": "mem:rbp:0x178"
+     }
+    },
+    "self_risk_ignore_hp_35@0xf6f1fd": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x11ba929",
+      "asm": "imul rdx, rdx, 0x23",
+      "imm_at": 3,
+      "src": "stack:0x40",
+      "team_chk": null
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "lowhp_ult_bonus_low": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "자동 확정 그대로(신 0x10d570d lea rax,[rdx+0xe]).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "AUTO · stack:0x78=A2 · stack:0xa0=[A2+0x940] 확인",
+    "user_text": ""
+   },
+   "windows": {
+    "lowhp_ult_bonus_low_14@0x101af09": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "tower_tank_hits": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "자동 확정 그대로(신 0xf78613).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "AUTO · stack:0xe0=A3 · stack:0x178=[A3+0x940] · 호출처 5→5 · 콜백 rax 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c011@0x11789b3": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "kill_bonus_cap": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "처치 보너스 상한(100) 6곳 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x11c4300 6창 바이트 동일(레지스터만 esi/ecx) · src [rbp+0x520]=[A1+0] env · 유입 없음 · 호출처 11b7cb0 ×2 + 122d040 ×2",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c013@0xf78b4a": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c013@0xf78bf1": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c013@0xf78c0a": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c013@0xf78cd3": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c013@0xf78db2": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_c013@0xf78e6c": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "basic_trade_hp_divisor": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "기본 교환 체력 1/4 기준 그대로. 호출자 쪽 반환 주소·스택 칸만 새로 잡는다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0xf7b560(구 117bec0 · simulation.rs:2056) @f7bc49 shr rdx,2; add rdx,rax 동일 · 신 0xf7a820(구 117af50 · simulation.rs:1965) @f7b4df shr rax,2; add rax,rdx(구 add rax,r8) · 호출자 신 0xf7e860(ai_utils.rs:22 · 구 117ee50 과 같은 호출 3종 f780b0/f7b560/f7a820) · 호출자 [rsp+0x40]=A3(Player) · 프레임 0xb8/0x1a8",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c019@0x117c5af": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xf7bc49",
+      "win_hex": "48 c1 ea 02 48 01 c2",
+      "first_len": 4,
+      "first_asm": "shr rdx, 2",
+      "src": {
+       "kind": "caller",
+       "return_off": "0xb8",
+       "cases": [
+        {
+         "ret_rva": "0xf7ea68",
+         "src": "stack:0x100"
+        }
+       ]
+      },
+      "team_chk": "reg:r12",
+      "dynamic_hex": "48 8b 54 24 f0",
+      "function": [
+       "0xf7b560",
+       "0xf7bcb2"
+      ],
+      "tf": {
+       "calc": "extra_combat::trade_hp_divisor_rdx"
+      }
+     }
+    },
+    "extra_c019@0x117be0e": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0xf7b4df",
+      "win_hex": "48 c1 e8 02 48 01 d0",
+      "first_len": 4,
+      "first_asm": "shr rax, 2",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x1a8",
+       "cases": [
+        {
+         "ret_rva": "0xf7eab8",
+         "src": "stack:0x1f0"
+        }
+       ]
+      },
+      "team_chk": null,
+      "dynamic_hex": "48 8b 44 24 f0",
+      "function": [
+       "0xf7a820",
+       "0xf7b55a"
+      ],
+      "tf": {
+       "calc": "extra_combat::trade_hp_divisor_rax"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "support_cap_multiplier": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "지원(회복·보호막) 가치 배수 판단은 그대로다. 아군 대상 계산이 새 함수(0x11bb310)로 분리됐고 레지스터가 바뀌어 콜백을 새로 둔다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 f81400 의 지원 부분 → 신 0x11bb310(action_score.rs:2349 · 11b7cb0@11b9cbd 1회 호출 · Player=[rbp+0x448] 쓰기 1회 @11bb358) · lea 구조 동일, 레지스터만 rax/r8·rax/rdx",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c020@0xf83b36": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x11bb586",
+      "win_hex": "4a 8d 04 40 4c 39 f0",
+      "first_len": 4,
+      "first_asm": "lea rax, [rax + r8*2]",
+      "src": "mem:rbp:0x448",
+      "team_chk": null,
+      "dynamic_hex": "48 8b 44 24 f0",
+      "function": [
+       "0x11bb310",
+       "0x11bc3af"
+      ],
+      "tf": {
+       "calc": "extra_combat::heal_rax_r8"
+      }
+     }
+    },
+    "extra_c020@0xf83b4f": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x11bb591",
+      "win_hex": "4b 8d 04 40 48 39 f0",
+      "first_len": 4,
+      "first_asm": "lea rax, [r8 + r8*2]",
+      "src": "mem:rbp:0x448",
+      "team_chk": null,
+      "dynamic_hex": "48 8b 44 24 f0",
+      "function": [
+       "0x11bb310",
+       "0x11bc3af"
+      ],
+      "tf": {
+       "calc": "extra_combat::shield_r8"
+      }
+     }
+    },
+    "extra_c020@0xf735ee": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "first_asm": "lea rax, [rax + rdx*2]",
+      "dynamic_hex": "48 8b 44 24 f0",
+      "tf": {
+       "calc": "extra_combat::heal_rax_rdx"
+      }
+     }
+    },
+    "extra_c020@0xf73607": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "first_asm": "lea rax, [rdx + rdx*2]",
+      "dynamic_hex": "48 8b 44 24 f0",
+      "tf": {
+       "calc": "extra_combat::shield_rdx"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "heal_rax_r8",
+     "file": "extra_combat.rs",
+     "old": "(없음 · 구 heal_rsi = rcx + rsi*v)",
+     "new": "Some(f.reg(0)?.wrapping_add(f.reg(8)?.wrapping_mul(n(v,0,10)?)))",
+     "why": "신 @11bb586 lea rax,[rax+r8*2] (결과 rax)"
+    },
+    {
+     "fn": "heal_rax_rdx",
+     "file": "extra_combat.rs",
+     "old": "(없음 · 구 heal_rdx_rcx = rdx + rcx*v)",
+     "new": "Some(f.reg(0)?.wrapping_add(f.reg(2)?.wrapping_mul(n(v,0,10)?)))",
+     "why": "신 @11bf710 lea rax,[rax+rdx*2]"
+    },
+    {
+     "fn": "shield_rdx",
+     "file": "extra_combat.rs",
+     "old": "(없음 · 구 shield_rcx = rcx*(v+1))",
+     "new": "Some(f.reg(2)?.wrapping_mul(n(v,0,10)?+1))",
+     "why": "신 @11bf722 lea rax,[rdx+rdx*2] (결과 rax)"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "buff_arrival_value_seconds": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "버프 도착 가치(초) 판단 그대로. 지원 계산이 새 함수로 분리돼 자리만 옮긴다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x11bb310 @11bb920 lea r8,[rcx+rcx*2]; test r8,r8 = 구 f83fd8 동일 · rcx=2×TPS([[rdi+8]+8]+0x12f8) 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c021@0xf83fd8": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x11bb920",
+      "win_hex": "4c 8d 04 49 4d 85 c0",
+      "first_len": 4,
+      "src": "mem:rbp:0x448",
+      "team_chk": null,
+      "dynamic_hex": "4c 8b 44 24 f0",
+      "function": [
+       "0x11bb310",
+       "0x11bc3af"
+      ],
+      "tf": {
+       "calc": "extra_combat::buff_arrival_ticks"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "structure_skill_bonus": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "구조물 대상 스킬 가산(3배) 판단은 같다. 태그별로 두 곳에 있던 가산이 새 공용 게이트 한 곳으로 합쳐져 창이 2개에서 1개가 된다(태그 번호 대응만 추정).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 10fb970 tag12@10fbb26·tag11@10fbb87 인라인 가산 → 신 공용 게이트 0x126c0b0(act_gates.rs · 호출처 11e5860@11e5a75 1곳) @126c1b1 lea rbx,[rcx+rcx*2]; jmp short · 주체 = rsi(=r9 env)의 [+0x18] = 11e5860 5번째 인자 Player",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c031@0x10fbb26": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x126c1b1",
+      "win_hex": "48 8d 1c 49 eb 02",
+      "first_len": 4,
+      "first_asm": "lea rbx, [rcx + rcx*2]",
+      "src": "mem:rsi:0x18",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 db 41 5b",
+      "function": [
+       "0x126c0b0",
+       "0x126c22a"
+      ],
+      "tf": {
+       "calc": "extra_ops::structure_rcx"
+      }
+     }
+    },
+    "extra_c031@0x10fbb87": {
+     "verdict": "GONE",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [
+    {
+     "name": "extra_c031@0x10fbb87",
+     "why": "tag11 가산이 tag12 와 같은 공용 게이트 0x126c0b0 한 곳(@126c1b1)으로 합쳐짐 — 신에 별도 사본 없음"
+    }
+   ],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "unseen_self_risk_divisor": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "안 보이는 적 위험 나눗수(3) 그대로. 피제수 레지스터가 rdi에서 r12 로 바뀌어 창·콜백을 고친다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x11b7cb0 @11b85bc movabs rdx,0x5555555555555556; mov rax,r12; imul rdx; … add rax,rdx (= r12/3) · 결과 rax · 주체 [rbp+0x178]",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c049@0xf81c35": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "win_hex": "48 ba 56 55 55 55 55 55 55 55 4c 89 e0 48 f7 ea 48 89 d0 48 c1 e8 3f 48 01 d0",
+      "first_len": 26,
+      "dynamic_hex": "48 ba 56 55 55 55 55 55 55 55 4c 89 e0 48 f7 ea 48 89 d0 48 c1 e8 3f 48 01 d0 48 8b 44 24 f0",
+      "src": "mem:rbp:0x178",
+      "tf": {
+       "calc": "extra_combat::unseen_risk_divisor_r12"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "unseen_risk_divisor_r12",
+     "file": "extra_combat.rs",
+     "old": "unseen_risk_divisor: f.reg(7) (rdi)",
+     "new": "Some(((f.reg(12)? as i64) / n(v,1,32)? as i64) as u64)",
+     "why": "신 @11b85c6 mov rax,r12 — 피제수 r12 · 결과 rax(이후 test cl,cl; cmovne rax,r12)"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "candidate_move_budget_margin": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "후보 이동 예산 여유(32M) 그대로. 추적기가 짝을 잘못 지어 함수 자리를 새로 잡는다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 12a2910 ↔ 신 0x1128c40(크기 3125 동일 · fight_check.rs:1262:41 · 호출처 11) · 3창 바이트·dynamic 동일 · 주체 [rbp+0x198]=A4(쓰기 1회 · rbx=A4 가 [rbx+0x9d0] 읽음) · 유입 없음",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c051@0x12a2cc8": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x1128ff8",
+      "win_hex": "48 8d 14 09 48 c1 e1 05 48 29 d1",
+      "first_len": 11,
+      "src": "mem:rbp:0x198",
+      "team_chk": null,
+      "dynamic_hex": "48 8d 14 09 48 8b 4c 24 f0 48 29 d1",
+      "function": [
+       "0x1128c40",
+       "0x1129875"
+      ],
+      "tf": {
+       "calc": "extra_combat::candidate_move_budget_rcx"
+      }
+     }
+    },
+    "extra_c051@0x12a3088": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x11293b8",
+      "win_hex": "48 8d 0c 00 48 c1 e0 05 48 29 c8",
+      "first_len": 11,
+      "first_asm": "lea rcx, [rax + rax]",
+      "src": "mem:rbp:0x198",
+      "team_chk": null,
+      "dynamic_hex": "48 8d 0c 00 48 8b 44 24 f0 48 29 c8",
+      "function": [
+       "0x1128c40",
+       "0x1129875"
+      ],
+      "tf": {
+       "calc": "extra_combat::candidate_move_budget"
+      }
+     }
+    },
+    "extra_c051@0x12a325e": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x112958e",
+      "win_hex": "48 8d 0c 00 48 c1 e0 05 48 29 c8",
+      "first_len": 11,
+      "src": "mem:rbp:0x198",
+      "team_chk": null,
+      "dynamic_hex": "48 8d 0c 00 48 8b 44 24 f0 48 29 c8",
+      "function": [
+       "0x1128c40",
+       "0x1129875"
+      ],
+      "tf": {
+       "calc": "extra_combat::candidate_move_budget"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "forward_damage_credit_percent": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "전진 피해 인정 비율(50%) 그대로. 레지스터가 rdi에서 r14 로 바뀌어 콜백을 고친다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x11b7cb0 @11b9065 shr r14,1; xor edi,edi; sub rax,r14 · 주체 [rbp+0x178]",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c052@0xf826e0": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "4c 8b 74 24 f0",
+      "src": "mem:rbp:0x178",
+      "tf": {
+       "calc": "extra_combat::forward_credit_percent_r14"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "forward_credit_percent_r14",
+     "file": "extra_combat.rs",
+     "old": "forward_credit_percent: f.reg(7) (rdi)",
+     "new": "Some((f.reg(14)? as u128 * n(v,0,100)? as u128 / 100) as u64)",
+     "why": "신 @11b9065 shr r14,1 — 대상 r14"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "battle_move_candidate_penalty": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "전투 이동 후보 감점(-6) 그대로. 둘째 사본은 추적기가 엉뚱한 함수를 짝지었고 진짜 자리는 0x11e8910 이다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "①신 0x11eb710 @11eba9f sub rsi,rdi; add rsi,-6 (구 r12/r15 → rsi/rdi) · 디버그 on/off 두 경로가 11eba9c 에서 합류 ②구 fa2c20(death_battle.rs · 10c1df0 가 fa3b70 과 함께 호출) ↔ 신 0x11e8910(death_battle.rs · 1291930 이 11eb710 과 함께 호출 · 추적기 11d4320 은 오짝) @11e8a4e lea r15,[r14-6]; test al,al; cmove r15,r14 (call 0x10d7f80 직후 = 구 call 101d4d0 직후) · A5=[rbp+0xd0] 쓰기 0 · 유입 없음",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c053@0xfa3f23": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "48 29 fe 41 53 4c 8b 5c 24 f8 4c 01 de 41 5b"
+     }
+    },
+    "extra_c053@0xfa2d67": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x11e8a4e",
+      "win_hex": "4d 8d 7e fa 84 c0",
+      "first_len": 4,
+      "first_asm": "lea r15, [r14 - 6]",
+      "src": "mem:rbp:0xd0",
+      "team_chk": null,
+      "dynamic_hex": "4c 8b 7c 24 f0",
+      "function": [
+       "0x11e8910",
+       "0x11e9437"
+      ],
+      "tf": {
+       "calc": "extra_combat::move_penalty_result_r14"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "move_penalty_result_r14",
+     "file": "extra_combat.rs",
+     "old": "move_penalty_result_rsi: f.reg(6)",
+     "new": "Some(f.reg(14)?.wrapping_sub(n(v,0,1_000)?))",
+     "why": "신 @11e8a4e lea r15,[r14-6] — 기준 점수 r14 · 결과 r15"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "support_zero_net_penalty": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "지원 순이득 0 감점(-10) 그대로. 첫 사본은 지원 계산 분리로 새 함수로 옮겨 간다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "①구 f84812 → 신 0x11bb310 @11bc098 mov rax,-10; cmovne rax,rcx (net≠0 이면 net · flag/heal>0 이면 -10 규칙 동일) ②신 0x11c23f4(0x11bf4f0 안) 초안 그대로 · src [rbp+0x540]=[A1+0]=Player(두 호출처 11b9cf4·11bbf81 모두 env[0]=Player)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n005@0xf84812": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x11bc098",
+      "win_hex": "48 c7 c0 f6 ff ff ff",
+      "first_len": 7,
+      "first_asm": "mov rax, 0xfffffffffffffff6",
+      "src": "mem:rbp:0x448",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
+      "function": [
+       "0x11bb310",
+       "0x11bc3af"
+      ],
+      "tf": {
+       "calc": "verified_candidates::negative"
+      }
+     }
+    },
+    "extra_n005@0xf762a0": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "enemy_base_allies_radius": {
+   "grade": "D",
+   "spec": "DEAD",
+   "spec_note": "적 본진 근처에 아군 5명이 모였는지(반경 600) 보는 판단이 정식판에서 사라졌다. 이 판단이 있던 game_finish.rs 파일 자체가 없어지고 마무리 판단이 새 파일(finish_race/focus.rs·nexus.rs)로 다시 짜였다.",
+   "value_change": null,
+   "proposal": {
+    "action": "DISABLE",
+    "why": "구 0x12b7d80(game_finish.rs · 5슬롯 거리² ≤ 0x53d1ac1000=600000²) 대응 없음: ①신 Location 에 game_finish.rs 0건(구 16건) ②0x53d1ac1000 상수 구 2곳(1013208 defense_nexus · 12b7dcd) → 신 1곳(0x1058ee8 = defense_nexus 0x1058170 · 구 1012470 대응, 다른 판단) ③(k·1000)² movabs 빈도 대조에서 600² 만 2→1 ④구 호출자 1099d90(objective_handlers:2553)의 대응 신 0x10660b0(nexus.rs:459)은 0x1094830(최소거리 선택)만 부르고 반경 게이트 없음. 상수·5슬롯 전개 패턴 검색 방식으로는 다른 형태의 대응을 못 찾음(형태를 바꿔 남았을 가능성은 배제 못 함)",
+    "user_text": "0.8.0에서 게임이 '본진 근처 아군 집결' 판단을 없애서 이 전술은 이번 버전에서 꺼 둡니다."
+   },
+   "windows": {
+    "extra_n007@0x12b7dcd": {
+     "verdict": "GONE",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "ops_gather_square",
+     "file": "verified_candidates.rs",
+     "old": "Mem(14,0x880) / Mem(14,0x910)",
+     "new": "Mem(14,0x940) / Mem(14,0x9d0)",
+     "why": "Player Δ+0xC0(§0-1) — 비활성이어도 공용 콜백이면 정합 유지"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "tracked_target_chase_bonus": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "추적 대상 추격 보너스(+10) 그대로. 점수 레지스터가 r12에서 rsi 로 바뀌어 콜백만 고친다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x11eb710 @11ec296 lea rcx,[rsi+0xa]; cmp r9,rax (구 lea rcx,[r12+0xa]) · 초안 rva/win/dyn/src 맞음",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n009@0xfa4aa2": {
+     "verdict": "EQUIV_FIX",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "combat_rsi_add",
+     "file": "verified_candidates.rs",
+     "old": "f.reg(12)",
+     "new": "f.reg(6)",
+     "why": "신 @11ec296 lea rcx,[rsi+0xa] — 기준 rsi(이름과 일치하게 됨)"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "champion_ultimate_waste_penalty": {
+   "grade": "C",
+   "spec": "MINOR",
+   "spec_note": "궁극기 낭비 감점(-30) 값과 의미는 같다. 다만 정식판에서 디버그 사유 기록이 함수 안에 풀려 들어와 감점 명령(4바이트)에 창을 걸 수 없어, 감점 앞 두 곳에서 차이(30-v)를 더하는 방식으로 다시 짠다.",
+   "value_change": null,
+   "proposal": {
+    "action": "REDESIGN",
+    "why": "신 0x11eb710 @11ecc97 add r8,-0x1e 는 4B · 다음 11ecc9b 가 11ecbf5(jb) 대상이라 5B 창 불가 → W1@0x11ecbfb(cmp byte [r14+0xf8],1; jne 11ecc97 · 디버그 off 경로에서 r8+=30-v) + W2@0x11ecc89(디버그 on 경로 r8 재적재 직후 r8+=30-v) + W3@0x11ecc74(사유 기록 값 -0x1e → -v) · 세 곳 모두 유입 없음 · src [rbp+0x220]=A5",
+    "user_text": "궁극기 낭비 감점은 그대로 조절되지만, 게임 코드가 바뀌어 적용 지점을 새로 잡았습니다."
+   },
+   "windows": {
+    "extra_n010@0xfa5301": {
+     "verdict": "CHANGED",
+     "fix": {
+      "rva": "0x11ecbfb",
+      "win_hex": "41 80 be f8 00 00 00 01 0f 85 8e 00 00 00",
+      "first_len": 8,
+      "first_asm": "cmp byte ptr [r14 + 0xf8], 1",
+      "src": "mem:rbp:0x220",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 01 d8 41 5b 41 80 be f8 00 00 00 01",
+      "function": [
+       "0x11eb710",
+       "0x11ece53"
+      ],
+      "tf": {
+       "calc": "verified_candidates::ult_waste_delta"
+      }
+     }
+    },
+    "extra_n010@0xfa52ed": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x11ecc74",
+      "win_hex": "48 c7 44 c8 18 e2 ff ff ff",
+      "first_len": 9,
+      "first_asm": "mov qword ptr [rax + rcx*8 + 0x18], 0xffffffffffffffe2",
+      "src": "mem:rbp:0x220",
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 5c c8 18 41 5b",
+      "function": [
+       "0x11eb710",
+       "0x11ece53"
+      ],
+      "tf": {
+       "calc": "verified_candidates::combat_negative"
+      }
+     }
+    }
+   },
+   "add_windows": [
+    {
+     "from": "extra_n010@0xfa5301",
+     "fix": {
+      "rva": "0x11ecc89",
+      "win_hex": "48 8b 8d 28 02 00 00 4c 8b 85 78 01 00 00",
+      "first_len": 14,
+      "first_asm": "mov rcx, qword ptr [rbp + 0x228]",
+      "src": "mem:rbp:0x220",
+      "team_chk": null,
+      "dynamic_hex": "48 8b 8d 28 02 00 00 4c 8b 85 78 01 00 00 41 53 4c 8b 5c 24 f8 4d 01 d8 41 5b",
+      "function": [
+       "0x11eb710",
+       "0x11ece53"
+      ],
+      "tf": {
+       "calc": "verified_candidates::ult_waste_delta"
+      }
+     },
+     "why": "디버그 on 경로(11ecc09~)가 r8 을 mov r8d,0x1d 로 덮고 @11ecc90 에서 [rbp+0x178] 로 다시 읽어 W1 가산이 사라짐 — 재적재 직후 같은 가산 필요"
+    }
+   ],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "ult_waste_delta",
+     "file": "verified_candidates.rs",
+     "old": "(없음 · 구 add r12 창에 combat_negative 사용)",
+     "new": "if !(0..=1000).contains(&v) {return None;} Some((30i64 - v) as u64)",
+     "why": "감점 명령 add r8,-0x1e 앞에서 r8 += 30-v → 최종 r8 = 원점수 - v"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "skill_arrival_prediction_margin": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "스킬 도착 예측 여유(10틱) 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0x1101280(구 11893b0) @1101613 sub rax,0xa; cmovae r13,rax 동일 · rdi<-A3 · [rsp+0x50]<-[A3+0x940] · 유입 없음 · 캐시 헬퍼 호출만 f482d0→f59240",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n012@0x1189743": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "enemy_approach_engage_range": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "적 접근 교전 거리 11곳 그대로. 첫 사본은 레지스터가 r13에서 rax 로 바뀌어 동적 명령을 고친다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "신 0xfb6700(구 fd7970) 상수 순번 1:1 대응(0xc5115f100 1곳 · 0xe8d4a5101 5곳 · 0xe8d4a5100 5곳) · 주체 A4=[rbp+0xc00](쓰기 1회 @fb6796) · 팀 [rbp+0xbc8]=[A4+0x940](쓰기 1회 @fb67a4) · 구 [rbp+0xbe0]/[rbp+0xbb8] 은 신에서 다른 칸(0xbb8 쓰기 4회) · 11창 유입 없음",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_e003@0xfdc854": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "dynamic_hex": "48 8b 44 24 f0",
+      "src": "mem:rbp:0xc00",
+      "team_chk": "mem:rbp:0xbc8"
+     }
+    },
+    "extra_e003@0xfdcfa6": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xfdd080": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xfdd15a": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xfdd234": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xfdd30a": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xfdcc04": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xfdcca4": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xfdcd44": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xfdcde4": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "extra_e003@0xfdce8c": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "타 묶음 참고: pre_gank_enemy_check_range(extra_e004@0xfde1f0) 초안이 0xfbbe36 = 이 전술 마지막 창과 같은 자리로 잘못 짝지어짐. 구 fde1f0/fde1fa(rcx=0xe8d4a5100 / rax=0x53d1ac100 cmove 선택) ↔ 신 후보 0xfb6700 @0xfbc688 movabs rax,0xe8d4a5100; cmp rdx,rax; ja (대체 반경 0x53d1ac100 은 신에서 사라진 듯 — 담당 묶음 확인 필요)"
+   ],
+   "new_candidates": []
+  }
+ },
+ "global_fix": [
+  {
+   "what": "Player 필드 Δ+0xC0",
+   "file": "micro.rs:78,98,120-122 · 테스트 331~557 · verified_candidates.rs:24-25 · sites.rs:258(targets_080b extra_ops_0.8.0.json:705 stackmem:0x70:0x880)",
+   "old": "athlete 0x870 · team 0x880 · position 0x910",
+   "new": "athlete 0x930 · team 0x940 · position 0x9d0",
+   "why": "GamePlayer Debug 이름표 대조 구 0x194a810(0x4786a98) ↔ 신 0x216fe40(0x49f3c50) · 신 0x11bce20 @11bce86 [r8+0x940] · @11bce9c [r8+0x9d0]"
+  },
+  {
+   "what": "캐시 칸 Δ+0xC8",
+   "file": "micro.rs:26-27",
+   "old": "CACHE_CHAMP=0x210 · CACHE_PLAYER=0x260",
+   "new": "CACHE_CHAMP=0x2d8 · CACHE_PLAYER=0x328 (id 배열 +0x378 신설)",
+   "why": "캐시 헬퍼 구 0xf482d0 → 신 0xf59240: cmp [rcx+0x378+8i],rdx; cmp [rcx+0x2d8+8i],0; mov rax,[rcx+(team*5+slot)*8+0x328]"
+  }
+ ]
+}

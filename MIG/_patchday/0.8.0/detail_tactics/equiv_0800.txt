@@ -1,0 +1,3 @@
+sites 0.8.0 · 창 231 · 전술표 106
+일치 229 · 불일치(값·출구·메모리) 0 · 플래그만 다름 1 · 표본 부족 0 · 제외 1
+△ extra_n010@0x11ecc89 champion_ultimate_waste_penalty ult_waste_delta flags ('0x11', '0x0') 40/40

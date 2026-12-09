@@ -2,306 +2,304 @@
  "game_version": "0.8.0",
  "note": "지점 시점(창 첫 명령 직전)에 판단 중인 선수(Player=PlayerState) 포인터가 어디 있는가. 근거 = mods_report/tfm2_detail_tactics/RE/2026-10-22_판단주체위치_전반16.md·후반16.md. 형식: reg:<r> / stack:<d>([진입 rsp+d]) / mem:<r>:<d>([r+d]) / stackmem:<d1>:<d2>([[진입 rsp+d1]+d2]). team_chk = 같은 시점 팀 값 위치(교차 확인, 다르면 원본). unsupported = 이번 버전에서 주체를 못 잡아 원본 유지(이유).",
  "sites": {
-  "0xf71f82": {
-   "src": "reg:r13"
+  "0x11bddc5": {
+   "src": "mem:rbp:0x118"
   },
-  "0xf70acc": {
-   "src": "reg:r13"
+  "0x11bd104": {
+   "src": "mem:rbp:0x118"
   },
-  "0x10d048d": {
+  "0x113cbdd": {
    "src": "stack:0x78",
    "team_chk": "reg:rdi"
   },
-  "0x10d04a2": {
+  "0x113cbf2": {
    "src": "stack:0x78",
    "team_chk": "reg:rdi"
   },
-  "0x10d091a": {
+  "0x113d06a": {
    "src": "stack:0x78",
    "team_chk": "reg:rdi"
   },
-  "0x11f90cb": {
-   "src": "mem:rbp:0x178"
+  "0x11be96c": {
+   "src": "mem:rbp:0x118"
   },
-  "0xf72962": {
-   "src": "reg:r13"
+  "0x11aedbf": {
+   "src": "mem:rbp:0x470",
+   "team_chk": "mem:rbp:0x3b0"
   },
-  "0xf6ab86": {
-   "src": "mem:rbp:0x400",
-   "team_chk": "mem:rbp:0x330"
-  },
-  "0x10779cd": {
+  "0x127cd68": {
    "src": "mem:rbp:0x240",
-   "team_chk": "mem:rbp:0x1a8"
+   "team_chk": "mem:rbp:0x1b0"
   },
-  "0x1076e7d": {
+  "0x127c23d": {
    "src": "mem:rbp:0x240",
-   "team_chk": "mem:rbp:0x1a8"
+   "team_chk": "mem:rbp:0x1b0"
   },
-  "0x1076ea3": {
+  "0x127c263": {
    "src": "mem:rbp:0x240",
-   "team_chk": "mem:rbp:0x1a8"
+   "team_chk": "mem:rbp:0x1b0"
   },
-  "0x1246e4e": {
+  "0x1242ee7": {
    "src": "reg:r9",
-   "team_chk": "reg:r13"
+   "team_chk": "reg:rbx"
   },
-  "0x124731b": {
-   "src": "reg:r9",
-   "team_chk": "reg:r13"
+  "0x124339e": {
+   "src": "reg:r13",
+   "team_chk": "reg:rbx"
   },
-  "0xfe4009": {
-   "src": "reg:r12"
+  "0xfc2106": {
+   "src": "stack:0x50",
+   "team_chk": "reg:r12"
   },
-  "0x10983cc": {
+  "0x129ba5c": {
    "src": {
     "kind": "caller",
     "return_off": "0x28",
     "cases": [
      {
-      "ret_rva": "0x107b0b3",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x127ff7a",
+      "src": "stack:0x2510"
      },
      {
-      "ret_rva": "0x1078dd4",
-      "src": "stackmem:0x100:0x38f0"
+      "ret_rva": "0x1282387",
+      "src": "stack:0x2510"
      }
     ]
    }
   },
-  "0x1099b19": {
+  "0x129d179": {
    "src": {
     "kind": "caller",
     "return_off": "0x188",
     "cases": [
      {
-      "ret_rva": "0x1076e4b",
+      "ret_rva": "0x127c20b",
       "src": "mem:rbp:0x240"
      },
      {
-      "ret_rva": "0x107a2c0",
-      "src": "mem:rbp:0xd0"
+      "ret_rva": "0x127f30f",
+      "src": "mem:rbp:0xe0"
      },
      {
-      "ret_rva": "0x107af12",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x127fe66",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x107b83a",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x12806de",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x107bb14",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x1280a6a",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x109901a",
+      "ret_rva": "0x129c68a",
       "src": {
        "kind": "caller",
        "return_off": "0x1b8",
        "cases": [
         {
-         "ret_rva": "0xfb302f",
-         "src": "mem:rbp:0x32f0"
+         "ret_rva": "0xf99234",
+         "src": "mem:rbp:0xdf0"
         },
         {
-         "ret_rva": "0xfb3d6b",
-         "src": "mem:rbp:0x32f0"
-        },
-        {
-         "ret_rva": "0xfb4074",
-         "src": "mem:rbp:0x32f0"
+         "ret_rva": "0xf99688",
+         "src": "mem:rbp:0xdf0"
         }
        ]
       }
      },
      {
-      "ret_rva": "0xfaac1c",
+      "ret_rva": "0xf98c3f",
+      "src": "mem:rbp:0xdf0"
+     },
+     {
+      "ret_rva": "0xfbe55b",
       "src": "stack:0x160"
      }
     ]
    }
   },
-  "0x1099b0d": {
+  "0x129d16d": {
    "src": {
     "kind": "caller",
     "return_off": "0x188",
     "cases": [
      {
-      "ret_rva": "0x1076e4b",
+      "ret_rva": "0x127c20b",
       "src": "mem:rbp:0x240"
      },
      {
-      "ret_rva": "0x107a2c0",
-      "src": "mem:rbp:0xd0"
+      "ret_rva": "0x127f30f",
+      "src": "mem:rbp:0xe0"
      },
      {
-      "ret_rva": "0x107af12",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x127fe66",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x107b83a",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x12806de",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x107bb14",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x1280a6a",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x109901a",
+      "ret_rva": "0x129c68a",
       "src": {
        "kind": "caller",
        "return_off": "0x1b8",
        "cases": [
         {
-         "ret_rva": "0xfb302f",
-         "src": "mem:rbp:0x32f0"
+         "ret_rva": "0xf99234",
+         "src": "mem:rbp:0xdf0"
         },
         {
-         "ret_rva": "0xfb3d6b",
-         "src": "mem:rbp:0x32f0"
-        },
-        {
-         "ret_rva": "0xfb4074",
-         "src": "mem:rbp:0x32f0"
+         "ret_rva": "0xf99688",
+         "src": "mem:rbp:0xdf0"
         }
        ]
       }
      },
      {
-      "ret_rva": "0xfaac1c",
+      "ret_rva": "0xf98c3f",
+      "src": "mem:rbp:0xdf0"
+     },
+     {
+      "ret_rva": "0xfbe55b",
       "src": "stack:0x160"
      }
     ]
    }
   },
-  "0x1099a59": {
-   "patch_start": "0x1099a57",
+  "0x129d0b9": {
+   "patch_start": "0x129d0b7",
    "prefix_hex": "31 d2",
    "src": {
     "kind": "caller",
     "return_off": "0x188",
     "cases": [
      {
-      "ret_rva": "0x1076e4b",
+      "ret_rva": "0x127c20b",
       "src": "mem:rbp:0x240"
      },
      {
-      "ret_rva": "0x107a2c0",
-      "src": "mem:rbp:0xd0"
+      "ret_rva": "0x127f30f",
+      "src": "mem:rbp:0xe0"
      },
      {
-      "ret_rva": "0x107af12",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x127fe66",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x107b83a",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x12806de",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x107bb14",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x1280a6a",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x109901a",
+      "ret_rva": "0x129c68a",
       "src": {
        "kind": "caller",
        "return_off": "0x1b8",
        "cases": [
         {
-         "ret_rva": "0xfb302f",
-         "src": "mem:rbp:0x32f0"
+         "ret_rva": "0xf99234",
+         "src": "mem:rbp:0xdf0"
         },
         {
-         "ret_rva": "0xfb3d6b",
-         "src": "mem:rbp:0x32f0"
-        },
-        {
-         "ret_rva": "0xfb4074",
-         "src": "mem:rbp:0x32f0"
+         "ret_rva": "0xf99688",
+         "src": "mem:rbp:0xdf0"
         }
        ]
       }
      },
      {
-      "ret_rva": "0xfaac1c",
+      "ret_rva": "0xf98c3f",
+      "src": "mem:rbp:0xdf0"
+     },
+     {
+      "ret_rva": "0xfbe55b",
       "src": "stack:0x160"
      }
     ]
    }
   },
-  "0x1099a51": {
+  "0x129d0b1": {
    "src": {
     "kind": "caller",
     "return_off": "0x188",
     "cases": [
      {
-      "ret_rva": "0x1076e4b",
+      "ret_rva": "0x127c20b",
       "src": "mem:rbp:0x240"
      },
      {
-      "ret_rva": "0x107a2c0",
-      "src": "mem:rbp:0xd0"
+      "ret_rva": "0x127f30f",
+      "src": "mem:rbp:0xe0"
      },
      {
-      "ret_rva": "0x107af12",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x127fe66",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x107b83a",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x12806de",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x107bb14",
-      "src": "mem:rbp:0x38f0"
+      "ret_rva": "0x1280a6a",
+      "src": "stack:0x2670"
      },
      {
-      "ret_rva": "0x109901a",
+      "ret_rva": "0x129c68a",
       "src": {
        "kind": "caller",
        "return_off": "0x1b8",
        "cases": [
         {
-         "ret_rva": "0xfb302f",
-         "src": "mem:rbp:0x32f0"
+         "ret_rva": "0xf99234",
+         "src": "mem:rbp:0xdf0"
         },
         {
-         "ret_rva": "0xfb3d6b",
-         "src": "mem:rbp:0x32f0"
-        },
-        {
-         "ret_rva": "0xfb4074",
-         "src": "mem:rbp:0x32f0"
+         "ret_rva": "0xf99688",
+         "src": "mem:rbp:0xdf0"
         }
        ]
       }
      },
      {
-      "ret_rva": "0xfaac1c",
+      "ret_rva": "0xf98c3f",
+      "src": "mem:rbp:0xdf0"
+     },
+     {
+      "ret_rva": "0xfbe55b",
       "src": "stack:0x160"
      }
     ]
    }
   },
-  "0x12cd12c": {
-   "src": "mem:rbp:0x258"
+  "0xffbf1c": {
+   "src": "mem:rbp:0x178"
   },
-  "0x12cd138": {
-   "src": "mem:rbp:0x258"
+  "0xffbf28": {
+   "src": "mem:rbp:0x178"
   },
-  "0x12cd144": {
-   "src": "mem:rbp:0x258"
+  "0xffbf34": {
+   "src": "mem:rbp:0x178"
   },
-  "0x12cd150": {
-   "src": "mem:rbp:0x258"
+  "0xffbf40": {
+   "src": "mem:rbp:0x178"
   },
-  "0xf6535e": {
+  "0x11f177e": {
    "src": {
     "kind": "caller",
     "return_off": "0x28",
     "cases": [
      {
-      "ret_rva": "0xf876ed",
+      "ret_rva": "0x12243aa",
       "src": {
        "kind": "cache_slot",
        "cache": "mem:r10:0x8",
@@ -310,7 +308,7 @@
       }
      },
      {
-      "ret_rva": "0xf87737",
+      "ret_rva": "0x12243f4",
       "src": {
        "kind": "cache_slot",
        "cache": "mem:r10:0x8",
@@ -319,7 +317,7 @@
       }
      },
      {
-      "ret_rva": "0xf8777d",
+      "ret_rva": "0x122443a",
       "src": {
        "kind": "cache_slot",
        "cache": "mem:r10:0x8",
@@ -328,7 +326,7 @@
       }
      },
      {
-      "ret_rva": "0x1262f41",
+      "ret_rva": "0x125a581",
       "src": {
        "kind": "cache_slot",
        "cache": "mem:r10:0x8",
@@ -337,7 +335,7 @@
       }
      },
      {
-      "ret_rva": "0x1262fd7",
+      "ret_rva": "0x125a617",
       "src": {
        "kind": "cache_slot",
        "cache": "mem:r10:0x8",
@@ -349,267 +347,266 @@
    },
    "team_chk": "mem2:r10:0x10:0x0"
   },
-  "0x114efa4": {
+  "0xf804c2": {
    "src": "reg:rdi"
   },
-  "0x12cfb92": {
-   "src": "reg:rsi"
-  },
-  "0xff254a": {
-   "src": "stackmem:0x50:0x32f0",
+  "0xfcf56e": {
+   "src": "stackmem:0x50:0xdf0",
    "team_chk": "reg:r15"
   },
-  "0xff25b0": {
-   "src": "stackmem:0x50:0x32f0",
+  "0xfcf5d4": {
+   "src": "stackmem:0x50:0xdf0",
    "team_chk": "reg:r15"
   },
-  "0xff2613": {
-   "src": "stackmem:0x50:0x32f0",
+  "0xfcf637": {
+   "src": "stackmem:0x50:0xdf0",
    "team_chk": "reg:r15"
   },
-  "0xff2676": {
-   "src": "stackmem:0x50:0x32f0",
+  "0xfcf69a": {
+   "src": "stackmem:0x50:0xdf0",
    "team_chk": "reg:r15"
   },
-  "0xff268f": {
-   "src": "stackmem:0x50:0x32f0",
+  "0xfcf6b3": {
+   "src": "stackmem:0x50:0xdf0",
    "team_chk": "reg:r15"
   },
-  "0xfc1e0b": {
-   "src": "mem:rbp:0x32f0"
-  },
-  "0x103f9aa": {
+  "0x10763c9": {
    "src": {
     "kind": "cache_player",
-    "operation": "rsi",
-    "entity": "r12",
+    "operation": "rdi",
+    "entity": "stack:0x180",
     "team_stack": "0xe0"
    },
    "team_chk": "stack:0xe0",
    "why": "현재 cache champion+0x238 / Player+0x288 동일 team/pos 슬롯; RE/2026-10-23_위험회피_선수복구.md"
   },
-  "0x1136539": {
-   "src": "reg:rsi",
-   "team_chk": "reg:r13"
+  "0x105785f": {
+   "src": "stack:0x38"
   },
-  "0x11364ff": {
-   "src": "reg:rsi"
+  "0x1057872": {
+   "src": "stack:0x38"
   },
-  "0x1227d4b": {
-   "src": "stack:0x40"
+  "0x1057883": {
+   "src": "stack:0x38"
   },
-  "0x1227d5e": {
-   "src": "stack:0x40"
+  "0x110e277": {
+   "src": "mem:rbp:0x2b0",
+   "team_chk": "reg:r12"
   },
-  "0x1227d6f": {
-   "src": "stack:0x40"
+  "0x110e23c": {
+   "src": "mem:rbp:0x2b0",
+   "team_chk": "reg:r12"
   },
-  "0x11f0fdd": {
-   "src": "mem:rbp:0x2d0",
-   "team_chk": "mem:rbp:0x250"
+  "0x110e261": {
+   "src": "mem:rbp:0x2b0",
+   "team_chk": "reg:r12"
   },
-  "0x11f0fa2": {
-   "src": "mem:rbp:0x2d0",
-   "team_chk": "mem:rbp:0x250"
+  "0x110e1be": {
+   "src": "mem:rbp:0x2b0",
+   "team_chk": "reg:r12"
   },
-  "0x11f0fc7": {
-   "src": "mem:rbp:0x2d0",
-   "team_chk": "mem:rbp:0x250"
-  },
-  "0x11f0f16": {
-   "src": "mem:rbp:0x2d0",
-   "team_chk": "mem:rbp:0x250"
-  },
-  "0x101af09": {
+  "0x10d570d": {
    "src": "stack:0x78",
    "team_chk": "stack:0xa0"
   },
-  "0x11fcd74": {
-   "src": {
-    "kind": "caller",
-    "return_off": "0x2e8",
-    "cases": [
-     {
-      "ret_rva": "0x11ff60c",
-      "src": "mem:rbp:0x1e8"
-     },
-     {
-      "ret_rva": "0x11fd227",
-      "src": "mem:rbp:0x1e8"
-     }
-    ]
-   },
-   "team_chk": "mem:rbp:0x1c0"
-  },
-  "0xf815e9": {
-   "src": "mem:rbp:0x258",
+  "0x11b7f21": {
+   "src": "mem:rbp:0x178",
    "team_chk": null
   },
-  "0x1013f1c": {
+  "0x1059b8c": {
    "src": {
     "kind": "caller",
-    "return_off": "0x178",
+    "return_off": "0x168",
     "cases": [
      {
-      "ret_rva": "0xfcaccd",
-      "src": "stack:0x148"
+      "ret_rva": "0xf97dd4",
+      "src": "stackmem:0x160:0xdf0"
      },
      {
-      "ret_rva": "0xfd9923",
-      "src": "stackmem:0x170:0xbe0"
-     },
-     {
-      "ret_rva": "0xfe0c2f",
-      "src": "stack:0x150"
-     },
-     {
-      "ret_rva": "0xfe22eb",
-      "src": "stack:0x150"
-     },
-     {
-      "ret_rva": "0x109a691",
-      "src": "stack:0x158"
-     },
-     {
-      "ret_rva": "0x1125ad8",
-      "src": "stack:0x170"
-     },
-     {
-      "ret_rva": "0x11263d4",
+      "ret_rva": "0xfa8eb4",
       "src": "stack:0x138"
      },
      {
-      "ret_rva": "0x113378f",
+      "ret_rva": "0xfb8adc",
+      "src": "stackmem:0x160:0xc00"
+     },
+     {
+      "ret_rva": "0xfbebaa",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0xfc036b",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0x10668a1",
       "src": "stack:0x148"
      },
      {
-      "ret_rva": "0x113b760",
-      "src": "stack:0x140"
+      "ret_rva": "0x1205192",
+      "src": "stack:0x130"
+     },
+     {
+      "ret_rva": "0x1209f5a",
+      "src": "stack:0x128"
+     },
+     {
+      "ret_rva": "0x1217ae0",
+      "src": "stack:0x130"
      }
     ]
    },
-   "team_chk": "stack:0x100"
+   "team_chk": "stack:0xf0"
   },
-  "0x1013fdc": {
+  "0x1059c3c": {
    "src": {
     "kind": "caller",
-    "return_off": "0x178",
+    "return_off": "0x168",
     "cases": [
      {
-      "ret_rva": "0xfcaccd",
-      "src": "stack:0x148"
+      "ret_rva": "0xf97dd4",
+      "src": "stackmem:0x160:0xdf0"
      },
      {
-      "ret_rva": "0xfd9923",
-      "src": "stackmem:0x170:0xbe0"
-     },
-     {
-      "ret_rva": "0xfe0c2f",
-      "src": "stack:0x150"
-     },
-     {
-      "ret_rva": "0xfe22eb",
-      "src": "stack:0x150"
-     },
-     {
-      "ret_rva": "0x109a691",
-      "src": "stack:0x158"
-     },
-     {
-      "ret_rva": "0x1125ad8",
-      "src": "stack:0x170"
-     },
-     {
-      "ret_rva": "0x11263d4",
+      "ret_rva": "0xfa8eb4",
       "src": "stack:0x138"
      },
      {
-      "ret_rva": "0x113378f",
+      "ret_rva": "0xfb8adc",
+      "src": "stackmem:0x160:0xc00"
+     },
+     {
+      "ret_rva": "0xfbebaa",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0xfc036b",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0x10668a1",
       "src": "stack:0x148"
      },
      {
-      "ret_rva": "0x113b760",
-      "src": "stack:0x140"
+      "ret_rva": "0x1205192",
+      "src": "stack:0x130"
+     },
+     {
+      "ret_rva": "0x1209f5a",
+      "src": "stack:0x128"
+     },
+     {
+      "ret_rva": "0x1217ae0",
+      "src": "stack:0x130"
      }
     ]
    },
-   "team_chk": "stack:0x100"
+   "team_chk": "stack:0xf0"
   },
-  "0x10140ac": {
+  "0x1059cec": {
    "src": {
     "kind": "caller",
-    "return_off": "0x178",
+    "return_off": "0x168",
     "cases": [
      {
-      "ret_rva": "0xfcaccd",
-      "src": "stack:0x148"
+      "ret_rva": "0xf97dd4",
+      "src": "stackmem:0x160:0xdf0"
      },
      {
-      "ret_rva": "0xfd9923",
-      "src": "stackmem:0x170:0xbe0"
-     },
-     {
-      "ret_rva": "0xfe0c2f",
-      "src": "stack:0x150"
-     },
-     {
-      "ret_rva": "0xfe22eb",
-      "src": "stack:0x150"
-     },
-     {
-      "ret_rva": "0x109a691",
-      "src": "stack:0x158"
-     },
-     {
-      "ret_rva": "0x1125ad8",
-      "src": "stack:0x170"
-     },
-     {
-      "ret_rva": "0x11263d4",
+      "ret_rva": "0xfa8eb4",
       "src": "stack:0x138"
      },
      {
-      "ret_rva": "0x113378f",
+      "ret_rva": "0xfb8adc",
+      "src": "stackmem:0x160:0xc00"
+     },
+     {
+      "ret_rva": "0xfbebaa",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0xfc036b",
+      "src": "stack:0x140"
+     },
+     {
+      "ret_rva": "0x10668a1",
       "src": "stack:0x148"
      },
      {
-      "ret_rva": "0x113b760",
-      "src": "stack:0x140"
+      "ret_rva": "0x1205192",
+      "src": "stack:0x130"
+     },
+     {
+      "ret_rva": "0x1209f5a",
+      "src": "stack:0x128"
+     },
+     {
+      "ret_rva": "0x1217ae0",
+      "src": "stack:0x130"
      }
     ]
    },
-   "team_chk": "stack:0x100"
+   "team_chk": "stack:0xf0"
   },
-  "0xf7c437": {
+  "0x11c819e": {
    "src": "reg:r14",
    "team_chk": "reg:rbx"
   },
-  "0xf6f1fd": {
-   "src": "mem:rbp:0x140"
-  },
-  "0x1076fd5": {
+  "0x127c385": {
    "src": "mem:rbp:0x240",
-   "team_chk": "mem:rbp:0x1a8"
+   "team_chk": "mem:rbp:0x1b0"
   },
-  "0xf6ab7c": {
-   "src": "mem:rbp:0x400",
-   "team_chk": "mem:rbp:0x330"
+  "0x11aedb5": {
+   "src": "mem:rbp:0x470",
+   "team_chk": "mem:rbp:0x3b0"
   },
-  "0x12470ab": {
+  "0x124314b": {
    "src": "reg:r9",
-   "team_chk": "reg:r13"
+   "team_chk": "reg:rbx"
   },
-  "0x125d277": {
+  "0x1255137": {
    "src": "reg:r15",
    "team_chk": "reg:rdi"
   },
-  "0xfc0ffc": {
-   "src": "mem:rbp:0x32f0",
-   "team_chk": "mem:rbp:0x3298"
+  "0x111293f": {
+   "src": "stack:0x60",
+   "team_chk": null,
+   "patch_start": "0x111293f",
+   "prefix_hex": ""
   },
-  "0xfb3d45": {
-   "src": "mem:rbp:0x32f0",
-   "team_chk": "mem:rbp:0x3298"
+  "0x1112f86": {
+   "src": "stackmem:0x60:0x108",
+   "team_chk": null,
+   "patch_start": "0x1112f86",
+   "prefix_hex": ""
+  },
+  "0x11ba929": {
+   "src": "stack:0x40",
+   "team_chk": null
+  },
+  "0x1061509": {
+   "src": "stack:0x28",
+   "team_chk": null
+  },
+  "0xf9a8f2": {
+   "src": "mem:rbp:0xdf0",
+   "team_chk": "mem:rbp:0xd28"
+  },
+  "0xf9920e": {
+   "src": "mem:rbp:0xdf0",
+   "team_chk": "mem:rbp:0xd28"
+  },
+  "0xf9bba0": {
+   "src": "mem:rbp:0xdf0",
+   "team_chk": "mem:rbp:0xd28"
+  },
+  "0x12070f5": {
+   "src": "reg:r8",
+   "team_chk": "reg:r12"
+  },
+  "0x12070bb": {
+   "src": "reg:r8",
+   "team_chk": null
   }
  },
  "toggle_by_value": {

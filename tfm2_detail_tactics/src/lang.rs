@@ -45,6 +45,7 @@ fn en_ui(ko: &str) -> Option<&'static str> {
         "낮게" => "Low",
         "높게" => "High",
         "내 팀 적용 준비됨" => "Ready for your team",
+        "적용 준비됨 · 모든 팀 적용 켜짐(설정 파일)" => "Ready - applying to ALL teams (config file)",
         "내 팀 선수 / 세이브 설정을 확인 중입니다. 확인이 끝나면 자동 적용합니다." =>
             "Checking your players and saved settings. Applies automatically when done.",
         " · 이번 버전 미지원" => " - Not supported in this version",

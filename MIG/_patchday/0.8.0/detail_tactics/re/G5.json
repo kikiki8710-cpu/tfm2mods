@@ -1,0 +1,1315 @@
+{
+ "group": "G5",
+ "old_ver": "0.8.0b",
+ "new_ver": "0.8.0",
+ "tactics": {
+  "lane_retreat_final": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "후퇴 점수 50 문턱 비교가 새 헬퍼 함수(recall_rules)로 옮겨졌을 뿐 식(50 이상이면 후퇴)은 같다(추정 - 헬퍼 전체 대조는 상수 집합·분기 수준).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "문턱 비교가 1112410(single)·11129e0(passive) 헬퍼로 이동, 같은 cmp 0x32 + jl(=구 setge 반대 분기) 꼴",
+    "user_text": ""
+   },
+   "windows": {
+    "lane_retreat_final_50@0x11f90cb": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x111293f",
+      "asm": "cmp rdi, 0x32",
+      "imm_at": 3,
+      "tf": "'v', 0",
+      "src": "stack:0x60",
+      "team_chk": null,
+      "patch_start": "0x111293f",
+      "prefix_hex": ""
+     }
+    },
+    "lane_retreat_final_50@0x11fcd74": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x1112f86",
+      "asm": "cmp rdi, 0x32",
+      "imm_at": 3,
+      "tf": "'v', 0",
+      "src": "stackmem:0x60:0x108",
+      "team_chk": null,
+      "patch_start": "0x1112f86",
+      "prefix_hex": ""
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "0x1112410 (recall_rules 헬퍼 · 유일 호출 11f1fb0 @0x11f2435): single 후퇴 문턱 이동처",
+    "0x11129e0 (유일 호출 12492b0 @0x1249b66): passive 후퇴 문턱 이동처 · 이유코드 dl 은 호출자 @0x1249bb6 mov [rax+0x261],dl"
+   ],
+   "new_candidates": []
+  },
+  "jg_gank_hp_start": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "구조체 오프셋·레지스터만 바뀌었고 갱 시작 HP 50% 비교는 같다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "fdiff: 127c0e0 = 구 1076d20 재배치(Player [rbp+0x240] 쓰기 없음, 팀 [rbp+0x1b0] @127c1a4 유일 쓰기)",
+    "user_text": ""
+   },
+   "windows": {
+    "jg_gank_hp_start_50@0x1076fd5": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "jg_gank_hp_start_50@0x10779cd": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "jg_gank_hp_floor": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "갱 HP 하한 40% 비교 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "127c23d/127c263 cmp rax,0x28 + ja/jbe 동일 꼴",
+    "user_text": ""
+   },
+   "windows": {
+    "jg_gank_hp_floor_40@0x1076e7d": {
+     "verdict": "EQUIV",
+     "fix": {}
+    },
+    "jg_gank_hp_floor_40@0x1076ea3": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "jungle_safe_radius": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "정글 안전 반경 15만 비교 그대로. 주체를 읽는 호출자 쪽 위치만 바뀌었다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "129ba30 = 구 10983a0, 호출자 2곳 모두 127fc60(rbp 프레임 없음)의 인자5 [rsp+0x24e0]",
+    "user_text": ""
+   },
+   "windows": {
+    "jungle_safe_radius_150000@0x10983cc": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x28",
+       "cases": [
+        {
+         "ret_rva": "0x127ff7a",
+         "src": "stack:0x2510"
+        },
+        {
+         "ret_rva": "0x1282387",
+         "src": "stack:0x2510"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "jungle_stop_hp": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "정글 중단 HP 문턱들 그대로. 호출처 표만 새로 계산.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "129cf20 구와 IDENT, 호출처 8곳 Player 슬롯 재계산(f98c3f 새 직접 호출)",
+    "user_text": ""
+   },
+   "windows": {
+    "jungle_stop_hp_41@0x1099b19": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0x127c20b",
+         "src": "mem:rbp:0x240"
+        },
+        {
+         "ret_rva": "0x127f30f",
+         "src": "mem:rbp:0xe0"
+        },
+        {
+         "ret_rva": "0x127fe66",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x12806de",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x1280a6a",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x129c68a",
+         "src": {
+          "kind": "caller",
+          "return_off": "0x1b8",
+          "cases": [
+           {
+            "ret_rva": "0xf99234",
+            "src": "mem:rbp:0xdf0"
+           },
+           {
+            "ret_rva": "0xf99688",
+            "src": "mem:rbp:0xdf0"
+           }
+          ]
+         }
+        },
+        {
+         "ret_rva": "0xf98c3f",
+         "src": "mem:rbp:0xdf0"
+        },
+        {
+         "ret_rva": "0xfbe55b",
+         "src": "stack:0x160"
+        }
+       ]
+      }
+     }
+    },
+    "jungle_stop_hp_41@0x1099b0d": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0x127c20b",
+         "src": "mem:rbp:0x240"
+        },
+        {
+         "ret_rva": "0x127f30f",
+         "src": "mem:rbp:0xe0"
+        },
+        {
+         "ret_rva": "0x127fe66",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x12806de",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x1280a6a",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x129c68a",
+         "src": {
+          "kind": "caller",
+          "return_off": "0x1b8",
+          "cases": [
+           {
+            "ret_rva": "0xf99234",
+            "src": "mem:rbp:0xdf0"
+           },
+           {
+            "ret_rva": "0xf99688",
+            "src": "mem:rbp:0xdf0"
+           }
+          ]
+         }
+        },
+        {
+         "ret_rva": "0xf98c3f",
+         "src": "mem:rbp:0xdf0"
+        },
+        {
+         "ret_rva": "0xfbe55b",
+         "src": "stack:0x160"
+        }
+       ]
+      }
+     }
+    },
+    "jungle_stop_hp_41@0x1099a59": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0x127c20b",
+         "src": "mem:rbp:0x240"
+        },
+        {
+         "ret_rva": "0x127f30f",
+         "src": "mem:rbp:0xe0"
+        },
+        {
+         "ret_rva": "0x127fe66",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x12806de",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x1280a6a",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x129c68a",
+         "src": {
+          "kind": "caller",
+          "return_off": "0x1b8",
+          "cases": [
+           {
+            "ret_rva": "0xf99234",
+            "src": "mem:rbp:0xdf0"
+           },
+           {
+            "ret_rva": "0xf99688",
+            "src": "mem:rbp:0xdf0"
+           }
+          ]
+         }
+        },
+        {
+         "ret_rva": "0xf98c3f",
+         "src": "mem:rbp:0xdf0"
+        },
+        {
+         "ret_rva": "0xfbe55b",
+         "src": "stack:0x160"
+        }
+       ]
+      }
+     }
+    },
+    "jungle_stop_hp_41@0x1099a51": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0x127c20b",
+         "src": "mem:rbp:0x240"
+        },
+        {
+         "ret_rva": "0x127f30f",
+         "src": "mem:rbp:0xe0"
+        },
+        {
+         "ret_rva": "0x127fe66",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x12806de",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x1280a6a",
+         "src": "stack:0x2670"
+        },
+        {
+         "ret_rva": "0x129c68a",
+         "src": {
+          "kind": "caller",
+          "return_off": "0x1b8",
+          "cases": [
+           {
+            "ret_rva": "0xf99234",
+            "src": "mem:rbp:0xdf0"
+           },
+           {
+            "ret_rva": "0xf99688",
+            "src": "mem:rbp:0xdf0"
+           }
+          ]
+         }
+        },
+        {
+         "ret_rva": "0xf98c3f",
+         "src": "mem:rbp:0xdf0"
+        },
+        {
+         "ret_rva": "0xfbe55b",
+         "src": "stack:0x160"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0xf98c3f: f95180(정글 처리기)이 래퍼 129c610 없이 129cf20 직접 호출(인라인)"
+   ],
+   "new_candidates": []
+  },
+  "base_defense_min_enemies": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "기지 방어 출동 기준(적 미니언 6마리)은 그대로다. 컴파일러가 '6 이상'을 '5 초과'로, '5 초과'를 '6 미만 아님'으로 바꿔 쓴 것뿐이라 추적기의 6→5·6→7 표시는 오짝이다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "레인0 구 cmp rdi,6;jae = 신 0x1059b8c cmp rdi,5;ja · 레인1 동일 · 레인2 구 cmp r11,5;jbe = 신 0x1059cec cmp r11,6;jb — 문턱 모두 6. tf 만 창1 'v',-1 · 창3 'v',0 로 뒤바뀜",
+    "user_text": ""
+   },
+   "windows": {
+    "base_defense_min_enemies_6@0x1013f1c": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x1059b8c",
+      "asm": "cmp rdi, 5",
+      "imm_at": 3,
+      "tf": "'v', -1",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x168",
+       "cases": [
+        {
+         "ret_rva": "0xf97dd4",
+         "src": "stackmem:0x160:0xdf0"
+        },
+        {
+         "ret_rva": "0xfa8eb4",
+         "src": "stack:0x138"
+        },
+        {
+         "ret_rva": "0xfb8adc",
+         "src": "stackmem:0x160:0xc00"
+        },
+        {
+         "ret_rva": "0xfbebaa",
+         "src": "stack:0x140"
+        },
+        {
+         "ret_rva": "0xfc036b",
+         "src": "stack:0x140"
+        },
+        {
+         "ret_rva": "0x10668a1",
+         "src": "stack:0x148"
+        },
+        {
+         "ret_rva": "0x1205192",
+         "src": "stack:0x130"
+        },
+        {
+         "ret_rva": "0x1209f5a",
+         "src": "stack:0x128"
+        },
+        {
+         "ret_rva": "0x1217ae0",
+         "src": "stack:0x130"
+        }
+       ]
+      },
+      "team_chk": "stack:0xf0"
+     }
+    },
+    "base_defense_min_enemies_6@0x1013fdc": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x1059c3c",
+      "asm": "cmp rdi, 5",
+      "imm_at": 3,
+      "tf": "'v', -1",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x168",
+       "cases": [
+        {
+         "ret_rva": "0xf97dd4",
+         "src": "stackmem:0x160:0xdf0"
+        },
+        {
+         "ret_rva": "0xfa8eb4",
+         "src": "stack:0x138"
+        },
+        {
+         "ret_rva": "0xfb8adc",
+         "src": "stackmem:0x160:0xc00"
+        },
+        {
+         "ret_rva": "0xfbebaa",
+         "src": "stack:0x140"
+        },
+        {
+         "ret_rva": "0xfc036b",
+         "src": "stack:0x140"
+        },
+        {
+         "ret_rva": "0x10668a1",
+         "src": "stack:0x148"
+        },
+        {
+         "ret_rva": "0x1205192",
+         "src": "stack:0x130"
+        },
+        {
+         "ret_rva": "0x1209f5a",
+         "src": "stack:0x128"
+        },
+        {
+         "ret_rva": "0x1217ae0",
+         "src": "stack:0x130"
+        }
+       ]
+      },
+      "team_chk": "stack:0xf0"
+     }
+    },
+    "base_defense_min_enemies_6@0x10140ac": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "rva": "0x1059cec",
+      "asm": "cmp r11, 6",
+      "imm_at": 3,
+      "tf": "'v', 0",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x168",
+       "cases": [
+        {
+         "ret_rva": "0xf97dd4",
+         "src": "stackmem:0x160:0xdf0"
+        },
+        {
+         "ret_rva": "0xfa8eb4",
+         "src": "stack:0x138"
+        },
+        {
+         "ret_rva": "0xfb8adc",
+         "src": "stackmem:0x160:0xc00"
+        },
+        {
+         "ret_rva": "0xfbebaa",
+         "src": "stack:0x140"
+        },
+        {
+         "ret_rva": "0xfc036b",
+         "src": "stack:0x140"
+        },
+        {
+         "ret_rva": "0x10668a1",
+         "src": "stack:0x148"
+        },
+        {
+         "ret_rva": "0x1205192",
+         "src": "stack:0x130"
+        },
+        {
+         "ret_rva": "0x1209f5a",
+         "src": "stack:0x128"
+        },
+        {
+         "ret_rva": "0x1217ae0",
+         "src": "stack:0x130"
+        }
+       ]
+      },
+      "team_chk": "stack:0xf0"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0xf97dd4: f95180(정글 처리기)이 기지방어 4신호 10594b0 호출 (Player [rbp+0xdf0])",
+    "ret 0x1205192: 1204aa0 새 호출처 (rdi=Player)",
+    "구 호출처 11263d4·113378f 는 0.8.0b RVA 잔재 — 빼야 함"
+   ],
+   "new_candidates": []
+  },
+  "gank_travel_deadline": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "갱 이동 마감 계산 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "127cfac lea r15,[rax+rax*2] 동일, calc gank_deadline rdi=[[rbp+0x68]+0x12f8] TPS 그대로",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c005@0x1077c1f": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "chase_speed_ratio": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "한타 플랜 두 개(single_battle·death_battle)가 새 lite_battle 하나로 합쳐졌다. 추격 속도 비교식은 같아 창 하나로 두 경로를 다 덮는다(추정).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "single_battle.rs 소스 행이 0.8.0 에 0개, 1277620(lite_battle.rs) 안 유일 일치 0x1278e3a lea rcx,[rcx+rcx*8];cmp rax,rcx;jb",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c010@0x1148b94": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x1278e3a",
+      "win_hex": "48 8d 0c c9 48 39 c8",
+      "first_len": 4,
+      "first_asm": "lea rcx, [rcx + rcx*8]",
+      "src": "mem:rbp:0x270",
+      "team_chk": null,
+      "dynamic_hex": "48 8b 4c 24 f0",
+      "function": [
+       "0x1277620",
+       "0x127a829"
+      ],
+      "tf": {
+       "calc": "extra_combat::chase_ratio_rcx"
+      }
+     }
+    },
+    "extra_c010@0xf292c5": {
+     "verdict": "GONE",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [
+    {
+     "name": "extra_c010@0xf292c5",
+     "why": "single_battle(f267f0) 소멸 · 같은 판단이 lite_battle 1277620 하나로 합쳐져 0x1278e3a 창이 덮음 (rdx 꼴 lea rdx,[rdx+rdx*8] 0건)"
+    }
+   ],
+   "calc_fix": [],
+   "new_paths": [
+    "0x1277620 lite_battle 통합 본체 · 호출 faa394(fa9f90)·10a7810(10a7660)·11b65c2(11b62a0 death_battle.rs)"
+   ],
+   "new_candidates": []
+  },
+  "gank_reevaluate_seconds": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "갱 재평가 간격 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "127c135 동일 · calc gank_recheck rsi=[r11+0x12f8] @127c11e TPS",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c025@0x1076d75": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "gank_candidate_margin": {
+   "grade": "A",
+   "spec": "NONE",
+   "spec_note": "갱 후보 인원 여유 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "127ce3f inc rax;cmp r15,rax 동일 · r15 = 10f28f0(구 11a4220 후신) 결과 길이",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c026@0x1077ac1": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "epic_final_allies_min": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "에픽 마무리 아군 수(3) 비교 그대로. 함수가 세르펜용과 합쳐졌지만 이 조건은 전처럼 에픽에만 걸린다(세르펜은 cmp bl,4;setne 로 통과).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 122ca10(epic.rs) → 신 1228120(obj_scene.rs) epic/serpen 통합 · 지터 시드 상수 0x78dde6e5fd29f054 일치 · 창 0x1229ea8 cmp r8,3;setae r11b",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c032@0x122e567": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x1229ea8",
+      "win_hex": "49 83 f8 03 41 0f 93 c3",
+      "first_len": 4,
+      "first_asm": "cmp r8, 3",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x178",
+       "cases": [
+        {
+         "ret_rva": "0x120999b",
+         "src": "stack:0x138"
+        }
+       ]
+      },
+      "team_chk": "stackmem:0x70:0x940",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 39 d8 41 5b",
+      "function": [
+       "0x1228120",
+       "0x1229f52"
+      ],
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "0x1228120 유일 호출 12098f0 @0x1209996 (dl=4 에픽/5 세르펜) · 12098f0 은 1209a50·1209cb0 에서 호출"
+   ],
+   "new_candidates": []
+  },
+  "boss_respawn_wait_seconds": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "보스(에픽·세르펜) 리스폰 대기 15초 비교 그대로. 에픽용·세르펜용 함수가 하나로 합쳐져 창 하나가 둘 다 덮는다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 129e290(epic)·f29ea0(serpen) → 신 12279d0(obj_scene.rs:353) 통합(bl=4/5 · 0x198/0x1c8 선택) · 180000·0x28 호출 인자 동일 · 창 0x1227bb6 같은 바이트",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c033@0x129e438": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x1227bb6",
+      "win_hex": "48 8d 04 40 48 39 c1",
+      "first_len": 4,
+      "first_asm": "lea rax, [rax + rax*2]",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0xfaef23",
+         "src": "stack:0x48"
+        },
+        {
+         "ret_rva": "0xfaef53",
+         "src": "stack:0x48"
+        },
+        {
+         "ret_rva": "0x10a75ef",
+         "src": {
+          "kind": "caller",
+          "return_off": "0xc8",
+          "cases": [
+           {
+            "ret_rva": "0xf8e9d7",
+            "src": "stackmem:0x40:0x2b90"
+           },
+           {
+            "ret_rva": "0xf9d075",
+            "src": "stackmem:0x40:0x2158"
+           }
+          ]
+         }
+        },
+        {
+         "ret_rva": "0x1103de4",
+         "src": "stack:0x48"
+        },
+        {
+         "ret_rva": "0x11cee88",
+         "src": "stack:0x68"
+        }
+       ]
+      },
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
+      "function": [
+       "0x12279d0",
+       "0x1227c36"
+      ],
+      "tf": {
+       "calc": "extra_ops::respawn_seconds"
+      }
+     }
+    },
+    "extra_c033@0xf2a045": {
+     "verdict": "GONE",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [
+    {
+     "name": "extra_c033@0xf2a045",
+     "why": "세르펜 사본 f29ea0 이 12279d0 으로 합쳐져 0x1227bb6 창 하나가 dl=5(세르펜) 호출(faef23·10a75ef·1103de4)까지 덮음"
+    }
+   ],
+   "calc_fix": [],
+   "new_paths": [
+    "12279d0 호출 5곳: faef1e/faef4e(faed90, r8=rdi) · 10a75ea(10a7580 → f8e9d2/f9d070 중첩) · 1103ddf(1103b40) · 11cee83(11ceba0)",
+    "표 밖 사본: f95180 @0xf967fe (에픽 인라인 [rdx+0x1b0]) · 1209600 @0x1209687 (세르펜, 호출 f965d5) — 0.8.0b 의 표 밖 fe372a·111dacd 후신으로 추정"
+   ],
+   "new_candidates": [
+    {
+     "where": "0x1208fad",
+     "asm": "lea rax,[rax+rax*4]; cmp rdx,rax; jbe",
+     "src": "hunt_and_poke 1208b50 (serpen 판 0x1209487)",
+     "meaning": "min([x+0xa0],[x+0xb0]) 가 5초를 넘으면 카운터 +1 후 재시도 — 의미 미확정(추정)",
+     "default": "5초",
+     "why": "0.8.0 hunt_and_poke 에 새로 생긴 초 단위 문턱(구 180000 반경 호출 대신)"
+    }
+   ]
+  },
+  "active_recall_slack_profile": {
+   "grade": "B",
+   "spec": "MINOR",
+   "spec_note": "마무리 여유(3초·2초) 바꾸기는 그대로 되지만, 구판의 '조건(rdi<10)이면 여유 그대로' 예외가 없어져 여유는 항상 최소 1초(TPS)로 올려진다(추정). 1124b00 비교가 본체에 인라인됐다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "1241aa0 창 lea r13,[rax+rax*2]/[rax+rax] 로 목적 레지스터 r13·TPS rax 로 바뀜 → dynamic·calc 고침. rbp 는 창 직전 @1241c2e mov rbp,rbx 로 덮여 팀 아님",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c037@0x11bef06": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "team_chk": "mem:rsi:0x940",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 89 dd 41 5b"
+     }
+    },
+    "extra_c037@0x11bef00": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "team_chk": "mem:rsi:0x940",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4e 8d 2c 18 41 5b"
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "finish_seconds3",
+     "file": "extra_ops.rs",
+     "old": "reg(9)",
+     "new": "reg(0)",
+     "why": "신 TPS = rax (@1241c25 mov rax,[rax+0x12f8]) · r9 는 창 시점 무관"
+    },
+    {
+     "fn": "finish_increment2",
+     "file": "extra_ops.rs",
+     "old": "reg(9)",
+     "new": "reg(0)",
+     "why": "같은 이유 · dynamic lea r13,[rax+r11]"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "movement_skill_period_margin": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "이동기 아끼기 여유(쿨+60틱) 비교는 그대로. 처리기마다 복사돼 있던 판단이 공용 함수 호출로 바뀌어 창 자리가 12→6 으로 줄고 호출처 표가 늘었다(효과 범위는 같음 · 추정).",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 104ba30→신 1171dc0(호출 7곳 1:1), 구 1060500→신 11836a0(호출 1→4: 처리기 인라인 대체), 구 104ce20→신 1173000(호출 10032e0·100b250). 추적기는 104ba30 창을 1173000 에 잘못 붙였다",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c042@0x104c22d": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x11723b3",
+      "win_hex": "48 83 c1 3c 48 39 c8",
+      "first_len": 4,
+      "first_asm": "add rcx, 0x3c",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+      "team_chk": null,
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      },
+      "function": [
+       "0x1171dc0",
+       "0x1172ef0"
+      ],
+      "src": {
+       "kind": "caller",
+       "return_off": "0x198",
+       "cases": [
+        {
+         "ret_rva": "0xf52e57",
+         "src": "stackmem:0x190:0xf40"
+        },
+        {
+         "ret_rva": "0xf57008",
+         "src": "stackmem:0x190:0xf40"
+        },
+        {
+         "ret_rva": "0xf5b751",
+         "src": "stackmem:0x190:0xc80"
+        },
+        {
+         "ret_rva": "0xf5be87",
+         "src": "stackmem:0x190:0xc80"
+        },
+        {
+         "ret_rva": "0x100f4aa",
+         "src": "stack:0x190"
+        },
+        {
+         "ret_rva": "0x100fecb",
+         "src": "stackmem:0x190:0x510"
+        },
+        {
+         "ret_rva": "0x10b324d",
+         "src": "stackmem:0x190:0xb90"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c042@0x104c667": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x11727ab",
+      "win_hex": "48 83 c1 3c 48 39 c8",
+      "first_len": 4,
+      "first_asm": "add rcx, 0x3c",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+      "team_chk": null,
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      },
+      "function": [
+       "0x1171dc0",
+       "0x1172ef0"
+      ],
+      "src": {
+       "kind": "caller",
+       "return_off": "0x198",
+       "cases": [
+        {
+         "ret_rva": "0xf52e57",
+         "src": "stackmem:0x190:0xf40"
+        },
+        {
+         "ret_rva": "0xf57008",
+         "src": "stackmem:0x190:0xf40"
+        },
+        {
+         "ret_rva": "0xf5b751",
+         "src": "stackmem:0x190:0xc80"
+        },
+        {
+         "ret_rva": "0xf5be87",
+         "src": "stackmem:0x190:0xc80"
+        },
+        {
+         "ret_rva": "0x100f4aa",
+         "src": "stack:0x190"
+        },
+        {
+         "ret_rva": "0x100fecb",
+         "src": "stackmem:0x190:0x510"
+        },
+        {
+         "ret_rva": "0x10b324d",
+         "src": "stackmem:0x190:0xb90"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c042@0x1060e2a": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0xf4c057",
+         "src": "stackmem:0x180:0x520"
+        },
+        {
+         "ret_rva": "0x1004406",
+         "src": "stackmem:0x180:0xb10"
+        },
+        {
+         "ret_rva": "0x100c6d3",
+         "src": "stackmem:0x180:0x730"
+        },
+        {
+         "ret_rva": "0x1011134",
+         "src": "stackmem:0x180:0x720"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c042@0x1061133": {
+     "verdict": "EQUIV_FIX",
+     "fix": {
+      "src": {
+       "kind": "caller",
+       "return_off": "0x188",
+       "cases": [
+        {
+         "ret_rva": "0xf4c057",
+         "src": "stackmem:0x180:0x520"
+        },
+        {
+         "ret_rva": "0x1004406",
+         "src": "stackmem:0x180:0xb10"
+        },
+        {
+         "ret_rva": "0x100c6d3",
+         "src": "stackmem:0x180:0x730"
+        },
+        {
+         "ret_rva": "0x1011134",
+         "src": "stackmem:0x180:0x720"
+        }
+       ]
+      }
+     }
+    },
+    "extra_c042@0x1075bbc": {
+     "verdict": "GONE",
+     "fix": {}
+    },
+    "extra_c042@0x1075ed6": {
+     "verdict": "GONE",
+     "fix": {}
+    },
+    "extra_c042@0x1080404": {
+     "verdict": "GONE",
+     "fix": {}
+    },
+    "extra_c042@0x10806e3": {
+     "verdict": "GONE",
+     "fix": {}
+    },
+    "extra_c042@0x1083a23": {
+     "verdict": "GONE",
+     "fix": {}
+    },
+    "extra_c042@0x1083d4b": {
+     "verdict": "GONE",
+     "fix": {}
+    },
+    "extra_c042@0x108c8ff": {
+     "verdict": "GONE",
+     "fix": {}
+    },
+    "extra_c042@0x108cc2c": {
+     "verdict": "GONE",
+     "fix": {}
+    }
+   },
+   "add_windows": [
+    {
+     "from": "extra_c042@0x1060e2a",
+     "fix": {
+      "rva": "0x11736d0",
+      "win_hex": "48 83 c1 3c 48 39 c8",
+      "first_len": 4,
+      "first_asm": "add rcx, 0x3c",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+      "team_chk": null,
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      },
+      "function": [
+       "0x1173000",
+       "0x1174246"
+      ],
+      "src": {
+       "kind": "caller",
+       "return_off": "0x198",
+       "cases": [
+        {
+         "ret_rva": "0x100b55a",
+         "src": "stackmem:0x190:0x730"
+        }
+       ]
+      }
+     },
+     "why": "구 107f1b0(AroundPosition) 인라인 사본 하나가 신 100b250 에서 1173000(구 104ce20 후신) 호출로 바뀜 — 그 경로(ret 0x100b55a)만 잇는다"
+    },
+    {
+     "from": "extra_c042@0x1061133",
+     "fix": {
+      "rva": "0x1173b0f",
+      "win_hex": "48 83 c1 3c 48 39 c8",
+      "first_len": 4,
+      "first_asm": "add rcx, 0x3c",
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d9 41 5b",
+      "team_chk": null,
+      "tf": {
+       "kind": "Add",
+       "value": 0
+      },
+      "function": [
+       "0x1173000",
+       "0x1174246"
+      ],
+      "src": {
+       "kind": "caller",
+       "return_off": "0x198",
+       "cases": [
+        {
+         "ret_rva": "0x100b55a",
+         "src": "stackmem:0x190:0x730"
+        }
+       ]
+      }
+     },
+     "why": "위와 같은 함수의 두 번째 비교"
+    }
+   ],
+   "drop_windows": [
+    {
+     "name": "extra_c042@0x1075bbc",
+     "why": "0.8.0 처리기(10032e0·100b250·10103d0)는 이동기 판단을 인라인하지 않고 11836a0/1173000 을 호출 — 해당 경로는 11836a0 창의 새 호출처 case 와 1173000 add_windows 로 덮음"
+    },
+    {
+     "name": "extra_c042@0x1075ed6",
+     "why": "0.8.0 처리기(10032e0·100b250·10103d0)는 이동기 판단을 인라인하지 않고 11836a0/1173000 을 호출 — 해당 경로는 11836a0 창의 새 호출처 case 와 1173000 add_windows 로 덮음"
+    },
+    {
+     "name": "extra_c042@0x1080404",
+     "why": "0.8.0 처리기(10032e0·100b250·10103d0)는 이동기 판단을 인라인하지 않고 11836a0/1173000 을 호출 — 해당 경로는 11836a0 창의 새 호출처 case 와 1173000 add_windows 로 덮음"
+    },
+    {
+     "name": "extra_c042@0x10806e3",
+     "why": "0.8.0 처리기(10032e0·100b250·10103d0)는 이동기 판단을 인라인하지 않고 11836a0/1173000 을 호출 — 해당 경로는 11836a0 창의 새 호출처 case 와 1173000 add_windows 로 덮음"
+    },
+    {
+     "name": "extra_c042@0x1083a23",
+     "why": "0.8.0 처리기(10032e0·100b250·10103d0)는 이동기 판단을 인라인하지 않고 11836a0/1173000 을 호출 — 해당 경로는 11836a0 창의 새 호출처 case 와 1173000 add_windows 로 덮음"
+    },
+    {
+     "name": "extra_c042@0x1083d4b",
+     "why": "0.8.0 처리기(10032e0·100b250·10103d0)는 이동기 판단을 인라인하지 않고 11836a0/1173000 을 호출 — 해당 경로는 11836a0 창의 새 호출처 case 와 1173000 add_windows 로 덮음"
+    },
+    {
+     "name": "extra_c042@0x108c8ff",
+     "why": "0.8.0 처리기(10032e0·100b250·10103d0)는 이동기 판단을 인라인하지 않고 11836a0/1173000 을 호출 — 해당 경로는 11836a0 창의 새 호출처 case 와 1173000 add_windows 로 덮음"
+    },
+    {
+     "name": "extra_c042@0x108cc2c",
+     "why": "0.8.0 처리기(10032e0·100b250·10103d0)는 이동기 판단을 인라인하지 않고 11836a0/1173000 을 호출 — 해당 경로는 11836a0 창의 새 호출처 case 와 1173000 add_windows 로 덮음"
+    }
+   ],
+   "calc_fix": [],
+   "new_paths": [
+    "ret 0x10045ca: 10032e0(Around) → 1173000 — 0.8.0b 에서 유저 결정으로 뺀 104ce20 경로의 후신. 잇겠다면 C1173 case {ret 0x10045ca, src stackmem:0x190:0xb10}",
+    "1171dc0 호출 7곳 / 11836a0 호출 4곳 / 1173000 호출 2곳 (11161b0 = 구 10abeb0 분배기가 10032e0×2·100b250·10103d0 호출)"
+   ],
+   "new_candidates": []
+  },
+  "camp_time_margin_profile": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "캠프 생존·도착 여유 비교 그대로. 시간(TPS) 보관 칸만 [rbp-8]→[rbp+8] 로 옮겨 콜백 입력을 고친다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "127eb00 창 3개 바이트 확인 · [rbp+8] 쓰기 @127ec90·@127f064 = [[rbx+8]+0x12f8] · [rbp-8] 은 이제 함수포인터/카운터(@127ee3e·@127f3fc)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_c045@0x107a052": {
+     "verdict": "EQUIV_FIX",
+     "fix": {}
+    },
+    "extra_c045@0x107a58b": {
+     "verdict": "EQUIV_FIX",
+     "fix": {}
+    },
+    "extra_c045@0x107a8e2": {
+     "verdict": "EQUIV",
+     "fix": {}
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [
+    {
+     "fn": "camp_survival_margin",
+     "file": "extra_ops.rs",
+     "old": "Mem(5,-0x8)",
+     "new": "Mem(5,0x8)",
+     "why": "신 창 127f0ac/127f5e5 add rax,[rbp+8] · TPS 저장 @127ec90·@127f064 mov [rbp+8],rax (rax=[[rbx+8]+0x12f8])"
+    }
+   ],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "purchase_recall_walk_ticks": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "구매 귀환 걷기 틱 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "10c8aa0 = 구 117f9f0 (팀 +0x880→+0x940 등 Δ만) · 유일 호출 f60488 mov r8,rdi;mov r9,rsi 동일 → stack:0xb8(저장 rdi)·team r14/r13 그대로 · 콜백 없음",
+    "user_text": ""
+   },
+   "windows": {},
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "purchase_recall_threat_radius": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "구매 귀환 위협 반경 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "10c8aa0 = 구 117f9f0 (팀 +0x880→+0x940 등 Δ만) · 유일 호출 f60488 mov r8,rdi;mov r9,rsi 동일 → stack:0xb8(저장 rdi)·team r14/r13 그대로 · 콜백 없음",
+    "user_text": ""
+   },
+   "windows": {},
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "purchase_recall_threat_memory": {
+   "grade": "AUTO",
+   "spec": "NONE",
+   "spec_note": "구매 귀환 위협 기억 그대로.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "10c8aa0 = 구 117f9f0 (팀 +0x880→+0x940 등 Δ만) · 유일 호출 f60488 mov r8,rdi;mov r9,rsi 동일 → stack:0xb8(저장 rdi)·team r14/r13 그대로 · 콜백 없음",
+    "user_text": ""
+   },
+   "windows": {},
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [],
+   "new_candidates": []
+  },
+  "camp_deadline_arrival_seconds": {
+   "grade": "B",
+   "spec": "NONE",
+   "spec_note": "캠프 재생성 전 여유 비교 그대로. 함수 위치만 바뀌었다.",
+   "value_change": null,
+   "proposal": {
+    "action": "PORT",
+    "why": "구 1095cd0 → 신 1299c30 (passive_jungle.rs·team_plan.rs 행 대응 · 같은 바이트 창 0x1299ed5) — aidiff 의 127fc60 매핑은 오짝(127fc60 = 구 107ace0)",
+    "user_text": ""
+   },
+   "windows": {
+    "extra_n006@0x1095f75": {
+     "verdict": "MOVED",
+     "fix": {
+      "rva": "0x1299ed5",
+      "win_hex": "48 03 81 f8 12 00 00",
+      "first_len": 7,
+      "first_asm": "add rax, qword ptr [rcx + 0x12f8]",
+      "src": {
+       "kind": "caller",
+       "return_off": "0x78",
+       "cases": [
+        {
+         "ret_rva": "0x1281c2d",
+         "src": "stack:0x2560"
+        }
+       ]
+      },
+      "team_chk": null,
+      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 01 d8 41 5b",
+      "function": [
+       "0x1299c30",
+       "0x129a0ed"
+      ],
+      "tf": {
+       "calc": "verified_candidates::ops_camp_tps"
+      }
+     }
+    }
+   },
+   "add_windows": [],
+   "drop_windows": [],
+   "calc_fix": [],
+   "new_paths": [
+    "1299c30 호출 5곳 중 1281c28(127fc60)만 표에 — 나머지 10ec467·127df85·127e4c0·127e53b 는 0.8.0b 처럼 표 밖"
+   ],
+   "new_candidates": []
+  }
+ }
+}

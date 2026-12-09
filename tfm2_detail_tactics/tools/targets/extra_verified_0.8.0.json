@@ -1,6 +1,6 @@
 {
   "game_version": "0.8.0",
-  "exe_sha256": "2eac6113c30d17c0da875035f2c0f3f7dc2167c06f3869df857377e529ec5da3",
+  "exe_sha256": "7aa5b1308f7527b7de09196ef351a5552546084d93130f5af46eb0f6f779c794",
   "source_sha256": "89b28fde42bee13a2fc72690dfeb224978bfc0f78e51d52c424c657402e6ef98",
   "evidence": [
     "runtime_candidates_20261025/analyst_conclusion.md",
@@ -21,13 +21,13 @@
       "max": 10000,
       "sites": [
         {
-          "rva": "0x117fc16",
+          "rva": "0x10c8cc0",
           "src": {
             "kind": "caller",
             "return_off": "0xe8",
             "cases": [
               {
-                "ret_rva": "0x103ca49",
+                "ret_rva": "0xf6048d",
                 "src": "stack:0xb8"
               }
             ]
@@ -42,13 +42,13 @@
           }
         },
         {
-          "rva": "0x117fc70",
+          "rva": "0x10c8d20",
           "src": {
             "kind": "caller",
             "return_off": "0xe8",
             "cases": [
               {
-                "ret_rva": "0x103ca49",
+                "ret_rva": "0xf6048d",
                 "src": "stack:0xb8"
               }
             ]
@@ -85,13 +85,13 @@
       "max": 1000000,
       "sites": [
         {
-          "rva": "0x117fcc8",
+          "rva": "0x10c8d78",
           "src": {
             "kind": "caller",
             "return_off": "0xe8",
             "cases": [
               {
-                "ret_rva": "0x103ca49",
+                "ret_rva": "0xf6048d",
                 "src": "stack:0xb8"
               }
             ]
@@ -127,13 +127,13 @@
       "max": 10000,
       "sites": [
         {
-          "rva": "0x117fd93",
+          "rva": "0x10c8e43",
           "src": {
             "kind": "caller",
             "return_off": "0xe8",
             "cases": [
               {
-                "ret_rva": "0x103ca49",
+                "ret_rva": "0xf6048d",
                 "src": "stack:0xb8"
               }
             ]
@@ -170,21 +170,21 @@
       "max": 700000,
       "sites": [
         {
-          "rva": "0x118b854",
+          "rva": "0x109c204",
           "src": {
             "kind": "caller",
             "return_off": "0x58",
             "cases": [
               {
-                "ret_rva": "0xfb6e74",
-                "src": "mem:rbp:0x32f0"
+                "ret_rva": "0xf914b8",
+                "src": "mem:rbp:0x2b90"
               },
               {
-                "ret_rva": "0xfcebad",
+                "ret_rva": "0xface87",
                 "src": "mem:rbp:0x1500"
               },
               {
-                "ret_rva": "0xfd0664",
+                "ret_rva": "0xfae87a",
                 "src": "mem:rbp:0x1500"
               }
             ]
@@ -198,21 +198,21 @@
           }
         },
         {
-          "rva": "0x118b909",
+          "rva": "0x109c2b9",
           "src": {
             "kind": "caller",
             "return_off": "0x58",
             "cases": [
               {
-                "ret_rva": "0xfb6e74",
-                "src": "mem:rbp:0x32f0"
+                "ret_rva": "0xf914b8",
+                "src": "mem:rbp:0x2b90"
               },
               {
-                "ret_rva": "0xfcebad",
+                "ret_rva": "0xface87",
                 "src": "mem:rbp:0x1500"
               },
               {
-                "ret_rva": "0xfd0664",
+                "ret_rva": "0xfae87a",
                 "src": "mem:rbp:0x1500"
               }
             ]
@@ -226,21 +226,21 @@
           }
         },
         {
-          "rva": "0x118b9be",
+          "rva": "0x109c36e",
           "src": {
             "kind": "caller",
             "return_off": "0x58",
             "cases": [
               {
-                "ret_rva": "0xfb6e74",
-                "src": "mem:rbp:0x32f0"
+                "ret_rva": "0xf914b8",
+                "src": "mem:rbp:0x2b90"
               },
               {
-                "ret_rva": "0xfcebad",
+                "ret_rva": "0xface87",
                 "src": "mem:rbp:0x1500"
               },
               {
-                "ret_rva": "0xfd0664",
+                "ret_rva": "0xfae87a",
                 "src": "mem:rbp:0x1500"
               }
             ]
@@ -254,21 +254,21 @@
           }
         },
         {
-          "rva": "0x118ba73",
+          "rva": "0x109c423",
           "src": {
             "kind": "caller",
             "return_off": "0x58",
             "cases": [
               {
-                "ret_rva": "0xfb6e74",
-                "src": "mem:rbp:0x32f0"
+                "ret_rva": "0xf914b8",
+                "src": "mem:rbp:0x2b90"
               },
               {
-                "ret_rva": "0xfcebad",
+                "ret_rva": "0xface87",
                 "src": "mem:rbp:0x1500"
               },
               {
-                "ret_rva": "0xfd0664",
+                "ret_rva": "0xfae87a",
                 "src": "mem:rbp:0x1500"
               }
             ]
@@ -282,21 +282,21 @@
           }
         },
         {
-          "rva": "0x118bb1c",
+          "rva": "0x109c4cc",
           "src": {
             "kind": "caller",
             "return_off": "0x58",
             "cases": [
               {
-                "ret_rva": "0xfb6e74",
-                "src": "mem:rbp:0x32f0"
+                "ret_rva": "0xf914b8",
+                "src": "mem:rbp:0x2b90"
               },
               {
-                "ret_rva": "0xfcebad",
+                "ret_rva": "0xface87",
                 "src": "mem:rbp:0x1500"
               },
               {
-                "ret_rva": "0xfd0664",
+                "ret_rva": "0xfae87a",
                 "src": "mem:rbp:0x1500"
               }
             ]
@@ -332,23 +332,28 @@
       "max": 1000,
       "sites": [
         {
-          "rva": "0xf84812",
-          "src": "mem:rbp:0x258",
+          "rva": "0x11bc098",
+          "src": "mem:rbp:0x448",
+          "team_chk": null,
+          "win_hex": "48 c7 c0 f6 ff ff ff",
+          "first_len": 7,
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
+          "tf": {
+            "calc": "verified_candidates::negative"
+          },
+          "first_asm": "mov rax, 0xfffffffffffffff6",
+          "function": [
+            "0x11bb310",
+            "0x11bc3af"
+          ]
+        },
+        {
+          "rva": "0x11c23f4",
+          "src": "mem:rbp:0x540",
           "team_chk": null,
           "win_hex": "48 c7 c2 f6 ff ff ff",
           "first_len": 7,
           "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 da 41 5b",
-          "tf": {
-            "calc": "verified_candidates::negative"
-          }
-        },
-        {
-          "rva": "0xf762a0",
-          "src": "mem:rbp:0x510",
-          "team_chk": null,
-          "win_hex": "48 c7 c1 f6 ff ff ff",
-          "first_len": 7,
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b",
           "tf": {
             "calc": "verified_candidates::negative"
           }
@@ -379,7 +384,7 @@
       "status": "promoted_after_replay_comparison",
       "sites": [
         {
-          "rva": "0x1095f75",
+          "rva": "0x1299ed5",
           "win_hex": "48 03 81 f8 12 00 00",
           "min_win": 7,
           "first_len": 7,
@@ -390,8 +395,8 @@
             "return_off": "0x78",
             "cases": [
               {
-                "ret_rva": "0x107bc8c",
-                "src": "stackmem:0x40:0x38f0"
+                "ret_rva": "0x1281c2d",
+                "src": "stack:0x2560"
               }
             ]
           },
@@ -403,8 +408,8 @@
           "first_asm": "add rax, qword ptr [rcx + 0x12f8]",
           "original_asm": "add rax, qword ptr [rcx + 0x12f8]",
           "function": [
-            "0x1095cd0",
-            "0x109618d"
+            "0x1299c30",
+            "0x129a0ed"
           ],
           "dynamic_semantics": "ADD RAX,TPS×seconds;원래wrap64및ADDflags.",
           "flags_contract": "ADD64 CF/OF등정확. 뒤CMP D,arrival유지.",
@@ -444,52 +449,7 @@
       "max": 2000000,
       "qa_only": false,
       "status": "promoted_after_replay_comparison",
-      "sites": [
-        {
-          "rva": "0x12b7dcd",
-          "win_hex": "49 b8 00 10 ac d1 53 00 00 00",
-          "min_win": 10,
-          "first_len": 10,
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 89 d8 41 5b",
-          "dynamic_asm": "push r11 ; mov r11, qword ptr [rsp - 8] ; mov r8, r11 ; pop r11",
-          "src": {
-            "kind": "caller",
-            "return_off": "0x38",
-            "cases": [
-              {
-                "ret_rva": "0x12b9173",
-                "src": "reg:r14"
-              },
-              {
-                "ret_rva": "0x12b91c1",
-                "src": "reg:r14"
-              },
-              {
-                "ret_rva": "0x12b950c",
-                "src": "reg:r14"
-              },
-              {
-                "ret_rva": "0x12b758c",
-                "src": "reg:r14"
-              }
-            ]
-          },
-          "team_chk": null,
-          "tf": {
-            "calc": "verified_candidates::ops_gather_square"
-          },
-          "branches": [],
-          "first_asm": "movabs r8, 0x53d1ac1000",
-          "original_asm": "movabs r8, 0x53d1ac1000",
-          "function": [
-            "0x12b7d80",
-            "0x12b7f82"
-          ],
-          "dynamic_semantics": "MOV R8,R²;기존5거리비교·빈슬롯/빈팀예외유지.",
-          "flags_contract": "MOVABS처럼RFLAGS불변. callerTeam및현재Cache의Player슬롯추가검증.",
-          "inbound_interior_direct_or_contiguous_jt": []
-        }
-      ],
+      "sites": [],
       "evidence": "candidate_round6_20261024/gather_part01_conclusion.md",
       "runtime_verified": true,
       "callback": "ops_gather_square",
@@ -534,7 +494,8 @@
       "all_copies_included": true,
       "verified_candidate_id": "G6-01",
       "tab": "갱·로밍",
-      "pos_mask": 31
+      "pos_mask": 31,
+      "unsupported": "0.8.0 에서 게임이 이 판단(적 본진 근처 아군 600 반경 집계)을 없앴습니다"
     },
     {
       "queue_id": "OP10-01",
@@ -553,13 +514,13 @@
       "status": "promoted_after_replay_comparison",
       "sites": [
         {
-          "rva": "0x12e327e",
+          "rva": "0x11e983a",
           "win_hex": "48 b9 01 e4 0b 54 02 00 00 00",
           "min_win": 10,
           "first_len": 10,
           "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d9 41 5b",
           "dynamic_asm": "push r11 ; mov r11, qword ptr [rsp - 8] ; mov rcx, r11 ; pop r11",
-          "src": "mem:rbp:2590",
+          "src": "mem:rbp:24e0",
           "team_chk": null,
           "tf": {
             "kind": "Sq1"
@@ -568,21 +529,21 @@
           "first_asm": "movabs rcx, 0x2540be401",
           "original_asm": "movabs rcx, 0x2540be401",
           "function": [
-            "0x12e2d90",
-            "0x12e49dd"
+            "0x11e9490",
+            "0x11eb1d2"
           ],
           "dynamic_semantics": "MOVABS목적GPR=R². 뒤unsigned<=거리비교유지.",
           "flags_contract": "MOVABS처럼RFLAGS불변.",
           "inbound_interior_direct_or_contiguous_jt": []
         },
         {
-          "rva": "0x12e3784",
+          "rva": "0x11ea1e2",
           "win_hex": "48 b8 00 e4 0b 54 02 00 00 00",
           "min_win": 10,
           "first_len": 10,
           "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 d8 41 5b",
           "dynamic_asm": "push r11 ; mov r11, qword ptr [rsp - 8] ; mov rax, r11 ; pop r11",
-          "src": "mem:rbp:2590",
+          "src": "mem:rbp:24e0",
           "team_chk": null,
           "tf": {
             "calc": "verified_candidates::ops_radius_squared"
@@ -591,8 +552,8 @@
           "first_asm": "movabs rax, 0x2540be400",
           "original_asm": "movabs rax, 0x2540be400",
           "function": [
-            "0x12e2d90",
-            "0x12e49dd"
+            "0x11e9490",
+            "0x11eb1d2"
           ],
           "dynamic_semantics": "MOVABS목적GPR=R². 뒤unsigned<=거리비교유지.",
           "flags_contract": "MOVABS처럼RFLAGS불변.",
@@ -624,12 +585,12 @@
       "max": 1000,
       "sites": [
         {
-          "rva": "0xfa4aa2",
-          "src": "mem:rbp:0x210",
+          "rva": "0x11ec296",
+          "src": "mem:rbp:0x220",
           "team_chk": null,
-          "win_hex": "49 8d 4c 24 0a 49 39 c1",
+          "win_hex": "48 8d 4e 0a 49 39 c1",
           "dynamic_hex": "48 8b 4c 24 f0",
-          "first_len": 5,
+          "first_len": 4,
           "tf": {
             "calc": "verified_candidates::combat_rsi_add"
           }
@@ -657,26 +618,52 @@
       "max": 1000,
       "sites": [
         {
-          "rva": "0xfa5301",
-          "src": "mem:rbp:0x210",
+          "rva": "0x11ecbfb",
+          "src": "mem:rbp:0x220",
           "team_chk": null,
-          "win_hex": "49 83 c4 e2 e9 dc fe ff ff",
-          "dynamic_hex": "4c 03 64 24 f0",
-          "first_len": 4,
+          "win_hex": "41 80 be f8 00 00 00 01 0f 85 8e 00 00 00",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 01 d8 41 5b 41 80 be f8 00 00 00 01",
+          "first_len": 8,
           "tf": {
-            "calc": "verified_candidates::combat_negative"
-          }
+            "calc": "verified_candidates::ult_waste_delta"
+          },
+          "first_asm": "cmp byte ptr [r14 + 0xf8], 1",
+          "function": [
+            "0x11eb710",
+            "0x11ece53"
+          ]
         },
         {
-          "rva": "0xfa52ed",
-          "src": "mem:rbp:0x210",
+          "rva": "0x11ecc74",
+          "src": "mem:rbp:0x220",
           "team_chk": null,
-          "win_hex": "49 c7 c1 e2 ff ff ff",
-          "dynamic_hex": "4c 8b 4c 24 f0",
-          "first_len": 7,
+          "win_hex": "48 c7 44 c8 18 e2 ff ff ff",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 4c 89 5c c8 18 41 5b",
+          "first_len": 9,
           "tf": {
             "calc": "verified_candidates::combat_negative"
-          }
+          },
+          "first_asm": "mov qword ptr [rax + rcx*8 + 0x18], 0xffffffffffffffe2",
+          "function": [
+            "0x11eb710",
+            "0x11ece53"
+          ]
+        },
+        {
+          "rva": "0x11ecc89",
+          "src": "mem:rbp:0x220",
+          "team_chk": null,
+          "win_hex": "48 8b 8d 28 02 00 00 4c 8b 85 78 01 00 00",
+          "dynamic_hex": "48 8b 8d 28 02 00 00 4c 8b 85 78 01 00 00 41 53 4c 8b 5c 24 f8 4d 01 d8 41 5b",
+          "first_len": 14,
+          "tf": {
+            "calc": "verified_candidates::ult_waste_delta"
+          },
+          "first_asm": "mov rcx, qword ptr [rbp + 0x228]",
+          "function": [
+            "0x11eb710",
+            "0x11ece53"
+          ]
         }
       ],
       "verified_candidate_id": "R9C01",
@@ -723,7 +710,7 @@
       "max": 1000,
       "sites": [
         {
-          "rva": "0x1189743",
+          "rva": "0x1101613",
           "src": "reg:rdi",
           "team_chk": "mem:rsp:0x50",
           "win_hex": "48 83 e8 0a 4c 0f 43 e8",
@@ -759,7 +746,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x111f687",
+          "rva": "0x1210237",
           "win_hex": "49 b9 21 f2 51 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs r9, 0xe8d51f221",
@@ -768,15 +755,15 @@
             "return_off": "0x48",
             "cases": [
               {
-                "ret_rva": "0xfd9634",
-                "src": "mem:rbp:0xbe0"
+                "ret_rva": "0xfb82cb",
+                "src": "mem:rbp:0xc00"
               },
               {
-                "ret_rva": "0xf4247c",
-                "src": "mem:rbp:0x290"
+                "ret_rva": "0x10bfe62",
+                "src": "mem:rbp:0x270"
               },
               {
-                "ret_rva": "0x10b2c7c",
+                "ret_rva": "0x10a89bc",
                 "src": "stack:0xd0"
               }
             ]
@@ -786,15 +773,15 @@
             "return_off": "0x48",
             "cases": [
               {
-                "ret_rva": "0xfd9634",
-                "src": "mem:rbp:0xbb8"
+                "ret_rva": "0xfb82cb",
+                "src": "mem:rbp:0xbc8"
               },
               {
-                "ret_rva": "0xf4247c",
+                "ret_rva": "0x10bfe62",
                 "src": "mem:rbp:0x258"
               },
               {
-                "ret_rva": "0x10b2c7c",
+                "ret_rva": "0x10a89bc",
                 "src": "stack:0x28"
               }
             ]
@@ -804,15 +791,15 @@
             "calc": "extra_ops::finish_reach_lt"
           },
           "function": [
-            "0x111f5f0",
-            "0x111f72f"
+            "0x12101a0",
+            "0x12102df"
           ],
           "notes": "적 넥서스(cache+0x1a0+적팀*8) 거리² < (R+1)² → 참(jb 0xea1922). R=250000×v/100",
           "dynamic_asm": "mov r9, qword ptr [rsp - 0x10]",
           "window_name": "nexus_finish_start_range@0xea1897"
         },
         {
-          "rva": "0x111f6b1",
+          "rva": "0x1210261",
           "win_hex": "49 bb 20 f2 51 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs r11, 0xe8d51f220",
@@ -821,15 +808,15 @@
             "return_off": "0x48",
             "cases": [
               {
-                "ret_rva": "0xfd9634",
-                "src": "mem:rbp:0xbe0"
+                "ret_rva": "0xfb82cb",
+                "src": "mem:rbp:0xc00"
               },
               {
-                "ret_rva": "0xf4247c",
-                "src": "mem:rbp:0x290"
+                "ret_rva": "0x10bfe62",
+                "src": "mem:rbp:0x270"
               },
               {
-                "ret_rva": "0x10b2c7c",
+                "ret_rva": "0x10a89bc",
                 "src": "stack:0xd0"
               }
             ]
@@ -839,15 +826,15 @@
             "return_off": "0x48",
             "cases": [
               {
-                "ret_rva": "0xfd9634",
-                "src": "mem:rbp:0xbb8"
+                "ret_rva": "0xfb82cb",
+                "src": "mem:rbp:0xbc8"
               },
               {
-                "ret_rva": "0xf4247c",
+                "ret_rva": "0x10bfe62",
                 "src": "mem:rbp:0x258"
               },
               {
-                "ret_rva": "0x10b2c7c",
+                "ret_rva": "0x10a89bc",
                 "src": "stack:0x28"
               }
             ]
@@ -857,8 +844,8 @@
             "calc": "extra_ops::finish_reach_le"
           },
           "function": [
-            "0x111f5f0",
-            "0x111f72f"
+            "0x12101a0",
+            "0x12102df"
           ],
           "notes": "남은 적 구조물 목록(cache+적팀*0x20+0x140, 개수 +0x158) 하나라도 거리² ≤ (R+1)²−1 → 참(ja 0xea18d0 반대)",
           "dynamic_asm": "mov r11, qword ptr [rsp - 0x10]",
@@ -882,7 +869,7 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x116360f",
+          "rva": "0x11955ff",
           "win_hex": "b9 c3 00 00 00",
           "first_len": 5,
           "first_asm": "mov ecx, 0xc3",
@@ -891,19 +878,11 @@
             "return_off": "0x88",
             "cases": [
               {
-                "ret_rva": "0x11251d3",
+                "ret_rva": "0x106615c",
                 "src": "stack:0x68"
               },
               {
-                "ret_rva": "0x1134e16",
-                "src": "stack:0x60"
-              },
-              {
-                "ret_rva": "0x1099e4f",
-                "src": "stack:0x68"
-              },
-              {
-                "ret_rva": "0x1124d55",
+                "ret_rva": "0x12061ce",
                 "src": "stack:0x68"
               }
             ]
@@ -914,15 +893,15 @@
             "calc": "extra_ops::finish_caution_alone"
           },
           "function": [
-            "0x1163500",
-            "0x11636b5"
+            "0x11954f0",
+            "0x11956a5"
           ],
           "notes": "아군 목록 빔 → 계수 195(=100+95). 값 = 100+95×v/100",
           "dynamic_asm": "mov ecx, dword ptr [rsp - 0x10]",
           "window_name": "weak_team_finish_caution@0x101b53f"
         },
         {
-          "rva": "0x1163645",
+          "rva": "0x1195635",
           "win_hex": "83 c1 64 0f b7 c9",
           "first_len": 3,
           "first_asm": "add ecx, 0x64",
@@ -931,19 +910,11 @@
             "return_off": "0x88",
             "cases": [
               {
-                "ret_rva": "0x11251d3",
+                "ret_rva": "0x106615c",
                 "src": "stack:0x68"
               },
               {
-                "ret_rva": "0x1134e16",
-                "src": "stack:0x60"
-              },
-              {
-                "ret_rva": "0x1099e4f",
-                "src": "stack:0x68"
-              },
-              {
-                "ret_rva": "0x1124d55",
+                "ret_rva": "0x12061ce",
                 "src": "stack:0x68"
               }
             ]
@@ -954,8 +925,8 @@
             "calc": "extra_ops::finish_caution_scale"
           },
           "function": [
-            "0x1163500",
-            "0x11636b5"
+            "0x11954f0",
+            "0x11956a5"
           ],
           "notes": "ecx=min(할증,95) → add ecx,100 · movzx cx = 계수. 동적 = ecx←ecx×v/100 뒤 원래 add(플래그까지 원본과 같게)·movzx 는 창에서 그대로",
           "dynamic_asm": "mov ecx, dword ptr [rsp - 0x10]; add ecx, 0x64",
@@ -979,209 +950,209 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xfdc854",
-          "win_hex": "49 bd 00 f1 15 51 0c 00 00 00",
+          "rva": "0xfbb65a",
+          "win_hex": "48 b8 00 f1 15 51 0c 00 00 00",
           "first_len": 10,
-          "first_asm": "movabs r13, 0xc5115f100",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
-          "dynamic_hex": "4c 8b 6c 24 f0",
+          "first_asm": "movabs rax, 0xc5115f100",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
+          "dynamic_hex": "48 8b 44 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_objective"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 진행(상태 1) → r13=230000² (적↔오브젝트 지점 거리² ≤ r13 이면 요청). 실제로 쓰이는 반경은 이것뿐",
           "dynamic_asm": "mov r13, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6a264"
         },
         {
-          "rva": "0xfdcfa6",
+          "rva": "0xfbbace",
           "win_hex": "48 ba 00 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rdx, 0xe8d4a5100",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 54 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 경로 적 0: 적↔나 거리² > 250000² 이면 이 적 건너뜀(ja)",
           "dynamic_asm": "mov rdx, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6aa86"
         },
         {
-          "rva": "0xfdd080",
+          "rva": "0xfbbba8",
           "win_hex": "48 ba 00 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rdx, 0xe8d4a5100",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 54 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 경로 적 1: 적↔나 거리² > 250000² 이면 이 적 건너뜀(ja)",
           "dynamic_asm": "mov rdx, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6ab60"
         },
         {
-          "rva": "0xfdd15a",
+          "rva": "0xfbbc82",
           "win_hex": "48 ba 00 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rdx, 0xe8d4a5100",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 54 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 경로 적 2: 적↔나 거리² > 250000² 이면 이 적 건너뜀(ja)",
           "dynamic_asm": "mov rdx, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6ac3a"
         },
         {
-          "rva": "0xfdd234",
+          "rva": "0xfbbd5c",
           "win_hex": "48 ba 00 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rdx, 0xe8d4a5100",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 54 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 경로 적 3: 적↔나 거리² > 250000² 이면 이 적 건너뜀(ja)",
           "dynamic_asm": "mov rdx, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6ad14"
         },
         {
-          "rva": "0xfdd30a",
+          "rva": "0xfbbe36",
           "win_hex": "48 ba 00 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rdx, 0xe8d4a5100",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 54 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 경로 적 4: 적↔나 거리² > 250000² 이면 이 적 건너뜀(ja)",
           "dynamic_asm": "mov rdx, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6adee"
         },
         {
-          "rva": "0xfdcc04",
+          "rva": "0xfbb733",
           "win_hex": "48 b8 01 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rax, 0xe8d4a5101",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 44 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy_free"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 없음 경로 적 0: 적↔나 거리² < 250000²+1 이면 요청(jb 0xe6ae4d)",
           "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6a688"
         },
         {
-          "rva": "0xfdcca4",
+          "rva": "0xfbb7cd",
           "win_hex": "48 b8 01 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rax, 0xe8d4a5101",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 44 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy_free"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 없음 경로 적 1: 적↔나 거리² < 250000²+1 이면 요청(jb 0xe6ae4d)",
           "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6a72a"
         },
         {
-          "rva": "0xfdcd44",
+          "rva": "0xfbb867",
           "win_hex": "48 b8 01 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rax, 0xe8d4a5101",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 44 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy_free"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 없음 경로 적 2: 적↔나 거리² < 250000²+1 이면 요청(jb 0xe6ae4d)",
           "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6a7cc"
         },
         {
-          "rva": "0xfdcde4",
+          "rva": "0xfbb901",
           "win_hex": "48 b8 01 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rax, 0xe8d4a5101",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 44 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy_free"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 없음 경로 적 3: 적↔나 거리² < 250000²+1 이면 요청(jb 0xe6ae4d)",
           "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]",
           "window_name": "enemy_approach_engage_range@0xe6a86e"
         },
         {
-          "rva": "0xfdce8c",
+          "rva": "0xfbb9a3",
           "win_hex": "48 b8 01 51 4a 8d 0e 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rax, 0xe8d4a5101",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
           "dynamic_hex": "48 8b 44 24 f0",
           "tf": {
             "calc": "extra_ops::approach_call_enemy_free"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "오브젝트 없음 경로 적 4: 적↔나 거리² < 250000²+1 이면 요청(jb 0xe6ae4d)",
           "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]",
@@ -1205,38 +1176,38 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0xfde1f0",
-          "win_hex": "48 b9 00 51 4a 8d 0e 00 00 00",
-          "first_len": 10,
-          "first_asm": "movabs rcx, 0xe8d4a5100",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
-          "dynamic_hex": "48 8b 4c 24 f0",
+          "rva": "0xfbb1d8",
+          "win_hex": "b8 90 d0 03 00",
+          "first_len": 5,
+          "first_asm": "mov eax, 0x3d090",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
+          "dynamic_hex": "48 8b 44 24 f0",
           "tf": {
             "calc": "extra_lane::pregank_enemy_radius"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "World vt+0x40 == 0 → cmove 로 rax=rcx=250000² (적↔내 챔프 거리² ≤ rax 인 적이 있어야 선공 평가)",
           "dynamic_asm": "mov rcx, qword ptr [rsp - 0x10]",
           "window_name": "pre_gank_enemy_check_range@0xe6b903"
         },
         {
-          "rva": "0xfde1fa",
-          "win_hex": "48 b8 00 c1 1a 3d 05 00 00 00",
-          "first_len": 10,
-          "first_asm": "movabs rax, 0x53d1ac100",
-          "src": "mem:rbp:0xbe0",
-          "team_chk": "mem:rbp:0xbb8",
-          "dynamic_hex": "48 8b 44 24 f0",
+          "rva": "0xfbb1dd",
+          "win_hex": "b9 f0 49 02 00",
+          "first_len": 5,
+          "first_asm": "mov ecx, 0x249f0",
+          "src": "mem:rbp:0xc00",
+          "team_chk": "mem:rbp:0xbc8",
+          "dynamic_hex": "48 8b 4c 24 f0",
           "tf": {
             "calc": "extra_lane::pregank_enemy_radius_alt"
           },
           "function": [
-            "0xfd7970",
-            "0xfdfb40"
+            "0xfb6700",
+            "0xfbd385"
           ],
           "notes": "World vt+0x40 ≠ 0 → rax=150000² 유지",
           "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]",
@@ -1260,45 +1231,45 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x11ec4ab",
+          "rva": "0x10377e2",
           "win_hex": "48 b9 21 f0 ce e2 01 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rcx, 0x1e2cef021",
-          "src": "mem:rbp:0x740",
-          "team_chk": "mem:rbp:0x698",
+          "src": "mem:rbp:0x540",
+          "team_chk": "mem:rbp:0x478",
           "dynamic_hex": "48 8b 4c 24 f0",
           "tf": {
             "calc": "extra_lane::lane_press_reach"
           },
           "function": [
-            "0x11e9220",
-            "0x11edeaf"
+            "0x1034130",
+            "0x1039388"
           ],
           "notes": "line_defense 자리잡기: 상대 선두 유닛(rsi)↔대기점(world+0x6dc0+라인*0xe0+팀*0x70+0x30) 거리² ≥ rcx 면 jae 11ec14b(옛 조건만) · 안이면 12cfb50 자리잡기",
           "dynamic_asm": "mov rcx, qword ptr [rsp - 0x10]",
           "window_name": "lane_pressure_wait_radius@0x11ec4ab"
         },
         {
-          "rva": "0xf87ea1",
+          "rva": "0x1224b61",
           "win_hex": "48 b8 21 f0 ce e2 01 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rax, 0x1e2cef021",
-          "src": "mem:rbp:0xf0",
-          "team_chk": "mem:rbp:0x198",
+          "src": "mem:rbp:0xf8",
+          "team_chk": "mem:rbp:0x188",
           "dynamic_hex": "48 8b 44 24 f0",
           "tf": {
             "calc": "extra_lane::lane_press_reach"
           },
           "function": [
-            "0xf872b0",
-            "0xf89059"
+            "0x1223fc0",
+            "0x1225ce9"
           ],
           "notes": "f872b0(lane_ops · 처리기 faf1aa 가 부름) 안 f8a250 인라인 사본: setb al → test r15b,al",
           "dynamic_asm": "mov rax, qword ptr [rsp - 0x10]",
           "window_name": "lane_pressure_wait_radius@0xf87ea1"
         },
         {
-          "rva": "0xf8a33a",
+          "rva": "0x1226f1a",
           "win_hex": "48 ba 20 f0 ce e2 01 00 00 00",
           "first_len": 10,
           "first_asm": "movabs rdx, 0x1e2cef020",
@@ -1307,23 +1278,23 @@
             "return_off": "0x48",
             "cases": [
               {
-                "ret_rva": "0xfb6eda",
-                "src": "stackmem:0x28:0x32f0"
+                "ret_rva": "0xf9151a",
+                "src": "stackmem:0x28:0x2b90"
               },
               {
-                "ret_rva": "0x118bef0",
-                "src": "stackmem:0x28:0x32f0"
+                "ret_rva": "0x109c980",
+                "src": "stackmem:0x28:0x2b90"
               },
               {
-                "ret_rva": "0xfd0f28",
+                "ret_rva": "0xfaf058",
                 "src": "stack:0x40"
               },
               {
-                "ret_rva": "0xfcd5f5",
+                "ret_rva": "0xfab905",
                 "src": "stackmem:0x28:0x1500"
               },
               {
-                "ret_rva": "0xfcdc26",
+                "ret_rva": "0xfabf2a",
                 "src": "stackmem:0x28:0x1500"
               }
             ]
@@ -1334,8 +1305,8 @@
             "calc": "extra_lane::lane_press_reach_le"
           },
           "function": [
-            "0xf8a250",
-            "0xf8a387"
+            "0x1226e30",
+            "0x1226f67"
           ],
           "notes": "f8a250(팀·라인 단위 술어): 거리² > rdx 면 ja → 거짓. 호출 3 + fd1c00 꼬리호출(jmp fd1d43) — 반환주소 5갈래",
           "dynamic_asm": "mov rdx, qword ptr [rsp - 0x10]",
@@ -1359,28 +1330,28 @@
       "pos_mask": 31,
       "sites": [
         {
-          "rva": "0x11fb7cf",
-          "win_hex": "80 b9 50 02 00 00 01",
-          "first_len": 7,
-          "first_asm": "cmp byte ptr [rcx + 0x250], 1",
-          "src": "reg:rdi",
-          "team_chk": "reg:rbx",
-          "dynamic_hex": "41 53 4c 8b 5c 24 f8 44 38 99 50 02 00 00 41 5b",
+          "rva": "0x12494ae",
+          "win_hex": "41 83 bc 24 c8 00 00 00 0f",
+          "first_len": 9,
+          "first_asm": "cmp dword ptr [r12 + 0xc8], 0xf",
+          "src": "mem:rbp:0x108",
+          "team_chk": "reg:rdi",
+          "dynamic_hex": "41 53 4c 8b 5c 24 f8 45 39 9c 24 c8 00 00 00 41 5b",
           "tf": {
             "kind": "Map",
-            "on": 1,
-            "off": 2
+            "on": 15,
+            "off": 2147483647
           },
           "function": [
-            "0x11fb650",
-            "0x11fcf15"
+            "0x12492b0",
+            "0x1249c08"
           ],
           "notes": "11fb650(passive_line 후퇴 판정): cmp byte [rcx+0x250](in_recall),1 ; jne(rel32 · 창 밖) → 내 챔프 Champion ∧ action_state==Return 이면 [rcx+0x261]=5 후 참(귀환 유지). 끔 = 비교값 2(bool 칸이라 0/1 뿐) → 항상 jne",
           "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp byte ptr [rcx + 0x250], r11b; pop r11",
           "window_name": "recall_channel_guard@0x11fb7cf"
         },
         {
-          "rva": "0x11fd444",
+          "rva": "0x124a494",
           "win_hex": "41 80 b8 50 02 00 00 01",
           "first_len": 8,
           "first_asm": "cmp byte ptr [r8 + 0x250], 1",
@@ -1393,15 +1364,15 @@
             "off": 2
           },
           "function": [
-            "0x11fd440",
-            "0x11fd4c1"
+            "0x124a490",
+            "0x124a511"
           ],
           "notes": "11fd440(처리기 fb69ba · PassiveLine 새로 만들 때): 옛 상태 in_recall==1 ∧ Champion ∧ Return 이면 새 상태 in_recall=1·recall_why 이어받기. 끔 = 비교값 2 → 안 이어받음",
           "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp byte ptr [r8 + 0x250], r11b; pop r11",
           "window_name": "recall_channel_guard@0x11fd444"
         },
         {
-          "rva": "0x12029b9",
+          "rva": "0x124f463",
           "win_hex": "83 b8 c8 00 00 00 0f",
           "first_len": 7,
           "first_asm": "cmp dword ptr [rax + 0xc8], 0xf",
@@ -1414,8 +1385,8 @@
             "off": 2147483647
           },
           "function": [
-            "0x1202930",
-            "0x12035d8"
+            "0x124f3d0",
+            "0x125057b"
           ],
           "notes": "1202930(passive_line 하위 플랜 · in_recall 갈래): 캐시 챔피언 kind==0xf ∧ action_state==Return 이면 HP 가 가득이어도 Recall 유지(12029df). 끔 = kind 비교값 0x7fffffff → jne → 옛 HP<최대 검사만",
           "dynamic_asm": "push r11; mov r11, qword ptr [rsp - 8]; cmp dword ptr [rax + 0xc8], r11d; pop r11",

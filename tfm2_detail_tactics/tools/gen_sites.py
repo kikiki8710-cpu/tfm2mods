@@ -108,7 +108,10 @@ def parse_src(s, caller_depth=0):
     if s is None:
         return "Src::None"
     if isinstance(s, dict) and s.get("kind") == "cache_player":
-        return f"Src::CachePlayer {{ operation: {REGS.index(s['operation'])}, entity: {REGS.index(s['entity'])}, team_stack: {int(s['team_stack'],16):#x} }}"
+        # 0.8.0: entity 는 레지스터 이름(구 형식) 또는 src 문자열(stack:0x180 등 · #23 hazard_avoid_padding)
+        ent = s['entity']
+        ent = f"Src::Reg({REGS.index(ent)})" if ent in REGS else parse_src(ent)
+        return f"Src::CachePlayer {{ operation: {REGS.index(s['operation'])}, entity: &{ent}, team_stack: {int(s['team_stack'],16):#x} }}"
     if isinstance(s, dict) and s.get("kind") == "cache_slot":
         fields=[]
         for field in ('cache','team','pos','entity'):

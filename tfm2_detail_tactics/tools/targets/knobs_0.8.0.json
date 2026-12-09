@@ -1,6 +1,6 @@
 {
  "game_version": "0.8.0",
- "exe_sha256": "2EAC6113C30D17C0DA875035F2C0F3F7DC2167C06F3869DF857377E529EC5DA3",
+ "exe_sha256": "7AA5B1308F7527B7DE09196EF351A5552546084D93130F5AF46EB0F6F779C794",
  "source": "tfm2_tactics_verify targets 0.6.5 + gen_sites KNOBS",
  "knobs": [
   {
@@ -18,7 +18,7 @@
     {
      "entry": "combat_retreat_hp_35",
      "key": "0xddaf46",
-     "rva": "0xf71f82",
+     "rva": "0x11bddc5",
      "asm": "cmp rax, 0x23",
      "imm_at": 3,
      "width": 1,
@@ -36,7 +36,7 @@
     {
      "entry": "combat_retreat_hp_35",
      "key": "0xdda2cf",
-     "rva": "0xf70acc",
+     "rva": "0x11bd104",
      "asm": "imul rcx, rcx, 0x23",
      "imm_at": 3,
      "width": 1,
@@ -52,7 +52,7 @@
      }
     },
     {
-     "rva": "0xf7c437",
+     "rva": "0x11c819e",
      "asm": "cmp rax, 0x24",
      "imm_at": 3,
      "width": 1,
@@ -85,7 +85,7 @@
     {
      "entry": "line_chase_retreat_hp_45",
      "key": "0xde789d",
-     "rva": "0x10d048d",
+     "rva": "0x113cbdd",
      "asm": "cmp rax, 0x2d",
      "imm_at": 3,
      "width": 1,
@@ -103,7 +103,7 @@
     {
      "entry": "line_chase_retreat_hp_45",
      "key": "0xde78b2",
-     "rva": "0x10d04a2",
+     "rva": "0x113cbf2",
      "asm": "cmp rax, 0x2d",
      "imm_at": 3,
      "width": 1,
@@ -135,7 +135,7 @@
     {
      "entry": "line_chase_target_guard_hp_65",
      "key": "0xde7cd4",
-     "rva": "0x10d091a",
+     "rva": "0x113d06a",
      "asm": "cmp qword ptr [rsp + 0x40], 0x41",
      "imm_at": 5,
      "width": 1,
@@ -169,8 +169,8 @@
     {
      "entry": "lane_retreat_final_score_50_single",
      "key": "0xfc57bc",
-     "rva": "0x11f90cb",
-     "asm": "cmp r13, 0x32",
+     "rva": "0x111293f",
+     "asm": "cmp rdi, 0x32",
      "imm_at": 3,
      "width": 1,
      "tf": "'v', 0",
@@ -187,8 +187,8 @@
     {
      "entry": "lane_retreat_final_score_50_passive",
      "key": "0xf07f93",
-     "rva": "0x11fcd74",
-     "asm": "cmp r12, 0x32",
+     "rva": "0x1112f86",
+     "asm": "cmp rdi, 0x32",
      "imm_at": 3,
      "width": 1,
      "tf": "'v', 0",
@@ -219,7 +219,7 @@
     {
      "entry": "crowd_retreat_weight_plus2_300",
      "key": "0xddc37e",
-     "rva": "0xf72962",
+     "rva": "0x11be96c",
      "asm": "mov ecx, 0x12c",
      "imm_at": 1,
      "width": 4,
@@ -251,8 +251,8 @@
     {
      "entry": "combat_avoid_hp_41",
      "key": "0xdd56c3",
-     "rva": "0xf6ab7c",
-     "asm": "cmp qword ptr [rbp + 0x338], 0x29",
+     "rva": "0x11aedb5",
+     "asm": "cmp qword ptr [rbp + 0x398], 0x29",
      "imm_at": 7,
      "width": 1,
      "tf": "'v', 0",
@@ -283,7 +283,7 @@
     {
      "entry": "combat_avoid_count_margin_2",
      "key": "0xdd56c9",
-     "rva": "0xf6ab86",
+     "rva": "0x11aedbf",
      "asm": "add rdx, 2",
      "imm_at": 3,
      "width": 1,
@@ -309,7 +309,7 @@
     {
      "entry": "self_risk_ignore_hp_35",
      "key": "0xde40c5",
-     "rva": "0xf815e9",
+     "rva": "0x11b7f21",
      "asm": "imul rcx, rcx, 0x23",
      "imm_at": 3,
      "width": 1,
@@ -319,8 +319,8 @@
      "branch": null
     },
     {
-     "rva": "0xf6f1fd",
-     "asm": "imul rcx, rcx, 0x23",
+     "rva": "0x11ba929",
+     "asm": "imul rdx, rdx, 0x23",
      "imm_at": 3,
      "width": 1,
      "tf": "'v', 0",
@@ -346,7 +346,7 @@
     {
      "entry": "jg_gank_hp_start_50",
      "key": "0xee44d5",
-     "rva": "0x1076fd5",
+     "rva": "0x127c385",
      "asm": "cmp qword ptr [rbp + 0x1c0], 0x32",
      "imm_at": 7,
      "width": 1,
@@ -364,7 +364,7 @@
     {
      "entry": "jg_gank_hp_start_50",
      "key": "0xee4e8a",
-     "rva": "0x10779cd",
+     "rva": "0x127cd68",
      "asm": "cmp rax, 0x32",
      "imm_at": 3,
      "width": 1,
@@ -396,7 +396,7 @@
     {
      "entry": "jg_gank_hp_floor_40",
      "key": "0xee4418",
-     "rva": "0x1076e7d",
+     "rva": "0x127c23d",
      "asm": "cmp rax, 0x28",
      "imm_at": 3,
      "width": 1,
@@ -414,7 +414,7 @@
     {
      "entry": "jg_gank_hp_floor_40",
      "key": "0xee4444",
-     "rva": "0x1076ea3",
+     "rva": "0x127c263",
      "asm": "cmp rax, 0x28",
      "imm_at": 3,
      "width": 1,
@@ -446,7 +446,7 @@
     {
      "entry": "gank_abort_hp_41",
      "key": "0xf7bbf6",
-     "rva": "0x1246e4e",
+     "rva": "0x1242ee7",
      "asm": "cmp rax, 0x29",
      "imm_at": 3,
      "width": 1,
@@ -464,7 +464,7 @@
     {
      "entry": "gank_abort_hp_41",
      "key": "0xf7bc33",
-     "rva": "0x12470ab",
+     "rva": "0x124314b",
      "asm": "cmp rax, 0x29",
      "imm_at": 3,
      "width": 1,
@@ -496,8 +496,8 @@
     {
      "entry": "gank_abort_tower_reason9",
      "key": "0xf7bd27",
-     "rva": "0x124731b",
-     "asm": "jne 0x1247338",
+     "rva": "0x124339e",
+     "asm": "jne 0x12433bb",
      "imm_at": 0,
      "width": 1,
      "tf": "'toggle', b'\\x75', b'\\xeb'",
@@ -522,7 +522,7 @@
     {
      "entry": "gank_call_accept_hp_60",
      "key": "0xd5a06f",
-     "rva": "0xfe4009",
+     "rva": "0xfc2106",
      "asm": "cmp rax, 0x3b",
      "imm_at": 3,
      "width": 1,
@@ -554,7 +554,7 @@
     {
      "entry": "jungle_safe_radius_150000",
      "key": "0xef243c",
-     "rva": "0x10983cc",
+     "rva": "0x129ba5c",
      "asm": "movabs rcx, 0x53d1ac101",
      "imm_at": 2,
      "width": 8,
@@ -580,7 +580,7 @@
     {
      "entry": "jungle_stop_hp_41",
      "key": "0xef376d",
-     "rva": "0x1099b19",
+     "rva": "0x129d179",
      "asm": "cmp rax, 0x29",
      "imm_at": 3,
      "width": 1,
@@ -598,7 +598,7 @@
     {
      "entry": "jungle_stop_hp_41",
      "key": "0xef3761",
-     "rva": "0x1099b0d",
+     "rva": "0x129d16d",
      "asm": "cmp rax, 0x15",
      "imm_at": 3,
      "width": 1,
@@ -616,7 +616,7 @@
     {
      "entry": "jungle_stop_hp_41",
      "key": "0xef36af",
-     "rva": "0x1099a59",
+     "rva": "0x129d0b9",
      "asm": "cmp rax, 0x15",
      "imm_at": 3,
      "width": 1,
@@ -634,7 +634,7 @@
     {
      "entry": "jungle_stop_hp_41",
      "key": "0xef36a7",
-     "rva": "0x1099a51",
+     "rva": "0x129d0b1",
      "asm": "cmp rax, 0xb",
      "imm_at": 3,
      "width": 1,
@@ -666,7 +666,7 @@
     {
      "entry": "minion_damage_ratio_49",
      "key": "0xfc7aec",
-     "rva": "0x12cd12c",
+     "rva": "0xffbf1c",
      "asm": "cmp rax, 0x31",
      "imm_at": 3,
      "width": 1,
@@ -684,7 +684,7 @@
     {
      "entry": "minion_damage_ratio_49",
      "key": "0xfc7af8",
-     "rva": "0x12cd138",
+     "rva": "0xffbf28",
      "asm": "cmp rax, 0x1d",
      "imm_at": 3,
      "width": 1,
@@ -702,7 +702,7 @@
     {
      "entry": "minion_damage_ratio_49",
      "key": "0xfc7b04",
-     "rva": "0x12cd144",
+     "rva": "0xffbf34",
      "asm": "cmp rax, 0x11",
      "imm_at": 3,
      "width": 1,
@@ -720,7 +720,7 @@
     {
      "entry": "minion_damage_ratio_49",
      "key": "0xfc7b10",
-     "rva": "0x12cd150",
+     "rva": "0xffbf40",
      "asm": "cmp rax, 0xa",
      "imm_at": 3,
      "width": 1,
@@ -752,7 +752,7 @@
     {
      "entry": "lane_assign_hp_30",
      "key": "0xfd43f8",
-     "rva": "0xf6535e",
+     "rva": "0x11f177e",
      "asm": "cmp rax, 0x1e",
      "imm_at": 3,
      "width": 1,
@@ -784,7 +784,7 @@
     {
      "entry": "lane_opportunity_own_min_2",
      "key": "0xf2541e",
-     "rva": "0x114efa4",
+     "rva": "0x1061509",
      "asm": "cmp rax, 2",
      "imm_at": 3,
      "width": 1,
@@ -816,7 +816,7 @@
     {
      "entry": "support_minion_block_role_4",
      "key": "0xfe285a",
-     "rva": "0x12cfb92",
+     "rva": "0xf804c2",
      "asm": "cmp rdx, 4",
      "imm_at": 3,
      "width": 1,
@@ -848,8 +848,8 @@
     {
      "entry": "bot_duo_partner_required",
      "key": "0xf98dbb",
-     "rva": "0x125d277",
-     "asm": "jb 0x125d25f",
+     "rva": "0x1255137",
+     "asm": "jb 0x125511f",
      "imm_at": 0,
      "width": 1,
      "tf": "'toggle', b'\\x72', b'\\xeb'",
@@ -880,7 +880,7 @@
     {
      "entry": "liner_roam_self_hp_41",
      "key": "0xd4a9aa",
-     "rva": "0xfc0ffc",
+     "rva": "0xf9a8f2",
      "asm": "cmp rax, 0x29",
      "imm_at": 3,
      "width": 1,
@@ -898,8 +898,8 @@
     {
      "form": "extra",
      "entry": "liner_roam_self_hp_tactical",
-     "rva": "0xfb3d45",
-     "win_hex": "4d 85 f6 0f 84 4c ef ff ff",
+     "rva": "0xf9920e",
+     "win_hex": "4d 85 f6 0f 84 ef f6 ff ff",
      "first_len": 3,
      "first_asm": "test r14, r14",
      "dynamic_hex": "41 53 4c 8b 5c 24 f8 4d 85 db 41 5b",
@@ -909,7 +909,11 @@
      },
      "role": "0.7.0 전술 로밍 경로(Player+0x2c5) — 원본엔 HP 검사 없음. 기본값이 아닐 때만 HP%<값 이면 거부(je 0xe3eafb)",
      "operand_meaning": "r14 = 자기 엔티티([[rbp+0x1b48]+[rbp+0x1b90]*8]). calc 가 HP%=[r14+0x668]*100/max([r14+0x620],1) < 값 이면 0, 아니면 r14",
-     "asm": "test r14, r14"
+     "asm": "test rax, rax",
+     "function": [
+      "0xf95180",
+      "0xf9bee5"
+     ]
     }
    ]
   },
@@ -928,7 +932,7 @@
     {
      "entry": "liner_roam_lane_healthy_hp_41",
      "key": "0xd7b3c0",
-     "rva": "0xff254a",
+     "rva": "0xfcf56e",
      "asm": "cmp rax, 0x29",
      "imm_at": 3,
      "width": 1,
@@ -946,7 +950,7 @@
     {
      "entry": "liner_roam_lane_healthy_hp_41",
      "key": "0xd7b426",
-     "rva": "0xff25b0",
+     "rva": "0xfcf5d4",
      "asm": "cmp rax, 0x29",
      "imm_at": 3,
      "width": 1,
@@ -964,7 +968,7 @@
     {
      "entry": "liner_roam_lane_healthy_hp_41",
      "key": "0xd7b489",
-     "rva": "0xff2613",
+     "rva": "0xfcf637",
      "asm": "cmp rax, 0x29",
      "imm_at": 3,
      "width": 1,
@@ -982,7 +986,7 @@
     {
      "entry": "liner_roam_lane_healthy_hp_41",
      "key": "0xd7b4ec",
-     "rva": "0xff2676",
+     "rva": "0xfcf69a",
      "asm": "cmp rax, 0x29",
      "imm_at": 3,
      "width": 1,
@@ -1000,7 +1004,7 @@
     {
      "entry": "liner_roam_lane_healthy_hp_41",
      "key": "0xd7b505",
-     "rva": "0xff268f",
+     "rva": "0xfcf6b3",
      "asm": "cmp rax, 0x29",
      "imm_at": 3,
      "width": 1,
@@ -1032,7 +1036,7 @@
     {
      "entry": "liner_roam_call_chance_700",
      "key": "0xd51340",
-     "rva": "0xfc1e0b",
+     "rva": "0xf9bba0",
      "asm": "cmp rax, 0x2bc",
      "imm_at": 2,
      "width": 4,
@@ -1064,7 +1068,7 @@
     {
      "entry": "hazard_avoid_padding_6000",
      "key": "0xdea2b6",
-     "rva": "0x103f9aa",
+     "rva": "0x10763c9",
      "asm": "add rax, 0x1770",
      "imm_at": 2,
      "width": 4,
@@ -1090,8 +1094,8 @@
     {
      "entry": "push_sustain_min_healthy_3",
      "key": "0xda8804",
-     "rva": "0x1136539",
-     "asm": "cmp r8, 3",
+     "rva": "0x12070f5",
+     "asm": "cmp r10, 3",
      "imm_at": 3,
      "width": 1,
      "tf": "'v', 0",
@@ -1122,7 +1126,7 @@
     {
      "entry": "push_sustain_margin_2",
      "key": "0xda87ca",
-     "rva": "0x11364ff",
+     "rva": "0x12070bb",
      "asm": "mov eax, 3",
      "imm_at": 1,
      "width": 1,
@@ -1148,7 +1152,7 @@
     {
      "entry": "tower_chase_own_hp_35",
      "key": "0xe6a9c5",
-     "rva": "0x1227d4b",
+     "rva": "0x105785f",
      "asm": "cmp rcx, 0x19",
      "imm_at": 3,
      "width": 1,
@@ -1166,7 +1170,7 @@
     {
      "entry": "tower_chase_own_hp_35",
      "key": "0xe6a9d8",
-     "rva": "0x1227d5e",
+     "rva": "0x1057872",
      "asm": "cmp rcx, 0x23",
      "imm_at": 3,
      "width": 1,
@@ -1184,7 +1188,7 @@
     {
      "entry": "tower_chase_own_hp_35",
      "key": "0xe6a9e9",
-     "rva": "0x1227d6f",
+     "rva": "0x1057883",
      "asm": "cmp rcx, 0x2d",
      "imm_at": 3,
      "width": 1,
@@ -1216,11 +1220,11 @@
     {
      "entry": "base_defense_min_enemies_6",
      "key": "0xfcbd0c",
-     "rva": "0x1013f1c",
-     "asm": "cmp rdi, 6",
+     "rva": "0x1059b8c",
+     "asm": "cmp rdi, 5",
      "imm_at": 3,
      "width": 1,
-     "tf": "'v', 0",
+     "tf": "'v', -1",
      "role": "lane0 (>=)",
      "operand_meaning": "lane0 상대 목록(Cache+0x10+opp×0x20) 중 기지(Cache+0x1C8+team×8)와 거리² <= 기준(기지↔자기팀 첫 엔티티 거리²)인 수",
      "branch": {
@@ -1234,7 +1238,7 @@
     {
      "entry": "base_defense_min_enemies_6",
      "key": "0xfcbdac",
-     "rva": "0x1013fdc",
+     "rva": "0x1059c3c",
      "asm": "cmp rdi, 5",
      "imm_at": 3,
      "width": 1,
@@ -1252,11 +1256,11 @@
     {
      "entry": "base_defense_min_enemies_6",
      "key": "0xfcbe6c",
-     "rva": "0x10140ac",
-     "asm": "cmp r11, 5",
+     "rva": "0x1059cec",
+     "asm": "cmp r11, 6",
      "imm_at": 3,
      "width": 1,
-     "tf": "'v', -1",
+     "tf": "'v', 0",
      "role": "lane2 (>5)",
      "operand_meaning": "lane2 상대 목록(Cache+0xD0+opp×0x20) 같은 집계",
      "branch": {
@@ -1284,8 +1288,8 @@
     {
      "entry": "base_defense_hold_retreat_hp_45",
      "key": "0xed6fa0",
-     "rva": "0x11f0fdd",
-     "asm": "cmp r13, 0x2d",
+     "rva": "0x110e277",
+     "asm": "cmp r14, 0x2d",
      "imm_at": 3,
      "width": 1,
      "tf": "'v', 0",
@@ -1316,7 +1320,7 @@
     {
      "entry": "base_defense_hold_nexus_hp_50",
      "key": "0xed6f62",
-     "rva": "0x11f0fa2",
+     "rva": "0x110e23c",
      "asm": "cmp rax, 0x32",
      "imm_at": 3,
      "width": 1,
@@ -1334,7 +1338,7 @@
     {
      "entry": "base_defense_hold_nexus_hp_50",
      "key": "0xed6f8a",
-     "rva": "0x11f0fc7",
+     "rva": "0x110e261",
      "asm": "cmp rax, 0x32",
      "imm_at": 3,
      "width": 1,
@@ -1366,7 +1370,7 @@
     {
      "entry": "base_defense_hold_dmg_ratio_49",
      "key": "0xed6ee3",
-     "rva": "0x11f0f16",
+     "rva": "0x110e1be",
      "asm": "cmp rax, 0x31",
      "imm_at": 3,
      "width": 1,
@@ -1398,7 +1402,7 @@
     {
      "entry": "lowhp_ult_bonus_low_14",
      "key": "0xdec0fb",
-     "rva": "0x101af09",
+     "rva": "0x10d570d",
      "asm": "lea rax, [rdx + 0xe]",
      "imm_at": 3,
      "width": 1,
