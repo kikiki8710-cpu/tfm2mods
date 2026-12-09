@@ -63,9 +63,10 @@ fn reg(ctx: &mut StableClient<'_>, path: &str, f: impl Fn() + Send + Sync + 'sta
 }
 static FIRED: Mutex<Option<std::collections::HashMap<String, u64>>> = Mutex::new(None);
 
-pub fn hidden() { POPUP_OPEN.store(false, Ordering::Relaxed); DD_OPEN.store(false, Ordering::Relaxed); }
+/// ★v0.7.13: 옵션 화면을 벗어나면 창이 닫힌 것 — 편집 사본도 버린다(확인 없이 나간 편집은 반영 안 함).
+pub fn hidden() { POPUP_OPEN.store(false, Ordering::Relaxed); DD_OPEN.store(false, Ordering::Relaxed); if config::edit_active() { config::edit_discard(); } }
 /// 세이브 밖으로 나가면 클릭 등록이 사라진다(09-18 실측) → 등록 기억·경로 캐시 초기화.
-pub fn reset_registrations() { *REGISTERED.lock().unwrap_or_else(|e| e.into_inner()) = None; *POPUP_PATH.lock().unwrap_or_else(|e| e.into_inner()) = None; }
+pub fn reset_registrations() { if config::edit_active() { config::edit_discard(); } *REGISTERED.lock().unwrap_or_else(|e| e.into_inner()) = None; *POPUP_PATH.lock().unwrap_or_else(|e| e.into_inner()) = None; }
 pub fn is_open() -> bool { POPUP_OPEN.load(Ordering::Relaxed) }
 
 /// 매 프레임(옵션 화면 contents 경로가 있을 때).
@@ -88,6 +89,7 @@ pub fn tick(ctx: &mut StableClient<'_>, contents: &str) {
         let btn = format!("{}.pos_lock_configure", row);
         reg(ctx, &btn, || {
             CNT_ROW_CLICK.fetch_add(1, Ordering::Relaxed);
+            config::edit_begin(); // ★v0.7.13: 창 안의 편집은 이 사본에만 — 「확인」때 한 번에 반영
             POPUP_OPEN.store(true, Ordering::Relaxed);
             GRID_SIG.store(u64::MAX, Ordering::Relaxed);
             i18n::poll_now();
@@ -122,7 +124,7 @@ pub fn tick(ctx: &mut StableClient<'_>, contents: &str) {
         if !POPUP_OPEN.load(Ordering::Relaxed) { return; } // 열 때만 스폰(시작 로딩 경합 회피)
         let ok = ctx.ui_spawn_source(&root, &popup_source());
         config::dlog(&format!("팝업 스폰 {} ok={}", pop, ok));
-        if !ok || !ctx.ui_exists(&pop) { POPUP_OPEN.store(false, Ordering::Relaxed); return; }
+        if !ok || !ctx.ui_exists(&pop) { POPUP_OPEN.store(false, Ordering::Relaxed); config::edit_discard(); return; }
         uk::index_clear();
         GRID_SIG.store(u64::MAX, Ordering::Relaxed);
         *TAB_PAINT.lock().unwrap_or_else(|e| e.into_inner()) = None; DD_OPEN.store(false, Ordering::Relaxed);
@@ -130,9 +132,16 @@ pub fn tick(ctx: &mut StableClient<'_>, contents: &str) {
         register_popup_clicks(ctx, &pop);
     }
     *POPUP_PATH.lock().unwrap_or_else(|e| e.into_inner()) = Some(pop.clone());
+    // ★v0.7.13(1호기 12-10 실측): ESC 로 옵션 창을 닫아도 노드는 남아(option_contents·ui_exists 그대로) 팝업이 「열린 채」 숨고,
+    //   옵션을 다시 열면 같은 편집 사본으로 다시 보였다(v0.7.12 도 팝업이 남던 기존 동작 — 그땐 편집이 이미 반영돼 티가 안 났다).
+    //   ⟹ contents 의 조상 중 하나라도 visible=false 면 옵션이 닫힌 것 → 팝업을 닫고 사본을 버린다(= 취소).
+    if options_closed(ctx, contents) && POPUP_OPEN.swap(false, Ordering::Relaxed) {
+        config::edit_discard();
+        config::slog("옵션 창 닫힘: 편집 사본 버림");
+    }
     let open = POPUP_OPEN.load(Ordering::Relaxed);
     uk::set_props_if_changed(ctx, &pop, "visible", if open { "true" } else { "false" });
-    if !open { WAS_OPEN.store(false, Ordering::Relaxed); return; }
+    if !open { WAS_OPEN.store(false, Ordering::Relaxed); if config::edit_active() { config::edit_discard(); } return; }
     // 창을 새로 열 때마다 규칙 칸 켜진 상태로 시작
     if !WAS_OPEN.swap(true, Ordering::Relaxed) { RULES_SHOWN.store(true, Ordering::Relaxed); *LAYOUT_SHOWN.lock().unwrap_or_else(|e| e.into_inner()) = None; GRID_SIG.store(u64::MAX, Ordering::Relaxed); }
     // 규칙 칸 켜짐/닫힘 → 그리드 폭(4열 653px / 7열 1154px) · 버튼 가시성
@@ -156,15 +165,35 @@ pub fn tick(ctx: &mut StableClient<'_>, contents: &str) {
     fill_grid(ctx, &pop);
 }
 
+static VIS_SIG: Mutex<String> = Mutex::new(String::new());
+/// 옵션 창이 닫혔나 — `contents` 와 그 조상(점 경로 접두) 중 visible=false 가 있으면 true. 조상 가시성이 바뀔 때만 진단 1줄.
+fn options_closed(ctx: &StableClient<'_>, contents: &str) -> bool {
+    let mut closed = false;
+    let mut sig = String::new();
+    let mut end = 0usize;
+    loop {
+        let next = contents[end..].find('.').map(|i| end + i);
+        let p = match next { Some(i) => &contents[..i], None => contents };
+        let v = ctx.ui_visible(p);
+        if v == Some(false) { closed = true; }
+        sig.push_str(match v { Some(true) => "1", Some(false) => "0", None => "?" });
+        match next { Some(i) => end = i + 1, None => break }
+    }
+    let mut g = VIS_SIG.lock().unwrap_or_else(|e| e.into_inner());
+    if *g != sig { config::dlog(&format!("옵션 조상 가시성 {} → {} ({}) closed={}", g, sig, contents, closed)); *g = sig; }
+    closed
+}
+
 fn register_popup_clicks(ctx: &mut StableClient<'_>, pop: &str) {
-    let close = || POPUP_OPEN.store(false, Ordering::Relaxed);
+    // ★v0.7.13: 취소·X = 편집 사본을 버린다(확정 설정은 창을 열기 전 그대로).
+    let close = || { POPUP_OPEN.store(false, Ordering::Relaxed); config::edit_discard(); config::slog("취소: 편집 사본 버림"); };
     reg(ctx, &format!("{}.close", pop), close);
     reg(ctx, &format!("{}.cancel", pop), close);
     // ★09-28 '규칙 설명 켜기/끄기' — 코드가 이 버튼에 ui_set_properties 를 절대 걸지 않는다(걸었던 7가지 시도는 전부 클릭 무반응). 글자 고정·토글.
     reg(ctx, &format!("{}.filter_bar.rules_switch", pop), || { let was = RULES_SHOWN.fetch_xor(true, Ordering::Relaxed); GRID_SIG.store(u64::MAX, Ordering::Relaxed); config::dlog(&format!("rules_switch 클릭: {} → {}", was, !was)); });
     reg(ctx, &format!("{}.rules_col.rules_close", pop), || { RULES_SHOWN.store(false, Ordering::Relaxed); GRID_SIG.store(u64::MAX, Ordering::Relaxed); });
     reg(ctx, &format!("{}.ok", pop), || {
-        let body = config::state_text(true);
+        let body = config::edit_commit(); // ★v0.7.13: 사본 → 확정 설정 한 번에 반영 + 세이브 본문
         *crate::PENDING_SAVE.lock().unwrap_or_else(|e| e.into_inner()) = Some(body.clone());
         POPUP_OPEN.store(false, Ordering::Relaxed);
         config::slog(&format!("확인: {}B 기록 대기 (이 세이브)", body.len()));
@@ -206,7 +235,7 @@ fn popup_source() -> String {
 
 fn fill_grid(ctx: &mut StableClient<'_>, pop: &str) {
     let pos = SEL_POS.load(Ordering::Relaxed);
-    let ver = config::state_version();
+    let ver = config::view_version(); // ★v0.7.13: 편집 사본 변경도 다시 그린다
     let Some(r) = crate::roster() else { return };
     let class_sel = CLASS_SEL.load(Ordering::Relaxed);
     // ★09-18 v2(매프레임 — sig 조기반환 전): 게임 dropdown 규격 재현(공용 ui_kit\dropdown_stable) — 바깥 클릭 닫힘·hover·체크.

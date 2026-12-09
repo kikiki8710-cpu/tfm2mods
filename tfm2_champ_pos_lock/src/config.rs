@@ -88,6 +88,9 @@ pub fn get() -> &'static Cfg {
 pub struct PosState {
     /// allowed[pos] = 소문자 id 화이트리스트. **빈 Vec = 그 포지션 전 챔피언 허용.**
     pub allowed: [Vec<String>; 5],
+    /// ★v0.7.13: 설정창 편집 사본이면 true — 안전식 캐시(`safety_cached`)를 확정본과 따로 쓴다.
+    ///   (같은 캐시를 쓰면 창 표시가 AI 쪽 캐시를 덮어써 매번 재계산 — 값은 맞아도 낭비)
+    edit: bool,
 }
 
 impl PosState {
@@ -283,12 +286,64 @@ pub fn set_state(st: PosState) {
     STATE_VER.fetch_add(1, Ordering::Relaxed);
 }
 
+// ── ★v0.7.13 설정창 편집 사본 (Flover 제보 3번 · 2026-12-10) ──────────────────────
+//   ~~구: 칸을 누르면 STATE 를 즉시 고침 · 「취소」는 창만 닫음~~ → 백그라운드 AI 밴픽(any_restricted·mask_of)이
+//   편집 도중의 반쯤 된 목록을 보고, 취소가 되돌리지 못했다.
+//   ⟹ 창을 열 때 STATE 를 EDIT 로 복사 · 창 안의 편집과 표시(is_listed·pos_count·pos_safety…)는 EDIT 기준 ·
+//     「확인」 = `edit_commit` 으로 한 번에 STATE 반영 · 「취소」·X·세이브 이탈 = `edit_discard`.
+//   AI 쪽 창구(`with_state`·`any_restricted`·`mask_of`·`state_version`)는 EDIT 를 절대 보지 않는다.
+//   ⚠락 순서: EDIT 를 쥔 채 STATE 를 잡지 않는다(edit_begin 은 STATE 복제를 먼저 끝내고 EDIT 를 잡음).
+static EDIT: RwLock<Option<PosState>> = RwLock::new(None);
+static EDIT_VER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static SAFETY_EDIT: RwLock<Option<Safety>> = RwLock::new(None);
+
+/// 창을 열 때: 확정 설정을 편집 사본으로 복사(이전 사본은 버림).
+pub fn edit_begin() {
+    let mut st = with_state(|s| s.clone());
+    st.edit = true;
+    *EDIT.write().unwrap_or_else(|e| e.into_inner()) = Some(st);
+    EDIT_VER.fetch_add(1, Ordering::Relaxed);
+}
+/// 「취소」·X·세이브 이탈: 사본을 버린다(확정 설정은 그대로).
+pub fn edit_discard() {
+    let had = EDIT.write().unwrap_or_else(|e| e.into_inner()).take().is_some();
+    if had { EDIT_VER.fetch_add(1, Ordering::Relaxed); }
+}
+/// 「확인」: 사본을 확정 설정에 한 번에 반영하고, 세이브에 쓸 본문을 돌려준다(사본 없음 = 현재 확정본 그대로).
+///   ★본문 = 기존과 같은 `state_text_of(…, true)`(지금 로스터에 있는 챔프만) — 세이브 기록 경로는 바꾸지 않는다.
+pub fn edit_commit() -> String {
+    let taken = EDIT.write().unwrap_or_else(|e| e.into_inner()).take();
+    match taken {
+        Some(mut st) => {
+            EDIT_VER.fetch_add(1, Ordering::Relaxed);
+            st.edit = false;
+            let body = state_text_of(&st, true);
+            set_state(st);
+            body
+        }
+        None => state_text(true),
+    }
+}
+pub fn edit_active() -> bool { EDIT.read().unwrap_or_else(|e| e.into_inner()).is_some() }
+/// 설정창 표시 갱신용 버전(확정본·사본 어느 쪽이 바뀌어도 변한다). ⚠AI 마스크 재계산엔 `state_version` 을 쓸 것.
+pub fn view_version() -> u64 { STATE_VER.load(Ordering::Relaxed).wrapping_add(EDIT_VER.load(Ordering::Relaxed).rotate_left(32)) }
+/// 설정창 표시용 읽기: 사본이 있으면 사본, 없으면 확정본. ⚠AI 경로에서 쓰지 말 것.
+pub fn with_view<R>(f: impl FnOnce(&PosState) -> R) -> R {
+    let g = EDIT.read().unwrap_or_else(|e| e.into_inner());
+    match g.as_ref() {
+        Some(st) => f(st),
+        None => { drop(g); with_state(f) }
+    }
+}
+
+/// 설정창 편집 — **사본에만** 적용. 사본이 없으면(열기 콜백보다 클릭이 먼저 온 경우 등) 확정본을 복사해 만든 뒤 적용.
 fn mutate(f: impl FnOnce(&mut PosState)) {
-    let mut g = STATE.write().unwrap_or_else(|e| e.into_inner());
-    let st = g.get_or_insert_with(PosState::default);
+    if !edit_active() { edit_begin(); }
+    let mut g = EDIT.write().unwrap_or_else(|e| e.into_inner());
+    let Some(st) = g.as_mut() else { return };
     f(st);
     drop(g);
-    STATE_VER.fetch_add(1, Ordering::Relaxed);
+    EDIT_VER.fetch_add(1, Ordering::Relaxed);
 }
 /// pos(0..4) 화이트리스트에서 챔피언(소문자) 켜고 끄기.
 pub fn toggle(pos: usize, lower: &str) {
@@ -337,14 +392,14 @@ pub fn is_listed(pos: usize, lower: &str) -> bool {
     if pos >= 5 {
         return false;
     }
-    with_state(|st| st.allowed[pos].iter().any(|x| x == lower))
+    with_view(|st| st.allowed[pos].iter().any(|x| x == lower))
 }
 pub fn pos_count(pos: usize) -> usize {
     if pos >= 5 {
         return 0;
     }
     // ★현재 로스터에 실제로 있는 것만 센다(없어진 챔프 id 는 UI 에서도 안 보이므로 세면 혼란).
-    with_state(|st| st.named_count(pos))   // ★UI 표시용 = 실제로 켠 개수(풀 크기는 pos_pool)
+    with_view(|st| st.named_count(pos))   // ★UI 표시용 = 실제로 켠 개수(풀 크기는 pos_pool)
 }
 /// 제한 판정에 실제로 쓰이는 **풀 크기**(명시 지정 + 미지정 챔프).
 /// `pos_active` 가 최소 선택 수와 비교하는 값이 이것이다 — 화면에도 같이 보여 줘야
@@ -353,7 +408,7 @@ pub fn pos_pool(pos: usize) -> usize {
     if pos >= 5 {
         return 0;
     }
-    with_state(|st| st.live_count(pos))
+    with_view(|st| st.live_count(pos))
 }
 /// ★이 포지션의 제한이 **실제로 적용되나** — 게이트와 화면이 같은 식을 쓰게 하는 단일 창구.
 ///   ⚠화면 경고를 `pos_count`(지정 수)로 판정하지 말 것: 게이트는 `pos_pool`(지정+미지정)로
@@ -363,14 +418,14 @@ pub fn pos_active_of(pos: usize) -> bool {
     if pos >= 5 {
         return false;
     }
-    with_state(|st| st.pos_active(pos))
+    with_view(|st| st.pos_active(pos))
 }
 /// 화이트리스트에 남아 있지만 지금 로스터엔 없는 챔프 수(pos 기준) — 안내 문구용.
 pub fn pos_stale(pos: usize) -> usize {
     if pos >= 5 {
         return 0;
     }
-    with_state(|st| st.allowed[pos].len().saturating_sub(st.named_count(pos)))
+    with_view(|st| st.allowed[pos].len().saturating_sub(st.named_count(pos)))
 }
 /// pos 와 챔프를 (직·간접) 공유하는 제한 포지션들의 컴포넌트(pos 포함) + 그 합집합 크기.
 /// ★겹침은 필요수를 "1씩 늘리는" 게 아니다 — 겹친 포지션들이 한 챔프풀을 나눠 쓰므로,
@@ -380,7 +435,7 @@ pub fn overlap_component(pos: usize) -> (Vec<usize>, usize) {
     if pos >= 5 {
         return (vec![], 0);
     }
-    with_state(|st| {
+    with_view(|st| {
         let restricted: Vec<usize> = (0..5).filter(|&p| !st.allowed[p].is_empty()).collect();
         if !restricted.contains(&pos) {
             return (vec![], 0);
@@ -549,21 +604,24 @@ impl PosState {
     ///   호출되므로 여기서 다시 `with_state` 를 잡으면 같은 스레드 재귀 read = 데드락 위험(config.rs 상단 주석).
     pub fn safety_cached(&self) -> Safety {
         let (style, ban) = cur_rule();
-        let key = STATE_VER.load(Ordering::Relaxed)
+        // ★v0.7.13: 편집 사본은 자기 버전(EDIT_VER)·자기 캐시(SAFETY_EDIT) — 확정본 캐시(SAFETY)는 AI 전용으로 둔다.
+        let (ver, cache) = if self.edit { (EDIT_VER.load(Ordering::Relaxed), &SAFETY_EDIT) } else { (STATE_VER.load(Ordering::Relaxed), &SAFETY) };
+        let key = ver
             ^ ((style as u64) << 40)
             ^ ((ban.map(|b| b as u64 + 1).unwrap_or(0)) << 44)
             ^ (ROSTER_VER.load(Ordering::Relaxed) << 48);
-        if let Some(s) = SAFETY.read().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        if let Some(s) = cache.read().unwrap_or_else(|e| e.into_inner()).as_ref() {
             if s.key == key { return *s; }
         }
         let mut s = self.compute_safety(style, ban);
         s.key = key;
-        *SAFETY.write().unwrap_or_else(|e| e.into_inner()) = Some(s);
+        *cache.write().unwrap_or_else(|e| e.into_inner()) = Some(s);
         s
     }
 }
+/// ★v0.7.13: 설정창 표시용(편집 사본 기준). AI 판정은 `PosState::pos_active`(확정본 `with_state` 안)로 간다.
 pub fn safety() -> Safety {
-    with_state(|st| st.safety_cached())
+    with_view(|st| st.safety_cached())
 }
 /// 로스터 게시 횟수(안전식 캐시 키).
 pub static ROSTER_VER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -586,7 +644,7 @@ pub fn need_breakdown(p: usize) -> Option<NeedBreak> {
     let a: u8 = (0..5).filter(|&q| s.active[q]).fold(0u8, |m, q| m | (1 << q)) | (1 << p);
     let free = MASK_ALL & !a;
     let roster: Vec<String> = ROSTER.read().unwrap_or_else(|e| e.into_inner()).as_ref()?.iter().cloned().collect();
-    let des: Vec<u8> = with_state(|st| roster.iter().map(|c| (0..5).filter(|&q| st.allowed[q].iter().any(|x| x == c)).fold(0u8, |m, q| m | (1 << q))).collect());
+    let des: Vec<u8> = with_view(|st| roster.iter().map(|c| (0..5).filter(|&q| st.allowed[q].iter().any(|x| x == c)).fold(0u8, |m, q| m | (1 << q))).collect());
     let r = 1 + (SERIES_GAMES - 1) * match style { 2 => 2, 1 => 1, _ => 0 };
     let (mut only, mut overlap, mut anywhere) = (0usize, 0usize, 0usize);
     let mut cnt = [0u32; 32];
@@ -645,7 +703,7 @@ pub fn adds_needed(p: usize) -> Option<usize> {
     let a: u8 = (0..5).filter(|&q| s.active[q]).fold(0u8, |m, q| m | (1 << q));
     let ap = a | (1 << p);
     let roster: Vec<String> = ROSTER.read().unwrap_or_else(|e| e.into_inner()).as_ref()?.iter().cloned().collect();
-    let mut des: Vec<u8> = with_state(|st| roster.iter().map(|c| (0..5).filter(|&q| st.allowed[q].iter().any(|x| x == c)).fold(0u8, |m, q| m | (1 << q))).collect());
+    let mut des: Vec<u8> = with_view(|st| roster.iter().map(|c| (0..5).filter(|&q| st.allowed[q].iter().any(|x| x == c)).fold(0u8, |m, q| m | (1 << q))).collect());
     let r = 1 + (SERIES_GAMES - 1) * match style { 2 => 2, 1 => 1, _ => 0 };
     // compute_safety 의 table + feasible 와 같은 식(활성 집합 ap 고정)의 최소 슬랙
     let slack = |des: &[u8]| -> i64 {
@@ -941,3 +999,36 @@ const DEFAULT_CFG: &str = "\
     swap_auto=1\r\n\
 ";
 
+
+#[cfg(test)]
+mod edit_tests {
+    use super::*;
+    // ★v0.7.13: 창 안 편집은 사본에만 · 취소 = 원래대로 · 확인 = 한 번에 반영 · AI 창구(with_state/any_restricted/state_version)는 확정본만.
+    #[test]
+    fn edit_copy_cancel_and_confirm() {
+        set_state(parse_state_text("top = fighter, priest\n"));
+        let v0 = state_version();
+        edit_begin();
+        toggle(0, "gunner");
+        toggle(1, "archer");
+        clear_pos(0);
+        assert!(is_listed(1, "archer"));          // 창 표시 = 사본
+        assert!(!is_listed(0, "fighter"));
+        assert!(with_state(|s| s.allowed[0].len() == 2 && s.allowed[1].is_empty())); // 확정본 그대로
+        assert_eq!(state_version(), v0);           // AI 마스크 재계산 안 일어남
+        edit_discard();                            // 취소
+        assert!(is_listed(0, "fighter") && !is_listed(1, "archer"));
+        edit_begin();
+        toggle(1, "archer");
+        toggle_many(2, &["mage".to_string(), "priest".to_string()]);
+        let body = edit_commit();                  // 확인
+        assert!(!edit_active());
+        assert!(with_state(|s| s.allowed[1] == vec!["archer".to_string()] && s.allowed[2].len() == 2));
+        assert!(state_version() != v0);
+        assert!(body.contains("jungle = archer") && body.contains("top = fighter, priest"));
+        // 사본 없이 들어온 클릭(열기 콜백 전) → 사본을 만들어 거기에만 적용
+        toggle(3, "gunner");
+        assert!(edit_active() && is_listed(3, "gunner") && with_state(|s| s.allowed[3].is_empty()));
+        edit_discard();
+    }
+}
