@@ -57,7 +57,7 @@ IMAGE_LIMIT = [0x10000000]                                     # main 에서 exe
 
 # ───────────────────────── 정규식 ─────────────────────────
 # 게임 버전 태그: 0.1.x~0.6.x · 앞이 v/V(모드 버전)·부등호(deps)·경로 구분자면 제외
-VER_RE = re.compile(r'(?<![0-9A-Za-z.<>=_\\/\-])(0\.[1-6]\.\d{1,2})(?![0-9]|\.\d|[-_][0-9A-Za-z])')
+VER_RE = re.compile(r'(?<![0-9A-Za-z.<>=_\\/\-])(0\.[1-9]\.\d{1,2})b?(?![0-9]|\.\d|[-_][0-9A-Za-z])')   # 2026-12-09: 0.7~0.9 + 베타 꼬리 b(0.8.0b → 0.8.0)
 TOK_RE = re.compile(
     r'(?P<fun>(?<![0-9A-Za-z_])(?:FUN|LAB|DAT|PTR|thunk_FUN|SUB|sub|loc|off)_(?P<funv>14[0-9a-fA-F]{7})(?![0-9A-Za-z_]))'
     r'|(?P<abs>(?<![0-9A-Za-z_])0x(?P<absv>14[0-9a-fA-F]{7})(?![0-9A-Za-z_]))'
@@ -69,8 +69,8 @@ HEADING_RE = re.compile(r'^(#{1,6})\s+(.*)$')
 FENCE_RE = re.compile(r'^\s*(```|~~~)')
 LISTING_LINE = re.compile(r'^\s*(?:0x)?[0-9a-fA-F]{5,9}:?\s+(?:[0-9a-fA-F]{2}\s)+')
 LISTING_LINE2 = re.compile(r'^\s*(?:0x)?[0-9a-fA-F]{5,9}:?\s+(?:j[a-z]{1,3}|call|mov[a-z]*|cmp|test|lea|add|sub|xor|and|or|push|pop|ret|nop|jmp|movs[sd]|ucomis[sd]|cvt\w+|imul|shl|shr|sar|set\w+|cmov\w+)\b', re.I)
-INLINE_PRE = re.compile(r'(0\.[1-6]\.\d{1,2})(?:\s*(?:판|기준|에서|은|는|값|대응|대응값|구값|신값|현행|=|:|：|RVA|rva|exe))*\s*[`*(\[「]*\s*$')
-SUFFIX_TAG = re.compile(r'^[`*\]」]*\s*[(（]\s*(0\.[1-6]\.\d{1,2})(?!\d)(?!\s*(?:판|기준|에서|=|:)?\s*[`*]*\s*(?:0x)?[0-9a-fA-F]{5,})')
+INLINE_PRE = re.compile(r'(0\.[1-9]\.\d{1,2})b?(?:\s*(?:판|기준|에서|은|는|값|대응|대응값|구값|신값|현행|=|:|：|RVA|rva|exe))*\s*[`*(\[「]*\s*$')
+SUFFIX_TAG = re.compile(r'^[`*\]」]*\s*[(（]\s*(0\.[1-9]\.\d{1,2})b?(?!\d)(?!\s*(?:판|기준|에서|=|:)?\s*[`*]*\s*(?:0x)?[0-9a-fA-F]{5,})')
 OLD_PRE = re.compile(r'(?:(?<=[\s(（\[「·,|/~>])|^)(?:구|옛|old|was|이전값|구값|이전)\s*[=:：]?\s*[`*]*\s*$', re.I)
 ARROW_AFTER = re.compile(r'^[`*\]」)]*\s*(?:[(（][^()（）\n]{0,40}[)）])?[`*]*\s*(?:→|->|=>|⇒|➜)\s*[`*\[「(]*\s*(?:0x)?[0-9a-fA-F]{5,}')
 ARROW_BEFORE = re.compile(r'(?:→|->|=>|⇒|➜)\s*[`*\[「(]*\s*$')
@@ -106,7 +106,7 @@ JSON_VER_KEYS = ('ver', 'game_ver', 'version', 'exe_ver', 'game_version', 'base_
 
 # ───────────────────────── 공통 도우미 ─────────────────────────
 def ver_tuple(v):
-    return tuple(int(x) for x in v.split('.'))
+    return tuple(int(x) for x in re.findall(r'\d+', v)[:3])   # '0.8.0b' 도 받는다
 
 
 def clean_md(s):
@@ -137,7 +137,7 @@ def path_marker(path_parts, target):
     tcomp = target.replace('.', '')            # 065
     for part in path_parts:                    # 가까운 것부터
         hits = set()
-        for m in re.finditer(r'(?<![0-9A-Za-z])(0[._]?[4-6][._]?\d{1,2})(?![0-9])', part):
+        for m in re.finditer(r'(?<![0-9A-Za-z])(0[._]?[4-9][._]?\d{1,2})b?(?![0-9])', part):
             raw = m.group(1)
             dig = re.sub(r'[._]', '', raw)
             if len(dig) == 3:
@@ -373,7 +373,7 @@ PARTICLE = re.compile(r'^\s*[`*]*\s*(에서|의|로|으로|은|는|이|가|을|�
 
 
 def _nm(s):
-    s = re.sub(r'(?<![0-9A-Za-z.])0\.[1-6]\.\d{1,2}(?!\d)', '', s)       # 버전 태그는 이름이 아니다
+    s = re.sub(r'(?<![0-9A-Za-z.])0\.[1-9]\.\d{1,2}b?(?!\d)', '', s)       # 버전 태그는 이름이 아니다
     jk = JSON_KEY_NAME.match(s.strip())
     if jk:                                       # md 코드펜스 JSON 「"anchor": "」 → 키 이름
         return jk.group(1)
@@ -857,7 +857,7 @@ def manifest_values(mdir, ver):
             continue
         mod = os.path.splitext(os.path.basename(f))[0]
         for e in m.get('entries') or []:
-            if e.get('ver') != ver or e.get('ignore') or e.get('kind') == 'NOT_RVA':
+            if re.sub(r'b$', '', str(e.get('ver'))) != ver or e.get('ignore') or e.get('kind') == 'NOT_RVA':
                 continue
             try:
                 out[int(str(e.get('value')), 16)].add(mod)
@@ -892,12 +892,14 @@ def main():
     ap.add_argument('--prev-exe', help='직전 버전 exe(선택). 태그 없이 맥락으로만 귀속된 값이 직전 버전의 함수 시작이고 '
                                        '대상 버전에선 시작이 아니면 구값으로 보고 기각한다')
     args = ap.parse_args()
+    args.ver_label = args.ver                        # 출력 game_ver 는 받은 그대로(0.8.0b)
+    args.ver = re.sub(r'b$', '', args.ver)          # 문서 태그 정규화와 같은 규칙(0.8.0b → 0.8.0)
     s = args.since
     args.since_dt = datetime.datetime.fromisoformat(s if 'T' in s else s + 'T00:00')
     global OLD_VER_KEY
     tv = ver_tuple(args.ver)
-    olds = ['0\\.%d\\.%d|0%d%d|0_%d_%d' % (a, b, a, b, a, b) for a in (4, 5, 6) for b in range(0, 20)
-            if (0, a, b) < tv and b < 10] + ['0\\.%d\\.%d' % (a, b) for a in (4, 5, 6) for b in range(10, 20) if (0, a, b) < tv]
+    olds = ['0\\.%d\\.%d|0%d%d|0_%d_%d' % (a, b, a, b, a, b) for a in range(4, 10) for b in range(0, 20)
+            if (0, a, b) < tv and b < 10] + ['0\\.%d\\.%d' % (a, b) for a in range(4, 10) for b in range(10, 20) if (0, a, b) < tv]
     OLD_VER_KEY = re.compile(r'(?<![0-9a-z])(?:%s)(?![0-9a-z])' % '|'.join(olds))
 
     t0 = time.time()
@@ -1036,7 +1038,7 @@ def main():
     st['occurrence_filters'] = dict(sorted(ctx.stats.items()))
     st['elapsed_s'] = round(time.time() - t0, 1)
     out = collections.OrderedDict()
-    out['game_ver'] = args.ver
+    out['game_ver'] = args.ver_label
     out['exe_sha256'] = sha
     out['generated'] = datetime.datetime.now().isoformat(timespec='seconds')
     out['generator'] = 'MIG\\patchday\\kb_harvest.py'
