@@ -15,6 +15,17 @@ const ROW_Y: usize = 120;
 const ROW_H: usize = 64;
 const DD_W: usize = 180;
 const SLOT_X: [usize; 2] = [270, 520];
+const ITEM_H: usize = 40;
+/// 펼친 목록 높이 = 항목 수 × 칸. ⚠0.3.1 까지 `7` 고정이었다 — 0.8.0b 에 텔레포트(8번째)가 들어오며 그 칸이 목록 바탕 밖으로 나가
+/// 클릭이 바탕 아래 「확인」으로 갔다(03 §19 · 12-10 고침).
+const LIST_H: usize = ITEM_H * ITEMS.len();
+/// 펼친 목록의 화면 사각형(열려 있을 때만) — 목록 아래 깔린 버튼(확인·취소·기본값·다른 풀다운)이 같은 클릭을 받지 않게 한다.
+static LIST_RECT: Mutex<Option<(f32, f32, f32, f32)>> = Mutex::new(None);
+/// ⚠열림 플래그는 보지 않는다 — 같은 프레임에 항목 핸들러가 먼저 돌아 목록을 닫아도 뒤이은 확인 핸들러가 막혀야 한다(사각형은 다음 tick 이 지운다).
+fn over_list() -> bool {
+    let r = *LIST_RECT.lock().unwrap_or_else(|e| e.into_inner());
+    match (r, dd::cursor_ui()) { (Some(r), Some(p)) => dd::inside(r, p), _ => false }
+}
 
 /// draft[포지션] = (이번 세트 챔피언(스왑 때 기억) · 주문 두 개)
 struct Editor { open: bool, draft: Vec<(Option<String>, [u8; 2])>, dropdown: Option<(usize, usize)>, dirty: bool }
@@ -40,8 +51,8 @@ fn image(id: &str, x: usize, y: usize, sz: usize, src: &str) -> String {
 }
 /// 풀다운 목록(아이콘 + 이름) — dropdown_stable::list_source 에 아이콘 칸을 더한 것
 fn list_source() -> String {
-    let ih = 40;
-    let mut s = format!("#choices:color {{ visible:false; x:0px; y:0px; width:{DD_W}px; height:{}px; color:#4a4c56ff; stroke:1; back_color:#1d1f2cff; rounding:Uniform{{rounding:8;}} padding:{{left:0px;right:0px;top:0px;bottom:0px;}} child_type:TopToBottom{{spacing:0px;}}\n", ih * 7);
+    let ih = ITEM_H;
+    let mut s = format!("#choices:color {{ visible:false; x:0px; y:0px; width:{DD_W}px; height:{LIST_H}px; color:#4a4c56ff; stroke:1; back_color:#1d1f2cff; rounding:Uniform{{rounding:8;}} padding:{{left:0px;right:0px;top:0px;bottom:0px;}} child_type:TopToBottom{{spacing:0px;}}\n");
     for (k, iid) in ITEMS.iter().enumerate() {
         s += &format!("  #{iid}:color_icon_button {{ width:{DD_W}px; height:{ih}px; btn:{{color:#00000000; stroke:0; back_color:#00000000; rounding:Uniform{{rounding:8;}}}} hover_sound:\"asset/base/sound/sfx/UI_mouse_hover\"; click_sound:\"asset/base/sound/sfx/UI_mouse_click\";\n");
         s += &format!("    #ico:image {{ ignore_event:true; x:10px; y:6px; width:28px; height:28px; source:\"{}\"; }}\n", spells::icon(k as u8));
@@ -51,7 +62,7 @@ fn list_source() -> String {
     s + "}\n"
 }
 fn source() -> String {
-    let h = ROW_Y + ROW_H * 5 + 80;
+    let h = ROW_Y + ROW_H * 5 + 80 + ITEM_H; // +한 칸(12-10): 둘째 줄 목록도 아래로 다 펼쳐지게
     // ⚠바탕에 z 를 주면 자식(z 없음)이 바탕 아래에 그려져 내용이 안 보인다(12-02 1호기 실측) — 상세전술 모달처럼 z 없이
     let mut s = format!("ss_modal:color {{ width:{W}px; height:{h}px; anchor_x:0.5; pivot_x:0.5; anchor_y:0.5; pivot_y:0.5; visible:false; color:#161721ff; rounding:Uniform{{rounding:12;}}\n");
     s += &label("title", 30, 18, 600, 42, 26, ""); // 글자는 tick 에서(언어 — lang.rs)
@@ -65,7 +76,7 @@ fn source() -> String {
             s += &dd::button_source(&format!("d{r}_{k}"), (SLOT_X[k] + 44) as i32, (y + 13) as i32, DD_W as i32, 38, "", 16);
         }
     }
-    let by = ROW_Y + ROW_H * 5 + 22;
+    let by = ROW_Y + ROW_H * 5 + 22 + ITEM_H;
     s += &button("reset", 30, by, 200, "");
     s += &button("cancel", W - 30 - 2 * 160 - 12, by, 160, "");
     s += &button("ok", W - 30 - 160, by, 160, "");
@@ -83,17 +94,19 @@ fn register(ctx: &mut StableClient<'_>, id: &str, f: impl Fn() + Send + Sync + '
 }
 fn close_dd(e: &mut Editor) { e.dropdown = None; DD_OPEN.store(false, Relaxed); }
 fn register_popup(ctx: &mut StableClient<'_>) {
-    register(ctx, "cancel", || { let mut e = EDIT.lock().unwrap_or_else(|e| e.into_inner()); close_dd(&mut e); e.open = false; });
+    register(ctx, "cancel", || { if over_list() { return; } let mut e = EDIT.lock().unwrap_or_else(|e| e.into_inner()); close_dd(&mut e); e.open = false; });
     register(ctx, "ok", || {
+        if over_list() { return; } // 목록 항목을 누른 클릭이 아래 깔린 확인으로도 가지 않게(03 §19)
         let mut e = EDIT.lock().unwrap_or_else(|e| e.into_inner());
         if !e.open { return; }
         for (r, (ch, s)) in e.draft.iter().enumerate() { if let Some(c) = ch { picks::set(r, c, *s); } }
         crate::log(&format!("확인: {:?} → 표 {}개", e.draft, picks::count()));
         close_dd(&mut e); e.open = false;
     });
-    register(ctx, "reset", || { let mut e = EDIT.lock().unwrap_or_else(|e| e.into_inner()); close_dd(&mut e); for (r, d) in e.draft.iter_mut().enumerate() { if d.0.is_some() { d.1 = picks::default_for(r); } } e.dirty = true; });
+    register(ctx, "reset", || { if over_list() { return; } let mut e = EDIT.lock().unwrap_or_else(|e| e.into_inner()); close_dd(&mut e); for (r, d) in e.draft.iter_mut().enumerate() { if d.0.is_some() { d.1 = picks::default_for(r); } } e.dirty = true; });
     for r in 0..5 { for k in 0..2 {
         register(ctx, &format!("d{r}_{k}"), move || {
+            if over_list() { return; } // 목록이 덮은 다른 풀다운(또는 자기 버튼)은 무시 — 항목 클릭이 이긴다
             let mut e = EDIT.lock().unwrap_or_else(|e| e.into_inner());
             if !e.open || r >= e.draft.len() || e.draft[r].0.is_none() { return; } // 챔피언을 모르면 저장할 곳이 없다
             if e.dropdown == Some((r, k)) && DD_OPEN.load(Relaxed) { close_dd(&mut e); } else { e.dropdown = Some((r, k)); DD_OPEN.store(true, Relaxed); }
@@ -135,7 +148,7 @@ pub fn tick(ctx: &mut StableClient<'_>, frame: u64) {
     let open = EDIT.lock().unwrap_or_else(|e| e.into_inner()).open;
     if open && !ctx.ui_exists(POP) { if !ctx.ui_spawn_source("main", &source()) { crate::log("모달 생성 실패"); return; } register_popup(ctx); crate::log("모달 생성"); LANG_GEN.lock().unwrap_or_else(|e| e.into_inner()).1 = u64::MAX; }
     if ctx.ui_exists(POP) && ctx.ui_visible(POP) != Some(open) { ctx.ui_set_visible(POP, open); }
-    if !open { return; }
+    if !open { *LIST_RECT.lock().unwrap_or_else(|e| e.into_inner()) = None; return; }
     let st = roster::starters();
     let mut e = EDIT.lock().unwrap_or_else(|e| e.into_inner());
     // 열린 풀다운: 목록을 그 버튼 아래로
@@ -143,17 +156,19 @@ pub fn tick(ctx: &mut StableClient<'_>, frame: u64) {
         let btn = format!("{POP}.d{r}_{k}");
         match (ctx.ui_node_rect(&btn), ctx.ui_node_rect(POP)) {
             (Some((bx, by, _, bh)), Some((mx, my, _, mh))) => {
-                let lh = 40.0 * 7.0; let ly = by - my + bh + 2.0;
-                let ly = if ly + lh > mh { by - my - lh - 2.0 } else { ly };
+                // 아래 → 안 되면 위 → 둘 다 모달 밖이면 모달 안으로 붙인다(모달 밖 자식은 그려져도 클릭이 안 닿는다 — 03 §19)
+                let lh = LIST_H as f32; let below = by - my + bh + 2.0; let above = by - my - lh - 2.0;
+                let ly = if below + lh <= mh { below } else if above >= 0.0 { above } else { (mh - lh).max(0.0) };
                 ctx.ui_set_properties(LIST, &format!("x:{}px; y:{}px;", (bx - mx) as i32, ly as i32));
                 let sel = e.draft.get(r).map(|d| d.1[k] as usize).unwrap_or(usize::MAX);
                 let edge = dd::click_edge();
                 dd::tick(ctx, &btn, LIST, &ITEMS, &DD_OPEN, sel, spells::name(sel as u8), edge);
                 if !DD_OPEN.load(Relaxed) { e.dropdown = None; e.dirty = true; }
+                *LIST_RECT.lock().unwrap_or_else(|e| e.into_inner()) = Some((bx, ly + my, DD_W as f32, lh));
             }
             _ => close_dd(&mut e),
         }
-    } else { let _ = dd::click_edge(); if ctx.ui_visible(LIST) == Some(true) { ctx.ui_set_visible(LIST, false); } }
+    } else { *LIST_RECT.lock().unwrap_or_else(|e| e.into_inner()) = None; let _ = dd::click_edge(); if ctx.ui_visible(LIST) == Some(true) { ctx.ui_set_visible(LIST, false); } }
     // 언어(lang.rs): 고정 문구는 언어가 바뀌었거나 모달을 새로 만들었을 때만 다시 쓴다
     { let g = lang::gen(); let mut lg = LANG_GEN.lock().unwrap_or_else(|e| e.into_inner()); if lg.1 != g {
         text(ctx, &format!("{POP}.title"), lang::t("소환사 주문", "Summoner Spells"));
