@@ -1,0 +1,6 @@
+**Detail Tactics update (game 0.8.0): startup freeze fixed**
+With Detail Tactics on, the game could freeze ("Not Responding") for about 40 seconds while starting up, before the title screen. That's fixed now. It's worse the more programs you have open, so if your startup felt stuck, this was probably why.
+Tactics and saved settings are unchanged; just update the mod and restart the game.
+
+Workshop (updates on its own): <https://steamcommunity.com/sharedfiles/filedetails/?id=3846486412>
+Zip & source: <https://github.com/kikiki8710-cpu/tfm2-sub-mods/releases/tag/game-0.8.0>
