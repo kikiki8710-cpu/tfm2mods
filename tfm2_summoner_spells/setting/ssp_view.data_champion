@@ -42,9 +42,41 @@
     },
     {
       "type": "Animation",
+      "name": "ssp_tp_land",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_tp_land",
+      "z": 1,
+      "is_follow": true
+    },
+    {
+      "type": "Animation",
+      "name": "ssp_tp_mark",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_tp_mark",
+      "z": 1,
+      "is_follow": true
+    },
+    {
+      "type": "Animation",
       "name": "ssp_flash_at",
       "anim": "asset/tfm2_summoner_spells/effects/fx",
       "tag": "pop_flash",
+      "z": 1,
+      "is_follow": false
+    },
+    {
+      "type": "Animation",
+      "name": "ssp_tp_land_at",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_tp_land",
+      "z": 1,
+      "is_follow": false
+    },
+    {
+      "type": "Animation",
+      "name": "ssp_tp_mark_at",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "pop_tp_mark",
       "z": 1,
       "is_follow": false
     }
@@ -87,6 +119,22 @@
       "name": "summoner_barrier",
       "anim": "asset/tfm2_summoner_spells/effects/fx",
       "tag": "buff_barrier",
+      "z": 1,
+      "repeat": true
+    },
+    {
+      "type": "Animated",
+      "name": "ssp_teleport_vis",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "buff_teleport",
+      "z": 1,
+      "repeat": true
+    },
+    {
+      "type": "Animated",
+      "name": "ssp_tp_mark_vis",
+      "anim": "asset/tfm2_summoner_spells/effects/fx",
+      "tag": "buff_tp_mark",
       "z": 1,
       "repeat": true
     }

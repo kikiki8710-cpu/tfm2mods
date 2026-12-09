@@ -65,8 +65,21 @@ impl Sim {
         let Some(x) = (if e == 0 { None } else { self.s().get_entity(e as usize - 1) }) else { return vec![] };
         (0..x.cc_count().min(16)).filter_map(|k| x.cc_at(k)).map(|c| (c.kind, c.tick)).collect()
     }
-    /// 계산기 pget(136) = 보호막 · buffs = 버프 수(기록용)
-    pub unsafe fn pget(&self, _o: usize, e: u64) -> u64 { if e == 0 { 0 } else { self.s().get_entity(e as usize - 1).map_or(0, |x| x.shield() as u64) } }
+    /// 계산기 pget(칸, 개체) — 계산기는 classic SDK vtable 칸을 직접 부른다. 엔진이 쓰는 칸만 옮김:
+    ///   136 = 보호막 · 696 = 개체 종류(1 미니언 · 2 정글 · 3 에픽 · 4 세르펜 · 5 포탑 · 6 넥서스 — stable EntityKindV1 코드와 같은 값) · 88 = 팀
+    pub unsafe fn pget(&self, o: usize, e: u64) -> u64 {
+        if e == 0 { return 0; }
+        let Some(x) = self.s().get_entity(e as usize - 1) else { return if o == 696 { 99 } else { 0 } };
+        match o { 696 => x.kind().map_or(99, |k| k.code() as u64), 88 => x.team() as u64, _ => x.shield() as u64 }
+    }
+    /// 계산기 ent_bool(104) = 살아 있나
+    pub unsafe fn ent_bool(&self, _o: usize, e: u64) -> bool { self.alive(e) }
+    /// 개체 목록(핸들 = id + 1)
+    pub unsafe fn entities(&self) -> Vec<u64> { let s = self.s(); (0..s.entity_count().min(4096)).filter_map(|k| s.entity_at(k)).map(|x| x.id()).filter(|&id| id != usize::MAX).map(|id| id as u64 + 1).collect() }
+    /// 계산기 player_mut = 선수 포인터
+    pub unsafe fn player_mut(&self, h: u64) -> usize { self.player_ptr(h) }
+    /// 표시용 버프 떼기(텔레포트 취소·도착)
+    pub unsafe fn sp_unbuff(&self, e: u64, name: &str) -> usize { if e == 0 { 0 } else { self.s().entity_remove_buff(e as usize - 1, name) } }
     pub unsafe fn buffs(&self, e: u64) -> usize { if e == 0 { 0 } else { self.s().get_entity(e as usize - 1).map_or(0, |x| x.buff_count()) } }
     /// 이펙트(게임 view effect · 이름은 setting/ssp_view 에 등록) — 대상 개체를 따라가거나 좌표에
     pub fn fx_on(&self, name: &str, caster_e: u64, target_e: u64, time: u64) -> bool {

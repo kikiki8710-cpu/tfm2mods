@@ -23,7 +23,9 @@ fn write_lines(prefix: &str, body: &str) {
     }
 }
 
-struct Run { eng: engine::Eng, ps: Vec<u64>, origin: String, champs_set: bool, verified: bool, later: Vec<(usize, u64, usize, &'static str)>, side: Option<u64> }
+struct Run { eng: engine::Eng, ps: Vec<u64>, origin: String, champs_set: bool, verified: bool, later: Vec<(usize, u64, usize, &'static str)>, side: Option<u64>, marks: Vec<TpMark> }
+/// 12-09 텔레포트 채널 중 그림: 시전자(표시용 버프 ssp_teleport_vis) · 목적지 = 아군·미니언 개체(ssp_tp_mark_vis) 또는 좌표(ssp_tp_mark_at 을 1초마다 다시)
+struct TpMark { i: usize, me: u64, mark_e: u64, pt: Option<(u64, u64)>, until: usize, next: usize }
 thread_local! { static RUN: RefCell<Option<Run>> = const { RefCell::new(None) }; }
 
 fn origin_text(s: &Sim) -> String {
@@ -71,6 +73,38 @@ fn fx(s: &Sim, out: &str, t: usize, later: &mut Vec<(usize, u64, usize, &'static
     }
 }
 
+/// 12-09 텔레포트 그림(계산기 앱 drawTp 와 같은 장면): 시작 = 시전자 발밑 반복 + 목적지 표시 · 도착 = 떠난 자리·도착 자리 섬광 · 취소 = 표시 지움
+fn tp_fx(s: &Sim, out: &str, t: usize, marks: &mut Vec<TpMark>) {
+    for l in out.lines() {
+        if !l.starts_with("{\"t\":\"tp\"") { continue; }
+        let Ok(o) = serde_json::from_str::<serde_json::Value>(l) else { continue };
+        let Some(i) = o["i"].as_u64().map(|x| x as usize) else { continue };
+        let me = unsafe { s.ent(i as u64) };
+        let xy = |k: &str| o[k].as_array().and_then(|a| Some((a.first()?.as_i64()?.max(0) as u64, a.get(1)?.as_i64()?.max(0) as u64)));
+        let clear = |marks: &mut Vec<TpMark>| { for m in marks.iter().filter(|m| m.i == i) { unsafe { s.sp_unbuff(m.me, "ssp_teleport_vis"); if m.mark_e != 0 { s.sp_unbuff(m.mark_e, "ssp_tp_mark_vis"); } } } marks.retain(|m| m.i != i); };
+        match o["ph"].as_str().unwrap_or("") {
+            "start" => {
+                clear(marks);
+                let ch = crate::spcfg::tk(crate::spcfg::c().tp_channel_s, TPS).max(1);
+                unsafe { s.sp_buff(me, &engine::BuffV1::timed("ssp_teleport_vis", ch)); }
+                let ally = o["ally"].as_i64().unwrap_or(-1); let minion = o["minion"].as_i64().unwrap_or(-1);
+                let mark_e = if ally >= 0 { unsafe { s.ent(ally as u64) } } else if minion >= 0 { minion as u64 + 1 } else { 0 };
+                let pt = if mark_e == 0 { xy("pt") } else { None };
+                if mark_e != 0 { unsafe { s.sp_buff(mark_e, &engine::BuffV1::timed("ssp_tp_mark_vis", ch)); } }
+                if let Some((x, y)) = pt { s.fx_at("ssp_tp_mark_at", me, x, y, 0); }
+                marks.push(TpMark { i, me, mark_e, pt, until: t + ch, next: t + TPS });
+            }
+            "land" => {
+                clear(marks);
+                if let Some((x, y)) = xy("from") { s.fx_at("ssp_tp_land_at", me, x, y, 0); }
+                if let Some((x, y)) = xy("at") { s.fx_at("ssp_tp_land_at", me, x, y, 0); }
+            }
+            "cancel" => clear(marks),
+            _ => {}
+        }
+    }
+}
+
 pub struct Match;
 impl StableMatchHook for Match {
     fn on_match_start(&self, sim: &mut StableSim<'_>) {
@@ -88,7 +122,7 @@ impl StableMatchHook for Match {
             out.push_str(&format!("{{\"t\":\"our_side\",\"side\":{}}}
 ", side.map_or("null".to_string(), |x| x.to_string())));
             write_lines(&format!("{origin} start"), &out);
-            RUN.with(|r| *r.borrow_mut() = Some(Run { eng, ps, origin, champs_set: false, verified: false, later: vec![], side }));
+            RUN.with(|r| *r.borrow_mut() = Some(Run { eng, ps, origin, champs_set: false, verified: false, later: vec![], side, marks: vec![] }));
         }));
     }
     fn on_match_tick(&self, sim: &mut StableSim<'_>, _seed: u64) {
@@ -142,8 +176,12 @@ impl StableMatchHook for Match {
                 } }
                 // 늦게 붙일 표시용 버프(탈진 반복 그림) — 그 사이 죽었으면 버림
                 run.later.retain(|&(at, e, dur, nm)| { if t < at { return true; } if unsafe { s.alive(e) } { unsafe { s.sp_buff(e, &engine::BuffV1::timed(nm, dur)); } } false });
+                // 12-09 텔레포트 목적지가 좌표면 표시를 1초마다 다시 띄운다
+                for m in run.marks.iter_mut() { if let Some((x, y)) = m.pt { if t >= m.next && t < m.until { s.fx_at("ssp_tp_mark_at", m.me, x, y, 0); m.next = t + TPS; } } }
+                run.marks.retain(|m| t < m.until + TPS);
                 if !out.is_empty() {
                     fx(&s, &out, t, &mut run.later);
+                    tp_fx(&s, &out, t, &mut run.marks);
                     let sec = t / TPS;
                     write_lines(&format!("{} t={t} {:02}:{:02}", run.origin, sec / 60, sec % 60), &out);
                 }

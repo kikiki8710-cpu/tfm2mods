@@ -31,9 +31,11 @@ port('spells.rs', 'engine.rs', [
     ('use crate::lab::Sim;', 'use crate::sim::Sim;', 1),
     ('crate::probe::TICK.load(std::sync::atomic::Ordering::Relaxed)', 'crate::hooks::tick()', 1),
     ('crate::probe::ENT[k & 15].load(std::sync::atomic::Ordering::Relaxed)', 'crate::hooks::ent(k)', 1),
-    ('crate::probe::', 'crate::hooks::', 5),  # AIREACH_T·AIREACH(진단 전용) · take_sig · take_casts·Cast(12-02 점멸 회피 — 모드 hooks.rs 에 같은 내용)
+    ('crate::probe::', 'crate::hooks::', 10),  # AIREACH_T·AIREACH(진단 전용) · take_sig · take_casts·Cast(12-02 점멸 회피) · TPSUB·FIN·FINX·FINY·FINRAW(12-09 텔레포트 — 모드 hooks.rs 는 스레드별 칸)
     ('projlog: std::env::var("LAB_PROJLOG").is_ok()', 'projlog: false', 1),  # 투사체 기록은 계산기 조사 전용
     ('crate::read_word(a)', 'crate::hooks::read_word(a)', 1),
+    ('crate::read_word(sm.ctx[1] + 0x1368).unwrap_or(0) as i64', '120 /* 귀환 시전 틱 = 게임 설정 +0x1368 · 모드에선 설정 포인터가 없어 0.8.0b 계산기 실측값(300경기 모두 120) */', 1),
+    ('crate::read_word(p + 0xf8 + k * 8)', 'crate::hooks::read_word(p + 0xf8 + k * 8)', 1),  # 12-09 선수 능력치(선수 구조체 +0xF8)
     ('unsafe { crate::rd(a) }', 'unsafe { crate::hooks::rd(a) }', 1),
     ('crate::GAME_BASE.load', 'crate::hooks::GAME_BASE.load', 1),
     ('let on = std::env::var("LAB_SPELLS").is_ok();', 'let on = true; // 게임: 늘 켬', 1),

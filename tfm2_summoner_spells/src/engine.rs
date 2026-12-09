@@ -30,19 +30,27 @@ impl BuffV1 {
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Sp { Flash, Heal, Barrier, Ignite, Exhaust, Cleanse, Ghost }
+pub enum Sp { Flash, Heal, Barrier, Ignite, Exhaust, Cleanse, Ghost, Teleport }
 const U: i64 = 12000; // 칸 하나(모드 Summoner Spells 의 unit_world)
 // 12-02: 수치·발동 조건 = spcfg(LAB_SPELLS_CFG 설정 파일) — 기본값은 이전 하드코딩과 같다
 use crate::spcfg::{tk, un};
 fn sq(x: i64) -> i64 { x * x }
-fn cd_s(s: Sp) -> f64 { let c = crate::spcfg::c(); match s { Sp::Flash => c.cd_flash, Sp::Heal => c.cd_heal, Sp::Barrier => c.cd_barrier, Sp::Ignite => c.cd_ignite, Sp::Exhaust => c.cd_exhaust, Sp::Cleanse => c.cd_cleanse, Sp::Ghost => c.cd_ghost } }
-fn parse(s: &str) -> Option<Sp> { Some(match s { "flash" => Sp::Flash, "heal" => Sp::Heal, "barrier" => Sp::Barrier, "ignite" => Sp::Ignite, "exhaust" => Sp::Exhaust, "cleanse" => Sp::Cleanse, "ghost" => Sp::Ghost, _ => return None }) }
+fn cd_s(s: Sp) -> f64 { let c = crate::spcfg::c(); match s { Sp::Flash => c.cd_flash, Sp::Heal => c.cd_heal, Sp::Barrier => c.cd_barrier, Sp::Ignite => c.cd_ignite, Sp::Exhaust => c.cd_exhaust, Sp::Cleanse => c.cd_cleanse, Sp::Ghost => c.cd_ghost, Sp::Teleport => c.cd_teleport } }
+fn parse(s: &str) -> Option<Sp> { Some(match s { "flash" => Sp::Flash, "heal" => Sp::Heal, "barrier" => Sp::Barrier, "ignite" => Sp::Ignite, "exhaust" => Sp::Exhaust, "cleanse" => Sp::Cleanse, "ghost" => Sp::Ghost, "teleport" => Sp::Teleport, _ => return None }) }
 
 pub struct Eng {
     pub on: bool, team: Option<u64>, tps: usize,
     slots: Vec<Vec<(Sp, usize)>>,      // 선수별 (주문, 쓸 수 있는 틱)
     dots: Vec<(u64, u64, usize, usize, usize)>, // 점화: (시전 개체, 대상 개체, 한 번 피해, 다음 틱, 남은 횟수)
-    pub used: Vec<[u32; 7]>,
+    pub used: Vec<[u32; 8]>,
+    // 12-09 텔레포트(06 설계): 선수별 채널 · 출발 기지 좌표 · 마지막으로 기지 밖에 있던 좌표 · 귀환 시전 틱(설정 +0x1368)
+    pub fin_stat: [u64; 4], // 끝내기 [신호, 나 없이도 깸(안 감), 시험 모드로 기록만, 시작]
+    nx: Vec<(u64, i64, i64)>, fin_dest: Vec<Option<(u64, usize, i64, i64)>>, // 12-09 끝내기: 넥서스(팀, x, y) · 선수별 목적지(미니언 개체 또는 0, 아군 번호 또는 MAX, x, y)
+    tp: Vec<Option<Tp>>, home: Vec<(i64, i64)>, field: Vec<(i64, i64)>, recall_ticks: i64, lanes: Vec<u64>,
+    /// [채널 시작, 도착, 취소:CC, 취소:사망·대상 사망, 취소:착지 위험, 취소:다른 주문, 합류 후보(멂), 합류 조건 탈락]
+    pub tp_stat: [u64; 9],
+    /// 12-09 유체화 [합류 늦음, 합류 멂(유체화면 닿음), 기지 방어 걷기]
+    pub gh_stat: [u64; 3],
     pub ccseen: [(u64, usize); 16], // CC 종류별 (본 틱 수, 본 최대 남은 틱)
     gcd: Vec<usize>,                  // 선수별 다음 주문 가능 틱(주문 사이 1초)
     hist: Vec<[i64; 64]>,             // 선수별 최근 64틱 HP(폭딜 감지)
@@ -54,7 +62,8 @@ pub struct Eng {
     pub esc_fight_skip: u64,
     projlog: bool, proj_seen: std::collections::HashSet<u64>, // 12-02 점멸 회피 조사
     threats: Vec<Threat>,             // 12-02 점멸 회피: 상대 기술의 위험 구역(맞는 시각까지)
-    pub dodge_n: u64, pub dodge_nospot: u64, // 점멸 회피 횟수 · 피할 자리가 없어 그냥 맞은 횟수          // 12-02: 싸우러 가는 중이라 도망 점멸 안 한 횟수              // 12-02: 도망 점멸 착지가 적 포탑 사거리라 버린 횟수                 // 12-02: CC 때문에 못 쓴 판단 횟수(점검용)
+    pub skdmg: std::collections::HashMap<(usize, usize), i64>, pub cl_pend: Vec<usize>, pub br_stat: [u64; 4], pub ehist: Vec<[i64; 64]>, pub br_last: Vec<usize>, pub ptag: Vec<i64>, pub obj_stat: [u64; 6], pub ath: Vec<[u64; 17]>, pub objs: Vec<(u64, i64, i64)>, pub obj_ep: Vec<ObjEp>, pub obj_ep_stat: [u64; 6], // 12-09 기술별 실제 피해 최고치(시전자, 칸) · 정화 걸린 틱(0 = 없음) · 반응 방어막 [씀, 예상 피해로, 모름 규칙으로, 피해 기록 수]
+    pub dodge_n: u64, pub dodge_nospot: u64, pub notice: [u64; 6], notice_late: std::collections::HashSet<(usize, usize, usize)>, // 12-09 알아챔: [위협 수, 처음부터 보임, 투사체로 보임, 시전자 나와서 보임, 늦게 알아채 못 피함(숨음), 보였지만 너무 가까워 못 피함] // 점멸 회피 횟수 · 피할 자리가 없어 그냥 맞은 횟수          // 12-02: 싸우러 가는 중이라 도망 점멸 안 한 횟수              // 12-02: 도망 점멸 착지가 적 포탑 사거리라 버린 횟수                 // 12-02: CC 때문에 못 쓴 판단 횟수(점검용)
     commit: Vec<(usize, usize)>,      // 선수별 (잡으러 간 적, 기억 끝 틱)
     pub rchk: (u64, u64, u64, Vec<(usize, usize, i64, i64)>), // 사거리 대조 (건수, 일치, |차| 합, 예)
     pub flash_skip: u64, // 도망 점멸 조건은 됐지만 상대 사거리 밖으로 못 벗어나 아낀 횟수
@@ -85,17 +94,24 @@ impl Eng {
             ld.unknown.iter().map(|k| format!("\"{}\"", esc(k))).collect::<Vec<_>>().join(","),
             ld.used.iter().map(|(k, v)| format!("\"{}\":\"{}\"", esc(k), esc(v))).collect::<Vec<_>>().join(","));
         crate::spcfg::set(ld.cfg);
-        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 7]; n], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: false, proj_seen: Default::default(), threats: vec![], dodge_n: 0, dodge_nospot: 0, commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: false, teams: vec![] }
+        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 9], fin_stat: [0; 4], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: false, proj_seen: Default::default(), threats: vec![], skdmg: Default::default(), cl_pend: vec![0; n], br_stat: [0; 4], ehist: vec![[0; 64]; n], br_last: vec![0; n], ptag: vec![-1; n], obj_stat: [0; 6], ath: vec![], objs: vec![], obj_ep: vec![], obj_ep_stat: [0; 6], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: false, teams: vec![], nx: vec![], fin_dest: vec![None; n] }
     }
     /// 선수별 주문 배정(포지션 = player_lane: 0 탑 · 1 정글 · 2 미드 · 3 원딜 · 4 서폿)
     pub unsafe fn setup(&mut self, sm: &Sim, ps: &[u64], out: &mut String) {
         let set = crate::spcfg::c().loadout.join(",");
         let per: Vec<Vec<Sp>> = set.split(',').map(|x| x.split('+').filter_map(parse).collect()).collect();
         self.teams = ps.iter().map(|h| sm.team_of(*h)).collect();
+        // 12-09 텔레포트: 시작 위치 = 우리 기지(우물) · 귀환 시전 틱 = 게임 설정 +0x1368(RE 텔레포트-구현전-확인 §3-2)
+        for (i, h) in ps.iter().enumerate() { let e = sm.ent(*h); if e != 0 { if let Some((x, y)) = sm.pos(e) { self.home[i] = (x as i64, y as i64); } } }
+        self.recall_ticks = 120 /* 귀환 시전 틱 = 게임 설정 +0x1368 · 모드에선 설정 포인터가 없어 0.8.0b 계산기 실측값(300경기 모두 120) */;
+        let _ = writeln!(out, "{{\"t\":\"tphome\",\"home\":{:?},\"recall_ticks\":{}}}", self.home.iter().map(|p| [p.0, p.1]).collect::<Vec<_>>(), self.recall_ticks);
         let _ = writeln!(out, "{}", self.cfgline);
+        // 12-09 선수 능력치 = 선수 구조체(world vtable +0x180) +0xF8 부터 u64 17개(순서 = replay_patch FIELDS · 0.8.0b 계산기 스캔: 기록 선수 +0xc0 블록과 10명 모두 같음)
+        self.ath = ps.iter().map(|h| { let p = unsafe { sm.player_mut(*h) }; let mut b = [0u64; 17]; if p >= 0x10000 { for k in 0..17 { b[k] = crate::hooks::read_word(p + 0xf8 + k * 8).unwrap_or(0) as u64; } } b }).collect();
+        for (i, a) in self.ath.iter().enumerate() { let _ = writeln!(out, "{{\"t\":\"ath\",\"i\":{i},\"champ\":\"{}\",\"v\":{:?}}}", self.champs.get(i).map_or("?", |s| s.as_str()), a); } // 12-09 능력치 [last_hit, skill_avoid, skill_hit, positioning, control_speed, concentration, …]
         { let own = ps.iter().filter(|h| sm.vis(sm.team_of(**h), sm.ent(**h))).count(); let foe: usize = ps.iter().map(|h| ps.iter().filter(|g| sm.team_of(**g) != sm.team_of(*h) && sm.vis(sm.team_of(*h), sm.ent(**g))).count()).sum(); let _ = writeln!(out, "{{\"t\":\"vischeck\",\"own_visible\":{own},\"of\":{},\"enemy_visible_pairs\":{foe}}}", ps.len()); } // 12-02: 자기 팀은 늘 보여야 함(is_visible id 규약 점검)
         for (i, h) in ps.iter().enumerate() {
-            let ln = sm.lane(*h) as usize;
+            let ln = sm.lane(*h) as usize; self.lanes[i] = ln as u64;
             if let Some(t) = self.team { if sm.team_of(*h) != t { continue; } }
             self.slots[i] = per.get(ln).cloned().unwrap_or_default().into_iter().map(|s| (s, 0)).collect();
             let _ = writeln!(out, "{{\"t\":\"loadout\",\"i\":{i},\"lane\":{ln},\"sp\":\"{:?}\"}}", self.slots[i].iter().map(|x| x.0).collect::<Vec<_>>());
@@ -113,7 +129,7 @@ impl Eng {
     fn ready(&self, i: usize, s: Sp, t: usize) -> bool { t >= self.gcd[i] && !self.locked(i, s) && self.slots[i].iter().any(|(x, r)| *x == s && t >= *r) }
     /// 12-02(사용자 「CC 걸리면 못 쓰지?」): 롤 기준 — 기절·에어본·밀려남·도발·공포·매혹 = 모든 주문 잠금(정화는 기절·도발·공포·매혹 중에도 됨) · 이동기 봉인 = 점멸만 · 속박·침묵은 안 막음
     fn locked(&self, i: usize, s: Sp) -> bool { let l = self.lock.get(i).copied().unwrap_or(0); match s { Sp::Cleanse => l & 4 != 0, Sp::Flash => l & 3 != 0, _ => l & 1 != 0 } }
-    fn spend(&mut self, i: usize, s: Sp, t: usize) { let cd = tk(cd_s(s), self.tps); for x in self.slots[i].iter_mut() { if x.0 == s { x.1 = t + cd; } } self.used[i][s as usize] += 1; self.gcd[i] = t + tk(crate::spcfg::c().gcd_s, self.tps); }
+    fn spend(&mut self, i: usize, s: Sp, t: usize) { if s == Sp::Barrier { self.br_last[i] = t; } if s != Sp::Teleport && self.tp[i].take().is_some() { self.tp_stat[5] += 1; } let cd = tk(cd_s(s), self.tps); for x in self.slots[i].iter_mut() { if x.0 == s { x.1 = t + cd; } } self.used[i][s as usize] += 1; self.gcd[i] = t + tk(crate::spcfg::c().gcd_s, self.tps); }
 }
 
 #[derive(Clone, Copy)]
@@ -209,7 +225,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
     if t >= eng.tw_at { eng.tw_at = t + 30; eng.tw = sm.towers().into_iter().filter(|t| t.2).map(|(h, team, _)| { let ep = sm.ent_ptr(h); let (x, y) = sm.pos(h).unwrap_or((0, 0));
         // 12-02 가볍게: 지금 막 살아 있는 개체 표에서 받은 포인터라 직접 읽기(뒤의 flash_to 에서 다시 읽을 땐 그사이 부서졌을 수 있어 안전 읽기 유지)
         P { h, e: h, team, x: x as i64, y: y as i64, hp: 1, mx: 1, alive: true, ep, lv: if ep != 0 { (rf(ep + 0x648) as i64).clamp(1, 60) } else { 1 }, cd: [0; 4], ms: 0, ix: usize::MAX, tw: true } }).collect(); }
-    for i in 0..n { eng.phist[i][t % 64] = (st[i].x, st[i].y); }
+    for i in 0..n { eng.phist[i][t % 64] = (st[i].x, st[i].y); eng.ehist[i][t % 64] = if st[i].alive { st[i].hp + sm.pget(136, st[i].e) as i64 } else { 0 }; } // 12-09 HP+보호막(기술 피해 기억용)
     // 점멸 확인(12-01): 1틱·30틱 뒤 실제 위치
     let mut keepf = vec![];
     for (i, t0, fx, fy) in std::mem::take(&mut eng.fcheck) {
@@ -232,7 +248,12 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
     if t == 10 * tps { let foe: usize = (0..n).map(|i| (0..n).filter(|&j| st[j].team != st[i].team && sm.vis(st[i].team, st[j].e)).count()).sum(); let _ = writeln!(out, "{{\"t\":\"vischeck10s\",\"enemy_visible_pairs\":{foe}}}"); }
     // 12-02 점멸 회피: 시전 개시 기록(이번 틱에 잡힌 것)
     for c in crate::hooks::take_casts() {
-        if let Some(th) = threat_of(&c, st) { eng.threats.push(th); }
+        if let Some(mut th) = threat_of(&c, st) {
+            // 12-09 알아챔(사용자): 상대 팀이 시전자를 지금 보면 시전 시작 틱에 알아챈다 · 안 보이면 나중에(투사체가 숨은 곳을 벗어나거나 시전자가 나올 때)
+            eng.notice[0] += 1;
+            if crate::spcfg::c().dodge_notice_s < 0.0 || sm.vis(th.team ^ 1, st[c.i].e) { th.seen = c.t; eng.notice[1] += 1; } // 음수 = 끔(12-02 방식: 시전 순간 알고 반응 지연 없음)
+            eng.threats.push(th);
+        }
         if eng.projlog { let _ = writeln!(out, "{{\"t\":\"skillcast\",\"tick\":{t},\"t0\":{},\"i\":{},\"k\":{},\"ct\":{},\"kind\":{},\"a\":{},\"b\":{},\"fire\":{},\"shape\":{:?},\"margin\":{},\"form\":{},\"got\":{},\"cpos\":[{},{}]}}",
             c.t, c.i, c.k, c.ct, c.kind, c.a as i64, c.b as i64, c.fire, c.shape, c.margin, c.form, c.got_shape, st.get(c.i).map_or(0, |p| p.x), st.get(c.i).map_or(0, |p| p.y)); } // 조사 전용(LAB_PROJLOG — 게임 모드에선 안 씀: 1회 13MB)
     }
@@ -245,7 +266,8 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
                 let who = (0..n).find(|&k| st[k].e == *c);
                 let new = eng.proj_seen.insert(*h);
                 let extra = if new { who.map(|k| format!(",\"cd\":{:?},\"cpos\":[{},{}]", st[k].cd, st[k].x, st[k].y)).unwrap_or_default() } else { String::new() };
-                s2 += &format!("{{\"h\":{h},\"x\":{x},\"y\":{y},\"c\":{},\"tm\":{tm},\"end\":{end}{extra}}},", who.map_or(-1, |k| k as i64));
+                let cv = who.map_or(-1, |k| sm.vis(1 - st[k].team.min(1), st[k].e) as i64); // 12-09: 시전자가 상대 팀에 보이나 · 투사체 핸들 그대로 시야 함수에 넣으면?
+                s2 += &format!("{{\"h\":{h},\"x\":{x},\"y\":{y},\"c\":{},\"tm\":{tm},\"end\":{end},\"cv\":{cv},\"pv\":[{},{}]{extra}}},", who.map_or(-1, |k| k as i64), sm.vis(0, *h) as u8, sm.vis(1, *h) as u8);
             }
             s2.pop();
             let _ = writeln!(out, "{{\"t\":\"proj\",\"tick\":{t},\"p\":[{s2}],\"pl\":[{}]}}", (0..n).map(|k| format!("[{},{},{}]", st[k].x, st[k].y, st[k].alive as u8)).collect::<Vec<_>>().join(","));
@@ -258,10 +280,34 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         for (k, _) in sm.sp_cc(st[i].e) { eng.lock[i] |= match k { 0 | 6 => 1 | 4, 1 | 7 | 8 | 9 => 1, 5 => 2, _ => 0 }; }
     }
     // 12-02 점멸 회피: 맞기 react_s 전에 위험 구역 안이면 안전한 자리로 점멸(없으면 그냥 맞음)
-    eng.threats.retain(|th| t <= th.until);
+    eng.threats.retain(|th| t <= th.until + 8); // 12-09: 맞은 뒤 피해 기억(6틱)까지 남김 — 회피·방어막은 h > t 만 보니 영향 없음
+    // 12-09 숨은 시전 알아채기: 날아가는 것(속도>0)은 시전 지점에서 hidden_reveal 칸 날아간 틱(투사체 핸들은 시야 함수에 못 넣음 — 계산기 실측 12-09) · 시전자가 보이게 되면 그 틱
+    //   날아오는 게 없는 숨은 기술(즉발·지연 범위)은 맞는 순간까지 못 알아챔
+    let rv = un(cf.dodge_reveal);
+    for th in eng.threats.iter_mut().filter(|th| th.seen == usize::MAX) {
+        if th.speed > 0 && t >= th.launch + (rv / th.speed) as usize { th.seen = t; eng.notice[2] += 1; }
+        else if st.get(th.caster).map_or(false, |p| p.alive && sm.vis(th.team ^ 1, p.e)) { th.seen = t; eng.notice[3] += 1; }
+    }
     if cf.dodge_on && !eng.threats.is_empty() { for i in 0..n { dodge(eng, sm, st, i, t, out); } }
+    // 12-09(유저) 기술 피해 기억: 맞은 틱(2틱 전)에 그 구역 안에 있던 상대 챔피언이 그 사이 잃은 HP = 이 시전자·이 칸 기술의 피해(경기 중 최고치)
+    //   선수가 「저 기술은 아프다」를 겪어서 아는 것 — 처음 보는 기술은 모름
+    //   2차(12-09 첫 시험: 같은 궁에 두 번 방어막을 썼는데 한 번도 기억 안 됨) — 방어막이 막으면 HP 가 안 줄고 실제 피해 틱이 예상과 몇 틱 어긋남
+    //   → HP+보호막을 맞기 1틱 전 ~ 맞은 뒤 6틱 사이 감소로 · 그 사이 방어막을 쓴 선수는 제외(보호막이 늘어 감소가 작게 잡힘)
+    //   3차(12-09 디버그 skhit: 소총수 궁 실제 피해가 예상 틱보다 4~6틱 일찍 — 741·1126) → 창 = 맞기 LB 틱 전 ~ LW 틱 뒤
+    const LW: usize = 6; const LB: usize = 10;
+    if t > LW + LB + 1 { for th in eng.threats.iter() { for j in 0..n {
+        if st[j].team == th.team || !st[j].alive || eng.br_last[j] + LW + LB + 1 >= t && eng.br_last[j] != 0 { continue; }
+        let (px, py) = eng.phist[j][(t - LW) % 64];
+        if threat_hit(th, px, py, 0) != Some(t - LW) { continue; }
+        let before = eng.ehist[j][(t - LW - LB) % 64]; let drop = before - eng.ehist[j][t % 64];
+        if eng.dbg { let _ = writeln!(out, "{{\"t\":\"skhit\",\"tick\":{t},\"c\":{},\"k\":{},\"j\":{j},\"hit\":{},\"e\":[{}]}}", th.caster, th.k, t - LW, (0..=LW + LB).map(|d| eng.ehist[j][(t - LW - LB + d) % 64].to_string()).collect::<Vec<_>>().join(",")); }
+        if before > 0 && drop > 0 { let e = eng.skdmg.entry((th.caster, th.k)).or_insert(0); if drop > *e { *e = drop; } eng.br_stat[3] += 1; }
+    } } }
+    if cf.br_on && !eng.threats.is_empty() { for i in 0..n { barrier_react(eng, sm, st, i, t, out); } }
     // 정화: 매 틱 — 오래 묶이는 CC(기절·속박·도발·공포·매혹·공격/기술 봉인)가 0.4초 이상 남고, 적 챔피언이 6칸 안에 있거나 HP 50% 미만
     for i in 0..n {
+        // 12-09(유저 「지금 완전 바로 풀거든? 0.1초 걸리게」): 판단한 틱 + delay_s 에 CC 를 푼다(쿨은 판단 때 돈다 · 그 사이 죽으면 안 풂)
+        if eng.cl_pend[i] != 0 && t >= eng.cl_pend[i] + tk(cf.cleanse_delay_s, tps) { let t1 = eng.cl_pend[i]; eng.cl_pend[i] = 0; if st[i].alive { cleanse_now(sm, st, i, t, out, t1, eng.tps); } }
         if !st[i].alive { continue; }
         if !eng.dbg && !eng.ready(i, Sp::Cleanse, t) { continue; } // 12-02 가볍게
         let cc = sm.sp_cc(st[i].e);
@@ -270,9 +316,8 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         let hard = cc.iter().any(|(k, left)| matches!(k, 1 | 2 | 3 | 4 | 5 | 7 | 8 | 9) && *left as usize >= tk(cf.cleanse_min_cc_s, tps));
         let near = near(st, i, cf.cleanse_enemy_range);
         if hard && (near || st[i].hp * 100 < st[i].mx * cf.cleanse_hp_below) {
-            sm.sp_clearcc(st[i].e);
-            let mut b = BuffV1::timed("summoner_cleanse", tk(cf.cleanse_s, tps)); b.toughness = cf.cleanse_toughness.max(0) as usize; sm.sp_buff(st[i].e, &b);
-            eng.spend(i, Sp::Cleanse, t); logs(out, sm, st, t, i, Sp::Cleanse, i, "hard_cc");
+            let d = tk(cf.cleanse_delay_s, tps); eng.spend(i, Sp::Cleanse, t);
+            if d == 0 { cleanse_now(sm, st, i, t, out, t, tps); } else { eng.cl_pend[i] = t.max(1); } // 판단한 틱
         }
     }
 
@@ -320,10 +365,24 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
     }
 
     t0 = pf(6, t0);
+    // 12-09 텔레포트 채널(06 §1-2): 제자리 고정(이속 버프 하한 40% 라 매 틱 좌표 복원) · CC·사망·대상 사망이면 취소 · 끝나면 착지 재검사 뒤 이동
+    for i in 0..n {
+        if eng.home[i] == (0, 0) && st[i].alive { eng.home[i] = (st[i].x, st[i].y); }
+        if st[i].alive && (sq(st[i].x - eng.home[i].0) + sq(st[i].y - eng.home[i].1)) > sq(25 * U) { eng.field[i] = (st[i].x, st[i].y); }
+        if eng.tp[i].is_some() { tp_step(eng, sm, st, i, t, out); }
+        // 12-09 계획 A: 텔레포트로 합류할 수 있는 선수면 「채널 뒤 도착 틱」을 알려 둔다(게임 합류 이득이 걸어서 못 갈 때 이 값으로 시뮬)
+        let can = cf.tp_join_on && cf.tp_join_sim && st[i].alive && eng.tp[i].is_none() && t >= tk(cf.tp_join_min_game_s, eng.tps) && eng.ready(i, Sp::Teleport, t);
+        if i < 16 { crate::hooks::TPSUB[i].store(if can { tk(cf.tp_channel_s, eng.tps).max(1) } else { 0 }, std::sync::atomic::Ordering::Relaxed); }
+    }
+    // 12-09 끝내기 텔레포트(유저): 적 넥서스 앞 우리 미니언·아군 옆으로 텔레포트하면 끝낼 수 있나 — 후보와 목적지를 탐침에 알린다(15틱마다 개체 표 한 바퀴)
+    if cf.tp_finish_on { fin_candidates(eng, sm, st, t); }
+    obj_watch(eng, sm, st, t, out); // 12-09 오브젝트 싸움 감시 + (obj_join.on) 멀리 있는 우리 편 합류 텔레포트
     // 판단 신호
+    let mut jsim: Vec<Option<[i64; 4]>> = vec![None; n]; // 계획 A: 이번 틱 게임 시뮬 결과 [d_나포함−d_아군만, 증분판정|절대판정<<8|a8<<16, f?x/2:0, 교전 대상]
     for (rva, i, _t0, v) in crate::hooks::take_sig() {
         if i >= n || !st[i].alive { continue; }
         match rva {
+            0x12217b1 => { jsim[i] = Some(v); }
             // 탈출 중 맞을 피해 합(v0) ≥ HP(v1): 이대로 걸어 나가면 죽는다고 AI 가 본 순간 → 버틸 만큼만 막을 수 있으면 방어막·회복, 아니면 점멸·유체화
             0x117a580 => {
                 let (sum, hp, mx) = (v[0], v[1].max(1), v[2].max(1));
@@ -359,12 +418,66 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
                 if !cf.commit_on { continue; }
                 eng.commit[i] = (j, t + tk(cf.commit_memory_s, eng.tps)); // 이 적을 잡으러 간다 — 1.5초 동안 기억(~~5초~~ 12-01)
             }
+            // 12-09 합류 이득(0x12217b0 · 06 §2-1·§3 #3): v = [−1 = 평가 포기, 내 도착틱, horizon 틱, 교전 대상 적]
+            0x12217b0 => {
+                let (r0, arr, hz, j) = (v[0], v[1], v[2].max(1), v[3]);
+                if j < 0 || j as usize >= n || eng.tp[i].is_some() { continue; } let j = j as usize;
+                if !st[j].alive || st[j].team == st[i].team { continue; }
+                let far = r0 == -1 && arr > hz;
+                if far { eng.tp_stat[6] += 1; }
+                // 12-09(유저 「오브젝트 합류 때도 쓰나?」) 점검: 교전 대상 근처 우리 편 중 오브젝트 플랜(Epic 11 · Serpen 12)이 있나 — [평가 오브젝트, 시작 오브젝트, 평가 그 밖, 시작 그 밖, 나도 오브젝트 플랜, 내 HP·적 근처 등으로 탈락(오브젝트)]
+                let obj = far && (0..n).any(|a| a != i && st[a].team == st[i].team && st[a].alive && is_obj(eng.ptag[a]) && d2(&st[a], &st[j]) <= sq(un(cf.tp_ally_near)));
+                if far { eng.obj_stat[if obj { 0 } else { 2 }] += 1; if obj && is_obj(eng.ptag[i]) { eng.obj_stat[4] += 1; } }
+                let ep = if far { obj_ep_at(eng, st[i].team, st[j].x, st[j].y, t) } else { None }; if let Some(k) = ep { eng.obj_ep[k].eval = true; eng.obj_stat[5] += 1; }
+                if far && cf.tp_join_on && t >= tk(cf.tp_join_min_game_s, eng.tps) && eng.ready(i, Sp::Teleport, t) /* 12-09: 경기 시작 N초 전에는 합류 텔레포트 안 함(0 = 제한 없음) */ { let go = tp_join(eng, sm, st, i, j, t, arr, hz, jsim[i], out); if go { eng.obj_stat[if obj { 1 } else { 3 }] += 1; if let Some(k) = ep { eng.obj_ep[k].tp = true; } }; if go { continue; } eng.tp_stat[7] += 1; }
+                if !cf.ghost_join_on || !eng.ready(i, Sp::Ghost, t) { continue; }
+                let g = cf.ghost_ms_pct.max(0);
+                if far { if cf.ghost_far_on && arr * 100 / (100 + g) <= hz { eng.gh_stat[1] += 1; ghost(eng, sm, st, i, j, t, out, "join_far"); } }
+                else if r0 != -1 && arr >= tk(cf.ghost_join_min_s, tps) as i64 { eng.gh_stat[0] += 1; ghost(eng, sm, st, i, j, t, out, "join_late"); }
+            }
+            // 12-09 끝내기 텔레포트: 넥서스 마무리 시뮬 「나 포함」 v = [넥서스 파괴 틱, 우리 전멸 틱, 나 없이 파괴 틱, 나 없이 전멸 틱](−1 = 못 깸)
+            0x11678a1 => { if eng.tp[i].is_none() { tp_finish(eng, sm, st, i, t, v, out); } }
+            0x11678a2 | 0x11678a3 | 0x11678a4 => { let _ = writeln!(out, "{{\"t\":\"finraw\",\"k\":\"{}\",\"tick\":{t},\"i\":{i},\"v\":[{},{},{},{}]}}", match rva { 0x11678a2 => "with", 0x11678a3 => "game", _ => "flag_v" }, v[0], v[1], v[2], v[3]); }
+            // 12-09 큰 플랜 전환(0xfca570 · 06 §2-2·§2-3·§3 #4): v = [옛 태그, 새 태그]
+            0xfca570 => {
+                let (old, new) = (v[0], v[1]);
+                eng.ptag[i] = new; // 12-09 오브젝트 합류 점검용 현재 큰 플랜
+                if eng.tp[i].is_some() { continue; }
+                if new == cf.tag_defense { defense(eng, sm, st, i, t, out); }
+                else if new == cf.tag_line && cf.tp_lane_on { lane_return(eng, sm, st, i, old, t, out); }
+            }
             _ => {}
         }
     }
     pf(7, t0);
 }
 
+/// 정화 실제 적용(12-09 지연 분리): CC 풀기 + 강인함 버프 · 기록 "decided" = 쓰기로 한 틱
+unsafe fn cleanse_now(sm: &Sim, st: &[P], i: usize, t: usize, out: &mut String, t_dec: usize, tps: usize) {
+    let cf = crate::spcfg::c();
+    sm.sp_clearcc(st[i].e);
+    let mut b = BuffV1::timed("summoner_cleanse", tk(cf.cleanse_s, tps)); b.toughness = cf.cleanse_toughness.max(0) as usize; sm.sp_buff(st[i].e, &b);
+    logs(out, sm, st, t, i, Sp::Cleanse, i, "hard_cc");
+    if out.ends_with("}\n") { out.truncate(out.len() - 2); let _ = writeln!(out, ",\"decided\":{t_dec}}}"); }
+}
+/// 12-09(유저) 상대 시전 반응 방어막: 점멸 회피와 같은 알아챔 규칙(알아챈 틱 + notice_react_s 뒤부터) · react_s 안에 맞는 기술 ·
+///   예상 피해(이번 경기 그 시전자·그 칸 기술의 실제 피해 최고치)가 지금 HP 의 est_dmg_pct_of_hp% 이상(또는 HP 이상) — 모르면 궁이거나 내 HP unknown_hp_below_pct% 미만
+///   점멸 회피가 같은 틱에 먼저 돈다(피했으면 gcd 로 이번 틱 방어막 안 씀)
+unsafe fn barrier_react(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut String) {
+    let (tps, cf) = (eng.tps, crate::spcfg::c());
+    if !st[i].alive || !eng.ready(i, Sp::Barrier, t) { return; }
+    let react = tk(cf.br_react_s, tps).max(1); let m = un(cf.dodge_margin); let hp = st[i].hp;
+    let pick = eng.threats.iter().filter(|th| th.team != st[i].team && th.seen != usize::MAX && t >= th.seen + nt_of(eng, i, th))
+        .filter_map(|th| threat_hit(th, st[i].x, st[i].y, m).filter(|&h| h > t && h - t <= react).map(|h| (h, th)))
+        .filter_map(|(h, th)| { let est = eng.skdmg.get(&(th.caster, th.k)).copied();
+            let go = match est { Some(d) => d * 100 >= hp * cf.br_dmg_pct || d >= hp, None => (cf.br_ult_always && th.k == 3) || hp * 100 < st[i].mx * cf.br_hp_below };
+            if go { Some((h, th.clone(), est)) } else { None } })
+        .min_by_key(|x| x.0);
+    let Some((h, th, est)) = pick else { return };
+    sm.sp_shield(st[i].e, (st[i].mx * cf.barrier_pct / 100).max(0) as usize, tk(cf.barrier_s, tps)); eng.spend(i, Sp::Barrier, t);
+    eng.br_stat[0] += 1; eng.br_stat[if est.is_some() { 1 } else { 2 }] += 1;
+    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Barrier\",\"tgt\":{i},\"why\":\"react\",\"hp0\":{hp},\"est\":{},\"th\":{{\"k\":{},\"form\":{},\"hit\":{h},\"r\":{},\"t0\":{},\"seen\":{},\"c\":{},\"nt\":{}}}}}", est.unwrap_or(-1), th.k, th.form, th.r, th.t0, th.seen, th.caster, nt_of(eng, i, &th));
+}
 fn near(st: &[P], i: usize, units: f64) -> bool { let r = un(units); ne(st, i).map_or(false, |j| d2(&st[i], &st[j]) <= r * r) }
 unsafe fn logs(out: &mut String, sm: &Sim, st: &[P], t: usize, i: usize, s: Sp, tgt: usize, why: &str) {
     let e = st[tgt].e; let (hp, _) = sm.hp(e).unwrap_or((0, 0));
@@ -421,7 +534,7 @@ unsafe fn ghost(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, tgt: usize, t: usiz
 // 근거 = 0.7.4 RE(REPORT tfm2_summoner_spells\RE\2026-12-02_점멸회피-시전개시-기술모양.md) · 계산기 실측: 투사체는 t0+fire 보다 2틱 뒤에 나타남 · 모양 속도 단위 = 좌표/틱
 /// 위험 구역: form 2 = 시전자에서 뻗는 선(시작 c · 방향 u · 길이 len · 반폭 r · launch 틱부터 speed 로 진행 · speed 0 = launch+delay 에 한꺼번에) · form 0/1 = 원(중심 c · 반경 r · hit 틱)
 #[derive(Clone, Debug)]
-struct Threat { team: u64, caster: usize, k: usize, form: u8, cx: i64, cy: i64, ux: f64, uy: f64, len: i64, r: i64, launch: usize, delay: usize, speed: i64, hit: usize, until: usize }
+struct Threat { t0: usize, seen: usize, team: u64, caster: usize, k: usize, form: u8, cx: i64, cy: i64, ux: f64, uy: f64, len: i64, r: i64, launch: usize, delay: usize, speed: i64, hit: usize, until: usize }
 fn threat_of(c: &crate::hooks::Cast, st: &[P]) -> Option<Threat> {
     if !c.got_shape || !matches!(c.form, 0 | 1 | 2) || c.shape[2] == 0 { return None; } // 모양 없음(지정·근접 등) = 못 피함
     let p = st.get(c.i)?; let (cx, cy) = (p.x, p.y);
@@ -438,10 +551,10 @@ fn threat_of(c: &crate::hooks::Cast, st: &[P]) -> Option<Threat> {
     let range = (c.range as i64).max(U);
     match c.form {
         2 => { let len = if c.kind == 1 { range } else { (dl as i64).max(range) }; let fly = if speed > 0 { (len / speed) as usize } else { 0 };
-               Some(Threat { team: p.team, caster: c.i, k: c.k, form: 2, cx, cy, ux, uy, len, r, launch, delay, speed, hit: launch + delay, until: launch + delay + fly + 2 }) }
+               Some(Threat { t0: c.t, seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 2, cx, cy, ux, uy, len, r, launch, delay, speed, hit: launch + delay, until: launch + delay + fly + 2 }) }
         1 => { let d = (dl as i64).min(range); let (ex, ey) = (cx + (ux * d as f64) as i64, cy + (uy * d as f64) as i64); let fly = if speed > 0 { (d / speed) as usize } else { 0 };
-               let hit = launch + delay + fly; Some(Threat { team: p.team, caster: c.i, k: c.k, form: 1, cx: ex, cy: ey, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
-        _ => { let hit = launch + delay; Some(Threat { team: p.team, caster: c.i, k: c.k, form: 0, cx, cy, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
+               let hit = launch + delay + fly; Some(Threat { t0: c.t, seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 1, cx: ex, cy: ey, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
+        _ => { let hit = launch + delay; Some(Threat { t0: c.t, seen: usize::MAX, team: p.team, caster: c.i, k: c.k, form: 0, cx, cy, ux, uy, len: 0, r, launch, delay, speed, hit, until: hit + 2 }) }
     }
 }
 /// (x, y) 가 이 구역에 맞는 틱(안 맞으면 None)
@@ -461,7 +574,14 @@ unsafe fn dodge(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut
     let m = un(cf.dodge_margin);
     let react = tk(cf.dodge_react_s, tps).max(1);
     // 지금 자리에서 곧(react 안) 맞는 구역 — HP 조건: hp_below 미만이거나 궁(ult_always)
-    let Some(th) = eng.threats.iter().filter(|th| th.team != st[i].team).filter_map(|th| threat_hit(th, st[i].x, st[i].y, m).filter(|&h| h > t && h - t <= react).map(|h| (h, th))).filter(|(_, th)| hp < cf.dodge_hp_below || (cf.dodge_ult_always && th.k == 3)).min_by_key(|x| x.0).map(|x| x.1.clone()) else { return };
+    let cand: Vec<(usize, Threat)> = eng.threats.iter().filter(|th| th.team != st[i].team).filter_map(|th| threat_hit(th, st[i].x, st[i].y, m).filter(|&h| h > t && h - t <= react).map(|h| (h, th))).filter(|(_, th)| hp < cf.dodge_hp_below || (cf.dodge_ult_always && th.k == 3)).map(|(h, th)| (h, th.clone())).collect();
+    // 12-09 반응 시간(사용자): 알아챈 틱부터 notice_react_s 가 지나야 피한다 — 숨어서 쏜 것·너무 가까운 것은 못 피함
+    let nts: Vec<usize> = cand.iter().map(|(_, th)| nt_of(eng, i, th)).collect(); // 12-09 위협마다 내 반응 시간(회피·집중력·흔들림)
+    for (ci, (h, th)) in cand.iter().enumerate().filter(|(ci, (h, th))| th.seen == usize::MAX || th.seen + nts[*ci] >= *h) { let nt = nts[ci]; // 맞기 전에 반응 못 함 = 못 피함(한 번만 셈)
+        if eng.notice_late.insert((th.launch, th.caster, i)) { let close = th.seen < th.launch; eng.notice[if close { 5 } else { 4 }] += 1;
+            let _ = writeln!(out, "{{\"t\":\"dmiss\",\"tick\":{t},\"i\":{i},\"caster\":{},\"k\":{},\"t0\":{},\"seen\":{},\"hit\":{h},\"nt\":{nt},\"why\":\"{}\",\"cpos\":[{},{}],\"vpos\":[{},{}],\"form\":{},\"speed\":{}}}", th.caster, th.k, th.t0, if th.seen == usize::MAX { -1 } else { th.seen as i64 }, if close { "close" } else { "hidden" }, st[th.caster].x, st[th.caster].y, st[i].x, st[i].y, th.form, th.speed); } // 12-09 장면 찾기용
+    }
+    let Some((th, nt)) = cand.into_iter().zip(nts.iter().copied()).filter(|((_, th), nt)| th.seen != usize::MAX && t >= th.seen + *nt).min_by_key(|x| (x.0).0).map(|((_, th), nt)| (th, nt)) else { return };
     // 착지 후보: 16방향 × (점멸 거리 · 그 2/3) — 버림: 벽 · 적 포탑 사거리 · 곧 맞는 다른 구역 · 닿는 적이 지금보다 많고 max_after 초과
     let scan = sq(un(cf.dodge_scan));
     let foes: Vec<usize> = (0..n).filter(|&j| st[j].team != st[i].team && st[j].alive && d2(&st[i], &st[j]) <= scan).collect();
@@ -492,7 +612,7 @@ unsafe fn dodge(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut
     let ok = sm.sp_pos(st[i].e, nx as u64, ny as u64);
     let at = sm.pos(st[i].e).unwrap_or((0, 0));
     eng.spend(i, Sp::Flash, t); eng.fcheck.push((i, t, st[i].x, st[i].y)); eng.dodge_n += 1;
-    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Flash\",\"tgt\":{},\"why\":\"dodge\",\"ok\":{ok},\"hd\":{hl:.0},\"th\":{{\"k\":{},\"form\":{},\"hit\":{},\"r\":{}}},\"score\":{sc:.1},\"from\":[{},{}],\"to\":[{nx},{ny}],\"at\":[{},{}]}}", th.caster, th.k, th.form, th.hit, th.r, st[i].x, st[i].y, at.0, at.1);
+    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Flash\",\"tgt\":{},\"why\":\"dodge\",\"ok\":{ok},\"hd\":{hl:.0},\"th\":{{\"k\":{},\"form\":{},\"hit\":{},\"r\":{},\"t0\":{},\"seen\":{},\"c\":{},\"nt\":{nt}}},\"score\":{sc:.1},\"from\":[{},{}],\"to\":[{nx},{ny}],\"at\":[{},{}]}}", th.caster, th.k, th.form, th.hit, th.r, th.t0, th.seen, th.caster, st[i].x, st[i].y, at.0, at.1);
 }
 
 /// 점멸(도망): 지금 어떤 적의 사거리 안이고, 착지점이 모든 적의 「곧 쓸 칸 사거리」 밖일 때만(상대 점멸은 안 셈 · 12-01). 착지 후보 = 아군 쪽(RiftSpell 방식) · 적 반대쪽. 못 벗어나면 안 씀(false)
@@ -616,4 +736,278 @@ unsafe fn flash_to(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, j: usize, t: usi
     let at = sm.pos(st[i].e).unwrap_or((0, 0));
     eng.spend(i, Sp::Flash, t); eng.fcheck.push((i, t, st[i].x, st[i].y));
     let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Flash\",\"tgt\":{j},\"why\":\"{why}\",\"ok\":{ok},\"d\":{d},\"R\":{r},\"score\":{sc:.1},\"ms\":[{},{}],\"flee\":{fleeing_faster},\"k\":{},\"lv\":{},\"cd\":{:?},\"from\":[{},{}],\"to\":[{nx},{ny}],\"at\":[{},{}]}}", st[i].ms, st[j].ms, reach_slot(&st[i], &st[j], eng.tps), st[i].lv, st[i].cd, st[i].x, st[i].y, at.0, at.1);
+}
+
+// ── 12-09 텔레포트(안드로이드 궁 원형 · REPORT tfm2_summoner_spells\06_텔레포트설계_주문점검_0.8.0b.md §1~2) ──
+#[derive(Clone, Copy, Debug)]
+pub struct Tp { start: usize, end: usize, fx: i64, fy: i64, ally: usize, px: i64, py: i64, mh: u64, why: &'static str } // mh = 목적지 우리 미니언 개체(0 = 없음 · 12-09 유저)
+/// 보이는 적만 센다(형평성 — 시야 밖 적의 실제 위치를 쓰지 않음)
+unsafe fn vis_foes(sm: &Sim, st: &[P], i: usize, x: i64, y: i64, r: i64) -> usize { (0..st.len()).filter(|&j| st[j].team != st[i].team && st[j].alive && sm.vis(st[i].team, st[j].e) && sq(st[j].x - x) + sq(st[j].y - y) <= r * r).count() }
+fn allies_at(st: &[P], i: usize, x: i64, y: i64, r: i64) -> usize { (0..st.len()).filter(|&j| j != i && st[j].team == st[i].team && st[j].alive && sq(st[j].x - x) + sq(st[j].y - y) <= r * r).count() }
+unsafe fn tp_begin(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, ally: usize, px: i64, py: i64, mh: u64, why: &'static str, out: &mut String, extra: String) {
+    let cf = crate::spcfg::c(); let ch = tk(cf.tp_channel_s, eng.tps).max(1);
+    eng.spend(i, Sp::Teleport, t);
+    eng.tp[i] = Some(Tp { start: t, end: t + ch, fx: st[i].x, fy: st[i].y, ally, px, py, mh, why });
+    let mut b = BuffV1::timed("summoner_teleport_channel", ch); b.move_speed_mult = -(cf.tp_slow_pct as i32); sm.sp_buff(st[i].e, &b);
+    eng.tp_stat[0] += 1;
+    let tgt = if ally < st.len() { ally } else { i };
+    logs(out, sm, st, t, i, Sp::Teleport, tgt, why);
+    let _ = writeln!(out, "{{\"t\":\"tp\",\"ph\":\"start\",\"tick\":{t},\"i\":{i},\"why\":\"{why}\",\"ally\":{},\"from\":[{},{}],\"pt\":[{px},{py}],\"minion\":{}{extra}}}", if ally < st.len() { ally as i64 } else { -1 }, st[i].x, st[i].y, if mh != 0 { mh as i64 - 1 } else { -1 });
+}
+unsafe fn tp_cancel(eng: &mut Eng, i: usize, t: usize, k: usize, why: &str, out: &mut String) {
+    let Some(tp) = eng.tp[i].take() else { return };
+    eng.tp_stat[k] += 1;
+    let _ = writeln!(out, "{{\"t\":\"tp\",\"ph\":\"cancel\",\"tick\":{t},\"i\":{i},\"why\":\"{}\",\"reason\":\"{why}\",\"after\":{}}}", tp.why, t - tp.start);
+}
+unsafe fn tp_step(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut String) {
+    let Some(tp) = eng.tp[i] else { return };
+    let cf = crate::spcfg::c();
+    if !st[i].alive { tp_cancel(eng, i, t, 3, "dead", out); return; }
+    if tp.ally < st.len() && !st[tp.ally].alive { tp_cancel(eng, i, t, 3, "ally_dead", out); return; }
+    // 목적지 미니언이 죽으면 끊긴다(아군 챔피언과 같은 규칙)
+    let mpos = if tp.mh != 0 { match (sm.ent_bool(104, tp.mh), sm.pos(tp.mh)) { (true, Some((x, y))) => Some((x as i64, y as i64)), _ => { tp_cancel(eng, i, t, 3, "minion_dead", out); return; } } } else { None };
+    // 기절·에어본·밀려남·도발·공포·매혹(주문 잠금과 같은 종류)이면 끊긴다
+    if sm.sp_cc(st[i].e).iter().any(|(k, _)| matches!(k, 0 | 1 | 6 | 7 | 8 | 9)) { tp_cancel(eng, i, t, 2, "cc", out); return; }
+    if t < tp.end {
+        if st[i].x != tp.fx || st[i].y != tp.fy { sm.sp_pos(st[i].e, tp.fx as u64, tp.fy as u64); } // 12-09(유저): 매 틱 고정(~~1/4칸 넘으면~~ → 떨림)
+        return;
+    }
+    // 착지: 대상(아군 또는 고정점)에서 우리 기지 쪽으로 land_back 칸
+    let (tx, ty) = if let Some(m) = mpos { m } else if tp.ally < st.len() { (st[tp.ally].x, st[tp.ally].y) } else { (tp.px, tp.py) };
+    let (hx, hy) = eng.home[i]; let (dx, dy) = ((hx - tx) as f64, (hy - ty) as f64); let l = dx.hypot(dy); let b = un(cf.tp_land_back) as f64;
+    let (mut lx, mut ly) = if l > b { (tx + (dx / l * b) as i64, ty + (dy / l * b) as i64) } else { (tx, ty) };
+    if !walkable(&eng.gmap, lx, ly) { lx = tx; ly = ty; }
+    let scan = un(cf.tp_land_scan);
+    let foes = vis_foes(sm, st, i, lx, ly, scan) as i64; let allies = allies_at(st, i, lx, ly, scan) as i64 + 1;
+    let land = P { x: lx, y: ly, ..st[i] };
+    let in_tower = eng.tw.iter().any(|w| w.team != st[i].team && dist(&land, w) <= slot_reach(w, 0, &st[i]).unwrap_or(0) + un(cf.in_tower_margin));
+    if foes >= allies + cf.tp_land_enemy_plus || in_tower { let r = if in_tower { "land_tower" } else { "land_outnumbered" }; tp_cancel(eng, i, t, 4, r, out); return; }
+    eng.tp[i] = None;
+    let ok = sm.sp_pos(st[i].e, lx as u64, ly as u64);
+    let at = sm.pos(st[i].e).unwrap_or((0, 0));
+    eng.tp_stat[1] += 1; eng.fcheck.push((i, t, st[i].x, st[i].y));
+    let _ = writeln!(out, "{{\"t\":\"tp\",\"ph\":\"land\",\"tick\":{t},\"i\":{i},\"why\":\"{}\",\"ok\":{ok},\"from\":[{},{}],\"to\":[{lx},{ly}],\"at\":[{},{}],\"foes\":{foes},\"allies\":{allies},\"dist\":{}}}", tp.why, st[i].x, st[i].y, at.0, at.1, ((sq(lx - st[i].x) + sq(ly - st[i].y)) as f64).sqrt() as i64);
+}
+/// 1순위 교전 합류(06 §2-1): 걸어서는 horizon 안에 못 가는 교전 — 교전 대상 적 j 에 가장 가까운 아군에게
+/// 12-09 오브젝트 싸움 한 판(오브젝트 하나 × 우리 편 팀 하나): 시작 틱 · 마지막으로 다툰 틱 · 멀리 텔레포트 준비된 우리 편 · 합류 평가 · 텔레포트
+#[derive(Clone, Default)] pub struct ObjEp { pub h: u64, pub team: u64, pub t0: usize, pub last: usize, pub far_ready: bool, pub eval: bool, pub tp: bool }
+const OBJ_R: i64 = 10; const OBJ_FAR: i64 = 25; const OBJ_GAP_S: f64 = 5.0;
+/// 15틱마다: 에픽(kind 3)·세르펜(kind 4)이 맞는 중(HP < 최대)이고 양 팀 챔피언이 10칸 안에 있으면 「다툼」 — 판마다 [판 수, 멀리 준비, 평가 옴, 텔레포트, -, -]
+unsafe fn obj_watch(eng: &mut Eng, sm: &Sim, st: &[P], t: usize, out: &mut String) {
+    if t % 15 != 0 { return; }
+    let n = st.len(); let (tps, gap) = (eng.tps, tk(OBJ_GAP_S, eng.tps));
+    if t % 300 == 0 || eng.objs.is_empty() { eng.objs = sm.entities().into_iter().filter(|&h| matches!(sm.pget(696, h) as u32, 3 | 4)).filter_map(|h| sm.pos(h).map(|(x, y)| (h, x as i64, y as i64))).collect(); }
+    let objs = eng.objs.clone();
+    for (h, ox, oy) in objs {
+        if !sm.ent_bool(104, h) || !sm.hp(h).map_or(false, |(hp, mx)| mx > 0 && hp < mx) { continue; }
+        let r2 = sq(OBJ_R * U); let mut side = [false; 2];
+        for c in 0..n { if st[c].alive && sq(st[c].x - ox) + sq(st[c].y - oy) <= r2 && st[c].team < 2 { side[st[c].team as usize] = true; } }
+        if !(side[0] && side[1]) { continue; }
+        for team in 0..2u64 {
+            if !(0..n).any(|c| st[c].team == team && eng.slots[c].iter().any(|x| x.0 == Sp::Teleport)) { continue; }
+            let k = match eng.obj_ep.iter().position(|e| e.h == h && e.team == team && t <= e.last + gap) { Some(k) => k, None => { eng.obj_ep.push(ObjEp { h, team, t0: t, last: t, ..Default::default() }); eng.obj_ep.len() - 1 } };
+            eng.obj_ep[k].last = t;
+            if (0..n).any(|c| st[c].team == team && st[c].alive && eng.tp[c].is_none() && eng.ready(c, Sp::Teleport, t) && sq(st[c].x - ox) + sq(st[c].y - oy) > sq(OBJ_FAR * U)) { eng.obj_ep[k].far_ready = true; }
+            if crate::spcfg::c().tp_obj_on && !eng.obj_ep[k].tp && obj_join(eng, sm, st, team, h, ox, oy, t, out) { eng.obj_ep[k].tp = true; }
+        }
+    }
+    let _ = tps;
+}
+/// 12-09 오브젝트 싸움 합류: 게임 합류 평가가 오지 않는 오브젝트 다툼(OB2 · 9할)에 따로. 게임 전투 시뮬 값이 없으니 승산 몫(swing)·머릿수로만.
+///   조건 = 오브젝트에서 25칸(obj_join.far_cells) 넘게 멂 · 텔레포트 준비 · 내 HP·주변 적 없음(합류와 같은 키) · 오브젝트 10칸 안 우리 편(HP 키 공유) ·
+///   (우리+나) − 상대 ≥ obj_join.balance · 승산 몫 ≥ obj_join.min_swing. 한 판에 한 명.
+unsafe fn obj_join(eng: &mut Eng, sm: &Sim, st: &[P], team: u64, h: u64, ox: i64, oy: i64, t: usize, out: &mut String) -> bool {
+    let cf = crate::spcfg::c(); let n = st.len();
+    if t < tk(cf.tp_join_min_game_s, eng.tps) { return false; }
+    let r = OBJ_R * U;
+    let Some(a) = (0..n).filter(|&a| st[a].team == team && st[a].alive && sq(st[a].x - ox) + sq(st[a].y - oy) <= r * r && st[a].hp * 100 >= st[a].mx * cf.tp_ally_hp).min_by_key(|&a| (sq(st[a].x - ox) + sq(st[a].y - oy), a)) else { return false };
+    let ours = (0..n).filter(|&c| st[c].team == team && st[c].alive && sq(st[c].x - ox) + sq(st[c].y - oy) <= r * r).count() as i64;
+    let theirs = (0..n).filter(|&c| st[c].team != team && st[c].alive && sq(st[c].x - ox) + sq(st[c].y - oy) <= r * r && sm.vis(team, st[c].e)).count() as i64;
+    let (mut uh, mut ul, mut eh, mut el) = (0f64, 0f64, 0f64, 0f64);
+    for c in 0..n {
+        if !st[c].alive || sq(st[c].x - ox) + sq(st[c].y - oy) > r * r { continue; }
+        if st[c].team == team { uh += st[c].hp as f64; ul += st[c].lv.max(1) as f64; } else if sm.vis(team, st[c].e) { eh += st[c].hp as f64; el += st[c].lv.max(1) as f64; }
+    }
+    let share = |h: f64, l: f64| { let u = h * l; let e = eh * el; if u + e <= 0.0 { 0.5 } else { u / (u + e) } };
+    let far = un(cf.tp_obj_far);
+    let mut best: Option<(i64, usize)> = None;
+    for i in 0..n {
+        if st[i].team != team || !st[i].alive || eng.tp[i].is_some() || !eng.ready(i, Sp::Teleport, t) { continue; }
+        let d = sq(st[i].x - ox) + sq(st[i].y - oy); if d <= far * far { continue; }
+        if st[i].hp * 100 < st[i].mx * cf.tp_my_hp || vis_foes(sm, st, i, st[i].x, st[i].y, un(cf.tp_safe_range)) > 0 { continue; }
+        if best.map_or(true, |b| d < b.0) { best = Some((d, i)); } // 멀리 있는 후보 중 오브젝트에 가장 가까운 선수
+    }
+    let Some((_, i)) = best else { return false };
+    let (s0, s1) = (share(uh, ul), share(uh + st[i].hp as f64, ul + st[i].lv.max(1) as f64));
+    let kind = sm.pget(696, h) as u32;
+    let extra = format!(",\"obj\":{kind},\"ours\":{ours},\"theirs\":{theirs},\"s0\":{s0:.3},\"s1\":{s1:.3},\"atag\":{},\"mtag\":{}", eng.ptag[a], eng.ptag[i]);
+    let why = if ours + 1 - theirs < cf.tp_obj_balance { Some("balance") } else if s1 - s0 < cf.tp_obj_swing { Some("swing") } else { None };
+    if let Some(w) = why { eng.obj_ep_stat[1] += 1; let _ = writeln!(out, "{{\"t\":\"tpskip\",\"tick\":{t},\"i\":{i},\"why\":\"obj_{w}\"{extra}}}"); return false; }
+    eng.obj_ep_stat[0] += 1;
+    tp_begin(eng, sm, st, i, t, a, 0, 0, 0, "obj_join", out, extra);
+    true
+}
+/// 합류 평가 자리(교전 대상 적 위치)가 지금 다투는 오브젝트 10칸 안이면 그 판 번호
+fn obj_ep_at(eng: &Eng, team: u64, x: i64, y: i64, t: usize) -> Option<usize> {
+    let gap = tk(OBJ_GAP_S, eng.tps);
+    eng.obj_ep.iter().position(|e| e.team == team && t <= e.last + gap && eng.objs.iter().any(|o| o.0 == e.h && sq(o.1 - x) + sq(o.2 - y) <= sq((OBJ_R + 3) * U)))
+}
+/// 경기 끝 집계: [판 수, 멀리 텔레포트 준비된 우리 편 있던 판, 그중 합류 평가가 온 판, 텔레포트 한 판, -, -]
+pub fn obj_ep_sum(eng: &Eng) -> [u64; 6] {
+    let mut v = [0u64; 6];
+    for e in &eng.obj_ep { v[0] += 1; if e.far_ready { v[1] += 1; if e.eval { v[2] += 1; } } if e.tp { v[3] += 1; } }
+    v[4] = eng.obj_ep_stat[0]; v[5] = eng.obj_ep_stat[1];
+    v
+}
+/// 12-09(유저 「능력치 따라 0.15~0.3 · 집중력도 약간 · 랜덤으로 살짝 흔들림」) 상대 시전을 알아챈 뒤 반응할 때까지 틱.
+///   = 느림 − (느림 − 빠름) × 회피/100  − 집중력 몫 × (집중력 − 50)/50  + 흔들림 × [−1, 1]  → [최소, 최대]
+///   능력치 = 선수 구조체 +0xF8 u64 17개(eng.ath · [1] skill_avoid · [5] concentration · 0~100 · replay_patch FIELDS 순서).
+///   흔들림 = (시전 틱 · 시전자 · 나) 고정 해시 — 같은 경기는 늘 같은 값(재현) · 게임 난수는 안 건드림.
+///   끔(react_by_stat.on false) 또는 능력치 못 읽음 = 예전처럼 notice_react_s 한 값. notice_react_s 음수 = 반응 지연 없음(12-02 방식) 그대로.
+fn nt_of(eng: &Eng, i: usize, th: &Threat) -> usize {
+    let cf = crate::spcfg::c();
+    if cf.dodge_notice_s < 0.0 { return 0; }
+    let Some(a) = eng.ath.get(i).filter(|a| cf.rs_on && a.iter().any(|&v| v != 0)) else { return tk(cf.dodge_notice_s, eng.tps) };
+    let (av, co) = ((a[1] as f64).clamp(0.0, 100.0), (a[5] as f64).clamp(0.0, 100.0));
+    let mut x = (th.launch as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ ((th.caster as u64) << 40) ^ (i as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    x ^= x >> 31; x = x.wrapping_mul(0x94D0_49BB_1331_11EB); x ^= x >> 29;
+    let u = (x >> 11) as f64 / (1u64 << 53) as f64 * 2.0 - 1.0;
+    let s = cf.rs_slow - (cf.rs_slow - cf.rs_fast) * av / 100.0 - cf.rs_focus * (co - 50.0) / 50.0 + cf.rs_jitter * u;
+    tk(s.clamp(cf.rs_min, cf.rs_max), eng.tps)
+}
+/// 12-09 0.8.0b 큰 플랜 태그: 11 EpicHuntAndPoke · 12 SerpenHuntAndPoke (RE 안드로이드궁 §태그표)
+fn is_obj(tag: i64) -> bool { let cf = crate::spcfg::c(); tag == cf.tag_epic || tag == cf.tag_serpen }
+unsafe fn tp_join(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, j: usize, t: usize, arr: i64, hz: i64, sim: Option<[i64; 4]>, out: &mut String) -> bool {
+    let cf = crate::spcfg::c(); let n = st.len();
+    if st[i].hp * 100 < st[i].mx * cf.tp_my_hp { return false; }
+    if vis_foes(sm, st, i, st[i].x, st[i].y, un(cf.tp_safe_range)) > 0 { return false; }
+    let near = un(cf.tp_ally_near);
+    // 12-09 1차 시험: 한 교전에 둘·셋이 한꺼번에 텔레포트(바텀 듀오가 25초에 같이 탑으로) → 그 교전 근처로 이미 채널 중인 우리 편이 있으면 안 함
+    if (0..n).any(|c| c != i && st[c].team == st[i].team && eng.tp[c].map_or(false, |tp| tp.ally < n && d2(&st[tp.ally], &st[j]) <= near * near)) { return false; }
+    let Some(a) = (0..n).filter(|&a| a != i && st[a].team == st[i].team && st[a].alive).min_by_key(|&a| (d2(&st[a], &st[j]), a)) else { return false };
+    if d2(&st[a], &st[j]) > near * near || st[a].hp * 100 < st[a].mx * cf.tp_ally_hp { return false; }
+    let ours = allies_at(st, i, st[j].x, st[j].y, near) as i64 + 1; let theirs = vis_foes(sm, st, i, st[j].x, st[j].y, near) as i64;
+    if ours - theirs < cf.tp_balance { return false; }
+    // 12-09(유저): 「나를 넣은 승산 − 나를 뺀 승산」이 클 때만 간다 — 이미 이긴 싸움·이미 끝난 싸움엔 안 감.
+    // 쪽마다 힘 = (근처 HP 합) × (레벨 합)(수의 제곱에 가깝게 큼) · 승산 = 우리 힘 ÷ (우리 + 상대). 이미 읽은 값만 더한다(부담 ≈ 0)
+    let (mut uh, mut ul, mut eh, mut el) = (0f64, 0f64, 0f64, 0f64);
+    for c in 0..n {
+        if c == i || !st[c].alive || d2(&st[c], &st[j]) > near * near { continue; }
+        if st[c].team == st[i].team { uh += st[c].hp as f64; ul += st[c].lv.max(1) as f64; } else if sm.vis(st[i].team, st[c].e) { eh += st[c].hp as f64; el += st[c].lv.max(1) as f64; }
+    }
+    let share = |h: f64, l: f64| { let u = h * l; let e = eh * el; if u + e <= 0.0 { 0.5 } else { u / (u + e) } };
+    let (s0, s1) = (share(uh, ul), share(uh + st[i].hp as f64, ul + st[i].lv.max(1) as f64));
+    let swing = s1 - s0;
+    // 12-09 계획 A(유저): 게임 전투 시뮬(0x12206A0)로 「아군만 vs 나 포함(채널 뒤 도착)」 — 증분 판정 0 = 확실히 이득 · 2 = 애매 · 1 = 손해(RE 2026-12-09_합류이득-시뮬결과-도착틱바꿔치기)
+    let (sd, sv, sh) = sim.map_or((0, -1, 0), |v| (v[0], v[1], v[2])); let (vinc, vabs) = if sv < 0 { (-1, -1) } else { (sv & 0xff, (sv >> 8) & 0xff) };
+    let why = if swing < cf.tp_join_swing { Some("swing") } else if cf.tp_join_sim && sim.is_none() { Some("nosim") } else if cf.tp_join_sim && !(vinc == 0 || (cf.tp_join_sim_even && vinc == 2)) { Some("sim") } else { None };
+    let extra = format!(",\"enemy\":{j},\"ours\":{ours},\"theirs\":{theirs},\"s0\":{s0:.3},\"s1\":{s1:.3},\"sd\":{sd},\"shx\":{sh},\"vinc\":{vinc},\"vabs\":{vabs}");
+    if let Some(w) = why { eng.tp_stat[8] += 1; let _ = writeln!(out, "{{\"t\":\"tpskip\",\"tick\":{t},\"i\":{i},\"why\":\"{w}\"{extra}}}"); return false; }
+    tp_begin(eng, sm, st, i, t, a, 0, 0, 0, "join", out, format!(",\"arr\":{arr},\"hz\":{hz},\"atag\":{},\"mtag\":{}{extra}", eng.ptag[a], eng.ptag[i]));
+    true
+}
+/// 살아 있는 우리 팀 미니언(개체 종류 1 · 팀 = 개체 +88 · 포탑과 같은 표현) — 필요한 순간에만 부른다(개체 표 한 바퀴)
+unsafe fn our_minions(sm: &Sim, team: u64) -> Vec<(u64, i64, i64)> {
+    // 12-09 2차: 1차(300경기)에서 미니언 목적지 862회 중 채널 중 미니언 사망 89 · 적 포탑 사거리로 걸어 들어가 착지 취소 43(15%) →
+    // ① HP 70% 이상 ② 적 미니언과 5칸 안에서 붙어 있지 않은(싸우는 중 아닌) 미니언만 ③ 적 포탑 사거리 + 여유 + 3칸 밖(safe_minion)
+    let all: Vec<(u64, u64, i64, i64, bool)> = sm.entities().into_iter().filter(|&h| sm.pget(696, h) as u32 == 1 && sm.ent_bool(104, h))
+        .filter_map(|h| { let (x, y) = sm.pos(h)?; let ok = sm.hp(h).map_or(false, |(hp, mx)| mx > 0 && hp * 100 >= mx * 70); Some((h, sm.pget(88, h), x as i64, y as i64, ok)) }).collect();
+    let r = 5 * U;
+    all.iter().filter(|m| m.1 == team && m.4 && !all.iter().any(|e| e.1 != team && sq(e.2 - m.2) + sq(e.3 - m.3) <= r * r)).map(|m| (m.0, m.2, m.3)).collect()
+}
+/// 목적지로 쓸 만한 미니언: 적 포탑 사거리(+여유 +3칸 — 미니언이 채널 3초 동안 앞으로 걷는 몫) 밖 · 그 근처 보이는 적 ≤ max_foes
+unsafe fn safe_minion(eng: &Eng, sm: &Sim, st: &[P], i: usize, x: i64, y: i64, max_foes: i64) -> bool {
+    let cf = crate::spcfg::c(); let land = P { x, y, ..st[i] };
+    !eng.tw.iter().any(|w| w.team != st[i].team && dist(&land, w) <= slot_reach(w, 0, &st[i]).unwrap_or(0) + un(cf.in_tower_margin) + 3 * U) && vis_foes(sm, st, i, x, y, un(cf.tp_land_scan)) as i64 <= max_foes
+}
+/// 12-09 끝내기 후보: 텔레포트 준비 · 살아 있음 · HP·주변 안전 · 적 넥서스까지 걸어서 tp_finish_walk_s 초 넘게 · 적 넥서스 tp_finish_near 칸 안에
+/// 우리 미니언·아군 챔피언이 있으면 그중 적 포탑 사거리 밖에서 넥서스에 가장 가까운 것이 목적지
+unsafe fn fin_candidates(eng: &mut Eng, sm: &Sim, st: &[P], t: usize) {
+    use std::sync::atomic::Ordering::Relaxed;
+    let cf = crate::spcfg::c(); let n = st.len();
+    if eng.dbg { crate::hooks::FINRAW.store(1, Relaxed); }
+    if t % 15 == 0 {
+        let ents = sm.entities();
+        if eng.nx.is_empty() { eng.nx = ents.iter().filter(|&&h| sm.pget(696, h) as u32 == 6).filter_map(|&h| sm.pos(h).map(|(x, y)| (sm.pget(88, h), x as i64, y as i64))).collect(); }
+        // 12-09 2차: 1차 300경기 끝내기 5회 중 2회가 채널 중 미니언 사망 → HP 70% 이상 미니언만
+        let mins: Vec<(u64, u64, i64, i64)> = ents.iter().filter(|&&h| sm.pget(696, h) as u32 == 1 && sm.ent_bool(104, h) && sm.hp(h).map_or(false, |(hp, mx)| mx > 0 && hp * 100 >= mx * 70)).filter_map(|&h| sm.pos(h).map(|(x, y)| (h, sm.pget(88, h), x as i64, y as i64))).collect();
+        let near = un(cf.tp_finish_near);
+        for i in 0..n {
+            eng.fin_dest[i] = None;
+            if !st[i].alive || eng.tp[i].is_some() || !eng.ready(i, Sp::Teleport, t) || st[i].hp * 100 < st[i].mx * cf.tp_my_hp { continue; }
+            let Some(&(_, ex, ey)) = eng.nx.iter().find(|w| w.0 != st[i].team) else { continue };
+            if ((sq(ex - st[i].x) + sq(ey - st[i].y)) as f64).sqrt() as i64 / st[i].ms.max(1) <= tk(cf.tp_finish_walk_s, eng.tps) as i64 { continue; }
+            if vis_foes(sm, st, i, st[i].x, st[i].y, un(cf.tp_safe_range)) > 0 { continue; }
+            let ok = |x: i64, y: i64| { let land = P { x, y, ..st[i] }; sq(x - ex) + sq(y - ey) <= near * near && !eng.tw.iter().any(|w| w.team != st[i].team && dist(&land, w) <= slot_reach(w, 0, &st[i]).unwrap_or(0) + un(cf.in_tower_margin)) };
+            let mut best: Option<(i64, (u64, usize, i64, i64))> = None;
+            for m in mins.iter().filter(|m| m.1 == st[i].team) { if ok(m.2, m.3) { let d = sq(m.2 - ex) + sq(m.3 - ey); if best.map_or(true, |b| d < b.0) { best = Some((d, (m.0, usize::MAX, m.2, m.3))); } } }
+            for a in (0..n).filter(|&a| a != i && st[a].alive && st[a].team == st[i].team) { if ok(st[a].x, st[a].y) { let d = sq(st[a].x - ex) + sq(st[a].y - ey); if best.map_or(true, |b| d < b.0) { best = Some((d, (0, a, st[a].x, st[a].y))); } } }
+            eng.fin_dest[i] = best.map(|b| b.1);
+        }
+    }
+    for i in 0..n.min(16) {
+        let c = eng.fin_dest[i].filter(|_| st[i].alive && eng.tp[i].is_none() && eng.ready(i, Sp::Teleport, t));
+        crate::hooks::FIN[i].store(if c.is_some() { tk(cf.tp_channel_s, eng.tps).max(1) } else { 0 }, Relaxed);
+        if let Some((_, _, x, y)) = c { crate::hooks::FINX[i].store(x as usize, Relaxed); crate::hooks::FINY[i].store(y as usize, Relaxed); }
+    }
+}
+/// 끝내기 텔레포트 판단: 나 포함이면 넥서스 파괴 틱 + 여유 < 우리 전멸 틱(게임 집중 유지 판정 a < b 에 여유) 이고, 나 없이는 못 깨거나 깨는 게 여유보다 늦을 때
+unsafe fn tp_finish(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, v: [i64; 4], out: &mut String) {
+    let cf = crate::spcfg::c(); eng.fin_stat[0] += 1;
+    let Some((mh, ally, px, py)) = eng.fin_dest[i] else { return };
+    if !eng.ready(i, Sp::Teleport, t) || !st[i].alive { return; }
+    let m = tk(cf.tp_finish_margin_s, eng.tps) as i64;
+    let with = v[0] >= 0 && v[0] + m < v[1];
+    let without = v[2] >= 0 && v[2] + m < v[3];
+    let extra = format!(",\"with\":[{},{}],\"without\":[{},{}]", v[0], v[1], v[2], v[3]);
+    if !with || (without && !cf.tp_finish_even_if_won) {
+        if with { eng.fin_stat[1] += 1; }
+        if eng.dbg { let _ = writeln!(out, "{{\"t\":\"finskip\",\"tick\":{t},\"i\":{i}{extra}}}"); }
+        return;
+    }
+    if cf.tp_finish_dry { eng.fin_stat[2] += 1; let _ = writeln!(out, "{{\"t\":\"findry\",\"tick\":{t},\"i\":{i}{extra}}}"); return; }
+    eng.fin_stat[3] += 1;
+    tp_begin(eng, sm, st, i, t, ally, px, py, mh, "finish", out, extra);
+}
+/// 우리 기지 쪽 포탑(기지에 가장 가까운 살아 있는 우리 포탑 = 넥서스 또는 넥서스 포탑)
+fn base_tower(eng: &Eng, st: &[P], i: usize) -> Option<P> { let (hx, hy) = eng.home[i]; eng.tw.iter().filter(|w| w.team == st[i].team).min_by_key(|w| sq(w.x - hx) + sq(w.y - hy)).copied() }
+/// 2순위 기지 방어(06 §2-2) + 기지 방어 유체화(06 §3 #4 · 귀환 vs 걷기 비교 = RE §3-2 의 게임 식과 같은 척도)
+unsafe fn defense(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut String) {
+    let cf = crate::spcfg::c(); let tps = eng.tps;
+    let Some(w) = base_tower(eng, st, i) else { let _ = writeln!(out, "{{\"t\":\"defchk\",\"tick\":{t},\"i\":{i},\"no_tower\":true}}"); return };
+    let v = st[i].ms.max(1); let d_me = dist(&st[i], &w); let walk = d_me / v;
+    let _ = writeln!(out, "{{\"t\":\"defchk\",\"tick\":{t},\"i\":{i},\"walk\":{walk},\"d\":{d_me},\"v\":{v},\"tw\":[{},{}],\"home\":[{},{}],\"tp_ready\":{},\"gh_ready\":{},\"foes\":{}}}", w.x, w.y, eng.home[i].0, eng.home[i].1, eng.ready(i, Sp::Teleport, t), eng.ready(i, Sp::Ghost, t), vis_foes(sm, st, i, st[i].x, st[i].y, un(cf.tp_safe_range)));
+    if cf.tp_defense_on && eng.ready(i, Sp::Teleport, t) && walk > tk(cf.tp_defense_walk_s, tps) as i64 && vis_foes(sm, st, i, st[i].x, st[i].y, un(cf.tp_safe_range)) == 0 {
+        tp_begin(eng, sm, st, i, t, usize::MAX, w.x, w.y, 0, "defense", out, format!(",\"walk\":{walk}")); return;
+    }
+    if !cf.ghost_def_on || !eng.ready(i, Sp::Ghost, t) { return; }
+    let (hx, hy) = eng.home[i]; let d_f = (((w.x - hx) as f64).hypot((w.y - hy) as f64)) as i64;
+    let g = cf.ghost_ms_pct.max(0); let vg = (v * (100 + g) / 100).max(1); let r = eng.recall_ticks;
+    let would_recall = r > 0 && d_me > d_f && r + d_f / v < d_me / v;
+    let ghost_better = d_me / vg < r + d_f / vg;
+    if (would_recall && ghost_better) || (!would_recall && walk >= tk(cf.ghost_def_min_walk_s, tps) as i64) {
+        eng.gh_stat[2] += 1; ghost(eng, sm, st, i, i, t, out, if would_recall { "defense_instead_of_recall" } else { "defense_walk" });
+    }
+}
+/// 3순위 라인 복귀(06 §2-3 · 유저: 시험 삼아 켬): 큰 플랜이 PassiveLine 으로 돌아온 순간 기지 근처면, 마지막으로 있던 라인 쪽 우리 포탑으로
+unsafe fn lane_return(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, old: i64, t: usize, out: &mut String) {
+    let cf = crate::spcfg::c(); let tps = eng.tps;
+    { let (hx, hy) = eng.home[i]; let _ = writeln!(out, "{{\"t\":\"lanechk\",\"tick\":{t},\"i\":{i},\"old\":{old},\"home_d\":{},\"field\":[{},{}],\"tp_ready\":{}}}", (((st[i].x - hx) as f64).hypot((st[i].y - hy) as f64)) as i64, eng.field[i].0, eng.field[i].1, eng.ready(i, Sp::Teleport, t)); }
+    if !eng.ready(i, Sp::Teleport, t) { return; }
+    let (hx, hy) = eng.home[i];
+    if sq(st[i].x - hx) + sq(st[i].y - hy) > sq(un(cf.tp_home_range)) || eng.field[i] == (0, 0) { return; }
+    // 12-09 1차 시험 정정: 「마지막으로 있던 곳에 가장 가까운 포탑」은 교전하러 간 곳을 따라가 탑 라이너가 미드·바텀으로 갔다 →
+    // 내 포지션 라인(탑 0 · 미드 2 · 바텀 3·4 · 정글 1 은 라인 복귀 없음)의 살아 있는 우리 포탑 중 기지에서 가장 먼 것(1차 포탑)
+    // 라인 판정 = x+y(블루 기지 ≈ 왼쪽 아래 · 레드 ≈ 오른쪽 위 · 탑 = 왼쪽 위 모서리 쪽 x+y 작음 · 바텀 = x+y 큼 — 계산기 좌표 실측)
+    let want = match eng.lanes[i] { 0 => 0, 2 => 1, 3 | 4 => 2, _ => return };
+    let lane_of = |x: i64, y: i64| -> u8 { let s = x + y; if s < 700_000 { 0 } else if s > 1_220_000 { 2 } else { 1 } };
+    let Some(w) = eng.tw.iter().filter(|w| w.team == st[i].team && sq(w.x - hx) + sq(w.y - hy) > sq(25 * U) && lane_of(w.x, w.y) == want).max_by_key(|w| sq(w.x - hx) + sq(w.y - hy)).copied() else { return };
+    // 12-09(유저): 목적지에 우리 미니언도 — 1차 포탑보다 앞선(기지에서 더 먼) 같은 라인 미니언 중 안전한 가장 앞선 것
+    let wd = sq(w.x - hx) + sq(w.y - hy);
+    let m = if cf.tp_minion_on { our_minions(sm, st[i].team).into_iter().filter(|&(_, x, y)| lane_of(x, y) == want && sq(x - hx) + sq(y - hy) > wd && safe_minion(eng, sm, st, i, x, y, cf.tp_lane_tower_enemies)).max_by_key(|&(_, x, y)| sq(x - hx) + sq(y - hy)) } else { None };
+    let (mh, px, py) = m.unwrap_or((0, w.x, w.y));
+    let walk = ((sq(px - st[i].x) + sq(py - st[i].y)) as f64).sqrt() as i64 / st[i].ms.max(1);
+    if walk <= tk(cf.tp_lane_walk_s, tps) as i64 { return; }
+    if mh == 0 && vis_foes(sm, st, i, w.x, w.y, un(cf.tp_land_scan)) as i64 > cf.tp_lane_tower_enemies { return; }
+    tp_begin(eng, sm, st, i, t, usize::MAX, px, py, mh, "lane_return", out, format!(",\"old_tag\":{old},\"walk\":{walk}"));
 }

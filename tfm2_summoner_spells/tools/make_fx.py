@@ -17,7 +17,9 @@ man = json.load(open(SRC + 'manifest.json', encoding='utf-8'))
 
 # (태그, 원본 이름, 반복)  — 반복 = 버프가 붙어 있는 동안 계속
 TAGS = [('pop_flash', 'flash', False), ('pop_heal', 'heal', False), ('pop_cleanse_in', 'cleanse_in', False), ('pop_barrier', 'barrier', False), ('pop_exhaust_in', 'exhaust_in', False),
-        ('buff_barrier', 'barrier', True), ('buff_cleanse', 'cleanse', True), ('buff_ignite', 'ignite', True), ('buff_exhaust', 'exhaust', True), ('buff_ghost', 'ghost', True)]
+        ('buff_barrier', 'barrier', True), ('buff_cleanse', 'cleanse', True), ('buff_ignite', 'ignite', True), ('buff_exhaust', 'exhaust', True), ('buff_ghost', 'ghost', True),
+        # 12-09 텔레포트(계산기 그림 teleport·teleport_mark·teleport_land): 채널 = 시전자에 반복(표시용 버프 ssp_teleport_vis) · 목적지 = 아군/미니언에 반복(ssp_tp_mark_vis) 또는 좌표에 한 번씩(ssp_tp_mark_at) · 도착 = 떠난 자리·도착 자리 섬광(ssp_tp_land_at)
+        ('pop_tp_land', 'teleport_land', False), ('pop_tp_mark', 'teleport_mark', False), ('buff_teleport', 'teleport', True), ('buff_tp_mark', 'teleport_mark', True)]
 cells = []  # (태그, 프레임 이미지 목록, 프레임 시간)
 for tag, nm, loop in TAGS:
     m = man[nm]; im = Image.open(SRC + m['file']).convert('RGBA')
@@ -63,9 +65,10 @@ io.open(D + '/effects/fx#anim.fanim', 'w', encoding='utf-8', newline='\n').write
 A = 'asset/%s/effects/fx' % MOD
 view = {
     'view_effects': [{'type': 'Animation', 'name': 'ssp_' + t[4:], 'anim': A, 'tag': t, 'z': 1, 'is_follow': t != 'pop_flash'} for t, _, loop in TAGS if not loop]
-                    + [{'type': 'Animation', 'name': 'ssp_flash_at', 'anim': A, 'tag': 'pop_flash', 'z': 1, 'is_follow': False}],
+                    + [{'type': 'Animation', 'name': n, 'anim': A, 'tag': t, 'z': 1, 'is_follow': False} for n, t in [('ssp_flash_at', 'pop_flash'), ('ssp_tp_land_at', 'pop_tp_land'), ('ssp_tp_mark_at', 'pop_tp_mark')]],
     'view_buffs': [{'type': 'Animated', 'name': n, 'anim': A, 'tag': t, 'z': 1, 'repeat': True} for t, n in
-                   [('buff_ignite', 'summoner_ignite'), ('buff_exhaust', 'ssp_exhaust_vis'), ('buff_cleanse', 'ssp_cleanse_vis'), ('buff_ghost', 'summoner_ghost'), ('buff_barrier', 'summoner_barrier')]],
+                   [('buff_ignite', 'summoner_ignite'), ('buff_exhaust', 'ssp_exhaust_vis'), ('buff_cleanse', 'ssp_cleanse_vis'), ('buff_ghost', 'summoner_ghost'), ('buff_barrier', 'summoner_barrier'),
+                    ('buff_teleport', 'ssp_teleport_vis'), ('buff_tp_mark', 'ssp_tp_mark_vis')]],
 }
 os.makedirs(D + '/setting', exist_ok=True)
 io.open(D + '/setting/ssp_view.data_champion', 'w', encoding='utf-8', newline='\n').write(json.dumps(view, ensure_ascii=False, indent=2))

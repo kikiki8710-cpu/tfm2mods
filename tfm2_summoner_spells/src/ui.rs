@@ -26,7 +26,7 @@ const HINT_KO: &str = "포지션·챔피언 조합마다 저장됩니다. 다음
 const HINT_EN: &str = "Saved per position + champion. Next time this position plays this champion, these spells are used automatically (any save).";
 const NOCHAMP_KO: &str = "이번 세트 챔피언을 아직 모릅니다(밴픽 스왑 단계를 거친 뒤 전술 화면에서 열 것). 지금은 포지션 기본값만 보입니다.";
 const NOCHAMP_EN: &str = "This set's champions aren't known yet (open this on the tactics screen after the pick/ban swap phase). Showing position defaults only.";
-const ITEMS: [&str; 7] = ["s0", "s1", "s2", "s3", "s4", "s5", "s6"];
+const ITEMS: [&str; 8] = ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7"];
 
 fn text(ctx: &mut StableClient<'_>, p: &str, s: &str) { if ctx.ui_text(p).as_deref() != Some(s) { ctx.ui_set_text(p, s); } }
 fn button(id: &str, x: usize, y: usize, w: usize, label: &str) -> String {
