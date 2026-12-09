@@ -1,8 +1,8 @@
 {
  "mod": "tfm2_champion_exclude",
- "game_ver": "0.8.0b",
+ "game_ver": "0.8.0",
  "fns": {
-  "0x21f0e40": {
+  "0x226e0d0": {
    "name": "HOOK_RVA",
    "size": 331,
    "offs": {

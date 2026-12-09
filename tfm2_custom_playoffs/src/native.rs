@@ -34,12 +34,18 @@ pub struct Layout {
     cup_last: usize,
     /// 국제대회 참가팀 순위 기준 시즌 선택 클로저의 last() 읽기
     season_last: usize,
+    /// ★0.8.0 지점 앞 4바이트(ptr 로드) + 5바이트 last() — 레지스터가 버전마다 다르다(0.8.0 은 클로저가 create 에 인라인)
+    season_bytes: [u8; 9],
+    /// 동굴 본문: 출력 = ptr[min(len-1,7)] (레지스터·scratch 가 버전마다 다름)
+    season_body: &'static [u8],
     /// get_final_team_for_rank_with_matches game_core 판과 그 호출 지점(get_real_id)
     rank_core: usize,
     rank_core_calls: &'static [usize],
-    /// 같은 함수의 game_view 판(팀 역사 화면 league_final_rank)과 호출 지점
+    /// 같은 함수의 game_view 판(팀 역사 화면 league_final_rank)과 호출 지점 (0 = 없음)
     rank_view: usize,
     rank_view_calls: &'static [usize],
+    /// ★0.8.0 rank_view 가 6인자 순위 함수가 아니라 league_final_rank 의 find 클로저(rcx=env · rdx=rank → al=찾음 · rdx=rank)
+    rank_view_closure: bool,
     // ★v0.2.5(12-03 · 인게임 뒤 추가) 「팀 수상 기록」 패널(클라이언트)의 last() 읽기 — RE 2026-12-03_0.8.0b_수상기록패널_준우승0회.
     // 지점 = 5바이트 `mov <출력>,[rcx+rax*8-8]` (rax=len, rcx=ptr, 둘 다 뒤에서 dead). 대조 = 앞 7바이트(ptr 로드) + 그 5바이트.
     /// 리그 우승·준우승 횟수 → 결승 칸 min(len-1,7)
@@ -49,43 +55,54 @@ pub struct Layout {
     panel_cup: usize,
     panel_cup_bytes: [u8; 12],
     // ★v0.2.6(12-03) 순위 화면 — RE 2026-12-03_0.8.0b_순위화면_빈화면.
-    /// rank_ui create 의 리그 플레이오프 len 로드 7바이트 mov reg,[rsi-0xb0] → min(len,8) (8칸 넘으면 노드 못 찾아 화면이 통째로 사라짐)
+    /// rank_ui create 의 리그 플레이오프 len 로드 → min(len,8) (8칸 넘으면 노드 못 찾아 화면이 통째로 사라짐).
+    /// 지점 = 덮어쓸 명령 바이트(≥5B · rip 상대 없음 — 동굴에서 그대로 다시 실행) · 앞 3바이트 = 지문.
+    /// 0.7.4·0.8.0b = `mov reg,[rsi-0xb0]`(7B) · ★0.8.0 = `mov rsi,rax; mov rbx,[rax+0x28]`(3+4B)
     rank_len: usize,
-    rank_len_bytes: [u8; 7],
-    /// 동굴의 cmp reg,8 + mov reg32,8(레지스터가 버전마다 다름)
-    rank_clamp: [u8; 10],
+    rank_len_pre: [u8; 3],
+    rank_len_bytes: &'static [u8],
+    /// 동굴 본문 = rank_len_bytes + `cmp reg,8; jbe; mov reg32,8`(레지스터가 버전마다 다름)
+    rank_body: &'static [u8],
     /// rank_ui create 와 그 호출 지점(선택 항목 = 7번째 인자 · 0 = 모름 → 대진표 덮어 그리기 끔)
     rank_create: usize,
     rank_create_call: usize,
 }
 
 static LAYOUTS: [Layout; 2] = [
-    // 0.8.0 베타 (exe sha256 2EAC6113…)
+    // 0.8.0 정식 (TimeDateStamp 0x6b18e30d) — ★12-09 0.8.0b 표를 이것으로 교체(0.8.0b 지원 종료 · 매니페스트 "다음 패치는 0.8.0b 항목만 재핀")
     Layout {
-        stamp: 0x6b0f74cf, size: 0x6149000,
-        match_get: 0x3a936c0, match_set: 0x3a94280, match_lookup: 0xa5bd80, match_insert: 0x151ce90,
-        insert_mode: 0x3b, // GameModeKind 0x73a→0x73b
+        stamp: 0x6b18e30d, size: 0x6329000,
+        match_get: 0x3c3a3e0, match_set: 0x3c3afa0, match_lookup: 0xa81870, match_insert: 0x150c7e0,
+        insert_mode: 0x3b, // GameModeKind 0x73b (0.8.0b 와 같음)
         add_days: 0x54f20,
-        match_table: 0x19430, // MATCH_INSERT `lea rax,[rsi+0x19430]`
-        match_id: 0x19460,    // MATCH_INSERT `inc qword [rsi+0x19460]`
-        game_date: 0x19ab8,   // 0x1748dc0 `mov r15d,[r12+0x19ab8]`
-        year_list: 0x19530,   // 0x1748dc0 `mov rax,[r12+0x19530]; mov r8,[rax+0x48]`
-        cup_draw_call: 0x1454551, cup_draw: 0x1b24070, stock_cup_call: [0xe8, 0x1a, 0xfb, 0x6c, 0x00],
-        ui_find: 0x1c4310, dropdown_set: 0x2191d0, ui_vtable: 0x49a4d60, ui_state_get: 0x3a60cd0,
-        seed_cache: 0x16e50, // 0x1b2b900 `mov rdi,[rsi+0x16e58]; imul rdx,rdx,0x58`
-        league_last: 0x2c22aac, // in 0x2c22920
-        cup_last: 0x2c2411c,    // in 0x2c23f90
-        season_last: 0x1af8b51, // in 0x1af89c0
-        rank_core: 0x1adf710, rank_core_calls: &[0x1ff7ede],
-        rank_view: 0x31e31b0, rank_view_calls: &[0x270093a, 0x2700976],
-        panel_league: 0x2459aea, // in 0x2459640 — mov rbx,[rcx+rax*8-8]
+        match_table: 0x19488, // MATCH_INSERT `lea rax,[rsi+0x19488]` (0.8.0b +0x58)
+        match_id: 0x194b8,    // MATCH_INSERT `inc qword [rsi+0x194b8]`
+        game_date: 0x19b40,   // 0x18786c0 `mov r15d,[r12+0x19b40]` (+0x88)
+        year_list: 0x19588,   // 0x18786c0 `mov rax,[r12+0x19588]; mov r8,[rax+0x48]`
+        cup_draw_call: 0x1441cb1, cup_draw: 0x1b94450, stock_cup_call: [0xe8, 0x9a, 0x27, 0x75, 0x00],
+        ui_find: 0x1c9ac0, dropdown_set: 0x21e8a0, ui_vtable: 0x4b4f380, ui_state_get: 0x3c0de80,
+        seed_cache: 0x16ea8, // 직렬화 0x1529f30 `[rdi+0x16eb0]` · imul 0x58 (항목 크기 그대로)
+        league_last: 0x30eee6c, // in 0x30eece0
+        cup_last: 0x30f04bc,    // in 0x30f0330
+        // ★0.8.0 시즌 선택 클로저가 TournamentCompetition::create 0x1b9cde0 에 인라인 — mov r10,[r10+0x20]; mov r14,[r10+rdi*8-8]
+        season_last: 0x1b9d733,
+        season_bytes: [0x4d, 0x8b, 0x52, 0x20, 0x4d, 0x8b, 0x74, 0xfa, 0xf8],
+        // rdi=len r10=ptr → r14 = ptr[min(len-1,7)] (rdi 를 scratch 로 — 0x1b9d75d xor edi,edi 전까지 안 읽힘)
+        season_body: &[0x48, 0xff, 0xcf, 0x48, 0x83, 0xff, 0x07, 0x76, 0x05, 0xbf, 0x07, 0, 0, 0, 0x4d, 0x8b, 0x34, 0xfa],
+        rank_core: 0x1b5e630, rank_core_calls: &[0x15cf9f0],
+        // ★0.8.0 game_view 는 6인자 순위 함수 대신 league_final_rank 0x267a320 의 find 클로저를 부른다
+        rank_view: 0x2653d20, rank_view_calls: &[0x267a6bb, 0x267a6dc], rank_view_closure: true,
+        panel_league: 0x2c4621a, // in 0x2c45d70 — mov rbx,[rcx+rax*8-8]
         panel_league_bytes: [0x48, 0x8b, 0x8f, 0x48, 0xff, 0xff, 0xff, 0x48, 0x8b, 0x5c, 0xc1, 0xf8],
-        panel_cup: 0x245a727, // mov rdi,[rcx+rax*8-8]
+        panel_cup: 0x2c46e57, // mov rdi,[rcx+rax*8-8]
         panel_cup_bytes: [0x49, 0x8b, 0x8f, 0x68, 0xff, 0xff, 0xff, 0x48, 0x8b, 0x7c, 0xc1, 0xf8],
-        rank_len: 0x354d43f, // in rank_ui create 0x354a430 — mov r15,[rsi-0xb0]
-        rank_len_bytes: [0x4c, 0x8b, 0xbe, 0x50, 0xff, 0xff, 0xff],
-        rank_clamp: [0x49, 0x83, 0xff, 0x08, 0x41, 0xbf, 0x08, 0, 0, 0], // cmp r15,8 · mov r15d,8
-        rank_create: 0x354a430, rank_create_call: 0xe25fc3, // 디스패처 0xe24d70 안
+        // ★0.8.0 in rank_ui create 0x2c23db0 — LC 조회(call 0x28916b0; test; je) 뒤 mov rsi,rax; mov rbx,[rax+0x28]
+        rank_len: 0x2c26828,
+        rank_len_pre: [0xf4, 0xff, 0xff], // je rel32 꼬리
+        rank_len_bytes: &[0x48, 0x89, 0xc6, 0x48, 0x8b, 0x58, 0x28],
+        // 원래 명령 + cmp rbx,8 · jbe +5 · mov ebx,8
+        rank_body: &[0x48, 0x89, 0xc6, 0x48, 0x8b, 0x58, 0x28, 0x48, 0x83, 0xfb, 0x08, 0x76, 0x05, 0xbb, 0x08, 0, 0, 0],
+        rank_create: 0x2c23db0, rank_create_call: 0xba3bf3, // 디스패처 0xba29a0 안
     },
     // 0.7.4 — 동결 표(MIG 스캔 제외)
     include!("layout_074.rs"),
@@ -666,6 +683,51 @@ fn rank_thunk(original: usize) -> Vec<u8> {
     code.extend_from_slice(&[0xff, 0xe0]); // jmp rax
     code
 }
+/// ★0.8.0 팀 역사 화면 league_final_rank 의 find 클로저(game_view 0x2653d20) 판정. 0 = 원래 클로저, 1 = 아님(al=0), 2 = 찾음(al=1).
+/// env(정적 확인 0.8.0 · 0x267a682~0x267a692): [0]=&LeagueCompetition · [1]=&Vec 정규시즌 · [2]=&Vec<&MatchInfo> 플레이오프{cap,ptr,len} · [3]=&찾는 팀 id.
+/// 클로저 본문은 rank 번째 팀을 6인자 순위 함수와 같은 고정 칸 규칙으로 계산해 [3]과 비교한다(0x2653f89~0x2654186).
+extern "C" fn decide_view(env: usize, rank: usize) -> u32 {
+    std::panic::catch_unwind(|| {
+        let (Some(lc), Some(list), Some(target)) = (usize_at(env), usize_at(env.wrapping_add(0x10)), usize_at(env.wrapping_add(0x18))) else { return 0 };
+        let (Some(id), Some(len)) = (usize_at(lc.wrapping_add(0xc8)), usize_at(lc.wrapping_add(0x28))) else { return 0 };
+        let (Some(ptr), Some(count), Some(target)) = (usize_at(list.wrapping_add(8)), usize_at(list.wrapping_add(0x10)), usize_at(target)) else { return 0 };
+        if count > 64 {
+            return 0;
+        }
+        let Some(playoffs) = (0..count).map(|i| usize_at(ptr.wrapping_add(i * 8))).collect::<Option<Vec<_>>>() else { return 0 };
+        match ranked_team(id, len, rank, &playoffs) {
+            None => 0,
+            Some(team) => if team == Some(target) { 2 } else { 1 },
+        }
+    }).unwrap_or(0)
+}
+
+/// find 클로저 호출 지점용 썽크: rcx·rdx 를 보존한 채 decide_view(env, rank) 를 묻고, 답이 있으면 al=찾음 · rdx=rank 로 돌아가고
+/// 없으면 원래 클로저로 점프한다. 진입 rsp ≡ 8 (mod 16) → push 4 + sub 0x28 = 정렬.
+fn view_thunk(original: usize) -> Vec<u8> {
+    let mut code = vec![
+        0x51, 0x52, 0x41, 0x50, 0x41, 0x51, // push rcx/rdx/r8/r9
+        0x48, 0x83, 0xec, 0x28,             // sub rsp,0x28 (그림자 · 16B 정렬)
+        0x48, 0xb8,                         // mov rax, decide_view   (rcx=env · rdx=rank 그대로)
+    ];
+    code.extend_from_slice(&(decide_view as *const () as usize).to_le_bytes());
+    code.extend_from_slice(&[
+        0xff, 0xd0,                         // call rax
+        0x85, 0xc0,                         // test eax,eax
+        0x74, 0x0c,                         // je original
+        0x48, 0x8b, 0x54, 0x24, 0x38,       // mov rdx,[rsp+0x38]  (넣어 둔 rank)
+        0x48, 0x83, 0xc4, 0x48,             // add rsp,0x48
+        0xff, 0xc8,                         // dec eax (1→0 · 2→1)
+        0xc3,                               // ret
+        0x48, 0x83, 0xc4, 0x28,             // original: add rsp,0x28
+        0x41, 0x59, 0x41, 0x58, 0x5a, 0x59, // pop r9/r8/rdx/rcx
+        0x48, 0xb8,                         // mov rax, original
+    ]);
+    code.extend_from_slice(&original.to_le_bytes());
+    code.extend_from_slice(&[0xff, 0xe0]); // jmp rax
+    code
+}
+
 /// ★v0.2.6 순위 화면이 마지막으로 만들어진 선택 항목(rank_ui create 7번째 인자 16B: tag u8 @0 · id u64 @8).
 /// RANK_SELECTION_TAG = tag+1 (0 = 아직 없음). 리그 플레이오프 = tag 1 · id = LC id.
 static RANK_SELECTION_TAG: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
@@ -737,9 +799,8 @@ pub fn install_final_patches() -> Result<(), String> {
     let l = layout(base).ok_or_else(error)?;
     // ① 모든 지점 대조
     const LEAGUE: [u8; 9] = [0x48, 0x8b, 0x50, 0x20, 0x48, 0x8b, 0x4c, 0xca, 0xf8]; // mov rdx,[rax+0x20]; mov rcx,[rdx+rcx*8-8]
-    const SEASON: [u8; 9] = [0x4c, 0x8b, 0x53, 0x20, 0x4b, 0x8b, 0x5c, 0xf2, 0xf8]; // mov r10,[rbx+0x20]; mov rbx,[r10+r14*8-8]
     const PROLOGUE: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
-    for (site, expected) in [(l.league_last, LEAGUE), (l.cup_last, LEAGUE), (l.season_last, SEASON)] {
+    for (site, expected) in [(l.league_last, LEAGUE), (l.cup_last, LEAGUE), (l.season_last, l.season_bytes)] {
         if read::<9>(base + site - 4) != Some(expected) {
             return Err(error());
         }
@@ -750,7 +811,7 @@ pub fn install_final_patches() -> Result<(), String> {
                 b[0] == 0xe8 && (base + site + 5).wrapping_add(i32::from_le_bytes([b[1], b[2], b[3], b[4]]) as isize as usize) == base + target
             }))
     };
-    if !calls_to(l.rank_core, l.rank_core_calls) || !calls_to(l.rank_view, l.rank_view_calls) {
+    if !calls_to(l.rank_core, l.rank_core_calls) || (l.rank_view != 0 && !calls_to(l.rank_view, l.rank_view_calls)) {
         return Err(error());
     }
     // 수상 기록 패널: 앞 7바이트 ptr 로드 + `mov <출력>,[rcx+rax*8-8]` (REX 8B modrm(mod=01 rm=100) C1 F8)
@@ -760,8 +821,10 @@ pub fn install_final_patches() -> Result<(), String> {
             return Err(error());
         }
     }
-    // 순위 화면: len 로드 7바이트(앞 3바이트 = add rsi,r9) · create 호출 지점(있으면)
-    if read::<7>(base + l.rank_len) != Some(l.rank_len_bytes) || read::<3>(base + l.rank_len - 3) != Some([0x4c, 0x01, 0xce]) {
+    // 순위 화면: len 로드 명령(앞 3바이트 지문) · create 호출 지점(있으면)
+    let rank_len_ok = l.rank_len_bytes.len() >= 5 && l.rank_body.starts_with(l.rank_len_bytes)
+        && (0..l.rank_len_bytes.len()).all(|i| read::<1>(base + l.rank_len + i) == Some([l.rank_len_bytes[i]]));
+    if !rank_len_ok || read::<3>(base + l.rank_len - 3) != Some(l.rank_len_pre) {
         return Err(error());
     }
     let selection_hook = l.rank_create_call != 0;
@@ -789,30 +852,28 @@ pub fn install_final_patches() -> Result<(), String> {
     let league_body = [0x4c, 0x8d, 0x41, 0xff, 0x49, 0x83, 0xf8, 0x07, 0x76, 0x06, 0x41, 0xb8, 0x07, 0, 0, 0, 0x4a, 0x8b, 0x0c, 0xc2];
     // 국제대회: rcx=len rdx=ptr → rcx = ptr[min(len,14)-1]
     let cup_body = [0x41, 0xb8, 0x0e, 0, 0, 0, 0x4c, 0x39, 0xc1, 0x4c, 0x0f, 0x42, 0xc1, 0x4a, 0x8b, 0x4c, 0xc2, 0xf8];
-    // 시즌 선택: r14=len r10=ptr → rbx = ptr[min(len-1,7)] (r15 = scratch)
-    let season_body = [0x4d, 0x8d, 0x7e, 0xff, 0x49, 0x83, 0xff, 0x07, 0x76, 0x06, 0x41, 0xbf, 0x07, 0, 0, 0, 0x4b, 0x8b, 0x1c, 0xfa];
     // 수상 기록 패널 리그: rax=len rcx=ptr → <출력> = ptr[min(len-1,7)] (rax = scratch)
     let li = &l.panel_league_bytes[7..];
     let panel_league_body = [0x48, 0xff, 0xc8, 0x48, 0x83, 0xf8, 0x07, 0x76, 0x05, 0xb8, 0x07, 0, 0, 0, li[0], 0x8b, li[2] & 0x3f, 0xc1];
     // 수상 기록 패널 국제대회: rax=len rcx=ptr → <출력> = ptr[min(len,14)-1] (원래 명령 그대로 재사용)
     let ci = &l.panel_cup_bytes[7..];
     let panel_cup_body = [0x48, 0x83, 0xf8, 0x0e, 0x76, 0x05, 0xb8, 0x0e, 0, 0, 0, ci[0], ci[1], ci[2], ci[3], ci[4]];
-    // 순위 화면: 원래 len 로드 + `cmp reg,8; jbe +6; mov reg32,8` → 8칸 넘는 대진도 화면을 만든다(모드가 덮어 그림)
-    let c = l.rank_clamp;
-    let mut rank_body = l.rank_len_bytes.to_vec();
-    rank_body.extend_from_slice(&[c[0], c[1], c[2], c[3], 0x76, 0x06, c[4], c[5], c[6], c[7], c[8], c[9]]);
+    // 순위 화면: 원래 len 로드 + `cmp reg,8; jbe; mov reg32,8` → 8칸 넘는 대진도 화면을 만든다(모드가 덮어 그림) = l.rank_body
     for (site, insn_len, body) in [
-        (l.league_last, 5, &league_body[..]), (l.cup_last, 5, &cup_body[..]), (l.season_last, 5, &season_body[..]),
+        (l.league_last, 5, &league_body[..]), (l.cup_last, 5, &cup_body[..]), (l.season_last, 5, l.season_body),
         (l.panel_league, 5, &panel_league_body[..]), (l.panel_cup, 5, &panel_cup_body[..]),
-        (l.rank_len, 7, &rank_body[..]),
+        (l.rank_len, l.rank_len_bytes.len(), l.rank_body),
     ] {
         let patch = cave(&mut code, site, insn_len, body).ok_or_else(error)?;
         planned.push((site, patch));
     }
     for (target, calls) in [(l.rank_core, l.rank_core_calls), (l.rank_view, l.rank_view_calls)] {
+        if target == 0 {
+            continue;
+        }
         while code.len() % 16 != 0 { code.push(0xcc); }
         let start = page + code.len();
-        code.extend(rank_thunk(base + target));
+        code.extend(if target == l.rank_view && l.rank_view_closure { view_thunk(base + target) } else { rank_thunk(base + target) });
         for &site in calls {
             let rel = rel32(base + site + 5, start).ok_or_else(error)?;
             planned.push((site, vec![0xe8, rel[0], rel[1], rel[2], rel[3]]));
@@ -865,6 +926,33 @@ pub fn unload_final_patches() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ★0.8.0(12-09) Layout 필드 재구성(season_bytes/season_body · rank_len_pre/rank_len_bytes/rank_body) 뒤에도
+    /// 0.7.4 동결 표가 v0.2.15 판이 코드 안 상수로 만들던 바이트와 같은지(0.7.4 회귀 방지).
+    #[test]
+    fn layout_074_bytes_unchanged() {
+        let l = LAYOUTS.iter().find(|l| l.stamp == 0x6b065ac0).unwrap();
+        // v0.2.15: const SEASON · season_body 지역 상수 · rank_len 앞 3B 고정 · rank_body = rank_len_bytes + [c0..c3, 76 06, c4..c9]
+        assert_eq!(l.season_bytes, [0x4c, 0x8b, 0x53, 0x20, 0x4b, 0x8b, 0x5c, 0xf2, 0xf8]);
+        assert_eq!(l.season_body, [0x4d, 0x8d, 0x7e, 0xff, 0x49, 0x83, 0xff, 0x07, 0x76, 0x06, 0x41, 0xbf, 0x07, 0, 0, 0, 0x4b, 0x8b, 0x1c, 0xfa]);
+        assert_eq!(l.rank_len_pre, [0x4c, 0x01, 0xce]);
+        let clamp: [u8; 10] = [0x49, 0x83, 0xfc, 0x08, 0x41, 0xbc, 0x08, 0, 0, 0]; // v0.2.15 0.7.4 rank_clamp (cmp r12,8 · mov r12d,8)
+        let mut body = vec![0x4c, 0x8b, 0xa6, 0x50, 0xff, 0xff, 0xff];
+        assert_eq!(l.rank_len_bytes, &body[..]);
+        body.extend_from_slice(&[clamp[0], clamp[1], clamp[2], clamp[3], 0x76, 0x06, clamp[4], clamp[5], clamp[6], clamp[7], clamp[8], clamp[9]]);
+        assert_eq!(l.rank_body, &body[..]);
+        assert!(!l.rank_view_closure);
+    }
+
+    /// 모든 표: 동굴 본문이 덮어쓴 명령을 그대로 다시 실행하고(rank) 덮을 길이가 jmp rel32(5B) 이상인지
+    #[test]
+    fn layout_caves_are_consistent() {
+        for l in &LAYOUTS {
+            assert!(l.rank_len_bytes.len() >= 5 && l.rank_body.starts_with(l.rank_len_bytes));
+            assert_eq!(l.season_body.last().map(|_| l.season_bytes[4..].len()), Some(5));
+            assert_eq!(l.rank_view_calls.is_empty(), l.rank_view == 0);
+        }
+    }
 
     /// 게임 MatchInfo 흉내: state u32 @0 · winner @8 · loser @0x10
     fn fake(state: u32, winner: usize, loser: usize) -> Box<[u64; 4]> {

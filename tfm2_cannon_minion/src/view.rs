@@ -10,7 +10,7 @@ use crate::mem::*;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
-pub const RVA_KEYRES: usize = 0x2f1d7a0;
+pub const RVA_KEYRES: usize = 0x26bb670; // 0.8.0 (0.8.0b 0x2f1d7a0 · 진입 16B·오퍼랜드 동일)
 pub const PRO_KEYRES: [u8; 16] = [0x55, 0x56, 0x57, 0x48, 0x83, 0xec, 0x70, 0x48, 0x8d, 0x6c, 0x24, 0x70, 0x48, 0xc7, 0x45, 0xf8];
 
 const K_MINION: &[u8] = b"asset/base/aseprite_resources/UI_aseprite/minion";

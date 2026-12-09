@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_salary_rework"
-version = "0.5.2"
+version = "0.5.3"
 edition = "2021"
 
 # stable ABI 껍데기(mod-api-stable) + 선수 연봉 요구액 함수 입구 훅. 게임 0.8.0b 전용(패치마다 재핀).

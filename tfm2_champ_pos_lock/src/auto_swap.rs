@@ -7,10 +7,10 @@
 use crate::draft_scene::SwapState;
 use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
 
-pub const RVA_SELECT_SWAP: usize = 0x2833b50;
-const PROL: [u8; 12] = [0x48, 0x83, 0xec, 0x28, 0x80, 0xb9, 0x81, 0x04, 0x00, 0x00, 0x00, 0x0f];
+pub const RVA_SELECT_SWAP: usize = 0x24125d0;
+const PROL: [u8; 12] = [0x48, 0x83, 0xec, 0x28, 0x80, 0xb9, 0xc9, 0x04, 0x00, 0x00, 0x00, 0x0f]; // ★0.8.0 `cmp byte [rcx+0x4c9],0`(구 0x481 · 씬 +0x48)
 const OFF_SELECTED_TAG: usize = 0x0;
-const OFF_SENT: usize = 0x47e; // ★0.7.0 +0x18(0.6.x=0x466) · PROL byte6 0x69→0x81 = `cmp byte [rcx+0x481],0`
+const OFF_SENT: usize = 0x4c6; // ★0.8.0 +0x48(SELECT_SWAP 0x24125d0 adiff) // ★0.7.0 +0x18(0.6.x=0x466) · PROL byte6 0x69→0x81 = `cmp byte [rcx+0x481],0`
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -57,7 +57,7 @@ pub fn try_auto(st: &SwapState, my_side: usize) -> Option<String> {
     if best_n <= cur_n || want == *cur { DONE_KEY.store(key, Ordering::Relaxed); return Some(format!("autoswap: 개선 불가(맞춤 {}/{} 최적 {}) — 무동작", cur_n, cur.len(), best_n)); }
     let Some(scene) = crate::draft_scene::scene() else { return None };
     unsafe {
-        if !readable(scene, 0x490) { return None; } // ★0.7.0 씬 0x478→0x490
+        if !readable(scene, 0x4d8) { return None; } // ★0.8.0 씬 0x490→0x4d8 // ★0.7.0 씬 0x478→0x490
         let base = GetModuleHandleW(core::ptr::null());
         if base == 0 { return None; }
         let f = base + RVA_SELECT_SWAP;

@@ -26,7 +26,7 @@ RVA_LO_MOD = {'tfm2_custom_playoffs': 0x50000}  # chrono ADD_DAYS starts at 0x54
 # 모드별 상한 확장 — 전투 실험실은 .data 전역(AI 팩토리 슬롯·오라클 표식·관전 플래그 0x57xxxxx~0x58xxxxx)을 직접 읽고 쓴다(0.7.4 .data = 0x5716000~0x5809b98).
 #   전역 상한을 올리면 다른 모드의 비주소 상수가 잡히므로 모드 한정. 0x5900000 미만 = SizeOfImage 상수(GAME_IMAGE_SIZE)는 안 잡는다.
 RVA_HI_MOD = {'tfm2_battle_lab': 0x5900000}
-GAME_VER = '0.7.4'   # gen 이 새 엔트리에 박는 버전 라벨(패치마다 갱신) — 2026-11-25 0.7.4
+GAME_VER = '0.8.0'   # gen 이 새 엔트리에 박는 버전 라벨(패치마다 갱신) — 2026-12-09 0.8.0 정식
 
 NBYTES = 12                            # 엔트리당 채록 바이트
 

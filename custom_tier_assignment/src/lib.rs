@@ -6,7 +6,7 @@
 //!   · 스탯 = 클라 `champion_brief(name)`(stat/growth/category, 현재 패치값) + 공속/사거리 = 번들 `asset/base/setting/champion_info` 시트(기본값; 모드 챔프는 0)
 //!   · 경기 성적 = **서버**에서 LeagueCompetition/TournamentCompetition 레코드 `statistics[athlete].champion_detail{matches,wins}` 집계
 //!     (클라는 Match 류 레코드가 0개 — 서버 전용). 밴률 = 대회 matches → Match.replays → MatchReplay.blue_ban/red_ban 집계(세트 수 분모).
-//!   · 티어 쓰기 = 서버 `team_set_json(team,"champion_tiers",…)` + `team_sync::unicast_team`(즉시 반영)
+//!   · 티어 쓰기 = 서버 `team_set_json(team,"champion_line_tiers",…)`(★0.8.0~ · 다섯 라인 같은 값 · 구 "champion_tiers" 는 로드 때 비워지는 레거시) + `team_sync::unicast_team`(즉시 반영)
 //!   · 버프/너프 색칠 = 현재 brief vs 번들 시트 기본값(6 스탯) → 카드 `name` 라벨 color
 //! 흐름: 클라가 (config + 챔프별 [카테고리, stat_norm]) 을 `send_command("cta_apply")` → 서버가 성적 혼합·컷오프·쓰기·유니캐스트 → `cta_result` 이벤트.
 //! 설정 = mods\custom_tier_assignment\custom_tier_assignment.cfg (key=value).
@@ -604,13 +604,20 @@ fn apply(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> String {
         }
     }
     // 쓰기: 기존 맵 병합
-    let cur = ctx.team_get_json(team, "champion_tiers").unwrap_or_else(|| "{}".into());
+    // ★0.8.0 라인별 티어: 게임은 Team.champion_line_tiers(HashMap<String,[ChampionTier;5]> · JSON {"챔프":["S","S","S","S","S"]})만 쓴다.
+    //   구 "champion_tiers"(=legacy_champion_tiers)는 세이브 로드 때 0x16d5e10 이 line 에 없는 챔프만 [t;5] 로 옮기고 비운다 → 거기에 쓰면 화면·AI 에 안 보임.
+    //   이 모드는 챔프당 티어 1개라 다섯 라인에 같은 값을 쓴다(라인별 차등 없음 — 한계 = REPORT 03). 근거 = mods_report\custom_tier_assignment\RE\2026-12-09_0.8.0-라인별티어-영향.md
+    let cur = ctx.team_get_json(team, "champion_line_tiers").unwrap_or_else(|| "{}".into());
     let mut map: serde_json::Map<String, Value> = serde_json::from_str::<Value>(&cur).ok().and_then(|v| v.as_object().cloned()).unwrap_or_default();
     let mut cnt = [0usize; 5];
-    for (name, tier) in &tiers { map.insert(name.clone(), Value::String(tier.to_string())); cnt[match *tier { "S" => 0, "A" => 1, "B" => 2, "C" => 3, _ => 4 }] += 1; }
+    for (name, tier) in &tiers {
+        map.insert(name.clone(), Value::Array(vec![Value::String(tier.to_string()); 5]));
+        cnt[match *tier { "S" => 0, "A" => 1, "B" => 2, "C" => 3, _ => 4 }] += 1;
+    }
     let body = Value::Object(map).to_string();
-    let ok = ctx.team_set_json(team, "champion_tiers", &body);
-    if !ok { return if ko() { format!("오류: champion_tiers 쓰기 거부({}B)", body.len()) } else { format!("Error: champion_tiers write rejected ({}B)", body.len()) }; }
+    let ok = ctx.team_set_json(team, "champion_line_tiers", &body);
+    log(&format!("[server] champion_line_tiers set_json ok={} {}B", ok, body.len()));
+    if !ok { return if ko() { format!("오류: champion_line_tiers 쓰기 거부({}B)", body.len()) } else { format!("Error: champion_line_tiers write rejected ({}B)", body.len()) }; }
     let ts = std::time::Instant::now();
     let sync = match team_sync::unicast_team(ctx, team) { Ok(m) => { log(&format!("[server] sync: {}", m)); "" } Err(e) => { log(&format!("[server] sync 실패: {}", e)); t("sync_later") } };
     log(&format!("[t][server] set_json+sync {}ms", ts.elapsed().as_millis()));

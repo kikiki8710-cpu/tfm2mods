@@ -1,0 +1,2127 @@
+{
+ "tfm2_level_cap": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "tfm2_champion_exclude": {
+  "status": "match",
+  "baseline_ver": "0.8.0b",
+  "rows": []
+ },
+ "banpick_view_plus": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "RVA_FX_SET",
+    "old": "0x284b0f0",
+    "new": "0x2429c90",
+    "how": "BYTES_UNIQUE(64B)",
+    "delta": 72,
+    "npairs": 10,
+    "pairs": [
+     [
+      "0x388",
+      "0x3d0"
+     ],
+     [
+      "0x390",
+      "0x3d8"
+     ],
+     [
+      "0x398",
+      "0x3e0"
+     ],
+     [
+      "0x3a0",
+      "0x3e8"
+     ],
+     [
+      "0x3a4",
+      "0x3ec"
+     ],
+     [
+      "0x3ac",
+      "0x3f4"
+     ],
+     [
+      "0x3b0",
+      "0x3f8"
+     ],
+     [
+      "0x3b8",
+      "0x400"
+     ],
+     [
+      "0x3bc",
+      "0x404"
+     ],
+     [
+      "0x410",
+      "0x458"
+     ]
+    ],
+    "lost": [
+     "0x148",
+     "0x388",
+     "0x390",
+     "0x398",
+     "0x3a0",
+     "0x3a4",
+     "0x3ac",
+     "0x3b0",
+     "0x3b8",
+     "0x3bc",
+     "0x410"
+    ],
+    "born": [
+     "0x1a8",
+     "0x3d0",
+     "0x3d8",
+     "0x3e0",
+     "0x3e8",
+     "0x3ec",
+     "0x3f4",
+     "0x3f8",
+     "0x400",
+     "0x404",
+     "0x458"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "tfm2_comptest_unlock": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "ORACLE_RVA",
+    "old": "0x1feba80",
+    "new": "0x15af8d0",
+    "how": "FN_HEAD_UNIQUE",
+    "delta": 192,
+    "npairs": 4,
+    "pairs": [
+     [
+      "0x878",
+      "0x938"
+     ],
+     [
+      "0x880",
+      "0x940"
+     ],
+     [
+      "0x8e0",
+      "0x9a0"
+     ],
+     [
+      "0x910",
+      "0x9d0"
+     ]
+    ],
+    "lost": [
+     "0x1a0",
+     "0x878",
+     "0x880",
+     "0x8e0",
+     "0x910"
+    ],
+    "born": [
+     "0x938",
+     "0x940",
+     "0x9a0",
+     "0x9d0"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "REFRESH_RVA",
+    "old": "0x27f0dd0",
+    "new": "0x23cb400",
+    "how": "BYTES_UNIQUE(32B)",
+    "delta": 232,
+    "npairs": 13,
+    "pairs": [
+     [
+      "0xef30",
+      "0xf018"
+     ],
+     [
+      "0xef3c",
+      "0xf024"
+     ],
+     [
+      "0xeff8",
+      "0xf0e0"
+     ],
+     [
+      "0xf000",
+      "0xf0e8"
+     ],
+     [
+      "0xf6d8",
+      "0xf7c0"
+     ],
+     [
+      "0xf6e0",
+      "0xf7c8"
+     ],
+     [
+      "0xf6f0",
+      "0xf7d8"
+     ],
+     [
+      "0xf6f8",
+      "0xf7e0"
+     ],
+     [
+      "0xfa98",
+      "0xfb80"
+     ],
+     [
+      "0xfaa0",
+      "0xfb88"
+     ],
+     [
+      "0xfab0",
+      "0xfb98"
+     ],
+     [
+      "0xfbc0",
+      "0xfca8"
+     ],
+     [
+      "0xfc84",
+      "0xfd6c"
+     ]
+    ],
+    "lost": [
+     "0x598",
+     "0x5a0",
+     "0x5b0",
+     "0x5b8",
+     "0x2a88",
+     "0xef30",
+     "0xef3c",
+     "0xeff8",
+     "0xf000",
+     "0xf6d8",
+     "0xf6e0",
+     "0xf6f0"
+    ],
+    "born": [
+     "0x2b68",
+     "0xf018",
+     "0xf024",
+     "0xf0e0",
+     "0xf0e8",
+     "0xf7c0",
+     "0xf7c8",
+     "0xf7d8",
+     "0xf7e0",
+     "0xfb80",
+     "0xfb88",
+     "0xfb98"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "CGATE_RVA",
+    "old": "0x27fb880",
+    "new": "0x23d5fb0",
+    "how": "BYTES_UNIQUE(48B)",
+    "delta": 232,
+    "npairs": 3,
+    "pairs": [
+     [
+      "0xef30",
+      "0xf018"
+     ],
+     [
+      "0xef3c",
+      "0xf024"
+     ],
+     [
+      "0xfc84",
+      "0xfd6c"
+     ]
+    ],
+    "lost": [
+     "0xef30",
+     "0xef3c",
+     "0xfc84"
+    ],
+    "born": [
+     "0xf018",
+     "0xf024",
+     "0xfd6c"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "RUN_RVA",
+    "old": "0x280db30",
+    "new": "0x23e8420",
+    "how": "FN_UNIQUE",
+    "delta": 232,
+    "npairs": 6,
+    "pairs": [
+     [
+      "0xef30",
+      "0xf018"
+     ],
+     [
+      "0xef3c",
+      "0xf024"
+     ],
+     [
+      "0xfbc0",
+      "0xfca8"
+     ],
+     [
+      "0xfc84",
+      "0xfd6c"
+     ],
+     [
+      "0xfc88",
+      "0xfd70"
+     ],
+     [
+      "0xfc8c",
+      "0xfd74"
+     ]
+    ],
+    "lost": [
+     "0xef30",
+     "0xef3c",
+     "0xfbc0",
+     "0xfc84",
+     "0xfc88",
+     "0xfc8c"
+    ],
+    "born": [
+     "0xf018",
+     "0xf024",
+     "0xfca8",
+     "0xfd6c",
+     "0xfd70",
+     "0xfd74"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "RPLY3_RVA",
+    "old": "0x2813c60",
+    "new": "0x23ee550",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": 232,
+    "npairs": 285,
+    "pairs": [
+     [
+      "0xbac0",
+      "0xbba8"
+     ],
+     [
+      "0xbae0",
+      "0xbbc8"
+     ],
+     [
+      "0xbb00",
+      "0xbbe8"
+     ],
+     [
+      "0xbb10",
+      "0xbbf8"
+     ],
+     [
+      "0xbb48",
+      "0xbc30"
+     ],
+     [
+      "0xbc70",
+      "0xbd58"
+     ],
+     [
+      "0xbc80",
+      "0xbd68"
+     ],
+     [
+      "0xbc90",
+      "0xbd78"
+     ],
+     [
+      "0xbc98",
+      "0xbd80"
+     ],
+     [
+      "0xbca8",
+      "0xbd90"
+     ],
+     [
+      "0xbcb0",
+      "0xbd98"
+     ],
+     [
+      "0xbcb8",
+      "0xbda0"
+     ],
+     [
+      "0xbcd8",
+      "0xbdc0"
+     ],
+     [
+      "0xbce0",
+      "0xbdc8"
+     ],
+     [
+      "0xbce8",
+      "0xbdd0"
+     ],
+     [
+      "0xbe08",
+      "0xbef0"
+     ]
+    ],
+    "lost": [
+     "0x2a88",
+     "0xa520",
+     "0xbac0",
+     "0xbae0",
+     "0xbb00",
+     "0xbb10",
+     "0xbb48",
+     "0xbc70",
+     "0xbc80",
+     "0xbc90",
+     "0xbc98",
+     "0xbca8"
+    ],
+    "born": [
+     "0x2b68",
+     "0xa610",
+     "0xa618",
+     "0xa620",
+     "0xa630",
+     "0xa640",
+     "0xa650",
+     "0xa654",
+     "0xa658",
+     "0xa668",
+     "0xa678",
+     "0xa688"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "LIVEB_RVA",
+    "old": "0x307bd20",
+    "new": "0x36a9260",
+    "how": "FN_HEAD_UNIQUE",
+    "delta": 232,
+    "npairs": 294,
+    "pairs": [
+     [
+      "0xa520",
+      "0xa608"
+     ],
+     [
+      "0xba98",
+      "0xbb80"
+     ],
+     [
+      "0xbab8",
+      "0xbba0"
+     ],
+     [
+      "0xbac0",
+      "0xbba8"
+     ],
+     [
+      "0xbad8",
+      "0xbbc0"
+     ],
+     [
+      "0xbae0",
+      "0xbbc8"
+     ],
+     [
+      "0xbaf8",
+      "0xbbe0"
+     ],
+     [
+      "0xbb00",
+      "0xbbe8"
+     ],
+     [
+      "0xbb10",
+      "0xbbf8"
+     ],
+     [
+      "0xbb18",
+      "0xbc00"
+     ],
+     [
+      "0xbb20",
+      "0xbc08"
+     ],
+     [
+      "0xbb40",
+      "0xbc28"
+     ],
+     [
+      "0xbb48",
+      "0xbc30"
+     ],
+     [
+      "0xbb50",
+      "0xbc38"
+     ],
+     [
+      "0xbc70",
+      "0xbd58"
+     ],
+     [
+      "0xbc80",
+      "0xbd68"
+     ]
+    ],
+    "lost": [
+     "0x2a88",
+     "0xa520",
+     "0xba98",
+     "0xbab8",
+     "0xbac0",
+     "0xbad8",
+     "0xbae0",
+     "0xbaf8",
+     "0xbb00",
+     "0xbb10",
+     "0xbb18",
+     "0xbb20"
+    ],
+    "born": [
+     "0x2b68",
+     "0xa608",
+     "0xbb80",
+     "0xbba0",
+     "0xbba8",
+     "0xbbc0",
+     "0xbbc8",
+     "0xbbe0",
+     "0xbbe8",
+     "0xbbf8",
+     "0xbc00",
+     "0xbc08"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "CLONE_CHAMP_RVA",
+    "old": "0x24a5ba0",
+    "new": "0x256ba50",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": -8,
+    "npairs": 269,
+    "pairs": [
+     [
+      "0x66b0",
+      "0x66a8"
+     ],
+     [
+      "0x66c0",
+      "0x66b8"
+     ],
+     [
+      "0x66d0",
+      "0x66c8"
+     ],
+     [
+      "0x66e0",
+      "0x66d8"
+     ],
+     [
+      "0x66f8",
+      "0x66f0"
+     ],
+     [
+      "0x6708",
+      "0x6700"
+     ],
+     [
+      "0x6718",
+      "0x6710"
+     ],
+     [
+      "0x6728",
+      "0x6720"
+     ],
+     [
+      "0x6738",
+      "0x6730"
+     ],
+     [
+      "0x6748",
+      "0x6740"
+     ],
+     [
+      "0x6758",
+      "0x6750"
+     ],
+     [
+      "0x6768",
+      "0x6760"
+     ],
+     [
+      "0x6778",
+      "0x6770"
+     ],
+     [
+      "0x6790",
+      "0x6788"
+     ],
+     [
+      "0x67a0",
+      "0x6798"
+     ],
+     [
+      "0x67b0",
+      "0x67a8"
+     ]
+    ],
+    "lost": [
+     "0x66b0",
+     "0x66c0",
+     "0x66d0",
+     "0x66e0",
+     "0x66f8",
+     "0x6708",
+     "0x6718",
+     "0x6728",
+     "0x6738",
+     "0x6748",
+     "0x6758",
+     "0x6768"
+    ],
+    "born": [
+     "0x66a8",
+     "0x66b8",
+     "0x66c8",
+     "0x66d8",
+     "0x66f0",
+     "0x6700",
+     "0x6710",
+     "0x6720",
+     "0x6730",
+     "0x6740",
+     "0x6750",
+     "0x6760"
+    ],
+    "cand": "CLONE",
+    "note": "⚠재핀 후보가 CLONE — 이 행은 엉뚱한 함수를 본 것일 수 있다(재핀 판정 후 다시)"
+   },
+   {
+    "fn": "CT_REGION_LO",
+    "old": "0x2c4df70",
+    "new": "0x311c4d0",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": 48,
+    "npairs": 20,
+    "pairs": [
+     [
+      "0x5e8",
+      "0x618"
+     ],
+     [
+      "0xd28",
+      "0xd58"
+     ],
+     [
+      "0xd38",
+      "0xd68"
+     ],
+     [
+      "0xd98",
+      "0xdc8"
+     ],
+     [
+      "0xe70",
+      "0xea0"
+     ],
+     [
+      "0x1078",
+      "0x10a8"
+     ],
+     [
+      "0x12a0",
+      "0x12d0"
+     ],
+     [
+      "0x12ac",
+      "0x12dc"
+     ],
+     [
+      "0x12b0",
+      "0x12e0"
+     ],
+     [
+      "0x1398",
+      "0x13c8"
+     ],
+     [
+      "0x13a0",
+      "0x13d0"
+     ],
+     [
+      "0x14d8",
+      "0x1508"
+     ],
+     [
+      "0x14e0",
+      "0x1510"
+     ],
+     [
+      "0x14e8",
+      "0x1518"
+     ],
+     [
+      "0x14f8",
+      "0x1528"
+     ],
+     [
+      "0x14fa",
+      "0x152a"
+     ]
+    ],
+    "lost": [
+     "0x180",
+     "0x1f0",
+     "0x1fb",
+     "0x554",
+     "0x564",
+     "0x5c8",
+     "0x5e8",
+     "0x699",
+     "0x69a",
+     "0x69d",
+     "0x69f",
+     "0x6b0"
+    ],
+    "born": [
+     "0x29",
+     "0x200",
+     "0x213",
+     "0x340",
+     "0x361",
+     "0x56c",
+     "0x57c",
+     "0x618",
+     "0x620",
+     "0x628",
+     "0x630",
+     "0x638"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "SREG_RVA",
+    "old": "0x2cb2c10",
+    "new": "0x317c210",
+    "how": "BYTES_UNIQUE(64B)",
+    "delta": 8,
+    "npairs": 1,
+    "pairs": [
+     [
+      "0x7f8",
+      "0x800"
+     ]
+    ],
+    "lost": [
+     "0x7f8"
+    ],
+    "born": [
+     "0x800"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "tfm2_elemental_serpen": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "SPAWN_HOOKS",
+    "old": "0x861e70",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "RENDER_STEP_RVA",
+    "old": "0x98bcb0",
+    "new": "0xd2f130",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": 24,
+    "npairs": 18,
+    "pairs": [
+     [
+      "0xf0",
+      "0x108"
+     ],
+     [
+      "0xf4",
+      "0x10c"
+     ],
+     [
+      "0x120",
+      "0x138"
+     ],
+     [
+      "0x124",
+      "0x13c"
+     ],
+     [
+      "0x12c",
+      "0x144"
+     ],
+     [
+      "0x140",
+      "0x158"
+     ],
+     [
+      "0x143",
+      "0x15b"
+     ],
+     [
+      "0x180",
+      "0x198"
+     ],
+     [
+      "0x1b8",
+      "0x1d0"
+     ],
+     [
+      "0x280",
+      "0x298"
+     ],
+     [
+      "0x288",
+      "0x2a0"
+     ],
+     [
+      "0x2c8",
+      "0x2e0"
+     ],
+     [
+      "0x2d0",
+      "0x2e8"
+     ],
+     [
+      "0x308",
+      "0x320"
+     ],
+     [
+      "0x330",
+      "0x348"
+     ],
+     [
+      "0x334",
+      "0x34c"
+     ]
+    ],
+    "lost": [
+     "0x28",
+     "0xf0",
+     "0xf4",
+     "0x120",
+     "0x124",
+     "0x128",
+     "0x12c",
+     "0x140",
+     "0x143",
+     "0x178",
+     "0x180",
+     "0x1b8"
+    ],
+    "born": [
+     "0xd8",
+     "0xe0",
+     "0xe8",
+     "0xf8",
+     "0x108",
+     "0x10c",
+     "0x138",
+     "0x13c",
+     "0x144",
+     "0x158",
+     "0x15b",
+     "0x198"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "DMGB_RVA",
+    "old": "0x1b66ac0",
+    "new": "0x1bcbc90",
+    "how": "BYTES_UNIQUE(64B)",
+    "delta": 192,
+    "npairs": 2,
+    "pairs": [
+     [
+      "0x880",
+      "0x940"
+     ],
+     [
+      "0x910",
+      "0x9d0"
+     ]
+    ],
+    "lost": [
+     "0x630",
+     "0x880",
+     "0x910"
+    ],
+    "born": [
+     "0x690",
+     "0x940",
+     "0x9d0"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "MOBATICK_RVA",
+    "old": "0x1ba2ab0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   }
+  ]
+ },
+ "tfm2_champ_pos_lock": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "RVA_SELECT_SWAP",
+    "old": "0x2833b50",
+    "new": "0x24125d0",
+    "how": "FN_UNIQUE",
+    "delta": 72,
+    "npairs": 5,
+    "pairs": [
+     [
+      "0x3c0",
+      "0x408"
+     ],
+     [
+      "0x47e",
+      "0x4c6"
+     ],
+     [
+      "0x47f",
+      "0x4c7"
+     ],
+     [
+      "0x481",
+      "0x4c9"
+     ],
+     [
+      "0x482",
+      "0x4ca"
+     ]
+    ],
+    "lost": [
+     "0xce",
+     "0x178",
+     "0x1a0",
+     "0x3c0",
+     "0x3c8",
+     "0x47e",
+     "0x47f",
+     "0x481",
+     "0x482",
+     "0xfbc0"
+    ],
+    "born": [
+     "0xe6",
+     "0x1d0",
+     "0x1d8",
+     "0x408",
+     "0x458",
+     "0x4c6",
+     "0x4c7",
+     "0x4c9",
+     "0x4ca",
+     "0xfca8"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "RVA_PICK_CLICK",
+    "old": "0x23be330",
+    "new": "0x32b9b00",
+    "how": "FN_HEAD_UNIQUE",
+    "delta": 72,
+    "npairs": 3,
+    "pairs": [
+     [
+      "0x388",
+      "0x3d0"
+     ],
+     [
+      "0x410",
+      "0x458"
+     ],
+     [
+      "0x481",
+      "0x4c9"
+     ]
+    ],
+    "lost": [
+     "0x140",
+     "0x148",
+     "0x1d3",
+     "0x208",
+     "0x218",
+     "0x388",
+     "0x410",
+     "0x481"
+    ],
+    "born": [
+     "0x59",
+     "0x70",
+     "0x1a0",
+     "0x1a8",
+     "0x1d4",
+     "0x3d0",
+     "0x458",
+     "0x4c9"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "RVA_SWAP_CONFIRM",
+    "old": "0x23bebf0",
+    "new": "0x32ba470",
+    "how": "FN_UNIQUE",
+    "delta": 72,
+    "npairs": 4,
+    "pairs": [
+     [
+      "0x3c0",
+      "0x408"
+     ],
+     [
+      "0x47e",
+      "0x4c6"
+     ],
+     [
+      "0x47f",
+      "0x4c7"
+     ],
+     [
+      "0x481",
+      "0x4c9"
+     ]
+    ],
+    "lost": [
+     "0xce",
+     "0xd0",
+     "0x178",
+     "0x1b0",
+     "0x3c0",
+     "0x47e",
+     "0x47f",
+     "0x481",
+     "0xfca2",
+     "0xfca3"
+    ],
+    "born": [
+     "0xe6",
+     "0xe8",
+     "0x1a8",
+     "0x1c8",
+     "0x408",
+     "0x4c6",
+     "0x4c7",
+     "0x4c9",
+     "0xfd8a",
+     "0xfd8b"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "training_view_plus": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "facility_view_plus": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "custom_tier_assignment": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "tfm2_detail_tactics": {
+  "status": "nobaseline",
+  "rows": []
+ },
+ "tfm2_transfer_fix": {
+  "status": "match",
+  "baseline_ver": "0.8.0b",
+  "rows": []
+ },
+ "ui_kit": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "RVA_UPDATE",
+    "old": "0x2926c60",
+    "note": "재핀 실패 — 지문 대조 불가"
+   }
+  ]
+ },
+ "tfm2_battle_lab": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "PARSE_DC",
+    "old": "0x3e78a0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "INLINE@lab/src/probe.rs:251",
+    "old": "0xfdff00",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "INLINE@lab/src/probe.rs:260",
+    "old": "0x118ccb0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "INLINE@lab/src/probe.rs:252",
+    "old": "0x117a580",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "INLINE@lab/src/probe.rs:272",
+    "old": "0xf23650",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "INLINE@lab/src/probe.rs:258",
+    "old": "0xf4b5e0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "INLINE@lab/src/probe.rs:283",
+    "old": "0xf4e9d0",
+    "new": "0x11a3950",
+    "how": "BYTES_UNIQUE(20B)",
+    "delta": 200,
+    "npairs": 9,
+    "pairs": [
+     [
+      "0x210",
+      "0x2d8"
+     ],
+     [
+      "0x218",
+      "0x2e0"
+     ],
+     [
+      "0x220",
+      "0x2e8"
+     ],
+     [
+      "0x228",
+      "0x2f0"
+     ],
+     [
+      "0x230",
+      "0x2f8"
+     ],
+     [
+      "0x238",
+      "0x300"
+     ],
+     [
+      "0x240",
+      "0x308"
+     ],
+     [
+      "0x248",
+      "0x310"
+     ],
+     [
+      "0x250",
+      "0x318"
+     ]
+    ],
+    "lost": [
+     "0x210",
+     "0x218",
+     "0x220",
+     "0x228",
+     "0x230",
+     "0x238",
+     "0x240",
+     "0x248",
+     "0x250",
+     "0x390",
+     "0x398",
+     "0x2978"
+    ],
+    "born": [
+     "0x260",
+     "0x2d8",
+     "0x2e0",
+     "0x2e8",
+     "0x2f0",
+     "0x2f8",
+     "0x300",
+     "0x308",
+     "0x310",
+     "0x318",
+     "0x320",
+     "0x3dd0"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "INLINE@lab/src/probe.rs:266",
+    "old": "0x10d4230",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "INLINE@lab/src/ai.rs:47",
+    "old": "0x10d7f60",
+    "new": "0x12a2a20",
+    "how": "BYTES_UNIQUE(20B)",
+    "delta": -800,
+    "npairs": 2,
+    "pairs": [
+     [
+      "0x380",
+      "0x60"
+     ],
+     [
+      "0x388",
+      "0x68"
+     ]
+    ],
+    "lost": [
+     "0x210",
+     "0x380",
+     "0x388",
+     "0x880",
+     "0x910"
+    ],
+    "born": [
+     "0x60",
+     "0x68",
+     "0x2d8",
+     "0x940",
+     "0x9d0"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "INLINE@lab/src/probe.rs:259",
+    "old": "0x1222580",
+    "new": "0x1052070",
+    "how": "BYTES_UNIQUE(32B)",
+    "delta": -800,
+    "npairs": 2,
+    "pairs": [
+     [
+      "0x380",
+      "0x60"
+     ],
+     [
+      "0x388",
+      "0x68"
+     ]
+    ],
+    "lost": [
+     "0x380",
+     "0x388"
+    ],
+    "born": [
+     "0x60",
+     "0x68"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "DB_DECODE",
+    "old": "0x14c0be0",
+    "new": "0x14af2f0",
+    "how": "FN_UNIQUE",
+    "delta": 80,
+    "npairs": 16,
+    "pairs": [
+     [
+      "0x8468",
+      "0x84b8"
+     ],
+     [
+      "0x846c",
+      "0x84bc"
+     ],
+     [
+      "0x9ae0",
+      "0x9b30"
+     ],
+     [
+      "0x9ae4",
+      "0x9b34"
+     ],
+     [
+      "0xb688",
+      "0xb6d8"
+     ],
+     [
+      "0xb68c",
+      "0xb6dc"
+     ],
+     [
+      "0xc060",
+      "0xc0b0"
+     ],
+     [
+      "0xc064",
+      "0xc0b4"
+     ],
+     [
+      "0xc480",
+      "0xc4d0"
+     ],
+     [
+      "0xc484",
+      "0xc4d4"
+     ],
+     [
+      "0xd090",
+      "0xd0e0"
+     ],
+     [
+      "0xd094",
+      "0xd0e4"
+     ],
+     [
+      "0xd698",
+      "0xd6e8"
+     ],
+     [
+      "0xd69c",
+      "0xd6ec"
+     ],
+     [
+      "0xf910",
+      "0xf960"
+     ],
+     [
+      "0xf914",
+      "0xf964"
+     ]
+    ],
+    "lost": [
+     "0x2048",
+     "0x204c",
+     "0x3bf0",
+     "0x3bf4",
+     "0x45c8",
+     "0x45cc",
+     "0x49e8",
+     "0x49ec",
+     "0x55f8",
+     "0x55fc",
+     "0x5c00",
+     "0x5c04"
+    ],
+    "born": [
+     "0x2090",
+     "0x2094",
+     "0x3c38",
+     "0x3c3c",
+     "0x4610",
+     "0x4614",
+     "0x4a30",
+     "0x4a34",
+     "0x5640",
+     "0x5644",
+     "0x5c48",
+     "0x5c4c"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "PAST_DC",
+    "old": "0x14f7f60",
+    "new": "0x14e7050",
+    "how": "FN_UNIQUE",
+    "delta": 24,
+    "npairs": 3,
+    "pairs": [
+     [
+      "0xd88",
+      "0xda0"
+     ],
+     [
+      "0xd90",
+      "0xda8"
+     ],
+     [
+      "0xf1c",
+      "0xf34"
+     ]
+    ],
+    "lost": [
+     "0xd88",
+     "0xd90",
+     "0xf1c"
+    ],
+    "born": [
+     "0xda0",
+     "0xda8",
+     "0xf34"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "ORACLE",
+    "old": "0x1feba80",
+    "new": "0x15af8d0",
+    "how": "FN_HEAD_UNIQUE",
+    "delta": 192,
+    "npairs": 4,
+    "pairs": [
+     [
+      "0x878",
+      "0x938"
+     ],
+     [
+      "0x880",
+      "0x940"
+     ],
+     [
+      "0x8e0",
+      "0x9a0"
+     ],
+     [
+      "0x910",
+      "0x9d0"
+     ]
+    ],
+    "lost": [
+     "0x1a0",
+     "0x878",
+     "0x880",
+     "0x8e0",
+     "0x910"
+    ],
+    "born": [
+     "0x938",
+     "0x940",
+     "0x9a0",
+     "0x9d0"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "LAUNCHER",
+    "old": "0x1ff3220",
+    "note": "매니페스트에서 이름이 사라짐"
+   },
+   {
+    "fn": "INLINE@lab/src/lab.rs:259",
+    "old": "0x1b68d60",
+    "new": "0x1bcdf30",
+    "how": "BYTES_UNIQUE(32B)",
+    "delta": 192,
+    "npairs": 9,
+    "pairs": [
+     [
+      "0x888",
+      "0x948"
+     ],
+     [
+      "0x898",
+      "0x958"
+     ],
+     [
+      "0x8b8",
+      "0x978"
+     ],
+     [
+      "0x8c8",
+      "0x988"
+     ],
+     [
+      "0x8d0",
+      "0x990"
+     ],
+     [
+      "0x8e0",
+      "0x9a0"
+     ],
+     [
+      "0x910",
+      "0x9d0"
+     ],
+     [
+      "0x918",
+      "0x9d8"
+     ],
+     [
+      "0x920",
+      "0x9e0"
+     ]
+    ],
+    "lost": [
+     "0x888",
+     "0x898",
+     "0x8b8",
+     "0x8c8",
+     "0x8d0",
+     "0x8e0",
+     "0x910",
+     "0x918",
+     "0x920"
+    ],
+    "born": [
+     "0x948",
+     "0x958",
+     "0x968",
+     "0x978",
+     "0x988",
+     "0x990",
+     "0x9a0",
+     "0x9d0",
+     "0x9d8",
+     "0x9e0"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "PATCH_ONE",
+    "old": "0x1eb9e20",
+    "new": "0x19920b0",
+    "how": "BYTES_UNIQUE(32B)",
+    "delta": 24,
+    "npairs": 2,
+    "pairs": [
+     [
+      "0xdb0",
+      "0xdc8"
+     ],
+     [
+      "0xf38",
+      "0xf50"
+     ]
+    ],
+    "lost": [
+     "0xdb0",
+     "0xf38"
+    ],
+    "born": [
+     "0xdc8",
+     "0xf50"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "CONV_DC",
+    "old": "0x1ebb000",
+    "new": "0x199f020",
+    "how": "FN_HEAD_UNIQUE",
+    "delta": -8,
+    "npairs": 5,
+    "pairs": [
+     [
+      "0xcf0",
+      "0xce8"
+     ],
+     [
+      "0xd40",
+      "0xd38"
+     ],
+     [
+      "0xdd8",
+      "0xdd0"
+     ],
+     [
+      "0xde8",
+      "0xde0"
+     ],
+     [
+      "0xdf8",
+      "0xdf0"
+     ]
+    ],
+    "lost": [
+     "0xcf0",
+     "0xd30",
+     "0xd40",
+     "0xd50",
+     "0xd78",
+     "0xdd8",
+     "0xde8",
+     "0xdf8",
+     "0xf30",
+     "0xf34"
+    ],
+    "born": [
+     "0xce8",
+     "0xcf8",
+     "0xd08",
+     "0xd38",
+     "0xdc0",
+     "0xdd0",
+     "0xde0",
+     "0xdf0",
+     "0xe10",
+     "0xe18",
+     "0xf48",
+     "0xf4c"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "tfm2_ingame_lab": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "DROP_SIM",
+    "old": "0xcf7e80",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "DRAW_UPDATE",
+    "old": "0x98bcb0",
+    "new": "0xd2f130",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": 24,
+    "npairs": 18,
+    "pairs": [
+     [
+      "0xf0",
+      "0x108"
+     ],
+     [
+      "0xf4",
+      "0x10c"
+     ],
+     [
+      "0x120",
+      "0x138"
+     ],
+     [
+      "0x124",
+      "0x13c"
+     ],
+     [
+      "0x12c",
+      "0x144"
+     ],
+     [
+      "0x140",
+      "0x158"
+     ],
+     [
+      "0x143",
+      "0x15b"
+     ],
+     [
+      "0x180",
+      "0x198"
+     ],
+     [
+      "0x1b8",
+      "0x1d0"
+     ],
+     [
+      "0x280",
+      "0x298"
+     ],
+     [
+      "0x288",
+      "0x2a0"
+     ],
+     [
+      "0x2c8",
+      "0x2e0"
+     ],
+     [
+      "0x2d0",
+      "0x2e8"
+     ],
+     [
+      "0x308",
+      "0x320"
+     ],
+     [
+      "0x330",
+      "0x348"
+     ],
+     [
+      "0x334",
+      "0x34c"
+     ]
+    ],
+    "lost": [
+     "0x28",
+     "0xf0",
+     "0xf4",
+     "0x120",
+     "0x124",
+     "0x128",
+     "0x12c",
+     "0x140",
+     "0x143",
+     "0x178",
+     "0x180",
+     "0x1b8"
+    ],
+    "born": [
+     "0xd8",
+     "0xe0",
+     "0xe8",
+     "0xf8",
+     "0x108",
+     "0x10c",
+     "0x138",
+     "0x13c",
+     "0x144",
+     "0x158",
+     "0x15b",
+     "0x198"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "DROP_DRAW_STATE",
+    "old": "0xcef5f0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "TITLE_UPDATE",
+    "old": "0xd07800",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "SIM_STEP",
+    "old": "0x1feba80",
+    "new": "0x15af8d0",
+    "how": "FN_HEAD_UNIQUE",
+    "delta": 192,
+    "npairs": 4,
+    "pairs": [
+     [
+      "0x878",
+      "0x938"
+     ],
+     [
+      "0x880",
+      "0x940"
+     ],
+     [
+      "0x8e0",
+      "0x9a0"
+     ],
+     [
+      "0x910",
+      "0x9d0"
+     ]
+    ],
+    "lost": [
+     "0x1a0",
+     "0x878",
+     "0x880",
+     "0x8e0",
+     "0x910"
+    ],
+    "born": [
+     "0x938",
+     "0x940",
+     "0x9a0",
+     "0x9d0"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "EXPERIENCE",
+    "old": "0x1b68d60",
+    "new": "0x1bcdf30",
+    "how": "BYTES_UNIQUE(32B)",
+    "delta": 192,
+    "npairs": 9,
+    "pairs": [
+     [
+      "0x888",
+      "0x948"
+     ],
+     [
+      "0x898",
+      "0x958"
+     ],
+     [
+      "0x8b8",
+      "0x978"
+     ],
+     [
+      "0x8c8",
+      "0x988"
+     ],
+     [
+      "0x8d0",
+      "0x990"
+     ],
+     [
+      "0x8e0",
+      "0x9a0"
+     ],
+     [
+      "0x910",
+      "0x9d0"
+     ],
+     [
+      "0x918",
+      "0x9d8"
+     ],
+     [
+      "0x920",
+      "0x9e0"
+     ]
+    ],
+    "lost": [
+     "0x888",
+     "0x898",
+     "0x8b8",
+     "0x8c8",
+     "0x8d0",
+     "0x8e0",
+     "0x910",
+     "0x918",
+     "0x920"
+    ],
+    "born": [
+     "0x948",
+     "0x958",
+     "0x968",
+     "0x978",
+     "0x988",
+     "0x990",
+     "0x9a0",
+     "0x9d0",
+     "0x9d8",
+     "0x9e0"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "BASE_ROSTER",
+    "old": "0x1ea9770",
+    "new": "0x1981710",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": 24,
+    "npairs": 2,
+    "pairs": [
+     [
+      "0xda0",
+      "0xdb8"
+     ],
+     [
+      "0xf38",
+      "0xf50"
+     ]
+    ],
+    "lost": [
+     "0xda0",
+     "0xf38"
+    ],
+    "born": [
+     "0xdb8",
+     "0xf50"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "MODDED_ROSTER",
+    "old": "0x1eb91f0",
+    "new": "0x1991460",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": 24,
+    "npairs": 1,
+    "pairs": [
+     [
+      "0xda0",
+      "0xdb8"
+     ]
+    ],
+    "lost": [
+     "0xda0"
+    ],
+    "born": [
+     "0xdb8"
+    ],
+    "cand": "STRONG",
+    "note": null
+   },
+   {
+    "fn": "REPLAY_PLAY_HANDLER_RVA",
+    "old": "0x23fd640",
+    "new": "0x32eaca0",
+    "how": "FN_HEAD_UNIQUE",
+    "delta": 232,
+    "npairs": 5,
+    "pairs": [
+     [
+      "0x2a48",
+      "0x2b30"
+     ],
+     [
+      "0xf7f8",
+      "0xf8e0"
+     ],
+     [
+      "0xf800",
+      "0xf8e8"
+     ],
+     [
+      "0xf810",
+      "0xf8f8"
+     ],
+     [
+      "0xf818",
+      "0xf900"
+     ]
+    ],
+    "lost": [
+     "0x1768",
+     "0x1770",
+     "0x2a48",
+     "0x2a50",
+     "0xf7f8",
+     "0xf800",
+     "0xf810",
+     "0xf818"
+    ],
+    "born": [
+     "0x17d0",
+     "0x17d8",
+     "0x2b28",
+     "0x2b30",
+     "0xf8e0",
+     "0xf8e8",
+     "0xf8f8",
+     "0xf900"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "tfm2_inhibitor": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "RVA_AI_BUILDER",
+    "old": "0x1b3d450",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "RVA_TOWER_UPDATE",
+    "old": "0x20130d0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "RVA_MOBATICK",
+    "old": "0x1ba2ab0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "RVA_MINIMAP",
+    "old": "0x2f33650",
+    "new": "0x3541b30",
+    "how": "MID_OWNER_CG_NONE",
+    "delta": 24,
+    "npairs": 7,
+    "pairs": [
+     [
+      "0xf4",
+      "0x10c"
+     ],
+     [
+      "0xfc",
+      "0x114"
+     ],
+     [
+      "0x124",
+      "0x13c"
+     ],
+     [
+      "0x12c",
+      "0x144"
+     ],
+     [
+      "0x134",
+      "0x14c"
+     ],
+     [
+      "0x141",
+      "0x159"
+     ],
+     [
+      "0x142",
+      "0x15a"
+     ]
+    ],
+    "lost": [
+     "0xf0",
+     "0xf4",
+     "0xf8",
+     "0xfc",
+     "0x100",
+     "0x124",
+     "0x12c",
+     "0x134",
+     "0x141",
+     "0x142",
+     "0x178",
+     "0x180"
+    ],
+    "born": [
+     "0x38",
+     "0x58",
+     "0x88",
+     "0xa0",
+     "0xb8",
+     "0xc8",
+     "0x10c",
+     "0x114",
+     "0x130",
+     "0x13c",
+     "0x144",
+     "0x14c"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "tfm2_custom_playoffs": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "UI_STATE_GET",
+    "old": "0x3a60cd0",
+    "new": "0x3c0de80",
+    "how": "BYTES_UNIQUE(32B)",
+    "delta": 24,
+    "npairs": 1,
+    "pairs": [
+     [
+      "0x321",
+      "0x339"
+     ]
+    ],
+    "lost": [
+     "0x321"
+    ],
+    "born": [
+     "0x339"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "tfm2_summoner_spells": {
+  "status": "shift",
+  "baseline_ver": "0.8.0b",
+  "rows": [
+   {
+    "fn": "AI_FLEE_DECIDE(그냥 도망=3)",
+    "old": "0xfdff00",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "AI_KILL_TARGET(잡을 만한 적 · sret)",
+    "old": "0x118ccb0",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "AI_ESCAPE_DMG(탈출 중 맞을 피해)",
+    "old": "0x117a580",
+    "note": "재핀 실패 — 지문 대조 불가"
+   },
+   {
+    "fn": "AI_CANT_CATCH(도망치는 적 못 따라잡음)",
+    "old": "0x1222580",
+    "new": "0x1052070",
+    "how": "BYTES_UNIQUE(32B)",
+    "delta": -800,
+    "npairs": 2,
+    "pairs": [
+     [
+      "0x380",
+      "0x60"
+     ],
+     [
+      "0x388",
+      "0x68"
+     ]
+    ],
+    "lost": [
+     "0x380",
+     "0x388"
+    ],
+    "born": [
+     "0x60",
+     "0x68"
+    ],
+    "cand": "STRONG",
+    "note": null
+   }
+  ]
+ },
+ "tfm2_salary_rework": {
+  "status": "nobaseline",
+  "rows": []
+ }
+}

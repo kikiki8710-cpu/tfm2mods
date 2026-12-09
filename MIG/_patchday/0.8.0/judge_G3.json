@@ -1,0 +1,58 @@
+{
+ "ui_kit": {
+  "0x2191d0": ["0x21e8a0", "HIGH · 엔진값 · skel 유일 · nd0(315B) · 콜러 13→14 · 진입 12B 동일 · DD_SELECTED_OFF 0x1810 store 그대로"],
+  "0x35ecc0": ["0x366b90", "HIGH · 엔진값(클론 2: 형제 0x1b2110) · slotvote 245:0 · SANITIZE 콜슬롯 +0x338 = 0x366b90 · DROP_PLAN 콜 2곳(+0x267/+0x2b6) · nd0"],
+  "0x3727c0": ["0x37aea0", "HIGH · 엔진값(클론 2: 형제 0xadce20 콜러 1) · slotvote 21:0 · nd0 724B · BH 콜 6=6"],
+  "0x8864f0": ["0xea8f60", "HIGH · 엔진값(클론 6) · slotvote 14:0 · SANITIZE 콜슬롯 +0x20b = 0xea8f60 · nd0"],
+  "0x24bf4c0": ["0x2585040", "HIGH · 엔진값 · skel 유일 · nd0 3448B · BH 콜 9=9"],
+  "0x2b83d40": ["0x3022ee0", "HIGH · 엔진 FAIL(leaf · 함수시작 아님) → 패턴 `48 8b 11 48 83 fa ff 74 ?? 48 83 ea 62` 신 3곳 중 0x3022ee0 = E8 282회 전부 신 BH 0x311c4d0(구 278/278 = 구 BH) · BH BUILD→SEND→DROP 시퀀스 0x31261c0 `call 0x3022ee0` 직접 확인 · 본문 첫 40B 동일(rel jmp 만 다름)"],
+  "0x3057200": ["0x26e5f40", "HIGH · 엔진값(클론 3: 0x26e60b0·0x26e6220) · slotvote 50:0 · BH 282·서버루프 6(구 278·6) · 본문 `sub rsp,0xf28`·`mov r8d,0x770` = OutMsg 0x770(형제 0x26e60b0 은 0xf18/0x768 = 0.8.0b 오답 형제와 같은 꼴)"],
+  "0x2cae940": ["0x3178140", "HIGH · 엔진값 · skel 유일 · nd3(Database disp 0x19350/58/68 → 0x193a8/b0/c0 = +0x58) · 콜러 3=3 · BH 0x3126141 BUILD → memcpy 0x748 → tag 0x63 → SEND → DROP 시퀀스 구와 같음"],
+  "0x2ccbd90": ["0x3199370", "HIGH · 엔진값 · skel 유일 · nd2(TLS 2명령) · 콜슬롯 10=10 · `lea r12,[rsi+0x198]` 그대로"],
+  "0x2926c60": ["0x253da70", "HIGH · 엔진 FAIL → .rdata vtable 대조: 구 vtable 0x48983e8 ↔ 신 0x4a61b38 슬롯 -6..+7 구조 동일(+2 = 컨테이너A 0x2924070→0x253ae80 8717B 동일) · 진입 12B push8 동일 · 141933→127494B(밴픽 느려짐 수정 · 씬 레이아웃 +0x18/+0x48 이동 — 소스 상수 별도 수정)"],
+  "0x2be33b0": ["0x30beea0", "HIGH · 엔진값(클론 2: 0x30bf050 = alloc 0xa8 tag 0x32) · 0x30beea0 = alloc 0x288 · `mov qword [rsi],0x11` · BH 콜 8=8(형제 6=6)"]
+ },
+ "banpick_view_plus": {
+  "0x159820": ["0x269f80", "HIGH · 엔진값(클론 30) · slotvote 63:1 · ILLUST_GET 콜슬롯 1 = 0x269f80 · nd0"],
+  "0x1d09f0": ["0x1d61a0", "HIGH · 엔진값 · skel 유일 · nd0"],
+  "0x1d0c70": ["0x1d6420", "HIGH · 엔진값 · skel 유일 · nd0"],
+  "0x1d1680": ["0x1d6e30", "HIGH · 엔진값 · skel 유일 · nd0"],
+  "0x1d1ff0": ["0x1d77a0", "HIGH · 엔진값 · skel 유일 · nd0"],
+  "0x1d2190": ["0x1d7940", "HIGH · 엔진값 · skel 유일 · nd2(TLS)"],
+  "0x1d24b0": ["0x1d7c60", "HIGH · 엔진값 · skel 유일 · nd0"],
+  "0x1d3ab0": ["0x1d9260", "HIGH · 엔진값 · skel 유일 · nd20(TLS)"],
+  "0x2ecd4e0": ["0x26949e0", "HIGH · 엔진값 · skel 유일 · nd0 2107B · CARD_DRAW 콜슬롯 +0x4a4/+0x8f3 = 0x26949e0(0.8.0b 오답 사례 재발 아님)"],
+  "0x264830": ["0x26a3c0", "HIGH · 엔진값(클론 30) · slotvote 67:0 · CARD_DRAW 콜슬롯 +0x5b1 = 0x26a3c0 · nd0"],
+  "0x284b0f0": ["0x2429c90", "HIGH · 엔진값 · skel 유일 · nd17 = 씬 disp 이동만(blue id 0x410→0x458 · 0x388..0x3bc→0x3d0..0x404 등 +0x48 · 0x148..0x190→+0x18) · 진입 12B 동일"],
+  "0x28604b0": ["0x243f080", "HIGH · 엔진값 · skel 유일 · nd0 2997B · 진입 12B 동일"],
+  "0x286aea8": ["0x2449aa8", "HIGH · 컨테이너B 0x286ae20→0x2449a20 +0x88 `movss xmm8,[rip+..]` → -70.0"],
+  "0x286aeb6": ["0x2449ab6", "HIGH · 컨테이너B +0x96 `movss xmm11,[rip+..]` → +70.0"],
+  "0x28bbfc0": ["0x24bd560", "HIGH · 엔진값 · skel 유일 · nd0 · CARD_DRAW 콜슬롯 +0x13f"],
+  "0x28c1c40": ["0x24c3210", "HIGH · 엔진값 · skel 유일 · nd0 · CARD_DRAW 콜슬롯 +0x7a4"],
+  "0x29248da": ["0x253b6ea", "HIGH · 컨테이너A 0x2924070→0x253ae80(8717B 동일) +0x86a `mov dword [rsp+0x20],0x43f00000` imm = 480.0"],
+  "0x29248f0": ["0x253b700", "HIGH · 컨테이너A +0x880 `movss xmm3,[rip+..]` → 360.0"],
+  "0x2925982": ["0x253c792", "HIGH · 컨테이너A +0x1912 → -180.0"],
+  "0x2926060": ["0x253ce70", "HIGH · 컨테이너A +0x1ff0 → -180.0"],
+  "0x3285b70": ["0x381cb00", "HIGH · 엔진값 · skel 유일 · nd0 · 진입 13B 동일"],
+  "0x3babbf0": ["0x3d3eb80", "HIGH · 엔진값 · skel 유일 60B · nd0"],
+  "0x48ab230": ["0x4a0fc80", "HIGH · .rdata rect {-180,-240,360,480} 동일 · 컨테이너A rip 참조 150=150 같은 상대 위치 · rect 참조 12곳 전부 신 주소"],
+  "0x48ab260": ["0x4a0fcb0", "HIGH · {0,0,360,480} 동일 · 위와 같음"],
+  "0x48ab270": ["0x4a0fcc0", "HIGH · {0.6866,0.7270} 동일"],
+  "0x48ab290": ["0x4a0fce0", "HIGH · {360,340} 동일"],
+  "0x48ab2a0": ["0x4a0fcf0", "HIGH · {-180,170} 동일"],
+  "0x48ab2b0": ["0x4a0fd00", "HIGH · {0,170} 동일"]
+ },
+ "tfm2_level_cap": {
+  "0x98396b": ["0xd26f2b", "HIGH · 엔진 FAIL · 정렬값 채택 · 방법②(`cmp r,[reg+0xd10]` .text 전수) 신 유일 1건(나머지는 [rbp+0xd10] 스택) · owner 0x97a8b0→0xd1db30(49233→50033B · 콜러 1: 0x98bcb0→0xd2f130) · 7B `48 3b 88 10 0d 00 00` 동일 · 뒤 `mov rax,[rax+0xd08]` +0xfc4(구 +0xfcd) · 사이트 안 분기 0"],
+  "0x1b690fa": ["0x1bce2ca", "HIGH · 엔진값(정렬 AGREE EXACT) · 방법① 신 유일 1건 · owner 0x1b68d60→0x1bcdf30(1951B 동일 · ingame_lab EXPERIENCE 짝) · 7B `49 8b 96 10 0d 00 00`(r14 베이스 — 0.8.0b 와 같음, 스텁 무수정) · 사이트 안 분기 0"]
+ },
+ "tfm2_champion_exclude": {
+  "0x21f0e40": ["0x226e0d0", "HIGH · 엔진값(클론 2: 0x226c5c0) · 구 callee 0x2cf7580 의 skel 짝 0x360a5b0 을 0x226e0d0 만 호출(형제는 0x22ead20) · nd0 331B · 진입 17B HOOK_ORIG 동일 · 콜러 0x25e8a60(4758B)↔0x2afdef0(4866B)"]
+ },
+ "tfm2_champ_pos_lock": {
+  "0x1a5aff0": ["0x16bae80", "HIGH · 엔진값(head 유일) · 진입 판정 시퀀스(cmp rdx,-1 / 0x270f / [rcx+0x10] / mov eax,0x1f) 동일 · 차이 = 프레임 `sub rsp,0xb0`→`0xd0` + 스택 사본 1곳 · 진입 경계 13B 그대로(push5 + sub 7B) → PROL_POS_MASK 의 0xb0→0xd0 만 수정 · 콜러 1(0x211a6f0→0x1fa3a40)"],
+  "0x2833b50": ["0x24125d0", "HIGH · 엔진값 · skel 유일 · 446B 동일 크기 · nd = 씬 disp 이동만(0x481→0x4c9 · SENT 0x47e→0x4c6 · phase 0x3c0→0x408 · rule 0xce→0xe6 · T1 0x410→0x458) · PROL byte6 0x81→0xc9"],
+  "0x23be330": ["0x32b9b00", "HIGH · 엔진값(head 유일) · BanpickSelect tag 0x23 + 0x748 alloc 쓰는 유일한 비-945B 함수(신 9개 중) · rdx=UI ctx [rdx+0x28/0x30]=클릭 경로 그대로 · ★신 블록: 「선택 확인」 설정 켜면 즉시 송신 대신 씬+0x3a0 에 대기 챔프 저장(0x24141b0) → 확정 버튼 0x32b56c0 이 송신"],
+  "0x23bebf0": ["0x32ba470", "HIGH · 엔진값 · skel 유일 · 1197B 동일 · nd = 씬 disp 이동(+0x18/+0x48) · 진입 12B 동일"]
+ }
+}

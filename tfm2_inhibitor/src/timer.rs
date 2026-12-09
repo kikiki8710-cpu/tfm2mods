@@ -13,22 +13,22 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-pub const RVA_MINIMAP: usize = 0x2f33650;
+pub const RVA_MINIMAP: usize = 0x3541b30;
 /// 진입 16B(검증용) — 앞 12B(push×8)만 트램폴린으로 옮긴다(복귀 0x23a18cc = sub rsp,0xC58 명령 경계)
-pub const PRO_MINIMAP: [u8; 16] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x58];
+pub const PRO_MINIMAP: [u8; 16] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xec, 0x48]; // 0.8.0 sub rsp,0xC48 (0.8.0b 0xC58)
 
-// GameView(0.8.0b · 괄호 = 0.7.4) — 근거 = 신 0x2f33650 asm 대조(RE\2026-12-02_0.8.0b-재핀판정.md)
-const GV_NO_MINIMAP: usize = 0x141; // u8 != 0 → 미니맵 안 그림 (0x131)
-const GV_POS_SET: usize = 0x134;    // u32 == 1 → 씬 지정 위치 (0x124)
-const GV_POS: usize = 0x138;        // f32 x, y (0x128)
-const GV_PLAYED: usize = 0x2D0;    // u64 재생 틱 (0x290)
-const GV_VE_CTRL: usize = 0x178;    // hashbrown ctrl ptr (0x138)
-const GV_VE_MASK: usize = 0x180;    // bucket_mask (0x140)
+// GameView(0.8.0 · 괄호 = 0.8.0b · 일괄 +0x18) — 근거 = 신 0x3541b30 asm 대조(RE\2026-12-09_0.8.0-재핀판정.md)
+const GV_NO_MINIMAP: usize = 0x159; // u8 != 0 → 미니맵 안 그림 (0x141)
+const GV_POS_SET: usize = 0x14C;    // u32 == 1 → 씬 지정 위치 (0x134)
+const GV_POS: usize = 0x150;        // f32 x, y (0x138)
+const GV_PLAYED: usize = 0x2E8;    // u64 재생 틱 (0x2D0)
+const GV_VE_CTRL: usize = 0x190;    // hashbrown ctrl ptr (0x178)
+const GV_VE_MASK: usize = 0x198;    // bucket_mask (0x180)
 const VE_BUCKET: usize = 0x298;     // 버킷 = id u64 + VE (0x1D0 · VE 는 여전히 버킷+8)
-// 뷰 옵션(a4) — 0.8.0b 그대로
+// 뷰 옵션(a4) — 0.8.0b·0.8.0 그대로
 const OPT_FULL: usize = 0x4D;
 const OPT_ALT: usize = 0x4E;
-// VE (0.8.0b · 괄호 = 0.7.4)
+// VE (0.8.0b·0.8.0 같음 — 버킷 0x298·필드 대조 · 괄호 = 0.7.4)
 const VE_NAME_PTR: usize = 0xE0;   // (0x40)
 const VE_NAME_LEN: usize = 0xE8;   // (0x48)
 const VE_ACT_PTR: usize = 0x110;   // (0x70)
@@ -36,7 +36,7 @@ const VE_ACT_LEN: usize = 0x118;   // (0x78)
 const VE_DEAD: usize = 0x282;      // (0x1BA · dead-retain 신 0x2f33260 `cmp byte [rdx+0x282],1`)
 const VE_X: usize = 0x23C;         // (0x17C)
 const VE_Y: usize = 0x240;         // (0x180)
-// Assets(a5): +0x4F0 bit0 → 바닐라 미니맵 타이머 글자 26, 아니면 18 (0.8.0b 그대로)
+// Assets(a5): +0x4F0 bit0 → 바닐라 미니맵 타이머 글자 26, 아니면 18 (0.8.0b·0.8.0 그대로)
 const AS_BIG_FONT: usize = 0x4F0;
 
 type FnMinimap = extern "win64" fn(usize, usize, usize, usize, usize, usize, usize, usize) -> usize;

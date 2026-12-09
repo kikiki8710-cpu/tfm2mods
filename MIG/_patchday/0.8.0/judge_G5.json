@@ -1,0 +1,27 @@
+{
+ "tfm2_custom_playoffs": {
+  "0x1c4310": ["0x1c9ac0", "HIGH · 엔진값 채택 · 명령 53개 동일 · 진입 16B 동일"],
+  "0x2191d0": ["0x21e8a0", "HIGH · 엔진값 채택 · 명령 84개 동일 · 진입 16B 동일"],
+  "0xa5bd80": ["0xa81870", "HIGH · 엔진값 채택 · 명령열 동일 · 진입 16B 동일"],
+  "0x1454551": ["0x1441cb1", "HIGH · 엔진 AGREE · 바이트 e8 9a 27 75 00 → 0x1b94450(CUP_DRAW) · 주변 명령 동일 · stock_cup_call 갱신"],
+  "0x151ce90": ["0x150c7e0", "HIGH · 엔진값 채택 · 진입 24B 대조(insert_mode 0x3b 그대로) · lea [rsi+0x19488]/inc [rsi+0x194b8] = DB +0x58"],
+  "0x1b24070": ["0x1b94450", "HIGH · 엔진값 채택 · 호출자 1곳(CUP_DRAW_CALL) · ★로직 변경: 16팀 검사 `cmp [rax+0x18],0xf; jbe` → `cmp 0x10; jne`(2곳) — 모드 보호 컵은 추첨을 통째로 건너뛰어 영향 없음(추정)"],
+  "0x3a60cd0": ["0x3c0de80", "HIGH · 엔진값 채택 · root [rcx+0x70]·runner +0x230 그대로(엔진 Δ+0x18 은 모드가 안 쓰는 runner 필드 0x321→0x339)"],
+  "0x3a936c0": ["0x3c3a3e0", "HIGH · 엔진값 채택 · 서버 vtable 슬롯 0x4b54148 의 유일 qword 참조"],
+  "0x3a94280": ["0x3c3afa0", "HIGH · 엔진값 채택 · 서버 vtable 슬롯 0x4b54150 (= get+8)"],
+  "0x49a4d60": ["0x4b4f380", "HIGH · 엔진 FAIL → 수동: UI_STATE_GET 0x3c0de80 의 유일 qword 참조 0x4b4f3f0 − 0x70 · 첫 qword 0xb8(UiVtableV1 size) · 슬롯 목록 전부 대응"],
+  "0x2c22aac": ["0x30eee6c", "HIGH · 엔진 FAIL_OWNER → 수동: last() 스캔 12건 중 연도별 기록 리그 빌더 0x30eece0+0x18c · 9B LEAGUE 패턴 일치 · DB 노드 head 0x19518 + LC next 0xe0/id 0xc8 로 리그 판별(컵은 0xc0/0xa8)"],
+  "0x2c2411c": ["0x30f04bc", "HIGH · 엔진 AGREE · 국제 빌더 0x30f0330 안 · 9B LEAGUE 패턴 일치"],
+  "0x1af8b51": ["0x1b9d733", "MID-HIGH · 엔진 FAIL_OWNER → 수동: 0.8.0b 시즌 선택 클로저 0x1af89c0 이 TournamentCompetition::create 0x1b9cde0(seed 표 0x16eb0/0x16eb8 사용)에 인라인 · `mov r10,[r10+0x20]; mov r14,[r10+rdi*8-8]`(4d8b5220 4d8b74faf8) · 레지스터 바뀜 → season_bytes/season_body 레이아웃 필드화 · rdi=len(0x1b9d75d xor edi,edi 로 죽음)·r10=ptr(0x1b9d743 덮임) · 분기 유입 없음"],
+  "0x1adf710": ["0x1b5e630", "HIGH · 엔진값 채택 · 크기 0xad9→0xa20(seeded 플래그 LC+0xd3 분기 추가) · 호출 지점 6인자 ABI 동일 · 프롤로그 12B 동일"],
+  "0x1ff7ede": ["0x15cf9f0", "HIGH · 엔진 0x15cf9ee 는 명령 경계 아님(정렬값 채택) · get_real_id 0x15cf380 안 · 인자 준비 동일 · E8 → RANK_CORE"],
+  "0x31e31b0": ["0x2653d20", "MID · 엔진 FAIL → 구조 변경: game_view league_final_rank 0x267a320 이 6인자 순위 함수 대신 find 클로저 0x2653d20(rcx=env{LC,&정규,&플레이오프 Vec,&팀} · rdx=rank → al=찾음 · rdx=rank)를 부름 · 순위 계산 인라인 · 썽크를 view_thunk(decide_view) 로 교체 · 런타임 미실측"],
+  "0x270093a": ["0x267a6bb", "MID · 구조 변경(RANK_VIEW 참고) · 0x2653d20 의 E8 호출 2곳 중 루프 안(rank 1..n-1) · 엔진 0x267a6ea 는 다른 호출"],
+  "0x2700976": ["0x267a6dc", "MID · 구조 변경 · 0x2653d20 의 E8 호출 2곳 중 마지막 rank(n) · E8 스캔 전체에서 2곳뿐"],
+  "0x2459aea": ["0x2c4621a", "HIGH · 엔진 AGREE · 12B 동일 · 패널 함수 0x2c45d70 skel 1.0"],
+  "0x245a727": ["0x2c46e57", "HIGH · 엔진 AGREE · 12B 동일"],
+  "0x354d43f": ["0x2c26828", "MID-HIGH · 엔진 NO_ALIGN → 구조 변경: `mov r15,[rsi-0xb0]` 없어짐 · 새 꼴 = 0x2c2681a call 0x28916b0(LC 조회) → 0x2c26828 `mov rsi,rax; mov rbx,[rax+0x28]`(7B · rip 상대 없음) → rbx 를 6과 비교(league_playoff / seeded_playoffs / league_tournament 분기) · 앞 3B f4 ff ff 지문 · 분기 유입 없음 · rank_len_bytes/rank_body 필드화"],
+  "0x354a430": ["0x2c23db0", "HIGH · 엔진값 채택 · 크기 0x7746→0x943b(seeded_playoffs 섹션 추가) · RANK_CREATE_CALL 의 E8 대상"],
+  "0xe25fc3": ["0xba3bf3", "HIGH · 엔진 AGREE · 디스패처 0xba29a0 안 · 7번째 인자 [rsp+0x30] → 진입 [rsp+0x38] 동일 · tag1 → LC id [r15+8] 동일"]
+ }
+}

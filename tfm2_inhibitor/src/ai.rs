@@ -1,8 +1,8 @@
 //! AI 월드뷰 보정 — 롤 넥서스 규칙 (RE 2026-11-26_AI쌍둥이소비처·포탑렌더 §3 (b')).
 //! 빌더 0x19b5420(simulation.rs L1556) post-detour 한 곳:
-//!   ① 쌍둥이 Vec(od+0x140+0x20·side ptr / +0x158 len)에서 억제기를 빼고 len = 진짜 쌍둥이 수
+//!   ① 쌍둥이 Vec(od+0x1D0+0x20·side ptr / +0x1E8 len · 0.8.0b 0x140/0x158)에서 억제기를 빼고 len = 진짜 쌍둥이 수
 //!      → attack_nexus·fc50e0·본진 위협·방어 관문이 고친 곳 없이 「진짜 쌍둥이 둘 파괴 = 넥서스」가 된다.
-//!   ② 그 라인 2차 슬롯(Top2 +0x1C0 / Mid2 +0x1E0 / Bot2 +0x200, +8·team)이 비었으면 억제기를 넣는다
+//!   ② 그 라인 2차 슬롯(Top2 +0x288 / Mid2 +0x2A8 / Bot2 +0x2C8, +8·team · 0.8.0b 0x1C0/0x1E0/0x200)이 비었으면 억제기를 넣는다
 //!      → AI 에겐 1차 → 2차 → 억제기 → 쌍둥이 → 넥서스 순서로 보이고, 열린(can_target==1 · 0.8.0b +0x784) 억제기를 공격 대상으로 고른다.
 //! od 는 호출마다 새로 만드는 스택 지역(단일 스레드) — 제자리 수정이라 일시 상태·복원이 없다.
 #![allow(dead_code)]
@@ -11,11 +11,11 @@ use crate::mem::*;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
-pub const RVA_AI_BUILDER: usize = 0x1b3d450;
-const PRO_BUILDER_TAIL: [u8; 4] = [0x48, 0x81, 0xec, 0xe8]; // sub rsp,0xce8 (0.7.4 = 48 81 ec c8) · od 배치는 0.8.0b 그대로
-const OD_TWIN_PTR: usize = 0x140;
-const OD_TWIN_LEN: usize = 0x158;
-const OD_SLOT2: [usize; 3] = [0x1C0, 0x1E0, 0x200];
+pub const RVA_AI_BUILDER: usize = 0x1bb15a0;
+const PRO_BUILDER_TAIL: [u8; 4] = [0x48, 0x81, 0xec, 0xe8]; // sub rsp,0xbe8 (0.8.0b 0xce8 · 0.7.4 = 48 81 ec c8) · ★od 배치 0.8.0 에서 바뀜(아래 3상수)
+const OD_TWIN_PTR: usize = 0x1D0; // 0.8.0b 0x140 — 신 0x1bb15a0 TowerType 3·4 Vec(rbp+0x800) → od+0x1D0
+const OD_TWIN_LEN: usize = 0x1E8; // 0.8.0b 0x158
+const OD_SLOT2: [usize; 3] = [0x288, 0x2A8, 0x2C8]; // 0.8.0b 0x1C0/0x1E0/0x200 — TowerType 5·6·7 슬롯(rbp+0x370/0x360/0x350)
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 static N_CALL: AtomicU64 = AtomicU64::new(0);

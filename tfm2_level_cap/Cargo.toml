@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_level_cap"
-version = "2.2.0"
+version = "2.2.1"
 edition = "2021"
 
 # ★0.6.0 부터 stable ABI 껍데기(mod-api-stable) + raw RVA 훅. 클래식 SDK 경로(build_inj.ps1) 폐기.

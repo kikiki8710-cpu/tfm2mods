@@ -1,4 +1,4 @@
-// tfm2_salary_rework (Transfer & Salary Rework) — 선수 연봉·이적료·판매 호가·시장 배율을 납득 가능한 모양으로 고친다 (v0.5.2 · 게임 0.8.0b)
+// tfm2_salary_rework (Transfer & Salary Rework) — 선수 연봉·이적료·판매 호가·시장 배율을 납득 가능한 모양으로 고친다 (v0.5.3 · 게임 0.8.0)
 //   [1] 연봉 요구액  [2] 이적 기준가  [3] 판매 호가 배수 바닥 제거  [4] 시장 배율 안전 상한  ([3][4] = 구 tfm2_transfer_fix, market_fix.rs)
 // =====================================================================================
 // 근거(정적 RE · 0.8.0b · 2026-12-09):
@@ -50,31 +50,31 @@ use std::time::{SystemTime, UNIX_EPOCH};
 const MOD_ID: &str = "tfm2_salary_rework";
 const CFG_NAME: &str = "tfm2_salary_rework.cfg";
 const LOG_NAME: &str = "tfm2_salary_rework.txt";
-const GAME_VER: &str = "0.8.0b";
+const GAME_VER: &str = "0.8.0";
 
-// ── 게임 지점 (0.8.0b) ──
-const RVA_DEMAND: usize = 0x20d9830;   // 선수 연간 요구액 (roster_index.rs:251) · out+0x38
+// ── 게임 지점 (0.8.0 · 2026-12-09 재핀 — 진입 바이트 전부 0.8.0b 와 동일) ──
+const RVA_DEMAND: usize = 0x1dcda10;   // 선수 연간 요구액 (roster_index.rs:251) · out+0x38
 const ORIG_DEMAND: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
-const RVA_CURVE: usize = 0x1a5f460;    // 연봉 곡선 × P : (a1=&[0, market], a2=능력합) → f64 연간 원
+const RVA_CURVE: usize = 0x16bf1f0;    // 연봉 곡선 × P : (a1=&[0, market], a2=능력합) → f64 연간 원
 const ORIG_CURVE: [u8; 7] = [0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x50];
 const OUT_DEMAND: usize = 0x38;
 // 이적 기준가 B (squad_market.rs:228): (db, market, plan, athlete) → f64. 판매 호가·판매 하한·AI 팀 계획이 쓴다.
-const RVA_BASE_VALUE: usize = 0x20de220;
+const RVA_BASE_VALUE: usize = 0x1915b80;
 const ORIG_BASE_VALUE: [u8; 15] = [0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x30];
-const RVA_MARKET_VALUE: usize = 0x1a68da0; // 시장가 = 연봉곡선 × P × 능력대 배율 : (market, 능력합 f64) → f64
+const RVA_MARKET_VALUE: usize = 0x16ca8a0; // 시장가 = 연봉곡선 × P × 능력대 배율 : (market, 능력합 f64) → f64
 const ORIG_MARKET_VALUE: [u8; 7] = [0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x70];
-const RVA_CONTRACT_DAYS: usize = 0x1a7f9e0; // 계약 잔여 일수 : (db, athlete) → f64
+const RVA_CONTRACT_DAYS: usize = 0x1dd3f60; // 계약 잔여 일수 : (db, athlete) → f64
 const ORIG_CONTRACT_DAYS: [u8; 10] = [0x41, 0x57, 0x41, 0x56, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53];
 
-// ── 구조체 오프셋 (0.8.0b · 근거 = REPORT\tfm2_salary_rework\02_구현정보.md) ──
+// ── 구조체 오프셋 (0.8.0 · 0x5xx 이하 그대로 · 0x700 이상 +0x48 · Team +0x48 · DB 오늘 +0x88 · 근거 = REPORT\tfm2_salary_rework\02_구현정보.md) ──
 const ATH_STATS: usize = 0xa8;         // u64 × 8 능력치
 const ATH_CONTRACT_TAG: usize = 0x548; // i64, −1 = 무계약(FA)
 const ATH_CONTRACT_TEAM: usize = 0x590;// u64 계약 팀 id
 const ATH_WEEKLY: usize = 0x598;       // f64 계약 주급
-const ATH_ID: usize = 0x700;           // u64 선수 id (0x20de220 @20de242 가 행의 선수 id 와 비교)
-const ATH_AGE: usize = 0x760;          // u64 나이
-const TEAM_ID: usize = 0x5c8;          // u64 팀 id
-const DB_TODAY: usize = 105144;        // i32 오늘 (연도 = >>13)
+const ATH_ID: usize = 0x748;           // u64 선수 id (0.8.0b 0x700 · 신 0x1915b80 @1915ba2 가 행의 선수 id 와 비교)
+const ATH_AGE: usize = 0x7a8;          // u64 나이 (0.8.0b 0x760)
+const TEAM_ID: usize = 0x610;          // u64 팀 id (0.8.0b 0x5c8)
+const DB_TODAY: usize = 105280;        // i32 오늘 (연도 = >>13) · 0x19b40 (0.8.0b 105144 = 0x19ab8)
 const FLOOR: f64 = 20_000_000.0;
 
 static TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -553,7 +553,7 @@ type BaseValueFn = unsafe extern "win64" fn(usize, usize, usize, usize) -> f64;
 type MarketValueFn = unsafe extern "win64" fn(usize, f64) -> f64;
 type DaysFn = unsafe extern "win64" fn(usize, usize) -> f64;
 
-// 계약 잔여 일수 → 배율 (게임 표 RVA 0x479b930 과 같은 값 · 0x20de220 이 B 에 곱함)
+// 계약 잔여 일수 → 배율 (게임 표 RVA 0x4998d08(0.8.0 · 0.8.0b 0x479b930) 과 같은 값 · BASE_VALUE 가 B 에 곱함)
 const CONTRACT_MULT: [(f64, f64); 6] = [(0.0, 0.05), (90.0, 0.40), (180.0, 0.54), (365.0, 0.82), (730.0, 0.94), (1460.0, 1.00)];
 fn contract_mult(days: f64) -> f64 {
     let d = days.max(0.0);

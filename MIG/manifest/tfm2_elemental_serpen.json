@@ -25,8 +25,8 @@
   },
   {
    "name": "UIPARSER_RVA",
-   "value": "0x1f0020",
-   "ver": "0.8.0b",
+   "value": "0x1f57b0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:626"
@@ -37,8 +37,8 @@
   },
   {
    "name": "UILOADER_RVA",
-   "value": "0xc96080",
-   "ver": "0.8.0b",
+   "value": "0x3c8840",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:625"
@@ -49,34 +49,34 @@
   },
   {
    "name": "LAUNCHER_RET_A",
-   "value": "0xe4b930",
-   "ver": "0.8.0b",
+   "value": "0xbc9776",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:511"
    ],
    "sect": ".text",
-   "bytes": "90488b85f849040048ff4810",
+   "bytes": "90488b85504b040048ff4810",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "★0.6.0: 런처 콜사이트 전수(9/9 대응)로 ret=call+5 확정. ⚠0.5.8 매니페스트가 소스(09-04 재핀)와 어긋나 있었음(0x893cb9/0x898c0b/0x1c50704 = 소스 밖 stale)"
   },
   {
    "name": "LAUNCHER_RET_B",
-   "value": "0xe50506",
-   "ver": "0.8.0b",
+   "value": "0xbce617",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:513"
    ],
    "sect": ".text",
-   "bytes": "90488b85f849040048ff4810",
+   "bytes": "90488b85504b040048ff4810",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "★0.6.0: 런처 콜사이트 전수(9/9 대응)로 ret=call+5 확정. ⚠0.5.8 매니페스트가 소스(09-04 재핀)와 어긋나 있었음(0x893cb9/0x898c0b/0x1c50704 = 소스 밖 stale)"
   },
   {
    "name": "SPAWN_HOOKS",
-   "value": "0x861130",
-   "ver": "0.8.0b",
+   "value": "0xe79920",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:490"
@@ -87,8 +87,8 @@
   },
   {
    "name": "SPAWN_HOOKS",
-   "value": "0x861e70",
-   "ver": "0.8.0b",
+   "value": "0xe7a7a0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:490"
@@ -99,8 +99,8 @@
   },
   {
    "name": "RENDER_STEP_RVA",
-   "value": "0x98bcb0",
-   "ver": "0.8.0b",
+   "value": "0xd2f130",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:928"
@@ -111,8 +111,8 @@
   },
   {
    "name": "SERPEN_RVA",
-   "value": "0x1b63c70",
-   "ver": "0.8.0b",
+   "value": "0x1bc94f0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:39"
@@ -123,8 +123,8 @@
   },
   {
    "name": "DMGB_RVA",
-   "value": "0x1b66ac0",
-   "ver": "0.8.0b",
+   "value": "0x1bcbc90",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:1953"
@@ -135,8 +135,8 @@
   },
   {
    "name": "DMGA_RVA",
-   "value": "0x1ca5de0",
-   "ver": "0.8.0b",
+   "value": "0x1f41cc0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:1950"
@@ -147,8 +147,8 @@
   },
   {
    "name": "LAUNCHER_RVA",
-   "value": "0x1ff3220",
-   "ver": "0.8.0b",
+   "value": "0x15b71b0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:502"
@@ -159,8 +159,8 @@
   },
   {
    "name": "RUNNER_CTOR_RVA",
-   "value": "0x1ff4a60",
-   "ver": "0.8.0b",
+   "value": "0x15b8a00",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:955"
@@ -171,8 +171,8 @@
   },
   {
    "name": "MOBATICK_RVA",
-   "value": "0x1ba2ab0",
-   "ver": "0.8.0b",
+   "value": "0x1c0da30",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:416"
@@ -183,8 +183,8 @@
   },
   {
    "name": "ARG_STR_RVA",
-   "value": "0x2ecc820",
-   "ver": "0.8.0b",
+   "value": "0x1c7f630",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:2688"
@@ -195,33 +195,33 @@
   },
   {
    "name": "LAUNCHER_RET_D",
-   "value": "0x2817edd",
-   "ver": "0.8.0b",
+   "value": "0x23f4d9e",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:526"
    ],
    "sect": ".text",
-   "bytes": "90488b85d0bd0100488d9048",
+   "bytes": "90488b8550c70100488d9030",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "LAUNCHER_RET_C",
-   "value": "0x260dec9",
-   "ver": "0.8.0b",
+   "value": "0x27662a6",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:518"
    ],
    "sect": ".text",
-   "bytes": "90498d9730eb0000c685e7b7",
+   "bytes": "90498d9718ec0000c685afe5",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "★0.6.0: 런처 콜사이트 전수(9/9 대응)로 ret=call+5 확정. ⚠0.5.8 매니페스트가 소스(09-04 재핀)와 어긋나 있었음(0x893cb9/0x898c0b/0x1c50704 = 소스 밖 stale)"
   },
   {
    "name": "KEYRES_RVA",
-   "value": "0x2f1d7a0",
-   "ver": "0.8.0b",
+   "value": "0x26bb670",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:2145"
@@ -232,8 +232,8 @@
   },
   {
    "name": "UIALLOC_RVA",
-   "value": "0x3babbf0",
-   "ver": "0.8.0b",
+   "value": "0x3d3eb80",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/lib.rs:633"

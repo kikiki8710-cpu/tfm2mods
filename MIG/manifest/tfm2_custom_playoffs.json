@@ -12,7 +12,8 @@
   "v0.2.5(2026-12-03): 한 소스로 0.7.4·0.8.0b 지원. native.rs LAYOUTS = 0.8.0b(현행 · 이 매니페스트) + include!(src/layout_074.rs) = 0.7.4 동결 표(exclude). 다음 패치 때는 0.8.0b 항목만 재핀하고, 0.7.4 지원을 끊으면 layout_074.rs 와 include! 한 줄을 지운다.",
   "v0.2.5 결승 칸 패치 3곳(LEAGUE_LAST·CUP_LAST·SEASON_LAST)은 지점 앞 9바이트를 런타임에 대조하고, 순위 썽크 3곳(RANK_*_CALL)은 E8 대상·진입부 12바이트를 대조한다. 하나라도 어긋나면 install_final_patches 가 전부 건너뛴다(진행 오류 문구).",
   "v0.2.5 인게임 뒤(12-03): 「팀 수상 기록」 패널 last() 2곳(PANEL_*) 추가 — 결승 칸 패치 총 5곳. 순위 썽크는 5·6번째 인자(플레이오프 MatchInfo 포인터)를 읽어 그 순간 결과로 계산한다(서버 틱 갱신 의존 제거).",
-  "v0.2.6(12-03): 순위 화면 대진표 — RANK_LEN 동굴(빈 화면 막기) + RANK_CREATE_CALL 썽크(선택 항목 기록). 0.7.4 판은 rank_create_call=0(호출 지점 미조사)이라 덮어 그리기는 꺼지고 빈 화면 막기만 된다."
+  "v0.2.6(12-03): 순위 화면 대진표 — RANK_LEN 동굴(빈 화면 막기) + RANK_CREATE_CALL 썽크(선택 항목 기록). 0.7.4 판은 rank_create_call=0(호출 지점 미조사)이라 덮어 그리기는 꺼지고 빈 화면 막기만 된다.",
+  "v0.2.16(2026-12-09): 0.8.0 정식 — LAYOUTS 의 0.8.0b 표를 0.8.0 표로 교체(0.8.0b 지원 종료). 구조 변경 3곳: SEASON_LAST(시즌 선택 클로저가 TournamentCompetition::create 에 인라인 · 레지스터 바뀜 → season_bytes/season_body 필드) · RANK_VIEW(game_view 가 6인자 순위 함수 대신 league_final_rank 의 find 클로저를 부름 → rank_view_closure + view_thunk) · RANK_LEN(`mov rsi,rax; mov rbx,[rax+0x28]` 7B → rank_len_pre/rank_len_bytes/rank_body 필드). 다음 패치도 이 표(0.8.0)만 재핀. 근거 = REPORT RE 2026-12-09_0.8.0-재핀판정."
  ],
  "offsets": [
   {
@@ -100,7 +101,7 @@
    "ver": "0.7.4",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:68"
+    "src/native.rs:77"
    ],
    "sect": ".text",
    "bytes": "565755534883ec284189ca41",
@@ -109,11 +110,11 @@
   },
   {
    "name": "UI_FIND",
-   "value": "0x1c4310",
-   "ver": "0.8.0b",
+   "value": "0x1c9ac0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:74"
+    "src/native.rs:83"
    ],
    "sect": ".text",
    "bytes": "415741564155415456575348",
@@ -122,11 +123,11 @@
   },
   {
    "name": "DROPDOWN_SET",
-   "value": "0x2191d0",
-   "ver": "0.8.0b",
+   "value": "0x21e8a0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:74"
+    "src/native.rs:83"
    ],
    "sect": ".text",
    "bytes": "55415741565657534883ec58",
@@ -135,11 +136,11 @@
   },
   {
    "name": "MATCH_LOOKUP",
-   "value": "0xa5bd80",
-   "ver": "0.8.0b",
+   "value": "0xa81870",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:66"
+    "src/native.rs:75"
    ],
    "sect": ".text",
    "bytes": "5648837918000f849f000000",
@@ -148,24 +149,24 @@
   },
   {
    "name": "CUP_DRAW_CALL",
-   "value": "0x1454551",
-   "ver": "0.8.0b",
+   "value": "0x1441cb1",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:73"
+    "src/native.rs:82"
    ],
    "sect": ".text",
-   "bytes": "e81afb6c0090488b85600e00",
+   "bytes": "e89a27750090488b85600e00",
    "method": "호출자 함수와 원래 대상 CUP_DRAW를 식별한 뒤 CALL rel32와 STOCK_CUP_CALL을 대조한다.",
    "note": "국제대회 추첨 호출 한 곳. 처음 5바이트가 STOCK_CUP_CALL 런타임 가드다."
   },
   {
    "name": "MATCH_INSERT",
-   "value": "0x151ce90",
-   "ver": "0.8.0b",
+   "value": "0x150c7e0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:66"
+    "src/native.rs:75"
    ],
    "sect": ".text",
    "bytes": "5657534881ec600100004889",
@@ -174,11 +175,11 @@
   },
   {
    "name": "CUP_DRAW",
-   "value": "0x1b24070",
-   "ver": "0.8.0b",
+   "value": "0x1b94450",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:73"
+    "src/native.rs:82"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -187,11 +188,11 @@
   },
   {
    "name": "UI_STATE_GET",
-   "value": "0x3a60cd0",
-   "ver": "0.8.0b",
+   "value": "0x3c0de80",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:74"
+    "src/native.rs:83"
    ],
    "sect": ".text",
    "bytes": "5541565657534881ecf00000",
@@ -200,11 +201,11 @@
   },
   {
    "name": "MATCH_GET",
-   "value": "0x3a936c0",
-   "ver": "0.8.0b",
+   "value": "0x3c3a3e0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:66"
+    "src/native.rs:75"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -213,37 +214,37 @@
   },
   {
    "name": "MATCH_SET",
-   "value": "0x3a94280",
-   "ver": "0.8.0b",
+   "value": "0x3c3afa0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:66"
+    "src/native.rs:75"
    ],
    "sect": ".text",
-   "bytes": "55415741564154565753b8d0",
+   "bytes": "55415741564154565753b820",
    "method": "match_fn 후보를 호출 관계와 ABI로 확인하고 런타임 시그니처가 있으면 함께 갱신한다.",
    "note": "stable ServerVtableV1.record_set_json 콜백."
   },
   {
    "name": "UI_VTABLE",
-   "value": "0x49a4d60",
-   "ver": "0.8.0b",
+   "value": "0x4b4f380",
+   "ver": "0.8.0",
    "kind": "RDATA_TABLE",
    "locs": [
-    "src/native.rs:74"
+    "src/native.rs:83"
    ],
    "sect": ".rdata",
-   "bytes": "b800000000000000f0e3a543",
+   "bytes": "b800000000000000b0b1c043",
    "method": "stable UI 초기화의 테이블 포인터와 state_get_json 슬롯 대상 대조.",
    "note": "stable ClientCtxV1.ui가 가리키는 테이블. state_get_json 슬롯은 UI_STATE_GET이어야 한다."
   },
   {
    "name": "LEAGUE_LAST",
-   "value": "0x2c22aac",
-   "ver": "0.8.0b",
+   "value": "0x30eee6c",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:76"
+    "src/native.rs:85"
    ],
    "sect": ".text",
    "bytes": "488b4ccaf84889ca480fafd3",
@@ -252,11 +253,11 @@
   },
   {
    "name": "CUP_LAST",
-   "value": "0x2c2411c",
-   "ver": "0.8.0b",
+   "value": "0x30f04bc",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:77"
+    "src/native.rs:86"
    ],
    "sect": ".text",
    "bytes": "488b4ccaf84889ca480fafd3",
@@ -265,24 +266,24 @@
   },
   {
    "name": "SEASON_LAST",
-   "value": "0x1af8b51",
-   "ver": "0.8.0b",
+   "value": "0x1b9d733",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:78"
+    "src/native.rs:88"
    ],
    "sect": ".text",
-   "bytes": "4b8b5cf2f84989de4d89c54d",
+   "bytes": "4d8b74faf84d89f44c0fafe3",
    "method": "지점 앞 4바이트 + 5바이트 `mov reg,[ptr+len*8-8]`(last())를 대조한다. 함수 안 위치는 결과 맵 빌더/시즌 선택 클로저의 LC 노드 루프.",
    "note": "국제대회 참가팀 순위 기준 시즌 선택 클로저(0x1af89c0)의 last(). 동굴 = min(len-1,7) 칸(r15 scratch, 출력 rbx)."
   },
   {
    "name": "RANK_CORE",
-   "value": "0x1adf710",
-   "ver": "0.8.0b",
+   "value": "0x1b5e630",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:79"
+    "src/native.rs:92"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -291,24 +292,24 @@
   },
   {
    "name": "RANK_CORE_CALL",
-   "value": "0x1ff7ede",
-   "ver": "0.8.0b",
+   "value": "0x15cf9f0",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:79"
+    "src/native.rs:92"
    ],
    "sect": ".text",
-   "bytes": "e82d78aeff904889d648837d",
+   "bytes": "e83bec5800904889d648837d",
    "method": "E8 rel32 대상이 RANK_CORE 인지 대조한다.",
    "note": "get_real_id(0x1ff7870) 안 유일 호출. 썽크로 돌린다."
   },
   {
    "name": "RANK_VIEW",
-   "value": "0x31e31b0",
-   "ver": "0.8.0b",
+   "value": "0x2653d20",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:80"
+    "src/native.rs:94"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -317,37 +318,37 @@
   },
   {
    "name": "RANK_VIEW_CALL_1",
-   "value": "0x270093a",
-   "ver": "0.8.0b",
+   "value": "0x267a6bb",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:80"
+    "src/native.rs:94"
    ],
    "sect": ".text",
-   "bytes": "e87128ae0090483b55180f94",
+   "bytes": "e86096fdff9048ffc7a80174",
    "method": "E8 rel32 대상이 RANK_VIEW 인지 대조한다.",
    "note": "league_final_rank 루프 안 호출."
   },
   {
    "name": "RANK_VIEW_CALL_2",
-   "value": "0x2700976",
-   "ver": "0.8.0b",
+   "value": "0x267a6dc",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:80"
+    "src/native.rs:94"
    ],
    "sect": ".text",
-   "bytes": "e83528ae00904883f8017510",
+   "bytes": "e83f96fdff90eb0231c04883",
    "method": "E8 rel32 대상이 RANK_VIEW 인지 대조한다.",
    "note": "league_final_rank 마지막 rank 호출."
   },
   {
    "name": "PANEL_LEAGUE_LAST",
-   "value": "0x2459aea",
-   "ver": "0.8.0b",
+   "value": "0x2c4621a",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:81"
+    "src/native.rs:95"
    ],
    "sect": ".text",
    "bytes": "488b5cc1f848899d38050000",
@@ -356,11 +357,11 @@
   },
   {
    "name": "PANEL_CUP_LAST",
-   "value": "0x245a727",
-   "ver": "0.8.0b",
+   "value": "0x2c46e57",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:83"
+    "src/native.rs:97"
    ],
    "sect": ".text",
    "bytes": "488b7cc1f84889bd18040000",
@@ -369,25 +370,24 @@
   },
   {
    "name": "RANK_LEN",
-   "value": "0x354d43f",
-   "ver": "0.8.0b",
+   "value": "0x2c26828",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:85"
+    "src/native.rs:100"
    ],
    "sect": ".text",
-   "bytes": "4c8bbe50ffffff488d151c42",
+   "bytes": "4889c6488b5828488d15bbc9",
    "method": "앞 3바이트 `add rsi,r9`(4c 01 ce) + 7바이트 `mov r15,[rsi-0xb0]`(rank_len_bytes) 대조.",
    "note": "rank_ui create 리그 플레이오프 분기의 playoffs.len 로드. 동굴 = min(len,8) — 8칸 넘으면 노드 match8 을 못 찾아 create 가 None → 순위 화면 통째로 사라짐(RE 2026-12-03 순위화면)."
   },
   {
    "name": "RANK_CREATE",
-   "value": "0x354a430",
-   "ver": "0.8.0b",
+   "value": "0x2c23db0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/native.rs:85",
-    "src/native.rs:88"
+    "src/native.rs:105"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -396,14 +396,14 @@
   },
   {
    "name": "RANK_CREATE_CALL",
-   "value": "0xe25fc3",
-   "ver": "0.8.0b",
+   "value": "0xba3bf3",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
-    "src/native.rs:88"
+    "src/native.rs:105"
    ],
    "sect": ".text",
-   "bytes": "e86844720290e92005000048",
+   "bytes": "e8b801080290e92005000048",
    "method": "E8 rel32 대상이 RANK_CREATE 인지 대조.",
    "note": "UI 디스패처 0xe24d70 안 유일 호출. 선택 항목 기록 썽크로 돌린다(진입 [rsp+0x38])."
   }

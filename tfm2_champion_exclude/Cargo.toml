@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_champion_exclude"
-version = "0.6.0"
+version = "0.6.1"
 edition = "2021"
 
 # 0.6.0 = 게임 0.6.0 stable ABI 이식(2026-09-17). classic 0.5.8 source = _classic_058\src (detour + 클래식 UI 주입).

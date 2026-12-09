@@ -1,0 +1,54 @@
+ratio 0.989  len 1693/1693
+  - 2d7c6c mov eax, 0x1c2a8
+  + 2de6fc mov eax, 0x1c378
+  ----
+  - 2d7f60 lea rcx, [rax + 0x234c0]
+  - 2d7f67 cmp byte ptr [rax + 0x234c8], 1
+  + 2de9f0 lea rcx, [rax + 0x22318]
+  + 2de9f7 cmp byte ptr [rax + 0x22320], 1
+  ----
+  - 2d82ac mov r8d, 0x7a98
+  + 2ded3c mov r8d, 0x7aa0
+  ----
+  - 2d82b7 mov r8d, 0x7aa8
+  + 2ded47 mov r8d, 0x7ab0
+  ----
+  - 2d82d7 mov r8d, 0x7aa8
+  + 2ded67 mov r8d, 0x7ab0
+  ----
+  - 2d8cc1 lea rax, [rax*8 + 0x1c010]
+  + 2df751 lea rax, [rax*8 + 0x1c0e0]
+  ----
+  - 2d8ce2 mov r12d, dword ptr [rbp + r12*4 + 0x1bff0]
+  + 2df772 mov r12d, dword ptr [rbp + r12*4 + 0x1c0c0]
+  ----
+  - 2d8f3f mov edx, 0xd
+  + 2df9cf mov edx, 1
+  ----
+  - 2d8f54 mov r8d, 0x918
+  + 2df9e4 mov r8d, 0x9d8
+  ----
+  - 2d9117 lea rax, [rax*8 + 0x1c090]
+  + 2dfba7 lea rax, [rax*8 + 0x1c160]
+  ----
+  - 2d912a mov r14d, dword ptr [rbp + r12*4 + 0x1bff0]
+  + 2dfbba mov r14d, dword ptr [rbp + r12*4 + 0x1c0c0]
+  ----
+  - 2d93ac mov edx, 0xd
+  + 2dfe3c mov edx, 1
+  ----
+  - 2d93c1 mov r8d, 0x918
+  + 2dfe51 mov r8d, 0x9d8
+  ----
+  - 2d94fd mov r8d, 0x440
+  + 2dff8d mov r8d, 0x458
+  ----
+  - 2d950e add rcx, 0x440
+  + 2dff9e add rcx, 0x460
+  ----
+  - 2d97df add rsp, 0x1c2a8
+  + 2e026f add rsp, 0x1c378
+  ----
+  - 2d9957 mov edx, 0x7aa8
+  + 2e03e7 mov edx, 0x7ab0
+  ----

@@ -1,4 +1,4 @@
-//! tfm2_cannon_minion — 롤식 대포(공성) 미니언 (게임 0.8.0b · stable 껍데기 + exe RE 네이티브 훅).
+//! tfm2_cannon_minion — 롤식 대포(공성) 미니언 (게임 0.8.0 · stable 껍데기 + exe RE 네이티브 훅).
 //! 일부 미니언 웨이브에 원거리 미니언을 복제한 대포 미니언이 1마리 더 나온다(전용 그림 · 공격·체력·방어 강화 ·
 //! 모르가드 버프 때 사거리 가산 · 처치 골드 설정). tfm2_inhibitor v0.2.4 에서 떼어 낸 모드(2026-12-05).
 //! 설계·RE = F:\claude\tfm2\mods_report\tfm2_cannon_minion\ (RVA 근거는 tfm2_inhibitor RE 를 가리킨다).
@@ -22,7 +22,7 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_cannon_minion";
-pub const VERSION: &str = "0.1.0";
+pub const VERSION: &str = "0.1.2";
 /// 진단 로그(설치 결과·양보·모르가드 변경). ⚠배포 전 /deploy 디버그 OFF 점검 대상 — 릴리스 = false.
 pub const LOG_ENABLED: bool = false;
 const LOG_LINE_CAP: u64 = 20000;

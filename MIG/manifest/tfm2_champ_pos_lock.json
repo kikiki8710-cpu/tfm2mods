@@ -21,32 +21,32 @@
  "entries": [
   {
    "name": "RVA_POS_MASK",
-   "value": "0x1a5aff0",
-   "ver": "0.8.0b",
+   "value": "0x16bae80",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/legacy_assign.rs:14"
    ],
    "sect": ".text",
-   "bytes": "4156565755534881ecb00000",
+   "bytes": "4156565755534881ecd00000",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RVA_SELECT_SWAP",
-   "value": "0x2833b50",
-   "ver": "0.8.0b",
+   "value": "0x24125d0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/auto_swap.rs:10"
    ],
    "sect": ".text",
-   "bytes": "4883ec2880b981040000000f",
+   "bytes": "4883ec2880b9c9040000000f",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RVA_PICK_CLICK",
-   "value": "0x23be330",
-   "ver": "0.8.0b",
+   "value": "0x32b9b00",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/pick_click_hook.rs:14"
@@ -57,8 +57,8 @@
   },
   {
    "name": "RVA_SWAP_CONFIRM",
-   "value": "0x23bebf0",
-   "ver": "0.8.0b",
+   "value": "0x32ba470",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/swap_confirm_hook.rs:8"

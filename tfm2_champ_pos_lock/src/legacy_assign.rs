@@ -14,11 +14,12 @@ use crate::config::{self, MASK_ALL};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-const RVA_POS_MASK: usize = 0x1a5aff0; // 0.6.0 (MIG\manifest\tfm2_champ_pos_lock.json)
+const RVA_POS_MASK: usize = 0x16bae80; // 0.6.0 (MIG\manifest\tfm2_champ_pos_lock.json)
 // ★0.8.0b: 마스크 산출기가 0x1a5aff0(757B)으로 바뀌며 진입이 push5 + `sub rsp,0xb0`(7B) 이 됐다 → 명령 경계 = **13B**
 //   (41 56 | 56 | 57 | 55 | 53 | 48 81 ec b0 00 00 00). 12B 로 자르면 sub 명령 한복판 = 즉사. 구0.7.4 = push8 12B(41 57 41 56 41 55 41 54 56 57 55 53).
 //   근거 RE = mods_report\tfm2_champ_pos_lock\RE\2026-12-02_0.8.0b-재핀판정.md
-const PROL_POS_MASK: [u8; 13] = [0x41, 0x56, 0x56, 0x57, 0x55, 0x53, 0x48, 0x81, 0xec, 0xb0, 0x00, 0x00, 0x00];
+// ★0.8.0: 0x16bae80 진입 = push5 + `sub rsp,0xd0` — 경계 13B 그대로, 프레임만 0xb0→0xd0(RE 2026-12-09_0.8.0-재핀판정.md)
+const PROL_POS_MASK: [u8; 13] = [0x41, 0x56, 0x56, 0x57, 0x55, 0x53, 0x48, 0x81, 0xec, 0xd0, 0x00, 0x00, 0x00];
 const PROL_LEN: usize = 13;
 
 #[link(name = "kernel32")]

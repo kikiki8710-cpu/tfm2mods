@@ -1,0 +1,76 @@
+{
+ "tfm2_elemental_serpen": {
+  "0x1f0020": [
+   "0x1f57b0",
+   "HIGH · 엔진 BYTES_UNIQUE 48B · 3084B ratio 1.0 · USE_UILOADER_HOOK=false 라 현행 빌드 미사용"
+  ],
+  "0xc96080": [
+   "0x3c8840",
+   "HIGH(미사용 경로) · 엔진 CLONE 후보 확정 — 0.8.0b 의 두 사본(0x3bfc60·0xc96080)이 0.8.0 에서 0x3c8840 하나로 합쳐짐. 소스 확정법(\"asset/base/ui/layout/ingame\"·\"…/main\" LEA 직후 콜) 구 0xc96080 13+22 → 신 0x3c8840 14+22 · comptest LOADER 와 같은 값"
+  ],
+  "0xe4b930": [
+   "0xbc9776",
+   "HIGH · 엔진 FAIL → 정렬값. LAUNCHER(0x15b71b0) E8 콜사이트 전수 구 10 ↔ 신 10 · 씬빌더 0xe3d6e0→0xbbb4f0(콜리 투표 150·2위 32 · callee 1262/1266) 첫 콜 0xbc9771(+0xe281)+5 · 셋업 `mov [rsp+0x20],esp; lea rcx,[rbp+..]; mov edx,r14d; mov r8,[rbp+..]; xor r9d,r9d` 동형"
+  ],
+  "0xe50506": [
+   "0xbce617",
+   "HIGH · 엔진 FAIL → 정렬값. 같은 씬빌더 두 번째 콜 0xbce612(+0x13122)+5 · A<B 순서 유지 · 셋업 동형"
+  ],
+  "0x861130": [
+   "0xe79920",
+   "HIGH · 엔진 FN_HEAD_UNIQUE · SPAWN_HOOKS[1] · 진입 `mov rsi,[rcx+0x28]`+`mov rdx,[rcx+0x30]` 형 · 패닉 Location data.rs 10563:51/10568:38 → 10718:51/10723:38(줄 +155·열 동일) · 콜러(래퍼) 1"
+  ],
+  "0x861e70": [
+   "0xe7a7a0",
+   "HIGH · 엔진 FAIL → 확정 · SPAWN_HOOKS[0] · `[rcx+0x28]` 단독 형 후보 0xe7a7a0·0xe7b620 중 Location data.rs 11109:55/11115:40 → 0xe7a7a0 = 11264:55/11270:40(줄 +155·열 55/40·6줄 간격 동일) · 0xe7b620 = 6876:51/6881:36(= 구 세 번째 0x862bb0 6722:51 의 짝, 훅 안 함)"
+  ],
+  "0x98bcb0": [
+   "0xd2f130",
+   "HIGH · 엔진값 · 콜러 GM 사상 8/8 + DRIVE(0xeab780→0xc2a020) · 콜리 투표 20(2위 8) · skel 유일 · 4671→6333B · 진입 12B 동일(프레임 0x158→0x1d8) · ★game_view.played_tick `[rsi+0x2d0]` 6곳 → `[rbx+0x2e8]` 6곳(rcx 유래) → VIEW_TICK_REL 수정"
+  ],
+  "0x1b63c70": [
+   "0x1bc94f0",
+   "HIGH · 엔진 BYTES_UNIQUE · 3265B 바이트·skel 동일(유일) · ★호출 꼴 변화: 구 콜러 0x1c9c9f0 의 E8 직접 호출 → 신 짝 0x1f42f70(콜리 투표 38) 이 `lea rax,[rip..]`(0x1f47865) 로 골라 간접 호출 · .rdata 표 2곳(0x4969f38·0x49bdf30)에서 형제 kind 함수 0x1bc6640(=구 0x1b5f190) 옆 · 진입 훅이라 영향 없음"
+  ],
+  "0x1b66ac0": [
+   "0x1bcbc90",
+   "HIGH · 엔진 BYTES_UNIQUE · 5876B ratio 1.0 · 콜러 GM 사상 19/19 · 본문 동일 = 13인자 ABI 그대로 · Player 0x880→0x940·0x910→0x9d0(P_TEAM 1곳)"
+  ],
+  "0x1ca5de0": [
+   "0x1f41cc0",
+   "HIGH · 엔진 BYTES_UNIQUE 20B · 879B ratio 1.0 · 콜러 7/7 · DMGA_PROLOGUE 41565657534883ec584889ce MATCH · 0xb4 윈도우 [rsi+rcx*8+0x738] 그대로"
+  ],
+  "0x1ff3220": [
+   "0x15b71b0",
+   "HIGH · 엔진 FN_HEAD_UNIQUE · 3408→3411B ratio 0.999 · 콜러 9/9 · callee 59/59 · E8 콜사이트 10=10 · [rsi+0x1b40] 그대로"
+  ],
+  "0x1ff4a60": [
+   "0x15b8a00",
+   "HIGH · 엔진값 · 2645→2641B ratio 0.989 · 콜러 5/5 · callee 40/40 · 진입 12B 동일 · provider [Game+0x1b40] 그대로"
+  ],
+  "0x1ba2ab0": [
+   "0x1c0da30",
+   "HIGH · 엔진 FAIL → 확정(G4 inhibitor·cannon 과 독립 판정). ① \"game_core::simulation::game\" LEA 함수 구 0x1ba2ab0 · 신 0x1c0da30 각 exe 유일 ② vtable 2벌(구 0x479de10·0x483ef40 / 신 0x48eca08·0x4955968)의 앞뒤 7슬롯 중 GM 사상 7/7 일치(형제 tick 2위 0x1c2bcb0·3위 0x1c44a50 은 다른 vtable 0x48ecda8·0x48ed100) ③ callee 240/240 사상 · 문자열 29/30 · 53800→54216B · imul 집합 동일(0x788 ×47) ④ 진입 12B 동일"
+  ],
+  "0x2ecc820": [
+   "0x1c7f630",
+   "HIGH · 엔진 FN_UNIQUE 확정: 0.8.0b 의 세 사본(0xa5c1f0·0x1cf7cd0·0x2ecc820)이 0x1c7f630 하나로 합쳐짐(콜러 1+121+107→232) · 소스 확정법 \"Stats\" LEA 직후 콜 구 0x30f4f07→0x2ecc820 / 신 0x37175ce→0x1c7f630 각 1곳"
+  ],
+  "0x2817edd": [
+   "0x23f4d9e",
+   "HIGH · ★엔진 0x23f27cd 오답(같은 오프셋 가정) · 정렬값 채택: RPLY3 0x2813c60→0x23ee550 안 LAUNCHER 콜 구 1 = 신 1(0x23f4d99 = +0x6849) · 셋업 `lea rcx,[rbp+0x7a80]; movzx edx,..; mov r8,..; xor r9d,r9d` 동형 · RET = +5"
+  ],
+  "0x260dec9": [
+   "0x27662a6",
+   "HIGH · ★엔진 0x27624b9·정렬 0x2764ae0 둘 다 오답 · 리플레이/중계 공용 헬퍼 0x260d6d0→0x2761cc0(콜러 2/2 사상: 0xe868f0→0xc04d80 중계 · 0x23fd640→0x32eaca0 리플레이 핸들러 · 콜리 투표 18 2위 14 · 5662→22419B 로 커짐) 안 유일한 LAUNCHER 콜 0x27662a1(+0x45e1) · 셋업 `lea rcx,[rbp+..]; movzx edx; mov r8; xor r9d` + 직후 `lea rdx,[r15+0xec18]`(구 0xeb30) 동형"
+  ],
+  "0x2f1d7a0": [
+   "0x26bb670",
+   "HIGH · 엔진 BYTES_UNIQUE · 1110B ratio 1.0 · 콜러 10/10 · 문자열 15/18 · KEYRES_PROLOGUE MATCH"
+  ],
+  "0x3babbf0": [
+   "0x3d3eb80",
+   "HIGH · 엔진 FN_UNIQUE 60B(미사용)"
+  ]
+ }
+}

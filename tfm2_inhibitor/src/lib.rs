@@ -25,7 +25,7 @@ mod log_dir;
 use game::*;
 
 pub const MOD_ID: &str = "tfm2_inhibitor";
-pub const VERSION: &str = "0.3.0";
+pub const VERSION: &str = "0.3.1";
 /// 진단 로그(설치 결과·경기별 생성/재생성·주기 카운터). ⚠배포 전 /deploy 디버그 OFF 점검 대상.
 /// v0.1.6~(릴리스) = false. 시험할 때만 true 로 다시 빌드 (cfg perf_log 도 이 로그로 나오므로 false 면 출력 없음).
 pub const LOG_ENABLED: bool = false;
@@ -338,7 +338,7 @@ fn setup() {
         ai::install(c);
         // v0.2.0 부활 타이머: 바닐라 미니맵 렌더 덩어리 진입 훅(뷰 스레드 · 읽기만) — 진입 16B = push×8 + sub rsp,0xC58
         if c.respawn_timer {
-            install_one("MINIMAP", timer::RVA_MINIMAP, &[0x48, 0x81, 0xec, 0x58], timer::minimap_detour as *const () as usize, &timer::NEXT);
+            install_one("MINIMAP", timer::RVA_MINIMAP, &[0x48, 0x81, 0xec, 0x48], timer::minimap_detour as *const () as usize, &timer::NEXT);
         } else {
             status::hook("MINIMAP", timer::RVA_MINIMAP, 0, "OFF (respawn_timer = 0)".into());
         }

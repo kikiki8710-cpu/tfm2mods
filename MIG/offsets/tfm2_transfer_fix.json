@@ -1,8 +1,8 @@
 {
  "mod": "tfm2_transfer_fix",
- "game_ver": "0.8.0b",
+ "game_ver": "0.8.0",
  "fns": {
-  "0x1a247f0": {
+  "0x16840f0": {
    "name": "RVA_P_FN",
    "size": 1056,
    "offs": {

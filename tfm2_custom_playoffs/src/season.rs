@@ -137,6 +137,9 @@ pub(crate) fn load_match(ctx: &StableServerCtx<'_>, id: Id) -> Result<(Match, Va
     Ok((record, raw))
 }
 
+/// ★0.8.0 LeagueCompetition 의 새 serde 필드(시드 더블 엘리미네이션 대진 여부 · exe 문자열 `...all_proseeded_double_elimination`)
+const SEEDED_FIELD: &str = "seeded_double_elimination";
+
 fn set_json<T: Serialize>(
     ctx: &mut StableServerCtx<'_>, kind: Kind, id: Id, path: &str, value: &T,
 ) -> bool {
@@ -568,12 +571,26 @@ pub(crate) fn apply_schedule(
     } else {
         (Kind::LeagueCompetition, "playoffs", serde_json::json!(old_ids), serde_json::json!(engine_order(&ids)))
     };
+    // ★0.8.0 시드 더블 엘리미네이션 시즌(LeagueCompetition.seeded_double_elimination = true · 0.8.0 새 시즌)은 게임이 순위 화면
+    // (seeded_playoffs 틀)·최종 순위(5·6위 = [0]/[1] 패자)·뉴스에서 다른 칸 규칙을 쓴다(RE 2026-12-09) — 모드 대진은 구 규칙 기준이라
+    // 그 시즌에 모드 대진을 넣을 땐 플래그를 false(진행 중이던 구 시즌과 같은 취급)로 내린다. 0.7.4·0.8.0b 엔 필드가 없다(읽기 실패 = 손대지 않음).
+    let seeded = !international && get::<bool>(ctx, Kind::LeagueCompetition, competition, SEEDED_FIELD).unwrap_or(false);
     set_matches(ctx, &edits)?;
     if !set_json(ctx, kind, competition, field, &after) {
         rollback_matches(ctx, &edits)?;
         return Err(crate::lang::l("게임이 새 플레이오프 경기 목록을 거부했습니다.", "The game rejected the new playoff match list.").into());
     }
+    if seeded && !set_json(ctx, Kind::LeagueCompetition, competition, SEEDED_FIELD, &false) {
+        if !set_json(ctx, kind, competition, field, &before) {
+            return Err(crate::lang::l("경기 목록을 원복하지 못했습니다. 기존 세이브를 다시 불러오세요.", "Could not restore the match list. Reload your save.").into());
+        }
+        rollback_matches(ctx, &edits)?;
+        return Err(crate::lang::l("게임이 시드 플레이오프 표시의 해제를 거부했습니다.", "The game rejected turning off the seeded playoff format.").into());
+    }
     if !save_plan(ctx, &plan) {
+        if seeded && !set_json(ctx, Kind::LeagueCompetition, competition, SEEDED_FIELD, &true) {
+            return Err(crate::lang::l("시드 플레이오프 표시를 원복하지 못했습니다. 기존 세이브를 다시 불러오세요.", "Could not restore the seeded playoff format. Reload your save.").into());
+        }
         if !set_json(ctx, kind, competition, field, &before) {
             return Err(crate::lang::l("경기 목록을 원복하지 못했습니다. 기존 세이브를 다시 불러오세요.", "Could not restore the match list. Reload your save.").into());
         }

@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_elemental_serpen"
-version = "0.6.0"
+version = "0.6.2"
 edition = "2021"
 
 # 0.6.0+: stable ABI shell (mod-api-stable). classic 0.5.8 source = _bak/lib.rs.20260917_pre_stable

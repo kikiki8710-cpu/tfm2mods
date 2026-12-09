@@ -1,4 +1,4 @@
-// 실적 할증 — 선수 개인 수상 기록(career_awards)에서 최근 N 시즌 점수를 더한다. (0.8.0b)
+// 실적 할증 — 선수 개인 수상 기록(career_awards)에서 최근 N 시즌 점수를 더한다. (0.8.0b · 0.8.0 그대로 — 0x538/0x540 · 레코드 56B)
 // 근거 = REPORT\tfm2_salary_rework\RE\2026-12-09_수상기록_squad_status_오프셋.md
 //   Athlete +0x530 cap / +0x538 ptr / +0x540 len : Vec<AthleteAwardRecord>, 원소 56B
 //     +0x00 scope 태그 u8 (0 = League, 1 = Tournament(국제대회 — 추정))

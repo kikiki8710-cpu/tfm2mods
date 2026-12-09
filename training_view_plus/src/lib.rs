@@ -358,8 +358,15 @@ fn apply_server(ctx: &mut StableServerCtx<'_>, cmd: &StableCommand<'_>) -> Strin
         if f.len() >= 3 && f[0] == "c" { cats.insert(f[1].to_string(), f[2].parse().unwrap_or(-1)); }
     }
     // 티어
-    let tiers: HashMap<String, usize> = ctx.team_get_json(team, "champion_tiers").and_then(|s| serde_json::from_str::<Value>(&s).ok()).and_then(|v| v.as_object().cloned())
-        .map(|m| m.iter().filter_map(|(k, v)| v.as_str().map(|t| (k.clone(), tier_rank(t)))).collect()).unwrap_or_default();
+    // ★0.8.0 라인별 티어: 게임 티어 = Team.champion_line_tiers {"챔프":[5라인 티어 문자열]} — 구 "champion_tiers" 는 로드 때 비워지는 레거시.
+    //   역할군 추천에는 다섯 라인 중 가장 높은 티어를 쓴다. line 이 비었을 때만 레거시로 폴백(구 세이브를 로드 전 상태로 읽는 경우 대비).
+    //   근거 = mods_report\custom_tier_assignment\RE\2026-12-09_0.8.0-라인별티어-영향.md
+    let mut tiers: HashMap<String, usize> = ctx.team_get_json(team, "champion_line_tiers").and_then(|s| serde_json::from_str::<Value>(&s).ok()).and_then(|v| v.as_object().cloned())
+        .map(|m| m.iter().filter_map(|(k, v)| v.as_array().map(|a| (k.clone(), a.iter().filter_map(|t| t.as_str()).map(tier_rank).min().unwrap_or(5)))).collect()).unwrap_or_default();
+    if tiers.is_empty() {
+        tiers = ctx.team_get_json(team, "champion_tiers").and_then(|s| serde_json::from_str::<Value>(&s).ok()).and_then(|v| v.as_object().cloned())
+            .map(|m| m.iter().filter_map(|(k, v)| v.as_str().map(|t| (k.clone(), tier_rank(t)))).collect()).unwrap_or_default();
+    }
     // 역할군별 상위 4
     let mut per_role: [Option<String>; 8] = Default::default();
     for r in 2..per_role.len() {

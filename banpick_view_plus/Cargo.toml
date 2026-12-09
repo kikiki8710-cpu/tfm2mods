@@ -1,6 +1,6 @@
 [package]
 name = "banpick_view_plus"
-version = "0.6.0"
+version = "0.6.1"
 edition = "2021"
 
 # 0.6.0+: stable ABI port (mod-api-stable). classic source = tfm2-mods-main\banpick_view_plus (daram2).

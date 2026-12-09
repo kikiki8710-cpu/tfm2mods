@@ -1,0 +1,3728 @@
+main:match_ui {
+  width: 100%;
+  height: 100%;
+
+  #background:color {
+    width: 100%;
+    height: 100%;
+
+    color: #07080bff;
+  }
+
+  #header:color {
+    color: #161721ff;
+    width: 100%;
+    height: 50px;
+
+    #step:label {
+      @"asset/base/style/main#label";
+      width: 214px;
+      height: 100%;
+      x:310px;
+
+      align_y: Center;
+
+      text: "test";
+      size: 18;
+    }
+
+    #delegate_btn:color_icon_button {
+      @"asset/base/style/main#secondary_button";
+      x: 10px;
+      y: 5px;
+      width: 290px;
+      height: 40px;
+
+      text: {
+        font: "asset/base/font/set/bold";
+        text: "#asset/base/text/ui?banpick.delegate_to_coach";
+        align_x: Center;
+        align_y: Center;
+        size: 14;
+      }
+    }
+
+    #broadcast_skip:color_icon_button {
+      @"asset/base/style/main#secondary_button";
+      x: 10px;
+      y: 5px;
+      width: 290px;
+      height: 40px;
+
+      visible: false;
+
+      text: {
+        font: "asset/base/font/set/bold";
+        text: "#asset/base/text/ui?broadcast.skip_banpick";
+        align_x: Center;
+        align_y: Center;
+        size: 18;
+      }
+    }
+
+    #desc:label {
+      @"asset/base/style/main#label";
+      width: 1084px;
+      height: 100%;
+
+      align_x: Center;
+      align_y: Center;
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+
+      anchor_y: 0.5;
+      pivot_y: 0.5;
+
+      text: "test";
+      size: 26;
+      
+      #blue_arrow:image {
+        anchor_x: 0;
+        pivot_x: 1;
+        x: 187px;
+
+        anchor_y: 0.5;
+        pivot_y: 0.5;
+
+        width: 40px;
+        height: 40px;
+
+        source: "asset/base/ui/icons/left_arrow";
+        color: #5b73ffff;
+      }
+
+      #red_arrow:image {
+        anchor_x: 1;
+        pivot_x: 0;
+        x: -187px;
+
+        anchor_y: 0.5;
+        pivot_y: 0.5;
+
+        width: 40px;
+        height: 40px;
+
+        source: "asset/base/ui/icons/right_arrow";
+        color: #ef6471ff;
+      }
+    }
+
+    #pending_pick:empty {
+      visible: false;
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+      y: 5px;
+      width: 700px;
+      height: 40px;
+
+      #icon_slot:color {
+        ignore_event: true;
+        width: 40px;
+        height: 40px;
+        color: #1d1f2cff;
+
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        #icon:image {
+          width: 36px;
+          height: 36px;
+
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          anchor_y: 0.5;
+          pivot_y: 0.5;
+        }
+      }
+
+      #name:label {
+        @"asset/base/style/main#bold_label";
+        ignore_event: true;
+        x: 48px;
+        width: 212px;
+        height: 40px;
+
+        align_y: Center;
+        size: 20;
+        text: "";
+      }
+
+      #confirm:color_icon_button {
+        @"asset/base/style/main#primary_button";
+        x: 268px;
+        width: 220px;
+        height: 40px;
+
+        text: {
+          font: "asset/base/font/set/bold";
+          text: "#asset/base/text/ui?banpick.confirm_pick";
+          align_x: Center;
+          align_y: Center;
+          size: 18;
+        }
+      }
+
+      #cancel:color_icon_button {
+        @"asset/base/style/main#tertiary_button";
+        x: 496px;
+        width: 120px;
+        height: 40px;
+
+        text: {
+          font: "asset/base/font/set/bold";
+          text: "#asset/base/text/ui?common.cancel";
+          align_x: Center;
+          align_y: Center;
+          size: 18;
+        }
+      }
+
+      #timer:empty {
+        ignore_event: true;
+        visible: false;
+        x: 624px;
+        width: 76px;
+        height: 40px;
+
+        #timer_icon:image {
+          width: 20px;
+          height: 20px;
+          y: 10px;
+          source: "asset/base/ui/icons/time";
+          color: #e8e8e8ff;
+        }
+
+        #timer_text:label {
+          @"asset/base/style/main#label";
+          x: 24px;
+          width: 52px;
+          height: 40px;
+          y: 1px;
+          size: 20;
+          align_y: Center;
+          text: ": 30";
+        }
+      }
+    }
+
+    #next_turn:label {
+      @"asset/base/style/main#label";
+      x: -24px;
+      anchor_x: 1;
+      pivot_x: 1;
+      width: 420px;
+      height: 48px;
+      size: 16;
+      align_x: Right;
+      align_y: Center;
+      color: #a3a9b6ff;
+      text: "";
+      visible: false;
+      ignore_event: true;
+    }
+
+    #swap_phase:label {
+      @"asset/base/style/main#label";
+      size: 18;
+
+      pivot_x: 1;
+      anchor_x: 1;
+      x: -43px;
+
+      anchor_y: 0.5;
+      pivot_y: 0.5;
+
+      width: 506px;
+      height: 50px;
+
+      align_x: Right;
+      align_y: Center;
+
+      text: "#asset/base/text/ui?banpick.swap_phase";
+    }
+
+    #phase:color {
+      width: 100%;
+      height: 2px;
+
+      anchor_y: 1;
+      pivot_y: 1;
+    }
+  }
+
+  #bottom:color {
+    color: #161721ff;
+
+    width: 100%;
+    height: 100px;
+
+    anchor_y: 1;
+    pivot_y: 1;
+
+    #matchup:label {
+      @"asset/base/style/main#label";
+      height: 30px;
+      width: 268px;
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+
+      x: 0px;
+      y: 5px;
+
+      align_x: Center;
+      align_y: Center;
+      color: #e8e8e8ff;
+      size: 16;
+      text: "A vs B";
+    }
+
+    #blue_side:empty {
+      width: 50%;
+      height: 100%;
+
+      #icon_slot:color {
+        anchor_x: 1;
+        pivot_x: 1;
+
+        x: -20px;
+        y: 40px;
+
+        width: 52px;
+        height: 52px;
+
+        color: #1d1f2cff;
+
+        #icon:image {
+          width: 46px;
+          height: 46px;
+
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          anchor_y: 0.5;
+          pivot_y: 0.5;
+          
+          source: "asset/base/aseprite_resources/team_logo";
+        }
+      }
+
+      #name:label {
+        @"asset/base/style/main#bold_label";
+        x: 500px;
+        y: 5px;
+
+        width: 316px;
+        height: 30px;
+
+        size: 24;
+
+        align_x: Center;
+      }
+
+      #bans:empty {
+        x: 515px;
+        y: 40px;
+
+        width: 286px;
+        height: 54px;
+
+        child_type: LeftToRight {
+          spacing: 4px;
+        }
+      }
+
+      #sets:empty {
+        x: 878px;
+        y: 60px;
+        width: 52px;
+
+        child_type: LeftToRight {
+          spacing: 2px;
+        }
+      }
+    }
+
+    #red_side:empty {
+      width: 50%;
+      height: 100%;
+      anchor_x: 1;
+      pivot_x: 1;
+
+      #icon_slot:color {
+        color: #1d1f2cff;
+        x: 20px;
+        y: 40px;
+
+        width: 52px;
+        height: 52px;
+
+        #icon:image {
+          width: 46px;
+          height: 46px;
+
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          anchor_y: 0.5;
+          pivot_y: 0.5;
+          
+          source: "asset/base/aseprite_resources/team_logo";
+        }
+      }
+
+      #name:label {
+        @"asset/base/style/main#bold_label";
+
+        anchor_x: 1;
+        pivot_x: 1;
+
+        x: -500px;
+        y: 5px;
+
+        width: 316px;
+        height: 30px;
+
+        size: 24;
+
+        align_x: Center;
+      }
+
+      #bans:empty {
+        x: -515px;
+        y: 40px;
+
+        anchor_x: 1;
+        pivot_x: 1;
+
+        width: 286px;
+        height: 54px;
+
+        child_type: LeftToRight {
+          spacing: 4px;
+        }
+      }
+
+      #sets:empty {
+        anchor_x: 1;
+        pivot_x: 1;
+
+        x: -878px;
+        y: 60px;
+        width: 52px;
+
+        child_type: LeftToRight {
+          spacing: 2px;
+        }
+      }
+
+      #tools_panel:color {
+        anchor_x: 1;
+        pivot_x: 1;
+
+        x: -348px;
+        y: 0px;
+
+        width: 60px;
+        height: 36px;
+
+        visible: false;
+
+        color: #1d1f2cff;
+
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        child_type: LeftToRight {
+          spacing: 4px;
+        }
+
+        padding: {
+          left: 4px;
+          top: 6px;
+          right: 4px;
+          bottom: 6px;
+        }
+
+        #chat_btn:button {
+          width: 24px;
+          height: 24px;
+
+          source: "asset/base/ui/icons/chat";
+          color: #a5a5abff;
+
+          hover: {
+            color: #e8e8e8ff;
+          }
+
+          active: {
+            color: #e8e8e8ff;
+          }
+
+          #chat_red_dot:color {
+            width: 14px;
+            height: 14px;
+
+            anchor_x: 1;
+            pivot_x: 0.5;
+            x: -3px;
+
+            anchor_y: 0;
+            pivot_y: 0.5;
+            y: 3px;
+
+            ignore_event: true;
+            visible: false;
+
+            color: #eb3d4dff;
+
+            rounding: Uniform {
+              rounding: 7;
+            }
+          }
+        }
+
+        #chart_btn:button {
+          width: 24px;
+          height: 24px;
+
+          source: "asset/base/ui/icons/chart";
+          color: #a5a5abff;
+
+          hover: {
+            color: #e8e8e8ff;
+          }
+
+          active: {
+            color: #e8e8e8ff;
+          }
+        }
+      }
+
+    }
+
+    #vs:image {
+      source: "asset/base/ui/icons/battle";
+      width: 20px;
+      height: 20px;
+
+      pivot_x: 0.5;
+      anchor_x: 0.5;
+
+      y: 43px;
+    }
+
+    #need_win:label {
+      @"asset/base/style/main#label";
+      height: 20px;
+      width: 62px;
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+
+      x: 0px;
+      y: 69px;
+
+      align_x: Center;
+      align_y: Center;
+      color: #e8e8e8ff;
+      size: 16;
+      text: "Bo3";
+    }
+  }
+
+  #blue_picks:empty {
+    y: 60px;
+
+    width: 300px;
+    height: 910px;
+
+    child_type: TopToBottom {
+      spacing: 10px;
+    }
+  }
+
+  #blue_pool:color {
+    width: 300px;
+    height: 58px;
+
+    color: #1d1f2cff;
+
+    anchor_y: 1;
+    pivot_y: 1;
+    y: -21px;
+
+    visible: false;
+
+    rounding: Individual {
+      top_left: 0;
+      top_right: 12;
+      bottom_left: 0;
+      bottom_right: 12;
+    }
+
+    #data:empty {
+      width: 280px;
+      height: 48px;
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+      anchor_y: 0.5;
+      pivot_y: 0.5;
+
+      child_type: LeftToRight {
+        spacing: 10px;
+      }
+    }
+  }
+  
+  #red_picks:empty {
+    anchor_x: 1;
+    pivot_x: 1;
+    y: 60px;
+
+    width: 300px;
+    height: 910px;
+
+    child_type: TopToBottom {
+      spacing: 10px;
+    }
+  }
+
+  #red_pool:color {
+    width: 300px;
+    height: 58px;
+
+    color: #1d1f2cff;
+
+    anchor_x: 1;
+    pivot_x: 1;
+    anchor_y: 1;
+    pivot_y: 1;
+    y: -21px;
+
+    visible: false;
+
+    rounding: Individual {
+      top_left: 12;
+      top_right: 0;
+      bottom_left: 12;
+      bottom_right: 0;
+    }
+
+    #data:empty {
+      width: 280px;
+      height: 48px;
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+      anchor_y: 0.5;
+      pivot_y: 0.5;
+
+      child_type: LeftToRight {
+        spacing: 10px;
+      }
+    }
+  }
+
+  #blue_coach_dialogue_tools:empty {
+    width: 212px;
+    height: 36px;
+
+    anchor_y: 1;
+    pivot_y: 1;
+    x: 12px;
+    y: -10px;
+
+    visible: false;
+
+    #history_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+
+      icon: {
+        source: "asset/base/ui/banpick/fi-sr-comment-alt";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/banpick/fi-sr-comment-alt";
+        color: #d7dbe4ff;
+      }
+    }
+
+    #tooltip_toggle_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+      x: 44px;
+
+      icon: {
+        source: "asset/base/ui/banpick/fi-sr-phone-slash";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/banpick/fi-sr-phone-slash";
+        color: #d7dbe4ff;
+      }
+    }
+
+    #chat_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+      x: 132px;
+
+      icon: {
+        source: "asset/base/ui/icons/chat";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/icons/chat";
+        color: #d7dbe4ff;
+      }
+
+      #chat_red_dot:color {
+        width: 14px;
+        height: 14px;
+
+        anchor_x: 1;
+        pivot_x: 0.5;
+        x: -3px;
+
+        anchor_y: 0;
+        pivot_y: 0.5;
+        y: 3px;
+
+        ignore_event: true;
+        visible: false;
+
+        color: #eb3d4dff;
+
+        rounding: Uniform {
+          rounding: 7;
+        }
+      }
+    }
+
+    #chart_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+      x: 176px;
+
+      icon: {
+        source: "asset/base/ui/icons/chart";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/icons/chart";
+        color: #d7dbe4ff;
+      }
+    }
+
+    #statistics_overlay_toggle_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+      x: 88px;
+
+      icon: {
+        source: "asset/base/ui/banpick/fi-sr-signal-alt-2";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/banpick/fi-sr-signal-alt-2";
+        color: #d7dbe4ff;
+      }
+    }
+  }
+
+  #red_coach_dialogue_tools:empty {
+    width: 212px;
+    height: 36px;
+
+    anchor_x: 1;
+    pivot_x: 1;
+    anchor_y: 1;
+    pivot_y: 1;
+    x: -12px;
+    y: -10px;
+
+    visible: false;
+
+    #history_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+
+      icon: {
+        source: "asset/base/ui/banpick/fi-sr-comment-alt";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/banpick/fi-sr-comment-alt";
+        color: #d7dbe4ff;
+      }
+    }
+
+    #tooltip_toggle_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+      x: 44px;
+
+      icon: {
+        source: "asset/base/ui/banpick/fi-sr-phone-slash";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/banpick/fi-sr-phone-slash";
+        color: #d7dbe4ff;
+      }
+    }
+
+    #chat_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+      x: 132px;
+
+      icon: {
+        source: "asset/base/ui/icons/chat";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/icons/chat";
+        color: #d7dbe4ff;
+      }
+
+      #chat_red_dot:color {
+        width: 14px;
+        height: 14px;
+
+        anchor_x: 1;
+        pivot_x: 0.5;
+        x: -3px;
+
+        anchor_y: 0;
+        pivot_y: 0.5;
+        y: 3px;
+
+        ignore_event: true;
+        visible: false;
+
+        color: #eb3d4dff;
+
+        rounding: Uniform {
+          rounding: 7;
+        }
+      }
+    }
+
+    #chart_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+      x: 176px;
+
+      icon: {
+        source: "asset/base/ui/icons/chart";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/icons/chart";
+        color: #d7dbe4ff;
+      }
+    }
+
+    #statistics_overlay_toggle_btn:color_icon_button {
+      @"asset/base/style/main#tertiary_button";
+      width: 36px;
+      height: 36px;
+      x: 88px;
+
+      icon: {
+        source: "asset/base/ui/banpick/fi-sr-signal-alt-2";
+        rect: {
+          x: 8px;
+          y: 8px;
+          w: 20px;
+          h: 20px;
+        }
+      }
+
+      #icon:image {
+        ignore_event: true;
+        x: 8px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: "asset/base/ui/banpick/fi-sr-signal-alt-2";
+        color: #d7dbe4ff;
+      }
+    }
+  }
+
+  #coach_dialogue_toast:color {
+    ignore_event: true;
+    width: 520px;
+    height: 118px;
+    visible: false;
+
+    back_color: #161721ff;
+    color: #4a4c56ff;
+    stroke: 1;
+
+    rounding: Uniform {
+      rounding: 8;
+    }
+
+    #face_slot:color {
+      x: 12px;
+      y: 40px;
+      width: 38px;
+      height: 38px;
+
+      color: #1d1f2cff;
+
+      rounding: Uniform {
+        rounding: 6;
+      }
+
+      #face:canvas {
+        width: 38px;
+        height: 38px;
+      }
+
+      #face_fade:color {
+        ignore_event: true;
+        width: 38px;
+        height: 38px;
+
+        color: #16172100;
+
+        rounding: Uniform {
+          rounding: 6;
+        }
+      }
+    }
+
+    #name:label {
+      @"asset/base/style/main#bold_label";
+      x: 60px;
+      y: 8px;
+      width: 440px;
+      height: 22px;
+
+      size: 14;
+      color: #37d5b3ff;
+      align_y: Center;
+      text: "";
+    }
+
+    #text:label {
+      @"asset/base/style/main#label";
+      x: 60px;
+      y: 55px;
+      width: 440px;
+      height: 54px;
+
+      size: 14;
+      color: #e8e8e8ff;
+      line_height: 18;
+      text: "";
+    }
+
+    #entities:empty {
+      x: 60px;
+      y: 31px;
+      width: 440px;
+      height: 22px;
+    }
+  }
+
+  #coach_dialogue_button_tooltip:color {
+    ignore_event: true;
+    visible: false;
+    width: 140px;
+    height: 30px;
+
+    back_color: #161721ff;
+    color: #4a4c56ff;
+    stroke: 1;
+
+    rounding: Uniform {
+      rounding: 6;
+    }
+
+    padding: {
+      left: 10px;
+      right: 10px;
+    }
+
+    #text:label {
+      @"asset/base/style/main#label";
+      width: 100%;
+      height: 100%;
+
+      size: 13;
+      color: #e8e8e8ff;
+      align_x: Center;
+      align_y: Center;
+      text: "";
+    }
+  }
+
+  #champions_bg:color {
+    width: 1300px;
+    height: 570px;
+
+    x: 310px;
+    y: 110px;
+
+    color: #161721ff;
+
+    rounding: Uniform {
+      rounding: 12;
+    }
+  }
+
+  #player_turn_highlight:canvas {
+    ignore_event: true;
+    visible: false;
+
+    width: 1306px;
+    height: 576px;
+
+    x: 307px;
+    y: 107px;
+  }
+
+  #timer_area:empty {
+    visible: false;
+    x: 1310px;
+    y: 60px;
+    width: 290px;
+    height: 40px;
+
+    child_type: LeftToRight {
+      spacing: 4px;
+    }
+
+    #timer_icon:image {
+      width: 20px;
+      height: 20px;
+      y: 10px;
+      source: "asset/base/ui/icons/time";
+      color: #e8e8e8ff;
+    }
+
+    #timer_text:label {
+      @"asset/base/style/main#label";
+      width: 42px;
+      height: 40px;
+      y: 1px;
+      size: 20;
+      align_y: Center;
+      text: ": 30";
+    }
+
+    #timer_bar_bg:color {
+      width: 220px;
+      height: 20px;
+      y: 10px;
+      color: #4a4c56ff;
+
+      rounding: Uniform {
+        rounding: 6;
+      }
+
+      #timer_bar:color {
+        width: 220px;
+        height: 20px;
+        color: #37d5b3ff;
+
+        rounding: Uniform {
+          rounding: 6;
+        }
+      }
+    }
+  }
+
+  #prev_champion_category:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 310px;
+    y: 60px;
+    width: 40px;
+    height: 40px;
+
+    icon: {
+      source: "asset/base/ui/icons/left";
+      rect: {
+        x: 17;
+        y: 16;
+        w: 6;
+        h: 8;
+      }
+    }
+  }
+
+  #champion_category:dropdown {
+    @"asset/base/style/main#dropdown";
+    x: 360px;
+    y: 60px;
+    width: 170px;
+    height: 40px;
+
+    text: {
+      size: 16;
+    }
+
+    item_text: {
+      size: 16;
+    }
+
+    text_layout: {
+      x: 14px;
+      y: 6px;
+      width: 100%;
+      height: 28px;
+    }
+
+    item_layout: {
+      height: 40px;
+      width: 165.5px;
+      x: 14px;
+    }
+
+    item_text_layout: {
+      y: 6px;
+      width: 165.5px;
+      height: 28px;
+    }
+  }
+
+  #next_champion_category:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 540px;
+    y: 60px;
+    width: 40px;
+    height: 40px;
+
+    icon: {
+      source: "asset/base/ui/icons/right";
+      rect: {
+        x: 17;
+        y: 16;
+        w: 6;
+        h: 8;
+      }
+    }
+  }
+
+  #prev_champion_position:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 590px;
+    y: 60px;
+    width: 40px;
+    height: 40px;
+
+    icon: {
+      source: "asset/base/ui/icons/left";
+      rect: {
+        x: 17;
+        y: 16;
+        w: 6;
+        h: 8;
+      }
+    }
+  }
+
+  #champion_position:dropdown {
+    @"asset/base/style/main#dropdown";
+    x: 640px;
+    y: 60px;
+    width: 170px;
+    height: 40px;
+
+    text: {
+      size: 16;
+    }
+
+    item_text: {
+      size: 16;
+    }
+
+    text_layout: {
+      x: 38px;
+      y: 6px;
+      width: 100%;
+      height: 28px;
+    }
+
+    selected_item_icon_layout: {
+      x: 14px;
+      y: 11px;
+      width: 18px;
+      height: 18px;
+    }
+
+    item_icon_layout: {
+      y: 11px;
+      width: 18px;
+      height: 18px;
+    }
+
+    item_layout: {
+      height: 40px;
+      width: 165.5px;
+      x: 14px;
+    }
+
+    item_text_layout: {
+      x: 26px;
+      y: 6px;
+      width: 139.5px;
+      height: 28px;
+    }
+  }
+
+  #next_champion_position:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 820px;
+    y: 60px;
+    width: 40px;
+    height: 40px;
+
+    icon: {
+      source: "asset/base/ui/icons/right";
+      rect: {
+        x: 17;
+        y: 16;
+        w: 6;
+        h: 8;
+      }
+    }
+  }
+
+  #champion_search:text_edit {
+    @"asset/base/style/main#text_edit";
+    x: 870px;
+    y: 60px;
+    width: 260px;
+    height: 40px;
+
+    size: 16;
+    align_y: Center;
+
+    padding: {
+      left: 44px;
+      top: 5px;
+      right: 15px;
+      bottom: 5px;
+    }
+
+    placeholder: "#asset/base/text/ui?banpick.champion_search_placeholder";
+    max_length: 40;
+
+    #icon:image {
+      ignore_event: true;
+      x: -30px;
+      y: 5px;
+      width: 20px;
+      height: 20px;
+
+      source: "asset/base/ui/banpick/fi-rr-search";
+      color: #858d9dff;
+    }
+  }
+
+  #champion_search_clear:color_icon_button {
+    @"asset/base/style/main#tertiary_button";
+    x: 1140px;
+    y: 60px;
+    width: 40px;
+    height: 40px;
+
+    icon: {
+      source: "asset/base/ui/icons/cross";
+      rect: {
+        x: 12;
+        y: 12;
+        w: 16;
+        h: 16;
+      }
+    }
+  }
+
+  #champion_tier_filter:dropdown {
+    @"asset/base/style/main#dropdown";
+    x: 1190px;
+    y: 60px;
+    width: 110px;
+    height: 40px;
+
+    text: {
+      size: 16;
+    }
+
+    item_text: {
+      size: 16;
+    }
+
+    text_layout: {
+      x: 14px;
+      y: 6px;
+      width: 100%;
+      height: 28px;
+    }
+
+    item_layout: {
+      height: 40px;
+      width: 105.5px;
+      x: 14px;
+    }
+
+    item_text_layout: {
+      y: 6px;
+      width: 105.5px;
+      height: 28px;
+    }
+  }
+
+  #champions:scroll_view {
+    width: 1300px;
+    height: 570px;
+
+    x: 310px;
+    y: 110px;
+
+    speed: 100;
+    bar_width: 8;
+    bar_padding: {
+      top: 10px;
+      bottom: 10px;
+      right: 0px;
+    }
+    bar: {
+      source: "asset/base/sprite/white";
+      color: #37d5b3ff;
+
+      hover: {
+      color: #ecfbf8ff;
+      }
+    }
+
+    back: {
+      source: "asset/base/sprite/white";
+      color: #4a4c56ff;
+    }
+
+    #contents:empty {
+      x: 10px;
+      y: 10px;
+      width: 1272px;
+      height: auto;
+      
+      child_type: Table {
+        spacing_x: 10px;
+        spacing_y: 10px;
+      }
+    }
+  }
+
+  #champion_pool_wait_overlay:color {
+    ignore_event: true;
+    visible: false;
+
+    x: 310px;
+    y: 110px;
+    width: 1300px;
+    height: 570px;
+
+    color: #00000040;
+
+    rounding: Uniform {
+      rounding: 12;
+    }
+  }
+
+  #champion_info:empty {
+    width: 1300px;
+    height: 280px;
+
+    anchor_x: 0.5;
+    pivot_x: 0.5;
+
+    y: 690px;
+
+    #stat:empty {
+
+      width: 1300px;
+      height: 70px;
+
+      #header:color {
+        visible: false;
+        color: #0f1016ff;
+
+        rounding: Individual {
+          top_left: 12;
+          top_right: 0;
+          bottom_left: 12;
+          bottom_right: 0;
+        }
+        width: 190px;
+        height: 70px;
+      }
+
+    #name:label {
+      visible: false;
+      @"asset/base/style/main#label";
+      x: 10px;
+      y: 8px;
+      height: 28px;
+      width: 170px;
+
+      align_x: Center;
+      align_y: Center;
+
+      size: 20;
+
+      color: #e8e8e8ff;
+      text: "";
+    }
+
+    #category:label {
+      visible: false;
+      @"asset/base/style/main#label";
+      x: 10px;
+      y: 38px;
+      width: 170px;
+      height: 22px;
+
+      align_x: Center;
+      align_y: Center;
+
+      size: 14;
+
+      color: #e8e8e8ff;
+      text: "";
+    }
+
+    #stats:empty {
+      width: 1300px;
+      height: 70px;
+
+      x: 0px;
+      y: 0px;
+
+      child_type: Table {
+        spacing_x: 10px;
+        spacing_y: 10px;
+      }
+
+      #attack:color {
+        width: 153.75px;
+        height: 70px;
+
+        color: #1d1f2cff;
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        child_type: TopToBottom {
+          spacing: 0px;
+        }
+
+        #header:color {
+          width: 153.75px;
+          height: 24px;
+          color: #0f1016ff;
+          rounding: Individual {
+            top_left: 8;
+            top_right: 8;
+            bottom_left: 0;
+            bottom_right: 0;
+          }
+          
+          #icon:image {
+            x: 6px;
+            y: 4px;
+            width: 16px;
+            height: 16px;
+
+            source: "asset/base/ui/banpick/champion_stat_icon";
+            rect_tag: "ad_0";
+          }
+
+          #desc:label {
+            x: 26px;
+            @"asset/base/style/main#label";
+            width: 121.75px;
+            height: 24px;
+
+            size: 13;
+
+            color: #e8e8e8ff;
+
+            align_y: Center;
+
+            text: "#asset/base/text/champion?stat.attack";
+          }
+        }
+
+        #lvs:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 21px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.1";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv+";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.12";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+
+        #bar:color {
+          width: 153.75px;
+          height: 1px;
+          color: #4a4c56ff;
+        }
+
+        #values:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 24px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+      }
+
+      #magic:color {
+        width: 153.75px;
+        height: 70px;
+
+        color: #1d1f2cff;
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        child_type: TopToBottom {
+          spacing: 0px;
+        }
+
+        #header:color {
+          width: 153.75px;
+          height: 24px;
+          color: #0f1016ff;
+          rounding: Individual {
+            top_left: 8;
+            top_right: 8;
+            bottom_left: 0;
+            bottom_right: 0;
+          }
+          
+          #icon:image {
+            x: 6px;
+            y: 4px;
+            width: 16px;
+            height: 16px;
+
+            source: "asset/base/ui/banpick/champion_stat_icon";
+            rect_tag: "ap_0";
+          }
+
+          #desc:label {
+            x: 26px;
+            @"asset/base/style/main#label";
+            width: 121.75px;
+            height: 24px;
+
+            size: 13;
+
+            color: #e8e8e8ff;
+
+            align_y: Center;
+
+            text: "#asset/base/text/champion?stat.ability_power";
+          }
+        }
+
+        #lvs:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 21px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.1";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv+";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.12";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+
+        #bar:color {
+          width: 153.75px;
+          height: 1px;
+          color: #4a4c56ff;
+        }
+
+        #values:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 24px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+      }
+
+      #attack_speed:color {
+        width: 153.75px;
+        height: 70px;
+
+        color: #1d1f2cff;
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        child_type: TopToBottom {
+          spacing: 0px;
+        }
+
+        #header:color {
+          width: 153.75px;
+          height: 24px;
+          color: #0f1016ff;
+          rounding: Individual {
+            top_left: 8;
+            top_right: 8;
+            bottom_left: 0;
+            bottom_right: 0;
+          }
+          
+          #icon:image {
+            x: 6px;
+            y: 4px;
+            width: 16px;
+            height: 16px;
+
+            source: "asset/base/ui/banpick/champion_stat_icon";
+            rect_tag: "attack_speed_0";
+          }
+
+          #desc:label {
+            x: 26px;
+            @"asset/base/style/main#label";
+            width: 121.75px;
+            height: 24px;
+
+            size: 13;
+
+            color: #e8e8e8ff;
+
+            align_y: Center;
+
+            text: "#asset/base/text/champion?stat.attack_speed";
+          }
+        }
+
+        #lvs:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 21px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.1";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv+";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.12";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+
+        #bar:color {
+          width: 153.75px;
+          height: 1px;
+          color: #4a4c56ff;
+        }
+
+        #values:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 24px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+      }
+
+      #hp:color {
+        width: 153.75px;
+        height: 70px;
+
+        color: #1d1f2cff;
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        child_type: TopToBottom {
+          spacing: 0px;
+        }
+
+        #header:color {
+          width: 153.75px;
+          height: 24px;
+          color: #0f1016ff;
+          rounding: Individual {
+            top_left: 8;
+            top_right: 8;
+            bottom_left: 0;
+            bottom_right: 0;
+          }
+          
+          #icon:image {
+            x: 6px;
+            y: 4px;
+            width: 16px;
+            height: 16px;
+
+            source: "asset/base/ui/banpick/champion_stat_icon";
+            rect_tag: "hp_0";
+          }
+
+          #desc:label {
+            x: 26px;
+            @"asset/base/style/main#label";
+            width: 121.75px;
+            height: 24px;
+
+            size: 13;
+
+            color: #e8e8e8ff;
+
+            align_y: Center;
+
+            text: "#asset/base/text/champion?stat.hp";
+          }
+        }
+
+        #lvs:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 21px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.1";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv+";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.12";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+
+        #bar:color {
+          width: 153.75px;
+          height: 1px;
+          color: #4a4c56ff;
+        }
+
+        #values:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 24px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+      }
+
+      #defense:color {
+        width: 153.75px;
+        height: 70px;
+
+        color: #1d1f2cff;
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        child_type: TopToBottom {
+          spacing: 0px;
+        }
+
+        #header:color {
+          width: 153.75px;
+          height: 24px;
+          color: #0f1016ff;
+          rounding: Individual {
+            top_left: 8;
+            top_right: 8;
+            bottom_left: 0;
+            bottom_right: 0;
+          }
+          
+          #icon:image {
+            x: 6px;
+            y: 4px;
+            width: 16px;
+            height: 16px;
+
+            source: "asset/base/ui/banpick/champion_stat_icon";
+            rect_tag: "armor_0";
+          }
+
+          #desc:label {
+            x: 26px;
+            @"asset/base/style/main#label";
+            width: 121.75px;
+            height: 24px;
+
+            size: 13;
+
+            color: #e8e8e8ff;
+
+            align_y: Center;
+
+            text: "#asset/base/text/champion?stat.defence";
+          }
+        }
+
+        #lvs:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 21px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.1";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv+";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.12";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+
+        #bar:color {
+          width: 153.75px;
+          height: 1px;
+          color: #4a4c56ff;
+        }
+
+        #values:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 24px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+      }
+
+      #magic_resistance:color {
+        width: 153.75px;
+        height: 70px;
+
+        color: #1d1f2cff;
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        child_type: TopToBottom {
+          spacing: 0px;
+        }
+
+        #header:color {
+          width: 153.75px;
+          height: 24px;
+          color: #0f1016ff;
+          rounding: Individual {
+            top_left: 8;
+            top_right: 8;
+            bottom_left: 0;
+            bottom_right: 0;
+          }
+          
+          #icon:image {
+            x: 6px;
+            y: 4px;
+            width: 16px;
+            height: 16px;
+
+            source: "asset/base/ui/banpick/champion_stat_icon";
+            rect_tag: "magic resistance_0";
+          }
+
+          #desc:label {
+            x: 26px;
+            @"asset/base/style/main#label";
+            width: 121.75px;
+            height: 24px;
+
+            size: 13;
+
+            color: #e8e8e8ff;
+
+            align_y: Center;
+
+            text: "#asset/base/text/champion?stat.magic_resistance";
+          }
+        }
+
+        #lvs:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 21px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.1";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv+";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.12";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+
+        #bar:color {
+          width: 153.75px;
+          height: 1px;
+          color: #4a4c56ff;
+        }
+
+        #values:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 24px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+      }
+
+      #range:color {
+        width: 153.75px;
+        height: 70px;
+
+        color: #1d1f2cff;
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        child_type: TopToBottom {
+          spacing: 0px;
+        }
+
+        #header:color {
+          width: 153.75px;
+          height: 24px;
+          color: #0f1016ff;
+          rounding: Individual {
+            top_left: 8;
+            top_right: 8;
+            bottom_left: 0;
+            bottom_right: 0;
+          }
+          
+          #icon:image {
+            x: 6px;
+            y: 4px;
+            width: 16px;
+            height: 16px;
+
+            source: "asset/base/ui/banpick/champion_stat_icon";
+            rect_tag: "range_0";
+          }
+
+          #desc:label {
+            x: 26px;
+            @"asset/base/style/main#label";
+            width: 121.75px;
+            height: 24px;
+
+            size: 13;
+
+            color: #e8e8e8ff;
+
+            align_y: Center;
+
+            text: "#asset/base/text/champion?stat.range";
+          }
+        }
+
+        #lvs:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 21px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.1";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv+";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.12";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+
+        #bar:color {
+          width: 153.75px;
+          height: 1px;
+          color: #4a4c56ff;
+        }
+
+        #values:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 24px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+      }
+
+      #move_speed:color {
+        width: 153.75px;
+        height: 70px;
+
+        color: #1d1f2cff;
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        child_type: TopToBottom {
+          spacing: 0px;
+        }
+
+        #header:color {
+          width: 153.75px;
+          height: 24px;
+          color: #0f1016ff;
+          rounding: Individual {
+            top_left: 8;
+            top_right: 8;
+            bottom_left: 0;
+            bottom_right: 0;
+          }
+          
+          #icon:image {
+            x: 6px;
+            y: 4px;
+            width: 16px;
+            height: 16px;
+
+            source: "asset/base/ui/banpick/champion_stat_icon";
+            rect_tag: "speed_0";
+          }
+
+          #desc:label {
+            x: 26px;
+            @"asset/base/style/main#label";
+            width: 121.75px;
+            height: 24px;
+
+            size: 13;
+
+            color: #e8e8e8ff;
+
+            align_y: Center;
+
+            text: "#asset/base/text/champion?stat.move_speed";
+          }
+        }
+
+        #lvs:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 21px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.1";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv+";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 21px;
+            size: 12;
+            y: 0px;
+
+            text: "Lv.12";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+
+        #bar:color {
+          width: 153.75px;
+          height: 1px;
+          color: #4a4c56ff;
+        }
+
+        #values:empty {
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          width: 151.75px;
+          height: 24px;
+
+          child_type: LeftToRight {
+            spacing: 0px;
+          }
+
+          #lv1:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvup:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+          
+          #lvmax:label {
+            @"asset/base/style/main#label";
+            width: 50.58333px;
+            height: 24px;
+            size: 14;
+            y: 0px;
+
+            text: "0";
+            align_x: Center;
+            align_y: Center;
+          }
+        }
+      }
+    }
+    }
+
+    #skill1:color {
+      width: 427px;
+      height: 200px;
+      x: 0px;
+      y: 80px;
+
+      color: #161721ff;
+      rounding: Uniform {
+        rounding: 12;
+      }
+
+      padding: {
+        left: 10px;
+        right: 10px;
+        top: 10px;
+        bottom: 10px;
+      }
+
+      #data:empty {
+        width: 407px;
+        height: 180px;
+
+        #icon_slot:empty {
+          width: 407px;
+          height: 40px;
+
+          #icon_bg:color {
+            anchor_x: 0;
+            pivot_x: 0;
+            color: #1d1f2cff;
+            width: 40px;
+            height: 40px;
+            y: 0px;
+          }
+
+          #icon:image {
+            anchor_x: 0;
+            pivot_x: 0;
+
+            width: 40px;
+            height: 40px;
+            y: 0px;
+          }
+
+          #text:label {
+            @"asset/base/style/main#bold_label";
+
+            width: 44px;
+            height: 40px;
+
+            x: 50px;
+            anchor_x: 0;
+
+            y: 0px;
+
+            text: "Lv.1";
+            size: 16;
+
+            align_x: Center;
+            align_y: Center;
+          }
+
+          #cooltime:empty {
+            width: 78px;
+            height: 40px;
+
+            x: 104px;
+            anchor_x: 0;
+
+            y: 0px;
+
+            #icon:image {
+              width: 12px;
+              height: 12px;
+
+              source: "asset/base/ui/banpick/banpick_UI_icons";
+              rect_tag: "cooltime_0";
+
+              anchor_y: 0.5;
+              pivot_y: 0.5;
+            }
+
+            #text:label {
+              @"asset/base/style/main#label";
+              width: 70px;
+              height: 40px;
+
+              anchor_y: 0.5;
+              pivot_y: 0.5;
+
+              size: 16;
+
+              color: #e8e8e8ff;
+              fit_width: true;
+
+              align_y: Center;
+              text: "#asset/base/text/champion?stat.cooltime";
+            }
+          }
+
+          #name:label {
+            @"asset/base/style/main#bold_label";
+            x: 192px;
+            width: 215px;
+            height: 40px;
+
+            size: 18;
+
+            align_y: Center;
+            text: "#asset/base/text/champion?stat.skill";
+          }
+        }
+
+        #bar:color {
+          color: #4a4c56ff;
+          width: 407px;
+          y: 50px;
+          height: 1px;
+        }
+
+        #desc:label {
+          @"asset/base/style/main#label";
+          x: 0px;
+
+          width: 407px;
+          height: 120px;
+
+          y: 60px;
+          anchor_y: 0;
+
+          size: 15;
+          line_height: 20;
+
+          text: "test test test lorem ipsum test";
+        }
+      }
+    }
+
+    #skill2:color {
+      width: 426px;
+      height: 200px;
+      x: 437px;
+      y: 80px;
+
+      color: #161721ff;
+      rounding: Uniform {
+        rounding: 12;
+      }
+
+      padding: {
+        left: 10px;
+        right: 10px;
+        top: 10px;
+        bottom: 10px;
+      }
+
+      #data:empty {
+        width: 406px;
+        height: 180px;
+
+        #icon_slot:empty {
+          width: 406px;
+          height: 40px;
+
+          #icon_bg:color {
+            anchor_x: 0;
+            pivot_x: 0;
+            color: #1d1f2cff;
+            width: 40px;
+            height: 40px;
+            y: 0px;
+          }
+
+          #icon:image {
+            anchor_x: 0;
+            pivot_x: 0;
+
+            width: 40px;
+            height: 40px;
+            y: 0px;
+          }
+
+          #text:label {
+            @"asset/base/style/main#bold_label";
+
+            width: 44px;
+            height: 40px;
+
+            x: 50px;
+            anchor_x: 0;
+
+            y: 0px;
+
+            text: "Lv.3";
+            size: 16;
+
+            align_x: Center;
+            align_y: Center;
+          }
+
+          #cooltime:empty {
+            width: 78px;
+            height: 40px;
+
+            x: 104px;
+            anchor_x: 0;
+
+            y: 0px;
+
+            #icon:image {
+              width: 12px;
+              height: 12px;
+
+              source: "asset/base/ui/banpick/banpick_UI_icons";
+              rect_tag: "cooltime_0";
+
+              anchor_y: 0.5;
+              pivot_y: 0.5;
+            }
+
+            #text:label {
+              @"asset/base/style/main#label";
+              width: 70px;
+              height: 40px;
+
+              anchor_y: 0.5;
+              pivot_y: 0.5;
+
+              size: 16;
+
+              color: #e8e8e8ff;
+              fit_width: true;
+
+              align_y: Center;
+              text: "#asset/base/text/champion?stat.cooltime";
+            }
+          }
+
+          #name:label {
+            @"asset/base/style/main#bold_label";
+            x: 192px;
+            width: 214px;
+            height: 40px;
+
+            size: 18;
+
+            align_y: Center;
+            text: "#asset/base/text/champion?stat.skill2";
+          }
+        }
+
+        #bar:color {
+          color: #4a4c56ff;
+          width: 406px;
+          y: 50px;
+          height: 1px;
+        }
+
+        #desc:label {
+          @"asset/base/style/main#label";
+          x: 0px;
+
+          width: 406px;
+          height: 120px;
+
+          y: 60px;
+          anchor_y: 0;
+
+          size: 15;
+          line_height: 20;
+
+          text: "test test test lorem ipsum test";
+        }
+      }
+    }
+
+    #ult:color {
+      width: 427px;
+      height: 200px;
+      x: 873px;
+      y: 80px;
+
+      color: #161721ff;
+      rounding: Uniform {
+        rounding: 12;
+      }
+
+      padding: {
+        left: 10px;
+        right: 10px;
+        top: 10px;
+        bottom: 10px;
+      }
+
+      #data:empty {
+        width: 407px;
+        height: 180px;
+
+        #icon_slot:empty {
+          width: 407px;
+          height: 40px;
+
+          #icon_bg:color {
+            anchor_x: 0;
+            pivot_x: 0;
+            color: #1d1f2cff;
+            width: 40px;
+            height: 40px;
+            y: 0px;
+          }
+
+          #icon:image {
+            anchor_x: 0;
+            pivot_x: 0;
+
+            width: 40px;
+            height: 40px;
+            y: 0px;
+          }
+
+          #text:label {
+            @"asset/base/style/main#bold_label";
+
+            width: 44px;
+            height: 40px;
+
+            x: 50px;
+            anchor_x: 0;
+
+            y: 0px;
+
+            text: "Lv.5";
+            size: 16;
+
+            align_x: Center;
+            align_y: Center;
+          }
+
+          #cooltime:empty {
+            width: 78px;
+            height: 40px;
+
+            x: 104px;
+            anchor_x: 0;
+
+            y: 0px;
+
+            #icon:image {
+              width: 12px;
+              height: 12px;
+
+              source: "asset/base/ui/banpick/banpick_UI_icons";
+              rect_tag: "cooltime_0";
+
+              anchor_y: 0.5;
+              pivot_y: 0.5;
+            }
+
+            #text:label {
+              @"asset/base/style/main#label";
+              width: 70px;
+              height: 40px;
+
+              anchor_y: 0.5;
+              pivot_y: 0.5;
+
+              size: 16;
+
+              color: #e8e8e8ff;
+              fit_width: true;
+
+              align_y: Center;
+              text: "#asset/base/text/champion?stat.cooltime";
+            }
+          }
+
+          #name:label {
+            @"asset/base/style/main#bold_label";
+            x: 192px;
+            width: 215px;
+            height: 40px;
+
+            size: 18;
+
+            align_y: Center;
+            text: "#asset/base/text/champion?stat.ult";
+          }
+        }
+
+        #bar:color {
+          color: #4a4c56ff;
+          width: 407px;
+          y: 50px;
+          height: 1px;
+        }
+
+        #desc:label {
+          @"asset/base/style/main#label";
+          x: 0px;
+
+          width: 407px;
+          height: 120px;
+
+          y: 60px;
+          anchor_y: 0;
+
+          size: 15;
+          line_height: 20;
+
+          text: "test test test lorem ipsum test";
+        }
+      }
+    }
+  }
+
+  #swap:empty {
+    width: 1300px;
+    height: 910px;
+
+    x: 310px;
+    y: 60px;
+
+    visible: false;
+
+    child_type: TopToBottom {
+      spacing: 10px;
+    }
+
+    #blue_table:color {
+      width: 1300px;
+      height: 411.5px;
+
+      rounding: Uniform {
+        rounding: 12;
+      }
+
+      child_type: TopToBottom {
+        spacing: 0px;
+      }
+
+      color: #161721ff;
+
+      #header:color {
+        width: 1300px;
+        height: 38px;
+
+        color: #192880ff;
+
+        rounding: Individual {
+          top_left: 12;
+          top_right: 12;
+          bottom_left: 0;
+          bottom_right: 0;
+        }
+
+        child_type: LeftToRight {
+          spacing: 10px;
+        }
+
+        #name:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 185px;
+          height: 38px;
+          x: 165px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?athlete";
+        }
+
+        #main_position:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 158px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?lineup.main_position";
+        }
+
+        #matches:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.game";
+        }
+
+        #kills:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_kill";
+        }
+
+        #deaths:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_death";
+        }
+
+        #assists:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_assist";
+        }
+
+        #kda:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 64px;
+          height: 38px;
+
+          size: 16;
+
+          text: "KDA";
+        }
+
+        #level:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_level";
+        }
+
+        #rating:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_rating";
+        }
+      }
+
+      #header_gap:empty {
+        width: 100%;
+        height: 4px;
+      }
+    }
+
+    #red_table:color {
+      width: 1300px;
+      height: 411.5px;
+
+      rounding: Uniform {
+        rounding: 12;
+      }
+
+      child_type: TopToBottom {
+        spacing: 0px;
+      }
+
+      color: #161721ff;
+
+      #header:color {
+        width: 1300px;
+        height: 38px;
+
+        color: #78221cff;
+
+        rounding: Individual {
+          top_left: 12;
+          top_right: 12;
+          bottom_left: 0;
+          bottom_right: 0;
+        }
+
+        child_type: LeftToRight {
+          spacing: 10px;
+        }
+
+        #name:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 185px;
+          height: 38px;
+          x: 165px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?athlete";
+        }
+
+        #main_position:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 158px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?lineup.main_position";
+        }
+
+        #matches:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.game";
+        }
+
+        #kills:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_kill";
+        }
+
+        #deaths:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_death";
+        }
+
+        #assists:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_assist";
+        }
+
+        #kda:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 64px;
+          height: 38px;
+
+          size: 16;
+
+          text: "KDA";
+        }
+
+        #level:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_level";
+        }
+
+        #rating:label {
+          @"asset/base/style/main#label";
+
+          align_y: Center;
+          width: 108px;
+          height: 38px;
+
+          size: 16;
+
+          text: "#asset/base/text/ui?statistics.avr_rating";
+        }
+      }
+
+      #header_gap:empty {
+        width: 100%;
+        height: 4px;
+      }
+    }
+
+    #bottom:empty {
+      width: 1300px;
+      height: 67px;
+
+      child_type: LeftToRight {
+        spacing: 10px;
+      }
+
+      #coach:color_icon_button {
+        @"asset/base/style/main#tertiary_button";
+        width: 645px;
+        height: 67px;
+
+        text: {
+          font: "asset/base/font/set/bold";
+          text: "#asset/base/text/ui?banpick.swap_coach";
+          align_x: Center;
+          align_y: Center;
+          size: 24;
+        }
+      }
+      
+      #confirm:color_icon_button {
+        @"asset/base/style/main#primary_button";
+        width: 645px;
+        height: 67px;
+
+        text: {
+          font: "asset/base/font/set/bold";
+          text: "#asset/base/text/ui?banpick.swap_confirm";
+          align_x: Center;
+          align_y: Center;
+          size: 24;
+        }
+      }
+
+      #swap_waiting:label {
+        @"asset/base/style/main#bold_label";
+        width: 1300px;
+        height: 67px;
+
+        visible: false;
+
+        text: "#asset/base/text/ui?banpick.swap_waiting";
+        align_x: Center;
+        align_y: Center;
+        size: 24;
+      }
+
+      #strategy_waiting:label {
+        @"asset/base/style/main#bold_label";
+        width: 1300px;
+        height: 67px;
+
+        visible: false;
+
+        text: "#asset/base/text/ui?banpick.strategy_waiting";
+        align_x: Center;
+        align_y: Center;
+        size: 24;
+      }
+    }
+  }
+
+  #phase_indicator:color {
+    color: #0000009a;
+
+    width: 100%;
+    height: 100%;
+
+    visible: false;
+
+    #text:banpick_phase {
+      @"asset/base/style/main#bold_label";
+
+      width: 100%;
+      height: 100%;
+
+      size: 72;
+      align_x: Center;
+      align_y: Center;
+      effect: {
+        wait_time: 0.3;
+        time: 0.7;
+        stay_time: 1.0;
+      }
+    }
+  }
+
+  #coach_delegation_indicator:color {
+    color: #0000009a;
+
+    width: 100%;
+    height: 100%;
+
+    visible: false;
+
+    #text:label {
+      @"asset/base/style/main#bold_label";
+
+      width: 100%;
+      height: 60px;
+
+      anchor_y: 0.5;
+      pivot_y: 1;
+      y: -20px;
+
+      size: 48;
+      align_x: Center;
+      align_y: Center;
+
+      text: "#asset/base/text/ui?banpick.coach_delegation_running";
+    }
+
+    #cancel:color_icon_button {
+      @"asset/base/style/main#secondary_button";
+
+      width: 320px;
+      height: 40px;
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+
+      anchor_y: 0.5;
+      pivot_y: 0;
+      y: 30px;
+
+      text: {
+        font: "asset/base/font/set/bold";
+        text: "#asset/base/text/ui?common.cancel";
+        align_x: Center;
+        align_y: Center;
+        size: 24;
+      }
+    }
+
+    #instant:color_icon_button {
+      @"asset/base/style/main#primary_button";
+      visible: false;
+
+      width: 320px;
+      height: 40px;
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+
+      anchor_y: 0.5;
+      pivot_y: 0;
+      y: 30px;
+
+      text: {
+        font: "asset/base/font/set/bold";
+        text: "#asset/base/text/ui?banpick.coach_delegation_instant";
+        align_x: Center;
+        align_y: Center;
+        size: 24;
+      }
+    }
+  }
+
+  #fade:color {
+    width: 100%;
+    height: 100%;
+
+    color: #000000ff;
+
+    visible: false;
+  }
+
+  #tooltip:color {
+    ignore_event: true;
+    width: 100px;
+    height: 29px;
+    visible: false;
+
+    back_color: #161721ff;
+    color: #4a4c56ff;
+    stroke: 1;
+
+    rounding: Uniform {
+      rounding: 8;
+    }
+
+    #text:label {
+      @"asset/base/style/main#label";
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+
+      width: 100px;
+      height: 24px;
+      y: 3px;
+
+      size: 16;
+
+      align_x: Center;
+      align_y: Center;
+
+      text: "";
+    }
+
+    #pos_header:label {
+      @"asset/base/style/main#label";
+      width: 100%;
+      height: 20px;
+      x: 8px;
+      y: 29px;
+      size: 12;
+      color: #8a8c96ff;
+      align_y: Center;
+      visible: false;
+    }
+
+    #pos_row1:empty {
+      width: 100%;
+      height: 22px;
+      y: 49px;
+      visible: false;
+
+      #icon:image {
+        width: 18px;
+        height: 18px;
+        source: "asset/base/ui/icons/mid";
+        x: 8px;
+        anchor_y: 0.5;
+        pivot_y: 0.5;
+        ignore_event: true;
+      }
+
+      #text:label {
+        @"asset/base/style/main#label";
+        width: 80px;
+        height: 100%;
+        x: 30px;
+        anchor_y: 0.5;
+        pivot_y: 0.5;
+        size: 14;
+        align_y: Center;
+      }
+    }
+
+    #pos_row2:empty {
+      width: 100%;
+      height: 22px;
+      y: 71px;
+      visible: false;
+
+      #icon:image {
+        width: 18px;
+        height: 18px;
+        source: "asset/base/ui/icons/mid";
+        x: 8px;
+        anchor_y: 0.5;
+        pivot_y: 0.5;
+        ignore_event: true;
+      }
+
+      #text:label {
+        @"asset/base/style/main#label";
+        width: 80px;
+        height: 100%;
+        x: 30px;
+        anchor_y: 0.5;
+        pivot_y: 0.5;
+        size: 14;
+        align_y: Center;
+      }
+    }
+  }
+
+}

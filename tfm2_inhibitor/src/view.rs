@@ -11,7 +11,7 @@ use crate::mem::*;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
-pub const RVA_KEYRES: usize = 0x2f1d7a0;
+pub const RVA_KEYRES: usize = 0x26bb670;
 pub const PRO_KEYRES: [u8; 16] = [0x55, 0x56, 0x57, 0x48, 0x83, 0xec, 0x70, 0x48, 0x8d, 0x6c, 0x24, 0x70, 0x48, 0xc7, 0x45, 0xf8];
 
 const K_BLUE_TOWER: &[u8] = b"asset/base/aseprite_resources/ingame/blue_tower";
@@ -22,7 +22,7 @@ const K_RI: &[u8] = b"asset/tfm2_inhibitor/s/ri";
 const K_SM: &[u8] = b"asset/tfm2_inhibitor/s/sm";
 const SUPER_BUFF: &[u8] = crate::inhib::SUPER_BUFF_NAME;
 
-// VE(뷰 개체) 0.8.0b — 0.7.4 대비 0x20~ 구간 +0xA0 · 위치 구간 +0xC0 (근거 RE\2026-12-02_0.8.0b-재핀판정.md §inhibitor VE)
+// VE(뷰 개체) 0.8.0b·0.8.0 같음(KEYRES 오퍼랜드 diff 0) — 0.7.4 대비 0x20~ 구간 +0xA0 · 위치 구간 +0xC0 (근거 RE\2026-12-02_0.8.0b-재핀판정.md §inhibitor VE)
 const VE_X: usize = 0x23C;          // 0.7.4 0x17C
 const VE_Y: usize = 0x240;          // 0.7.4 0x180
 const VE_BUFF_PTR: usize = 0x158;   // 0.7.4 0xB8 (신 KEYRES 가 같은 Vec 을 a2[0x2B]/a2[0x2C] 로 읽음)

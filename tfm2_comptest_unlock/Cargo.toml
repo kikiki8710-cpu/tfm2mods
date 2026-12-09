@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_comptest_unlock"
-version = "0.6.0"
+version = "0.6.1"
 edition = "2021"
 
 # 0.6.0+: stable ABI shell (mod-api-stable). classic 0.5.8 source = src\tfm2_comptest_unlock.rs.bak_20260917_pre060

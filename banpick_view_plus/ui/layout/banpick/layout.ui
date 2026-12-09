@@ -167,6 +167,106 @@ main:match_ui {
       }
     }
 
+    #pending_pick:empty {
+      visible: false;
+
+      anchor_x: 0.5;
+      pivot_x: 0.5;
+      y: 5px;
+      width: 700px;
+      height: 40px;
+
+      #icon_slot:color {
+        ignore_event: true;
+        width: 40px;
+        height: 40px;
+        color: #1d1f2cff;
+
+        rounding: Uniform {
+          rounding: 8;
+        }
+
+        #icon:image {
+          width: 36px;
+          height: 36px;
+
+          anchor_x: 0.5;
+          pivot_x: 0.5;
+          anchor_y: 0.5;
+          pivot_y: 0.5;
+        }
+      }
+
+      #name:label {
+        @"asset/base/style/main#bold_label";
+        ignore_event: true;
+        x: 48px;
+        width: 212px;
+        height: 40px;
+
+        align_y: Center;
+        size: 20;
+        text: "";
+      }
+
+      #confirm:color_icon_button {
+        @"asset/base/style/main#primary_button";
+        x: 268px;
+        width: 220px;
+        height: 40px;
+
+        text: {
+          font: "asset/base/font/set/bold";
+          text: "#asset/base/text/ui?banpick.confirm_pick";
+          align_x: Center;
+          align_y: Center;
+          size: 18;
+        }
+      }
+
+      #cancel:color_icon_button {
+        @"asset/base/style/main#tertiary_button";
+        x: 496px;
+        width: 120px;
+        height: 40px;
+
+        text: {
+          font: "asset/base/font/set/bold";
+          text: "#asset/base/text/ui?common.cancel";
+          align_x: Center;
+          align_y: Center;
+          size: 18;
+        }
+      }
+
+      #timer:empty {
+        ignore_event: true;
+        visible: false;
+        x: 624px;
+        width: 76px;
+        height: 40px;
+
+        #timer_icon:image {
+          width: 20px;
+          height: 20px;
+          y: 10px;
+          source: "asset/base/ui/icons/time";
+          color: #e8e8e8ff;
+        }
+
+        #timer_text:label {
+          @"asset/base/style/main#label";
+          x: 24px;
+          width: 52px;
+          height: 40px;
+          y: 1px;
+          size: 20;
+          align_y: Center;
+          text: ": 30";
+        }
+      }
+    }
+
     #next_turn:label {
       @"asset/base/style/main#label";
       x: -24px;

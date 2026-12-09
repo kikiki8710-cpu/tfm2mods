@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_cannon_minion"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2021"
 
 # stable ABI shell (mod-api-stable) + exe RE. Design / RE = F:\claude\tfm2\mods_report\tfm2_cannon_minion\

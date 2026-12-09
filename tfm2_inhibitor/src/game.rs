@@ -1,37 +1,37 @@
-//! 게임 0.8.0b 상수·구조체 접근 (근거 = mods_report\tfm2_inhibitor\RE\2026-11-26_*.md · 0.8.0b 재핀/오프셋 = RE\2026-12-02_0.8.0b-재핀판정.md · 정적 RE).
+//! 게임 0.8.0 상수·구조체 접근 (0.8.0 재핀 = RE\2026-12-09_0.8.0-재핀판정.md · 엔티티 배치는 0.8.0b 그대로) (근거 = mods_report\tfm2_inhibitor\RE\2026-11-26_*.md · 0.8.0b 재핀/오프셋 = RE\2026-12-02_0.8.0b-재핀판정.md · 정적 RE).
 //! ⚠RVA·오프셋은 버전 종속 — 패치 때 MIG 매니페스트(tfm2_inhibitor.json)로 재핀.
 //! 0.8.0b 엔티티 배치(0.7.4 대비): 앞 0x10~0x68 사이 +0x48 · 변형 블록(kind 포함 0x1D8B) +0x60 · 0x2C8 뒤 +0x78 · 0x5B8~0x668 +0x88
 //!   · 0x670/0x678 +0x90 · 0x680~0x698 +0xB8 · 0x6A8~0x6B0 +0xD0 · can_target 0x6B1 → 0x784 · stride 0x6B8 → 0x788.
 #![allow(dead_code)]
 use crate::mem::*;
 
-// ── RVA (0.8.0b) ─────────────────────────────────────────────────────────
-pub const RVA_MOBATICK: usize = 0x1ba2ab0;     // game.rs L2082 · fn(&mut World, &GameContext, &mut Rng, &mut Option<&mut Vec<Event>>)
-pub const RVA_TOWER_UPDATE: usize = 0x20130d0; // tower.rs L210 · fn(World, &vt, &mut Rng, &GameContext, [rsp+28] id, [rsp+30] events)
-pub const RVA_SPAWN_MINION: usize = 0x1b35690; // fn(out, &GameSetting, tutorial u8, tick, team, line u8, buffed u8, is_melee u8)
-pub const RVA_ENTITY_CLONE: usize = 0x1be8880; // <Entity as Clone>::clone(out, &src)
-pub const RVA_ADD_ENTITY: usize = 0x1b97630;   // World::add_entity(World, &mut Entity /*move*/) -> id
-pub const RVA_ADD_BUFF: usize = 0x1ca6eb0;     // Entity::add_buff(&mut Entity, &BuffState 0x120)
-pub const RVA_RECALC: usize = 0x1c9b7b0;       // 계산 스탯 재계산(+0x780 dirty 일 때만)
-pub const RVA_VT_MOBA_A: usize = 0x479dc50;    // Moba World vtable(내부 &dyn) — 타워 update rdx 대조 (+0x1A8 add_entity · +0x1C0 MOBATICK · +0x208 get)
+// ── RVA (0.8.0 · 2026-12-09 재핀) ─────────────────────────────────────────────────────────
+pub const RVA_MOBATICK: usize = 0x1c0da30;     // game.rs L2082 · fn(&mut World, &GameContext, &mut Rng, &mut Option<&mut Vec<Event>>)
+pub const RVA_TOWER_UPDATE: usize = 0x15eafb0; // tower.rs L210 · fn(World, &vt, &mut Rng, &GameContext, [rsp+28] id, [rsp+30] events)
+pub const RVA_SPAWN_MINION: usize = 0x1ba4d20; // fn(out, &GameSetting, tutorial u8, tick, team, line u8, buffed u8, is_melee u8)
+pub const RVA_ENTITY_CLONE: usize = 0x1c52a30; // <Entity as Clone>::clone(out, &src)
+pub const RVA_ADD_ENTITY: usize = 0x1c02750;   // World::add_entity(World, &mut Entity /*move*/) -> id
+pub const RVA_ADD_BUFF: usize = 0x1f42e70;     // Entity::add_buff(&mut Entity, &BuffState 0x120)
+pub const RVA_RECALC: usize = 0x1f3f810;       // 계산 스탯 재계산(+0x780 dirty 일 때만)
+pub const RVA_VT_MOBA_A: usize = 0x49557a8;    // Moba World vtable(내부 &dyn) — 타워 update rdx 대조 (+0x1A8 add_entity · +0x1C0 MOBATICK · +0x208 get)
 /// 위 세 진입 훅 공통 원본 12B (push rbp,r15,r14,r13,r12,rsi,rdi,rbx — rip 상대 없음)
 pub const PRO_PUSH8: [u8; 12] = [0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53];
-pub const PRO_MOBATICK_TAIL: [u8; 4] = [0xb8, 0x78, 0x1e, 0x00]; // mov eax,0x1e78 (0.7.4 = b8 d8 1b 00)
-pub const PRO_TOWER_TAIL: [u8; 4] = [0x48, 0x81, 0xec, 0x78];    // sub rsp,0x178 (0.7.4 와 같음)
+pub const PRO_MOBATICK_TAIL: [u8; 4] = [0xb8, 0x48, 0x1e, 0x00]; // mov eax,0x1e48 (0.8.0b = b8 78 1e 00 · 0.7.4 = b8 d8 1b 00)
+pub const PRO_TOWER_TAIL: [u8; 4] = [0x48, 0x81, 0xec, 0x68];    // sub rsp,0x168 (0.8.0b·0.7.4 = 0x178)
 pub const PRO_SPAWN_TAIL: [u8; 4] = [0xb8, 0x18, 0x12, 0x00];    // mov eax,0x1218 (0.7.4 = b8 78 10 00)
 
-// ── World (0.8.0b · 크기 0x14AC0 → 0x14BD0 · 아래 필드 전부 +0xD0) ──────────
+// ── World (0.8.0 · 크기 0x14BD0 → 0x14BE8 추정 · W_TICK·W_INIT_DONE +0x18 · 0x800~0x10750 그대로 — 0.8.0b 는 0x14AC0 → 0x14BD0 · +0xD0) ──────────
 pub const W_DENSE_PTR: usize = 0x800;
 pub const W_DENSE_LEN: usize = 0x808;
 pub const W_SLOTS_PTR: usize = 0x818; // u32 dense idx, u32::MAX = 빈칸
 pub const W_SLOTS_LEN: usize = 0x820;
-pub const W_TICK: usize = 0x143D0;
+pub const W_TICK: usize = 0x143E8; // 0.8.0b 0x143D0
 // kind 별 id 목록 Vec<u64>(insert L72 가 push · RE-C §4) — 타워 / 넥서스
 pub const W_TOWERS_PTR: usize = 0x10700;
 pub const W_TOWERS_LEN: usize = 0x10708;
 pub const W_NEXUS_PTR: usize = 0x10748;
 pub const W_NEXUS_LEN: usize = 0x10750;
-pub const W_INIT_DONE: usize = 0x1477C; // u8 — L2053(포탑·넥서스·챔피언 생성) 끝나면 1
+pub const W_INIT_DONE: usize = 0x14794; // (0.8.0b 0x1477C) u8 — L2053(포탑·넥서스·챔피언 생성) 끝나면 1
 pub const ENT_STRIDE: usize = 0x788;
 
 // ── GameContext ──────────────────────────────────────────────────────────

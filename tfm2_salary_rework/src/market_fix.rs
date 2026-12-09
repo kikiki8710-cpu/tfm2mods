@@ -1,10 +1,10 @@
 // 시장 보정 — tfm2_transfer_fix 의 두 수정을 이 모드에 통합(v0.4.0~ · 유저 지시 2026-12-09 「transfer_fix 것도 같이 포함」).
-// 원본 = F:\claude\tfm2mods\tfm2_transfer_fix\src\lib.rs (v0.2.2 · 0.8.0b 재핀판). 식·근거는 그쪽 주석과 REPORT\tfm2_transfer_fix 참고.
+// 원본 = F:\claude\tfm2mods\tfm2_transfer_fix\src\lib.rs (v0.2.3 · 0.8.0 재핀판). 식·근거는 그쪽 주석과 REPORT\tfm2_transfer_fix 참고.
 //
 // ① 판매 호가 배수 바닥 제거 — 0x1e31d00 의 s = c + c·tanh((max(q,c) − c)/c) 에서 max(q,c)(`maxsd` 4B)를 NOP.
 //    바닐라는 s ≥ 0.95 라 호가 = 기준가 × e^s ≥ ×2.586. 고치면 시장 상황에 따라 약 ×1.25 부터.
 //    c(0.95/−0.95) 로드 2곳과 「표본 없음」 기본값 로드 3곳은 rip-rel disp32 를 우리 페이지 상수로 돌린다.
-// ② 시장 배율 P 상·하한 — 0x1a247f0 입구 5B 를 jmp rel32 로 → 스텁이 원본을 부른 뒤 xmm0 을 자른다.
+// ② 시장 배율 P 상·하한 — 0x16840f0(0.8.0) 입구 5B 를 jmp rel32 로 → 스텁이 원본을 부른 뒤 xmm0 을 자른다.
 //
 // 공존: tfm2_transfer_fix 가 같이 켜져 있으면 먼저 건 쪽만 적용된다.
 //   ① NOP 은 멱등(이미 NOP 이면 「이미 적용됨」), 상수 재지향은 대상이 원래 .rdata 가 아니면 건너뜀.
@@ -13,20 +13,20 @@
 use super::{readable, write_code, alloc_near, log};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-const RVA_S_MAX: usize = 0x1e32257;
-const ORIG_S_MAX: [u8; 4] = [0xf2, 0x0f, 0x5f, 0xc7];     // maxsd xmm0, xmm7
+const RVA_S_MAX: usize = 0x1903675;
+const ORIG_S_MAX: [u8; 4] = [0xf2, 0x0f, 0x5f, 0xc6];     // maxsd xmm0, xmm6 (0.8.0b c7 → 0.8.0 c6)
 const NOP4: [u8; 4] = [0x0f, 0x1f, 0x40, 0x00];
 
 struct RipSite { name: &'static str, rva: usize, prefix: [u8; 4], old_tgt: usize, old_val: f64, slot: usize }
 const RIP_SITES: [RipSite; 5] = [
-    RipSite { name: "s.c",    rva: 0x1e3224f, prefix: [0xf2, 0x0f, 0x10, 0x3d], old_tgt: 0x474eff0, old_val: 0.95,  slot: SLOT_C },
-    RipSite { name: "s.-c",   rva: 0x1e3225b, prefix: [0xf2, 0x0f, 0x58, 0x05], old_tgt: 0x4761b88, old_val: -0.95, slot: SLOT_NEGC },
-    RipSite { name: "s.def1", rva: 0x1e321ba, prefix: [0xf2, 0x0f, 0x10, 0x05], old_tgt: 0x474eff0, old_val: 0.95,  slot: SLOT_DEF },
-    RipSite { name: "s.def2", rva: 0x1e321e9, prefix: [0xf2, 0x0f, 0x10, 0x05], old_tgt: 0x474eff0, old_val: 0.95,  slot: SLOT_DEF },
-    RipSite { name: "s.def3", rva: 0x1e323ab, prefix: [0x66, 0x0f, 0x28, 0x05], old_tgt: 0x47f3d70, old_val: 0.95,  slot: SLOT_DEF },
+    RipSite { name: "s.c",    rva: 0x190366d, prefix: [0xf2, 0x0f, 0x10, 0x35], old_tgt: 0x48e7080, old_val: 0.95,  slot: SLOT_C },
+    RipSite { name: "s.-c",   rva: 0x1903679, prefix: [0xf2, 0x0f, 0x58, 0x05], old_tgt: 0x4909938, old_val: -0.95, slot: SLOT_NEGC },
+    RipSite { name: "s.def1", rva: 0x19035de, prefix: [0xf2, 0x0f, 0x10, 0x05], old_tgt: 0x48e7080, old_val: 0.95,  slot: SLOT_DEF },
+    RipSite { name: "s.def2", rva: 0x1903606, prefix: [0xf2, 0x0f, 0x10, 0x05], old_tgt: 0x48e7080, old_val: 0.95,  slot: SLOT_DEF },
+    RipSite { name: "s.def3", rva: 0x19037cc, prefix: [0x66, 0x0f, 0x28, 0x05], old_tgt: 0x4910b50, old_val: 0.95,  slot: SLOT_DEF },
 ];
 
-const RVA_P_FN: usize = 0x1a247f0;
+const RVA_P_FN: usize = 0x16840f0;
 const ORIG_P_FN: [u8; 9] = [0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x48];
 const STOLEN: usize = 5;
 

@@ -378,8 +378,8 @@
  "entries": [
   {
    "name": "RVA_SPAWN_MINION",
-   "value": "0x1b35690",
-   "ver": "0.8.0b",
+   "value": "0x1ba4d20",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/game.rs:9"
@@ -392,8 +392,8 @@
   },
   {
    "name": "RVA_AI_BUILDER",
-   "value": "0x1b3d450",
-   "ver": "0.8.0b",
+   "value": "0x1bb15a0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/ai.rs:14"
@@ -406,8 +406,8 @@
   },
   {
    "name": "RVA_RECALC",
-   "value": "0x1c9b7b0",
-   "ver": "0.8.0b",
+   "value": "0x1f3f810",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/game.rs:13"
@@ -420,8 +420,8 @@
   },
   {
    "name": "RVA_ADD_BUFF",
-   "value": "0x1ca6eb0",
-   "ver": "0.8.0b",
+   "value": "0x1f42e70",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/game.rs:12"
@@ -434,8 +434,8 @@
   },
   {
    "name": "RVA_TOWER_UPDATE",
-   "value": "0x20130d0",
-   "ver": "0.8.0b",
+   "value": "0x15eafb0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/game.rs:8"
@@ -448,8 +448,8 @@
   },
   {
    "name": "RVA_ADD_ENTITY",
-   "value": "0x1b97630",
-   "ver": "0.8.0b",
+   "value": "0x1c02750",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/game.rs:11"
@@ -462,8 +462,8 @@
   },
   {
    "name": "RVA_MOBATICK",
-   "value": "0x1ba2ab0",
-   "ver": "0.8.0b",
+   "value": "0x1c0da30",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/game.rs:7"
@@ -476,8 +476,8 @@
   },
   {
    "name": "RVA_ENTITY_CLONE",
-   "value": "0x1be8880",
-   "ver": "0.8.0b",
+   "value": "0x1c52a30",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/game.rs:10"
@@ -490,8 +490,8 @@
   },
   {
    "name": "RVA_KEYRES",
-   "value": "0x2f1d7a0",
-   "ver": "0.8.0b",
+   "value": "0x26bb670",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/view.rs:14"
@@ -504,22 +504,22 @@
   },
   {
    "name": "RVA_VT_MOBA_A",
-   "value": "0x479dc50",
-   "ver": "0.8.0b",
+   "value": "0x49557a8",
+   "ver": "0.8.0",
    "kind": "RDATA_TABLE",
    "locs": [
     "src/game.rs:14"
    ],
    "sect": ".rdata",
-   "bytes": "7034ae4101000000d04b0100",
+   "bytes": "6005b64101000000e84b0100",
    "method": "repin.py rdata(.rdata 포인터 표) → ★구조 불변식으로 확정: +0x8 = World 크기(0.7.4 0x14AC0) · +0x1A8 = RVA_ADD_ENTITY · +0x1C0 = RVA_MOBATICK · +0x208 = get_entity(0.7.4 0x1c157e0) · +0x210 = get_mut(0.7.4 0x1c16190)",
    "note": "Moba World 내부 &dyn vtable — tower update 의 rdx 와 대조(불일치 = 억제기 공격 차단만 죽고 크래시는 없음). ⚠같은 슬롯 쌍(MOBATICK·ADD_ENTITY)을 가진 표가 하나 더 있다(0.7.4 0x41cd8b8 · +0x0 drop = 0x197c170 ↔ 우리 표 0x1b88250 · 크기 +0x8 은 둘 다 0x14AC0) — 「타워 update 디스패처가 rdx 로 넘기는 쪽」이 정답(RE-A/C). +0x8(크기)이 바뀌면 World 오프셋(offsets W_*) 전부 재확인 · src/game.rs:14",
    "curated": true
   },
   {
    "name": "RVA_MINIMAP",
-   "value": "0x2f33650",
-   "ver": "0.8.0b",
+   "value": "0x3541b30",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
     "src/timer.rs:15"
@@ -532,14 +532,14 @@
   },
   {
    "name": "RVA_MINION_RANGE_GATE",
-   "value": "0x1b62517",
-   "ver": "0.8.0b",
+   "value": "0x1bc7aba",
+   "ver": "0.8.0",
    "kind": "PATCH_SITE",
    "locs": [
     "src/game.rs:19"
    ],
    "sect": ".text",
-   "bytes": "48b90140787d010000004939ca0f83",
+   "bytes": "48b90140787d010000004939",
    "method": "15B 시그(mov rcx,imm64=80000^2+1 · cmp r10,rcx · jae) exe 전역 유일검색(0.8.0b 1히트) → 못 찾으면 Minion::run_action(0.8.0b 0x1b61ab0) 안 같은 imm 을 ghidra-re",
    "note": "v0.2.2 모르가드 대포: run_action 의 「대상 중심거리 ≤ 80000 이어야 사거리 판정」 관문 · 모드가 +2 의 imm64 만 (80000+가산+반지름 가산)^2+1 로 바꾼다 · 런타임 가드 = GATE_ORIG 15B 불일치면 건너뜀(status 'SKIP') · 근거 REPORT RE 2026-12-04 §5",
    "curated": true

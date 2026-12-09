@@ -80,7 +80,7 @@ pub fn disp_name(id: &str) -> String { roster().and_then(|r| r.names.get(id).clo
 
 /// ClientDatabase.available_champions(Vec<String>) raw 읽기 — 원소 전부 registry id 일 때만 Some.
 fn read_available(ctx: &StableClient<'_>, registry: &[String]) -> Option<std::collections::HashSet<String>> {
-    const OFF_AVAIL_CAP: usize = 0xefd8; // ★0.8.0b +0x700(유효성 검사 0x361bd60 [rcx+0xefe8]=len) // ★0.7.0 +0x228(0.6.4~0.6.5=0xe6b0) // ★0.6.4 ClientDatabase −0x138(0.6.2~0.6.3=0xe7e8) // ★0.6.2(0.6.1=0xe740) ClientDatabase +0xa8
+    const OFF_AVAIL_CAP: usize = 0xf0c0; // ★0.8.0 +0xe8(game 0xeff0→0xf0d8) // ★0.8.0b +0x700(유효성 검사 0x361bd60 [rcx+0xefe8]=len) // ★0.7.0 +0x228(0.6.4~0.6.5=0xe6b0) // ★0.6.4 ClientDatabase −0x138(0.6.2~0.6.3=0xe7e8) // ★0.6.2(0.6.1=0xe740) ClientDatabase +0xa8
     let db = cdb::client_db(ctx)?;
     unsafe {
         let cap = cdb::rd_u64(db + OFF_AVAIL_CAP)? as usize;
@@ -296,10 +296,10 @@ static RULE_DIAG: AtomicBool = AtomicBool::new(false);
 /// ClientDatabase 의 GamePlayOption 을 raw 로 읽는다. banpick_style u8 ~~cdb+0x738~~ → cdb+0x739(0.7.0)(0/1/2) · room_practice_ban_count u64 cdb+0x720
 /// (0=기본) · available len cdb+0xe750. 실효 밴 수 = 게임 공식(5v5): (1≤n≤5 && avail ≥ 2n+20·style+15) ? n : default,
 /// default = (avail≥40 ? 3 : 2), avail < 2·default+20·style+15 면 default=2. 옵션 화면이 아니어도 120프레임마다 관측(밴픽 전 확정).
-const OFF_BAN_COUNT: usize = 0x730; // ★0.8.0b +0x10(밴카드 수 클로저 0x2410210 `mov [rax+0x748],r14` = RcBox+0x18+0x730 · 구 0x2d84320 [rax+0x738])
+const OFF_BAN_COUNT: usize = 0x730; // ★0.8.0 불변(클로저 0x2410210↔0x330b540 skel · `mov [rax+0x748],r14` 그대로) // ★0.8.0b +0x10(밴카드 수 클로저 0x2410210 `mov [rax+0x748],r14` = RcBox+0x18+0x730 · 구 0x2d84320 [rax+0x738])
 const OFF_TWO_PHASE: usize = 0x743; // ★0.8.0b +0x10(같은 클로저 `mov byte [rax+0x75b],bl` · 구 [rax+0x74b])
 const OFF_BANPICK_STYLE: usize = 0x74a; // ★0.8.0b +0x11(같은 클로저 `movzx edx,byte [r8+0x762]` 를 유효성 검사 dl 로 · 0x24105d0 `mov byte [rdx+0x762],bl` · 구 [rdx+0x751]) // ★0.7.0 +1(0.6.x=0x738 은 다른 필드 — 클래식인데 1 로 읽힘. RE `RE\2026-10-29_0.7.0-banpick_style-오프셋.md`)
-const OFF_AVAIL_LEN: usize = 0xefe8; // ★0.8.0b +0x700(유효성 검사 0x361bd60 `mov r12,[rcx+0xefe8]`) // ★0.7.0 +0x228(0.6.4~0.6.5=0xe6c0) // ★0.6.4 ClientDatabase −0x138(0.6.2~0.6.3=0xe7f8) // ★0.6.2(0.6.1=0xe750) ClientDatabase +0xa8
+const OFF_AVAIL_LEN: usize = 0xf0d0; // ★0.8.0 +0xe8(game 0xf000→0xf0e8) // ★0.8.0b +0x700(유효성 검사 0x361bd60 `mov r12,[rcx+0xefe8]`) // ★0.7.0 +0x228(0.6.4~0.6.5=0xe6c0) // ★0.6.4 ClientDatabase −0x138(0.6.2~0.6.3=0xe7f8) // ★0.6.2(0.6.1=0xe750) ClientDatabase +0xa8
 static RULE_LOGGED: AtomicU64 = AtomicU64::new(u64::MAX);
 fn observe_rule_raw(ctx: &StableClient<'_>) {
     if ctx.ui_exists("main.champions.contents") { return; } // 밴픽 중엔 슬롯 실측(밴카드 관측)이 우선 — 왕복 덮어쓰기 방지

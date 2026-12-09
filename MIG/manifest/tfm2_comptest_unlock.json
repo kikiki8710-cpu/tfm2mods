@@ -78,7 +78,7 @@
     "src/tfm2_comptest_unlock.rs:1334"
    ],
    "sect": ".text",
-   "bytes": "e94c05000084c00f84eb0100",
+   "bytes": "0f28f04c89e1e8b586d7034c",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "ignore": true,
    "curated": true,
@@ -86,8 +86,8 @@
   },
   {
    "name": "PARSER_RVA",
-   "value": "0x1f0020",
-   "ver": "0.8.0b",
+   "value": "0x1f57b0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/ui_inject.rs:37"
@@ -98,8 +98,8 @@
   },
   {
    "name": "FN_DD_SETOPT_RVA",
-   "value": "0x22c130",
-   "ver": "0.8.0b",
+   "value": "0x231800",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3423"
@@ -117,15 +117,15 @@
     "src/tfm2_comptest_unlock.rs:1322"
    ],
    "sect": ".text",
-   "bytes": "603048895e10e92404000048",
+   "bytes": "b3034885c00f84c20c000049",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "ignore": true,
    "note": "0.6.2(09-30): RVA 아님 — fnv1a 길이 상한(≈2MB) 리터럴. 0.6.2 repin 이 0x202230 으로 오치환한 것을 원복. 재핀 금지"
   },
   {
    "name": "LOADER_RVA",
-   "value": "0x3bfc60",
-   "ver": "0.8.0b",
+   "value": "0x3c8840",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/ui_inject.rs:36"
@@ -136,8 +136,8 @@
   },
   {
    "name": "ATH_GET_RVA",
-   "value": "0x4e8860",
-   "ver": "0.8.0b",
+   "value": "0x4f86a0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:4058"
@@ -148,8 +148,8 @@
   },
   {
    "name": "ATH_GET_JE_TARGET_RVA",
-   "value": "0x4e891b",
-   "ver": "0.8.0b",
+   "value": "0x4f875b",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:4059"
@@ -167,64 +167,64 @@
     "src/tfm2_comptest_unlock.rs:2892"
    ],
    "sect": ".text",
-   "bytes": "4df0e8894a0400904883c420",
+   "bytes": "000048c785089000001c0000",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "0.8.0b(12-02 G1) 미판정 — 죽은 상수(소스 정의만·사용처 0). check 제외(rebase 가 구 주소 바이트를 다시 채록해 거짓 PASS 가 되므로) | ⬜0.6.0 미해결: 12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_MULTI owner=0x7989c0 off=0x310 4후보 | cg 판별실패 (1위 12.00 2위 12.00, 후보 4)",
    "ignore": true
   },
   {
    "name": "DRIVE_RVA",
-   "value": "0xeab7ea",
-   "ver": "0.8.0b",
+   "value": "0xc2a08a",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2887"
    ],
    "sect": ".text",
-   "bytes": "48c785c86d0100ffffffff48",
+   "bytes": "48c785106e0100ffffffff48",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "DRIVE_RESUME_RVA",
-   "value": "0xeab7fd",
-   "ver": "0.8.0b",
+   "value": "0xc2a09d",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2891"
    ],
    "sect": ".text",
-   "bytes": "48c78558040000ffffffff48",
+   "bytes": "48c785a07f0100ffffffff48",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "DRIVE_RESUME = DRIVE+0x13 (ghidra-re 09-17)"
   },
   {
    "name": "DEDUP_INS_RVA",
-   "value": "0x1030fa0",
-   "ver": "0.8.0b",
+   "value": "0xff9580",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3220"
    ],
    "sect": ".text",
-   "bytes": "4889c14d89c74989f0e8c233",
+   "bytes": "4889c14d89c74989f0e892dc",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "FORGE_CALLERS",
-   "value": "0x1235602",
-   "ver": "0.8.0b",
+   "value": "0x125c4d2",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:480"
    ],
    "sect": ".text",
-   "bytes": "dae2fe48897c2420488d15f2",
+   "bytes": "6be0fe48897c2420488d159f",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "ENQ_RVA",
-   "value": "0x110c7c0",
-   "ver": "0.8.0b",
+   "value": "0x10969d0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:565"
@@ -245,7 +245,7 @@
     "src/tfm2_comptest_unlock.rs:2820"
    ],
    "sect": ".text",
-   "bytes": "c9e81a5449034a8d0c334839",
+   "bytes": "753d488b710848833e007418",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "ignore": true,
    "curated": true,
@@ -253,20 +253,20 @@
   },
   {
    "name": "INSERT_RVA",
-   "value": "0x12da790",
-   "ver": "0.8.0b",
+   "value": "0x1109e40",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:451"
    ],
    "sect": ".text",
-   "bytes": "89442420488d153594450341",
+   "bytes": "89442420488d15e9c5790341",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "HPUSH_RVA",
-   "value": "0x19c12a0",
-   "ver": "0.8.0b",
+   "value": "0x1b2f3e0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1288"
@@ -277,21 +277,21 @@
   },
   {
    "name": "PUSH_RVA",
-   "value": "0x1557aa8",
-   "ver": "0.8.0b",
+   "value": "0x1547498",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3281"
    ],
    "sect": ".text",
-   "bytes": "0000488b8d387b000048898d",
+   "bytes": "0000488b8d487b000048898d",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "⬜0.6.0 미해결: PUSH_RVA 죽은 상수(소스 주석) — 재핀 불요"
   },
   {
    "name": "ATH_GET_SC_RVA",
-   "value": "0x1fbc440",
-   "ver": "0.8.0b",
+   "value": "0x1593500",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3676"
@@ -309,7 +309,7 @@
     "src/tfm2_comptest_unlock.rs:619"
    ],
    "sect": ".text",
-   "bytes": "8d59504883c12048898c24c0",
+   "bytes": "31d24989f0ff15583a9a0290",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "curated": true,
    "unresolved": "0.6.0",
@@ -325,7 +325,7 @@
     "src/tfm2_comptest_unlock.rs:3273"
    ],
    "sect": ".text",
-   "bytes": "8945f048894dc86bc1cd0418",
+   "bytes": "ff9048895e380f1085c00000",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "curated": true,
    "note": "[0.5.8 owner 0x13c6fe0→0x13f7a90(지역창 유일) + 사이트 문맥 10B] | ⬜0.6.0 미해결: 12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_MULTI owner=0x13f7a90 off=0x1ed 5후보 | cg 판별실패 (1위 6.00 2위 6.00, 후보 5) ⛔죽은 상수(0.6.1 확정): SPAWN_CP=inert 진단훅·POLLER=CONC_PROBE_ON=false. 신 exe 프롤로그 불일치로 install fail-safe. 재핀 불가(owner = 44/1516 클론 thunk)",
@@ -341,15 +341,15 @@
     "src/tfm2_comptest_unlock.rs:821"
    ],
    "sect": ".text",
-   "bytes": "8d85f01b00004c8d8d701800",
+   "bytes": "4889da4d89f04989f941ff52",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "⬜0.6.0 미해결: 12B 9후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x142a150 off=0x60 skel 후보0 / head후보 0 ⛔죽은 상수(0.6.1 확정): SPAWN_CP=inert 진단훅·POLLER=CONC_PROBE_ON=false. 신 exe 프롤로그 불일치로 install fail-safe. 재핀 불가(owner = 44/1516 클론 thunk)",
    "ignore": true
   },
   {
    "name": "CT_ARM_LO",
-   "value": "0x1ef2530",
-   "ver": "0.8.0b",
+   "value": "0x1cef8b0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:4191"
@@ -363,8 +363,8 @@
   },
   {
    "name": "DROP_CHAMP_RVA",
-   "value": "0x1f6d5b0",
-   "ver": "0.8.0b",
+   "value": "0x1d3b190",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1512"
@@ -375,8 +375,8 @@
   },
   {
    "name": "ORACLE_RVA",
-   "value": "0x1feba80",
-   "ver": "0.8.0b",
+   "value": "0x15af8d0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3738"
@@ -387,14 +387,14 @@
   },
   {
    "name": "CT_ARM_HI",
-   "value": "0x2166460",
-   "ver": "0.8.0b",
+   "value": "0x21d0980",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:4192"
    ],
    "sect": ".text",
-   "bytes": "584889442428488d05b36df0",
+   "bytes": "584889442428488d0593c8e9",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "curated": true,
    "note": "★0.5.8 재핀 실패(2026-09-02) — 자동 3단(바이트 유일검색/skeleton/owner+콜그래프)·지역창 축소·사이트 문맥 대조 전부 동형 클론에 막힘. ghidra-re 로 개별 재규명 필요. ⚠rebase 로 bytes 는 새 exe 기준이라 check 는 PASS 로 보인다 — 이 표식이 유일한 단서. | 0.6.0: 구값이 0.5.7 기준(0.5.8 재핀실패)이라 자동 재핀값 무의미 — inert(HYBRID 비활성) 라 방치",
@@ -402,8 +402,8 @@
   },
   {
    "name": "SLOT_RVA",
-   "value": "0x1c136f0",
-   "ver": "0.8.0b",
+   "value": "0x1eaed20",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3929"
@@ -415,8 +415,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:192",
-   "value": "0x1a58fed",
-   "ver": "0.8.0b",
+   "value": "0x16b904d",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:192"
@@ -428,8 +428,8 @@
   },
   {
    "name": "CTX_DROP_RVA",
-   "value": "0x27526d0",
-   "ver": "0.8.0b",
+   "value": "0x23760c0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1771"
@@ -441,8 +441,8 @@
   },
   {
    "name": "WARN_RVA",
-   "value": "0x27e1370",
-   "ver": "0.8.0b",
+   "value": "0x23bb990",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2340"
@@ -453,8 +453,8 @@
   },
   {
    "name": "REFRESH_RVA",
-   "value": "0x27f0dd0",
-   "ver": "0.8.0b",
+   "value": "0x23cb400",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2477"
@@ -465,8 +465,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:98",
-   "value": "0x27f0f2e",
-   "ver": "0.8.0b",
+   "value": "0x23cb55e",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:98"
@@ -477,8 +477,8 @@
   },
   {
    "name": "CSEND_RVA",
-   "value": "0x27f7ad0",
-   "ver": "0.8.0b",
+   "value": "0x23d20d0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1287"
@@ -489,20 +489,20 @@
   },
   {
    "name": "PAGE_IMM_RVA",
-   "value": "0x27f82fc",
-   "ver": "0.8.0b",
+   "value": "0x23d28fc",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2384"
    ],
    "sect": ".text",
-   "bytes": "0580bd38200000000f84b000",
+   "bytes": "0580bd48200000000f84b000",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "CGATE_RVA",
-   "value": "0x27fb880",
-   "ver": "0.8.0b",
+   "value": "0x23d5fb0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1186"
@@ -513,8 +513,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:103",
-   "value": "0x27fba76",
-   "ver": "0.8.0b",
+   "value": "0x23d61a6",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:103"
@@ -525,8 +525,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:176",
-   "value": "0x27fbf21",
-   "ver": "0.8.0b",
+   "value": "0x23d6651",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:176"
@@ -537,8 +537,8 @@
   },
   {
    "name": "TAKE_RVA",
-   "value": "0x27fdcb3",
-   "ver": "0.8.0b",
+   "value": "0x23d82e3",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2382"
@@ -549,8 +549,8 @@
   },
   {
    "name": "RUN_RVA",
-   "value": "0x280db30",
-   "ver": "0.8.0b",
+   "value": "0x23e8420",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:622"
@@ -561,45 +561,45 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:277",
-   "value": "0x280de03",
-   "ver": "0.8.0b",
+   "value": "0x23e86f3",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:277"
    ],
    "sect": ".text",
-   "bytes": "745f4489add01f0000899d78",
+   "bytes": "745f4489ade01f0000899d88",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "collect_err_gate 0.6.0 (ghidra-re 09-17)"
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:272",
-   "value": "0x280de2d",
-   "ver": "0.8.0b",
+   "value": "0x23e871d",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:272"
    ],
    "sect": ".text",
-   "bytes": "75104c8bad301f00004d39f5",
+   "bytes": "75104c8bad401f00004d39f5",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:265",
-   "value": "0x280de39",
-   "ver": "0.8.0b",
+   "value": "0x23e8729",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:265"
    ],
    "sect": ".text",
-   "bytes": "0f83690100004883bd801f00",
+   "bytes": "0f83690100004883bd901f00",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:284",
-   "value": "0x280e575",
-   "ver": "0.8.0b",
+   "value": "0x23e8e65",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:284"
@@ -611,8 +611,8 @@
   },
   {
    "name": "COLLECT_RVA",
-   "value": "0x280f820",
-   "ver": "0.8.0b",
+   "value": "0x23ea110",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3585"
@@ -623,8 +623,8 @@
   },
   {
    "name": "RPLY3_RVA",
-   "value": "0x2813c60",
-   "ver": "0.8.0b",
+   "value": "0x23ee550",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1748"
@@ -635,8 +635,8 @@
   },
   {
    "name": "RPLY2_RVA",
-   "value": "0x2820ce0",
-   "ver": "0.8.0b",
+   "value": "0x23ff380",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1682"
@@ -647,8 +647,8 @@
   },
   {
    "name": "ARRIVE_RVA",
-   "value": "0x2821550",
-   "ver": "0.8.0b",
+   "value": "0x23ffbf0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2168",
@@ -660,8 +660,8 @@
   },
   {
    "name": "DELAY_RVA",
-   "value": "0x2821564",
-   "ver": "0.8.0b",
+   "value": "0x23ffc04",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2879"
@@ -672,8 +672,8 @@
   },
   {
    "name": "DELAY_RESUME_RVA",
-   "value": "0x2821573",
-   "ver": "0.8.0b",
+   "value": "0x23ffc13",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2882"
@@ -684,8 +684,8 @@
   },
   {
    "name": "EPILOG_RVA",
-   "value": "0x2821dc8",
-   "ver": "0.8.0b",
+   "value": "0x2400468",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2883"
@@ -696,8 +696,8 @@
   },
   {
    "name": "RESULT_RVA",
-   "value": "0x307a1a0",
-   "ver": "0.8.0b",
+   "value": "0x36a77f0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1263"
@@ -708,8 +708,8 @@
   },
   {
    "name": "LIVEB_RVA",
-   "value": "0x307bd20",
-   "ver": "0.8.0b",
+   "value": "0x36a9260",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1749"
@@ -720,20 +720,20 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:110",
-   "value": "0x290fd15",
-   "ver": "0.8.0b",
+   "value": "0x25208b4",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:110"
    ],
    "sect": ".text",
-   "bytes": "4c0f44f8488d8d400a000048",
+   "bytes": "4c0f44f8488d8db009000048",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:221",
-   "value": "0x290fd55",
-   "ver": "0.8.0b",
+   "value": "0x25208f4",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:221"
@@ -744,8 +744,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:123",
-   "value": "0x2910065",
-   "ver": "0.8.0b",
+   "value": "0x2520c05",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:123"
@@ -756,8 +756,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:212",
-   "value": "0x2910067",
-   "ver": "0.8.0b",
+   "value": "0x2520c07",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:212"
@@ -775,15 +775,15 @@
     "src/tfm2_comptest_unlock.rs:463"
    ],
    "sect": ".text",
-   "bytes": "b878010000e899c82f02410f",
+   "bytes": "74354869c1b00000004801c1",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "ignore": true,
    "note": "0.8.0b(12-02 G1) 미판정 — inert 범위 상한(insert_detour 미설치). check 제외(거짓 PASS 방지)"
   },
   {
    "name": "CLONE_CHAMP_RVA",
-   "value": "0x24a5ba0",
-   "ver": "0.8.0b",
+   "value": "0x256ba50",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1511"
@@ -794,8 +794,8 @@
   },
   {
    "name": "CT_REGION_LO",
-   "value": "0x2c4df70",
-   "ver": "0.8.0b",
+   "value": "0x311c4d0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:460"
@@ -806,46 +806,46 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:147",
-   "value": "0x2c6217d",
-   "ver": "0.8.0b",
+   "value": "0x313163a",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:147"
    ],
    "sect": ".text",
-   "bytes": "040f86bc370000c644242001",
+   "bytes": "040f86e93c0000c644242001",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "server_pregate 0.6.0 (ghidra-re 09-17)"
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:137",
-   "value": "0x2c659cf",
-   "ver": "0.8.0b",
+   "value": "0x31353b9",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:137"
    ],
    "sect": ".text",
-   "bytes": "040f86c0530000c685fc8d05",
+   "bytes": "040f86c6570000c68593b708",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "daily_inc_gate 0.6.0 (ghidra-re 09-17)"
   },
   {
    "name": "PATCHES",
-   "value": "0x2c6aee7",
-   "ver": "0.8.0b",
+   "value": "0x313acd0",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:78"
    ],
    "sect": ".text",
-   "bytes": "05490f42c748898268070000",
+   "bytes": "05490f42c748898218060000",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "CT_REGION_HI",
-   "value": "0x2c7e837",
-   "ver": "0.8.0b",
+   "value": "0x314edd7",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:461"
@@ -857,8 +857,8 @@
   },
   {
    "name": "SREG_RVA",
-   "value": "0x2cb2c10",
-   "ver": "0.8.0b",
+   "value": "0x317c210",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1187"
@@ -869,8 +869,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:251",
-   "value": "0x2cb2fd7",
-   "ver": "0.8.0b",
+   "value": "0x317c5d7",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:251"
@@ -881,8 +881,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:171",
-   "value": "0x2cb3075",
-   "ver": "0.8.0b",
+   "value": "0x317c675",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:171"
@@ -901,39 +901,39 @@
     "src/tfm2_comptest_unlock.rs:3488"
    ],
    "sect": ".text",
-   "bytes": "d0488d8dc00900004c89f2ff",
+   "bytes": "c9e901010000662e0f1f8400",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "note": "0.8.0b(12-02 G1) ★미판정 — 구 ITEMCONV 가 호출자 0x2caed00 안으로 인라인, 선수 단위 헬퍼 0x18b5230(ABI 다름)만 남음 = 재설계 필요. 구 주소는 신 exe 에서 함수 중간(프롤로그 불일치 → 훅 미설치·안전). 꺼진 기능 = comptest_items.cfg 슬롯별 아이템 지정. check 제외(거짓 PASS 방지) — 재설계 때 ignore 해제 | ITEMCONV 0.6.0 (ghidra-re 09-17 콜그래프)",
    "ignore": true
   },
   {
    "name": "SIMBODY_RVA",
-   "value": "0x2ceba30",
-   "ver": "0.8.0b",
+   "value": "0x31bc190",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:789"
    ],
    "sect": ".text",
-   "bytes": "08488b4008488d1504768e01",
+   "bytes": "08488b4008488d15a4fe5a01",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "MFORGE_RVA",
-   "value": "0x34f3c20",
-   "ver": "0.8.0b",
+   "value": "0x2bd2e40",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1234"
    ],
    "sect": ".text",
-   "bytes": "4728488d8d30020000e8e2e1",
+   "bytes": "4728488d8d30020000e8c2ef",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "CTX_CLONE_RVA",
-   "value": "0x349ac30",
-   "ver": "0.8.0b",
+   "value": "0x3603220",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:1770"
@@ -944,20 +944,20 @@
   },
   {
    "name": "CT_CLIENT_LO",
-   "value": "0x253eb82",
-   "ver": "0.8.0b",
+   "value": "0x30a64f9",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:462"
    ],
    "sect": ".text",
-   "bytes": "c44c89a5d01000004883bdb0",
+   "bytes": "c74889bd481100004883bd68",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)"
   },
   {
    "name": "RUST_ALLOC_RVA",
-   "value": "0x3ae5ef0",
-   "ver": "0.8.0b",
+   "value": "0x3c78f60",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:3945"
@@ -968,8 +968,8 @@
   },
   {
    "name": "ALLOC_RVA",
-   "value": "0x3babbf0",
-   "ver": "0.8.0b",
+   "value": "0x3d3eb80",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/ui_inject.rs:40"
@@ -980,8 +980,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:2354",
-   "value": "0x4835b9b",
-   "ver": "0.8.0b",
+   "value": "0x49aeb37",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2354"
@@ -992,8 +992,8 @@
   },
   {
    "name": "INLINE@src/tfm2_comptest_unlock.rs:2355",
-   "value": "0x4835bd3",
-   "ver": "0.8.0b",
+   "value": "0x49aeb6f",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2355"
@@ -1004,14 +1004,14 @@
   },
   {
    "name": "RUNNER_VT_RVA",
-   "value": "0x4893568",
-   "ver": "0.8.0b",
+   "value": "0x4a5ccb8",
+   "ver": "0.8.0",
    "kind": "UNCLASSIFIED",
    "locs": [
     "src/tfm2_comptest_unlock.rs:2165"
    ],
    "sect": ".rdata",
-   "bytes": "70434e4201000000b0230000",
+   "bytes": "00c99f4201000000b0230000",
    "method": "bytes 12B find_unique -> 실패시 match_fn/match_mid(_mig 엔진)",
    "curated": true,
    "note": "[0.5.8 포인터 사영 6/6 + size 0x2410·자기참조 +0x28=base-0x48 일치]"
