@@ -1,6 +1,6 @@
 # Playoff & International Format Editor
 
-Edit domestic league playoffs and international events in Teamfight Manager 2 (game 0.7.4). The UI follows the game language (Korean, or English for any other language).
+Edit domestic league playoffs and international events in Teamfight Manager 2 (game 0.8.0). The UI follows the game language (Korean, or English for any other language).
 
 ## How to use
 
@@ -38,5 +38,5 @@ Copy `playoffs.example.json` to `playoffs.json` in the same folder, edit it and 
 
 ## Notes
 
-- Code mod (native DLL, Windows only) built for game 0.7.4; it needs an update for each game patch, and the game disables it on other versions.
+- Code mod (native DLL, Windows only) built for game 0.8.0; it needs an update for each game patch, and the game disables it on other versions.
 - Rules are stored in the save.
