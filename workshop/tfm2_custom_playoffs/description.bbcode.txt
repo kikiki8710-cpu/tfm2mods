@@ -31,7 +31,7 @@ Advanced: copy playoffs.example.json to playoffs.json in the mod folder, edit it
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for game version 0.7.4. This is a code mod (native DLL, Windows only) that adds matches through the game's own code, so it needs an update for each game patch; on other versions the game disables it.
+[*]Built for game version 0.8.0. This is a code mod (native DLL, Windows only) that adds matches through the game's own code, so it needs an update for each game patch; on other versions the game disables it.
 [*]Rules are stored in your save. Rules saved before version 0.2.4 open in Free pick mode.
 [*]The UI follows the game language (Korean, or English for any other language).
 [/list]

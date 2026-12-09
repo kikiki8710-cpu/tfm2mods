@@ -14,7 +14,7 @@ Matches stand on a table in front of you in 3D, and every other screen - title, 
 
 [h2]What you need[/h2]
 [list]
-[*]Teamfight Manager 2 [b]0.7.4[/b] on Windows 10/11 (64-bit).
+[*]Teamfight Manager 2 [b]0.8.0[/b] on Windows 10/11 (64-bit).
 [*]A PC VR headset with an OpenXR runtime. Tested with [b]Quest 3 + Air Link[/b]. Quest Link (cable), Virtual Desktop and SteamVR headsets should work too but are not tested yet.
 [*]Standalone Quest (without a PC) does not work.
 [/list]
@@ -40,7 +40,7 @@ Matches stand on a table in front of you in 3D, and every other screen - title, 
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for game version [b]0.7.4[/b]. On any other version the game disables the mod automatically; a new build follows game updates.
+[*]Built for game version [b]0.8.0[/b]. On any other version the game disables the mod automatically; a new build follows game updates.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it. The in-game part only copies the game's draw commands for the viewer - saves and match results are not touched.
 [*]VR text (status, buttons, keyboard) follows the game language: Korean or English. You can force it with [b]lang = en[/b] in viewer.toml.
 [*]If you installed the zip version before, delete [b]<game folder>\mods\tfm2_vr_bridge[/b] so the mod is not loaded twice.

@@ -30,7 +30,7 @@ File: [b]comptest_items.cfg[/b] in the mod folder. Restart the game after editin
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Built for Teamfight Manager 2 [b]0.8.0[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Language: Korean when the game is set to Korean, English for every other game language.
 [/list]

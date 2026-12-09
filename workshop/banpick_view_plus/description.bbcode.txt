@@ -25,7 +25,7 @@ Part of daram2's View Plus set. The other View Plus screens (Roster, Coaching St
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's ban/pick code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Built for Teamfight Manager 2 [b]0.8.0[/b]. The mod hooks the game's ban/pick code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Language: the mod's own text is Korean when the game is set to Korean and English for every other game language.
 [*]The Ban/Pick screen goes back to normal when the mod is turned off.

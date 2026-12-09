@@ -29,6 +29,7 @@ Six screens get more information and handy bulk actions: Roster, Coaching Staff,
 [h3]Champ Info - Custom Tiers[/h3]
 [list]
 [*][b]Assign Custom Tiers[/b] scores every champion from its stats (and optionally season win rates) and fills your team's tier classification with S/A/B/C/D, per role or overall.
+[*]Game 0.8.0 rates champions per lane, so applying custom tiers writes the same tier to all five lanes (per-lane values set in the game are overwritten for those champions). The Custom Tiers buttons sit in the filter row.
 [*][b]Config[/b] opens Custom Tier Settings: tier cutoffs, stat weights, reference level, tier basis, live performance blend and Restore Defaults. Press Assign Custom Tiers (or the grave key `) again to apply. The defaults are only an example; tune them to your taste.
 [/list]
 
@@ -46,7 +47,7 @@ Six screens get more information and handy bulk actions: Roster, Coaching Staff,
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. Parts of the mod (Training, Facilities, Custom Tiers) hook the game's code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Built for Teamfight Manager 2 [b]0.8.0[/b]. Parts of the mod (Training, Facilities, Custom Tiers) hook the game's code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Language: the mod's own text is Korean when the game is set to Korean and English for every other game language. Roster, Coaching Staff and Recruitment reuse the game's own column names.
 [*]Roster, Coaching Staff and Recruitment go back to normal when the mod is turned off. Training plans, tiers and merchandise made with the mod are ordinary game data and stay in your save.
@@ -57,7 +58,7 @@ Six screens get more information and handy bulk actions: Roster, Coaching Staff,
 [*]Finance View Plus and Statistics View Plus from the original set are not included: the game now has similar features built in. Ban/Pick View Plus is a separate mod and is not included either.
 [*]Facility production costs are taken from your balance but do not show up as a separate expense line in Finance.
 [*]Sorting by the added columns is not supported. The game's own sorting still works and the values move with their rows.
-[*]Mainly checked with the Classic UI style. The new Light / Dark styles are supported, but not every screen was re-checked in them on 0.7.4.
+[*]Mainly checked with the Classic UI style. The new Light / Dark styles are supported, but not every screen was re-checked in them on 0.8.0.
 [/list]
 
 [h2]Credits[/h2]

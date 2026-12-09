@@ -45,16 +45,17 @@ The generated file uses Korean labels: [b]낮게[/b] = Low, [b]높게[/b] = High
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's AI code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Built for Teamfight Manager 2 [b]0.8.0[/b]. The mod hooks the game's AI code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Language: the window is in Korean when the game is set to Korean and in English for every other game language.
 [*]Settings live in each save. Reset All followed by OK returns your team to the original tactics.
+[*]By default the tactics apply to your team only. Set [b]모든 팀 = 켬[/b] under [b][적용 범위][/b] in detail_tactics_values.cfg to apply them to every team. The mod writes this section into a new values file; if you keep an older file, add it yourself.
 [/list]
 
 [h2]Notes[/h2]
 [list]
-[*][i]Lane Opportunity Enemy Limit[/i] shows "Not supported in this version": the game no longer has that decision.
+[*]Tactics the current game version does not support are hidden from the window (0.8.0: [i]Lane Opportunity Enemy Limit[/i] and [i]Enemy Base Allies Radius[/i]); they come back on their own if a later version supports them.
 [*]Tactics shift AI thresholds. They are not a guaranteed win-rate gain, and the effect of every tactic on results has not been measured.
 [*]In 0.7.2 the game reworked when it blocks retreating near the Relic, so retreat-related tactics can trigger in slightly different situations than on older game versions, even with the same value.
-[*]Game 0.7.4 did not change the decisions these tactics adjust; the mod only reconnects decision points that moved. For 0.7.4, the hooked decision points were checked to behave exactly like the game at Default, and the window was checked on screen in Korean and English. The in-match effect of Low/High has not been re-measured on 0.7.4 yet.
+[*]Re-connected to the 0.8.0 AI decision points. At Default, the hooked decisions were checked to match the game. The in-match effect of Low/High has not been re-measured on 0.8.0 yet.
 [/list]

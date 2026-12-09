@@ -23,7 +23,7 @@ The game folder is found automatically. If it is not, type the game folder path 
 
 [h2]Requirements[/h2]
 [list]
-[*]Windows 10/11 (64-bit) and Teamfight Manager 2 [b]0.7.4[/b] installed through Steam.
+[*]Windows 10/11 (64-bit) and Teamfight Manager 2 [b]0.8.0[/b] installed through Steam.
 [*]At least one save that contains replays.
 [*]About 1 GB of free space (a match record is 20-80 MB; only the latest 10 are kept).
 [*]A web browser such as Chrome or Edge.
@@ -31,7 +31,7 @@ The game folder is found automatically. If it is not, type the game folder path 
 
 [h2]Compatibility[/h2]
 [list]
-[*]Works only with game [b]0.7.4[/b]. When the game updates, this version stops working until it is updated.
+[*]Works only with game [b]0.8.0[/b]. When the game updates, this version stops working until it is updated.
 [*]Replays of matches played with mods or in an older game version may play out differently from the record.
 [*]No sound, and nothing outside matches (draft, seasons, training). Some graphics such as minions look a little different.
 [*]Mod dlls are not guaranteed to behave exactly as in the game. Mods that only change the screen make no difference to battles.

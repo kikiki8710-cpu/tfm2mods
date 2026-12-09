@@ -37,7 +37,7 @@ All settings are in [b]config/inhibitor.cfg[/b] in the mod folder (plain text, c
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod hooks the game's match code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
+[*]Built for Teamfight Manager 2 [b]0.8.0[/b]. The mod hooks the game's match code, so it is rebuilt for each game update. On any other game version the game disables it automatically.
 [*]Only 5v5 matches change. 2v2, 3v3 and the tutorial stay vanilla.
 [*]Works together with [b]Elemental & Elder Serpen[/b] and with most other mods that hook the same match functions: it chains its hooks after theirs instead of overwriting them.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.

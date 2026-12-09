@@ -1,5 +1,5 @@
 [b]League of Legends-style summoner spells for your players.[/b]
-Every player carries two of seven spells - Flash, Ghost, Heal, Barrier, Ignite, Exhaust and Cleanse - and casts them on their own during matches, with effects on the map.
+Every player carries two of eight spells - Flash, Ghost, Heal, Barrier, Ignite, Exhaust, Cleanse and Teleport - and casts them on their own during matches, with effects on the map.
 
 [h2]Spells[/h2]
 [list]
@@ -10,6 +10,7 @@ Every player carries two of seven spells - Flash, Ghost, Heal, Barrier, Ignite, 
 [*][b]Ignite[/b] - 12% of the target's max HP as true damage over 5 s, and -40% healing. Used on low-HP enemies. Cooldown 70 s.
 [*][b]Exhaust[/b] - -30% move speed and -35% attack / ability power for 3 s, in teamfights or to save an ally. Cooldown 70 s.
 [*][b]Cleanse[/b] - removes stun, root, taunt, fear, charm and attack / skill locks, then grants tenacity for 3 s. Knock-ups and forced movement cannot be cleansed. Cooldown 70 s.
+[*][b]Teleport[/b] - 3 s channel, then appears next to an ally or minion. Used to return to lane, and to join fights and objective fights when walking there would be too late. Cooldown 60 s.
 [/list]
 
 [h2]How to use[/h2]
@@ -26,7 +27,7 @@ Every number (cooldowns, spell strength, and when the AI casts each spell) is in
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for game version 0.7.4. This is a code mod (native DLL, Windows only) that hooks the game's AI, so it needs an update for each game patch; on other versions the game disables it.
+[*]Built for game version 0.8.0. This is a code mod (native DLL, Windows only) that hooks the game's AI, so it needs an update for each game patch; on other versions the game disables it.
 [*]Do not enable it together with another summoner spell mod.
 [*]The UI follows the game language (Korean, or English for any other language).
 [/list]

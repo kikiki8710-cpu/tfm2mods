@@ -29,7 +29,8 @@ For reference: right after the first new year on game 0.7.0, multipliers measure
 
 [h2]Compatibility[/h2]
 [list]
-[*]Built for Teamfight Manager 2 [b]0.7.4[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically. As an extra guard, the mod checks the game code on startup and changes nothing if it does not match (the log tfm2_transfer_fix.txt then shows "selfcheck FAIL" instead of PASS).
+[*]Built for Teamfight Manager 2 [b]0.8.0[/b]. The mod patches the game's own code, so it is rebuilt for each game update. On any other game version the game disables it automatically. As an extra guard, the mod checks the game code on startup and changes nothing if it does not match (the log tfm2_transfer_fix.txt then shows "selfcheck FAIL" instead of PASS).
+[*]On 0.8.0 the AI also uses the same price function for the new loan and trade offers, so the fix affects those too.
 [*]Code mod (native DLL, Windows only). The game asks for confirmation when you enable it.
 [*]Turning the mod off returns both calculations to vanilla right away.
 [*]No in-game text, so it works the same in every game language.

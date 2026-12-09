@@ -14,6 +14,7 @@
 #       "tfm2_code_files":[<dll 들>],"tfm2_contains_code":true,"tfm2_mod_type":"code","tfm2_platforms":["Windows"]} ·
 #       키-값 태그 = tfm2_mod_type=code · tfm2_contains_code=true. 버전은 안 들어간다. 그래서 파일만 바꾸고,
 #       패키지의 dll 목록·폴더명이 지금 메타데이터와 다르면(새 dll·이름 변경) 멈춘다 — 그땐 업로더를 쓴다.
+#       --desc <파일> 을 주면 설명도 같이 바꾼다(12-10 · 파일 = 설명 전체 · [Code Mod Notice] 블록 포함).
 #       --yes 없이 돌리면 무엇을 올릴지 보여 주기만 한다(드라이런).
 import ctypes, json, os, shutil, sys, tempfile, time
 
@@ -23,6 +24,7 @@ GAME = os.path.join('C:' + BS, 'Program Files (x86)', 'Steam', 'steamapps', 'com
 DLL = os.path.join(GAME, 'steam_api64.dll')
 SKIP_NAMES = {'mod.workshop_id', 'database_pack.workshop_id', 'Cargo.toml', 'Cargo.lock'}
 SKIP_DIRS = {'src', 'target'}
+CODE_EXT = ('.dll', '.exe', '.bat')
 
 u8, u32, u64, i32, b_, p_, s_ = (ctypes.c_uint8, ctypes.c_uint32, ctypes.c_uint64, ctypes.c_int32,
                                  ctypes.c_bool, ctypes.c_void_p, ctypes.c_char_p)
@@ -181,12 +183,20 @@ def main():
     args = sys.argv[3:]
     note = args[args.index('--note') + 1] if '--note' in args else sys.exit('--note "<변경 메모>" 필요')
     go = '--yes' in args
+    # --desc <파일> (12-10): 설명도 같은 업데이트에서 바꾼다(SetItemDescription). 파일 = 붙일 설명 전체
+    # (BBCode + 업로더가 붙인 [Code Mod Notice] 블록까지 · 상한 8000자). 없으면 설명은 그대로.
+    desc = None
+    if '--desc' in args:
+        desc = open(args[args.index('--desc') + 1], 'rb').read().decode('utf-8')
+        if len(desc) > 8000 or '[Code Mod Notice]' not in desc:
+            sys.exit('설명 파일이 8000자 초과이거나 [Code Mod Notice] 블록이 없음')
     info = json.loads(open(os.path.join(package, 'mod.mod_info'), 'rb').read().decode('utf-8'))
     file_id = int(json.loads(open(os.path.join(package, 'mod.workshop_id'), 'rb').read().decode('utf-8'))['published_file_id'])
     tmp, content, files = stage(package)
     print('항목', file_id, '·', info.get('name'), info.get('version'))
     print('올릴 파일', len(files), files)
     print('변경 메모', note)
+    print('설명', '그대로' if desc is None else '바꿈 %d자' % len(desc))
     st = Steam()
     try:
         before = query(st, file_id)
@@ -194,7 +204,8 @@ def main():
         print('지금 메타데이터', before['metadata'][:300])
         print('지금 태그', before['tags'])
         meta = json.loads(before['metadata'] or '{}')
-        dlls = sorted(rel.replace(BS, '/') for rel, _ in files if rel.lower().endswith('.dll'))
+        # 업로더의 tfm2_code_files = .dll·.exe·.bat (12-10 실측: VR = dll+exe+bat 2개 · 전투 재생기 = exe 2개)
+        dlls = sorted(rel.replace(BS, '/') for rel, _ in files if rel.lower().endswith(CODE_EXT))
         expect_id = os.path.basename(os.path.normpath(package))
         if meta.get('package_id') != expect_id or sorted(meta.get('tfm2_code_files') or []) != dlls:
             sys.exit('메타데이터가 패키지와 다름(package_id %r vs %r · dll %r vs %r) — 업로더로 올릴 것'
@@ -207,6 +218,8 @@ def main():
         h = f('SteamAPI_ISteamUGC_StartItemUpdate', u64, p_, u32, u64)(st.ugc, APP_ID, file_id)
         if not f('SteamAPI_ISteamUGC_SetItemContent', b_, p_, u64, s_)(st.ugc, h, content.encode('utf-8')):
             sys.exit('SetItemContent 실패')
+        if desc is not None and not f('SteamAPI_ISteamUGC_SetItemDescription', b_, p_, u64, s_)(st.ugc, h, desc.encode('utf-8')):
+            sys.exit('SetItemDescription 실패')
         call = f('SteamAPI_ISteamUGC_SubmitItemUpdate', u64, p_, u64, s_)(st.ugc, h, note.encode('utf-8'))
         prog = f('SteamAPI_ISteamUGC_GetItemUpdateProgress', i32, p_, u64, ctypes.POINTER(u64), ctypes.POINTER(u64))
         last = [None]
