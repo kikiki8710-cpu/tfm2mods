@@ -298,7 +298,7 @@ function draw(now) {
 }
 // 소환사 주문 표시(12-01): 쓴 선수 머리 위에 이름·고리, 대상이 있으면 선, 점멸은 착지점 고리 — 1.5초 동안
 const SPN = { Flash: ['점멸', '#ffe14d'], Heal: ['회복', '#5fe08a'], Barrier: ['방어막', '#ffd37a'], Ignite: ['점화', '#ff7a3d'], Exhaust: ['탈진', '#b58cff'], Cleanse: ['정화', '#7fe3ff'], Ghost: ['유체화', '#9fd0ff'], Teleport: ['텔레포트', '#c99bff'] };
-const SPW = { escape_lethal: '못 빠짐', burst: '폭딜', kill_commit: '잡으러', chase: '추격', chase_finish: '마무리', runaway: '도망', hard_cc: 'CC', ally_escape_lethal: '아군 구조', escape_away: '빠짐', escape_ally: '아군 쪽', low_hp: '반피 이하', dodge: '회피', join: '교전 합류', lane_return: '라인 복귀', defense: '기지 방어', join_late: '합류 늦음', join_far: '합류 멂', defense_walk: '기지 방어' };
+const SPW = { escape_lethal: '못 빠짐', burst: '폭딜', kill_commit: '잡으러', chase: '추격', chase_finish: '마무리', runaway: '도망', hard_cc: 'CC', ally_escape_lethal: '아군 구조', escape_away: '빠짐', escape_ally: '아군 쪽', low_hp: '반피 이하', dodge: '회피', join: '교전 합류', lane_return: '라인 복귀', defense: '기지 방어', join_late: '합류 늦음', join_far: '합류 멂', defense_walk: '기지 방어', finish: '끝내기' };
 // 12-09 머리 위 글자(선수 pl · d = 지난 틱 · dur 동안 · 끝 30틱 동안 흐려짐)
 function noteAt(f, pl, txt, col, d, dur, up = 0) {
   if (d < 0 || d > dur) return; const p = plBody(f, pl); if (!p) return; const al = Math.min(1, (dur - d) / 30), Z = 1 / Math.min(V.zoom, 1.5);
@@ -306,6 +306,13 @@ function noteAt(f, pl, txt, col, d, dur, up = 0) {
   cx.globalAlpha = al; cx.lineWidth = 3 / V.zoom; cx.strokeStyle = '#000'; cx.strokeText(txt, p.x, y); cx.fillStyle = col; cx.fillText(txt, p.x, y); cx.globalAlpha = 1;
 }
 // 12-09 점멸 회피의 「알아챈 순간」 · 못 피함 · 텔레포트(채널 → 도착)
+// 12-09 텔레포트 목적지 표식 자리(몸 가운데 기준): 아군 챔피언 · 우리 미니언(기록 minion = 프레임 id)을 따라감 → 없으면 착지 자리 → 고정 지점(pt)
+function tpMarkAt(f, s, end) {
+  if (s.ally >= 0) { const p = plBody(f, s.ally); if (p) return [p.x, p.y]; }
+  if (s.minion >= 0) { const e = f.es.find(q => q.id === s.minion && q.alive); if (e) return [mp(e.x), mp(e.y) - MID]; }
+  if (end && end.ph === 'land') return [mp(end.at[0]), mp(end.at[1]) - MID];
+  return s.pt && (s.pt[0] || s.pt[1]) ? [mp(s.pt[0]), mp(s.pt[1]) - MID] : null; // pt (0,0) = 기록 없음
+}
 function drawNotice(f) {
   const r = V.run, t = f.tick; cx.save();
   for (const s of r.spells || []) { if (s.why !== 'dodge' || !s.th) continue; const th = s.th;
@@ -323,19 +330,24 @@ function drawNotice(f) {
   const tps = r.tps || [];
   for (let k = 0; k < tps.length; k++) { const s = tps[k]; if (s.ph !== 'start') continue;
     const end = tps.slice(k + 1).find(q => q.i === s.i && q.ph !== 'start'); const t1 = end ? end.tick : s.tick + 180, d = t - s.tick;
-    if (d >= 0 && t < t1) { // 채널: 발밑 고리 + 목적지까지 점선
-      const a = [mp(s.from[0]), mp(s.from[1])], ph = d / (t1 - s.tick);
-      cx.globalCompositeOperation = 'lighter';
-      for (let q = 0; q < 36; q++) { const an = q / 36 * Math.PI * 2 + d * .05; dot(a[0] + Math.cos(an) * 12, a[1] + 2 + Math.sin(an) * 6, 1, '#c99bff', .5 + .5 * Math.sin(an * 3 + d * .2)); }
-      for (let q = 0; q < 6; q++) { const h = ((d * 1.3 + q * 13) % 40); dot(a[0] + (rnd(s.tick, q) - .5) * 18, a[1] - h, 1, '#e6d2ff', 1 - h / 40); }
-      cx.globalCompositeOperation = 'source-over';
-      if (end && end.ph === 'land') { const b = [mp(end.at[0]), mp(end.at[1])]; cx.setLineDash([4 / V.zoom, 4 / V.zoom]); cx.strokeStyle = 'rgba(201,155,255,' + (.25 + .35 * ph) + ')'; cx.lineWidth = 1.2 / V.zoom; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); cx.setLineDash([]);
-        for (let q = 0; q < 24; q++) { const an = q / 24 * Math.PI * 2 - d * .05; dot(b[0] + Math.cos(an) * 10 * (1.4 - ph * .4), b[1] + 2 + Math.sin(an) * 5 * (1.4 - ph * .4), 1, '#c99bff', .3 + .5 * ph); } }
+    if (d >= 0 && t < t1) { // 채널: 발밑 고리 + 목적지까지 점선 · 12-09 그림(art/spells run_api.py) = 시전자 teleport(반복) · 목적지 teleport_mark(따라감)
+      const a = [mp(s.from[0]), mp(s.from[1])], ph = d / (t1 - s.tick), mk = tpMarkAt(f, s, end);
+      if (!fxSprite('teleport', d, a[0], a[1] - MID, 1)) {
+        cx.globalCompositeOperation = 'lighter';
+        for (let q = 0; q < 36; q++) { const an = q / 36 * Math.PI * 2 + d * .05; dot(a[0] + Math.cos(an) * 12, a[1] + 2 + Math.sin(an) * 6, 1, '#c99bff', .5 + .5 * Math.sin(an * 3 + d * .2)); }
+        for (let q = 0; q < 6; q++) { const h = ((d * 1.3 + q * 13) % 40); dot(a[0] + (rnd(s.tick, q) - .5) * 18, a[1] - h, 1, '#e6d2ff', 1 - h / 40); }
+        cx.globalCompositeOperation = 'source-over';
+      }
+      if (mk) { const b = [mk[0], mk[1] + MID]; cx.setLineDash([4 / V.zoom, 4 / V.zoom]); cx.strokeStyle = 'rgba(201,155,255,' + (.2 + .3 * ph) + ')'; cx.lineWidth = 1.2 / V.zoom; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); cx.setLineDash([]);
+        if (!fxSprite('teleport_mark', d, mk[0], mk[1], .55 + .45 * ph)) for (let q = 0; q < 24; q++) { const an = q / 24 * Math.PI * 2 - d * .05; dot(b[0] + Math.cos(an) * 10 * (1.4 - ph * .4), b[1] + 2 + Math.sin(an) * 5 * (1.4 - ph * .4), 1, '#c99bff', .3 + .5 * ph); } }
       noteAt(f, s.i, '텔레포트 · ' + (SPW[s.why] || s.why) + ' ' + Math.ceil((t1 - t) / 60) + '초', '#d8b8ff', d, t1 - s.tick + 1);
     }
-    if (end && end.ph === 'land' && t >= t1 && t - t1 < 70) { const dd = t - t1, b = [mp(end.at[0]), mp(end.at[1]) - MID]; cx.globalCompositeOperation = 'lighter';
-      for (let q = 0; q < 14; q++) { const an = q / 14 * Math.PI * 2, rr = 3 + dd * .7; twinkle(b[0] + Math.cos(an) * rr, b[1] + Math.sin(an) * rr * .7, '#c99bff', 1 - dd / 70, q % 3 === 0); }
-      cx.globalCompositeOperation = 'source-over'; noteAt(f, s.i, '텔레포트 도착', '#d8b8ff', dd, 70); }
+    if (end && end.ph === 'land' && t >= t1 && t - t1 < 70) { const dd = t - t1, b = [mp(end.at[0]), mp(end.at[1]) - MID];
+      fxSprite('teleport_land', dd, mp(s.from[0]), mp(s.from[1]) - MID, .8); // 12-09 떠난 자리에도 같은 섬광
+      if (!fxSprite('teleport_land', dd, b[0], b[1], 1)) { cx.globalCompositeOperation = 'lighter';
+        for (let q = 0; q < 14; q++) { const an = q / 14 * Math.PI * 2, rr = 3 + dd * .7; twinkle(b[0] + Math.cos(an) * rr, b[1] + Math.sin(an) * rr * .7, '#c99bff', 1 - dd / 70, q % 3 === 0); }
+        cx.globalCompositeOperation = 'source-over'; }
+      noteAt(f, s.i, '텔레포트 도착', '#d8b8ff', dd, 70); }
     if (end && end.ph === 'cancel') noteAt(f, s.i, '텔레포트 취소 · ' + end.reason, '#ff8a8a', t - t1, 70);
   }
   cx.restore();
@@ -388,6 +400,7 @@ function drawSpellFx(f, under) {
   for (const s of L) {
     const d = f.tick - s.tick, dur = spDur(s.s); if (d < 0 || d > dur) continue;
     const fade = Math.min(1, (dur - d) / 30), seed = s.tick * 31 + s.i;
+    if (s.s === 'Teleport') continue; // 12-09 텔레포트 그림은 drawNotice(채널 · 표식 · 도착)에서
     if (s.s === 'Flash') {
       const a = s.from ? [mp(s.from[0]), mp(s.from[1]) - MID] : null, bw = s.at || s.to, b = bw ? [mp(bw[0]), mp(bw[1]) - MID] : null; if (!a || !b) continue;
       if (under) {
