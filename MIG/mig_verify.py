@@ -19,7 +19,7 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 ROOT = r'C:\tfm2mods'
 MIGD = os.path.join(ROOT, 'MIG')
-MAND = os.path.join(MIGD, 'manifest')
+MAND = os.environ.get('MIG_MANIFEST_DIR') or os.path.join(MIGD, 'manifest')  # 2026-12-09: patchday 정식 갈래가 기준 시점 사본을 넘긴다
 GAME_EXE = r'C:\Program Files (x86)\Steam\steamapps\common\Teamfight Manager2\TeamfightManager2.exe'
 RVA_LO, RVA_HI = 0x80000, 0x4800000   # .text + RVA vtable(.rdata ~0x34e6a20) 포함
 RVA_LO_MOD = {'tfm2_custom_playoffs': 0x50000}  # chrono ADD_DAYS starts at 0x54f20 in 0.7.4

@@ -70,9 +70,25 @@ except Exception:
     pass
 
 # ───────────────────────────────────────────────────────────── 기준(현행) — 회차가 끝나면 여기만 갱신
-BASE_VER = '0.7.4'   # 2026-12-02 런북 ⑧-1 (0.7.4 회차 몫 · 0.8.0b 마이그 착수 전) — 구 0.7.3 629609B5…/94547968
-BASE_SHA = 'C74955E11F4845F93DCB73F90C5CDD442615AC72F40ED642A1FDEB5F41DEF01E'
-BASE_SIZE = 94511104
+# ★2026-12-09 갈래 2개(정식 0.7.x · 베타 0.8.x). 기준은 갈래마다 따로 — 베타 패치를 정식 기준과 비교하던 빈틈을 막는다.
+#   bv       = 게임 폴더 mod-sdk-stable\base_version.txt 문자열(베타 0.8.0b 도 "0.8.0")
+#   suffix   = 자동 라벨 꼬리(베타 → "0.8.1" + "b" = 0.8.1b · 백업 폴더 tfm2_0.8.0b 관례)
+#   man_rev  = 그 기준 시점 매니페스트의 tfm2mods git 리비전(None = 현행 MIG\manifest).
+#              매니페스트는 하나뿐인데 0.8.0b 재핀(9391b48)으로 값이 0.8.0b 가 됐다 → 정식 갈래는 그 직전 판을 꺼내 쓴다.
+BRANCHES = {
+    'stable': {'ver': '0.7.4', 'bv': '0.7.4', 'suffix': '',
+               'sha': 'C74955E11F4845F93DCB73F90C5CDD442615AC72F40ED642A1FDEB5F41DEF01E', 'size': 94511104,
+               'man_rev': '9391b48~1'},
+    'beta': {'ver': '0.8.0b', 'bv': '0.8.0', 'suffix': 'b',
+             'sha': '2EAC6113C30D17C0DA875035F2C0F3F7DC2167C06F3869DF857377E529EC5DA3', 'size': 101949952,
+             'man_rev': None},
+}
+BRANCH = 'stable'
+BASE_VER = BRANCHES[BRANCH]['ver']   # 구 단일 기준(2026-12-02 런북 ⑧-1 = 0.7.4) — use_branch() 가 갈래별로 다시 정한다
+BASE_SHA = BRANCHES[BRANCH]['sha']
+BASE_SIZE = BRANCHES[BRANCH]['size']
+BASE_BV = BRANCHES[BRANCH]['bv']
+MAN_DIR = None                       # None = MIG\manifest(현행) · 정식 갈래면 꺼낸 사본 폴더
 
 ROOT = r'F:\claude\tfm2mods'
 MIGD = os.path.join(ROOT, 'MIG')
@@ -96,6 +112,59 @@ TRACK_BASE = os.path.join(DT, 'tools', 'patchday', 'baseline_%s.json' % BASE_VER
 ADDRBOOK = os.path.join(HERE, 'addrbook.py')
 ADDRBOOK_JSON = os.path.join(HERE, 'addrbook_%s.json' % BASE_VER)
 HOTFIX_JSON = os.path.join(HERE, 'hotfix_exposure_%s.json' % BASE_VER)
+
+
+def vtuple(s):
+    return tuple(int(x) for x in re.findall(r'\d+', s or '')[:3])
+
+
+def pick_branch(bv):
+    """base_version 문자열로 갈래를 고른다: bv 이하인 기준 중 가장 높은 것(0.7.5→stable · 0.8.1→beta · 0.9.0→beta).
+    (갈래, 근거) — 이하인 기준이 없으면 (None, 사유)."""
+    if not bv:
+        return None, 'base_version.txt 가 없어 갈래를 못 정한다 — --branch 를 줘야 한다'
+    nv = vtuple(bv)
+    cands = sorted(((vtuple(b['bv']), k) for k, b in BRANCHES.items() if vtuple(b['bv']) <= nv), reverse=True)
+    if not cands:
+        return None, 'base_version %s 이하인 기준이 없다(%s)' % (bv, ', '.join('%s=%s' % (k, b['bv']) for k, b in BRANCHES.items()))
+    k = cands[0][1]
+    return k, 'base_version %s ≥ %s 기준 %s 중 가장 가까움' % (bv, k, BRANCHES[k]['bv'])
+
+
+def use_branch(name):
+    """갈래 기준으로 BASE_* 와 그에서 파생된 경로를 다시 정한다(모듈 전역 — 단계 함수는 호출 때 전역을 읽는다)."""
+    global BRANCH, BASE_VER, BASE_SHA, BASE_SIZE, BASE_BV, BASE_TOK, BASE_EXE, BASE_PKL, BASE_CG
+    global TRACK_BASE, ADDRBOOK_JSON, HOTFIX_JSON
+    b = BRANCHES[name]
+    BRANCH = name
+    BASE_VER, BASE_SHA, BASE_SIZE, BASE_BV = b['ver'], b['sha'], b['size'], b['bv']
+    BASE_TOK = BASE_VER.replace('.', '')
+    BASE_EXE = os.path.join(TFM2, 'tfm2_' + BASE_VER, 'TeamfightManager2.exe')
+    BASE_PKL = os.path.join(ROOT, '_fnidx_%s.pkl' % BASE_TOK)
+    BASE_CG = os.path.join(ROOT, '_cg_%s.pkl' % BASE_TOK)
+    TRACK_BASE = os.path.join(DT, 'tools', 'patchday', 'baseline_%s.json' % BASE_VER)
+    ADDRBOOK_JSON = os.path.join(HERE, 'addrbook_%s.json' % BASE_VER)
+    HOTFIX_JSON = os.path.join(HERE, 'hotfix_exposure_%s.json' % BASE_VER)
+
+
+def materialize_manifests(rev, ver):
+    """git 리비전 rev 시점의 MIG\\manifest\\*.json 을 출력 루트 아래 사본 폴더로 꺼낸다(비파괴 — 출력 구역에만 씀).
+    이미 있고 파일 수·크기가 같으면 재사용. 반환 = 폴더 경로(실패 시 예외)."""
+    d = os.path.join(PDROOT, '_base_manifests', ver)
+    names = subprocess.run(['git', '-C', ROOT, '-c', 'core.quotepath=false', 'ls-tree', '--name-only', rev, 'MIG/manifest/'],
+                           capture_output=True, text=True, encoding='utf-8', check=True).stdout.split()
+    names = [n for n in names if n.endswith('.json')]
+    os.makedirs(d, exist_ok=True)
+    for n in names:
+        blob = subprocess.run(['git', '-C', ROOT, 'show', '%s:%s' % (rev, n)], capture_output=True, check=True).stdout
+        p = os.path.join(d, os.path.basename(n))
+        if os.path.isfile(p) and open(p, 'rb').read() == blob:
+            continue
+        with open(p, 'wb') as f:
+            f.write(blob)
+    io.open(os.path.join(d, '_SOURCE.txt'), 'w', encoding='utf-8').write(
+        'tfm2mods %s 의 MIG/manifest (%d개) — run_patchday 가 정식 갈래 기준 %s 로 꺼낸 사본. 손으로 고치지 말 것.\n' % (rev, len(names), ver))
+    return d
 
 EXTRA_MODS = ['tfm2_detail_tactics']   # ★mig_verify.MODS 에 없는 모드(알려진 빈틈) — 여기서 명시 추가해 검사한다
 # sites.rs 가 생성물인 모드 — repin apply 대상이 아니다(README ③ track_update·④ migrate_targets 가 따로 추적).
@@ -485,12 +554,12 @@ def decide_label(given, bv, new_sha, backup_sha=None):
     else:
         if not bv:
             return None, False, 'base_version.txt 를 찾지 못했다(설치본이 아닌 exe) — --label 을 줘야 한다'
-        lab, hot = bv, False
+        lab, hot = bv + BRANCHES[BRANCH]['suffix'], False   # 베타 갈래 = 0.8.1 → 0.8.1b
         if backup_sha is None:
-            prev = os.path.join(TFM2, 'tfm2_' + bv, 'TeamfightManager2.exe')
+            prev = os.path.join(TFM2, 'tfm2_' + lab, 'TeamfightManager2.exe')
             backup_sha = sha256_file(prev) if os.path.isfile(prev) else ''
-        if bv == BASE_VER or (backup_sha and backup_sha != new_sha):
-            lab, hot = '%s_%s' % (bv, new_sha[:8].lower()), True
+        if bv == BASE_BV or (backup_sha and backup_sha != new_sha):
+            lab, hot = '%s_%s' % (lab, new_sha[:8].lower()), True
     if not re.match(r'^[0-9A-Za-z._-]+$', lab):
         return None, False, '라벨에 쓸 수 없는 문자: %r' % lab
     return lab, hot, ''
@@ -758,7 +827,7 @@ def st_offsets(C):
     lg = logp(C, 'offsets')
     out = os.path.join(C.out, 'offsets_shifts.json')
     rc, dt = run_cmd([PY, '-X', 'utf8', os.path.abspath(__file__), '_offsets_worker', '--exe', C.new_exe_used,
-                      '--pkl', C.new_pkl, '--map', mp, '--out', out,
+                      '--pkl', C.new_pkl, '--map', mp, '--out', out, '--base-ver', BASE_VER,
                       '--fncheck', os.path.join(C.out, 'repin_fncheck.json')] + C.mods, lg, 'offsets', echo_lines=60)
     if rc not in (0, 1) or not os.path.isfile(out):
         return stage_rec('offsets', 'FAIL', rc, dt, '오프셋 워커 실패', lg)
@@ -1053,6 +1122,9 @@ def write_summary(C, recs, warns, total):
     w('')
     w('| | 기준(구) | 신 |')
     w('|---|---|---|')
+    w('| 갈래 | **%s** — %s | |' % (BRANCH, C.branch_why))
+    w('| 매니페스트 | %s | |' % (('`%s` (tfm2mods %s 시점 사본 · 현행 MIG\\manifest 아님)' % (MAN_DIR, BRANCHES[BRANCH]['man_rev']))
+                                if MAN_DIR else '현행 `MIG\\manifest`'))
     w('| 라벨 | %s | **%s**%s |' % (BASE_VER, C.label, ' (핫픽스 라벨)' if C.hotfix else ''))
     w('| sha256 | `%s` | `%s` |' % (BASE_SHA, C.new_sha))
     w('| 크기 | %d B | %d B |' % (BASE_SIZE, C.new_size))
@@ -1407,7 +1479,10 @@ def main():
                '\n권장(패치날): --skip addrbook 으로 먼저(캐시 있을 때 5~10분) → --only addrbook (≈28분·메모리 약 9GB, 앞 결과 유지)'
                '\n예) 리허설: python -X utf8 MIG\\patchday\\run_patchday.py --rehearse --new-exe F:\\claude\\tfm2\\tfm2_0.6.4\\TeamfightManager2.exe --label 0.6.4 --skip addrbook')
     ap.add_argument('--new-exe', default=None, help='새 exe (기본 = 설치본 mig_verify.GAME_EXE)')
-    ap.add_argument('--label', default=None, help="버전 라벨 (기본 = base_version.txt · 핫픽스면 '<버전>_<sha앞8>')")
+    ap.add_argument('--label', default=None, help="버전 라벨 (기본 = base_version.txt(+베타 'b') · 핫픽스면 '<라벨>_<sha앞8>')")
+    ap.add_argument('--branch', default='auto', choices=['auto'] + sorted(BRANCHES),
+                    help='기준 갈래 (auto = base_version.txt 이하 중 가장 가까운 기준 · stable=%s · beta=%s)'
+                         % (BRANCHES['stable']['ver'], BRANCHES['beta']['ver']))
     ap.add_argument('--rehearse', action='store_true', help='백업 건너뜀 · 출력 = MIG\\_patchday\\_rehearsal_<label>\\')
     ap.add_argument('--skip', default='', help='건너뛸 단계(이름/번호, 쉼표)')
     ap.add_argument('--only', default='', help='이 단계만(+detect·summary)')
@@ -1430,6 +1505,21 @@ def main():
     if not os.path.isfile(C.new_exe):
         print('  신 exe 없음: %s' % C.new_exe)
         return 2
+    # 갈래 결정(2026-12-09) — 기준 exe·sha·pkl·매니페스트가 전부 갈래를 따른다
+    C.bv, C.bv_path = read_base_version(C.new_exe, game_exe)
+    if a.branch != 'auto':
+        C.branch_why = '--branch %s 지정' % a.branch
+        use_branch(a.branch)
+    else:
+        bv_guess = C.bv or (re.sub(r'(_[0-9a-f]{8})?b?$', '', a.label) if a.label else None)
+        br, C.branch_why = pick_branch(bv_guess)
+        if br is None:
+            print('  ' + C.branch_why)
+            return 2
+        if not C.bv:
+            C.branch_why += ' (--label 로 추정)'
+        use_branch(br)
+    print('  갈래 %s · 기준 %s — %s' % (BRANCH, BASE_VER, C.branch_why))
     if not os.path.isfile(BASE_EXE):
         print('  기준 exe 없음: %s' % BASE_EXE)
         return 2
@@ -1443,7 +1533,6 @@ def main():
     if bsha != BASE_SHA:
         print('  ★기준 exe 의 sha 가 상수와 다르다: %s ≠ %s — 기준 백업이 손상/교체됨. 중단' % (bsha[:16], BASE_SHA[:16]))
         return 2
-    C.bv, C.bv_path = read_base_version(C.new_exe, game_exe)
     C.label_given = bool(a.label)
     C.label, C.hotfix, why = decide_label(a.label, C.bv, C.new_sha)
     if C.label is None:
@@ -1458,8 +1547,23 @@ def main():
     print('  ★업데이트 감지: %s → %s%s (tok %s) · 출력 %s' % (BASE_VER, C.label, ' [핫픽스 라벨]' if C.hotfix else '',
                                                         C.tok, C.out))
     os.makedirs(C.logs, exist_ok=True)
-    C.mods = list(mods_base) + [m for m in EXTRA_MODS if m not in mods_base
-                                and os.path.isfile(os.path.join(MIGD, 'manifest', m + '.json'))]
+    global MAN_DIR
+    rev = BRANCHES[BRANCH]['man_rev']
+    if rev:
+        try:
+            MAN_DIR = materialize_manifests(rev, BASE_VER)
+        except Exception as e:
+            print('  ★기준 시점 매니페스트(%s)를 꺼내지 못했다: %s — 중단' % (rev, e))
+            return 2
+        os.environ['MIG_MANIFEST_DIR'] = MAN_DIR   # run_cmd 가 os.environ 을 복사해 하위 명령(check·repin·offsets)에 넘긴다
+        print('  매니페스트 = tfm2mods %s 시점 사본 %s' % (rev, MAN_DIR))
+    mdir = MAN_DIR or os.path.join(MIGD, 'manifest')
+    C.mods_dropped = [m for m in mods_base if not os.path.isfile(os.path.join(mdir, m + '.json'))] if MAN_DIR else []
+    base_list = [m for m in mods_base if m not in C.mods_dropped]
+    if C.mods_dropped:
+        print('  기준 시점에 매니페스트가 없는 모드 %d개 제외: %s' % (len(C.mods_dropped), C.mods_dropped))
+    C.mods = base_list + [m for m in EXTRA_MODS if m not in base_list
+                          and os.path.isfile(os.path.join(mdir, m + '.json'))]
     C.extra = [m for m in C.mods if m not in mods_base]
     print('  모드 %d개 (MODS %d + 명시 추가 %s)' % (len(C.mods), len(mods_base), C.extra))
 
@@ -1548,6 +1652,8 @@ def main():
             io.open(logp(C, 'summary'), 'w', encoding='utf-8').write(traceback.format_exc())
             srec['log'] = logp(C, 'summary')
     json.dump({'label': C.label, 'tok': C.tok, 'rehearse': C.rehearse, 'hotfix': C.hotfix,
+               'branch': BRANCH, 'branch_why': C.branch_why, 'manifest_dir': MAN_DIR,
+               'mods_dropped': C.mods_dropped,
                'base_ver': BASE_VER, 'base_sha': BASE_SHA, 'new_sha': C.new_sha, 'new_size': C.new_size,
                'new_exe': C.new_exe, 'new_exe_used': C.new_exe_used, 'new_pkl': C.new_pkl, 'new_cg': C.new_cg,
                'mods': C.mods, 'mods_added_outside_MODS': C.extra, 'stages': recs, 'nondestructive_warnings': warns,

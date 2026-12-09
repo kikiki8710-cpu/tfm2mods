@@ -5,6 +5,14 @@
 > 실행기는 **비파괴**다(계산·보고만 한다). 매니페스트·모드 소스·targets·기준선을 바꾸는 일은 전부 ③~⑦ 에서 사람이 한다.
 > 표준 절차 정본 = `MIG\README.md`(축 3개·run.py). 이 문서는 그 앞에 붙는 "패치 첫 1시간" 순서다.
 
+## ★갈래 2개 (2026-12-09~ · 정식 0.7.x / 베타 0.8.x)
+- 기준이 갈래마다 따로다 = `run_patchday.py` 상단 `BRANCHES`(stable = 0.7.4 · beta = 0.8.0b). 기본 `--branch auto` 는 `base_version.txt` **이하인 기준 중 가장 가까운 것**을 고른다(0.7.5 → stable · 0.8.1 → beta). 근거는 SUMMARY 0절 「갈래」 줄.
+- 베타 자동 라벨 = base_version + `b`(0.8.1 → `0.8.1b`) — 백업 폴더 `tfm2_0.8.0b` 관례.
+- ⚠**매니페스트는 하나뿐인데 값은 0.8.0b 다**(9391b48 재핀). 그래서 정식 갈래는 `man_rev`(`9391b48~1`) 시점 매니페스트를 `MIG\_patchday\_base_manifests\0.7.4\` 로 꺼내 `MIG_MANIFEST_DIR` 로 check·repin·offsets 에 넘긴다(`mig_verify.MAND` 가 이 환경변수를 읽음). 그 시점에 없던 모드(salary_rework 등)는 정식 갈래에서 빠진다.
+- ⚠정식 갈래의 `repin apply` 는 **0.7.4 판 소스**에 해야 한다(현행 소스는 0.8.0b 값). 0.7.4 판 소스 = `9391b48~1` 트리(소환사 주문 0.7.4 판이 이 방식 — `tools/build_074.ps1`). 이 실행기는 apply 를 하지 않으니 보고까지만 맞다.
+- 회차가 끝나면 ⑧-1 = 그 갈래의 `BRANCHES[...]` 값(ver·bv·sha·size·man_rev)만 갱신.
+- 리허설 = `--rehearse --new-exe <exe> --label <라벨> --branch stable|beta`(백업 exe 옆엔 base_version.txt 가 없어 auto 는 라벨로 추정). 2026-12-09 정식 갈래 0.7.4→0.7.3 `--only check` = 매니페스트 사본 0.7.4 값으로 STALE 597(17모드) 확인.
+
 ## 구성
 | 파일 | 하는 일 | 만든 곳 |
 |---|---|---|
