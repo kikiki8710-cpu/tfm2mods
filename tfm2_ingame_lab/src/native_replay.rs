@@ -20,13 +20,13 @@ const CHOSEN: &str = "pause_ui.replay_popup.tfm2_replay_chosen";
 const SHORTCUT: &str = "main.tfm2_replay_shortcut";
 const ROWS: usize = 8;
 // 0.8.0b(G2 재핀): 일시정지 팝업 스택 0x24d0→0x2a40(신 리플레이 핸들러 0x23fdb3e `[rdx+0x2a50]` len · `[rdx+0x2a48]` ptr · 원소 32B · 태그 7 그대로)
-const PAUSE_STACK: usize = 0x2a40;
+const PAUSE_STACK: usize = 0x2b20; // 0.8.0: 핸들러 변위 0x2a48->0x2b30(len +0x10)
 const PAUSE_POPUP: usize = 7;
-const GROW_PAUSE_STACK: usize = 0x4493f30;
+const GROW_PAUSE_STACK: usize = 0x4626de0;
 // 0.8.0b: 리플레이 맵 0xf018→0xf7f8(신 핸들러 `[r14+0xf7f8]` · 버킷 0x330→0x360) · 경기 맵 0xefe8→0xf7c8 — 둘 다 hashbrown(RandomState k0·k1 +0x20/+0x28, 12-09 1호기 덤프로 확인)
-const REPLAY_MAP: usize = 0xf7f8;
-const MATCH_MAP: usize = 0xf7c8;
-const REPLAY_BUCKET: usize = 0x360;
+const REPLAY_MAP: usize = 0xf8e0; // 0.8.0: ClientData 뒤쪽 Δ+0xe8(짝 함수 4개 0xf7c8/0xf7d0/0xf7e0/0xf7f8 -> 0xf8b0/0xf8b8/0xf8c8/0xf8e0)
+const MATCH_MAP: usize = 0xf8b0;
+const REPLAY_BUCKET: usize = 0x370; // 0.8.0: 키 8 + MRD 0x368
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct Match { kind: usize, id: usize }
@@ -196,12 +196,12 @@ fn make_list(ctx: &StableClient<'_>, owner: usize) -> Option<Vec<Row>> {
     for (key, value) in all {
         let Some(&(event, set)) = by_replay.get(&key) else { continue };
         // 0.8.0b MatchReplayData 0x328→0x358: 0x78 앞에 0x30 끼어듦(복제 구 0x2de5c10 ↔ 신 0x2cfbbc0 변위 대조) → 플래그 0x320→0x350 · 팀 0x300/0x308→0x330/0x338 · 버전 0x60~0x70 그대로
-        let flags = native::word(value + 0x350)?;
+        let flags = native::word(value + 0x360)?; // 0.8.0: MRD 전 필드 +0x10
         if flags & 0xff00 != 0 { continue; }
-        let (blue, red) = (native::word(value + 0x330)?, native::word(value + 0x338)?);
+        let (blue, red) = (native::word(value + 0x340)?, native::word(value + 0x348)?);
         let blue = team(ctx, &mut names, blue);
         let red = team(ctx, &mut names, red);
-        let version = text(native::word(value + 0x68)?, native::word(value + 0x70)?).unwrap_or_default();
+        let version = text(native::word(value + 0x78)?, native::word(value + 0x80)?).unwrap_or_default();
         let label = kind_name(event.kind);
         let title = format!("#{key}   {blue} vs {red}   ·   {label}   ·   SET {set}");
         let search = format!("{title} {version}").to_lowercase();
@@ -216,7 +216,7 @@ fn pause_length(owner: usize) -> Option<usize> { native::word(owner + PAUSE_STAC
 fn valid_layout() -> bool {
     let base = native::image_base();
     base != 0 && native::matches(base + GROW_PAUSE_STACK, b"\x56\x57\x48\x83\xec\x48\x48\x89\xce\x48\x8b\x11")
-        && native::matches(base + 0x23fdb94, b"\xe8\x37\xfb\x20\x00\x90\x48\x83\xbd\x40\x1e\x00")
+        && native::matches(base + 0x32eb1f4, b"\xe8\xc7\x6a\x47\xff\x90\x48\x83\xbd\x50\x1e\x00")
 }
 
 fn show_match(owner: usize, event: Match) -> bool {

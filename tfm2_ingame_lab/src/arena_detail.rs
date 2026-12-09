@@ -500,45 +500,156 @@ fn sylas_loop(ctx: &mut StableClient<'_>) {
         if !panel.showcase_loop {
             arena_playback::clear_loop();
         } else if arena::playing() {
-            arena_playback::loop_section(145, if is_form(&panel.showcase_owner) { 520 } else { 390 });
+            arena_playback::loop_section(145, showcase_end(&panel.showcase_owner) - 10);
         }
         render(ctx, panel);
     });
 }
 
+#[cfg(feature = "showcase-capture")]
+pub(crate) fn poll_capture_request(ctx: &mut StableClient<'_>) {
+    use std::path::PathBuf;
+    use std::sync::{Mutex, OnceLock};
+    use std::time::{Duration, Instant};
+    static INBOX: OnceLock<Option<PathBuf>> = OnceLock::new();
+    static CHECKED: Mutex<Option<Instant>> = Mutex::new(None);
+    let Some(inbox) = INBOX.get_or_init(|| std::env::var_os("TFM2_SHOWCASE_REQUEST").map(PathBuf::from)) else { return };
+    let mut checked = CHECKED.lock().unwrap_or_else(|err| err.into_inner());
+    if checked.is_some_and(|time| time.elapsed() < Duration::from_millis(120)) { return; }
+    *checked = Some(Instant::now());
+    let Ok(owner) = std::fs::read_to_string(inbox) else { return };
+    let owner = owner.trim();
+    if owner == "#roster" {
+        if !sylas_available() {
+            if arena::current().is_none() { arena_ui::toggle(ctx, true); }
+            return;
+        }
+        let roster = arena_native::known_champions().join("\n");
+        let _ = std::fs::write(inbox.with_extension("roster"), roster);
+        let _ = std::fs::remove_file(inbox);
+        return;
+    }
+    if owner == "sylas" || !arena_native::known_champions().iter().any(|name| name == owner) {
+        if !sylas_available() && arena::current().is_none() { arena_ui::toggle(ctx, true); return; }
+        crate::log(format_args!("arena capture unavailable owner={owner}"));
+        let _ = std::fs::remove_file(inbox);
+        return;
+    }
+    if !sylas_available() {
+        if arena::current().is_none() { arena_ui::toggle(ctx, true); }
+        return;
+    }
+    if std::fs::remove_file(inbox).is_err() { return; }
+    if arena::current().is_none() { arena_ui::toggle(ctx, true); }
+    arena_ui::mutate(|panel| {
+        panel.detail = Some(Tab::Sylas);
+        panel.showcase_owner = owner.to_owned();
+        panel.showcase_loop = false;
+        ctx.ui_set_visible(ROOT, true);
+        start_showcase(ctx, panel, false);
+        arena_playback::double_speed_for_capture();
+    });
+}
+
 #[cfg(feature = "sylas-showcase")]
-fn is_form(owner: &str) -> bool { ["clown", "ghost", "jiangshi", "magic_knight", "siege_breaker"].contains(&owner) }
+fn showcase_plan(owner: &str) -> (&'static str, usize, &'static [Action]) {
+    use Action::{Attack, Skill, Skill2};
+    let (kind, follow) = include_str!("arena_showcase.tsv").lines().find_map(|line| {
+        let (key, details) = line.split_once('\t')?;
+        if key != owner { return None; }
+        let (kind, tick) = details.split_once('\t')?;
+        Some((kind, tick.parse::<usize>().ok()?))
+    }).unwrap_or(("fight", 225));
+    let actions: &[Action] = match owner {
+        "priest" | "bard" => &[Attack],
+        "clown" | "goblin" | "gunner" | "magic_knight" | "poison_dart_hunter" | "siege_breaker"
+        | "test_mod_twitch" | "test_mod_vayne" => &[Attack, Attack, Attack],
+        _ => match kind {
+            "cc" => &[Skill, Attack, Skill2],
+            "ally" | "exec" => &[Attack, Skill],
+            _ => &[Attack, Skill, Attack],
+        },
+    };
+    let follow = match owner {
+        "goblin" => 236,
+        "test_mod_jhin" => 365,
+        "priest" | "bard" => follow.max(390),
+        "kaguya" => 435,
+        "utsuho" => 540,
+        _ => follow.max(215),
+    };
+    (kind, follow, actions)
+}
+
+#[cfg(feature = "sylas-showcase")]
+fn showcase_end(owner: &str) -> usize {
+    if owner == "utsuho" { 625 } else { 520 }
+}
 
 #[cfg(feature = "sylas-showcase")]
 fn start_showcase(ctx: &mut StableClient<'_>, panel: &mut Panel, original: bool) {
     panel.showcase_original = original;
     let owner = panel.showcase_owner.as_str();
     let caster = if original { owner } else { "sylas" };
-    let dummy = if original { "knight" } else { owner };
-    let mut scenario = Scenario { end_tick: 760, units: [
-        (caster, 0, (480_000, 480_000), 8, 0),
-        ("knight", 0, (438_000, 486_000), 8, 300),
-        ("knight", 1, (514_000, 480_000), 8, 0),
-        (dummy, 1, (524_000, 453_000), 8, 0),
-        ("knight", 1, (524_000, 507_000), 8, 0),
+    let mut roles = ["archer", "ogre", "hammerer", "pyromancer", "shield_bearer"]
+        .into_iter().filter(|&name| name != owner && name != caster);
+    let ally = roles.next().unwrap();
+    let primary = roles.next().unwrap();
+    let dummy = if original { roles.next().unwrap() } else { owner };
+    let backup = roles.next().unwrap();
+    let (kind, follow, follow_up) = showcase_plan(owner);
+    let target = match (owner, kind) {
+        ("goblin", _) | (_, "ally") => 1,
+        ("scarecrow" | "skeleton", _) => 2,
+        (_, "exec") => 4,
+        _ => 2,
+    };
+    let start = (447_000, 477_000);
+    let ally_pos = if target == 1 { (420_000, 503_000) } else { (406_000, 518_000) };
+    let (primary_pos, source_pos) = if owner == "ghost" {
+        ((513_000, 497_000), (491_000, 467_000))
+    } else {
+        ((496_000, 481_000), (512_000, 440_000))
+    };
+    let backup_pos = match owner {
+        "test_mod_twitch" | "test_mod_yone" | "cf_yone" | "wythm_braum" => (530_000, 484_000),
+        _ if target == 4 => (483_000, 518_000),
+        _ if kind == "area" => (518_000, 511_000),
+        _ => (517_000, 529_000),
+    };
+    let end_tick = showcase_end(owner);
+    let mut scenario = Scenario { end_tick, showcase: true, units: [
+        (caster, 0, start, 8, 0),
+        (ally, 0, ally_pos, 8, if target == 1 { 300 } else { 0 }),
+        (primary, 1, primary_pos, 8, 0),
+        (dummy, 1, source_pos, 8, 0),
+        (backup, 1, backup_pos, 8, if target == 4 { 135 } else { 0 }),
     ].into_iter().map(|(name, team, pos, level, hp)| Unit { name: name.into(), team, pos, level, hp }).collect(),
         ..Scenario::default() };
     let aim = if original { Aim::Auto } else { Aim::Target };
     if !original {
         scenario.casts.push(Cast { tick: 60, action: Action::Ultimate, target: 3, aim });
-        scenario.relocations.push((130, 0, (480_000, 480_000)));
     }
-    scenario.casts.push(Cast { tick: 160, action: Action::Ultimate, target: 2, aim });
-    if original { scenario.casts.push(Cast { tick: 230, action: Action::Ultimate, target: 1, aim }); }
-    let transforms = is_form(owner);
-    if transforms {
-        for (tick, action) in [(220, Action::Attack), (275, Action::Skill), (330, Action::Attack)] {
+    if owner == "teemo_mod_teemo" {
+        scenario.moves.push((205, 4, (499_000, 489_000)));
+        scenario.moves.push((292, 4, backup_pos));
+    }
+    if owner == "goblin" {
+        scenario.moves.push((190, 1, (450_000, 498_000)));
+    }
+    // Stolen ally spells resolve the wounded ally through Sylas's recast hook.
+    let recast_target = if target == 1 && !original { 2 } else { target };
+    scenario.casts.push(Cast { tick: 160, action: Action::Ultimate, target: recast_target, aim });
+    for (index, &action) in follow_up.iter().enumerate() {
+        let tick = follow + 56 * index;
+        if tick + 30 < scenario.end_tick {
             scenario.casts.push(Cast { tick, action, target: 2, aim: Aim::Auto });
         }
-        scenario.free_after = Some(385);
     }
-    arena_placement::reset_camera();
+    arena_playback::stop_follow();
+    arena_placement::frame(arena_placement::Camera { center: (471.0, 516.0), zoom: 0.76 });
+    crate::log(format_args!("arena showcase owner={owner} original={original} plan={kind}"));
     arena::request(scenario, false);
-    if panel.showcase_loop { arena_playback::loop_section(145, if transforms { 520 } else { 390 }); }
+    if panel.showcase_loop { arena_playback::loop_section(145, end_tick - 10); }
     render(ctx, panel);
 }

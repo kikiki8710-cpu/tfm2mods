@@ -4,7 +4,7 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 pub const GAME_VER: &str = "0.8.0";
-pub const EXE_SIZE: u64 = 101_949_952; // 0.8.0 beta — lab/src/main.rs EXPECT_SIZE 와 같이 바꿀 것
+pub const EXE_SIZE: u64 = 103_913_984; // 0.8.0 정식(2026-12-09 · 베타 = 101_949_952) — lab/src/main.rs EXPECT_SIZE 와 같이 바꿀 것
 const EXE: &str = "TeamfightManager2.exe";
 const DIR_NAME: &str = "Teamfight Manager2";
 const NOTE: &str = "game_path.txt";
@@ -90,7 +90,7 @@ pub fn problems(root: &Path, game: &Path, worker: &Path) -> Vec<String> {
         v.push(format!("게임을 찾지 못했습니다({}). 아래 칸에 게임 폴더 경로를 적어 주세요(또는 이 프로그램 폴더의 「{NOTE}」에 한 줄로).", game.display()));
     } else {
         let n = std::fs::metadata(game.join(EXE)).map(|m| m.len()).unwrap_or(0);
-        if n != EXE_SIZE { v.push(format!("이 프로그램은 게임 {GAME_VER} 베타 전용입니다. 설치된 게임의 버전이 다릅니다(exe 크기 {n}, 필요한 크기 {EXE_SIZE}).")); }
+        if n != EXE_SIZE { v.push(format!("이 프로그램은 게임 {GAME_VER} 정식 전용입니다. 설치된 게임의 버전이 다릅니다(exe 크기 {n}, 필요한 크기 {EXE_SIZE}).")); }
     }
     if !worker.is_file() { v.push("계산기(lab_worker.exe)가 없습니다. 백신이 지웠는지 확인하고 압축을 다시 풀어 주세요.".into()); }
     if !root.join("assets").is_dir() { v.push("그림 준비가 안 됐습니다(프로그램 폴더에 쓸 수 있는지 확인해 주세요).".into()); }

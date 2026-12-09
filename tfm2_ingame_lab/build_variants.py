@@ -104,7 +104,9 @@ def main():
             archive.write(native / f"{MOD_ID}.dll", f"{MOD_ID}/{MOD_ID}.dll")
             archive.write(workbench / "battle_lab.exe", f"{MOD_ID}/workbench/battle_lab.exe")
             for name in RUNTIME_FILES:
-                archive.write(args.runtime / name, f"{MOD_ID}/workbench/{name}")
+                # The game discovers native mod DLLs recursively under the mod.
+                packaged_name = f"{name}.payload" if name.endswith(".dll") else name
+                archive.write(args.runtime / name, f"{MOD_ID}/workbench/{packaged_name}")
             if variant == "sylas":
                 archive.writestr("sylas/mod.mod_info", json.dumps(sylas_info, ensure_ascii=False) + "\n")
                 for rel in sylas_rel:

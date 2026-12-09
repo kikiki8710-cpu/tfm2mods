@@ -15,7 +15,7 @@ pub(crate) fn load() -> Option<(Scenario, Action, usize)> {
     let action = *Action::ALL.get(meta.next()?.parse::<usize>().ok()?)?;
     let dummy = meta.next()?.parse::<usize>().ok()?;
     let mut scenario = Scenario { units: Vec::new(), casts: Vec::new(), end_tick, minions,
-        relocations: Vec::new(), free_after: None };
+        moves: Vec::new(), showcase: false };
     for line in lines {
         let data: Vec<_> = line.split('\t').collect();
         let n = |index: usize| data.get(index)?.parse::<usize>().ok();

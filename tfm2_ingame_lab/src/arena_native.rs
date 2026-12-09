@@ -4,25 +4,29 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU8, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
-const TITLE_UPDATE: usize = 0xd07800;
-const BUILD_DEMO: usize = 0x2d7c60;
+const TITLE_UPDATE: usize = 0x973cf0;
+const BUILD_DEMO: usize = 0x2de6f0;
 // 0.8.0b(2026-12-02 G2 재핀): 타이틀 상태 오프셋 = 신 TITLE_UPDATE 디스어셈 대조(구 lea [r+0x490]/[r+0x2ad0]/[r+0x48e0]·mov [r+0x870]·[r+0x4928]
 //   → 신 0x590/0x2c50/0x4a60/0x9b0/0x4aa8) · 장면 enum 0x4940→0x1e630(같은 정리 블록이 3 을 씀: 구 e0d09e ↔ 신 d2001e) · 데모 그리기 상태 0x400→0x440(BUILD_DEMO memcpy)
-const DRAW_STATE: usize = 0x590;
-const DRAW_SIZE: usize = 0x440;
-const SIM: usize = 0x2c50;
+const DRAW_STATE: usize = 0x4120;
+const DRAW_SIZE: usize = 0x458;
+// 0.8.0: 데모 출력 안 sim 위치 = +0x460(BUILD_DEMO: mov r8d,0x458 memcpy 뒤 add rcx,0x460 · 0x1e10 memcpy) — 구 = DRAW_SIZE 바로 뒤
+const DEMO_SIM: usize = 0x460;
+const SIM: usize = 0x30;
 const SIM_SIZE: usize = 0x1e10;
 const DEMO_MODELS: usize = SIM + SIM_SIZE;
-const TITLE_SCENE: usize = 0x1e630;
-const PLAYBACK_LIMIT: usize = 0x4aa8;
-const TITLE_VIEW_OPTIONS: usize = 0x9b0;
+const TITLE_SCENE: usize = 0x267f8;
+const PLAYBACK_LIMIT: usize = 0x4100;
+const TITLE_VIEW_OPTIONS: usize = 0x4558;
 const CAMERA_REQUEST: usize = 0x30;
 // 0.8.0b: World 시드·틱 +0x142f8/+0x14300 → +0x143c8/+0x143d0 (World vtable +0x20/+0x28 게터 대조) · GameSetting 0x1538 → 0x1578(Arc 0x1548→0x1588)
-const W_SEED: usize = 0x143c8;
-const W_TICK: usize = 0x143d0;
+// 0.8.0: World 시드·틱 Δ+0x18(moba vt +0x20/+0x28/+0x2c0/+0x2c8 게터 · 0x143e0/0x143e8) · GameSetting 0x1578 그대로(BUILD_DEMO memcpy)
+const W_SEED: usize = 0x143e0;
+const W_TICK: usize = 0x143e8;
 const GAME_SETTING_SIZE: usize = 0x1578;
 // 0.8.0b: Player 쿨다운 +0x890 → +0x8f0(EXPERIENCE 함수의 Player 필드 0x828~0x8c0 전부 Δ+0x60 · 0x880→0x8e0·0x8b8→0x918 사이라 균일)
-const PLAYER_COOLDOWN: usize = 0x8f0;
+// 0.8.0: Player 필드 Δ+0xc0(EXPERIENCE 9쌍 0x888..0x920 -> 0x948..0x9e0 · SIM_STEP 0x880->0x940·0x910->0x9d0) -> 쿨다운 0x9b0
+const PLAYER_COOLDOWN: usize = 0x9b0;
 // 0.8.0b: 개체(Entity) 오프셋 — 시전 개시 함수 구 0x1be33f0 ↔ 신 0x1ca75f0 대조(사거리 버프 0x430→0x4a8 · 칸 0x488→0x500(보폭 0x38 그대로) ·
 //   레벨 0x5c0→0x648 · 몸집 0x678→0x708 · 몸집 배율 0x468→0x4e0)
 const ENT_RANGE_BUFF: usize = 0x4a8;
@@ -31,21 +35,22 @@ const ENT_LEVEL: usize = 0x648;
 const ENT_RADIUS: usize = 0x708;
 const ENT_RADIUS_MULT: usize = 0x4e0;
 // 0.8.0b: 그리기 상태(view) 안 틱 +0x290→+0x2d0 · 카메라 +0x110→+0x120 (DRAW_UPDATE 구 0xd24e80 ↔ 신 0x98bcb0 의 rsi=view 변위 대조: 5회·3회 그대로 이동)
-const VIEW_TICK: usize = 0x2d0;
-const VIEW_CAMERA: usize = 0x120;
+// 0.8.0: view Δ+0x18(DRAW_UPDATE offsets_shifts 18쌍 · 0x2d0->0x2e8 · 0x120->0x138). 개체(Entity) 오프셋은 그대로(시전 개시 3함수 명령·변위 동일)
+const VIEW_TICK: usize = 0x2e8;
+const VIEW_CAMERA: usize = 0x138;
 
-const GAME_LAUNCH: usize = 0x1ff3220;
-const BASE_ROSTER: usize = 0x1ea9770;
-const MODDED_ROSTER: usize = 0x1eb91f0;
-const CHOOSE_AT_RANDOM: usize = 0x3b9d30;
-const REMOVE_PICKED: usize = 0x293210;
-const DROP_DRAW_STATE: usize = 0xcef5f0;
-const DROP_SIM: usize = 0xcf7e80;
-const SIM_STEP: usize = 0x1feba80;
-const DRAW_UPDATE: usize = 0x98bcb0;
-const EXPERIENCE: usize = 0x1b68d60;
-const MOBA_WORLD_VTABLE: usize = 0x483ed80;
-const TITLE_PREFETCH_WORLD_VTABLE: usize = 0x479dc50;
+const GAME_LAUNCH: usize = 0x15b71b0;
+const BASE_ROSTER: usize = 0x1981710;
+const MODDED_ROSTER: usize = 0x1991460;
+const CHOOSE_AT_RANDOM: usize = 0x3c30b0;
+const REMOVE_PICKED: usize = 0x298fc0;
+const DROP_DRAW_STATE: usize = 0x953f70;
+const DROP_SIM: usize = 0x9578e0;
+const SIM_STEP: usize = 0x15af8d0;
+const DRAW_UPDATE: usize = 0xd2f130;
+const EXPERIENCE: usize = 0x1bcdf30;
+const MOBA_WORLD_VTABLE: usize = 0x48ec848;
+const TITLE_PREFETCH_WORLD_VTABLE: usize = 0x49557a8;
 
 static BASE: AtomicUsize = AtomicUsize::new(0);
 static BUILD_COUNTS: [AtomicU8; 2] = [AtomicU8::new(0), AtomicU8::new(0)];
@@ -97,27 +102,27 @@ fn early_exit(base: usize, rva: usize, original: &'static [u8], repeat: usize, t
 }
 
 fn skip_empty_team(base: usize) -> Branch {
-    const RVA: usize = 0x2d9006;
+    const RVA: usize = 0x2dfa96;
     const ORIGINAL: &[u8] = b"\x45\x31\xe4\x49\x83\xfc\x04";
     let mut stub = vec![0x50, 0x48, 0xb8];
     stub.extend_from_slice(&((&BUILD_COUNTS[1] as *const AtomicU8) as usize).to_le_bytes());
     stub.extend_from_slice(&[0x80, 0x38, 0xff, 0x58, 0x75, 17, 0x45, 0x31, 0xe4]);
-    stub.extend_from_slice(&native::indirect_jump(base + 0x2d9467));
+    stub.extend_from_slice(&native::indirect_jump(base + 0x2dfef7));
     stub.extend_from_slice(ORIGINAL);
     stub.extend_from_slice(&native::indirect_jump(base + RVA + ORIGINAL.len()));
     Branch { rva: RVA, expected: ORIGINAL, opcode: 0xe9, stub }
 }
 
 fn keep_arena_view(base: usize) -> Branch {
-    const RVA: usize = 0xd0bbb5;
-    const ORIGINAL: &[u8] = b"\x49\x8b\x86\xa8\x4a\x00\x00"; // 0.8.0b: mov rax,[r14+0x4aa8](재생 한도 · 구 +0x4928)
+    const RVA: usize = 0x979517;
+    const ORIGINAL: &[u8] = b"\x49\x8b\x84\x24\x00\x41\x00\x00"; // 0.8.0: mov rax,[r12+0x4100](재생 한도 · 8B SIB · 0.8.0b = 49 8b 86 a8 4a 00 00)
     // This call site reads the playback limit before swapping to a prefetched
     // title demo. Let the renderer finish its buffered frames and keep the
     // arena controller until the player starts another test or opens the menu.
     let mut stub = vec![0x50, 0x48, 0xb8];
     stub.extend_from_slice(&((&SHOW_ARENA as *const AtomicU8) as usize).to_le_bytes());
     stub.extend_from_slice(&[0x80, 0x38, 0, 0x58, 0x74, 14]);
-    stub.extend_from_slice(&native::indirect_jump(base + 0xd11105));
+    stub.extend_from_slice(&native::indirect_jump(base + 0x97e506));
     stub.extend_from_slice(ORIGINAL);
     stub.extend_from_slice(&native::indirect_jump(base + RVA + ORIGINAL.len()));
     Branch { rva: RVA, expected: ORIGINAL, opcode: 0xe9, stub }
@@ -129,12 +134,13 @@ pub(crate) fn install() -> Result<(), &'static str> {
         return Err("game image or memory guard");
     }
     for (rva, bytes) in [
-        // 0.8.0b 입구 바이트(신 exe 실측): BUILD_DEMO 스택 0x1c208→0x1c2a8 · DROP_DRAW_STATE sub rsp 0x58→0x48 · EXPERIENCE 0xb8→0x98 · MODDED_ROSTER 0x1558→0x1d88
-        (BUILD_DEMO, &b"\x55\x41\x57\x41\x56\x41\x55\x41\x54\x56\x57\x53\xb8\xa8\xc2\x01\x00"[..]),
-        (DROP_DRAW_STATE, &b"\x55\x41\x57\x41\x56\x56\x57\x53\x48\x83\xec\x48"[..]),
+        // 0.8.0 입구 바이트(신 exe 실측 · G2 guards.py): BUILD_DEMO 스택 0x1c2a8->0x1c378 · DROP_DRAW_STATE sub rsp 0x48->0x58 · MODDED_ROSTER 0x1d88->0x1dc8 · DROP_SIM·EXPERIENCE 그대로
+        // (이전) 0.8.0b 입구 바이트(신 exe 실측): BUILD_DEMO 스택 0x1c208→0x1c2a8 · DROP_DRAW_STATE sub rsp 0x58→0x48 · EXPERIENCE 0xb8→0x98 · MODDED_ROSTER 0x1558→0x1d88
+        (BUILD_DEMO, &b"\x55\x41\x57\x41\x56\x41\x55\x41\x54\x56\x57\x53\xb8\x78\xc3\x01\x00"[..]),
+        (DROP_DRAW_STATE, &b"\x55\x41\x57\x41\x56\x56\x57\x53\x48\x83\xec\x58"[..]),
         (DROP_SIM, &b"\x55\x41\x57\x41\x56\x41\x54\x56\x57\x53\x48\x83\xec\x50"[..]),
         (EXPERIENCE, &b"\x55\x41\x57\x41\x56\x41\x55\x41\x54\x56\x57\x53\x48\x81\xec\x98\x00\x00\x00"[..]),
-        (MODDED_ROSTER, &b"\x55\x41\x57\x41\x56\x41\x55\x41\x54\x56\x57\x53\xb8\x88\x1d\x00\x00"[..]),
+        (MODDED_ROSTER, &b"\x55\x41\x57\x41\x56\x41\x55\x41\x54\x56\x57\x53\xb8\xc8\x1d\x00\x00"[..]),
     ] {
         if !native::matches(base + rva, bytes) {
             return Err("arena function signature");
@@ -142,30 +148,30 @@ pub(crate) fn install() -> Result<(), &'static str> {
     }
     BASE.store(base, Ordering::Release);
     native::install_branches(base, &[
-        // 0.8.0b: 기대 바이트 = 신 exe 호출부 실측(call rel32 · 대상 = 신 TITLE_UPDATE·GAME_LAUNCH·BASE_ROSTER·CHOOSE_AT_RANDOM·REMOVE_PICKED·SIM_STEP·DRAW_UPDATE)
-        Branch::call(0xc75ba9, b"\xe8\x52\x1c\x09\x00", title_update as *const () as usize),
-        Branch::call(0x2d8316, b"\xe8\x05\xaf\xd1\x01", launch as *const () as usize),
-        Branch::call(0x2d8517, b"\xe8\x54\x12\xbd\x01", roster as *const () as usize),
-        Branch::call(0x2d8bce, b"\xe8\x5d\x11\x0e\x00", choose_blue as *const () as usize),
-        Branch::call(0x2d904e, b"\xe8\xdd\x0c\x0e\x00", choose_red as *const () as usize),
-        Branch::call(0x2d8cb7, b"\xe8\x54\xa5\xfb\xff", remove_picked as *const () as usize),
-        Branch::call(0x2d910d, b"\xe8\xfe\xa0\xfb\xff", remove_picked as *const () as usize),
-        early_exit(base, 0x2d8fb2, b"\x49\x83\xfc\x04\x0f\x86\xd7\xfb\xff\xff", 0x2d8b93, 0),
-        early_exit(base, 0x2d9413, b"\x49\x83\xfc\x04\x0f\x86\xf6\xfb\xff\xff", 0x2d9013, 1),
+        // 0.8.0: 기대 바이트 = 0.8.0 exe 호출부 실측(G2 guards.py · 분기 2개·skip 7B 는 그대로). (이전) 0.8.0b: 기대 바이트 = 신 exe 호출부 실측(call rel32 · 대상 = 신 TITLE_UPDATE·GAME_LAUNCH·BASE_ROSTER·CHOOSE_AT_RANDOM·REMOVE_PICKED·SIM_STEP·DRAW_UPDATE)
+        Branch::call(0x9f8fe0, b"\xe8\x0b\xad\xf7\xff", title_update as *const () as usize),
+        Branch::call(0x2deda6, b"\xe8\x05\x84\x2d\x01", launch as *const () as usize),
+        Branch::call(0x2defa7, b"\xe8\x64\x27\x6a\x01", roster as *const () as usize),
+        Branch::call(0x2df65e, b"\xe8\x4d\x3a\x0e\x00", choose_blue as *const () as usize),
+        Branch::call(0x2dfade, b"\xe8\xcd\x35\x0e\x00", choose_red as *const () as usize),
+        Branch::call(0x2df747, b"\xe8\x74\x98\xfb\xff", remove_picked as *const () as usize),
+        Branch::call(0x2dfb9d, b"\xe8\x1e\x94\xfb\xff", remove_picked as *const () as usize),
+        early_exit(base, 0x2dfa42, b"\x49\x83\xfc\x04\x0f\x86\xd7\xfb\xff\xff", 0x2df623, 0),
+        early_exit(base, 0x2dfea3, b"\x49\x83\xfc\x04\x0f\x86\xf6\xfb\xff\xff", 0x2dfaa3, 1),
         skip_empty_team(base),
-        Branch::call(0xd0b922, b"\xe8\x59\x01\x2e\x01", step as *const () as usize),
-        Branch::call(0xd0bba4, b"\xe8\x07\x01\xc8\xff", draw_update as *const () as usize),
+        Branch::call(0x979297, b"\xe8\x34\x66\xc3\x00", step as *const () as usize),
+        Branch::call(0x979506, b"\xe8\x25\x5c\x3b\x00", draw_update as *const () as usize),
         keep_arena_view(base),
     ])
 }
 
 #[repr(align(16))]
-struct Demo([u8; DRAW_SIZE + SIM_SIZE]);
+struct Demo([u8; DEMO_SIM + SIM_SIZE]);
 
 type DropNative = unsafe extern "C-unwind" fn(usize);
 
 fn build_demo(base: usize, host: usize, assets: usize) -> Box<Demo> {
-    let mut demo = Box::new(Demo([0; DRAW_SIZE + SIM_SIZE]));
+    let mut demo = Box::new(Demo([0; DEMO_SIM + SIM_SIZE]));
     type Build = unsafe extern "C-unwind" fn(*mut u8, usize, usize);
     let build: Build = unsafe { std::mem::transmute(base + BUILD_DEMO) };
     unsafe { build(demo.0.as_mut_ptr(), assets, host + DEMO_MODELS) };
@@ -184,7 +190,7 @@ fn replace_demo(base: usize, host: usize, demo: &Demo, limit: usize) {
     // Move the game's own allocations into its existing renderer and controller.
     unsafe {
         std::ptr::copy_nonoverlapping(demo.0.as_ptr(), view as *mut u8, DRAW_SIZE);
-        std::ptr::copy_nonoverlapping(demo.0.as_ptr().add(DRAW_SIZE), controller as *mut u8, SIM_SIZE);
+        std::ptr::copy_nonoverlapping(demo.0.as_ptr().add(DEMO_SIM), controller as *mut u8, SIM_SIZE);
     }
     mem::write(host + PLAYBACK_LIMIT, &limit.to_le_bytes());
 }
@@ -226,10 +232,10 @@ fn prepare_title(base: usize, host: usize, assets: usize, run: Arc<arena::Run>) 
     let demo = build_demo(base, host, assets);
     drop(scope);
     let demo_view = demo.0.as_ptr() as usize;
-    if !Simulation::from_controller(base, demo_view + DRAW_SIZE).is_some_and(|sim| sim.seed == run.seed)
+    if !Simulation::from_controller(base, demo_view + DEMO_SIM).is_some_and(|sim| sim.seed == run.seed)
         || !run.selection_ready()
     {
-        drop_title_pair(base, demo_view, demo_view + DRAW_SIZE);
+        drop_title_pair(base, demo_view, demo_view + DEMO_SIM);
         arena::reject("선택한 챔피언을 이 경기에서 불러오지 못했습니다.");
         return true;
     }

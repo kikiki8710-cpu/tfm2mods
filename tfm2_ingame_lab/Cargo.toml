@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_ingame_lab"
-version = "0.7.3"
+version = "0.7.4"
 edition = "2021"
 
 [lib]
@@ -11,6 +11,7 @@ mod-api-stable = { path = "../sdk_080_stable/mod-api-stable" }
 
 [features]
 sylas-showcase = []
+showcase-capture = ["sylas-showcase"]
 
 [workspace]
 

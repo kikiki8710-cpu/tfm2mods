@@ -31,6 +31,11 @@ pub(crate) fn reset(end: usize) {
     *state = Transport { end, speed: state.speed, follow: state.follow, ..DEFAULT };
 }
 
+#[cfg(feature = "showcase-capture")]
+pub(crate) fn double_speed_for_capture() {
+    TRANSPORT.lock().unwrap_or_else(|err| err.into_inner()).speed = 3;
+}
+
 pub(crate) fn take_request() -> Option<(usize, bool)> {
     let mut state = TRANSPORT.lock().unwrap_or_else(|err| err.into_inner());
     let tick = state.move_to.take()?;

@@ -67,8 +67,8 @@ pub(crate) struct Scenario {
     pub casts: Vec<Cast>,
     pub end_tick: usize,
     pub minions: bool,
-    pub relocations: Vec<(usize, usize, Position)>,
-    pub free_after: Option<usize>,
+    pub moves: Vec<(usize, usize, Position)>,
+    pub showcase: bool,
 }
 
 impl Default for Scenario {
@@ -77,7 +77,7 @@ impl Default for Scenario {
             name: name.to_owned(), team, pos: INITIAL_POSITIONS[team], level: usize::from(team != 0), hp: 0,
         }).collect();
         Self { units, casts: Vec::new(), end_tick: 700, minions: false,
-            relocations: Vec::new(), free_after: None }
+            moves: Vec::new(), showcase: false }
     }
 }
 
@@ -297,13 +297,21 @@ impl StableMatchHook for Match {
                 log(format_args!("arena actor seed={} index={index} entity={} lv={} hp={} pos=({x},{y})",
                     run.seed, actor.entity, actor.level, actor.hp));
             }
+            if run.scenario.showcase {
+                let towers: Vec<_> = (0..sim.entity_count()).filter_map(|index| sim.entity_at(index))
+                    .filter(|entity| entity.is_tower()).map(|entity| (entity.id(), entity.team())).collect();
+                for (index, (tower, team)) in towers.into_iter().enumerate() {
+                    let side = if team == 0 { 110_000 } else { 850_000 };
+                    sim.entity_set_pos(tower, side, 250_000 + index as u64 * 24_000);
+                }
+            }
             *run.actors.lock().unwrap_or_else(|err| err.into_inner()) = actors;
             run.placed.store(true, Ordering::Release);
             if !run.preview { set_status(run.seed, format!("시전 순서 {}개 · {}틱", run.scenario.casts.len(), run.last_tick())); }
         }
         if !run.placed.load(Ordering::Acquire) { return; }
         let actors = run.actors.lock().unwrap_or_else(|err| err.into_inner());
-        if tick > 1 && (run.preview || run.latest_cast.load(Ordering::Relaxed) == 0) {
+        if tick > 1 && (run.preview || (!run.scenario.showcase && run.latest_cast.load(Ordering::Relaxed) == 0)) {
             for (index, actor) in actors.iter().enumerate() {
                 let (x, y) = run.position(index);
                 sim.entity_set_pos(actor.entity, x, y);
@@ -318,9 +326,6 @@ impl StableMatchHook for Match {
             crate::arena_range::update_readings(readings);
         }
         if !run.preview {
-            for &(at, actor, (x, y)) in &run.scenario.relocations {
-                if tick == at { sim.entity_set_pos(actors[actor].entity, x, y); }
-            }
             if let Some(actor) = crate::arena_playback::follow_unit().and_then(|index| actors.get(index)) {
                 if let Some(entity) = sim.entity(EntityHandleV1::from_id(actor.entity)) {
                     crate::arena_placement::focus(entity.pos());
@@ -370,20 +375,55 @@ impl StablePlayerAi for Input {
         if sim.seed() != run.seed { return base; }
         let actors = run.actors.lock().unwrap_or_else(|err| err.into_inner());
         let index = actors.iter().position(|actor| actor.player == player)?;
-        let (hold_x, hold_y) = run.position(index);
+        let tick = sim.tick();
+        let (hold_x, hold_y) = run.scenario.moves.iter().rev()
+            .find(|&&(when, actor, _)| actor == index && when <= tick)
+            .map_or_else(|| run.position(index), |&(_, _, destination)| destination);
         let idle = Some(InputV1::move_to(hold_x, hold_y));
         if run.preview || index != 0 { return idle; }
-        let tick = sim.tick();
-        if run.scenario.free_after.is_some_and(|at| tick >= at) { return base; }
         let mut inputs = run.inputs.lock().unwrap_or_else(|err| err.into_inner());
         let selected = run.scenario.casts.iter().enumerate().rev().find(|(index, cast)| {
-            inputs[*index].is_none() && (cast.tick..=cast.tick + CAST_GRACE).contains(&tick)
+            let lead = if run.scenario.showcase { 20 } else { 0 };
+            inputs[*index].is_none() && (cast.tick.saturating_sub(lead)..=cast.tick + CAST_GRACE).contains(&tick)
         });
         let Some((step, cast)) = selected else { return idle };
+        if run.scenario.showcase && run.scenario.units[0].name == "sylas" && step > 0 && inputs[0].is_none() {
+            return idle;
+        }
         let Some(entity) = sim.entity(EntityHandleV1::from_id(actors[0].entity)) else { return idle };
         let Some(target) = actors.get(cast.target).and_then(|actor| sim.entity(EntityHandleV1::from_id(actor.entity))) else { return idle };
         let (x, y) = entity.pos();
         let (tx, ty) = target.pos();
+        let dx = x as f64 - tx as f64;
+        let dy = y as f64 - ty as f64;
+        let distance = dx.hypot(dy);
+        let approach = |desired: f64| {
+            let coord = |center: u64, delta: f64| {
+                (center as f64 + delta * desired / distance).clamp(0.0, WORLD_SIZE as f64) as u64
+            };
+            Some(InputV1::move_to(coord(tx, dx), coord(ty, dy)))
+        };
+        let edge = if run.scenario.showcase && (cast.action != Action::Ultimate || cast.target == 3 || cast.target == 4) {
+            let stolen_finisher = cast.action == Action::Ultimate && cast.target == 4
+                && run.scenario.units[0].name == "sylas";
+            let source = if stolen_finisher { actors[3].entity } else { entity.id() };
+            let taking_from_ghost = cast.action == Action::Ultimate && cast.target == 3
+                && run.scenario.units[3].name == "ghost";
+            arena_native::action_ranges(run.seed, source)[cast.action as usize]
+                .filter(|range| range.0 > 0)
+                .map(|range| {
+                    let maximum = if taking_from_ghost { 54_000 }
+                        else if stolen_finisher { 75_000 }
+                        else { range.1 };
+                    range.1.min(maximum) as f64
+                })
+        } else { None };
+        if let Some(reach) = edge.filter(|_| distance > 1.0) {
+            if distance > reach * 0.91 || (tick < cast.tick && distance < reach * 0.79) {
+                return approach(reach * 0.87);
+            }
+        }
+        if tick < cast.tick { return Some(InputV1::move_to(x, y)); }
         let candidates = [InputTargetV1::target(target.id()), InputTargetV1::pos(tx, ty),
             InputTargetV1::dir(tx as i64 - x as i64, ty as i64 - y as i64),
             InputTargetV1::target(entity.id()), InputTargetV1::NONE];
@@ -391,15 +431,27 @@ impl StablePlayerAi for Input {
             Aim::Auto => &candidates[..], Aim::Target => &candidates[0..1],
             Aim::Position => &candidates[1..2], Aim::Direction => &candidates[2..3],
         };
+        let target_status = (run.scenario.showcase && tick == cast.tick)
+            .then(|| (target.is_alive(), target.is_targetable()));
         let input = targets.iter().copied().map(|target| InputV1::action(cast.action.input(), target))
             .find(|input| ctx.is_valid_input(input));
         if let Some(input) = input {
             inputs[step] = Some(tick);
             run.latest_cast.store(tick, Ordering::Relaxed);
             log(format_args!("arena input tick={tick} step={} slot={} target_kind={}", step + 1, input.kind, input.target.kind));
+            if let Some(reach) = edge {
+                log(format_args!("arena showcase range tick={tick} distance={distance:.0} reach={reach:.0}"));
+            }
             Some(input)
         } else {
-            idle
+            if let Some((alive, targetable)) = target_status {
+                log(format_args!("arena showcase blocked tick={tick} step={} position=({x},{y}) target=({tx},{ty}) alive={} targetable={}",
+                    step + 1, alive, targetable));
+            }
+            if let Some(reach) = edge.filter(|&reach| distance > reach * 0.67) {
+                return approach(reach * 0.67);
+            }
+            if run.scenario.showcase { Some(InputV1::move_to(x, y)) } else { idle }
         }
     }
 }

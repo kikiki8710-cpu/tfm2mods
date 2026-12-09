@@ -1,5 +1,6 @@
 use crate::arena::{Action, Aim, Cast, Scenario};
 use std::fmt::Write as _;
+use std::fs;
 use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
@@ -19,8 +20,31 @@ extern "system" {
     fn AllowSetForegroundWindow(pid: u32) -> i32;
 }
 
-fn directory() -> Option<PathBuf> {
-    Some(std::env::current_exe().ok()?.parent()?.join("workbench"))
+fn directory() -> Result<PathBuf, &'static str> {
+    let game = std::env::current_exe().map_err(|_| "게임 경로를 찾지 못했습니다.")?;
+    let root = game.parent().ok_or("게임 폴더를 찾지 못했습니다.")?;
+    let bundled = crate::module_dir().map(|path| path.join("workbench"));
+    let Some(bundled) = bundled.filter(|path| path.join("Workbench.exe").is_file()) else {
+        return Ok(root.join("workbench"));
+    };
+    let installed = root.join("tfm2_ingame_lab_workbench");
+    let prepare = || -> std::io::Result<()> {
+        fs::create_dir_all(&installed)?;
+        for name in ["Workbench.exe", "battle_lab.exe", "lab_worker.exe", "Microsoft.Web.WebView2.Core.dll",
+            "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll"]
+        {
+            let packaged = if name.ends_with(".dll") { format!("{name}.payload") } else { name.to_owned() };
+            let source = fs::read(bundled.join(packaged))?;
+            let target = installed.join(name);
+            if fs::read(&target).as_ref().is_ok_and(|current| *current == source) { continue; }
+            let staged = installed.join(format!("{name}.{}.new", std::process::id()));
+            fs::write(&staged, source)?;
+            fs::rename(staged, target)?;
+        }
+        Ok(())
+    };
+    prepare().map_err(|_| "전투 실험실 보조 프로그램을 준비하지 못했습니다.")?;
+    Ok(installed)
 }
 
 fn json_quote(value: &str) -> String {
@@ -64,11 +88,11 @@ pub(crate) fn snapshot(scenario: &Scenario, action: Action, dummy: usize) -> Str
 
 pub(crate) fn open(feature: usize, snapshot: &str) -> Result<(), &'static str> {
     let pid = std::process::id();
-    let dir = directory().ok_or("실험실 폴더를 찾을 수 없습니다.")?;
+    let mut starting = STARTED.lock().unwrap_or_else(|e| e.into_inner());
+    let dir = directory()?;
     let exe = dir.join("Workbench.exe");
     if !exe.is_file() { return Err("리플레이·규칙 도구가 설치되어 있지 않습니다."); }
     let caption: Vec<u16> = format!("TFM2 Battle Lab {pid}").encode_utf16().chain([0]).collect();
-    let mut starting = STARTED.lock().unwrap_or_else(|e| e.into_inner());
     let handle = unsafe { FindWindowW(std::ptr::null(), caption.as_ptr()) };
     if handle == 0 && starting.is_some_and(|last| last.elapsed() < Duration::from_secs(3)) { return Ok(()); }
     let transfer = dir.join(format!("skill-{pid}.json"));

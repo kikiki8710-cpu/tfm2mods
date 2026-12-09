@@ -211,8 +211,8 @@ fn setup(ctx: &mut StableClient<'_>) -> bool {
     if !ctx.ui_spawn_source("body", include_str!("arena_placement.ui")) || !ctx.ui_spawn_source("body", r#"
         tfm2_open_arena:color_icon_button {
             @"asset/base/style/main#tertiary_button";
-            x: 1121px; y: 367px; width: 608px; height: 37px;
-            text: { text: "실험실 열기"; font: "asset/base/font/set/bold"; size: 19; align_x: Center; align_y: Center; }
+            x: 1740px; y: 28px; width: 152px; height: 38px;
+            text: { text: "실험실 열기"; font: "asset/base/font/set/bold"; size: 17; align_x: Center; align_y: Center; }
         }
     "#) {
         return false;
@@ -327,6 +327,8 @@ pub(crate) fn update(ctx: &mut StableClient<'_>) {
         log(format_args!("arena ui ready={ready}"));
         if !ready { return; }
     }
+    #[cfg(feature = "showcase-capture")]
+    arena_detail::poll_capture_request(ctx);
     let mut state = PANEL.lock().unwrap_or_else(|err| err.into_inner());
     let Some(panel) = state.as_mut() else { return };
     arena_playback::update(ctx, !panel.hidden);

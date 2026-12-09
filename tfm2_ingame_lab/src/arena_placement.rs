@@ -23,7 +23,11 @@ static WINDOW: AtomicUsize = AtomicUsize::new(0);
 static MAP_ACTIVE: AtomicBool = AtomicBool::new(false);
 
 pub(crate) fn reset_camera() {
-    *CAMERA.lock().unwrap_or_else(|err| err.into_inner()) = DEFAULT_CAMERA;
+    frame(DEFAULT_CAMERA);
+}
+
+pub(crate) fn frame(camera: Camera) {
+    *CAMERA.lock().unwrap_or_else(|err| err.into_inner()) = camera;
     WHEEL.store(0, Ordering::Relaxed);
 }
 
