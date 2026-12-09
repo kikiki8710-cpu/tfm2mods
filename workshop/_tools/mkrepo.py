@@ -5,14 +5,21 @@
   - Cargo.toml 의 ../sdk_0xx_stable/mod-api-stable → 레포 루트 mod-api-stable
   - .rs 의 #[path] 가 tfm2mods\common·ui_kit 를 가리키면 레포 안 상대 경로로
   - daram2_view_plus 는 부품 크레이트 6개를 daram2_view_plus\parts\ 아래로
-사용: python -X utf8 mkrepo.py <레포 폴더>   (레포 폴더 안의 모드 폴더는 지우고 다시 만든다 · .git 은 안 건드림)"""
+사용: python -X utf8 mkrepo.py <레포 폴더>   (레포 폴더 안의 모드 폴더는 지우고 다시 만든다 · .git 은 안 건드림)
+      python -X utf8 mkrepo.py <레포 폴더> <mod_id>...   (12-10 · 고른 모드만 다시 만든다 · common·ui_kit 은 지우지 않고 쓰인 파일만 더한다)"""
 import os, re, shutil, subprocess, sys
 
 SRC = os.path.join('F:' + os.sep, 'claude', 'tfm2mods')
 DST = sys.argv[1]
 MODS = ['tfm2_level_cap', 'tfm2_champion_exclude', 'tfm2_comptest_unlock', 'tfm2_elemental_serpen', 'tfm2_champ_pos_lock',
         'tfm2_transfer_fix', 'tfm2_mod_order', 'tfm2_detail_tactics', 'tfm2_inhibitor', 'banpick_view_plus', 'daram2_view_plus',
-        'tfm2_summoner_spells', 'tfm2_custom_playoffs']
+        'tfm2_summoner_spells', 'tfm2_custom_playoffs', 'tfm2_mod_manager']  # tfm2_mod_manager = 12-10 첫 공개
+ONLY = sys.argv[2:]
+if ONLY:
+    bad = [m for m in ONLY if m not in MODS]
+    if bad:
+        raise SystemExit('MODS 에 없는 모드: %s' % bad)
+    MODS = ONLY
 PARTS = {'daram2_view_plus': ['training_view_plus', 'facility_view_plus', 'custom_tier_assignment', 'roster_view_plus',
                               'coaching_staff_view_plus', 'recruitment_view_plus']}
 SKIP_DIRS = {'sim', 'tools', 'art', 'art_minion', 'art_cannon', 'g074', 'aseprite_resources', 'target'}  # g074 = 0.7.4 백포트 도구 · art_cannon = 대포 그림 작업물(작업 메모에 로컬 경로 · 12-10)
@@ -111,7 +118,7 @@ for m in MODS:
 # 공용 모듈: 실제로 쓰인 파일만
 for sub in ('common', 'ui_kit'):
     sd = os.path.join(DST, sub)
-    if os.path.isdir(sd):
+    if os.path.isdir(sd) and not ONLY:
         shutil.rmtree(sd)
 for sub, rel in sorted(used_shared):
     d = os.path.join(DST, sub, rel)
