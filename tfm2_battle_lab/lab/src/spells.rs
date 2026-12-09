@@ -781,7 +781,8 @@ unsafe fn fin_candidates(eng: &mut Eng, sm: &Sim, st: &[P], t: usize) {
     if t % 15 == 0 {
         let ents = sm.entities();
         if eng.nx.is_empty() { eng.nx = ents.iter().filter(|&&h| sm.pget(696, h) as u32 == 6).filter_map(|&h| sm.pos(h).map(|(x, y)| (sm.pget(88, h), x as i64, y as i64))).collect(); }
-        let mins: Vec<(u64, u64, i64, i64)> = ents.iter().filter(|&&h| sm.pget(696, h) as u32 == 1 && sm.ent_bool(104, h)).filter_map(|&h| sm.pos(h).map(|(x, y)| (h, sm.pget(88, h), x as i64, y as i64))).collect();
+        // 12-09 2차: 1차 300경기 끝내기 5회 중 2회가 채널 중 미니언 사망 → HP 70% 이상 미니언만
+        let mins: Vec<(u64, u64, i64, i64)> = ents.iter().filter(|&&h| sm.pget(696, h) as u32 == 1 && sm.ent_bool(104, h) && sm.hp(h).map_or(false, |(hp, mx)| mx > 0 && hp * 100 >= mx * 70)).filter_map(|&h| sm.pos(h).map(|(x, y)| (h, sm.pget(88, h), x as i64, y as i64))).collect();
         let near = un(cf.tp_finish_near);
         for i in 0..n {
             eng.fin_dest[i] = None;
