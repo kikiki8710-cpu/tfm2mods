@@ -248,6 +248,8 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
     if t == 10 * tps { let foe: usize = (0..n).map(|i| (0..n).filter(|&j| st[j].team != st[i].team && sm.vis(st[i].team, st[j].e)).count()).sum(); let _ = writeln!(out, "{{\"t\":\"vischeck10s\",\"enemy_visible_pairs\":{foe}}}"); }
     // 12-02 점멸 회피: 시전 개시 기록(이번 틱에 잡힌 것)
     for c in crate::hooks::take_casts() {
+        // 12-10 채널 중 스킬 시전 기록(teleport.block_skills 켜면 0 이어야 함 · 게임 데모처럼 챔피언 이름을 모를 때도 판정용)
+        if let Some(tp) = eng.tp.get(c.i).copied().flatten() { let _ = writeln!(out, "{{\"t\":\"tpcast\",\"tick\":{t},\"i\":{},\"k\":{},\"after\":{},\"block\":{}}}", c.i, c.k, t.saturating_sub(tp.start), crate::spcfg::c().tp_block_skills); }
         if let Some(mut th) = threat_of(&c, st) {
             // 12-09 알아챔(사용자): 상대 팀이 시전자를 지금 보면 시전 시작 틱에 알아챈다 · 안 보이면 나중에(투사체가 숨은 곳을 벗어나거나 시전자가 나올 때)
             eng.notice[0] += 1;
@@ -749,7 +751,7 @@ unsafe fn tp_begin(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, ally: 
     eng.spend(i, Sp::Teleport, t);
     eng.tp[i] = Some(Tp { start: t, end: t + ch, fx: st[i].x, fy: st[i].y, ally, px, py, mh, why });
     let mut b = BuffV1::timed("summoner_teleport_channel", ch); b.move_speed_mult = -(cf.tp_slow_pct as i32); sm.sp_buff(st[i].e, &b);
-    sm.sp_block_skill(st[i].e, TP_BLOCK_TICKS); // 12-10 채널 시작 틱부터 스킬 금지(tp_step 이 매 틱 다시 건다)
+    if cf.tp_block_skills { sm.sp_block_skill(st[i].e, TP_BLOCK_TICKS); } // 12-10 채널 시작 틱부터 스킬 금지(tp_step 이 매 틱 다시 건다)
     eng.tp_stat[0] += 1;
     let tgt = if ally < st.len() { ally } else { i };
     logs(out, sm, st, t, i, Sp::Teleport, tgt, why);
@@ -773,7 +775,7 @@ unsafe fn tp_step(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &m
     if sm.sp_cc(st[i].e).iter().any(|(k, _)| matches!(k, 0 | 1 | 6 | 7 | 8 | 9)) { tp_cancel(eng, i, t, 2, "cc", out); return; }
     if t < tp.end {
         // 12-10(외부 제보 「채널 중 파이터·봉 챔피언이 이동기를 써서 텔레포트가 끊긴다」): 자기 돌진(ForceMove)이 위 CC 검사에 걸려 취소됐다 → 채널 동안 스킬 금지
-        sm.sp_block_skill(st[i].e, TP_BLOCK_TICKS);
+        if cf.tp_block_skills { sm.sp_block_skill(st[i].e, TP_BLOCK_TICKS); }
         if st[i].x != tp.fx || st[i].y != tp.fy { sm.sp_pos(st[i].e, tp.fx as u64, tp.fy as u64); } // 12-09(유저): 매 틱 고정(~~1/4칸 넘으면~~ → 떨림)
         return;
     }
