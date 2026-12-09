@@ -749,11 +749,14 @@ unsafe fn tp_begin(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, ally: 
     eng.spend(i, Sp::Teleport, t);
     eng.tp[i] = Some(Tp { start: t, end: t + ch, fx: st[i].x, fy: st[i].y, ally, px, py, mh, why });
     let mut b = BuffV1::timed("summoner_teleport_channel", ch); b.move_speed_mult = -(cf.tp_slow_pct as i32); sm.sp_buff(st[i].e, &b);
+    sm.sp_block_skill(st[i].e, TP_BLOCK_TICKS); // 12-10 채널 시작 틱부터 스킬 금지(tp_step 이 매 틱 다시 건다)
     eng.tp_stat[0] += 1;
     let tgt = if ally < st.len() { ally } else { i };
     logs(out, sm, st, t, i, Sp::Teleport, tgt, why);
     let _ = writeln!(out, "{{\"t\":\"tp\",\"ph\":\"start\",\"tick\":{t},\"i\":{i},\"why\":\"{why}\",\"ally\":{},\"from\":[{},{}],\"pt\":[{px},{py}],\"minion\":{}{extra}}}", if ally < st.len() { ally as i64 } else { -1 }, st[i].x, st[i].y, if mh != 0 { mh as i64 - 1 } else { -1 });
 }
+/// 채널 중 스킬 금지 CC 길이(틱): 짧게 — 정화는 0.4초 넘게 남은 CC 에만 반응하고, 끝나면 몇 틱 안에 풀려야 한다
+const TP_BLOCK_TICKS: u64 = 3;
 unsafe fn tp_cancel(eng: &mut Eng, i: usize, t: usize, k: usize, why: &str, out: &mut String) {
     let Some(tp) = eng.tp[i].take() else { return };
     eng.tp_stat[k] += 1;
@@ -769,6 +772,8 @@ unsafe fn tp_step(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &m
     // 기절·에어본·밀려남·도발·공포·매혹(주문 잠금과 같은 종류)이면 끊긴다
     if sm.sp_cc(st[i].e).iter().any(|(k, _)| matches!(k, 0 | 1 | 6 | 7 | 8 | 9)) { tp_cancel(eng, i, t, 2, "cc", out); return; }
     if t < tp.end {
+        // 12-10(외부 제보 「채널 중 파이터·봉 챔피언이 이동기를 써서 텔레포트가 끊긴다」): 자기 돌진(ForceMove)이 위 CC 검사에 걸려 취소됐다 → 채널 동안 스킬 금지
+        sm.sp_block_skill(st[i].e, TP_BLOCK_TICKS);
         if st[i].x != tp.fx || st[i].y != tp.fy { sm.sp_pos(st[i].e, tp.fx as u64, tp.fy as u64); } // 12-09(유저): 매 틱 고정(~~1/4칸 넘으면~~ → 떨림)
         return;
     }

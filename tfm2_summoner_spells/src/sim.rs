@@ -1,7 +1,7 @@
 //! 계산기 엔진(engine.rs)이 부르는 `Sim` 을 SDK StableSim 으로 잇는 어댑터.
 //! 핸들 규칙(계산기와 같게): 선수 h = 선수 번호(0~9) · 개체 e = 개체 id + 1(0 = 없음).
 //! 개체 포인터(사거리 계산·AI 신호 대조용) = SimCtxV1.state 앞 두 칸 = 게임 world fat 포인터(계산기 Sim 과 같은 배치 — ⬜게임에서 검증: hooks::verify_world).
-use mod_api_stable::{AttackTypeV1, DamageTypeV1, SimCtxV1, StableSim};
+use mod_api_stable::{AttackTypeV1, CcKindV1, CcV1, DamageTypeV1, SimCtxV1, StableSim};
 
 pub struct Sim { p: *mut StableSim<'static> }
 impl Sim {
@@ -61,6 +61,8 @@ impl Sim {
     pub unsafe fn sp_clearcc(&self, e: u64) -> usize { if e == 0 { 0 } else { self.s().entity_clear_cc(e as usize - 1) } }
     pub unsafe fn sp_shield(&self, e: u64, amt: usize, dur: usize) -> bool { e > 0 && self.s().entity_add_shield(e as usize - 1, amt, dur) }
     pub unsafe fn sp_dmg_fixed(&self, src: u64, tgt: u64, amt: usize) -> bool { src > 0 && tgt > 0 && self.s().deal_damage_typed(src as usize - 1, tgt as usize - 1, amt, DamageTypeV1::Fixed, AttackTypeV1::Dot) }
+    /// 12-10 텔레포트 채널 중 스킬 금지: 자신에게 짧은 BlockSkill(4) CC — 채널 동안 매 틱 다시 건다(취소·도착하면 몇 틱 안에 저절로 풀림)
+    pub unsafe fn sp_block_skill(&self, e: u64, ticks: u64) { if e > 0 { self.s().apply_cc(e as usize - 1, &CcV1::of_kind(CcKindV1::BlockSkill, ticks)); } }
     pub unsafe fn sp_cc(&self, e: u64) -> Vec<(u32, u64)> {
         let Some(x) = (if e == 0 { None } else { self.s().get_entity(e as usize - 1) }) else { return vec![] };
         (0..x.cc_count().min(16)).filter_map(|k| x.cc_at(k)).map(|c| (c.kind, c.tick)).collect()
