@@ -812,12 +812,19 @@ pub fn refresh_schedule(client: &StableClient<'_>) -> String {
         return String::new(); // 일정을 안 쓴 결과(예: 다음 시즌 규칙만 저장) — 붙일 안내 없음
     }
     let before = if debug_on() { schedule_counts(client) } else { None };
-    let result = crate::native::refresh_client_matches(client, &raw);
+    // ★v0.2.17 치워 둔 남는 경기(parked)는 클라 사본에 있으면 덮고(달력에서 사라짐), 없으면 그만이다(서버가 그 달에 안 보낸다)
+    let (parked, required): (Vec<_>, Vec<_>) = raw.into_iter().partition(|(_, _, parked)| *parked);
+    let strip = |list: Vec<(usize, [u8; 0xa0], bool)>| list.into_iter().map(|(id, bytes, _)| (id, bytes)).collect::<Vec<_>>();
+    let (parked, required) = (strip(parked), strip(required));
+    let result = crate::native::refresh_client_matches(client, &required);
+    let park = crate::native::refresh_client_matches(client, &parked);
     if debug_on() {
-        debug(&format!("sched_fix {result:?} raw={} before=[{}] after=[{}]", raw.len(),
+        debug(&format!("sched_fix {result:?} park={park:?} raw={} before=[{}] after=[{}]", required.len() + parked.len(),
             before.unwrap_or_default(), schedule_counts(client).unwrap_or_default()));
     }
-    if result.is_ok_and(|fix| fix.complete()) {
+    let required_done = result.is_ok_and(|fix| fix.wanted == 0 || fix.complete());
+    let parked_done = park.is_ok_and(|fix| fix.skipped == 0);
+    if required_done && parked_done && !(required.is_empty() && parked.is_empty()) {
         crate::lang::l("일정 화면도 바로 갱신했습니다.", "The schedule screen is updated too.").to_string()
     } else {
         crate::lang::l("일정 화면은 저장한 뒤 게임을 껐다 켜야 갱신됩니다.", "Save, then quit and restart the game to refresh the schedule screen.").to_string()

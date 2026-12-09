@@ -13,7 +13,15 @@ type Error = String;
 pub(crate) static LAST_APPLIED: std::sync::Mutex<Vec<(Id, String, Value, Value)>> = std::sync::Mutex::new(Vec::new());
 /// ★v0.2.16(12-09 · 네이티브 갱신) 같은 적용이 서버에 남긴 경기 레코드 원본(0xa0). 클라이언트가 결과를 받는 프레임에
 /// native::refresh_client_matches 로 클라 경기 사본의 기존 항목을 덮는다(그 뒤 비운다). 명령 하나(리그 일괄 포함)마다 lib.rs 가 비우고 여기서 쌓는다.
-pub(crate) static SERVER_RAW: std::sync::Mutex<Vec<(Id, [u8; 0xa0])>> = std::sync::Mutex::new(Vec::new());
+/// ★v0.2.17 세 번째 값 = 「치워 둔(parked) 남는 경기」 — 클라 사본에 없어도 된다(그 달을 다시 받아도 서버가 안 보낸다).
+pub(crate) static SERVER_RAW: std::sync::Mutex<Vec<(Id, [u8; 0xa0], bool)>> = std::sync::Mutex::new(Vec::new());
+
+/// ★v0.2.17(12-09) 새 규칙이 경기 수를 줄이면 남는 옛 경기(어느 대회 목록에도 없음 · 팀 TBD)를 이 날짜로 옮겨 둔다.
+/// 일정 응답(서버 0x360aef0)은 요청한 연·월과 날짜가 같은 경기만 보내므로, 이 달을 열지 않는 한 달력에 「TBD vs TBD」 빈 줄로 안 보인다.
+/// 안전 근거: 대회 목록에서 빠진 경기는 날짜가 지나도 게임이 진행하지 않는다 — 2호기 0.8.0 3차(5/4→6/15 약 70일)에서
+/// 날짜가 지난 남는 경기 47개가 그대로 TBD·미진행이었고 크래시 0(`_0.8.0_인게임_2호기.md` 재확인 절). 과거로 옮기면 「오늘」에 다시 걸릴 일도 없다.
+/// 게임이 이 날짜를 거부하거나 바꿔 저장하면 원래 날짜를 그대로 둔다(옛 동작 · `park_or_keep`).
+pub(crate) const PARK_DATE: &str = "2000-01-01T00:00:00";
 
 /// 명령 하나를 시작할 때(lib.rs) — 이전 적용의 기록을 지운다
 pub(crate) fn clear_applied() {
@@ -185,6 +193,26 @@ fn match_edit(mut raw: Value, sources: [TeamSource; 2], need_win: u8, start: Sta
     raw["need_win"] = need_win.into();
     raw["date"] = start.stamp().into();
     raw
+}
+
+/// ★v0.2.17 남는 경기를 PARK_DATE 로 옮길 수 있는지 첫 경기 하나로 확인한다. 게임이 거부하거나 다른 날짜로 저장하면
+/// 그 경기를 원래대로 돌리고 남는 경기 전부 원래 날짜를 유지한다(v0.2.16 동작). 돌려준 집합 = 실제로 치운 경기.
+/// (확인용으로 먼저 쓴 한 경기는 뒤의 set_matches 가 같은 값을 다시 쓰고, 실패 원복도 edits 의 prior 로 된다.)
+fn park_or_keep(ctx: &mut StableServerCtx<'_>, edits: &mut [(Id, Value, Value)], parked: std::collections::BTreeSet<Id>) -> std::collections::BTreeSet<Id> {
+    let Some(probe) = edits.iter().position(|(id, ..)| parked.contains(id)) else { return parked };
+    let (id, prior, after) = &edits[probe];
+    let stored = set_json(ctx, Kind::Match, *id, "", after)
+        && get::<String>(ctx, Kind::Match, *id, "date").ok().is_some_and(|date| date.get(..10) == PARK_DATE.get(..10));
+    if stored {
+        return parked;
+    }
+    let _ = set_json(ctx, Kind::Match, *id, "", prior);
+    for (id, prior, after) in edits.iter_mut() {
+        if parked.contains(id) {
+            after["date"] = prior["date"].clone();
+        }
+    }
+    std::collections::BTreeSet::new()
 }
 
 fn set_matches(ctx: &mut StableServerCtx<'_>, edits: &[(Id, Value, Value)]) -> Result<(), Error> {
@@ -538,6 +566,8 @@ pub(crate) fn apply_schedule(
                 let mut dormant = raw.clone();
                 dormant["team1"] = TeamSource::Pending.json();
                 dormant["team2"] = TeamSource::Pending.json();
+                // ★v0.2.17 남는 경기는 달력에서 치운다(PARK_DATE) — 그 전엔 날짜를 그대로 둬 「TBD vs TBD」 빈 줄로 남았다(2호기 3차)
+                dormant["date"] = PARK_DATE.into();
                 dormant
             }
         };
@@ -588,6 +618,8 @@ pub(crate) fn apply_schedule(
     // (seeded_playoffs 틀)·최종 순위(5·6위 = [0]/[1] 패자)·뉴스에서 다른 칸 규칙을 쓴다(RE 2026-12-09) — 모드 대진은 구 규칙 기준이라
     // 그 시즌에 모드 대진을 넣을 땐 플래그를 false(진행 중이던 구 시즌과 같은 취급)로 내린다. 0.7.4·0.8.0b 엔 필드가 없다(읽기 실패 = 손대지 않음).
     let seeded = !international && get::<bool>(ctx, Kind::LeagueCompetition, competition, SEEDED_FIELD).unwrap_or(false);
+    let parked: std::collections::BTreeSet<Id> = old.iter().skip(scheduled.len()).map(|(m, _)| m.id).collect();
+    let parked = park_or_keep(ctx, &mut edits, parked);
     set_matches(ctx, &edits)?;
     if !set_json(ctx, kind, competition, field, &after) {
         rollback_matches(ctx, &edits)?;
@@ -624,7 +656,9 @@ pub(crate) fn apply_schedule(
         for (i, new) in scheduled.iter().skip(old.len()).enumerate() {
             written.push((first_new + i, new.start.stamp(), new.teams[0].json(), new.teams[1].json()));
         }
-        let raw: Vec<(Id, [u8; 0xa0])> = written.iter().filter_map(|(id, ..)| game.raw_match(*id).map(|bytes| (*id, bytes))).collect();
+        let raw: Vec<(Id, [u8; 0xa0], bool)> = written.iter()
+            .filter_map(|(id, ..)| game.raw_match(*id).map(|bytes| (*id, bytes, parked.contains(id))))
+            .collect();
         SERVER_RAW.lock().unwrap_or_else(|e| e.into_inner()).extend(raw);
         LAST_APPLIED.lock().unwrap_or_else(|e| e.into_inner()).extend(written);
     }
@@ -1369,6 +1403,46 @@ mod tests {
             assert_eq!(records.matches[&id]["team2"], expected[1].json());
             assert_eq!(records.matches[&id]["unrelated"], 25);
         }
+    }
+
+    /// ★v0.2.17 남는 경기 치우기: 게임이 받으면 PARK_DATE, 거부하면 원래 날짜(v0.2.16 동작)로 — 남는 게 아닌 경기는 안 건드린다
+    #[test]
+    fn park_or_keep_moves_dormant_matches_only_when_the_game_takes_the_date() {
+        let raw = |date: &str| json!({"id": 0, "date": date, "team1": {"Normal": 1}, "team2": {"Normal": 2}});
+        let make = || -> Vec<(Id, Value, Value)> {
+            let mut parked = raw("2026-05-14T10:00:00");
+            parked["team1"] = TeamSource::Pending.json();
+            parked["team2"] = TeamSource::Pending.json();
+            parked["date"] = PARK_DATE.into();
+            vec![
+                (1, raw("2026-05-10T10:00:00"), raw("2026-05-11T10:00:00")),
+                (2, raw("2026-05-14T10:00:00"), parked.clone()),
+                (3, raw("2026-05-15T10:00:00"), { let mut p = parked; p["date"] = PARK_DATE.into(); p }),
+            ]
+        };
+        let dormant: BTreeSet<Id> = [2, 3].into();
+        let mut records = Records { matches: BTreeMap::new(), saves: BTreeMap::new(), playoffs: vec![], reject: None, tournament: json!({}) };
+        for (id, prior, _) in make() { records.matches.insert(id, prior); }
+        // 받음 → 치운 집합 그대로 · 날짜 PARK_DATE
+        let mut edits = make();
+        records.context(|ctx| assert_eq!(park_or_keep(ctx, &mut edits, dormant.clone()), dormant));
+        assert_eq!(edits[1].2["date"], PARK_DATE);
+        assert_eq!(edits[0].2["date"], "2026-05-11T10:00:00");
+        // 거부 → 빈 집합 · 남는 경기 날짜는 원래대로(팀 TBD 는 유지) · 확인용 경기는 원래 값
+        records.matches.insert(2, raw("2026-05-14T10:00:00"));
+        records.reject = Some(2);
+        let mut edits = make();
+        records.context(|ctx| assert!(park_or_keep(ctx, &mut edits, dormant.clone()).is_empty()));
+        assert_eq!(edits[1].2["date"], "2026-05-14T10:00:00");
+        assert_eq!(edits[2].2["date"], "2026-05-15T10:00:00");
+        assert_eq!(edits[1].2["team1"], TeamSource::Pending.json());
+        assert_eq!(records.matches[&2]["date"], "2026-05-14T10:00:00");
+        // 남는 경기 없음 → 그대로
+        records.reject = None;
+        let mut edits = make();
+        records.context(|ctx| assert!(park_or_keep(ctx, &mut edits, BTreeSet::new()).is_empty()));
+        assert_eq!(edits[1].2["date"], PARK_DATE);
+        assert!(Day::read(PARK_DATE).is_some());
     }
 
     #[test]
