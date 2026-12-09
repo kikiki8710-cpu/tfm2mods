@@ -1040,5 +1040,38 @@ mod edit_tests {
         toggle(3, "gunner");
         assert!(edit_active() && is_listed(3, "gunner") && with_state(|s| s.allowed[3].is_empty()));
         edit_discard();
+
+        // ★6번: 로스터 밖 이름(모드 챔프 미로드·출시 전)이 목록에 남아도 개수·판정·AI 마스크·안전식은 그대로여야 한다.
+        //   (같은 함수 안에서 — 전역 STATE/ROSTER 를 쓰는 테스트를 병렬로 나누면 서로 덮어쓴다)
+        let ros: Vec<String> = (0..12).map(|i| format!("c{i}")).collect();
+        set_roster(&ros);
+        set_rule(0, Some(0)); // 클래식·밴 0 → 단일 포지션 최소 2
+        let snap = || {
+            let s = safety();
+            ((0..5).map(pos_count).collect::<Vec<_>>(), (0..5).map(pos_pool).collect::<Vec<_>>(),
+             (0..5).map(pos_active_of).collect::<Vec<_>>(), ros.iter().map(|c| mask_of(c)).collect::<Vec<_>>(),
+             s.active, s.have, s.need, adds_needed(1), need_breakdown(0).map(|n| (n.need, n.base, n.only, n.overlap, n.anywhere)))
+        };
+        set_state(parse_state_text("top = c0, c1, c2, c3
+jungle = c4
+mid = c5, c6, c0
+"));
+        let clean = snap();
+        set_state(parse_state_text("top = c0, remilia, c1, c2, c3, utsuho
+jungle = c4, squirrel
+mid = c5, construct, c6, c0
+"));
+        assert!(snap() == clean, "로스터 밖 이름이 계산을 바꿨다");
+        assert_eq!(pos_stale(0), 2);
+        assert_eq!(mask_of("c0"), clean.3[0]);
+        // 편집 → 확인 왕복 뒤에도 이름 유지 + 계산 동일
+        edit_begin();
+        toggle(4, "c9");
+        toggle(4, "c9");
+        let body3 = edit_commit();
+        assert!(body3.contains("remilia") && body3.contains("utsuho") && body3.contains("squirrel") && body3.contains("construct"), "{body3}");
+        apply_state_text(&body3); // save_tick 이 기록 성공 뒤 하는 메모리 재적용과 같은 경로
+        assert!(with_state(|s| s.allowed[0].iter().any(|x| x == "remilia")));
+        assert!(snap() == clean);
     }
 }

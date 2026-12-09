@@ -12,6 +12,10 @@ crate-type = ["cdylib"]
 [dependencies]
 mod-api-stable = { path = "../sdk_073_stable/mod-api-stable" }
 
+[features]
+# 시험 전용 — 세이브 로드 본문에 로스터 밖 이름을 끼워 넣는다(v0.7.13 6번 실측). 배포 빌드엔 켜지 말 것.
+ghost_probe = []
+
 [workspace]
 
 [profile.release]
