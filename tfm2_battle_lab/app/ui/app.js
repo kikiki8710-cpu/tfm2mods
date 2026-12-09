@@ -250,7 +250,7 @@ function draw(now) {
   cx.translate(W / 2, H / 2); cx.scale(V.zoom, V.zoom); cx.translate(-V.cx, -V.cy);
   drawMap(V.run.mode);
   const tms = f.tick * 1000 / 60, pf = {}; if (i > 0) for (const q of frame(i - 1).es) if (q.kind === 0) pf[q.id] = q; // 그림 시각 = 경기 시각(멈추면 그림도 멈춘다)
-  MISS.length = 0; projDir(i, f); drawProj(f, tms, true); const order = [...f.es].sort((a, b) => a.y - b.y);
+  MISS.length = 0; projDir(i, f); drawGamblerUlt(i, f); drawProj(f, tms, true); const order = [...f.es].sort((a, b) => a.y - b.y);
   if (selEnt && selEnt.alive && selEnt.hp > 0) drawRange(last(V.run.rg[V.sel], f.tick)?.[1], selEnt.x, selEnt.y);
   drawSpellFx(f, true); // 12-02 소환사 주문: 바닥·궤적
   for (const e of order) {
@@ -510,8 +510,33 @@ function bushMask() {
 }
 function inBush(wx, wy) { if (V.run.mode) return false; const m = bushMask(); if (!m) return false; const c = v => Math.min(Math.max(Math.floor(v / 32000), 0), 29) * 32 + 160 + 16; return m[c(wy) * 1280 + c(wx)] === 1; }
 const BUSH_ALPHA = 0.5;
+// 12-10 도박사 궁 장판 = 게임 전용 그리기 그대로(0.8.0 RVA 0x29a8840 · REPORT battle_lab RE\2026-12-10_0.8.0-도박사궁-그리기.md).
+// 시트의 ult_line 은 게임이 안 쓰는 그림이다. 띠 = 시전 지점 P0 → 현재 위치 P1 + W 의 반투명 노란 상자 + 위아래 1px 선,
+// 그 위에 ult_coin_animation 동전 min(L/(W/8), 60)개를 고정 해시로 흩뿌려 통통 튀게 한다. W = 반지름(attack_range 35000)×0.001.
+const GULT = { W: 35 };
+function projStart(i, p) { let cur = p, at = [p.x, p.y, frame(i).tick]; for (let k = i - 1, prev = frame(i); k >= 0 && k > i - 400; k--) { const g = frame(k), q = projMatch(cur, g, prev.tick - g.tick); if (!q) break; at = [q.x, q.y, g.tick]; cur = q; prev = g; } return at; }
+const F32 = Math.fround, h32 = (i, m, k) => { const v = F32(F32(Math.sin(F32(i * F32(m)))) * F32(k)); return Math.abs(F32(v - Math.trunc(v))); };
+function drawGamblerUlt(i, f) {
+  for (const p of f.ps) {
+    if (p.n !== 'gambler_ult') continue;
+    const st = p._st ||= projStart(i, p), W = GULT.W, X0 = mp(st[0]), Y0 = mp(st[1]), X1 = mp(p.x), Y1 = mp(p.y);
+    const th = Math.hypot(X1 - X0, Y1 - Y0) > 0.5 ? Math.atan2(Y1 - Y0, X1 - X0) : (p.a || 0), L = Math.max(Math.hypot(X1 - X0, Y1 - Y0), 1) + W, t = (f.tick - st[2]) / 60;
+    cx.save(); cx.translate(X0, Y0); cx.rotate(th); cx.fillStyle = 'rgba(255,225,106,0.3176)'; cx.fillRect(0, -W, L, 2 * W);
+    cx.strokeStyle = 'rgb(255,225,106)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(0, -W); cx.lineTo(L, -W); cx.moveTo(0, W); cx.lineTo(L, W); cx.stroke(); cx.restore();
+    const s = sheet('champions/gambler'), fr = s.ok && s.an?.ult_coin_animation?.frames; if (!fr || !fr.length) continue;
+    const ux = Math.cos(th), uy = Math.sin(th), nx = Math.sin(th), ny = -Math.cos(th), Ex = X1 + W * ux, Ey = Y1 + W * uy, step = W / 8, n = Math.min(Math.trunc(L / step), 60);
+    const tot = fr.reduce((a, q) => a + q.duration, 0);
+    for (let k = 0; k < n; k++) {
+      const a = h32(k, 419.3, 29187.123), b = h32(k, 127.1, 43758.547), c = h32(k, 547.7, 63281.395), e = h32(k, 269.5, 17643.873);
+      const d = (k + 0.5) * step, side = (2 * c - 1) * 0.85 * W, hop = Math.abs(Math.sin(2 * Math.PI * a + (8 * b + 7) * t)) * (0.55 * e + 0.25) * W;
+      const Cx = Ex - ux * d + nx * side, Cy = Ey - uy * d + ny * side - hop;
+      let tau = (k * 0.07 + t) % tot, q = fr[fr.length - 1]; for (const z of fr) { if (z.duration > tau) { q = z; break; } tau -= z.duration; }
+      const g = q.data; cx.save(); cx.translate(Cx - g.w / 2, Cy - g.h / 2); cx.rotate(th); cx.drawImage(s.img, g.x, g.y, g.w, g.h, 0, 0, g.w, g.h); cx.restore();
+    }
+  }
+}
 function drawProj(f, tms, under) {
-  for (const p of f.ps) { if (GROUND.test(p.n) !== under) continue; const X = mp(p.x), Y = mp(p.y), a = art('proj', p.n); if (!(a && drawAnim(a.k, a.t, tms, X, Y - 8, false, 1, { mid: 1, rot: p.a || 0 }))) { if (V.run.showcase && p.n) MISS.push([X, Y + 8, '실험실 그림 없음: ' + p.n, '#ffd37a']); cx.beginPath(); cx.fillStyle = p.team === 0 ? '#9cc7ff' : '#ffb0b0'; cx.arc(X, Y, 3, 0, 7); cx.fill(); } }
+  for (const p of f.ps) { if (GROUND.test(p.n) !== under || p.n === 'gambler_ult') continue; const X = mp(p.x), Y = mp(p.y), a = art('proj', p.n); if (!(a && drawAnim(a.k, a.t, tms, X, Y - 8, false, 1, { mid: 1, rot: p.a || 0 }))) { if (V.run.showcase && p.n) MISS.push([X, Y + 8, '실험실 그림 없음: ' + p.n, '#ffd37a']); cx.beginPath(); cx.fillStyle = p.team === 0 ? '#9cc7ff' : '#ffb0b0'; cx.arc(X, Y, 3, 0, 7); cx.fill(); } }
 }
 function lastCast(pl, tick) { let b = null; const a = V.run.castBy ||= byPlayer(V.run.casts); const l = a[pl] || []; for (const c of l) { if (c.tick > tick) break; b = c; } return b; }
 function byPlayer(l) { const o = {}; for (const c of l) (o[c.i] ||= []).push(c); return o; }
