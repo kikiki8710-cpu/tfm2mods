@@ -215,7 +215,7 @@ unsafe fn detach_game_tls() {
 }
 const LOAD_WITH_ALTERED_SEARCH_PATH: u32 = 0x8;
 
-pub(crate) const DEFAULT_EXE: &str = r"C:\Program Files (x86)\Steam\steamapps\common\Teamfight Manager2\TeamfightManager2.exe";
+pub(crate) const DEFAULT_EXE: &str = r"F:\claude\tfm2\tfm2_0.8.0b_run\TeamfightManager2.exe"; // 12-09: 스팀 게임이 15:01 베타 핫픽스(exe 103,913,984B)로 바뀜 → 주소표가 맞는 0.8.0b 실행 폴더(보관본 tfm2_0.8.0b 하드링크 + steam_api dll · 101,949,952B)로. 유저 「원래 0.8.0 베타로 이어서」
 const EXPECT_SIZE: u64 = 101_949_952; // 0.8.0 beta
 const EXPECT_STAMP: u32 = 0x6b0f74cf;
 
