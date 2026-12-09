@@ -105,3 +105,5 @@ Both are built for 0.7.4 and follow the game language (English / Korean).
 - 첫 메시지 = `_080_first.txt`(1,986자): built for 0.8.0 · Transfer & Salary Fix → **Transfer & Salary Rework** (was Transfer & Salary Fix) · 「attached notes」 문구 뺌(첨부 md 는 0.7.4 그대로) · 첨부 5개 그대로.
 - 알림 2개(스레드 새 글) = `_080_n1.txt`·`_080_n2.txt` — `mods_report\_0.8.0_릴리스_문구.md` 디스코드 메시지 1·2 그대로, 끝 줄만 「Workshop: every item is linked in the first post of this thread. Zips & source: <릴리스 링크>」.
 - 방법: 수정 칸·입력 칸 모두 ctrl+a(키) 뒤 javascript 로 paste 이벤트(`_080_*.js`). 붙인 뒤 textbox innerText 로 길이·링크 수 확인하고 Enter.
+- ★12-10 유저 규칙: 공개 글에는 **모드 버전 숫자를 쓰지 않는다**(내부용 · 게임 버전만). 알림 2개를 수정해 버전 숫자와 제목의 「(stable)」을 뺐다(`_080_n1/n2.txt` = 고친 뒤 원고).
+  - 수정 칸 함정: ctrl+a 직후 바로 paste 하면 선택이 안 된 채 뒤에 붙는 경우가 있음 → 편집 칸을 한 번 클릭 → ctrl+a → Delete → innerText 길이 확인(≈0) → paste → 길이·중복 확인 → Enter.
