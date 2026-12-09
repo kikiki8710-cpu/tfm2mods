@@ -59,11 +59,21 @@ for f in ('README.txt', 'README_ko.txt', 'TFM2_VR.bat', 'Make_Desktop_Shortcut.b
     cp('workshop/tfm2_vr/package/' + f, 'tfm2_vr/package/' + f)
 
 # 전투 재생기 (git 추적 파일 중에서)
+# 12-10: lab main.rs 의 DEFAULT_EXE 는 개발용 고정 실행 폴더(F:\claude\...) → 공개본은 스팀 기본 경로(mklab.py 와 같은 치환)
+STEAM_EXE = 'C:' + chr(92) + chr(92).join(['Program Files (x86)', 'Steam', 'steamapps', 'common', 'Teamfight Manager2', 'TeamfightManager2.exe'])
+
+
+def exefix(t):
+    pat = re.compile(r'^(pub\(crate\) const DEFAULT_EXE: &str = )r"[^"]*";.*$', re.M)
+    assert len(pat.findall(t)) == 1, 'DEFAULT_EXE 줄이 하나가 아님'
+    return pat.sub(lambda m: m.group(1) + 'r"' + STEAM_EXE + '";', t)
+
+
 n = 0
 for f in tracked('tfm2_battle_lab'):
     rel = f[len('tfm2_battle_lab/'):]
     if rel.startswith(('lab/src/', 'assets/')) or rel in ('lab/Cargo.toml', 'dist/README.txt', 'dist/README_EN.txt'):
-        cp(f, 'tfm2_battle_lab/' + rel)
+        cp(f, 'tfm2_battle_lab/' + rel, exefix if rel == 'lab/src/main.rs' else None)
         n += 1
 print('battle_lab', n)
 # 앱 = 릴리스 빌드에 쓴 정리본(mkdist.py 가 개발 전용 화면을 떼어 낸 사본 · 버전 번호 반영)
