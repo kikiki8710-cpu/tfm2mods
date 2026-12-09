@@ -42,6 +42,8 @@ rep('  buildSylas(d);\n', '')
 rep("(cn === 'sylas' ? '사일러스' : nm(cn))", 'nm(cn)')
 rep("V.run.showcase ? (cn === 'sylas' ? '사일러스' : S.names[cn] || cn) : cn", 'S.names[cn] || cn')
 rep('if (V.run.loop && SY.loop && V.t > V.run.loop[1]) V.t = V.run.loop[0]; ', '')
+# 11-27 그림 없는 것 표시(구경 화면 전용 · showcase 가 없으면 안 그림) — 주석만 일반화
+rep('// 실험실 사일러스 구경: 그림이 없어 못 그린 것을 글자로 (빨강 = 사일러스 시트에 없는 몸 동작 = 게임에서도 몸이 안 보임 · 노랑 = 실험실에 그림이 없을 뿐)\n', '// 구경 화면: 그림이 없어 못 그린 것을 글자로\n')
 i = s.index('// 자동 캡처(개발용)')
 s = s[:i].rstrip('\n') + '\n'
 left = [l[:120] for l in s.split('\n') if re.search(r'sylas|사일러스|\bSY\.', l, re.I)]
