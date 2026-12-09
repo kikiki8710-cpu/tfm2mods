@@ -3,7 +3,7 @@
 use crate::rd;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
-pub const VT_AI: usize = 0x46ffa50;
+pub const VT_AI: usize = 0x48c0d90;
 static ORIG: AtomicUsize = AtomicUsize::new(0);
 static NSEEN: AtomicUsize = AtomicUsize::new(0);
 pub static PTRS: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16]; // 선수 번호 → Player*
@@ -44,7 +44,7 @@ pub unsafe fn install(base: usize) -> bool {
     extern "system" { fn VirtualProtect(a: usize, n: usize, p: u32, o: *mut u32) -> i32; }
     let slot = base + VT_AI + 0x78;
     let cur: usize = rd(slot);
-    if cur != base + 0x10d7f60 { println!("AI 훅 실패: 슬롯 값 game+0x{:x} (기대 0x10ea500)", cur.wrapping_sub(base)); return false; }
+    if cur != base + 0x12a2a20 { println!("AI 훅 실패: 슬롯 값 game+0x{:x} (기대 0x10ea500)", cur.wrapping_sub(base)); return false; }
     ORIG.store(cur, Relaxed);
     let mut old = 0u32;
     if VirtualProtect(slot, 8, 4, &mut old) == 0 { return false; }

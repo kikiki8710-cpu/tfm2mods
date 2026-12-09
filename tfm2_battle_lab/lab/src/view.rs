@@ -22,13 +22,13 @@ unsafe fn ids(vec: usize) -> Vec<usize> {
     if p < 0x10000 || l > 1_000_000 { return vec![]; }
     (0..l).map(|i| rd::<usize>(p + i * 8)).collect()
 }
-const T_MATCHES: usize = 0x19430; // 0.8.0b T_* Δ+0x1938(DataTable 사용 함수 변위 대조 · 구 0x17af8)
-const T_TEAMS: usize = 0x19238;
-const T_LEAGUES: usize = 0x191c8;
-const T_TOURNAMENTS: usize = 0x19200;
-const T_LEAGUE_COMP: usize = 0x194a0;
-const T_TOURN_COMP: usize = 0x194d8;
-const T_SOLO: usize = 0x19580;
+const T_MATCHES: usize = 0x19488; // 0.8.0b T_* Δ+0x1938(DataTable 사용 함수 변위 대조 · 구 0x17af8) · 0.8.0 Δ+0x58(.text 변위 계수 · 0.8.0b 0x19430)
+const T_TEAMS: usize = 0x19290; // 0.8.0 Δ+0x58(.text 변위 계수 대조 · 0.8.0b 0x19238)
+const T_LEAGUES: usize = 0x19220; // 0.8.0 Δ+0x58(.text 변위 계수 대조 · 0.8.0b 0x191c8)
+const T_TOURNAMENTS: usize = 0x19258; // 0.8.0 Δ+0x58(.text 변위 계수 대조 · 0.8.0b 0x19200)
+const T_LEAGUE_COMP: usize = 0x194f8; // 0.8.0 Δ+0x58(.text 변위 계수 대조 · 0.8.0b 0x194a0)
+const T_TOURN_COMP: usize = 0x19530; // 0.8.0 Δ+0x58(.text 변위 계수 대조 · 0.8.0b 0x194d8)
+const T_SOLO: usize = 0x195d8; // 0.8.0 Δ+0x58(.text 변위 계수 대조 · 0.8.0b 0x19580)
 
 /// 리플레이 key → 경기 종류 이름(리그·국제 대회 이름 / "솔랭" / "연습" / ""), 팀 id → 이름
 unsafe fn leagues(db: usize, replays: &[(usize, usize, usize)]) -> (HashMap<usize, String>, Vec<(usize, String)>) {
@@ -55,7 +55,7 @@ unsafe fn leagues(db: usize, replays: &[(usize, usize, usize)]) -> (HashMap<usiz
         out.insert(key, v);
     }
     println!("INSPECT 경기 종류: 대회 경기 {named} · 연습 {practice} · 리플레이 연결 key {by_key} / id {by_id} / 솔랭 {by_solo} / 모름 {none} (솔랭 표 {})", solo.len());
-    let teams = table(db, T_TEAMS, 0x6a8).iter().map(|&(n, k)| (k, rstr(n + 0xf8))).collect();
+    let teams = table(db, T_TEAMS, 0x6f0 /* 0.8.0 팀 원소 링크 +0x48(T_TEAMS 다음 칸 [n+0x6f8] 224건 · 0.8.0b 0x6a8/[n+0x6b0] 217건) */).iter().map(|&(n, k)| (k, rstr(n + 0x1b8 /* 0.8.0 팀 이름(실측 12-09 · 0.8.0b +0xf8) */))).collect();
     (out, teams)
 }
 
@@ -64,28 +64,28 @@ pub unsafe fn inspect(db: usize, head: usize, out: &str, save: &str) -> bool {
     let mut s = String::new();
     // 리플레이 (key, id, 노드) — 경기 종류를 먼저 이어 둔다
     let mut reps = vec![];
-    { let mut m: usize = rd(head + 0x360); while m != head && m > 0x10000 { reps.push((rd::<usize>(m + 0x368), rd::<usize>(m + 0x328), m)); m = rd(m + 0x360); } }
+    { let mut m: usize = rd(head + 0x370); while m != head && m > 0x10000 { reps.push((rd::<usize>(m + 0x378), rd::<usize>(m + 0x338), m)); m = rd(m + 0x370); } }
     let (lg, teams) = leagues(db, &reps);
     let _ = write!(s, "{{\"save\":\"{}\",\"teams\":{{", esc(save));
     for (i, (k, n)) in teams.iter().enumerate() { let _ = write!(s, "{}\"{k}\":\"{}\"", if i > 0 { "," } else { "" }, esc(n)); }
     let _ = write!(s, "}},\"versions\":[");
-    let (ctrl, mask): (usize, usize) = (rd(db + 0x195e8), rd(db + 0x195f0));
+    let (ctrl, mask): (usize, usize) = (rd(db + 0x19640), rd(db + 0x19648));
     let mut first = true;
-    if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { let _ = write!(s, "{}\"{}\"", if first { "" } else { "," }, esc(&rstr(ctrl - (i + 1) * 0x9070))); first = false; } } }
+    if ctrl != 0 { for i in 0..=mask { if rd::<u8>(ctrl + i) & 0x80 == 0 { let _ = write!(s, "{}\"{}\"", if first { "" } else { "," }, esc(&rstr(ctrl - (i + 1) * 0x9078))); first = false; } } }
     let _ = write!(s, "],\"data_champions\":[");
-    let (p, n): (usize, usize) = (rd(db + 0x9738 + 8), rd(db + 0x9738 + 16));
-    for i in 0..n { let _ = write!(s, "{}\"{}\"", if i > 0 { "," } else { "" }, esc(&rstr(p + i * 0xf38 + 0x10))); }
+    let (p, n): (usize, usize) = (rd(db + 0x9788 + 8), rd(db + 0x9788 + 16));
+    for i in 0..n { let _ = write!(s, "{}\"{}\"", if i > 0 { "," } else { "" }, esc(&rstr(p + i * 0xf50 + 0x10))); }
     let _ = write!(s, "],\"replays\":[");
-    let mut m: usize = rd(head + 0x360);
+    let mut m: usize = rd(head + 0x370);
     let mut first = true;
     while m != head {
-        if rd::<u8>(m + 0x351) == 0 {
+        if rd::<u8>(m + 0x361) == 0 {
             let k = |q: usize| (0..5).map(|i| rd::<u64>(q + 0x50 + i * 8)).sum::<u64>();
             let _ = write!(s, "{}{{\"key\":{},\"tick\":{},\"blue_win\":{},\"k0\":{},\"k1\":{},\"t0\":{},\"t1\":{},\"seed\":\"{}\",\"ver\":\"{}\",\"lg\":\"{}\",\"roster\":[", if first { "" } else { "," },
-                rd::<usize>(m + 0x368), rd::<usize>(m + 0x348), rd::<u8>(m + 0x350), k(m + 0xd8), k(m + 0x1d0), rd::<usize>(m + 0x330), rd::<usize>(m + 0x338), rd::<u64>(m + 0x340), esc(&rstr(m + 0x60)), esc(lg.get(&rd::<usize>(m + 0x368)).map(|x| x.as_str()).unwrap_or("")));
+                rd::<usize>(m + 0x378), rd::<usize>(m + 0x358), rd::<u8>(m + 0x360), k(m + 0xe8), k(m + 0x1e0), rd::<usize>(m + 0x340), rd::<usize>(m + 0x348), rd::<u64>(m + 0x350), esc(&rstr(m + 0x70)), esc(lg.get(&rd::<usize>(m + 0x378)).map(|x| x.as_str()).unwrap_or("")));
             first = false;
             let mut f2 = true;
-            for (t, off) in [(0, 0x30usize), (1, 0x48)] {
+            for (t, off) in [(0, 0x40usize), (1, 0x58)] {
                 let (rp, rn): (usize, usize) = (rd(m + off + 8), rd(m + off + 16));
                 let mut v: Vec<usize> = (0..rn).map(|i| rp + i * 0x270).collect();
                 v.sort_by_key(|a| rd::<u32>(a + 0x268));
@@ -99,7 +99,7 @@ pub unsafe fn inspect(db: usize, head: usize, out: &str, save: &str) -> bool {
             }
             s.push_str("]}");
         }
-        m = rd(m + 0x360);
+        m = rd(m + 0x370);
     }
     s.push_str("]}");
     match std::fs::write(out, s) { Ok(_) => true, Err(e) => { println!("INSPECT FAIL {e}"); false } }

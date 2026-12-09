@@ -34,7 +34,11 @@ pub static FINY: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
 static INJ: [AtomicUsize; 7] = [const { AtomicUsize::new(0) }; 7]; // [켜짐, 나, 내 x, 내 y, 목적지 x, 목적지 y, C]
 /// 팀별 마지막으로 주입 시뮬을 돌린 틱(+1) — 0.25초(15틱)에 한 번만
 static FIN_LAST: [AtomicUsize; 2] = [const { AtomicUsize::new(0) }; 2];
-/// 끝내기 주입 집계 [주입 시뮬, 1193cd0 나 넣음, 115c240 좌표 바꿈, 115c500 도착틱 바꿈, 나 없이 기준선 따로 돌림]
+/// 0.8.0 구조 오프셋(RE `tfm2_summoner_spells\RE\2026-12-09_0.8.0-재핀판정.md` · 소환사 주문 hooks.rs 와 같은 값):
+/// 선수(Player) 팀 = +0x940(0.8.0b +0x880 · 선수 구조체 +0xC0 이동) · 큰 플랜 처리 핸들러의 큰 플랜 태그 = +0x1B80(0.8.0b +0x1BD0)
+pub const PLAYER_TEAM: usize = 0x940;
+const H_BIGPLAN: usize = 0x1b80;
+/// 끝내기 주입 집계 [주입 시뮬, 술어(0.8.0 0x1086f90 · 0.8.0b 1193cd0) 나 넣음, 가장 가까운 구조물 좌표 바꿈, 도착틱 바꿈, 나 없이 기준선 따로 돌림]
 pub static FSTAT: [AtomicUsize; 5] = [const { AtomicUsize::new(0) }; 5];
 /// 진단: 1 이면 주입 시뮬 원본 out(나 포함 · 게임 것 · flag)도 신호로
 pub static FINRAW: AtomicUsize = AtomicUsize::new(0);
@@ -144,18 +148,19 @@ extern "C" fn lab_det_enter(slot: usize, regs: usize) -> usize {
         let mut a4 = a4;
         match rva {
             // 12-09 텔레포트·합류 유체화: 합류 이득(sret, a2, ctx, 선수, 내 챔피언 +0x28, 교전 대상 적 +0x30, 핸들러+0x100, bool a8 +0x40, horizon초 a9 +0x48) — 텔레포트-구현전-확인 §1
-            0x12217b0 => {
+            0x1051290 => {
                 MYARR.store(usize::MAX, Relaxed); SUBBED.store(0, Relaxed); a6 = crate::rd(rsp + 0x40); a7 = crate::rd(rsp + 0x48);
                 let s = r(0x18); if s >= 0x10000 && s < (1 << 47) { for k in 0..10 { SRET_SAVE[k].store(crate::rd::<usize>(s + 8 * k), Relaxed); } } // 계획 A: 되돌릴 sret 0x50
             }
-            // 12-09: 큰 플랜 처리(핸들러 rcx, tick, a3, 선수 r9, ctx …) — 진입 때 큰 플랜 태그(핸들러 +0x1BD0)를 a4 에
-            0xfca570 => { let h = r(0x18); a4 = if h >= 0x10000 && h < (1 << 47) { crate::rd::<usize>(h + 0x1bd0) } else { usize::MAX }; }
+            // 12-09: 큰 플랜 처리(핸들러 rcx, tick, a3, 선수 r9, ctx …) — 진입 때 큰 플랜 태그(핸들러 +H_BIGPLAN · 0.8.0b +0x1BD0 → 0.8.0 +0x1B80)를 a4 에
+            0xfa8780 => { let h = r(0x18); a4 = if h >= 0x10000 && h < (1 << 47) { crate::rd::<usize>(h + H_BIGPLAN) } else { usize::MAX }; }
             // 12-09 끝내기 주입: 가장 가까운 구조물(표 rcx, x rdx, y r8 …) — 내 실제 좌표로 부르면 목적지로
-            0x115c240 => { if INJ[0].load(Relaxed) != 0 && r(0x10) == INJ[2].load(Relaxed) && r(0x8) == INJ[3].load(Relaxed) {
+            0x1071870 => { if INJ[0].load(Relaxed) != 0 && r(0x10) == INJ[2].load(Relaxed) && r(0x8) == INJ[3].load(Relaxed) {
                 *((regs + 0x10) as *mut usize) = INJ[4].load(Relaxed); *((regs + 0x8) as *mut usize) = INJ[5].load(Relaxed); FSTAT[2].fetch_add(1, Relaxed); } }
-            // 도착틱(표 rcx, 개체 rdx, x r8, y r9, 표적) — 내 실제 좌표로 부르면 목적지에서 재고 복귀 때 채널 틱을 더한다
-            0x115c500 => { if INJ[0].load(Relaxed) != 0 && r(0x8) == INJ[2].load(Relaxed) && r(0) == INJ[3].load(Relaxed) {
-                *((regs + 0x8) as *mut usize) = INJ[4].load(Relaxed); *(regs as *mut usize) = INJ[5].load(Relaxed); a4 = MARK; FSTAT[3].fetch_add(1, Relaxed); } }
+            // 도착틱 — 내 실제 좌표로 부르면 목적지에서 재고 복귀 때 채널 틱을 더한다.
+            // 0.8.0 꼴 = (표A rcx, 표B rdx, 개체 r8, x r9, y [입구 rsp+0x28], 표적 [rsp+0x30]) — 0.8.0b 는 (표 rcx, 개체 rdx, x r8, y r9, 표적 [rsp+0x28])
+            0x1086140 => { if INJ[0].load(Relaxed) != 0 && r(0) == INJ[2].load(Relaxed) && crate::rd::<usize>(rsp + 0x28) == INJ[3].load(Relaxed) {
+                *(regs as *mut usize) = INJ[4].load(Relaxed); *((rsp + 0x28) as *mut usize) = INJ[5].load(Relaxed); a4 = MARK; FSTAT[3].fetch_add(1, Relaxed); } }
             _ => {}
         }
         push_frame(slot & 15, rsp, [r(0x18), r(0x10), r(0x8), r(0), a4, a5, a6, a7]);
@@ -250,7 +255,7 @@ fn pidx(p: usize) -> Option<usize> { (0..16).find(|&i| p != 0 && crate::ai::PTRS
 fn eidx(e: usize) -> Option<usize> { (0..16).find(|&i| e != 0 && ENT[i].load(Relaxed) == e) }
 
 // ── 12-02 점멸 회피: 시전 개시(0.7.4 RE = REPORT tfm2_summoner_spells\RE\2026-12-02_점멸회피-시전개시-기술모양.md) ──
-pub fn is_cast(rva: usize) -> bool { matches!(rva, 0x1ca75f0 | 0x1c979a0 | 0x1ca68e0) }
+pub fn is_cast(rva: usize) -> bool { matches!(rva, 0x1f4ad50 | 0x1f3ba80 | 0x1f428a0) }
 /// 시전 1건: 틱 · 시전자 번호 · 칸(1 스킬1 · 2 스킬2 · 3 궁) · casting_type(칸+0x30) · 입력 kind(0 Target·1 Dir·2 Pos·3 None) · a · b · 효과가 나가기까지 틱(fire) · 모양(지연·속도·명중 반경·범위 반경·여유 방식·꼴)
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Cast { pub t: usize, pub i: usize, pub k: usize, pub ct: u32, pub kind: u32, pub a: u64, pub b: u64, pub fire: usize, pub shape: [u64; 4], pub margin: u8, pub form: u8, pub got_shape: bool, pub range: u64 }
@@ -260,7 +265,7 @@ pub static SHAPE_ON: AtomicUsize = AtomicUsize::new(1); // 0 이면 모양 함�
 unsafe fn cast_done(f: Fr, rva: usize) {
     let e = f.a[0];
     let Some(i) = eidx(e) else { return }; // 이번 경기 챔피언만(AI 예측·다른 경기 거름)
-    let k = match rva { 0x1ca75f0 => 1, 0x1c979a0 => 2, _ => 3 };
+    let k = match rva { 0x1f4ad50 => 1, 0x1f3ba80 => 2, _ => 3 };
     let (s0, q0) = (f.a[4], f.a[5]);
     let s1: usize = crate::rd(e + 0xd0); let el: usize = crate::rd(e + 0xd8); let q1: usize = crate::rd(e + 0x310);
     let norm = s0 <= 2 && (4..=6).contains(&s1) && el == 0;
@@ -303,52 +308,53 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize, r0: usize) {
     let b = (rax & 0xff) != 0;
     // (선수, 판단 참?, 값 넷)
     let (i, hit, v): (Option<usize>, bool, [i64; 4]) = match rva {
-        0xfdff00 => (pidx(f.a[1]), rax == 3, [rax as i64, 0, 0, 0]),                       // 3 = RunAway(그냥 도망)
-        0x117a580 => {                                                                      // 탈출 중 맞을 피해 합 ≥ 내 HP
+        0xfbd7f0 => (pidx(f.a[1]), rax == 3, [rax as i64, 0, 0, 0]),                       // 3 = RunAway(그냥 도망)
+        0xf79e40 => {                                                                      // 탈출 중 맞을 피해 합 ≥ 내 HP
             // 12-02 가볍게: c = 이 함수가 받은 챔피언 개체(살아 있는 객체) — 직접 읽기
             let c = f.a[3]; let ok = c >= 0x10000 && c < (1 << 47);
             let hp: usize = if ok { crate::rd(c + 0x6f0) } else { 0 }; let mx: usize = if ok { crate::rd(c + 0x6a8) } else { 1 };
             (pidx(f.a[1]), hp > 0 && rax >= hp, [rax as i64, hp as i64, mx as i64, 0])
         }
-        0xf4b5e0 => (pidx(f.a[2]), b, [b as i64, eidx(f.a[5]).map_or(-1, |x| x as i64), 0, 0]), // 다이브: 대상이 먼저 죽나
-        0x1222580 => (eidx(f.a[2]), !b, [b as i64, eidx(f.a[3]).map_or(-1, |x| x as i64), 0, 0]), // 도망치는 상대를 못 따라잡음
-        0x118ccb0 => {                                                                       // 잡을 만한 적 있음
+        0x1299700 => (pidx(f.a[2]), b, [b as i64, eidx(f.a[5]).map_or(-1, |x| x as i64), 0, 0]), // 다이브: 대상이 먼저 죽나
+        0x1052070 => (eidx(f.a[2]), !b, [b as i64, eidx(f.a[3]).map_or(-1, |x| x as i64), 0, 0]), // 도망치는 상대를 못 따라잡음
+        0x121f070 => {                                                                       // 잡을 만한 적 있음
             // 12-02 가볍게: s = 이 함수가 방금 채운 반환 칸(sret) — 직접 읽기
             let s = f.a[0]; let ok = s >= 0x10000 && s < (1 << 47);
             let tag = if ok { crate::rd::<usize>(s) as u32 } else { 0 }; let id: usize = if ok { crate::rd(s + 8) } else { 0 };
             (pidx(f.a[3]), tag == 1, [tag as i64, id as i64, 0, 0])
         }
-        0x10d4230 => (pidx(f.a[0]), b, [b as i64, 0, 0, 0]),                               // 적이 기술·돌진 중이거나 투사체 근처
-        0x110ffa0 => {                                                                       // AI 의 「이동 칸으로 닿는 거리」 접기: 돌려준 값 ≠ 받은 a2 면 그 칸(a3)은 돌진·이동기(명세 ef5810/1057a20)
+        // 0.8.0: 「적이 기술·돌진 중이거나 투사체 근처」 진단 칸(0.8.0b 0x10d4230 · LAB_BP 로 직접 고를 때만)은 뺐다 —
+        // G2 재핀 3방식(12B 9후보 · 구 콜러 2곳의 신 공통 콜리 · AI 구역 유사도 최고 0.47) 모두 실패 = 신 exe 에서 인라인 추정. 엔진(spells.rs)은 안 씀.
+        0x109a360 => {                                                                       // AI 의 「이동 칸으로 닿는 거리」 접기: 돌려준 값 ≠ 받은 a2 면 그 칸(a3)은 돌진·이동기(명세 ef5810/1057a20)
             let owner = crate::read_word(f.a[0] + 8).unwrap_or(0); let k = f.a[2];
             if let Some(o) = eidx(owner) { if k < 4 && rax != f.a[1] { DASHN[o][k].fetch_add(1, Relaxed); DASHR[o][k].fetch_max(rax, Relaxed); } }
             (None, false, [0; 4])
         }
-        0xf23650 | 0xf23820 => {                                                          // 「거리를 아는 이동기」 칸 포인터(없으면 0) — 명세 1057a20/1057bf0. a2(rdx) = 칸 번호
+        0x118f760 | 0x118f940 => {                                                          // 「거리를 아는 이동기」 칸 포인터(없으면 0) — 명세 1057a20/1057bf0. a2(rdx) = 칸 번호
             let k = f.a[1] & 0xff;
             if rax != 0 { for o in 0..16 { let e = ENT[o].load(Relaxed); if e != 0 && rax >= e + 0x500 && rax < e + 0x500 + 4 * 0x38 { let kk = (rax - e - 0x500) / 0x38; DASHN[o][kk].fetch_add(1, Relaxed); break; } } }
             else if k < 4 { /* 검사 받음(돌진기 아님 또는 쿨) */ }
             if k < 4 { for o in 0..16 { if ENT[o].load(Relaxed) != 0 { let _ = o; } } }
             (None, false, [0; 4])
         }
-        0x10d0cc0 => {                                                                       // 거리표 입구: rcx = 지도 구조체(+0x78 막힘 지도) — 실제 주소 잡기(12-01)
+        0x12964e0 => {                                                                       // 거리표 입구: rcx = 지도 구조체(+0x78 막힘 지도) — 실제 주소 잡기(12-01)
             if MAPPTR.load(Relaxed) == 0 { MAPPTR.store(f.a[0], Relaxed); }
             (None, false, [0; 4])
         }
-        0xf4e9d0 => {                                                                      // AI 의 「대상에게 쓸 수 있는 칸 중 가장 먼 사거리(궁 포함)」 — 사거리 재현 대조용
+        0x11a3950 => {                                                                      // AI 의 「대상에게 쓸 수 있는 칸 중 가장 먼 사거리(궁 포함)」 — 사거리 재현 대조용
             if let (Some(a), Some(b2)) = (eidx(f.a[2]), eidx(f.a[3])) { AIREACH[a][b2].store(rax, Relaxed); AIREACH_T[a][b2].store(TICK.load(Relaxed), Relaxed); }
             (None, false, [0; 4])
         }
-        0x1ca75f0 | 0x1c979a0 | 0x1ca68e0 => { cast_done(f, rva); (None, false, [0; 4]) }
+        0x1f4ad50 | 0x1f3ba80 | 0x1f428a0 => { cast_done(f, rva); (None, false, [0; 4]) }
         // 12-09 텔레포트: 내 도착틱 — 합류 이득 안의 「나」 호출(복귀 base+0x1221cae)만
         // 12-09 계획 A(RE 2026-12-09_합류이득-시뮬결과-도착틱바꿔치기): 걸어서 horizon 밖(원래면 −1)이고 텔레포트 후보면
         // 반환값을 채널 틱으로 바꿔 게임이 「아군만 vs 나 포함(채널 뒤 도착)」 시뮬을 돌리게 한다. horizon 안이면 손대지 않는다(원래 결과 보존).
-        0x1218240 => {
+        0x104e7c0 => {
             let base = crate::GAME_BASE.load(Relaxed);
-            if f.ret == base + 0x1221cae {
+            if f.ret == base + 0x10517da {
                 MYARR.store(rax, Relaxed);
                 let d = DEPTH.load(Relaxed);
-                if d > 0 { let p = STK[d - 1]; if RVA[p.slot].load(Relaxed) == 0x12217b0 { if let Some(i) = pidx(p.a[3]) {
+                if d > 0 { let p = STK[d - 1]; if RVA[p.slot].load(Relaxed) == 0x1051290 { if let Some(i) = pidx(p.a[3]) {
                     let hz = (p.a[7] as u32 as usize).saturating_mul(TPS.load(Relaxed)); let ch = TPSUB[i & 15].load(Relaxed);
                     if ch > 0 && ch <= hz && rax > hz { *((r0 - 8) as *mut usize) = ch; SUBBED.store(i + 1, Relaxed); }
                 } } }
@@ -356,7 +362,7 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize, r0: usize) {
             (None, false, [0; 4])
         }
         // 12-09 텔레포트·합류 유체화: 합류 이득 복귀 — v = [sret[0](−1 = 평가 포기), 내 도착틱, horizon 틱, 교전 대상 적 번호]
-        0x12217b0 => {
+        0x1051290 => {
             JSTAT[0].fetch_add(1, Relaxed);
             let s = f.a[0]; let sok = s >= 0x10000 && s < (1 << 47);
             // 계획 A: 바꿔치기한 호출이면 결과(+0x30 d_나포함 − d_아군만 · +0x40 f?x/2:0 · +0x48 증분 판정 0 이득/1 손해/2 애매 · +0x49 나 포함 절대 판정)를
@@ -383,23 +389,24 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize, r0: usize) {
             }
         }
         // 12-09 끝내기 주입: 참가자 술어(.., *a2 = 후보) — 주입 중이고 후보가 나면 참
-        0x1193cd0 => {
+        // 0.8.0: 술어 = 0x1086f90(구 0x1193cd0 과 입구·거리² 게이트 `0x53d1be5f80` 같음 · 유일 콜러 0x10f3760 == 구 0x11a5df0 명령 동일). ⚠G2 짝 0xfb4800 은 다른 함수
+        0x1086f90 => {
             if INJ[0].load(Relaxed) != 0 && f.a[1] >= 0x10000 && f.a[1] < (1 << 47) {
                 let me = INJ[1].load(Relaxed); let c = crate::rd::<usize>(f.a[1]);
                 if c == me || (me != 0 && c == crate::rd::<usize>(me + 0x640)) { *((r0 - 8) as *mut usize) = 1; FSTAT[1].fetch_add(1, Relaxed); }
             }
             (None, false, [0; 4])
         }
-        0x115c500 => {
+        0x1086140 => {
             if f.a[4] == MARK && rax < 0x3FFF_FFFF_FFFF_FFFF { *((r0 - 8) as *mut usize) = rax.saturating_add(INJ[6].load(Relaxed)).min(0x3FFF_FFFF_FFFF_FFFE); }
             (None, false, [0; 4])
         }
         // 넥서스 마무리 시뮬(out rcx, V rdx, 관점 개체 r8, ctx r9, flag [rsp+0x28]) 복귀: out +0 Some · +8 넥서스 파괴 틱 · +0x10 우리 전멸 틱 · +0x18 공격 챔피언 수
-        0x11678a0 => { fin_inject(f); (None, false, [0; 4]) }
+        0x10784f0 => { fin_inject(f); (None, false, [0; 4]) }
         // 12-09: 큰 플랜 전환 — v = [옛 태그, 새 태그]
-        0xfca570 => {
+        0xfa8780 => {
             let h = f.a[0]; let old = f.a[4];
-            let new: usize = if h >= 0x10000 && h < (1 << 47) { crate::rd(h + 0x1bd0) } else { usize::MAX };
+            let new: usize = if h >= 0x10000 && h < (1 << 47) { crate::rd(h + H_BIGPLAN) } else { usize::MAX };
             if old == new || old == usize::MAX || new == usize::MAX { (None, false, [0; 4]) } else {
                 TAGTR[old.min(15)][new.min(15)].fetch_add(1, Relaxed);
                 (pidx(f.a[3]), true, [old as i64, new as i64, 0, 0])
@@ -418,7 +425,7 @@ unsafe fn record(f: Fr, rax: usize, _rdx: usize, r0: usize) {
     let gap = TPS.load(Relaxed) * 2;
     if let Some(&k) = st.open.get(&(f.slot, i)) {
         let e = &mut st.eps[k];
-        if e.t1 + gap >= t { e.t1 = t; e.n += 1; if rva == 0x117a580 && v[0] - v[1] > e.v[0] - e.v[1] { e.v = v; } return; }
+        if e.t1 + gap >= t { e.t1 = t; e.n += 1; if rva == 0xf79e40 && v[0] - v[1] > e.v[0] - e.v[1] { e.v = v; } return; }
     }
     st.eps.push(Ep { rva, i, t0: t, t1: t, n: 1, v });
     let k = st.eps.len() - 1;
@@ -463,10 +470,13 @@ pub fn take_pending(maxhp: &dyn Fn(usize) -> usize) -> Vec<(usize, Vec<String>)>
 unsafe fn fin_inject(f: Fr) {
     if INJ[0].load(Relaxed) != 0 || SPELLS.load(Relaxed) == 0 { return; }
     let ent = f.a[2]; if ent < 0x10000 || ent >= (1 << 47) { return; }
-    let team = crate::rd::<u8>(ent + 0x880) as usize; if team > 1 { return; }
+    // 0.8.0: 관점(r8) = 선수 구조체(팀 +PLAYER_TEAM u64). 후보 i 의 팀도 **선수 포인터**(ai::PTRS[i])에서 읽는다 —
+    // 0.8.0b 는 개체 포인터(ENT[i] · 원소 0x788B 표)의 +0x880 을 읽었는데 그 칸은 개체 원소 밖이다(소환사 주문 RE 2026-12-09_0.8.0-재핀판정 §3).
+    let Some(team) = crate::read_word(ent + PLAYER_TEAM) else { return }; if team > 1 { return; }
     let t = TICK.load(Relaxed);
     let last = FIN_LAST[team].load(Relaxed); if last != 0 && t + 1 < last + 15 { return; }
-    let Some(i) = (0..16).find(|&i| { let e = ENT[i].load(Relaxed); FIN[i].load(Relaxed) > 0 && e >= 0x10000 && crate::rd::<u8>(e + 0x880) as usize == team }) else { return };
+    let Some(i) = (0..16).find(|&i| { let e = ENT[i].load(Relaxed); let p = crate::ai::PTRS[i].load(Relaxed);
+        FIN[i].load(Relaxed) > 0 && e >= 0x10000 && p >= 0x10000 && crate::read_word(p + PLAYER_TEAM) == Some(team) }) else { return };
     FIN_LAST[team].store(t + 1, Relaxed);
     let cont = DET_CONT[f.slot].load(Relaxed); if cont == 0 { return; }
     let g: extern "C" fn(*mut u64, usize, usize, usize, usize) -> usize = std::mem::transmute(cont);

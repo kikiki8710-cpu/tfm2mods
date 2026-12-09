@@ -7,6 +7,6 @@ $f = { param($n) ("$dir\$n" -replace '\\', '/') }
 $env:LAB_SCENARIO = "$dir\scenario.txt"
 foreach ($v in 'LAB_PROJLOG', 'LAB_SPELLS_CFG') { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
 $env:LAB_SPELLS = '1'; $env:LAB_SPELLS_TEAM = $Team; $env:LAB_SPELLS_SET = $Set; $env:LAB_HOOKRET = '1'
-$env:LAB_BP = '0xfdff00,0x117a580,0x1222580,0x118ccb0,0x1ca75f0,0x1c979a0,0x1ca68e0,0x12217b0,0x1218240,0xfca570,0x11678a0,0x1193cd0,0x115c240,0x115c500'
+$env:LAB_BP = '0xfbd7f0,0xf79e40,0x1052070,0x121f070,0x1f4ad50,0x1f3ba80,0x1f428a0,0x1051290,0x104e7c0,0xfa8780,0x10784f0,0x1086f90,0x1071870,0x1086140'
 & F:\cache\battle_lab_tp\release\battle_lab_host.exe 'C:\Users\jungs\AppData\Local\Temp\claude\s\600266908654\scratchpad\bpcount\beta.data' *> "$dir\log.txt"
 "$Id exit $LASTEXITCODE"

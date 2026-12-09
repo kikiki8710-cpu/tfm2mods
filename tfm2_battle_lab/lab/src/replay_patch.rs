@@ -11,13 +11,14 @@
 //!   선수 0x270: champion String +0x0 · items Vec<u64> +0x18 · 능력치 수치 블록 +0xc0..+0x148(u64 17개) · id +0x238 · 포지션 +0x268
 //! ⚠ 게임 버전이 바뀌면 이 상수들부터 다시 확인할 것.
 
-pub const MRD_SIZE: usize = 0x358;
-pub const ROSTERS: [usize; 2] = [0x30, 0x48];
-pub const VERSION: usize = 0x60;
-pub const ID: usize = 0x328;
-pub const TEAMS: [usize; 2] = [0x330, 0x338];
-pub const SEED: usize = 0x340;
-pub const BRIEF: usize = 0x351;
+// 0.8.0 정식(2026-12-09 G2): MRD 머리에 0x10 필드가 새로 생겨 전 필드 +0x10(clone 0x31d2990) · 선수 0x270 은 그대로(clone 0x2343e90 명령 동일)
+pub const MRD_SIZE: usize = 0x368;
+pub const ROSTERS: [usize; 2] = [0x40, 0x58];
+pub const VERSION: usize = 0x70;
+pub const ID: usize = 0x338;
+pub const TEAMS: [usize; 2] = [0x340, 0x348];
+pub const SEED: usize = 0x350;
+pub const BRIEF: usize = 0x361;
 pub const ATH: usize = 0x270;
 pub const ATH_ITEMS: usize = 0x18;
 pub const ATH_BLOCK: usize = 0xc0;
