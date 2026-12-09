@@ -98,3 +98,10 @@ Both are built for 0.7.4 and follow the game language (English / Korean).
 ```
 - 방법 메모: 디스코드 수정 칸은 `selectAll` 이 안 먹어 ctrl+a(키 입력) 뒤 paste 이벤트로 넣었다. 「…」 메뉴가 열려 있으면 Enter 가 입력창에 안 간다 — 입력창을 한 번 눌러 닫고 보낸다.
 - ⬜GitHub 레포(tfm2-sub-mods)·첨부 md(SUB_MODS_0.7.4.md)에는 두 모드가 아직 없다.
+
+## 7. 2026-12-10 0.8.0 정식 갱신 (유저 「크롬에서 디스코드 열어서 포스트 바꾸자」)
+- 제목: `[0.7.4] SUB's Mods - 16 Workshop items` → `[0.8.0] SUB's Mods - 16 Workshop items` (… → 포스트 수정하기 → 포스트 제목 → 저장. 저장 직후 본문 제목은 바로 안 바뀌어 보이고 왼쪽 목록에 먼저 반영됨).
+  - 12-02 이후 언젠가 이미 16개(Cannon Minions 를 Summoner Spells 다음에 추가)로 바뀌어 있었음.
+- 첫 메시지 = `_080_first.txt`(1,986자): built for 0.8.0 · Transfer & Salary Fix → **Transfer & Salary Rework** (was Transfer & Salary Fix) · 「attached notes」 문구 뺌(첨부 md 는 0.7.4 그대로) · 첨부 5개 그대로.
+- 알림 2개(스레드 새 글) = `_080_n1.txt`·`_080_n2.txt` — `mods_report\_0.8.0_릴리스_문구.md` 디스코드 메시지 1·2 그대로, 끝 줄만 「Workshop: every item is linked in the first post of this thread. Zips & source: <릴리스 링크>」.
+- 방법: 수정 칸·입력 칸 모두 ctrl+a(키) 뒤 javascript 로 paste 이벤트(`_080_*.js`). 붙인 뒤 textbox innerText 로 길이·링크 수 확인하고 Enter.

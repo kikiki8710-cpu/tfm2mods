@@ -1,0 +1,9 @@
+**TFM2 mods updated for game 0.8.0 (stable)**
+All mods are rebuilt for the 0.8.0 stable release. If you installed the 0.8.0 **beta** builds from GitHub, replace them: the game still loads them on 0.8.0 stable, but most of their features quietly turn off. Workshop items are updated too.
+
+**Fixes and changes**
+• **Ban/Pick View Plus 0.6.7** - supports the new "confirm pick" option (click, then Confirm). Fixed a raw text key showing in the champion info panel, the "Next ... pick" header hidden behind the settings button, and "Bo3" overlapping the event name.
+• **Custom Tier Assignment 0.6.2** (View Plus) - 0.8.0 rates champions per lane; applying your tiers now writes the same tier to all five lanes (per-lane values set in the game are overwritten for those champions). Its buttons moved to the filter row so the game's new "Team Item Build" button is usable again.
+• **Training View Plus 0.6.2** - the "top 4 per role" suggestion reads the new per-lane tiers.
+• **Detail Tactics 0.3.2** - re-connected to the 0.8.0 AI; 2 tactics the game no longer supports are hidden (65 -> 63) and come back on their own if a later version supports them. New option `[적용 범위] 모든 팀 = 켬` in the values file applies your tactics to every team (default: your team only).
+• **Playoff & International Format Editor 0.2.17** - the schedule updates as soon as you apply a rule (before, changing rules twice in a row left the previous rule's matches in the calendar), and rules with fewer matches no longer leave empty "TBD vs TBD" rows. If a rule adds new matches, save and restart the game once.
