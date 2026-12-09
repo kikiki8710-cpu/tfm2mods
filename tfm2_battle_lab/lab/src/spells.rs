@@ -43,6 +43,8 @@ pub struct Eng {
     dots: Vec<(u64, u64, usize, usize, usize)>, // 점화: (시전 개체, 대상 개체, 한 번 피해, 다음 틱, 남은 횟수)
     pub used: Vec<[u32; 8]>,
     // 12-09 텔레포트(06 설계): 선수별 채널 · 출발 기지 좌표 · 마지막으로 기지 밖에 있던 좌표 · 귀환 시전 틱(설정 +0x1368)
+    pub fin_stat: [u64; 4], // 끝내기 [신호, 나 없이도 깸(안 감), 시험 모드로 기록만, 시작]
+    nx: Vec<(u64, i64, i64)>, fin_dest: Vec<Option<(u64, usize, i64, i64)>>, // 12-09 끝내기: 넥서스(팀, x, y) · 선수별 목적지(미니언 개체 또는 0, 아군 번호 또는 MAX, x, y)
     tp: Vec<Option<Tp>>, home: Vec<(i64, i64)>, field: Vec<(i64, i64)>, recall_ticks: i64, lanes: Vec<u64>,
     /// [채널 시작, 도착, 취소:CC, 취소:사망·대상 사망, 취소:착지 위험, 취소:다른 주문, 합류 후보(멂), 합류 조건 탈락]
     pub tp_stat: [u64; 9],
@@ -90,7 +92,7 @@ impl Eng {
             ld.unknown.iter().map(|k| format!("\"{}\"", esc(k))).collect::<Vec<_>>().join(","),
             ld.used.iter().map(|(k, v)| format!("\"{}\":\"{}\"", esc(k), esc(v))).collect::<Vec<_>>().join(","));
         crate::spcfg::set(ld.cfg);
-        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 9], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![] }
+        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 9], fin_stat: [0; 4], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![], nx: vec![], fin_dest: vec![None; n] }
     }
     /// 선수별 주문 배정(포지션 = player_lane: 0 탑 · 1 정글 · 2 미드 · 3 원딜 · 4 서폿)
     pub unsafe fn setup(&mut self, sm: &Sim, ps: &[u64], out: &mut String) {
@@ -344,6 +346,8 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         let can = cf.tp_join_on && cf.tp_join_sim && st[i].alive && eng.tp[i].is_none() && t >= tk(cf.tp_join_min_game_s, eng.tps) && eng.ready(i, Sp::Teleport, t);
         if i < 16 { crate::probe::TPSUB[i].store(if can { tk(cf.tp_channel_s, eng.tps).max(1) } else { 0 }, std::sync::atomic::Ordering::Relaxed); }
     }
+    // 12-09 끝내기 텔레포트(유저): 적 넥서스 앞 우리 미니언·아군 옆으로 텔레포트하면 끝낼 수 있나 — 후보와 목적지를 탐침에 알린다(15틱마다 개체 표 한 바퀴)
+    if cf.tp_finish_on { fin_candidates(eng, sm, st, t); }
     // 판단 신호
     let mut jsim: Vec<Option<[i64; 4]>> = vec![None; n]; // 계획 A: 이번 틱 게임 시뮬 결과 [d_나포함−d_아군만, 증분판정|절대판정<<8|a8<<16, f?x/2:0, 교전 대상]
     for (rva, i, _t0, v) in crate::probe::take_sig() {
@@ -398,6 +402,9 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
                 if far { if cf.ghost_far_on && arr * 100 / (100 + g) <= hz { eng.gh_stat[1] += 1; ghost(eng, sm, st, i, j, t, out, "join_far"); } }
                 else if r0 != -1 && arr >= tk(cf.ghost_join_min_s, tps) as i64 { eng.gh_stat[0] += 1; ghost(eng, sm, st, i, j, t, out, "join_late"); }
             }
+            // 12-09 끝내기 텔레포트: 넥서스 마무리 시뮬 「나 포함」 v = [넥서스 파괴 틱, 우리 전멸 틱, 나 없이 파괴 틱, 나 없이 전멸 틱](−1 = 못 깸)
+            0x11678a1 => { if eng.tp[i].is_none() { tp_finish(eng, sm, st, i, t, v, out); } }
+            0x11678a2 | 0x11678a3 | 0x11678a4 => { let _ = writeln!(out, "{{\"t\":\"finraw\",\"k\":\"{}\",\"tick\":{t},\"i\":{i},\"v\":[{},{},{},{}]}}", match rva { 0x11678a2 => "with", 0x11678a3 => "game", _ => "flag_v" }, v[0], v[1], v[2], v[3]); }
             // 12-09 큰 플랜 전환(0xfca570 · 06 §2-2·§2-3·§3 #4): v = [옛 태그, 새 태그]
             0xfca570 => {
                 let (old, new) = (v[0], v[1]);
@@ -673,19 +680,19 @@ unsafe fn flash_to(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, j: usize, t: usi
 
 // ── 12-09 텔레포트(안드로이드 궁 원형 · REPORT tfm2_summoner_spells\06_텔레포트설계_주문점검_0.8.0b.md §1~2) ──
 #[derive(Clone, Copy, Debug)]
-pub struct Tp { start: usize, end: usize, fx: i64, fy: i64, ally: usize, px: i64, py: i64, why: &'static str }
+pub struct Tp { start: usize, end: usize, fx: i64, fy: i64, ally: usize, px: i64, py: i64, mh: u64, why: &'static str } // mh = 목적지 우리 미니언 개체(0 = 없음 · 12-09 유저)
 /// 보이는 적만 센다(형평성 — 시야 밖 적의 실제 위치를 쓰지 않음)
 unsafe fn vis_foes(sm: &Sim, st: &[P], i: usize, x: i64, y: i64, r: i64) -> usize { (0..st.len()).filter(|&j| st[j].team != st[i].team && st[j].alive && sm.vis(st[i].team, st[j].e) && sq(st[j].x - x) + sq(st[j].y - y) <= r * r).count() }
 fn allies_at(st: &[P], i: usize, x: i64, y: i64, r: i64) -> usize { (0..st.len()).filter(|&j| j != i && st[j].team == st[i].team && st[j].alive && sq(st[j].x - x) + sq(st[j].y - y) <= r * r).count() }
-unsafe fn tp_begin(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, ally: usize, px: i64, py: i64, why: &'static str, out: &mut String, extra: String) {
+unsafe fn tp_begin(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, ally: usize, px: i64, py: i64, mh: u64, why: &'static str, out: &mut String, extra: String) {
     let cf = crate::spcfg::c(); let ch = tk(cf.tp_channel_s, eng.tps).max(1);
     eng.spend(i, Sp::Teleport, t);
-    eng.tp[i] = Some(Tp { start: t, end: t + ch, fx: st[i].x, fy: st[i].y, ally, px, py, why });
+    eng.tp[i] = Some(Tp { start: t, end: t + ch, fx: st[i].x, fy: st[i].y, ally, px, py, mh, why });
     let mut b = BuffV1::timed("summoner_teleport_channel", ch); b.move_speed_mult = -(cf.tp_slow_pct as i32); sm.sp_buff(st[i].e, &b);
     eng.tp_stat[0] += 1;
     let tgt = if ally < st.len() { ally } else { i };
     logs(out, sm, st, t, i, Sp::Teleport, tgt, why);
-    let _ = writeln!(out, "{{\"t\":\"tp\",\"ph\":\"start\",\"tick\":{t},\"i\":{i},\"why\":\"{why}\",\"ally\":{},\"from\":[{},{}],\"pt\":[{px},{py}]{extra}}}", if ally < st.len() { ally as i64 } else { -1 }, st[i].x, st[i].y);
+    let _ = writeln!(out, "{{\"t\":\"tp\",\"ph\":\"start\",\"tick\":{t},\"i\":{i},\"why\":\"{why}\",\"ally\":{},\"from\":[{},{}],\"pt\":[{px},{py}],\"minion\":{}{extra}}}", if ally < st.len() { ally as i64 } else { -1 }, st[i].x, st[i].y, if mh != 0 { mh as i64 - 1 } else { -1 });
 }
 unsafe fn tp_cancel(eng: &mut Eng, i: usize, t: usize, k: usize, why: &str, out: &mut String) {
     let Some(tp) = eng.tp[i].take() else { return };
@@ -697,14 +704,16 @@ unsafe fn tp_step(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &m
     let cf = crate::spcfg::c();
     if !st[i].alive { tp_cancel(eng, i, t, 3, "dead", out); return; }
     if tp.ally < st.len() && !st[tp.ally].alive { tp_cancel(eng, i, t, 3, "ally_dead", out); return; }
+    // 목적지 미니언이 죽으면 끊긴다(아군 챔피언과 같은 규칙)
+    let mpos = if tp.mh != 0 { match (sm.ent_bool(104, tp.mh), sm.pos(tp.mh)) { (true, Some((x, y))) => Some((x as i64, y as i64)), _ => { tp_cancel(eng, i, t, 3, "minion_dead", out); return; } } } else { None };
     // 기절·에어본·밀려남·도발·공포·매혹(주문 잠금과 같은 종류)이면 끊긴다
     if sm.sp_cc(st[i].e).iter().any(|(k, _)| matches!(k, 0 | 1 | 6 | 7 | 8 | 9)) { tp_cancel(eng, i, t, 2, "cc", out); return; }
     if t < tp.end {
-        if sq(st[i].x - tp.fx) + sq(st[i].y - tp.fy) > sq(U / 4) { sm.sp_pos(st[i].e, tp.fx as u64, tp.fy as u64); }
+        if st[i].x != tp.fx || st[i].y != tp.fy { sm.sp_pos(st[i].e, tp.fx as u64, tp.fy as u64); } // 12-09(유저): 매 틱 고정(~~1/4칸 넘으면~~ → 떨림)
         return;
     }
     // 착지: 대상(아군 또는 고정점)에서 우리 기지 쪽으로 land_back 칸
-    let (tx, ty) = if tp.ally < st.len() { (st[tp.ally].x, st[tp.ally].y) } else { (tp.px, tp.py) };
+    let (tx, ty) = if let Some(m) = mpos { m } else if tp.ally < st.len() { (st[tp.ally].x, st[tp.ally].y) } else { (tp.px, tp.py) };
     let (hx, hy) = eng.home[i]; let (dx, dy) = ((hx - tx) as f64, (hy - ty) as f64); let l = dx.hypot(dy); let b = un(cf.tp_land_back) as f64;
     let (mut lx, mut ly) = if l > b { (tx + (dx / l * b) as i64, ty + (dy / l * b) as i64) } else { (tx, ty) };
     if !walkable(&eng.gmap, lx, ly) { lx = tx; ly = ty; }
@@ -746,8 +755,70 @@ unsafe fn tp_join(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, j: usize, t: usiz
     let why = if swing < cf.tp_join_swing { Some("swing") } else if cf.tp_join_sim && sim.is_none() { Some("nosim") } else if cf.tp_join_sim && !(vinc == 0 || (cf.tp_join_sim_even && vinc == 2)) { Some("sim") } else { None };
     let extra = format!(",\"enemy\":{j},\"ours\":{ours},\"theirs\":{theirs},\"s0\":{s0:.3},\"s1\":{s1:.3},\"sd\":{sd},\"shx\":{sh},\"vinc\":{vinc},\"vabs\":{vabs}");
     if let Some(w) = why { eng.tp_stat[8] += 1; let _ = writeln!(out, "{{\"t\":\"tpskip\",\"tick\":{t},\"i\":{i},\"why\":\"{w}\"{extra}}}"); return false; }
-    tp_begin(eng, sm, st, i, t, a, 0, 0, "join", out, format!(",\"arr\":{arr},\"hz\":{hz}{extra}"));
+    tp_begin(eng, sm, st, i, t, a, 0, 0, 0, "join", out, format!(",\"arr\":{arr},\"hz\":{hz}{extra}"));
     true
+}
+/// 살아 있는 우리 팀 미니언(개체 종류 1 · 팀 = 개체 +88 · 포탑과 같은 표현) — 필요한 순간에만 부른다(개체 표 한 바퀴)
+unsafe fn our_minions(sm: &Sim, team: u64) -> Vec<(u64, i64, i64)> {
+    // 12-09 2차: 1차(300경기)에서 미니언 목적지 862회 중 채널 중 미니언 사망 89 · 적 포탑 사거리로 걸어 들어가 착지 취소 43(15%) →
+    // ① HP 70% 이상 ② 적 미니언과 5칸 안에서 붙어 있지 않은(싸우는 중 아닌) 미니언만 ③ 적 포탑 사거리 + 여유 + 3칸 밖(safe_minion)
+    let all: Vec<(u64, u64, i64, i64, bool)> = sm.entities().into_iter().filter(|&h| sm.pget(696, h) as u32 == 1 && sm.ent_bool(104, h))
+        .filter_map(|h| { let (x, y) = sm.pos(h)?; let ok = sm.hp(h).map_or(false, |(hp, mx)| mx > 0 && hp * 100 >= mx * 70); Some((h, sm.pget(88, h), x as i64, y as i64, ok)) }).collect();
+    let r = 5 * U;
+    all.iter().filter(|m| m.1 == team && m.4 && !all.iter().any(|e| e.1 != team && sq(e.2 - m.2) + sq(e.3 - m.3) <= r * r)).map(|m| (m.0, m.2, m.3)).collect()
+}
+/// 목적지로 쓸 만한 미니언: 적 포탑 사거리(+여유 +3칸 — 미니언이 채널 3초 동안 앞으로 걷는 몫) 밖 · 그 근처 보이는 적 ≤ max_foes
+unsafe fn safe_minion(eng: &Eng, sm: &Sim, st: &[P], i: usize, x: i64, y: i64, max_foes: i64) -> bool {
+    let cf = crate::spcfg::c(); let land = P { x, y, ..st[i] };
+    !eng.tw.iter().any(|w| w.team != st[i].team && dist(&land, w) <= slot_reach(w, 0, &st[i]).unwrap_or(0) + un(cf.in_tower_margin) + 3 * U) && vis_foes(sm, st, i, x, y, un(cf.tp_land_scan)) as i64 <= max_foes
+}
+/// 12-09 끝내기 후보: 텔레포트 준비 · 살아 있음 · HP·주변 안전 · 적 넥서스까지 걸어서 tp_finish_walk_s 초 넘게 · 적 넥서스 tp_finish_near 칸 안에
+/// 우리 미니언·아군 챔피언이 있으면 그중 적 포탑 사거리 밖에서 넥서스에 가장 가까운 것이 목적지
+unsafe fn fin_candidates(eng: &mut Eng, sm: &Sim, st: &[P], t: usize) {
+    use std::sync::atomic::Ordering::Relaxed;
+    let cf = crate::spcfg::c(); let n = st.len();
+    if eng.dbg { crate::probe::FINRAW.store(1, Relaxed); }
+    if t % 15 == 0 {
+        let ents = sm.entities();
+        if eng.nx.is_empty() { eng.nx = ents.iter().filter(|&&h| sm.pget(696, h) as u32 == 6).filter_map(|&h| sm.pos(h).map(|(x, y)| (sm.pget(88, h), x as i64, y as i64))).collect(); }
+        let mins: Vec<(u64, u64, i64, i64)> = ents.iter().filter(|&&h| sm.pget(696, h) as u32 == 1 && sm.ent_bool(104, h)).filter_map(|&h| sm.pos(h).map(|(x, y)| (h, sm.pget(88, h), x as i64, y as i64))).collect();
+        let near = un(cf.tp_finish_near);
+        for i in 0..n {
+            eng.fin_dest[i] = None;
+            if !st[i].alive || eng.tp[i].is_some() || !eng.ready(i, Sp::Teleport, t) || st[i].hp * 100 < st[i].mx * cf.tp_my_hp { continue; }
+            let Some(&(_, ex, ey)) = eng.nx.iter().find(|w| w.0 != st[i].team) else { continue };
+            if ((sq(ex - st[i].x) + sq(ey - st[i].y)) as f64).sqrt() as i64 / st[i].ms.max(1) <= tk(cf.tp_finish_walk_s, eng.tps) as i64 { continue; }
+            if vis_foes(sm, st, i, st[i].x, st[i].y, un(cf.tp_safe_range)) > 0 { continue; }
+            let ok = |x: i64, y: i64| { let land = P { x, y, ..st[i] }; sq(x - ex) + sq(y - ey) <= near * near && !eng.tw.iter().any(|w| w.team != st[i].team && dist(&land, w) <= slot_reach(w, 0, &st[i]).unwrap_or(0) + un(cf.in_tower_margin)) };
+            let mut best: Option<(i64, (u64, usize, i64, i64))> = None;
+            for m in mins.iter().filter(|m| m.1 == st[i].team) { if ok(m.2, m.3) { let d = sq(m.2 - ex) + sq(m.3 - ey); if best.map_or(true, |b| d < b.0) { best = Some((d, (m.0, usize::MAX, m.2, m.3))); } } }
+            for a in (0..n).filter(|&a| a != i && st[a].alive && st[a].team == st[i].team) { if ok(st[a].x, st[a].y) { let d = sq(st[a].x - ex) + sq(st[a].y - ey); if best.map_or(true, |b| d < b.0) { best = Some((d, (0, a, st[a].x, st[a].y))); } } }
+            eng.fin_dest[i] = best.map(|b| b.1);
+        }
+    }
+    for i in 0..n.min(16) {
+        let c = eng.fin_dest[i].filter(|_| st[i].alive && eng.tp[i].is_none() && eng.ready(i, Sp::Teleport, t));
+        crate::probe::FIN[i].store(if c.is_some() { tk(cf.tp_channel_s, eng.tps).max(1) } else { 0 }, Relaxed);
+        if let Some((_, _, x, y)) = c { crate::probe::FINX[i].store(x as usize, Relaxed); crate::probe::FINY[i].store(y as usize, Relaxed); }
+    }
+}
+/// 끝내기 텔레포트 판단: 나 포함이면 넥서스 파괴 틱 + 여유 < 우리 전멸 틱(게임 집중 유지 판정 a < b 에 여유) 이고, 나 없이는 못 깨거나 깨는 게 여유보다 늦을 때
+unsafe fn tp_finish(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, v: [i64; 4], out: &mut String) {
+    let cf = crate::spcfg::c(); eng.fin_stat[0] += 1;
+    let Some((mh, ally, px, py)) = eng.fin_dest[i] else { return };
+    if !eng.ready(i, Sp::Teleport, t) || !st[i].alive { return; }
+    let m = tk(cf.tp_finish_margin_s, eng.tps) as i64;
+    let with = v[0] >= 0 && v[0] + m < v[1];
+    let without = v[2] >= 0 && v[2] + m < v[3];
+    let extra = format!(",\"with\":[{},{}],\"without\":[{},{}]", v[0], v[1], v[2], v[3]);
+    if !with || (without && !cf.tp_finish_even_if_won) {
+        if with { eng.fin_stat[1] += 1; }
+        if eng.dbg { let _ = writeln!(out, "{{\"t\":\"finskip\",\"tick\":{t},\"i\":{i}{extra}}}"); }
+        return;
+    }
+    if cf.tp_finish_dry { eng.fin_stat[2] += 1; let _ = writeln!(out, "{{\"t\":\"findry\",\"tick\":{t},\"i\":{i}{extra}}}"); return; }
+    eng.fin_stat[3] += 1;
+    tp_begin(eng, sm, st, i, t, ally, px, py, mh, "finish", out, extra);
 }
 /// 우리 기지 쪽 포탑(기지에 가장 가까운 살아 있는 우리 포탑 = 넥서스 또는 넥서스 포탑)
 fn base_tower(eng: &Eng, st: &[P], i: usize) -> Option<P> { let (hx, hy) = eng.home[i]; eng.tw.iter().filter(|w| w.team == st[i].team).min_by_key(|w| sq(w.x - hx) + sq(w.y - hy)).copied() }
@@ -758,7 +829,7 @@ unsafe fn defense(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &m
     let v = st[i].ms.max(1); let d_me = dist(&st[i], &w); let walk = d_me / v;
     let _ = writeln!(out, "{{\"t\":\"defchk\",\"tick\":{t},\"i\":{i},\"walk\":{walk},\"d\":{d_me},\"v\":{v},\"tw\":[{},{}],\"home\":[{},{}],\"tp_ready\":{},\"gh_ready\":{},\"foes\":{}}}", w.x, w.y, eng.home[i].0, eng.home[i].1, eng.ready(i, Sp::Teleport, t), eng.ready(i, Sp::Ghost, t), vis_foes(sm, st, i, st[i].x, st[i].y, un(cf.tp_safe_range)));
     if cf.tp_defense_on && eng.ready(i, Sp::Teleport, t) && walk > tk(cf.tp_defense_walk_s, tps) as i64 && vis_foes(sm, st, i, st[i].x, st[i].y, un(cf.tp_safe_range)) == 0 {
-        tp_begin(eng, sm, st, i, t, usize::MAX, w.x, w.y, "defense", out, format!(",\"walk\":{walk}")); return;
+        tp_begin(eng, sm, st, i, t, usize::MAX, w.x, w.y, 0, "defense", out, format!(",\"walk\":{walk}")); return;
     }
     if !cf.ghost_def_on || !eng.ready(i, Sp::Ghost, t) { return; }
     let (hx, hy) = eng.home[i]; let d_f = (((w.x - hx) as f64).hypot((w.y - hy) as f64)) as i64;
@@ -782,8 +853,12 @@ unsafe fn lane_return(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, old: i64, t: 
     let want = match eng.lanes[i] { 0 => 0, 2 => 1, 3 | 4 => 2, _ => return };
     let lane_of = |x: i64, y: i64| -> u8 { let s = x + y; if s < 700_000 { 0 } else if s > 1_220_000 { 2 } else { 1 } };
     let Some(w) = eng.tw.iter().filter(|w| w.team == st[i].team && sq(w.x - hx) + sq(w.y - hy) > sq(25 * U) && lane_of(w.x, w.y) == want).max_by_key(|w| sq(w.x - hx) + sq(w.y - hy)).copied() else { return };
-    let walk = dist(&st[i], &w) / st[i].ms.max(1);
+    // 12-09(유저): 목적지에 우리 미니언도 — 1차 포탑보다 앞선(기지에서 더 먼) 같은 라인 미니언 중 안전한 가장 앞선 것
+    let wd = sq(w.x - hx) + sq(w.y - hy);
+    let m = if cf.tp_minion_on { our_minions(sm, st[i].team).into_iter().filter(|&(_, x, y)| lane_of(x, y) == want && sq(x - hx) + sq(y - hy) > wd && safe_minion(eng, sm, st, i, x, y, cf.tp_lane_tower_enemies)).max_by_key(|&(_, x, y)| sq(x - hx) + sq(y - hy)) } else { None };
+    let (mh, px, py) = m.unwrap_or((0, w.x, w.y));
+    let walk = ((sq(px - st[i].x) + sq(py - st[i].y)) as f64).sqrt() as i64 / st[i].ms.max(1);
     if walk <= tk(cf.tp_lane_walk_s, tps) as i64 { return; }
-    if vis_foes(sm, st, i, w.x, w.y, un(cf.tp_land_scan)) as i64 > cf.tp_lane_tower_enemies { return; }
-    tp_begin(eng, sm, st, i, t, usize::MAX, w.x, w.y, "lane_return", out, format!(",\"old_tag\":{old},\"walk\":{walk}"));
+    if mh == 0 && vis_foes(sm, st, i, w.x, w.y, un(cf.tp_land_scan)) as i64 > cf.tp_lane_tower_enemies { return; }
+    tp_begin(eng, sm, st, i, t, usize::MAX, px, py, mh, "lane_return", out, format!(",\"old_tag\":{old},\"walk\":{walk}"));
 }

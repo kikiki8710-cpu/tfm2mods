@@ -16,6 +16,6 @@ if (-not $Off) {
   if ($Cfg -ne '') { $env:LAB_SPELLS_CFG = $Cfg }
 }
 $env:LAB_HOOKRET = '1'
-$env:LAB_BP = '0xfdff00,0x117a580,0x1222580,0x118ccb0,0x1ca75f0,0x1c979a0,0x1ca68e0,0x12217b0,0x1218240,0xfca570'
+$env:LAB_BP = '0xfdff00,0x117a580,0x1222580,0x118ccb0,0x1ca75f0,0x1c979a0,0x1ca68e0,0x12217b0,0x1218240,0xfca570,0x11678a0,0x1193cd0,0x115c240,0x115c500'
 & F:\cache\battle_lab_tp\release\battle_lab_host.exe "$d\bpcount\beta.data" *> "$m\log\$Name.txt"
 exit $LASTEXITCODE
