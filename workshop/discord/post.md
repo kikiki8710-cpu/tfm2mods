@@ -113,5 +113,5 @@ Both are built for 0.7.4 and follow the game language (English / Korean).
 - 첫 메시지 = `_mm_first.txt`(1,996자 · ⚠2000자 한도에 걸려 「Details: each Workshop page.」 삭제·AI 문구 축약·Battle Lab 설명 축약) · Screens & UI 에 Mod Manager (Folders) 를 Mod List Reorder 앞에 · 링크 17개 확인.
   - 첫 메시지로 가기 = 주소 끝에 `/<스레드 id>` 를 한 번 더 붙여 이동(스레드 첫 메시지 id = 스레드 id) → 메시지 위 hover → 연필(툴바 오른쪽 셋째).
 - 알림 = `_mm_n.txt`(893자 · 창작마당 3853602895 + game-0.8.0 릴리스 링크) · 메시지 id 1580348679208833145.
-- 원고 생성 = `_mk_mm.py`(⚠역슬래시는 chr(92) — bash heredoc 으로 만든 첫 원고가 `ModData	…` 를 탭으로 깨뜨림, 제어문자 검사로 잡음).
+- 원고 생성 = `_mk_mm.py`(⚠역슬래시는 chr(92) — bash heredoc 으로 만든 첫 원고가 `ModData\tfm2_mod_manager` 의 `\t` 를 탭으로 깨뜨림, 제어문자 검사로 잡음).
 
