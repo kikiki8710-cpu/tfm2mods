@@ -13,6 +13,9 @@ r"""carry — 분석 지식 버전 승계 판정기 (2026-12-09 신설 · 설계
   SHIFTED     같은 파일 다른 곳이 바뀌어 행만 밀림 — 그대로 유효
   MERGED      다른 함수에 인라인 병합 — 내용은 그대로(주소만 흡수한 쪽)
   EDITED      ★소스가 바뀜 — 그 함수에 기댄 지식 재검증 필요
+  CONFLICT    (--addrmap 줄 때) 위 판정은 유효인데 콜그래프 엔진이 채택한 주소와 다름 — 둘 중 하나가 틀림, 재검증
+  WEAK        겹친 Location 1개 + 행 밀림(약한 짝)인데 콜그래프 엔진 주소가 같은 곳이 아님/없음 — 재검증
+              (--addrmap 없이 돌리면 약한 짝은 전부 WEAK — 패치날엔 map 을 먼저 돌릴 것)
   TWIN        Location 집합이 같은 쌍둥이가 있어 짝을 확정 못 함(골격까지 유일 일치하면 면제) — 재검증
   GONE        사라짐 — 재검증 필요
   SKEL_SAME   Location 이 없는 함수 · 정규화 골격(fnindex skel)이 신 exe 에서 유일하게 같은 것 — 코드 그대로(주소만 이동)
@@ -42,7 +45,7 @@ import aidiff as AD  # noqa: E402  (모듈 수준 부작용 = stdout utf-8 재�
 TFM2 = r'F:\claude\tfm2'
 PREFIX = 'game-'      # game-core · game-ai · game-view (std·외부 크레이트 제외)
 OK = ('IDENTICAL', 'SHIFTED', 'MERGED', 'SKEL_SAME')
-RECHECK = ('EDITED', 'TWIN', 'GONE', 'NOLOC', 'AMBIG')
+RECHECK = ('CONFLICT', 'WEAK', 'EDITED', 'TWIN', 'GONE', 'NOLOC', 'AMBIG')
 BASES = {'stable': '0.7.4', 'beta': '0.8.0b'}   # run_patchday.BRANCHES 와 같게 유지
 
 
@@ -113,9 +116,15 @@ def diff(fo, fn):
             if not (key_o == key_n and lk_o[key_o] == 1 and lk_n[key_n] == 1):
                 r[0] = 'TWIN'
     out = {ko[0]: (r[0], r[1][0]) for ko, r in rows.items()}
+    weak = set()
+    for ko, (kn, d, n) in pairs.items():
+        # 겹친 Location 이 1개뿐인데 행이 밀린 짝 = 같은 모듈·같은 열의 아무 함수와도 성립하는 약한 짝
+        # (2026-12-09 베타 사영 실측: entity.rs 두 함수를 서로 맞바꿔 짝지음 — 교차 검사가 잡음)
+        if n <= 1 and (d or 0) != 0 and rows[ko][0] in ('IDENTICAL', 'SHIFTED'):
+            weak.add(ko[0])
     for kg in gone:
         out[kg[0]] = ('MERGED', absorbed[kg][0]) if kg in absorbed else ('GONE', None)
-    return out, added
+    return out, added, weak
 
 
 def load_fnidx(ver):
@@ -150,6 +159,38 @@ def book_functions(book_path):
     return b, funcs
 
 
+def load_hints(addrmap_path):
+    """addrbook.py map 의 addrmap.json → {구 함수 시작: (신 주소, '채택'|'후보')}.
+
+    ★판정은 바꾸지 않는다 — 재검증 함수에 「어디를 보면 되나」만 붙인다(콜그래프·바이트 사영은
+    지식 유효의 근거가 아니다). 같은 구 함수에 행이 여럿이면: 채택된 대응이 한 주소로만 모이면 채택,
+    채택끼리 갈리면 힌트 없음, 채택이 없고 후보가 한 주소면 후보.
+    """
+    am = json.load(io.open(addrmap_path, encoding='utf-8'))
+    acc = collections.defaultdict(set)
+    cand = collections.defaultdict(set)
+    for r in am['rows']:
+        oo, on = r.get('owner_old'), r.get('owner_new')
+        if not oo or not on:
+            continue
+        o, n = P(oo), P(on)
+        owner_conf = any(c and c[0] == 'OWNER' for c in (r.get('conflicts') or []))
+        if r['kind'] == 'FN_START' and not r.get('leaf') and r['grade'] in ('SAME', 'MOVED_BYTES_CHANGED', 'FN_EDITED'):
+            acc[o].add(n)
+        elif r['kind'] == 'MID' and not owner_conf and r['grade'] != 'MISSING':
+            acc[o].add(n)
+        else:
+            cand[o].add(n)
+    out = {}
+    for o in set(acc) | set(cand):
+        if acc.get(o):
+            if len(acc[o]) == 1:
+                out[o] = (next(iter(acc[o])), '채택')
+        elif len(cand[o]) == 1:
+            out[o] = (next(iter(cand[o])), '후보')
+    return out
+
+
 def area_of(top):
     q = (top or '').replace('\\', '/')
     m = re.match(r'(game-[a-z]+)/src/([^/]+)', q)
@@ -170,7 +211,10 @@ def cmd_run(a):
     _, fo, bso = census(base_exe)
     print('[census] 신 %s' % a.new_exe)
     _, fnw, bsn = census(a.new_exe)
-    res, added = diff(fo, fnw)
+    res, added, weak = diff(fo, fnw)
+    hints = load_hints(a.addrmap) if a.addrmap else {}
+    if a.addrmap:
+        print('[hint] %s · 함수 %d (채택 %d)' % (a.addrmap, len(hints), sum(1 for v in hints.values() if v[1] == '채택')))
     oidx, nidx = load_fnidx(a.base_ver), (load_fnidx(a.new_label) if a.new_label else None)
     if a.new_pkl:
         nidx = pickle.load(open(a.new_pkl, 'rb'))
@@ -191,8 +235,17 @@ def cmd_run(a):
                     st = 'AMBIG'
             elif not nidx:
                 st = 'NOLOC'
-        rows.append({'old': '%#x' % o, 'new': ('%#x' % nw) if nw is not None else None, 'status': st,
-                     'area': area, 'names': f['names'], 'docs': sorted(f['docs']), 'rows': f['rows']})
+        row = {'old': '%#x' % o, 'new': ('%#x' % nw) if nw is not None else None, 'status': st,
+               'area': area, 'names': f['names'], 'docs': sorted(f['docs']), 'rows': f['rows']}
+        # ★교차 검사(정답지 없이 매 패치): 유효 판정인데 콜그래프 엔진이 「채택」한 주소와 다르면
+        #   두 독립 방법 중 하나가 틀린 것 → CONFLICT(재검증). 2026-12-09 정식 연습 유효 772 중 불일치 0.
+        if st in OK and o in hints and hints[o][1] == '채택' and hints[o][0] != nw:
+            st = row['status'] = 'CONFLICT'
+        elif o in weak and not (o in hints and hints[o][0] == nw):
+            st = row['status'] = 'WEAK'          # 약한 짝은 엔진 주소가 같은 곳을 가리킬 때만 유효
+        if st in RECHECK and o in hints:
+            row['hint'], row['hint_conf'] = '%#x' % hints[o][0], hints[o][1]
+        rows.append(row)
     write_outputs(a, rows, base_exe, len(fo), len(fnw), len(added), nidx is not None)
     return 0
 
@@ -218,6 +271,11 @@ def write_outputs(a, rows, base_exe, nfo, nfn, nadded, have_nidx):
       % (n, ok, 100.0 * ok / max(n, 1), n - ok))
     w('- 판정별: ' + ' · '.join('%s %d' % (k, st[k]) for k in OK + RECHECK if st[k]))
     w('- 함수 신원 대조 범위: 기준 %d · 신 %d 함수(Location 있는 게임 크레이트) · 신에만 있는 함수 %d' % (nfo, nfn, nadded))
+    rc = [r for r in rows if r['status'] in RECHECK]
+    if any(r.get('hint') for r in rc):
+        w('- 재검증 %d개 중 주소 힌트 있음 **%d개**(채택 %d · 후보 %d) — 아래 대기열 표의 「주소 힌트」 열'
+          % (len(rc), sum(1 for r in rc if r.get('hint')), sum(1 for r in rc if r.get('hint_conf') == '채택'),
+             sum(1 for r in rc if r.get('hint_conf') == '후보')))
     if not have_nidx:
         w('- ⚠신 exe fnindex 가 없어 Location 없는 함수는 전부 NOLOC 로 남았다(`--new-pkl` 또는 `_fnidx_<라벨>.pkl`).')
     w('')
@@ -254,13 +312,17 @@ def write_outputs(a, rows, base_exe, nfo, nfn, nadded, have_nidx):
     w('')
     w('## 재검증 대기열 (EDITED · GONE · NOLOC · AMBIG)')
     w('')
-    w('| 판정 | 구 | 신 | 영역 | 이름(문서에서) | 문서 수 |')
-    w('|---|---|---|---|---|--:|')
+    w('> 「주소 힌트」 = `addrbook.py map`(콜그래프·바이트 사영)이 낸 신 주소. **볼 곳을 알려 줄 뿐 판정은 아니다** — '
+      '채택 = 그 엔진이 증거 2갈래로 채택 · 후보 = 한 갈래뿐.')
+    w('')
+    w('| 판정 | 구 | 신(신원 대조) | 주소 힌트 | 영역 | 이름(문서에서) | 문서 수 |')
+    w('|---|---|---|---|---|---|--:|')
     order = {k: i for i, k in enumerate(RECHECK)}
     for r in sorted((r for r in rows if r['status'] in RECHECK), key=lambda r: (order[r['status']], r['area'], r['old'])):
         nm = ' / '.join(x.replace('|', '¦') for x in r['names'][:2])
-        w('| %s | `%s` | %s | %s | %s | %d |' % (r['status'], r['old'], ('`%s`' % r['new']) if r['new'] else '—',
-                                               r['area'], nm, len(r['docs'])))
+        hint = ('`%s` %s' % (r['hint'], r['hint_conf'])) if r.get('hint') else '—'
+        w('| %s | `%s` | %s | %s | %s | %s | %d |' % (r['status'], r['old'], ('`%s`' % r['new']) if r['new'] else '—',
+                                                    hint, r['area'], nm, len(r['docs'])))
     io.open(os.path.join(a.out, 'carry.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
     print('[out] %s · 함수 %d · 유효 %d · 재검증 %d · %s' % (a.out, n, ok, n - ok, dict(st)))
 
@@ -275,7 +337,7 @@ def cmd_affinity(a):
         if not os.path.isfile(ex) or os.path.normcase(ex) == os.path.normcase(os.path.abspath(a.new_exe)):
             continue
         _, fo, _ = census(ex)
-        d, added = diff(fo, fnw)
+        d, added, _ = diff(fo, fnw)
         c = collections.Counter(v[0] for v in d.values())
         same = c['IDENTICAL'] + c['SHIFTED'] + c['MERGED']
         res[br] = {'ver': ver, 'base_funcs': len(fo), 'same': same, 'edited': c['EDITED'], 'gone': c['GONE'],
@@ -301,6 +363,8 @@ def main():
     r.add_argument('--new-exe', required=True)
     r.add_argument('--new-label', default=None, help='신 버전 라벨(보고 제목 · _fnidx_<라벨>.pkl 찾기)')
     r.add_argument('--new-pkl', default=None, help='신 exe fnindex pkl(Location 없는 함수의 골격 대조용)')
+    r.add_argument('--addrmap', default=None,
+                   help='addrbook.py map 산출 addrmap.json — 재검증 함수에 주소 힌트(판정은 그대로)')
     r.add_argument('--out', required=True)
     f = sp.add_parser('affinity')
     f.add_argument('--new-exe', required=True)

@@ -49,6 +49,7 @@ def main():
     ok_set = ('IDENTICAL', 'SHIFTED', 'MERGED', 'SKEL_SAME')
     c = collections.Counter()
     bad = []
+    bad_hint = []
     for r in cj['functions']:
         o = P(r['old'])
         if o not in truth:
@@ -66,10 +67,20 @@ def main():
             c['flagged_' + r['status']] += 1
             if nw is not None and nw == truth[o]:
                 c['flagged_but_addr_right'] += 1
+            # 주소 힌트(carry --addrmap) 정확도 — 채택/후보 별로
+            if r.get('hint'):
+                k = 'hint_%s_%s' % (r.get('hint_conf'), 'right' if P(r['hint']) == truth[o] else 'WRONG')
+                c[k] += 1
+                if k.endswith('WRONG'):
+                    bad_hint.append((r['old'], r['status'], r['hint'], r.get('hint_conf'), '%#x' % truth[o]))
+            else:
+                c['hint_none'] += 1
     print('정답 쌍(함수 시작) %d · carry 와 겹침 %d' % (len(truth), c['graded']))
     print(dict(c))
     for b in bad[:30]:
         print('  ✗', b)
+    for b in bad_hint[:30]:
+        print('  힌트✗', b)
     return 1 if c['WRONG_silent'] else 0
 
 

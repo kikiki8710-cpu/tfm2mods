@@ -20,10 +20,25 @@ Location 이 없는 작은 함수는 fnindex 골격(skel)이 신 exe 에서 유�
 
 **리허설 채점 (2026-12-09 · 정답 = 사람 확정 재핀 맵)** — 무표시 오답 0 일 때만 이 도구를 쓴다. 고치면 다시 돌릴 것:
 ```
-python -X utf8 MIG\ledger\carry.py run --base-ver 0.7.3 --new-exe F:\claude\tfm2\tfm2_0.7.4\TeamfightManager2.exe --new-label 0.7.4 --out MIG\_patchday\_rehearsal_carry_073_to_074
+python -X utf8 MIG\ledger\carry.py run --base-ver 0.7.3 --new-exe F:\claude\tfm2\tfm2_0.7.4\TeamfightManager2.exe --new-label 0.7.4 --addrmap MIG\_patchday\_rehearsal_carry_073_to_074\addrmap\addrmap.json --out MIG\_patchday\_rehearsal_carry_073_to_074
 python -X utf8 MIG\ledger\grade_repin.py MIG\_patchday\_rehearsal_carry_073_to_074\carry.json MIG\repin_map_074.final.json --truth-old _fnidx_073.pkl --truth-new _fnidx_074.pkl
 ```
 정식 0.7.3→0.7.4: 58쌍 맞음 44·재검증 표시 14·**무표시 오답 0** / 거꾸로 0.8.0b→0.7.4(`repin_map_080b_G1~4.final.json --reverse`): 125쌍 77·48·**0**.
+
+**주소 힌트·교차 검사 (`--addrmap`, 2026-12-09)** — 기존 `addrbook.py map`(콜그래프·바이트 사영 엔진)의 결과를 함께 준다.
+- 재검증 함수에 「주소 힌트」 열(채택/후보)을 붙인다. 판정은 바꾸지 않는다 — 볼 곳만 알려 준다.
+- **CONFLICT**: 신원 대조는 유효인데 엔진이 채택한 주소와 다르면 재검증. 정답지 없이 매 패치 도는 자기 검사다.
+- **WEAK**: 겹친 Location 1개 + 행 밀림(약한 짝)은 엔진 주소가 같은 곳일 때만 유효. `--addrmap` 없이 돌리면 약한 짝은 전부 WEAK.
+
+| 리허설 | 재검증 중 힌트 | 힌트 채점(채택 맞음/틀림 · 후보 맞음/틀림) | 유효 판정 교차 검사 | CONFLICT 실제 |
+|---|---|---|---|---|
+| 정식 0.7.3→0.7.4 | 315 중 294 | 12/0 · 2/0 | 유효 772 중 불일치 0 | — |
+| 베타 0.8.0b→0.7.4 | 2,990 중 ≈1,590 | 25/0 · 17/1 | CONFLICT 4 · WEAK 14 | carry 오답 3(entity.rs 2함수 맞바꿈 등)·엔진 오답 1 |
+
+```
+python -X utf8 MIG\patchday\addrbook.py map --book MIG\patchday\addrbook_<기준>.json --old-exe <기준exe> --new-exe <신exe> --new-ver <라벨> --old-pkl _fnidx_<기준tok>.pkl --new-pkl _fnidx_<신tok>.pkl --old-cg _cg_<기준tok>.pkl --new-cg _cg_<신tok>.pkl --out <폴더>\addrmap
+```
+(종료코드 1 = 검토 행 있음 · 정상. 실측 0.7.3 1,946행 3.5분 · 0.8.0b 10,236행 6분 · 프로세스당 메모리 2GB 안쪽)
 
 ## 재료가 준비돼 있어야 하는 것 (회차 끝 ⑧-2 — 이번부터 매 회차)
 ```
@@ -37,7 +52,8 @@ python -X utf8 MIG\patchday\addrbook.py build --ver <버전> --exe <exe> --pkl _
 ## 패치날 (정식이든 베타든 같은 순서)
 1. `run_patchday.py`(갈래 자동) — 모드 쪽은 기존 런북.
 2. 갈래 확인: `python -X utf8 MIG\ledger\carry.py affinity --new-exe <신exe>` — 버전 문자열과 다른 결론이면 기준을 바꿔 다시.
-3. 승계: `python -X utf8 MIG\ledger\carry.py run --base-ver <기준> --new-exe <신exe> --new-label <라벨> --out MIG\_patchday\<라벨>\carry`
+3. 승계: 먼저 위 `addrbook.py map`(기준 주소록 → 신 exe, `--out MIG\_patchday\<라벨>\carry\addrmap`), 그다음
+   `python -X utf8 MIG\ledger\carry.py run --base-ver <기준> --new-exe <신exe> --new-label <라벨> --addrmap MIG\_patchday\<라벨>\carry\addrmap\addrmap.json --out MIG\_patchday\<라벨>\carry`
    - 베타의 분석 지식을 정식에 사영할 때도 같은 명령(`--base-ver 0.8.0b --new-exe <0.7.5 exe>`).
 4. `carry.md` 의 「문서별 승계」에서 ⚠ 문서만 담당 영역 세션(경기 AI·밴픽·이적)에 재검증 대기열과 함께 넘긴다. ✅ 문서는 손대지 않는다.
 5. 경기 AI 는 게임 밖 실행 대조(시험 2,015개)를 신 exe 로 다시 돌린다 — 주소 대응보다 강한 「지식이 아직 참」 증거.
