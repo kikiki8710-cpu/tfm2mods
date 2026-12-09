@@ -377,7 +377,40 @@ pub(crate) unsafe fn publish_code_byte(address: usize, expected: u8, byte: u8) -
 
 struct OwnedHandle(Handle);
 impl Drop for OwnedHandle { fn drop(&mut self) { if !self.0.is_null() { unsafe { CloseHandle(self.0); } } } }
+
+#[link(name = "ntdll", kind = "raw-dylib")]
+extern "system" {
+    fn NtGetNextThread(process: Handle, thread: Handle, access: u32, attributes: u32, flags: u32, next: *mut Handle) -> i32;
+}
+const STATUS_NO_MORE_ENTRIES: i32 = 0x8000_001Au32 as i32;
+const THREAD_QUERY_LIMITED_INFORMATION: u32 = 0x0800;
+
+/// 이 프로세스의 스레드 id 목록(정렬). ★2026-12-10: 사이트마다 3번 부르는데, Toolhelp 스냅샷은 **시스템 전체** 스레드
+///   (실측 8,176개 · 1회 약 60ms)를 찍어 231곳 × 3회 ≈ 40초 동안 게임 메인 스레드를 잡았다(시작 중 「응답 없음」).
+///   `NtGetNextThread` 는 이 프로세스 스레드만 차례로 연다(수십 개 · 수 µs). 실패하면(차단·미지원) 예전 Toolhelp 로 대신한다.
+///   정지 중에도 불린다 — 재할당 없음(호출자가 용량 확보) 규칙은 그대로.
 fn thread_ids(out: &mut Vec<u32>) -> Result<(), &'static str> {
+    match thread_ids_own(out) { Ok(()) => Ok(()), Err(_) => thread_ids_toolhelp(out) }
+}
+fn thread_ids_own(out: &mut Vec<u32>) -> Result<(), &'static str> {
+    out.clear();
+    let process = unsafe { GetCurrentProcess() };
+    let mut current = OwnedHandle(std::ptr::null_mut());
+    loop {
+        let mut next: Handle = std::ptr::null_mut();
+        let status = unsafe { NtGetNextThread(process, current.0, THREAD_QUERY_LIMITED_INFORMATION, 0, 0, &mut next) };
+        if status == STATUS_NO_MORE_ENTRIES { break; }
+        if status < 0 || next.is_null() { return Err("NtGetNextThread failed"); }
+        current = OwnedHandle(next); // 앞 handle 은 여기서 닫힌다
+        let id = unsafe { GetThreadId(current.0) };
+        if id == 0 { return Err("GetThreadId failed"); }
+        if out.len() == out.capacity() { return Err("thread list exceeds fixed capacity"); }
+        out.push(id);
+    }
+    out.sort_unstable();
+    Ok(())
+}
+fn thread_ids_toolhelp(out: &mut Vec<u32>) -> Result<(), &'static str> {
     out.clear();
     let raw = unsafe { CreateToolhelp32Snapshot(4, 0) };
     if raw as usize == usize::MAX { return Err("thread snapshot failed"); }
@@ -577,6 +610,19 @@ mod tests {
         assert!(result.unwrap_err().contains("retry limit"));
         assert_eq!(calls as usize, SNAPSHOT_ATTEMPTS * 2);
         assert_eq!(waits, SNAPSHOT_ATTEMPTS - 1);
+    }
+    #[test]
+    fn own_thread_list_matches_toolhelp() {
+        // 12-10: NtGetNextThread 목록 = Toolhelp 목록(이 프로세스분). 둘 사이에 스레드가 생기면 다시 잰다.
+        for _ in 0..8 {
+            let mut a = Vec::with_capacity(MAX_THREADS); let mut b = Vec::with_capacity(MAX_THREADS); let mut c = Vec::with_capacity(MAX_THREADS);
+            thread_ids_toolhelp(&mut a).unwrap(); thread_ids_own(&mut b).unwrap(); thread_ids_toolhelp(&mut c).unwrap();
+            if a != c { continue; }
+            assert_eq!(a, b);
+            assert!(b.contains(&unsafe { GetCurrentThreadId() }));
+            return;
+        }
+        panic!("thread list never stable");
     }
     #[test]
     fn snapshot_errors_are_not_treated_as_thread_churn() {
