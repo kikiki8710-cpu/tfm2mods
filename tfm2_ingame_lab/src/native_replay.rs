@@ -23,7 +23,7 @@ const ROWS: usize = 8;
 const PAUSE_STACK: usize = 0x2a40;
 const PAUSE_POPUP: usize = 7;
 const GROW_PAUSE_STACK: usize = 0x4493f30;
-// 0.8.0b: 리플레이 맵 0xf018→0xf7f8(신 핸들러 `[r14+0xf7f8]` · 버킷 0x330→0x360) · 경기 맵 0xefe8→0xf7c8(같은 묶음 efe8/eff0/f000/f008/f018 → f7c8/f7d0/f7e0/f7e8/f7f8 빈도 대응 · 버킷 0xb0·필드 +0x80/+0x88 그대로 = 추정)
+// 0.8.0b: 리플레이 맵 0xf018→0xf7f8(신 핸들러 `[r14+0xf7f8]` · 버킷 0x330→0x360) · 경기 맵 0xefe8→0xf7c8 — 둘 다 hashbrown(RandomState k0·k1 +0x20/+0x28, 12-09 1호기 덤프로 확인)
 const REPLAY_MAP: usize = 0xf7f8;
 const MATCH_MAP: usize = 0xf7c8;
 const REPLAY_BUCKET: usize = 0x360;
@@ -129,6 +129,22 @@ fn database(ctx: &StableClient<'_>) -> Option<usize> {
     Some(owner)
 }
 
+fn text(ptr: usize, len: usize) -> Option<String> {
+    if len > 128 { return None; }
+    let mut bytes = vec![0; len];
+    if len > 0 && !mem::read(ptr, &mut bytes) { return None; }
+    String::from_utf8(bytes).ok()
+}
+
+fn team(ctx: &StableClient<'_>, names: &mut HashMap<usize, String>, id: usize) -> String {
+    names.entry(id).or_insert_with(|| ctx.team_name(id).filter(|name| !name.is_empty())
+        .unwrap_or_else(|| format!("팀 {id}"))).clone()
+}
+
+fn kind_name(kind: usize) -> &'static str {
+    match kind { 0 => "튜토리얼", 1 => "공식 경기", 2 => "연습 경기", 3 => "솔로 랭크", _ => "경기" }
+}
+
 fn entries(map: usize, stride: usize) -> Option<Vec<usize>> {
     let len = native::word(map + 0x18)?;
     if len == 0 { return Some(Vec::new()); }
@@ -146,43 +162,39 @@ fn entries(map: usize, stride: usize) -> Option<Vec<usize>> {
     (output.len() == len).then_some(output)
 }
 
-fn text(ptr: usize, len: usize) -> Option<String> {
-    if len > 128 { return None; }
-    let mut bytes = vec![0; len];
-    if len > 0 && !mem::read(ptr, &mut bytes) { return None; }
-    String::from_utf8(bytes).ok()
+/// (키, MRD 주소) — 클라이언트가 받아 둔 리플레이만.
+/// 0.8.0b: 서버는 **경기에 걸린 리플레이만** 보낸다(로드 때 "loading" 패킷 · 경기 종료·일정 응답 ResponseSchedule).
+/// 경기 팝업·SET 클릭은 요청을 보내지 않고, 맵에 없으면 팝업 빌드가 실패한다(RE = mods_report/tfm2_ingame_lab/RE/2026-12-09_0.8.0b-클라-경기리플레이맵-수신경로.md).
+fn replays(owner: usize) -> Option<Vec<(usize, usize)>> {
+    entries(owner + REPLAY_MAP, REPLAY_BUCKET)?.into_iter().map(|bucket| Some((native::word(bucket)?, bucket + 8))).collect()
 }
 
-fn team(ctx: &StableClient<'_>, names: &mut HashMap<usize, String>, id: usize) -> String {
-    names.entry(id).or_insert_with(|| ctx.team_name(id).filter(|name| !name.is_empty())
-        .unwrap_or_else(|| format!("팀 {id}"))).clone()
-}
-
-fn kind_name(kind: usize) -> &'static str {
-    match kind { 0 => "튜토리얼", 1 => "공식 경기", 2 => "연습 경기", 3 => "솔로 랭크", _ => "경기" }
-}
-
-fn make_list(ctx: &StableClient<'_>, owner: usize) -> Option<Vec<Row>> {
-    let mut by_replay = HashMap::new();
+/// 경기 맵 버킷(0xb0) 마다 (경기, 리플레이 키 목록).
+fn matches(owner: usize) -> Option<Vec<(Match, Vec<usize>)>> {
+    let mut output = Vec::new();
     for bucket in entries(owner + MATCH_MAP, 0xb0)? {
         let kind = native::word(bucket)? as u32 as usize;
         if kind > 3 { continue; }
         let event = Match { kind, id: native::word(bucket + 8)? };
-        let ptr = native::word(bucket + 0x80)?;
-        let len = native::word(bucket + 0x88)?;
+        let (ptr, len) = (native::word(bucket + 0x80)?, native::word(bucket + 0x88)?);
         if len > 64 { continue; }
-        for index in 0..len {
-            if let Some(key) = native::word(ptr + index * 8) {
-                by_replay.insert(key, (event, index + 1));
-            }
-        }
+        output.push((event, (0..len).filter_map(|index| native::word(ptr + index * 8)).collect()));
     }
+    Some(output)
+}
+
+fn make_list(ctx: &StableClient<'_>, owner: usize) -> Option<Vec<Row>> {
+    let mut by_replay = HashMap::new();
+    let all_matches = matches(owner)?;
+    for (event, keys) in &all_matches {
+        for (index, &key) in keys.iter().enumerate() { by_replay.insert(key, (*event, index + 1)); }
+    }
+    let all = replays(owner)?;
+    log(format_args!("native replay maps: matches={} replay keys={} loaded replays={}", all_matches.len(), by_replay.len(), all.len()));
     let mut names = HashMap::new();
     let mut rows = Vec::new();
-    for bucket in entries(owner + REPLAY_MAP, REPLAY_BUCKET)? {
-        let key = native::word(bucket)?;
+    for (key, value) in all {
         let Some(&(event, set)) = by_replay.get(&key) else { continue };
-        let value = bucket + 8;
         // 0.8.0b MatchReplayData 0x328→0x358: 0x78 앞에 0x30 끼어듦(복제 구 0x2de5c10 ↔ 신 0x2cfbbc0 변위 대조) → 플래그 0x320→0x350 · 팀 0x300/0x308→0x330/0x338 · 버전 0x60~0x70 그대로
         let flags = native::word(value + 0x350)?;
         if flags & 0xff00 != 0 { continue; }
@@ -520,9 +532,8 @@ fn import(owner: usize, rows: &[Row]) -> Result<(Selection, Patch), String> {
         return Err(format!("게임 exe 크기가 다름(게임 {exe} / 계산기 {})", import.exe_size));
     }
     let key = import.template.key;
-    let bucket = entries(owner + REPLAY_MAP, REPLAY_BUCKET).ok_or("리플레이 표를 못 읽음")?
-        .into_iter().find(|&bucket| native::word(bucket) == Some(key as usize)).ok_or_else(|| format!("이 세이브에 틀 기록 #{key} 이 없음"))?;
-    let mrd = bucket + 8;
+    let (_, mrd) = replays(owner).ok_or("리플레이 표를 못 읽음")?.into_iter().find(|&(found, _)| found == key as usize)
+        .ok_or_else(|| format!("틀 기록 #{key} 이 게임 화면에 없음(0.8.0b 는 경기에 걸린 리플레이만 받는다 — 목록에 있는 기록으로 계산기를 돌릴 것)"))?;
     let read = |address: usize, bytes: &mut [u8]| mem::read(address, bytes);
     let now = rp::template(&read, mrd, key).ok_or("틀 기록을 못 읽음")?;
     if now != import.template {
