@@ -298,7 +298,7 @@ function draw(now) {
 }
 // 소환사 주문 표시(12-01): 쓴 선수 머리 위에 이름·고리, 대상이 있으면 선, 점멸은 착지점 고리 — 1.5초 동안
 const SPN = { Flash: ['점멸', '#ffe14d'], Heal: ['회복', '#5fe08a'], Barrier: ['방어막', '#ffd37a'], Ignite: ['점화', '#ff7a3d'], Exhaust: ['탈진', '#b58cff'], Cleanse: ['정화', '#7fe3ff'], Ghost: ['유체화', '#9fd0ff'], Teleport: ['텔레포트', '#c99bff'] };
-const SPW = { escape_lethal: '못 빠짐', burst: '폭딜', kill_commit: '잡으러', chase: '추격', chase_finish: '마무리', runaway: '도망', hard_cc: 'CC', ally_escape_lethal: '아군 구조', escape_away: '빠짐', escape_ally: '아군 쪽', low_hp: '반피 이하', dodge: '회피', join: '교전 합류', lane_return: '라인 복귀', defense: '기지 방어', join_late: '합류 늦음', join_far: '합류 멂', defense_walk: '기지 방어', finish: '끝내기' };
+const SPW = { escape_lethal: '못 빠짐', burst: '폭딜', kill_commit: '잡으러', chase: '추격', chase_finish: '마무리', runaway: '도망', hard_cc: 'CC', ally_escape_lethal: '아군 구조', escape_away: '빠짐', escape_ally: '아군 쪽', low_hp: '반피 이하', dodge: '회피', join: '교전 합류', lane_return: '라인 복귀', defense: '기지 방어', join_late: '합류 늦음', join_far: '합류 멂', defense_walk: '기지 방어', finish: '끝내기', react: '시전 보고' };
 // 12-09 머리 위 글자(선수 pl · d = 지난 틱 · dur 동안 · 끝 30틱 동안 흐려짐)
 function noteAt(f, pl, txt, col, d, dur, up = 0) {
   if (d < 0 || d > dur) return; const p = plBody(f, pl); if (!p) return; const al = Math.min(1, (dur - d) / 30), Z = 1 / Math.min(V.zoom, 1.5);
@@ -315,7 +315,7 @@ function tpMarkAt(f, s, end) {
 }
 function drawNotice(f) {
   const r = V.run, t = f.tick; cx.save();
-  for (const s of r.spells || []) { if (s.why !== 'dodge' || !s.th) continue; const th = s.th;
+  for (const s of r.spells || []) { if ((s.why !== 'dodge' && s.why !== 'react') || !s.th) continue; const th = s.th; // 12-09 상대 시전 반응 방어막(react)도
     if (th.seen > th.t0) noteAt(f, th.c, '안 보임 (숨어서 시전)', '#c8c8c8', t - th.t0, th.seen - th.t0 + 20);
     noteAt(f, s.i, th.seen > th.t0 ? '! 날아오는 게 보임' : '! 시전이 보임', '#ffffff', t - th.seen, s.tick - th.seen + 10, 18);
   }

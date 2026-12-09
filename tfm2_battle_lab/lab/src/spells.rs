@@ -61,6 +61,7 @@ pub struct Eng {
     pub esc_fight_skip: u64,
     projlog: bool, proj_seen: std::collections::HashSet<u64>, // 12-02 점멸 회피 조사
     threats: Vec<Threat>,             // 12-02 점멸 회피: 상대 기술의 위험 구역(맞는 시각까지)
+    pub skdmg: std::collections::HashMap<(usize, usize), i64>, pub cl_pend: Vec<usize>, pub br_stat: [u64; 4], pub ehist: Vec<[i64; 64]>, pub br_last: Vec<usize>, // 12-09 기술별 실제 피해 최고치(시전자, 칸) · 정화 걸린 틱(0 = 없음) · 반응 방어막 [씀, 예상 피해로, 모름 규칙으로, 피해 기록 수]
     pub dodge_n: u64, pub dodge_nospot: u64, pub notice: [u64; 6], notice_late: std::collections::HashSet<(usize, usize, usize)>, // 12-09 알아챔: [위협 수, 처음부터 보임, 투사체로 보임, 시전자 나와서 보임, 늦게 알아채 못 피함(숨음), 보였지만 너무 가까워 못 피함] // 점멸 회피 횟수 · 피할 자리가 없어 그냥 맞은 횟수          // 12-02: 싸우러 가는 중이라 도망 점멸 안 한 횟수              // 12-02: 도망 점멸 착지가 적 포탑 사거리라 버린 횟수                 // 12-02: CC 때문에 못 쓴 판단 횟수(점검용)
     commit: Vec<(usize, usize)>,      // 선수별 (잡으러 간 적, 기억 끝 틱)
     pub rchk: (u64, u64, u64, Vec<(usize, usize, i64, i64)>), // 사거리 대조 (건수, 일치, |차| 합, 예)
@@ -92,7 +93,7 @@ impl Eng {
             ld.unknown.iter().map(|k| format!("\"{}\"", esc(k))).collect::<Vec<_>>().join(","),
             ld.used.iter().map(|(k, v)| format!("\"{}\":\"{}\"", esc(k), esc(v))).collect::<Vec<_>>().join(","));
         crate::spcfg::set(ld.cfg);
-        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 9], fin_stat: [0; 4], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![], nx: vec![], fin_dest: vec![None; n] }
+        Eng { cfgline, on, team, tps, slots: vec![vec![]; n], dots: vec![], used: vec![[0; 8]; n], tp: vec![None; n], home: vec![(0, 0); n], field: vec![(0, 0); n], recall_ticks: 0, lanes: vec![9; n], tp_stat: [0; 9], fin_stat: [0; 4], gh_stat: [0; 3], ccseen: [(0, 0); 16], gcd: vec![0; n], hist: vec![[0; 64]; n], unmapped: 0, vis_skip: 0, lock: vec![0; n], cc_skip: 0, tower_skip: 0, esc_fight_skip: 0, projlog: std::env::var("LAB_PROJLOG").is_ok(), proj_seen: Default::default(), threats: vec![], skdmg: Default::default(), cl_pend: vec![0; n], br_stat: [0; 4], ehist: vec![[0; 64]; n], br_last: vec![0; n], dodge_n: 0, dodge_nospot: 0, notice: [0; 6], notice_late: Default::default(), commit: vec![(usize::MAX, 0); n], rchk: (0, 0, 0, vec![]), flash_skip: 0, flee_skip: 0, champs: vec![], grid: 0, dash: load_dash(), wall_fix: 0, wall_fail: 0, gmap: load_map(), fcheck: vec![], tw: vec![], phist: vec![[(0, 0); 64]; n], tw_at: 0, dbg: std::env::var("LAB_SPELLDBG").is_ok(), teams: vec![], nx: vec![], fin_dest: vec![None; n] }
     }
     /// 선수별 주문 배정(포지션 = player_lane: 0 탑 · 1 정글 · 2 미드 · 3 원딜 · 4 서폿)
     pub unsafe fn setup(&mut self, sm: &Sim, ps: &[u64], out: &mut String) {
@@ -117,7 +118,7 @@ impl Eng {
     fn ready(&self, i: usize, s: Sp, t: usize) -> bool { t >= self.gcd[i] && !self.locked(i, s) && self.slots[i].iter().any(|(x, r)| *x == s && t >= *r) }
     /// 12-02(사용자 「CC 걸리면 못 쓰지?」): 롤 기준 — 기절·에어본·밀려남·도발·공포·매혹 = 모든 주문 잠금(정화는 기절·도발·공포·매혹 중에도 됨) · 이동기 봉인 = 점멸만 · 속박·침묵은 안 막음
     fn locked(&self, i: usize, s: Sp) -> bool { let l = self.lock.get(i).copied().unwrap_or(0); match s { Sp::Cleanse => l & 4 != 0, Sp::Flash => l & 3 != 0, _ => l & 1 != 0 } }
-    fn spend(&mut self, i: usize, s: Sp, t: usize) { if s != Sp::Teleport && self.tp[i].take().is_some() { self.tp_stat[5] += 1; } let cd = tk(cd_s(s), self.tps); for x in self.slots[i].iter_mut() { if x.0 == s { x.1 = t + cd; } } self.used[i][s as usize] += 1; self.gcd[i] = t + tk(crate::spcfg::c().gcd_s, self.tps); }
+    fn spend(&mut self, i: usize, s: Sp, t: usize) { if s == Sp::Barrier { self.br_last[i] = t; } if s != Sp::Teleport && self.tp[i].take().is_some() { self.tp_stat[5] += 1; } let cd = tk(cd_s(s), self.tps); for x in self.slots[i].iter_mut() { if x.0 == s { x.1 = t + cd; } } self.used[i][s as usize] += 1; self.gcd[i] = t + tk(crate::spcfg::c().gcd_s, self.tps); }
 }
 
 #[derive(Clone, Copy)]
@@ -213,7 +214,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
     if t >= eng.tw_at { eng.tw_at = t + 30; eng.tw = sm.towers().into_iter().filter(|t| t.2).map(|(h, team, _)| { let ep = sm.ent_ptr(h); let (x, y) = sm.pos(h).unwrap_or((0, 0));
         // 12-02 가볍게: 지금 막 살아 있는 개체 표에서 받은 포인터라 직접 읽기(뒤의 flash_to 에서 다시 읽을 땐 그사이 부서졌을 수 있어 안전 읽기 유지)
         P { h, e: h, team, x: x as i64, y: y as i64, hp: 1, mx: 1, alive: true, ep, lv: if ep != 0 { (rf(ep + 0x648) as i64).clamp(1, 60) } else { 1 }, cd: [0; 4], ms: 0, ix: usize::MAX, tw: true } }).collect(); }
-    for i in 0..n { eng.phist[i][t % 64] = (st[i].x, st[i].y); }
+    for i in 0..n { eng.phist[i][t % 64] = (st[i].x, st[i].y); eng.ehist[i][t % 64] = if st[i].alive { st[i].hp + sm.pget(136, st[i].e) as i64 } else { 0 }; } // 12-09 HP+보호막(기술 피해 기억용)
     // 점멸 확인(12-01): 1틱·30틱 뒤 실제 위치
     let mut keepf = vec![];
     for (i, t0, fx, fy) in std::mem::take(&mut eng.fcheck) {
@@ -268,7 +269,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         for (k, _) in sm.sp_cc(st[i].e) { eng.lock[i] |= match k { 0 | 6 => 1 | 4, 1 | 7 | 8 | 9 => 1, 5 => 2, _ => 0 }; }
     }
     // 12-02 점멸 회피: 맞기 react_s 전에 위험 구역 안이면 안전한 자리로 점멸(없으면 그냥 맞음)
-    eng.threats.retain(|th| t <= th.until);
+    eng.threats.retain(|th| t <= th.until + 8); // 12-09: 맞은 뒤 피해 기억(6틱)까지 남김 — 회피·방어막은 h > t 만 보니 영향 없음
     // 12-09 숨은 시전 알아채기: 날아가는 것(속도>0)은 시전 지점에서 hidden_reveal 칸 날아간 틱(투사체 핸들은 시야 함수에 못 넣음 — 계산기 실측 12-09) · 시전자가 보이게 되면 그 틱
     //   날아오는 게 없는 숨은 기술(즉발·지연 범위)은 맞는 순간까지 못 알아챔
     let rv = un(cf.dodge_reveal);
@@ -277,8 +278,25 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         else if st.get(th.caster).map_or(false, |p| p.alive && sm.vis(th.team ^ 1, p.e)) { th.seen = t; eng.notice[3] += 1; }
     }
     if cf.dodge_on && !eng.threats.is_empty() { for i in 0..n { dodge(eng, sm, st, i, t, out); } }
+    // 12-09(유저) 기술 피해 기억: 맞은 틱(2틱 전)에 그 구역 안에 있던 상대 챔피언이 그 사이 잃은 HP = 이 시전자·이 칸 기술의 피해(경기 중 최고치)
+    //   선수가 「저 기술은 아프다」를 겪어서 아는 것 — 처음 보는 기술은 모름
+    //   2차(12-09 첫 시험: 같은 궁에 두 번 방어막을 썼는데 한 번도 기억 안 됨) — 방어막이 막으면 HP 가 안 줄고 실제 피해 틱이 예상과 몇 틱 어긋남
+    //   → HP+보호막을 맞기 1틱 전 ~ 맞은 뒤 6틱 사이 감소로 · 그 사이 방어막을 쓴 선수는 제외(보호막이 늘어 감소가 작게 잡힘)
+    //   3차(12-09 디버그 skhit: 소총수 궁 실제 피해가 예상 틱보다 4~6틱 일찍 — 741·1126) → 창 = 맞기 LB 틱 전 ~ LW 틱 뒤
+    const LW: usize = 6; const LB: usize = 10;
+    if t > LW + LB + 1 { for th in eng.threats.iter() { for j in 0..n {
+        if st[j].team == th.team || !st[j].alive || eng.br_last[j] + LW + LB + 1 >= t && eng.br_last[j] != 0 { continue; }
+        let (px, py) = eng.phist[j][(t - LW) % 64];
+        if threat_hit(th, px, py, 0) != Some(t - LW) { continue; }
+        let before = eng.ehist[j][(t - LW - LB) % 64]; let drop = before - eng.ehist[j][t % 64];
+        if eng.dbg { let _ = writeln!(out, "{{\"t\":\"skhit\",\"tick\":{t},\"c\":{},\"k\":{},\"j\":{j},\"hit\":{},\"e\":[{}]}}", th.caster, th.k, t - LW, (0..=LW + LB).map(|d| eng.ehist[j][(t - LW - LB + d) % 64].to_string()).collect::<Vec<_>>().join(",")); }
+        if before > 0 && drop > 0 { let e = eng.skdmg.entry((th.caster, th.k)).or_insert(0); if drop > *e { *e = drop; } eng.br_stat[3] += 1; }
+    } } }
+    if cf.br_on && !eng.threats.is_empty() { for i in 0..n { barrier_react(eng, sm, st, i, t, out); } }
     // 정화: 매 틱 — 오래 묶이는 CC(기절·속박·도발·공포·매혹·공격/기술 봉인)가 0.4초 이상 남고, 적 챔피언이 6칸 안에 있거나 HP 50% 미만
     for i in 0..n {
+        // 12-09(유저 「지금 완전 바로 풀거든? 0.1초 걸리게」): 판단한 틱 + delay_s 에 CC 를 푼다(쿨은 판단 때 돈다 · 그 사이 죽으면 안 풂)
+        if eng.cl_pend[i] != 0 && t >= eng.cl_pend[i] + tk(cf.cleanse_delay_s, tps) { let t1 = eng.cl_pend[i]; eng.cl_pend[i] = 0; if st[i].alive { cleanse_now(sm, st, i, t, out, t1, eng.tps); } }
         if !st[i].alive { continue; }
         if !eng.dbg && !eng.ready(i, Sp::Cleanse, t) { continue; } // 12-02 가볍게
         let cc = sm.sp_cc(st[i].e);
@@ -287,9 +305,8 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         let hard = cc.iter().any(|(k, left)| matches!(k, 1 | 2 | 3 | 4 | 5 | 7 | 8 | 9) && *left as usize >= tk(cf.cleanse_min_cc_s, tps));
         let near = near(st, i, cf.cleanse_enemy_range);
         if hard && (near || st[i].hp * 100 < st[i].mx * cf.cleanse_hp_below) {
-            sm.sp_clearcc(st[i].e);
-            let mut b = BuffV1::timed("summoner_cleanse", tk(cf.cleanse_s, tps)); b.toughness = cf.cleanse_toughness.max(0) as usize; sm.sp_buff(st[i].e, &b);
-            eng.spend(i, Sp::Cleanse, t); logs(out, sm, st, t, i, Sp::Cleanse, i, "hard_cc");
+            let d = tk(cf.cleanse_delay_s, tps); eng.spend(i, Sp::Cleanse, t);
+            if d == 0 { cleanse_now(sm, st, i, t, out, t, tps); } else { eng.cl_pend[i] = t.max(1); } // 판단한 틱
         }
     }
 
@@ -418,6 +435,32 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
     pf(7, t0);
 }
 
+/// 정화 실제 적용(12-09 지연 분리): CC 풀기 + 강인함 버프 · 기록 "decided" = 쓰기로 한 틱
+unsafe fn cleanse_now(sm: &Sim, st: &[P], i: usize, t: usize, out: &mut String, t_dec: usize, tps: usize) {
+    let cf = crate::spcfg::c();
+    sm.sp_clearcc(st[i].e);
+    let mut b = BuffV1::timed("summoner_cleanse", tk(cf.cleanse_s, tps)); b.toughness = cf.cleanse_toughness.max(0) as usize; sm.sp_buff(st[i].e, &b);
+    logs(out, sm, st, t, i, Sp::Cleanse, i, "hard_cc");
+    if out.ends_with("}\n") { out.truncate(out.len() - 2); let _ = writeln!(out, ",\"decided\":{t_dec}}}"); }
+}
+/// 12-09(유저) 상대 시전 반응 방어막: 점멸 회피와 같은 알아챔 규칙(알아챈 틱 + notice_react_s 뒤부터) · react_s 안에 맞는 기술 ·
+///   예상 피해(이번 경기 그 시전자·그 칸 기술의 실제 피해 최고치)가 지금 HP 의 est_dmg_pct_of_hp% 이상(또는 HP 이상) — 모르면 궁이거나 내 HP unknown_hp_below_pct% 미만
+///   점멸 회피가 같은 틱에 먼저 돈다(피했으면 gcd 로 이번 틱 방어막 안 씀)
+unsafe fn barrier_react(eng: &mut Eng, sm: &Sim, st: &[P], i: usize, t: usize, out: &mut String) {
+    let (tps, cf) = (eng.tps, crate::spcfg::c());
+    if !st[i].alive || !eng.ready(i, Sp::Barrier, t) { return; }
+    let react = tk(cf.br_react_s, tps).max(1); let nt = tk(cf.dodge_notice_s, tps); let m = un(cf.dodge_margin); let hp = st[i].hp;
+    let pick = eng.threats.iter().filter(|th| th.team != st[i].team && th.seen != usize::MAX && t >= th.seen + nt)
+        .filter_map(|th| threat_hit(th, st[i].x, st[i].y, m).filter(|&h| h > t && h - t <= react).map(|h| (h, th)))
+        .filter_map(|(h, th)| { let est = eng.skdmg.get(&(th.caster, th.k)).copied();
+            let go = match est { Some(d) => d * 100 >= hp * cf.br_dmg_pct || d >= hp, None => (cf.br_ult_always && th.k == 3) || hp * 100 < st[i].mx * cf.br_hp_below };
+            if go { Some((h, th.clone(), est)) } else { None } })
+        .min_by_key(|x| x.0);
+    let Some((h, th, est)) = pick else { return };
+    sm.sp_shield(st[i].e, (st[i].mx * cf.barrier_pct / 100).max(0) as usize, tk(cf.barrier_s, tps)); eng.spend(i, Sp::Barrier, t);
+    eng.br_stat[0] += 1; eng.br_stat[if est.is_some() { 1 } else { 2 }] += 1;
+    let _ = writeln!(out, "{{\"t\":\"spell\",\"tick\":{t},\"i\":{i},\"s\":\"Barrier\",\"tgt\":{i},\"why\":\"react\",\"hp0\":{hp},\"est\":{},\"th\":{{\"k\":{},\"form\":{},\"hit\":{h},\"r\":{},\"t0\":{},\"seen\":{},\"c\":{}}}}}", est.unwrap_or(-1), th.k, th.form, th.r, th.t0, th.seen, th.caster);
+}
 fn near(st: &[P], i: usize, units: f64) -> bool { let r = un(units); ne(st, i).map_or(false, |j| d2(&st[i], &st[j]) <= r * r) }
 unsafe fn logs(out: &mut String, sm: &Sim, st: &[P], t: usize, i: usize, s: Sp, tgt: usize, why: &str) {
     let e = st[tgt].e; let (hp, _) = sm.hp(e).unwrap_or((0, 0));

@@ -82,7 +82,8 @@ pub struct Cfg {
     pub barrier_pct: i64, pub barrier_s: f64,
     pub ignite_total_pct: i64, pub ignite_pulses: i64, pub ignite_interval_s: f64, pub ignite_heal_reduce: i64, pub ignite_debuff_s: f64,
     pub exhaust_slow_pct: i64, pub exhaust_atk_pct: i64, pub exhaust_ap_pct: i64, pub exhaust_s: f64,
-    pub cleanse_toughness: i64, pub cleanse_s: f64,
+    pub cleanse_toughness: i64, pub cleanse_s: f64, pub cleanse_delay_s: f64,
+    pub br_on: bool, pub br_react_s: f64, pub br_dmg_pct: i64, pub br_ult_always: bool, pub br_hp_below: i64, // 12-09 상대 시전 반응 방어막
     pub ghost_ms_pct: i64, pub ghost_s: f64,
     // 12-09 1차 시험: 맵 끝→끝 걷기 ≈ 14초(이속 +0x6C0 ≈ 1000~1200/틱) — 걷기 문턱 기지 방어 8→4초 · 라인 복귀 15→7초
     // 12-09 텔레포트(안드로이드 궁 원형 · REPORT tfm2_summoner_spells 06 §1~2) · 합류·기지 방어 유체화(06 §3 #3·#4)
@@ -130,7 +131,8 @@ pub fn load() -> Loaded {
         barrier_pct: i!("barrier.pct", 22), barrier_s: f("barrier.duration_s", 2.5),
         ignite_total_pct: i!("ignite.total_pct", 12), ignite_pulses: i!("ignite.pulses", 5).max(1), ignite_interval_s: f("ignite.interval_s", 1.0), ignite_heal_reduce: i!("ignite.heal_reduce_pct", 40), ignite_debuff_s: f("ignite.heal_reduce_s", 5.0),
         exhaust_slow_pct: i!("exhaust.slow_pct", 30), exhaust_atk_pct: i!("exhaust.attack_down_pct", 35), exhaust_ap_pct: i!("exhaust.magic_down_pct", 35), exhaust_s: f("exhaust.duration_s", 3.0),
-        cleanse_toughness: i!("cleanse.toughness", 65), cleanse_s: f("cleanse.duration_s", 3.0),
+        cleanse_toughness: i!("cleanse.toughness", 65), cleanse_s: f("cleanse.duration_s", 3.0), cleanse_delay_s: f("cleanse.delay_s", 0.1),
+        br_on: true, br_react_s: f("when.barrier_react.react_s", 0.3), br_dmg_pct: i!("when.barrier_react.est_dmg_pct_of_hp", 40), br_ult_always: true, br_hp_below: i!("when.barrier_react.unknown_hp_below_pct", 50),
         ghost_ms_pct: i!("ghost.move_speed_pct", 35), ghost_s: f("ghost.duration_s", 6.0),
         tp_channel_s: f("teleport.channel_s", 3.0), tp_slow_pct: i!("teleport.channel_slow_pct", 60), tp_join_on: true, tp_join_min_game_s: f("when.teleport.join.min_game_s", 0.0), tp_join_swing: f("when.teleport.join.min_swing", -1.0), tp_join_sim: true, tp_join_sim_even: false, tp_defense_on: true, tp_lane_on: true, tp_minion_on: true, tp_finish_on: true, tp_finish_dry: false, tp_finish_even_if_won: false, tp_finish_walk_s: f("when.teleport.finish.min_walk_s", 7.0), tp_finish_near: f("when.teleport.finish.near_nexus", 15.0) /* 12-09 2차: ~~50칸~~(맵 절반 — 미드 한가운데 미니언으로 간 사례) → 15칸 */, tp_finish_margin_s: f("when.teleport.finish.margin_s", 1.0),
         tp_my_hp: i!("when.teleport.my_hp_pct", 50), tp_safe_range: f("when.teleport.no_enemy_within", 6.0), tp_ally_near: f("when.teleport.ally_near_target", 8.0), tp_ally_hp: i!("when.teleport.ally_hp_pct", 30),
@@ -162,6 +164,7 @@ pub fn load() -> Loaded {
     cfg.lethal_on = b("when.lethal.on", true); cfg.runaway_on = b("when.runaway.on", true); cfg.chase_on = b("when.chase.on", true);
     cfg.commit_on = b("when.commit.on", true); cfg.lowhp_ignite_on = b("when.low_hp_ignite.on", true); cfg.in_need_approach = b("when.flash_in.must_approach", true); cfg.esc_skip_approaching = b("when.flash_escape.skip_if_approaching", true); cfg.dodge_on = b("when.flash_dodge.on", true); cfg.dodge_ult_always = b("when.flash_dodge.ult_always", true);
     cfg.tp_join_on = b("when.teleport.join.on", true); cfg.tp_join_sim = b("when.teleport.join.game_sim", true); cfg.tp_join_sim_even = b("when.teleport.join.game_sim_allow_even", false); cfg.tp_defense_on = b("when.teleport.defense.on", true); cfg.tp_lane_on = b("when.teleport.lane_return.on", true); cfg.tp_minion_on = b("when.teleport.minion_target.on", true); cfg.tp_finish_on = b("when.teleport.finish.on", true); cfg.tp_finish_dry = b("when.teleport.finish.dry_run", false); cfg.tp_finish_even_if_won = b("when.teleport.finish.even_if_already_winning", false);
+    cfg.br_on = b("when.barrier_react.on", true); cfg.br_ult_always = b("when.barrier_react.unknown_ult_always", true);
     cfg.ghost_join_on = b("when.ghost_join.on", true); cfg.ghost_far_on = b("when.ghost_join.far_on", true); cfg.ghost_def_on = b("when.ghost_defense.on", true);
     let lanes = ["top", "jungle", "mid", "bottom", "support"];
     let dl = ["flash+ignite", "flash+ghost", "flash+barrier", "flash+heal", "flash+exhaust"];
