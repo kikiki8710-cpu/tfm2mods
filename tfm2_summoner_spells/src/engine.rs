@@ -161,7 +161,7 @@ fn slot_ok(a: &P, k: usize, b: &P) -> bool {
 fn slot_ok_raw(a: &P, k: usize, b: &P) -> bool {
     let base = crate::hooks::GAME_BASE.load(std::sync::atomic::Ordering::Relaxed);
     if base == 0 || a.ep == 0 || b.ep == 0 { return false; }
-    let f: unsafe extern "win64" fn(usize, usize, usize) -> u8 = unsafe { std::mem::transmute(base + 0x17f1750) };
+    let f: unsafe extern "win64" fn(usize, usize, usize) -> u8 = unsafe { std::mem::transmute(base + 0x1e89010) };
     unsafe { f(a.ep + 0x500 + k * 0x38 + 0x28, a.ep, b.ep) & 1 != 0 }
 }
 /// 막힘 지도로 그 좌표가 지나갈 수 있는 칸인가(칸 = min(좌표 ÷ 32000, 29)) — 지도 = LAB_MAP 파일(900자 0/1)
@@ -384,21 +384,21 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
         match rva {
             0x12217b1 => { jsim[i] = Some(v); }
             // 탈출 중 맞을 피해 합(v0) ≥ HP(v1): 이대로 걸어 나가면 죽는다고 AI 가 본 순간 → 버틸 만큼만 막을 수 있으면 방어막·회복, 아니면 점멸·유체화
-            0x117a580 => {
+            0xf79e40 => {
                 let (sum, hp, mx) = (v[0], v[1].max(1), v[2].max(1));
                 if !cf.lethal_on { continue; }
                 if hp * 100 >= mx * cf.lethal_min_hp { save(eng, sm, st, i, sum - hp, t, out, "escape_lethal", true); }
                 exhaust_for(eng, sm, st, i, t, out, "ally_escape_lethal");
             }
             // 그냥 도망(RunAway): HP 35% 미만이고 적이 3.5칸 안이면 점멸, 아니면 유체화
-            0xfdff00 => {
+            0xfbd7f0 => {
                 if !cf.runaway_on { continue; }
                 let close = near(st, i, cf.runaway_enemy_range);
                 if st[i].hp * 100 < st[i].mx * cf.runaway_hp_below && close && eng.ready(i, Sp::Flash, t) && flash(eng, sm, st, i, t, false, out) {}
                 else if eng.ready(i, Sp::Ghost, t) && close { ghost(eng, sm, st, i, i, t, out, "runaway"); }
             }
             // 도망치는 적(v1)을 못 따라잡음: 점화(대상 HP 35% 이하) → 유체화(40% 미만) → 점멸(15% 미만)
-            0x1222580 => {
+            0x1052070 => {
                 if !cf.chase_on { continue; }
                 let j = v[1]; if j < 0 || j as usize >= n { continue; } let j = j as usize; if !st[j].alive { continue; }
                 let dist2 = d2(&st[i], &st[j]);
@@ -411,7 +411,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
                 }
             }
             // AI 가 「지금 싸움을 걸면 잡을 만한 적」(v1 = 대상 id)으로 골랐을 때: 대상 HP 50% 이하·6칸 안이면 점화(싸움 확정 시점)
-            0x118ccb0 => {
+            0x121f070 => {
                 // 12-01(사용자): 잡을 만한 적은 적 챔피언만. AI 가 챔피언이 아닌 대상을 새로 고르면 그 전 기억을 지운다(낡은 기억으로 점멸한 10607틱 사례)
                 let id = v[1]; let Some(j) = (0..n).find(|&j| st[j].e != 0 && (st[j].e as i64 - 1 == id)) else { eng.unmapped += 1; eng.commit[i] = (usize::MAX, 0); continue };
                 if st[j].team == st[i].team || !st[j].alive { eng.commit[i] = (usize::MAX, 0); continue; }
@@ -419,7 +419,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
                 eng.commit[i] = (j, t + tk(cf.commit_memory_s, eng.tps)); // 이 적을 잡으러 간다 — 1.5초 동안 기억(~~5초~~ 12-01)
             }
             // 12-09 합류 이득(0x12217b0 · 06 §2-1·§3 #3): v = [−1 = 평가 포기, 내 도착틱, horizon 틱, 교전 대상 적]
-            0x12217b0 => {
+            0x1051290 => {
                 let (r0, arr, hz, j) = (v[0], v[1], v[2].max(1), v[3]);
                 if j < 0 || j as usize >= n || eng.tp[i].is_some() { continue; } let j = j as usize;
                 if !st[j].alive || st[j].team == st[i].team { continue; }
@@ -439,7 +439,7 @@ pub unsafe fn tick(eng: &mut Eng, sm: &Sim, ps: &[u64], t: usize, out: &mut Stri
             0x11678a1 => { if eng.tp[i].is_none() { tp_finish(eng, sm, st, i, t, v, out); } }
             0x11678a2 | 0x11678a3 | 0x11678a4 => { let _ = writeln!(out, "{{\"t\":\"finraw\",\"k\":\"{}\",\"tick\":{t},\"i\":{i},\"v\":[{},{},{},{}]}}", match rva { 0x11678a2 => "with", 0x11678a3 => "game", _ => "flag_v" }, v[0], v[1], v[2], v[3]); }
             // 12-09 큰 플랜 전환(0xfca570 · 06 §2-2·§2-3·§3 #4): v = [옛 태그, 새 태그]
-            0xfca570 => {
+            0xfa8780 => {
                 let (old, new) = (v[0], v[1]);
                 eng.ptag[i] = new; // 12-09 오브젝트 합류 점검용 현재 큰 플랜
                 if eng.tp[i].is_some() { continue; }

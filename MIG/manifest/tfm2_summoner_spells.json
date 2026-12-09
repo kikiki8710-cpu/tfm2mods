@@ -1,88 +1,113 @@
 {
  "mod": "tfm2_summoner_spells",
- "game_ver": "0.7.4",
- "build": "cargo +nightly-2026-05-24 rustc --release --lib --offline -- -C linker-flavor=lld-link -C linker=rust-lld (sdk_073_stable · opt-level 1) · engine.rs/spcfg.rs 는 먼저 python -X utf8 tools/port_engine.py(계산기 원본에서 다시 만듦) · 배포 = mods\\tfm2_summoner_spells\\ 에 dll + mod.mod_info + mod.override_info + spells_config.jsonc + dash.txt + map.txt + icons\\ effects\\ setting\\ (REPORT\\tfm2_summoner_spells\\02 빌드)",
+ "game_ver": "0.8.0",
+ "build": "cargo +nightly-2026-05-24 rustc --release --lib --offline -- -C linker-flavor=lld-link -C linker=rust-lld (sdk_073_stable · opt-level 1) · engine.rs/spcfg.rs 는 먼저 python -X utf8 tools/port_engine.py(계산기 원본에서 다시 만듦) · 배포 = mods\\tfm2_summoner_spells\\ 에 dll + mod.mod_info + mod.override_info + spells_config.jsonc + dash.txt + map.txt + icons\\ effects\\ setting\\ (REPORT\\tfm2_summoner_spells\\02 빌드) · ⚠0.8.0(12-09~): 메인 PC 게임 폴더 배포 금지 회차 — cargo 직접(배포 없음) 후 1호기 시험 폴더로만",
  "notes": [
   "0.7.4(2026-12-02 편입 · 유저 지시): AI 판단 반환 훅 4 + 시전 개시 훅 3(점멸 회피) + 직접 호출 헬퍼 1(SLOT_RANGE_OK) + 효과 vtable +0x278 모양 getter 호출(주소는 런타임 vtable 에서 읽음).",
   "★엔진은 계산기 사본: src/engine.rs·spcfg.rs = tools/port_engine.py 가 tfm2_battle_lab/lab/src/spells.rs·spcfg.rs 에서 만든다. RVA·오프셋은 계산기 원본을 고치고 port_engine 을 다시 돌릴 것(사본 직접 수정 금지 — 다음 port 때 덮임). hooks.rs 는 모드 고유(계산기 probe.rs 와 같은 값).",
   "★핫픽스 노출: 훅 7곳은 입구 명령을 해석 못 하면 그 훅만 안 건다(신호·회피만 빠짐)지만, SLOT_RANGE_OK(0x1b68e60) 는 검증 없이 호출 → 핫픽스면 이 모드도 끄고 시작. deps >=0.7.4,<0.7.5 라 정식 패치는 게임이 자동 비활성.",
-  "ui_kit 소비: draft_scene_stable.rs(RVA_UPDATE MatchUIRunner::update · 스왑 단계 챔피언 기억)·dropdown_stable.rs → ui_kit 재핀 뒤 이 모드도 재빌드."
+  "ui_kit 소비: draft_scene_stable.rs(RVA_UPDATE MatchUIRunner::update · 스왑 단계 챔피언 기억)·dropdown_stable.rs → ui_kit 재핀 뒤 이 모드도 재빌드.",
+  "0.8.0 정식(2026-12-09): 훅 14 + 복귀 자리 1 + 직접 호출 1 재핀(엔진 바이트 유일 7 · aidiff/콜리 사영+디스어셈 8 · ★술어 0x1086f90 = aidiff 짝 0xfb4800 오답 정정). RVA 밖 = 선수 팀 +0x880→+0x940(PLAYER_TEAM) · 큰 플랜 태그 핸들러 +0x1bd0→+0x1b80(H_BIGPLAN) · 도착틱 0x1086140 인자 꼴 변경(x r9·y 스택1). 계산기 원본은 0.8.0b 그대로 → port_engine.py ADDR 표가 엔진 사본 주소를 바꾼다. 근거 = REPORT tfm2_summoner_spells\\RE\\2026-12-09_0.8.0-재핀판정.md"
  ],
  "offsets": [
   {
    "name": "Entity 행동 상태 / 경과 / 분모",
-   "value": "+0x70/+0x78/+0x80",
-   "ver": "0.7.4",
-   "prev": "신규(0.7.4 RE 2026-12-02)",
-   "verify": "계산기 1,600판 시전 개시 판정 + 1호기 실경기 회피 발동",
+   "value": "+0xd0/+0xd8/+0xe0",
+   "ver": "0.8.0",
+   "prev": "+0x70/+0x78/+0x80(0.7.4)",
+   "verify": "0.8.0: 시전 개시 3·SLOT_RANGE_OK 명령 100% 동일 + 짝 함수 10개 변위 집합 대조(이 칸들 구·신 모두 등장) · 계산기 1,600판 시전 개시 판정 + 1호기 실경기 회피 발동",
    "src": "src/hooks.rs cast_done"
   },
   {
    "name": "Entity 시전 입력(kind,a,b)",
-   "value": "+0x88/+0x90/+0x98",
-   "ver": "0.7.4",
-   "prev": "신규",
-   "verify": "같음(방향·위치 겨눔 → 투사체 실측 일치)",
+   "value": "+0xe8/+0xf0/+0xf8",
+   "ver": "0.8.0",
+   "prev": "+0x88/+0x90/+0x98(0.7.4)",
+   "verify": "0.8.0: 시전 개시 3·SLOT_RANGE_OK 명령 100% 동일 + 짝 함수 10개 변위 집합 대조(이 칸들 구·신 모두 등장) · 같음(방향·위치 겨눔 → 투사체 실측 일치)",
    "src": "src/hooks.rs cast_done"
   },
   {
    "name": "Entity 즉시 시전 대기열 ptr/len(항목 0x38: +0x10 fire · +0x20 kind · +0x28 a · +0x30 b)",
-   "value": "+0x2a8/+0x2b0",
-   "ver": "0.7.4",
-   "prev": "신규",
-   "verify": "같음",
+   "value": "+0x308/+0x310",
+   "ver": "0.8.0",
+   "prev": "+0x2a8/+0x2b0(0.7.4)",
+   "verify": "0.8.0: 시전 개시 3·SLOT_RANGE_OK 명령 100% 동일 + 짝 함수 10개 변위 집합 대조(이 칸들 구·신 모두 등장) · 같음",
    "src": "src/hooks.rs ssp_det_enter·cast_done"
   },
   {
    "name": "Entity 기술 칸 배열(k×0x38: +0 Arc · +8 vtable · +0x10 사거리 · +0x18 성장 · +0x20 start_timing · +0x28 판정 입력 · +0x30 casting_type)",
-   "value": "+0x488",
-   "ver": "0.7.4",
-   "prev": "신규",
-   "verify": "같음 · SLOT_RANGE_OK 인자",
+   "value": "+0x500",
+   "ver": "0.8.0",
+   "prev": "+0x488(0.7.4)",
+   "verify": "0.8.0: 시전 개시 3·SLOT_RANGE_OK 명령 100% 동일 + 짝 함수 10개 변위 집합 대조(이 칸들 구·신 모두 등장) · 같음 · SLOT_RANGE_OK 인자",
    "src": "src/hooks.rs·engine.rs"
   },
   {
    "name": "Entity 레벨 / 사거리 보정",
-   "value": "+0x5c0/+0x430",
-   "ver": "0.7.4",
-   "prev": "신규",
-   "verify": "계산기 사거리 추정",
+   "value": "+0x648/+0x4a8",
+   "ver": "0.8.0",
+   "prev": "+0x5c0/+0x430(0.7.4)",
+   "verify": "0.8.0: 시전 개시 3·SLOT_RANGE_OK 명령 100% 동일 + 짝 함수 10개 변위 집합 대조(이 칸들 구·신 모두 등장) · 계산기 사거리 추정",
    "src": "src/hooks.rs·engine.rs"
   },
   {
    "name": "Entity HP / 최대 HP",
-   "value": "+0x668/+0x620",
-   "ver": "0.7.4",
-   "prev": "신규",
-   "verify": "경기 시작 verify 줄(ent_hp_match = SDK HP 와 같음)",
+   "value": "+0x6f0/+0x6a8",
+   "ver": "0.8.0",
+   "prev": "+0x668/+0x620(0.7.4)",
+   "verify": "0.8.0: 시전 개시 3·SLOT_RANGE_OK 명령 100% 동일 + 짝 함수 10개 변위 집합 대조(이 칸들 구·신 모두 등장) · 경기 시작 verify 줄(ent_hp_match = SDK HP 와 같음)",
    "src": "src/matchhook.rs·hooks.rs"
   },
   {
    "name": "효과 vtable 모양 getter fn(out 0x28, obj) → 지연·속도·명중반경·범위반경·여유·꼴",
-   "value": "vt+0x278",
-   "ver": "0.7.4",
-   "prev": "신규",
-   "verify": "투사체 실측 속도 일치",
+   "value": "vt+0x318",
+   "ver": "0.8.0",
+   "prev": "vt+0x278(0.7.4)",
+   "verify": "0.8.0: 시전 개시 3·SLOT_RANGE_OK 명령 100% 동일 + 짝 함수 10개 변위 집합 대조(이 칸들 구·신 모두 등장) · 투사체 실측 속도 일치",
    "src": "src/hooks.rs cast_done"
   },
   {
    "name": "world vtable 개체 포인터 / 선수 포인터",
    "value": "vt+0x208/vt+0x180",
-   "ver": "0.7.4",
+   "ver": "0.8.0",
    "prev": "계산기와 같음",
-   "verify": "verify 줄 ent_hp_match",
+   "verify": "0.8.0: 신 MOBA vt 0x48ec848 +0x180(0x1c02a40)·+0x208(0x1c06760) 게터 = 구와 명령 동일 · verify 줄 ent_hp_match",
    "src": "src/sim.rs ent_ptr·player_ptr"
+  },
+  {
+   "name": "선수 팀(u64 0/1) — 끝내기 관점 선수 r8·후보 선수 ptrs[i]",
+   "value": "+0x940",
+   "ver": "0.8.0",
+   "prev": "+0x880(0.8.0b)",
+   "verify": "시뮬·도망·잡을 적·합류 이득 진입 `mov [r9|rdx|r8 +0x940]` 대조 · 인게임 verify 줄 player_team_match",
+   "src": "src/hooks.rs PLAYER_TEAM·fin_inject · matchhook verify"
+  },
+  {
+   "name": "큰 플랜 처리 핸들러 큰 플랜 태그",
+   "value": "+0x1b80",
+   "ver": "0.8.0",
+   "prev": "+0x1bd0(0.8.0b)",
+   "verify": "0xfa8780 `lea rdx,[r15+0x1b80]` → 이름 게터 0x10a7880(구 0x1116fb0 · 점프표 이름 순서 8/8 같음)",
+   "src": "src/hooks.rs H_BIGPLAN"
+  },
+  {
+   "name": "선수 능력치 u64×17(world vt+0x180 선수 +0xF8)",
+   "value": "+0xf8",
+   "ver": "0.8.0",
+   "prev": "+0xf8(0.8.0b · 계산기 스캔)",
+   "verify": "추정 그대로(합류 이득 선수 칸 +0x218~+0x288 구·신 같음 · +0xC0 이동은 그 뒤) · 인게임 casts.log ath 줄 0~100 확인",
+   "src": "src/engine.rs(자동 사본) ath"
   }
  ],
  "entries": [
   {
    "name": "AI_FLEE_DECIDE(그냥 도망=3)",
-   "value": "0xfdff00",
-   "ver": "0.8.0b",
+   "value": "0xfbd7f0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/hooks.rs:9",
-    "src/engine.rs(자동 사본 — 원본 tfm2_battle_lab/lab/src/spells.rs)"
+    "src/hooks.rs:13",
+    "src/engine.rs:394(자동 사본 — tools/port_engine.py ADDR)"
    ],
    "sect": ".text",
    "bytes": "415741564155415456575553",
@@ -92,12 +117,12 @@
   },
   {
    "name": "AI_KILL_TARGET(잡을 만한 적 · sret)",
-   "value": "0x118ccb0",
-   "ver": "0.8.0b",
+   "value": "0x121f070",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/hooks.rs:9",
-    "src/engine.rs(자동 사본 — 원본 tfm2_battle_lab/lab/src/spells.rs)"
+    "src/hooks.rs:13",
+    "src/engine.rs:414(자동 사본 — tools/port_engine.py ADDR)"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -107,12 +132,12 @@
   },
   {
    "name": "AI_ESCAPE_DMG(탈출 중 맞을 피해)",
-   "value": "0x117a580",
-   "ver": "0.8.0b",
+   "value": "0xf79e40",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/hooks.rs:9",
-    "src/engine.rs(자동 사본 — 원본 tfm2_battle_lab/lab/src/spells.rs)"
+    "src/hooks.rs:13",
+    "src/engine.rs:387(자동 사본 — tools/port_engine.py ADDR)"
    ],
    "sect": ".text",
    "bytes": "415741564155415456575553",
@@ -122,12 +147,12 @@
   },
   {
    "name": "AI_CANT_CATCH(도망치는 적 못 따라잡음)",
-   "value": "0x1222580",
-   "ver": "0.8.0b",
+   "value": "0x1052070",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/hooks.rs:9",
-    "src/engine.rs(자동 사본 — 원본 tfm2_battle_lab/lab/src/spells.rs)"
+    "src/hooks.rs:13",
+    "src/engine.rs:401(자동 사본 — tools/port_engine.py ADDR)"
    ],
    "sect": ".text",
    "bytes": "415741564155415456575553",
@@ -137,11 +162,11 @@
   },
   {
    "name": "SLOT_RANGE_OK(칸 사거리 판정 직접 호출)",
-   "value": "0x17f1750",
-   "ver": "0.8.0b",
+   "value": "0x1e89010",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/engine.rs:148"
+    "src/engine.rs:164(자동 사본 — tools/port_engine.py ADDR)"
    ],
    "sect": ".text",
    "bytes": "564883ec2031c04180b88407",
@@ -151,13 +176,13 @@
   },
   {
    "name": "CAST_START_SKILL2",
-   "value": "0x1c979a0",
-   "ver": "0.8.0b",
+   "value": "0x1f3ba80",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/hooks.rs:9",
-    "src/hooks.rs:10",
-    "src/hooks.rs:151"
+    "src/hooks.rs:13",
+    "src/hooks.rs:21",
+    "src/hooks.rs:297"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -167,12 +192,12 @@
   },
   {
    "name": "CAST_START_ULT",
-   "value": "0x1ca68e0",
-   "ver": "0.8.0b",
+   "value": "0x1f428a0",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/hooks.rs:9",
-    "src/hooks.rs:10"
+    "src/hooks.rs:13",
+    "src/hooks.rs:21"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
@@ -182,19 +207,213 @@
   },
   {
    "name": "CAST_START_SKILL1",
-   "value": "0x1ca75f0",
-   "ver": "0.8.0b",
+   "value": "0x1f4ad50",
+   "ver": "0.8.0",
    "kind": "FN_START",
    "locs": [
-    "src/hooks.rs:9",
-    "src/hooks.rs:10",
-    "src/hooks.rs:151"
+    "src/hooks.rs:13",
+    "src/hooks.rs:21",
+    "src/hooks.rs:297"
    ],
    "sect": ".text",
    "bytes": "554157415641554154565753",
    "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin plan(skeleton·콜그래프 사영) → 그래도 MULTI 면 ghidra-re · 계산기(tfm2_battle_lab) 매니페스트·syms 와 같은 값이니 함께 재핀",
    "note": "시전 개시(스킬1) · rcx = Entity · 반환 때 ent+0x70/0x78/0x2b0 로 「실제 시작」 판정 · 근거 REPORT\\tfm2_summoner_spells\\RE\\2026-12-02_점멸회피-시전개시-기술모양.md",
    "curated": true
+  },
+  {
+   "name": "TP_JOIN_GAIN(합류 이득 · sret 0x50)",
+   "value": "0x1051290",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:14",
+    "src/engine.rs:422(자동 사본)"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin resolve(콜러/콜리 사영) → 그래도 MULTI 면 aidiff 짝 + 디스어셈 대조(인자 꼴까지) · 계산기(tfm2_battle_lab) probe.rs 와 같은 함수",
+   "note": "12-09 텔레포트 · 입구(sret 10칸 저장)·복귀(+0x30 d·+0x40·+0x48 판정·+0x49 절대) · horizon 초 = 입구 rsp+0x48 · 0.8.0b 0x12217b0(aidiff SHIFTED · team_plan.rs) · 근거 REPORT tfm2_summoner_spells\\RE\\2026-12-09_0.8.0-재핀판정.md",
+   "curated": true
+  },
+  {
+   "name": "TP_MY_ARRIVAL(도착틱)",
+   "value": "0x104e7c0",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:14"
+   ],
+   "sect": ".text",
+   "bytes": "4157415641545657534883ec",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin resolve(콜러/콜리 사영) → 그래도 MULTI 면 aidiff 짝 + 디스어셈 대조(인자 꼴까지) · 계산기(tfm2_battle_lab) probe.rs 와 같은 함수",
+   "note": "12-09 · 합류 이득 안 「나」 호출만 반환값 바꿔치기 · 0.8.0b 0x1218240(명령 100% 동일) · 근거 REPORT tfm2_summoner_spells\\RE\\2026-12-09_0.8.0-재핀판정.md",
+   "curated": true
+  },
+  {
+   "name": "TP_RET_MYARR(합류 이득 안 「나」 도착틱 호출 복귀)",
+   "value": "0x10517da",
+   "ver": "0.8.0",
+   "kind": "MID",
+   "locs": [
+    "src/hooks.rs:16"
+   ],
+   "sect": ".text",
+   "bytes": "904989c6483b85800100000f",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin resolve(콜러/콜리 사영) → 그래도 MULTI 면 aidiff 짝 + 디스어셈 대조(인자 꼴까지) · 계산기(tfm2_battle_lab) probe.rs 와 같은 함수",
+   "note": "0x1051290 안 0x104e7c0 두 번째 call 다음 명령(nop) · 0.8.0b 0x1221cae · ⚠함수 시작 아님 — 바뀌면 rax 바꿔치기가 조용히 꺼짐 · 근거 REPORT tfm2_summoner_spells\\RE\\2026-12-09_0.8.0-재핀판정.md",
+   "curated": true
+  },
+  {
+   "name": "BIGPLAN_PROC(큰 플랜 처리)",
+   "value": "0xfa8780",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:14",
+    "src/engine.rs:442(자동 사본)"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin resolve(콜러/콜리 사영) → 그래도 MULTI 면 aidiff 짝 + 디스어셈 대조(인자 꼴까지) · 계산기(tfm2_battle_lab) probe.rs 와 같은 함수",
+   "note": "12-09 · 진입·복귀 핸들러 +H_BIGPLAN(0.8.0 0x1b80 · 0.8.0b 0x1bd0) 태그 비교 · 0.8.0b 0xfca570 · 근거 REPORT tfm2_summoner_spells\\RE\\2026-12-09_0.8.0-재핀판정.md",
+   "curated": true
+  },
+  {
+   "name": "FIN_SIM(넥서스 마무리 시뮬)",
+   "value": "0x10784f0",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:14"
+   ],
+   "sect": ".text",
+   "bytes": "554157415641554154565753",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin resolve(콜러/콜리 사영) → 그래도 MULTI 면 aidiff 짝 + 디스어셈 대조(인자 꼴까지) · 계산기(tfm2_battle_lab) probe.rs 와 같은 함수",
+   "note": "12-09 끝내기 · (out rcx, V rdx, 관점 선수 r8 · 팀 +0x940, ctx r9, flag 스택1 u8) · out +0 태그1·+8·+0x10·+0x18 · ⚠shadow-call(원본 재호출) · 0.8.0b 0x11678a0 · 근거 REPORT tfm2_summoner_spells\\RE\\2026-12-09_0.8.0-재핀판정.md",
+   "curated": true
+  },
+  {
+   "name": "FIN_PRED(참가자 술어 클로저)",
+   "value": "0x1086f90",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:14"
+   ],
+   "sect": ".text",
+   "bytes": "41565657534883ec28488b01",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin resolve(콜러/콜리 사영) → 그래도 MULTI 면 aidiff 짝 + 디스어셈 대조(인자 꼴까지) · 계산기(tfm2_battle_lab) probe.rs 와 같은 함수",
+   "note": "12-09 끝내기 · (환경 rcx, &후보 rdx) → bool · 후보 +0x6e0 거리² 0x53d1be5f80 게이트 · 0.8.0b 0x1193cd0 · ⚠aidiff 짝 0xfb4800 은 오답(다른 함수 — 인자 꼴 다름) · 근거 REPORT tfm2_summoner_spells\\RE\\2026-12-09_0.8.0-재핀판정.md",
+   "curated": true
+  },
+  {
+   "name": "FIN_NEAREST(가장 가까운 구조물)",
+   "value": "0x1071870",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:14"
+   ],
+   "sect": ".text",
+   "bytes": "41565657534881eca8000000",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin resolve(콜러/콜리 사영) → 그래도 MULTI 면 aidiff 짝 + 디스어셈 대조(인자 꼴까지) · 계산기(tfm2_battle_lab) probe.rs 와 같은 함수",
+   "note": "12-09 끝내기 · (표 rcx, x rdx, y r8, …) 좌표 바꿔치기 · 0.8.0b 0x115c240 · 근거 REPORT tfm2_summoner_spells\\RE\\2026-12-09_0.8.0-재핀판정.md",
+   "curated": true
+  },
+  {
+   "name": "FIN_ARRIVAL(도착틱 · 끝내기 주입)",
+   "value": "0x1086140",
+   "ver": "0.8.0",
+   "kind": "FN_START",
+   "locs": [
+    "src/hooks.rs:14"
+   ],
+   "sect": ".text",
+   "bytes": "415741564155415456575553",
+   "method": "bytes 12B find_unique(공통 push 프롤로그라 대개 MULTI) → repin resolve(콜러/콜리 사영) → 그래도 MULTI 면 aidiff 짝 + 디스어셈 대조(인자 꼴까지) · 계산기(tfm2_battle_lab) probe.rs 와 같은 함수",
+   "note": "12-09 끝내기 · ★0.8.0 인자 꼴 변경 = (표A rcx, 표B rdx, 개체 r8, x r9, y 스택1, 표적 스택2) — 0.8.0b (표 rcx, 개체 rdx, x r8, y r9, 표적 스택1) · 0.8.0b 0x115c500 · 근거 REPORT tfm2_summoner_spells\\RE\\2026-12-09_0.8.0-재핀판정.md",
+   "curated": true
+  },
+  {
+   "name": "SIGTAG 0x12217b1",
+   "value": "0x12217b1",
+   "ver": "0.8.0",
+   "kind": "NOT_RVA",
+   "locs": [
+    "src/engine.rs:385·439·440(자동 사본)",
+    "src/hooks.rs"
+   ],
+   "sect": ".text",
+   "bytes": "00488b4d48488b55084c8b45",
+   "method": "-",
+   "ignore": true,
+   "curated": true,
+   "note": "주소 아님 — hooks.rs push_sig ↔ engine.rs match 의 신호 꼬리표(합류 이득 시뮬 결과 신호 · 0.8.0b 주소 +1 에서 따온 이름). 재핀 대상 아님(바꾸면 계산기 원본과 어긋남)"
+  },
+  {
+   "name": "SIGTAG 0x11678a1",
+   "value": "0x11678a1",
+   "ver": "0.8.0",
+   "kind": "NOT_RVA",
+   "locs": [
+    "src/engine.rs:385·439·440(자동 사본)",
+    "src/hooks.rs"
+   ],
+   "sect": ".text",
+   "bytes": "8b441cf84b89441c20430f10",
+   "method": "-",
+   "ignore": true,
+   "curated": true,
+   "note": "주소 아님 — hooks.rs push_sig ↔ engine.rs match 의 신호 꼬리표(끝내기 신호 · 0.8.0b 주소 +1 에서 따온 이름). 재핀 대상 아님(바꾸면 계산기 원본과 어긋남)"
+  },
+  {
+   "name": "SIGTAG 0x11678a2",
+   "value": "0x11678a2",
+   "ver": "0.8.0",
+   "kind": "NOT_RVA",
+   "locs": [
+    "src/engine.rs:385·439·440(자동 사본)",
+    "src/hooks.rs"
+   ],
+   "sect": ".text",
+   "bytes": "441cf84b89441c20430f1044",
+   "method": "-",
+   "ignore": true,
+   "curated": true,
+   "note": "주소 아님 — hooks.rs push_sig ↔ engine.rs match 의 신호 꼬리표(끝내기 진단 with · 0.8.0b 주소 +1 에서 따온 이름). 재핀 대상 아님(바꾸면 계산기 원본과 어긋남)"
+  },
+  {
+   "name": "SIGTAG 0x11678a3",
+   "value": "0x11678a3",
+   "ver": "0.8.0",
+   "kind": "NOT_RVA",
+   "locs": [
+    "src/engine.rs:385·439·440(자동 사본)",
+    "src/hooks.rs"
+   ],
+   "sect": ".text",
+   "bytes": "1cf84b89441c20430f10441c",
+   "method": "-",
+   "ignore": true,
+   "curated": true,
+   "note": "주소 아님 — hooks.rs push_sig ↔ engine.rs match 의 신호 꼬리표(끝내기 진단 game · 0.8.0b 주소 +1 에서 따온 이름). 재핀 대상 아님(바꾸면 계산기 원본과 어긋남)"
+  },
+  {
+   "name": "SIGTAG 0x11678a4",
+   "value": "0x11678a4",
+   "ver": "0.8.0",
+   "kind": "NOT_RVA",
+   "locs": [
+    "src/engine.rs:385·439·440(자동 사본)",
+    "src/hooks.rs"
+   ],
+   "sect": ".text",
+   "bytes": "f84b89441c20430f10441cd8",
+   "method": "-",
+   "ignore": true,
+   "curated": true,
+   "note": "주소 아님 — hooks.rs push_sig ↔ engine.rs match 의 신호 꼬리표(끝내기 진단 flag_v · 0.8.0b 주소 +1 에서 따온 이름). 재핀 대상 아님(바꾸면 계산기 원본과 어긋남)"
   }
  ]
 }

@@ -6,7 +6,20 @@ import io, os, sys
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace(chr(92), '/')
 LAB = D + '/../tfm2_battle_lab/lab/src/'
 
-def port(src, dst, R, head):
+# 게임 주소 표(2026-12-09 · 모드 = 0.8.0 정식 · 계산기 원본 = 아직 0.8.0b): 원본에 옛 값이 정확히 n 곳이면 새 값으로,
+# 옛 값이 0 곳이고 새 값이 있으면(원본도 이미 마이그됨) 건너뜀, 그 밖이면 중단. 근거 = REPORT tfm2_summoner_spells\RE\2026-12-09_0.8.0-재핀판정.md.
+# ⚠hooks.rs RVAS 와 같은 값이어야 한다(엔진은 신호를 그 주소로 구분). 계산기 원본이 0.8.0 으로 옮겨지면 이 표는 지워도 된다.
+ADDR = [
+    ('base + 0x17f1750)', 'base + 0x1e89010)', 1),   # SLOT_RANGE_OK
+    ('0x117a580 => {', '0xf79e40 => {', 1),          # AI_ESCAPE_DMG
+    ('0xfdff00 => {', '0xfbd7f0 => {', 1),           # AI_FLEE_DECIDE
+    ('0x1222580 => {', '0x1052070 => {', 1),         # AI_CANT_CATCH
+    ('0x118ccb0 => {', '0x121f070 => {', 1),         # AI_KILL_TARGET
+    ('0x12217b0 => {', '0x1051290 => {', 1),         # 합류 이득
+    ('0xfca570 => {', '0xfa8780 => {', 1),           # 큰 플랜 처리
+]
+
+def port(src, dst, R, head, addr=()):
     s = io.open(LAB + src, encoding='utf-8').read()
     bad = 0
     for a, b, n in R:
@@ -15,6 +28,14 @@ def port(src, dst, R, head):
             print(src, '맞는 곳', k, '(기대', n, '):', a[:80]); bad += 1
         else:
             s = s.replace(a, b)
+    for a, b, n in addr:
+        k = s.count(a)
+        if k == n:
+            s = s.replace(a, b)
+        elif k == 0 and s.count(b) >= 1:
+            print(src, '주소 이미 새 값:', b)
+        else:
+            print(src, '주소 맞는 곳', k, '(기대', n, '):', a); bad += 1
     if bad:
         sys.exit('중단 — 안 씀')
     io.open(D + '/src/' + dst, 'w', encoding='utf-8', newline='').write(head + s)
@@ -55,4 +76,4 @@ port('spells.rs', 'engine.rs', [
      '        let _ = writeln!(out, "{{\\"t\\":\\"loadout\\",\\"i\\":{i},\\"by\\":\\"{why}\\",\\"sp\\":\\"{:?}\\"}}", self.slots[i].iter().map(|x| x.0).collect::<Vec<_>>());\n'
      '    }\n'
      '    pub fn slot_view(&self, i: usize) -> Vec<(Sp, usize)> {', 1),
-], HEAD.format('spells.rs'))
+], HEAD.format('spells.rs'), ADDR)
