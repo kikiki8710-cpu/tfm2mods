@@ -1,7 +1,16 @@
 use crate::{arena_ui, log, mem, native};
 use mod_api_stable::{ClientCtxV1, ClientSceneKindV1, SceneKindV1, StableClient};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
+
+/// 12-09 Replay 모드(계산기 경기 다시보기 전용) — 타이틀 실험실을 거치지 않고 InGame 에서 바로 목록을 쓴다.
+pub(crate) static STANDALONE: AtomicBool = AtomicBool::new(false);
+/// config/replay_import*.txt — 버튼을 누를 때마다 이름순으로 다음 파일을 불러온다.
+static IMPORT_NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// 계산기 경기로 고쳐 둔 기록 — 팝업을 닫으면 원래 바이트로 되돌린다.
+struct Patch { owner: usize, key: usize, originals: Vec<(usize, Vec<u8>)>, caption: String }
 
 const TITLE: &str = "body.tfm2_native_replay_entry";
 const PICKER: &str = "main.tfm2_native_replay";
@@ -46,11 +55,14 @@ struct View {
     dirty: bool,
     wait_frames: usize,
     category: usize,
+    import_request: bool,
+    message: Option<String>,
+    patch: Option<Patch>,
 }
 
 static VIEW: Mutex<View> = Mutex::new(View { from_title: false, active: false, list_open: false, pick: None, showing: None,
     close_popup: false, rows: Vec::new(), results: Vec::new(), database: 0, page: 0, term: String::new(),
-    dirty: true, wait_frames: 0, category: 0 });
+    dirty: true, wait_frames: 0, category: 0, import_request: false, message: None, patch: None });
 
 fn view() -> std::sync::MutexGuard<'static, View> { VIEW.lock().unwrap_or_else(|error| error.into_inner()) }
 
@@ -249,8 +261,10 @@ fn setup(ctx: &mut StableClient<'_>) -> bool {
             x: 414px; y: 730px; width: 256px; height: 46px; size: 19; align_x: Center; align_y: Center;
         }
     }"#) { return false; }
+    let standalone = STANDALONE.load(Ordering::Relaxed);
+    let last = if standalone { ("import", 809, 730, 249, "계산기 경기") } else { ("analysis", 809, 730, 249, "기록 분석") };
     for (id, x, y, width, label) in [("close", 897, 22, 161, "목록 닫기"), ("type", 816, 106, 242, "모든 경기"),
-        ("prev", 32, 730, 146, "이전"), ("next", 191, 730, 146, "다음"), ("analysis", 809, 730, 249, "기록 분석")]
+        ("prev", 32, 730, 146, "이전"), ("next", 191, 730, 146, "다음"), last]
     {
         if !ctx.ui_spawn_source(PICKER, &button(id, x, y, width, label)) { return false; }
     }
@@ -286,7 +300,11 @@ fn setup(ctx: &mut StableClient<'_>) -> bool {
         if (state.page + 1) * ROWS < state.results.len() { state.page += 1; }
         state.dirty = true;
     });
-    ctx.ui_register_click(&format!("{PICKER}.analysis"), "", |ctx| arena_ui::open_workbench(ctx, 1));
+    if standalone {
+        ctx.ui_register_click(&format!("{PICKER}.import"), "", |_| view().import_request = true);
+    } else {
+        ctx.ui_register_click(&format!("{PICKER}.analysis"), "", |ctx| arena_ui::open_workbench(ctx, 1));
+    }
     true
 }
 
@@ -307,7 +325,9 @@ fn render(ctx: &mut StableClient<'_>, state: &mut View) {
     ctx.ui_set_text(&format!("{PICKER}.page"), &format!("{} / {pages}", state.page + 1));
     let title = if state.category == 0 { "모든 경기" } else { kind_name(state.category) };
     arena_ui::button_text(ctx, &format!("{PICKER}.type"), title, state.category != 0);
-    let status = if state.rows.is_empty() {
+    let status = if let Some(message) = &state.message {
+        message.clone()
+    } else if state.rows.is_empty() {
         "이 세이브에 재생 가능한 저장 경기가 없습니다.".to_owned()
     } else {
         format!("{}건   ·   경기를 고른 뒤 게임의 다시보기 버튼으로 SET을 재생하세요.", state.results.len())
@@ -331,14 +351,24 @@ fn management(ctx: &mut StableClient<'_>) {
         state.database = 0;
         state.dirty = true;
     }
+    if !state.active && STANDALONE.load(Ordering::Relaxed) {
+        state.active = true;
+        state.database = 0;
+    }
     if !state.active { return; }
     let Some(owner) = database(ctx) else { return };
+    if state.patch.as_ref().is_some_and(|patch| patch.owner != owner) {
+        // 다른 세이브로 바뀜 = 고친 기록의 메모리는 이미 게임이 버렸다 → 쓰지 않고 잊는다(새 문자열·목록은 cap=0 이라 게임이 해제하지 않음).
+        state.patch = None;
+        log(format_args!("calc replay patch dropped (database changed)"));
+    }
     if state.close_popup {
         state.close_popup = false;
         if state.showing.is_some() && ctx.ui_visible(POPUP) == Some(true) && close_match(owner) {
             if let Some(selection) = state.showing.take() {
                 log(format_args!("native replay list returned match={}", selection.event.id));
             }
+            restore(&mut state, owner);
         }
     }
     if let Some(selection) = state.showing {
@@ -350,11 +380,14 @@ fn management(ctx: &mut StableClient<'_>) {
             }
             if !ctx.ui_exists(CHOSEN) {
                 ctx.ui_spawn_source(POPUP, r#"tfm2_replay_chosen:label {
-                @"asset/base/style/main#label"; x: 192px; y: 20px; width: 442px; height: 34px;
+                @"asset/base/style/main#label"; x: 192px; y: 20px; width: 590px; height: 34px;
                 size: 17; align_y: Center; color: #cce7e2ff;
                 }"#);
             }
-            let caption = format!("선택한 기록 #{} · SET {}", selection.key, selection.set);
+            let caption = match &state.patch {
+                Some(patch) if patch.key == selection.key => patch.caption.clone(),
+                _ => format!("선택한 기록 #{} · SET {}", selection.key, selection.set),
+            };
             if ctx.ui_text(CHOSEN).as_deref() != Some(caption.as_str()) {
                 ctx.ui_set_text(CHOSEN, &caption);
             }
@@ -368,6 +401,9 @@ fn management(ctx: &mut StableClient<'_>) {
         }
         state.wait_frames = (state.wait_frames + 1).min(18);
         if pause_length(owner) != Some(0) || state.wait_frames < 18 { return; }
+        // 팝업이 닫힌 채 18프레임 = 다시보기 끝 → 고친 기록을 되돌린다.
+        state.showing = None;
+        restore(&mut state, owner);
     }
     if pause_length(owner) != Some(0) || ctx.client_scene_kind() != Some(ClientSceneKindV1::Main)
         || ctx.ui_visible("main") != Some(true) { return; }
@@ -387,7 +423,31 @@ fn management(ctx: &mut StableClient<'_>) {
         state.filter();
         log(format_args!("native replay index size={}", state.rows.len()));
     }
+    if std::mem::take(&mut state.import_request) {
+        restore(&mut state, owner);
+        match import(owner, &state.rows) {
+            Ok((selection, patch)) => {
+                state.message = None;
+                state.patch = Some(patch);
+                if show_match(owner, selection.event) {
+                    state.showing = Some(selection);
+                    state.wait_frames = 0;
+                    ctx.ui_set_visible(PICKER, false);
+                    log(format_args!("calc replay opened key={} set={} match={}", selection.key, selection.set, selection.event.id));
+                    return;
+                }
+                restore(&mut state, owner);
+                state.message = Some("경기 팝업을 열지 못했습니다(일시정지 팝업이 이미 열려 있음?).".into());
+            }
+            Err(error) => {
+                log(format_args!("calc replay import failed: {error}"));
+                state.message = Some(format!("계산기 경기 불러오기 실패: {error}"));
+            }
+        }
+        state.dirty = true;
+    }
     if let Some(selection) = state.pick.take() {
+        state.message = None;
         if show_match(owner, selection.event) {
             state.showing = Some(selection);
             state.wait_frames = 0;
@@ -414,6 +474,10 @@ pub(crate) fn update(ctx: &mut StableClient<'_>) {
                 state.showing = None;
                 state.pick = None;
                 state.rows.clear();
+                if state.patch.take().is_some() {
+                    // 타이틀 = 세이브 메모리는 이미 해제됨 → 되돌려 쓰지 않는다.
+                    log(format_args!("calc replay patch dropped (title)"));
+                }
             }
             if ctx.ui_exists(TITLE) && state.from_title {
                 let modal = ["load_popup", "mod_compat_popup", "mods_popup", "option", "credits_screen"].iter()
@@ -423,4 +487,97 @@ pub(crate) fn update(ctx: &mut StableClient<'_>) {
         }
         _ => {}
     }
+}
+
+fn restore(state: &mut View, owner: usize) {
+    let Some(patch) = state.patch.take() else { return };
+    if patch.owner != owner {
+        log(format_args!("calc replay patch dropped (owner changed)"));
+        return;
+    }
+    let ok = patch.originals.iter().rev().fold(true, |ok, (addr, bytes)| mem::write(*addr, bytes) && ok);
+    log(format_args!("calc replay restored key={} writes={} ok={ok}", patch.key, patch.originals.len()));
+}
+
+/// export 파일 → 틀 기록 검사 → 계산기와 같은 코드로 기록 수정 → 해시 대조. 실패하면 아무것도 남기지 않는다.
+fn import(owner: usize, rows: &[Row]) -> Result<(Selection, Patch), String> {
+    use crate::replay_patch as rp;
+    let config = crate::module_dir().ok_or("모드 폴더를 못 찾음")?.join("config");
+    let mut files: Vec<_> = std::fs::read_dir(&config).map_err(|error| format!("{} 읽기: {error}", config.display()))?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.file_name().and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with("replay_import") && name.ends_with(".txt")))
+        .collect();
+    files.sort();
+    if files.is_empty() { return Err("config 폴더에 replay_import*.txt 가 없음".into()); }
+    let path = files[IMPORT_NEXT.fetch_add(1, Ordering::Relaxed) % files.len()].clone();
+    let file_name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+    let text = std::fs::read_to_string(&path).map_err(|error| format!("{file_name} 읽기: {error}"))?;
+    let import = rp::parse_import(&text).map_err(|error| format!("{file_name}: {error}"))?;
+    if let Some(blocked) = &import.blocked { return Err(format!("게임에서 재생할 수 없는 경기({blocked})")); }
+    let exe = std::env::current_exe().ok().and_then(|exe| std::fs::metadata(exe).ok()).map_or(0, |meta| meta.len());
+    if import.exe_size != 0 && exe != import.exe_size {
+        return Err(format!("게임 exe 크기가 다름(게임 {exe} / 계산기 {})", import.exe_size));
+    }
+    let key = import.template.key;
+    let bucket = entries(owner + REPLAY_MAP, REPLAY_BUCKET).ok_or("리플레이 표를 못 읽음")?
+        .into_iter().find(|&bucket| native::word(bucket) == Some(key as usize)).ok_or_else(|| format!("이 세이브에 틀 기록 #{key} 이 없음"))?;
+    let mrd = bucket + 8;
+    let read = |address: usize, bytes: &mut [u8]| mem::read(address, bytes);
+    let now = rp::template(&read, mrd, key).ok_or("틀 기록을 못 읽음")?;
+    if now != import.template {
+        return Err(format!("틀 기록이 다름(세이브 id {} 시드 {} / 계산기 id {} 시드 {})", now.id, now.seed, import.template.id, import.template.seed));
+    }
+    let row = rows.iter().find(|row| row.selection.key == key as usize).ok_or("목록에 그 경기가 없음(짧은 기록?)")?;
+    let writes = rp::plan(&read, mrd, &import.edit)?;
+    let mut originals = Vec::with_capacity(writes.len());
+    for write in &writes {
+        let mut bytes = vec![0; write.bytes.len()];
+        if !mem::read(write.addr, &mut bytes) { return Err("원래 값 읽기 실패".into()); }
+        originals.push((write.addr, bytes));
+    }
+    let mut patch = Patch { owner, key: key as usize, originals, caption: String::new() };
+    let undo = |patch: &Patch| { for (addr, bytes) in patch.originals.iter().rev() { mem::write(*addr, bytes); } };
+    if !writes.iter().all(|write| mem::write(write.addr, &write.bytes)) {
+        undo(&patch);
+        return Err("기록 쓰기 실패".into());
+    }
+    let hash = rp::hash(&read, mrd);
+    if hash != Some(import.hash) {
+        undo(&patch);
+        let game = hash.map_or_else(|| "읽기 실패".to_string(), |hash| format!("{hash:016x}"));
+        return Err(format!("기록 해시 불일치(게임 {game} / 계산기 {:016x})", import.hash));
+    }
+    patch.caption = format!("[{file_name}] {}", caption(key, row.selection.set, &import.result));
+    log(format_args!("calc replay patched file={file_name} key={key} writes={} hash={:016x} save={} {}", writes.len(), import.hash, import.save,
+        import.result.join(" | ")));
+    Ok((row.selection, patch))
+}
+
+/// 팝업 안내 = 계산기 결과(경기 시간·팀 킬·승자).
+fn caption(key: u64, set: usize, result: &[String]) -> String {
+    let mut text = format!("계산기 경기 #{key} · SET {set}");
+    let field = |words: &[&str], name: &str| words.windows(2).find(|pair| pair[0] == name).and_then(|pair| pair[1].parse::<u64>().ok());
+    let mut kills = [0u64; 2];
+    for line in result {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        match words.first() {
+            Some(&"result") => {
+                if let (Some(ticks), Some(tps)) = (field(&words, "ticks"), field(&words, "tps").filter(|&tps| tps > 0)) {
+                    let seconds = ticks / tps;
+                    text += &format!(" · 예상 {}:{:02}", seconds / 60, seconds % 60);
+                }
+                if let Some(winner) = field(&words, "winner") {
+                    text += match winner { 1 => " 블루 승", 0 => " 레드 승", _ => "" };
+                }
+            }
+            Some(&"player") => {
+                if let (Some(team), Some(k)) = (field(&words, "team"), field(&words, "k")) {
+                    if team < 2 { kills[team as usize] += k; }
+                }
+            }
+            _ => {}
+        }
+    }
+    text + &format!(" · 킬 {}:{}", kills[0], kills[1])
 }

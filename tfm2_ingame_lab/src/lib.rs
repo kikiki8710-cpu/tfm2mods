@@ -19,6 +19,10 @@ mod mem;
 mod native;
 mod native_replay;
 mod replay;
+// 12-09 계산기 경기 → 게임 다시보기(Replay 모드) · 공용 기록 수정·해시 = battle_lab 계산기와 같은 파일
+#[allow(dead_code)]
+#[path = "../../tfm2_battle_lab/lab/src/replay_patch.rs"]
+mod replay_patch;
 mod skill;
 mod symbols;
 mod ui;
@@ -70,7 +74,7 @@ extern "system" {
     fn GetModuleFileNameW(module: usize, buffer: *mut u16, len: u32) -> u32;
 }
 
-fn module_dir() -> Option<PathBuf> {
+pub(crate) fn module_dir() -> Option<PathBuf> {
     use std::os::windows::ffi::OsStringExt;
 
     let mut module = 0;
@@ -92,7 +96,7 @@ fn pin_module() -> bool {
     unsafe { GetModuleHandleExW(0x05, pin_module as *const () as *const u16, &mut module) != 0 }
 }
 
-struct Ext { show_controls: bool, enable_skill: bool, arena: bool }
+struct Ext { show_controls: bool, enable_skill: bool, arena: bool, replay_only: bool }
 
 impl StableExtension for Ext {
     fn post_update(&self, ctx: &mut StableClient<'_>, _dt: u64) {
@@ -100,7 +104,15 @@ impl StableExtension for Ext {
         static INSTALLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
         // UI 경로 전용 위치에 post_update에서 한 번만 설치한다.
         if FRAMES.fetch_add(1, Ordering::Relaxed) == 4 {
-            if self.arena {
+            if self.replay_only {
+                // Replay 모드: 게임 코드 패치·경기 훅 없이 VEH 보호 읽기/쓰기만 켠다(계산기와 같은 조건 = 경기 훅 없음).
+                if mem::install() {
+                    INSTALLED.store(true, Ordering::Release);
+                    log(format_args!("replay mode ready"));
+                } else {
+                    log(format_args!("replay mode failure: VEH"));
+                }
+            } else if self.arena {
                 let result = catch_unwind(AssertUnwindSafe(arena_native::install));
                 match result {
                     Ok(Ok(())) => {
@@ -123,7 +135,9 @@ impl StableExtension for Ext {
             }
         }
         if INSTALLED.load(Ordering::Acquire) {
-            if self.arena {
+            if self.replay_only {
+                native_replay::update(ctx);
+            } else if self.arena {
                 arena_ui::update(ctx);
                 native_replay::update(ctx);
             } else if self.show_controls {
@@ -137,7 +151,8 @@ fn open_log(dir: &std::path::Path) -> io::Result<File> {
     OpenOptions::new().create(true).append(true).open(dir.join("ingame_lab.log"))
 }
 
-// cfg = 첫 단어가 모드(`Arena` | `A` | `Lab` | `Skill`), 뒤에 `log` 가 있으면 기록을 켠다.
+// cfg = 첫 단어가 모드(`Arena` | `A` | `Lab` | `Skill` | `Replay`), 뒤에 `log` 가 있으면 기록을 켠다.
+// `Replay`(12-09) = 계산기 경기 다시보기 전용: 경기 훅·입력 AI 를 등록하지 않는다(등록만 해도 매 틱 난수를 소비해 결과가 바뀜 — battle_lab §2e).
 // 배포 기본값 `Arena` 는 기록하지 않는다. 시험 모드(A·Lab·Skill)는 기록이 목적이라 항상 켠다.
 // 기록 파일을 못 열어도 기능 등록은 그대로 한다(v0.7.1 까지는 기록 실패 = 기능 전체 꺼짐).
 fn init(_host: &StableHost) -> StableMod {
@@ -145,22 +160,26 @@ fn init(_host: &StableHost) -> StableMod {
     let Some(dir) = module_dir() else { return module };
     let settings = fs::read_to_string(dir.join("config").join("ingame_lab.cfg")).unwrap_or_default();
     let mut words = settings.split_whitespace();
-    let (show_controls, enable_skill, arena) = match words.next() {
-        Some("A") => (false, false, false),
-        Some("Lab") => (true, false, false),
-        Some("Skill") => (true, true, false),
-        Some("Arena") => (false, false, true),
+    let (show_controls, enable_skill, arena, replay_only) = match words.next() {
+        Some("A") => (false, false, false, false),
+        Some("Lab") => (true, false, false, false),
+        Some("Skill") => (true, true, false, false),
+        Some("Arena") => (false, false, true, false),
+        Some("Replay") => (false, false, false, true),
         _ => return module,
     };
     let want_log = !arena || words.any(|word| word.eq_ignore_ascii_case("log"));
+    native_replay::STANDALONE.store(replay_only, Ordering::Relaxed);
     if want_log {
         if let Ok(file) = open_log(&dir) {
             let _ = LOG.set(Mutex::new(file));
         }
     }
-    log(format_args!("A start pid={} mod={} controls={show_controls} skill={enable_skill} arena={arena}", std::process::id(), env!("CARGO_PKG_VERSION")));
-    module.set_extension(Ext { show_controls, enable_skill, arena });
-    if arena {
+    log(format_args!("A start pid={} mod={} controls={show_controls} skill={enable_skill} arena={arena} replay={replay_only}", std::process::id(), env!("CARGO_PKG_VERSION")));
+    module.set_extension(Ext { show_controls, enable_skill, arena, replay_only });
+    if replay_only {
+        // 경기 훅·입력 AI 등록 없음(위 주석).
+    } else if arena {
         module.add_player_input_ai(arena::Input);
         module.set_match_hook(arena::Match);
     } else if enable_skill {

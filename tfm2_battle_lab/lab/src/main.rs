@@ -15,6 +15,7 @@ mod modhost;
 mod probe;
 mod spells;
 mod spcfg;
+mod replay_patch;
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 
@@ -100,6 +101,14 @@ pub fn read_word(a: usize) -> Option<usize> {
     extern "system" { fn ReadProcessMemory(h: isize, a: usize, b: *mut usize, n: usize, r: *mut usize) -> i32; }
     let (mut v, mut n) = (0usize, 0usize);
     if unsafe { ReadProcessMemory(-1, a, &mut v, 8, &mut n) } != 0 && n == 8 { Some(v) } else { None }
+}
+
+/// 바이트 단위 안전 읽기(replay_patch.rs 공용 코드용 · 12-09).
+pub fn read_bytes(a: usize, b: &mut [u8]) -> bool {
+    #[link(name = "kernel32")]
+    extern "system" { fn ReadProcessMemory(h: isize, a: usize, b: *mut u8, n: usize, r: *mut usize) -> i32; }
+    let mut n = 0usize;
+    b.is_empty() || (unsafe { ReadProcessMemory(-1, a, b.as_mut_ptr(), b.len(), &mut n) } != 0 && n == b.len())
 }
 
 /// 감시견: 작업 스레드를 잠깐 멈추고 RIP·스택 위 게임 이미지 복귀주소(RVA)를 찍는다. 멈춤 진단용.
@@ -206,7 +215,7 @@ unsafe fn detach_game_tls() {
 }
 const LOAD_WITH_ALTERED_SEARCH_PATH: u32 = 0x8;
 
-const DEFAULT_EXE: &str = r"C:\Program Files (x86)\Steam\steamapps\common\Teamfight Manager2\TeamfightManager2.exe";
+pub(crate) const DEFAULT_EXE: &str = r"C:\Program Files (x86)\Steam\steamapps\common\Teamfight Manager2\TeamfightManager2.exe";
 const EXPECT_SIZE: u64 = 101_949_952; // 0.8.0 beta
 const EXPECT_STAMP: u32 = 0x6b0f74cf;
 

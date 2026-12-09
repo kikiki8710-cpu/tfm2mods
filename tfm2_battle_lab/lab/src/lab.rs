@@ -43,6 +43,7 @@ pub struct Scenario {
     pub key: Option<usize>, pub seed: Option<u64>, pub files: Vec<(String, bool)>,
     pub swaps: Vec<(u64, u32, String)>, pub stats: Vec<(u64, u32, String, f64)>, pub items: Vec<(u64, u32, Vec<i64>)>,
     pub keep: Vec<(u64, u32)>, pub mode: u8, pub until: usize, pub sample: usize, pub cmds: Vec<Cmd>, pub out: String, pub frames: Option<(usize, String)>, pub settings: Vec<(String, String, String)>, pub full: Vec<(String, String)>,
+    pub export: Option<String>, // 12-09 게임 다시보기용 export 파일(replay_patch.rs)
 }
 
 pub fn parse(text: &str) -> Result<Scenario, String> {
@@ -74,6 +75,7 @@ pub fn parse(text: &str) -> Result<Scenario, String> {
             "setting_full" => { let rest = l[12..].trim(); let (k, p) = rest.split_once(' ').ok_or_else(|| e("setting_full"))?; s.full.push((k.to_string(), p.trim().to_string())); }
             "frames" => { let e: usize = num(1)?; s.frames = Some((e, l.splitn(3, ' ').nth(2).unwrap_or("frames.bin").trim().to_string())); } // frames <간격> <경로>
             "out" => s.out = l[3..].trim().to_string(),
+            "export" => s.export = Some(l[6..].trim().to_string()), // export <경로> : 이 경기를 게임 다시보기로 옮길 파일(ingame_lab Replay 모드)
             "at" => s.cmds.push(Cmd { tick: num(1)?, words: w[2..].iter().map(|x| x.to_string()).collect() }),
             _ => return Err(e("모르는 명령")),
         }
@@ -513,8 +515,18 @@ pub unsafe fn run(base: usize, db: usize, head: usize, path: &str) -> bool {
     let mut mrd = 0usize;
     while n != head { if rd::<u8>(n + 0x351) == 0 && s.key.map_or(true, |k| rd::<usize>(n + 0x368) == k) { mrd = n; break; } n = rd(n + 0x360); } // 0.8.0b 노드 0x340→0x370
     if mrd == 0 { println!("LAB FAIL 기준 리플레이를 못 찾음 key={:?}", s.key); return false; }
-    if let Some(v) = s.seed { *((mrd + 0x340) as *mut u64) = v; }
-    if let Err(e) = apply_athletes(mrd, &s) { println!("LAB FAIL {e}"); return false; }
+    // 12-09: seed·swap·stat·items 는 ingame_lab 과 같은 공용 코드(replay_patch.rs)로 기록에 쓴다 — 게임 다시보기에서 같은 바이트를 재현하려고.
+    //   (구 apply_athletes 와 같은 값 · 차이 = items Vec 의 cap 을 0 으로 둠)
+    let rdr = |a: usize, b: &mut [u8]| -> bool { crate::read_bytes(a, b) };
+    let key_now: u64 = rd(mrd + 0x368);
+    let tmpl = crate::replay_patch::template(&rdr, mrd, key_now);
+    let edit = crate::replay_patch::Edit { seed: s.seed, swaps: s.swaps.clone(), stats: s.stats.clone(), items: s.items.clone() };
+    match crate::replay_patch::plan(&rdr, mrd, &edit) {
+        Ok(ws) => for w in ws { std::ptr::copy_nonoverlapping(w.bytes.as_ptr(), w.addr as *mut u8, w.bytes.len()); },
+        Err(e) => { println!("LAB FAIL {e}"); return false; }
+    }
+    let rec_hash = crate::replay_patch::hash(&rdr, mrd);
+    if s.export.is_some() { println!("LAB 기록 해시 {:016x}", rec_hash.unwrap_or(0)); }
     if std::env::var("LAB_NOAI").is_err() { println!("LAB AI 훅 {}", crate::ai::install(base)); }
     // 4) 시작
     let g = match sim::start(base, db, mrd, s.mode, &s.keep) { Ok(g) => g, Err(e) => { println!("LAB FAIL 시작: {e}"); return false; } };
@@ -747,6 +759,34 @@ pub unsafe fn run(base: usize, db: usize, head: usize, path: &str) -> bool {
     for ((tg, cd), (n, sample)) in &tags { println!("TAG {tg} code {cd} x{n} {sample}"); }
     if let Some(r) = rec.as_mut() { r.finish(); let _ = writeln!(out, "{{\"t\":\"projnames\",\"names\":[{}]}}", r.pnames.iter().map(|x| format!("\"{}\"", esc(x))).collect::<Vec<_>>().join(",")); }
     if let Err(e) = std::fs::write(&s.out, &out) { println!("LAB FAIL 출력 {}: {e}", s.out); return false; }
+    if let Some(path) = &s.export {
+        // 게임 다시보기로 못 옮기는 조건(기록 밖) — 있으면 blocked 줄을 남기고 게임 쪽이 거절한다.
+        let mut blocked = Vec::new();
+        if !s.files.is_empty() { blocked.push("file(데이터 챔피언)".to_string()); }
+        if !s.settings.is_empty() || !s.full.is_empty() { blocked.push("setting(규칙 교체)".into()); }
+        if !s.keep.is_empty() { blocked.push("only(출전 필터)".into()); }
+        if s.mode != 0 { blocked.push(format!("mode {}", s.mode)); }
+        if !s.cmds.is_empty() { blocked.push("at(틱 개입)".into()); }
+        if !exts.is_empty() { blocked.push(format!("모드 dll {}개", exts.len())); }
+        if eng.on { blocked.push("소환사 주문".into()); }
+        if !ended { blocked.push("경기 미종료(until)".into()); }
+        let tps = crate::probe::TPS.load(std::sync::atomic::Ordering::Relaxed);
+        let mut result = vec![format!("result ticks {ticks} ended {} winner {} tps {tps}", ended as u8, winner_code(&sm, &g, base))];
+        for (i, h) in ps.iter().enumerate() {
+            result.push(format!("player {i} team {} champ {} k {} d {} a {}", sm.pget(248, *h), champions.get(i).map_or("?", String::as_str), sm.pget(272, *h), sm.pget(280, *h), sm.pget(288, *h)));
+        }
+        let save = std::env::args().nth(1).unwrap_or_default();
+        let save_name = std::path::Path::new(&save).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or(save);
+        let exe = std::env::args().nth(2).unwrap_or_else(|| crate::DEFAULT_EXE.to_string());
+        let exe_size = std::fs::metadata(&exe).map(|m| m.len()).unwrap_or(0);
+        match (&tmpl, rec_hash) {
+            (Some(t), Some(h)) => {
+                let txt = crate::replay_patch::export_text(&save_name, exe_size, t, &edit, h, &blocked, &result);
+                match std::fs::write(path, txt) { Ok(()) => println!("LAB export {path}{}", if blocked.is_empty() { String::new() } else { format!(" (게임 재생 불가: {})", blocked.join(" · ")) }), Err(e) => println!("LAB FAIL export {path}: {e}") }
+            }
+            _ => println!("LAB FAIL export: 틀 기록을 못 읽음"),
+        }
+    }
     if std::env::var("LAB_BUFFN").is_ok() { for (nm, c) in &bnames { println!("BUFF {nm} 선수틱표본 {c}"); } }
     if std::env::var("LAB_ITEMKEYS").is_ok() { for (i, h) in ps.iter().enumerate() { println!("ITEMS 선수{i} {:?}", sm.item_keys(*h)); } }
     crate::report_hw_bp();
