@@ -1,0 +1,11 @@
+Use case: stylized-concept. Asset: production game sprite for a top-down MOBA manager game, not an illustration.
+Image 1 is the game's original minion sprite sheet enlarged 8x. Match its EXACT extremely crude low-resolution pixel language: black ONE native pixel outline, flat blocks, only 2 team-color shades plus light grey and black, chunky cute chibi proportions. Light from upper left. No anti-aliasing, smooth contours, gradients, painted shading, textures, text, ground shadow or glow effects.
+Design each sprite on a tiny native pixel grid about 14 wide by 18 tall, then enlarge with NEAREST NEIGHBOR so every native pixel becomes a large square block on ONE consistent square grid. Maximum 8 flat colors per sprite including black.
+The object is a VISION WARD: a small stationary totem a player plants on the ground to reveal the area around it. It is an object, not a character: no arms, no legs, no weapon. It must be clearly smaller than the minions in image 1 and read instantly at tiny size. Team color = the same blue / the same red as the minions.
+Background: PERFECTLY FLAT pure magenta #FF00FF everywhere outside the sprites; the downstream tool removes magenta for transparency. Absolutely NO checkerboard, white background, scenery, shadows, labels, numbers or borders.
+
+THREE DESIGNS:
+A: short wooden stake planted in the ground with a round team-color crystal orb on top; the orb has ONE simple light-grey eye shape with a black pupil (2x2 native pixels).
+B: small stone pillar / mini obelisk in light grey with a team-color gem set in its upper face shaped like a simple eye; a tiny flat base touching the ground.
+C: little lantern on a thin black pole: a team-color glass box on top with a light-grey eye inside, the pole stuck in a small grey mound at the bottom.
+COMPOSITION: a 3-column by 2-row grid of SIX sprites. Columns left to right = design A, B, C. TOP row = BLUE team version, BOTTOM row = RED team version; within a column blue and red are pixel-identical except the team color. Each sprite is about 250 pixels tall (18 native pixels enlarged about 14 times), centered in its cell with generous empty magenta space between cells. All sprites stand on a common baseline per row. Six sprites only, no extra poses, no text.

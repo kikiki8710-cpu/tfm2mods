@@ -1,0 +1,6 @@
+{
+  "asset/base/setting/crossbowman": {
+    "remapping": "asset/tfm2_wards/setting/ward_view",
+    "type": "merge"
+  }
+}

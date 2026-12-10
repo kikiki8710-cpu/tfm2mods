@@ -1,0 +1,12 @@
+Use case: stylized-concept. Asset: production game sprite for a top-down MOBA manager game, not an illustration.
+Image 1 is the game's original minion sprite sheet enlarged 8x. Match its EXACT extremely crude low-resolution pixel language: black ONE native pixel outline, flat blocks, only 2 team-color shades plus light grey and black, chunky cute chibi proportions. Light from upper left. No anti-aliasing, smooth contours, gradients, painted shading, textures, text, ground shadow or glow effects.
+Design each sprite on a tiny native pixel grid EXACTLY 11 wide by 13 tall, then enlarge with NEAREST NEIGHBOR so every native pixel becomes a large square block on ONE consistent square grid. Maximum 8 flat colors per sprite including black.
+The object is a VISION WARD: a small stationary totem a player plants on the ground to reveal the area around it. It is an object, not a character: no arms, no legs, no weapon. It must be clearly smaller than the minions in image 1 and read instantly at tiny size. Team color = the same blue / the same red as the minions.
+Background: PERFECTLY FLAT pure magenta #FF00FF everywhere outside the sprites; the downstream tool removes magenta for transparency. Absolutely NO checkerboard, white background, scenery, shadows, labels, numbers or borders.
+
+Image 2 is the APPROVED ward design (left column V1 charcoal stake, right column V2 ivory stake with a small flame wisp; top blue, bottom red). Reproduce the SAME design, palette and style, but it is currently far too tall (about 21 native pixels). Redraw it at EXACTLY 13 native pixels total height so it is the SAME HEIGHT as the minions in image 1 (their whole body is 13 native pixels tall):
+- rows 1-6: the head = the eye crystal (4 pixels wide, team color, light-grey highlight, black slit pupil) cradled by the two curved prongs; for V2 the flame wisp is at most 2 pixels ABOVE the crystal and counts inside the 13 rows;
+- rows 7-10: the short stake, 2 pixels wide, with the 1-pixel team-color band;
+- rows 11-13: the three splayed little feet touching the ground.
+Same thick black 1-pixel outline. Do NOT make it taller than 13 native pixels.
+COMPOSITION: 2-column by 2-row grid of FOUR sprites: left V1, right V2; top BLUE, bottom RED, pixel-identical except team color. Use a LARGE pixel enlargement: each native pixel = 18x18 image pixels, so each sprite is about 234 pixels tall. Centered in its cell with generous magenta space. Four sprites only, no text.

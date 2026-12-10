@@ -120,6 +120,21 @@
 !/tfm2_summoner_spells/dash.txt
 !/tfm2_summoner_spells/map.txt
 !/tfm2_summoner_spells/champ_names_ko.json
+# 와드(2026-12-10 추가 · 첫 공개) — 소스·도구·배포 에셋·설정·그림 원천 스크립트. art/raw·art/out(생성 이미지)·target 은 뺀다.
+!/tfm2_wards/
+/tfm2_wards/*
+!/tfm2_wards/src/
+!/tfm2_wards/tools/
+!/tfm2_wards/effects/
+!/tfm2_wards/setting/
+!/tfm2_wards/Cargo.toml
+!/tfm2_wards/Cargo.lock
+!/tfm2_wards/mod.mod_info
+!/tfm2_wards/mod.override_info
+!/tfm2_wards/wards_config.jsonc
+!/tfm2_wards/art/
+/tfm2_wards/art/raw/
+/tfm2_wards/art/out/
 
 # 4) ?꾪뻾 鍮뚮뱶쨌由대━?ㅒ룸쭏?닿렇 ?꾧뎄
 !/build_inj.ps1

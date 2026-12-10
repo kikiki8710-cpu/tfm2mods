@@ -1,0 +1,36 @@
+{
+  "view_effects": [
+    {
+      "type": "LoopAnimation",
+      "name": "ward_blue_at",
+      "anim": "asset/tfm2_wards/effects/fx",
+      "tag": "ward_blue",
+      "z": 1,
+      "is_follow": false
+    },
+    {
+      "type": "LoopAnimation",
+      "name": "ward_blue_bush_at",
+      "anim": "asset/tfm2_wards/effects/fx",
+      "tag": "ward_blue_bush",
+      "z": 1,
+      "is_follow": false
+    },
+    {
+      "type": "LoopAnimation",
+      "name": "ward_red_at",
+      "anim": "asset/tfm2_wards/effects/fx",
+      "tag": "ward_red",
+      "z": 1,
+      "is_follow": false
+    },
+    {
+      "type": "LoopAnimation",
+      "name": "ward_red_bush_at",
+      "anim": "asset/tfm2_wards/effects/fx",
+      "tag": "ward_red_bush",
+      "z": 1,
+      "is_follow": false
+    }
+  ]
+}
