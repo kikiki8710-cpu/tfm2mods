@@ -2624,6 +2624,25 @@ fn event(client: &mut StableClient<'_>, state: &mut State, bridge: &Mutex<Bridge
     render(client, state);
 }
 
+/// ★v0.2.18 한 번 클릭에 한 번만 처리한다.
+/// stable 호스트는 클릭 처리기를 노드 경로로 프로세스 끝까지 들고 있어서, 창이 다시 만들어지거나
+/// 언어가 바뀐 뒤 같은 경로에 또 등록하면 한 번 클릭에 처리기가 여러 개 돈다(「다음」이 1→3 으로 뛴 원인).
+/// 사람이 같은 버튼을 한 프레임에 두 번 누를 수는 없으니, 같은 프레임에 같은 노드가 다시 오면 버린다.
+fn first_click(node: &str) -> bool {
+    static FIRED: Mutex<(u64, Vec<String>)> = Mutex::new((u64::MAX, Vec::new()));
+    let frame = FRAME.load(Relaxed);
+    let mut fired = FIRED.lock().unwrap_or_else(|error| error.into_inner());
+    if fired.0 != frame {
+        fired.0 = frame;
+        fired.1.clear();
+    }
+    if fired.1.iter().any(|seen| seen == node) {
+        return false;
+    }
+    fired.1.push(node.to_owned());
+    true
+}
+
 impl Editor {
     fn register(
         &self,
@@ -2637,7 +2656,11 @@ impl Editor {
         }
         let state = self.state.clone();
         let bridge = self.bridge.clone();
+        let key = node.clone();
         if client.ui_register_click(&node, "", move |client| {
+            if !first_click(&key) {
+                return;
+            }
             event(
                 client,
                 &mut state.lock().unwrap_or_else(|error| error.into_inner()),
