@@ -9,6 +9,7 @@ spec = {
 }
 선택 키(없으면 기존 동작 그대로):
   preview.boxes = [[..]]            미리보기에도 강조 상자(원본 좌표)
+  preview.overlay = [{src, crop, scale, at:[x,y], glow:[r,g,b,a]}]  미리보기 위에 그림(픽셀아트 NEAREST 확대 · 12-10 와드)
   shot.scale = 1.5                  crop 뒤 확대(작은 영역용) · shot.resample = "nearest"(픽셀아트 맵) | 기본 LANCZOS
   preview.card / shot.card = {...}  원본 이미지 대신 텍스트 카드(게임 화면이 없는 모드용 — render_card 참고)
                                     shot 의 caption 이 없거나 빈 문자열이면 설명 띠 없이 카드만.
@@ -211,6 +212,21 @@ def make_preview(spec):
             grad.putpixel((0, y), 0 if y < 250 else min(235, int((y - 250) * 0.95)))
         shade = Image.new('RGB', (512, 512), BAR_BG)
         im = Image.composite(shade, im, grad.resize((512, 512)))
+    for o in p.get('overlay', []):             # 12-10: 그림 얹기(카드에도) — {"src","crop","scale","at":[x,y],"glow":[r,g,b,a]}
+        sp = Image.open(o['src']).convert('RGBA')
+        if o.get('crop'):
+            sp = sp.crop(tuple(o['crop']))
+        k = o.get('scale', 1)
+        sp = sp.resize((sp.width * k, sp.height * k), Image.NEAREST)
+        x, y = o['at']
+        base = im.convert('RGBA')
+        if o.get('glow'):
+            g = Image.new('RGBA', base.size, (0, 0, 0, 0))
+            r = int(max(sp.size) * 0.6); cx, cy = x + sp.width // 2, y + sp.height // 2
+            ImageDraw.Draw(g).ellipse((cx - r, cy - r, cx + r, cy + r), fill=tuple(o['glow']))
+            base = Image.alpha_composite(base, g.filter(ImageFilter.GaussianBlur(r // 3)))
+        base.alpha_composite(sp, (x, y))
+        im = base.convert('RGB')
     d = ImageDraw.Draw(im)
     d.rectangle((24, 392, 72, 397), fill=ACCENT)
     tf = fit_text(d, spec['title'], F_BOLD, 464, 40, 22)

@@ -1,0 +1,31 @@
+[b]Vision wards for both teams.[/b]
+Players place wards on their own during matches. A ward gives its team vision around it, like a unit standing there, so both teams' AI reacts to what the wards reveal: spotting enemies coming, deciding to fight or back off, aiming skills.
+
+[h2]When players ward[/h2]
+[list]
+[*][b]Bush[/b] - when an enemy they were watching disappears next to a bush, or when they are hit by an enemy they cannot see, the nearest player wards that bush.
+[*][b]Gank[/b] - spots where enemies that recently went out of sight could walk to, near your players.
+[*][b]Objective[/b] - around a living dragon or Serpen.
+[*][b]Split push[/b] - extra weight for threats near a player who is alone.
+[/list]
+Gank, objective and split-push wards start 20 s into the match and are placed only when no enemy is visible within 6 tiles and the player has at least 40% HP; one charge is kept for bush wards. Players only use what their team has seen when deciding where to ward. They do not walk somewhere just to ward; they ward spots within range as they go.
+
+[h2]Wards[/h2]
+[list]
+[*]Each player has 2 charges; one charge refills every 40 s.
+[*]A ward lasts 60 s. Each player can have 2 wards out at a time; a third removes the oldest.
+[*]Vision radius 2 tiles (the map is 30 x 30 tiles). Walls block ward vision the same way they block champions.
+[*]Wards cannot be attacked or destroyed; they disappear when their time runs out.
+[/list]
+
+[h2]Settings[/h2]
+Charges, lifetime, range, vision radius, which ward types are used, which team uses wards and whether the ward sprites are shown are all in [b]wards_config.jsonc[/b] in the mod folder. It is JSON with comments (the comments are in Korean); restart the game after editing.
+
+[h2]With Summoner Spells[/h2]
+With the [b]Summoner Spells[/b] mod enabled, Teleport can also land on your team's wards near a fight.
+
+[h2]Compatibility[/h2]
+[list]
+[*]Built for game version 0.8.0. This is a code mod (native DLL, Windows only) that writes to the game's vision data, so it needs an update for each game patch; on other versions the game disables it.
+[*]Both teams ward the same way.
+[/list]

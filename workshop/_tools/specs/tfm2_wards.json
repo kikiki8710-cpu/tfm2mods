@@ -1,0 +1,62 @@
+{
+  "item": "tfm2_wards",
+  "title": "Wards",
+  "tagline": "Vision wards for both teams. With Summoner Spells, Teleport can land on them",
+  "preview": {
+    "src": "F:\\claude\\tfm2mods\\workshop\\tfm2_wards\\raw\\ingame_wards_01_2560.png",
+    "crop": [
+      883,
+      256,
+      1715,
+      1088
+    ],
+    "boxes": [
+      [
+        1219,
+        407,
+        1321,
+        502
+      ],
+      [
+        963,
+        493,
+        1065,
+        586
+      ],
+      [
+        1542,
+        749,
+        1645,
+        842
+      ]
+    ]
+  },
+  "shots": [
+    {
+      "name": "01_wards_in_match",
+      "src": "F:\\claude\\tfm2mods\\workshop\\tfm2_wards\\raw\\ingame_wards_01_2560.png",
+      "crop": null,
+      "boxes": [
+        [
+          1219,
+          407,
+          1321,
+          502
+        ],
+        [
+          963,
+          493,
+          1065,
+          586
+        ],
+        [
+          1542,
+          749,
+          1645,
+          842
+        ]
+      ],
+      "caption": "Both teams ward bushes on their own during a match (blue = Celestial Spartans, red = Indigo Guardians)"
+    }
+  ]
+}
