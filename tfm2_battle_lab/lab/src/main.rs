@@ -14,6 +14,7 @@ mod view;
 mod modhost;
 mod probe;
 mod spells;
+mod wards;
 mod spcfg;
 mod replay_patch;
 use std::ffi::OsStr;

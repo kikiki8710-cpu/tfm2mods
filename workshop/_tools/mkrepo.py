@@ -13,7 +13,7 @@ SRC = os.path.join('F:' + os.sep, 'claude', 'tfm2mods')
 DST = sys.argv[1]
 MODS = ['tfm2_level_cap', 'tfm2_champion_exclude', 'tfm2_comptest_unlock', 'tfm2_elemental_serpen', 'tfm2_champ_pos_lock',
         'tfm2_transfer_fix', 'tfm2_mod_order', 'tfm2_detail_tactics', 'tfm2_inhibitor', 'banpick_view_plus', 'daram2_view_plus',
-        'tfm2_summoner_spells', 'tfm2_custom_playoffs', 'tfm2_mod_manager']  # tfm2_mod_manager = 12-10 첫 공개
+        'tfm2_summoner_spells', 'tfm2_custom_playoffs', 'tfm2_mod_manager', 'tfm2_wards']  # tfm2_mod_manager = 12-10 첫 공개 · tfm2_wards = 12-10 첫 공개
 ONLY = sys.argv[2:]
 if ONLY:
     bad = [m for m in ONLY if m not in MODS]

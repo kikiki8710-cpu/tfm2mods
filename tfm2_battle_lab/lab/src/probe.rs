@@ -30,6 +30,15 @@ pub static JSTAT: [AtomicUsize; 5] = [const { AtomicUsize::new(0) }; 5];
 pub static FIN: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
 pub static FINX: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
 pub static FINY: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
+/// 12-10 텔포 채널 중인 선수: 남은 틱(0 = 아님) · 착지 예정 x·y — 게임 모드(hooks.rs)가 합류 이득 참가 아군에 넣는다. 계산기 자체 탐침은 아직 안 씀(실제 dll 로 잰다)
+pub static TPIN: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
+pub static TPINX: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
+pub static TPINY: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
+/// 12-10 채널 중 선수가 다른 아군 합류 이득의 관문을 지나 판정 함수까지 간 횟수(seen) · 시뮬 도착틱을 실제로 고친 횟수(inj)
+pub static TPSEEN: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
+pub static TPINJ: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
+/// 12-10 이 선수의 채널 덕에 다른 아군의 교전 판정이 「합류 아군 없음 → 짐」 내림을 피한 횟수(게임 모드 패치가 센다)
+pub static TPKEEP: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
 /// 주입 상태(주입 시뮬 동안만 1): 나(챔피언 개체) · 내 실제 좌표 · 목적지 · 채널 틱
 static INJ: [AtomicUsize; 7] = [const { AtomicUsize::new(0) }; 7]; // [켜짐, 나, 내 x, 내 y, 목적지 x, 목적지 y, C]
 /// 팀별 마지막으로 주입 시뮬을 돌린 틱(+1) — 0.25초(15틱)에 한 번만
@@ -38,6 +47,17 @@ static FIN_LAST: [AtomicUsize; 2] = [const { AtomicUsize::new(0) }; 2];
 /// 선수(Player) 팀 = +0x940(0.8.0b +0x880 · 선수 구조체 +0xC0 이동) · 큰 플랜 처리 핸들러의 큰 플랜 태그 = +0x1B80(0.8.0b +0x1BD0)
 pub const PLAYER_TEAM: usize = 0x940;
 const H_BIGPLAN: usize = 0x1b80;
+/// 12-10 와드(미니언 와드가 라인전 판단을 흔드나): 선수별 큰 플랜 핸들러(0xfa8780 진입 rcx) · 매 틱 태그를 읽어 [선수][구간 0~3분·3~6분·6분~][태그] 틱 수
+pub static PLAN_H: [AtomicUsize; 16] = [const { AtomicUsize::new(0) }; 16];
+static PTIME: [[[AtomicUsize; 16]; 3]; 10] = [const { [const { [const { AtomicUsize::new(0) }; 16] }; 3] }; 10];
+pub fn sample_plans(t: usize) {
+    let tps = TPS.load(Relaxed).max(1);
+    let ph = if t < 180 * tps { 0 } else if t < 360 * tps { 1 } else { 2 };
+    for i in 0..10 {
+        let h = PLAN_H[i].load(Relaxed); if h < 0x10000 || h >= (1 << 47) { continue; }
+        if let Some(tag) = crate::read_word(h + H_BIGPLAN) { PTIME[i][ph][tag.min(15)].fetch_add(1, Relaxed); }
+    }
+}
 /// 끝내기 주입 집계 [주입 시뮬, 술어(0.8.0 0x1086f90 · 0.8.0b 1193cd0) 나 넣음, 가장 가까운 구조물 좌표 바꿈, 도착틱 바꿈, 나 없이 기준선 따로 돌림]
 pub static FSTAT: [AtomicUsize; 5] = [const { AtomicUsize::new(0) }; 5];
 /// 진단: 1 이면 주입 시뮬 원본 out(나 포함 · 게임 것 · flag)도 신호로
@@ -153,7 +173,8 @@ extern "C" fn lab_det_enter(slot: usize, regs: usize) -> usize {
                 let s = r(0x18); if s >= 0x10000 && s < (1 << 47) { for k in 0..10 { SRET_SAVE[k].store(crate::rd::<usize>(s + 8 * k), Relaxed); } } // 계획 A: 되돌릴 sret 0x50
             }
             // 12-09: 큰 플랜 처리(핸들러 rcx, tick, a3, 선수 r9, ctx …) — 진입 때 큰 플랜 태그(핸들러 +H_BIGPLAN · 0.8.0b +0x1BD0 → 0.8.0 +0x1B80)를 a4 에
-            0xfa8780 => { let h = r(0x18); a4 = if h >= 0x10000 && h < (1 << 47) { crate::rd::<usize>(h + H_BIGPLAN) } else { usize::MAX }; }
+            0xfa8780 => { let h = r(0x18); a4 = if h >= 0x10000 && h < (1 << 47) { crate::rd::<usize>(h + H_BIGPLAN) } else { usize::MAX };
+                if h >= 0x10000 && h < (1 << 47) { if let Some(i) = pidx(r(0)) { PLAN_H[i].store(h, Relaxed); } } } // 12-10 와드: 선수별 핸들러 기억 → 매 틱 태그 표본(sample_plans)
             // 12-09 끝내기 주입: 가장 가까운 구조물(표 rcx, x rdx, y r8 …) — 내 실제 좌표로 부르면 목적지로
             0x1071870 => { if INJ[0].load(Relaxed) != 0 && r(0x10) == INJ[2].load(Relaxed) && r(0x8) == INJ[3].load(Relaxed) {
                 *((regs + 0x10) as *mut usize) = INJ[4].load(Relaxed); *((regs + 0x8) as *mut usize) = INJ[5].load(Relaxed); FSTAT[2].fetch_add(1, Relaxed); } }
@@ -506,6 +527,8 @@ pub fn dump(out: &mut String) {
     for i in 0..16 { for k in 0..4 { let n = DASHN[i][k].load(Relaxed); if n > 0 { let _ = writeln!(out, "{{\"t\":\"dash\",\"i\":{i},\"k\":{k},\"n\":{n},\"r\":{}}}", DASHR[i][k].load(Relaxed)); } } }
     { let tr: Vec<String> = (0..16).flat_map(|a| (0..16).map(move |b| (a, b))).filter_map(|(a, b)| { let n = TAGTR[a][b].load(Relaxed); if n > 0 { Some(format!("[{a},{b},{n}]")) } else { None } }).collect();
       let _ = writeln!(out, "{{\"t\":\"plantr\",\"tr\":[{}],\"join\":{:?},\"fin\":{:?}}}", tr.join(","), (0..5).map(|k| JSTAT[k].load(Relaxed)).collect::<Vec<_>>(), (0..5).map(|k| FSTAT[k].load(Relaxed)).collect::<Vec<_>>()); }
+    { let p: Vec<String> = (0..10).map(|i| format!("[{}]", (0..3).map(|ph| format!("{:?}", (0..16).map(|g| PTIME[i][ph][g].load(Relaxed)).collect::<Vec<_>>())).collect::<Vec<_>>().join(","))).collect();
+      let _ = writeln!(out, "{{\"t\":\"plantime\",\"p\":[{}]}}", p.join(",")); }
     let _ = writeln!(out, "{{\"t\":\"pc\",\"rva\":[{}],\"calls\":{:?},\"hits\":{:?},\"lost\":{},\"tps\":{}}}",
         (0..16).map(|s| format!("\"{:x}\"", RVA[s].load(Relaxed))).collect::<Vec<_>>().join(","), st.calls, st.hits, LOST.load(Relaxed), TPS.load(Relaxed));
 }
