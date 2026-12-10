@@ -2,6 +2,7 @@
 //!   · 표 = 모드 폴더 `spell_picks.json`(세이브와 무관하게 계속 쓴다 · BOM 없는 UTF-8) — 키 "top/demon" → ["flash","ignite"]
 //!   · 표에 없는 조합 = 포지션 기본값(설정 파일 spells_config.jsonc 의 loadout)
 //!   · 이번 세트 우리 팀 챔피언 = 밴픽 **스왑 단계**에서 기억(게임 밴픽 씬 raw — 공용 ui_kit/draft_scene_stable.rs · pos_lock·view_plus 와 같은 함수, 체인 공존)
+//!     12-10: 훅은 밴픽 화면에 처음 들어갈 때 설치(늦게 걸어 다른 모드에 진입부를 양보) · 설정 draft.read_champions=false 면 안 건다
 //!     ⚠전술 화면 시점엔 이번 세트 기록(MatchReplay)이 아직 없다(12-02 1호기 실측: 진행 중 경기 replays=[]) → 그래서 스왑 때 기억한다.
 //!   · 경기 계산(실경기·화면 재생·다시보기)에서 우리 팀이 어느 쪽인지:
 //!       실경기(출처 1·2·3) = 스왑 때 본 진행 중 경기 match_id 와 우리 쪽 · 다시보기(출처 4) = 세트 기록 blue/red_team_id(관리 화면에서 미리 모아 둠)
@@ -70,8 +71,22 @@ pub fn current(lane: usize) -> [u8; 2] { let l = live(); lookup(lane, l.champs.g
 static INSTALLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static LAST_SIG: Mutex<String> = Mutex::new(String::new());
 /// 매 프레임: 밴픽 씬이 스왑 단계면 우리 팀 포지션별 챔피언을 기억(스왑 확정까지 계속 갱신 → 마지막 값이 실제 배정)
+/// 12-10: 훅 설치는 **밴픽 화면에 처음 들어갈 때**(챔피언 목록·스왑 표가 보일 때)까지 미룬다.
+///   ~~세이브에 들어간 첫 프레임에 설치~~ → 그러면 늘 우리가 먼저 진입부를 차지해, 기존 훅을 보면 설치를 거부하는 다른 밴픽 모드
+///   (외부 「포지션 고정 리워크」 v1.5.2 제보)가 빠졌다. 우리 쪽은 체인을 지원하니 나중에 걸어도 된다(스왑 단계는 밴픽 끝이라 놓치지 않음).
+///   설정 `draft.read_champions = false` 면 아예 안 건다(주문은 포지션 기본값).
 pub fn tick_swap(ctx: &StableClient<'_>) {
-    if !INSTALLED.swap(true, std::sync::atomic::Ordering::Relaxed) { if let Some(l) = draft_scene::install_once() { crate::log(&l); } }
+    if !INSTALLED.load(std::sync::atomic::Ordering::Relaxed) {
+        if !crate::spcfg::c().draft_read {
+            INSTALLED.store(true, std::sync::atomic::Ordering::Relaxed);
+            crate::log("draft.read_champions=false — 밴픽 훅 안 검(주문 = 포지션 기본값)");
+            return;
+        }
+        if !(ctx.ui_exists("main.champions.contents") || ctx.ui_exists("main.swap.blue_table")) { return; }
+        INSTALLED.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Some(l) = draft_scene::install_once() { crate::log(&format!("밴픽 화면 진입 → {l}")); }
+    }
+    if draft_scene::INSTALL_STATE.load(std::sync::atomic::Ordering::Relaxed) != 1 { return; }
     draft_scene::tick();
     let Some(st) = draft_scene::read() else { return };
     if !st.is_swap() { return; }

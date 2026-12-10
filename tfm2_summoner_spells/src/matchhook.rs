@@ -88,7 +88,9 @@ fn tp_fx(s: &Sim, out: &str, t: usize, marks: &mut Vec<TpMark>) {
                 let ch = crate::spcfg::tk(crate::spcfg::c().tp_channel_s, TPS).max(1);
                 unsafe { s.sp_buff(me, &engine::BuffV1::timed("ssp_teleport_vis", ch)); }
                 let ally = o["ally"].as_i64().unwrap_or(-1); let minion = o["minion"].as_i64().unwrap_or(-1);
-                let mark_e = if ally >= 0 { unsafe { s.ent(ally as u64) } } else if minion >= 0 { minion as u64 + 1 } else { 0 };
+                // 12-10 와드 목적지 = 좌표 표시(아군에게 붙이지 않음)
+                let ward = o["ward"].as_bool().unwrap_or(false);
+                let mark_e = if ward { 0 } else if ally >= 0 { unsafe { s.ent(ally as u64) } } else if minion >= 0 { minion as u64 + 1 } else { 0 };
                 let pt = if mark_e == 0 { xy("pt") } else { None };
                 if mark_e != 0 { unsafe { s.sp_buff(mark_e, &engine::BuffV1::timed("ssp_tp_mark_vis", ch)); } }
                 if let Some((x, y)) = pt { s.fx_at("ssp_tp_mark_at", me, x, y, 0); }
@@ -121,6 +123,8 @@ impl StableMatchHook for Match {
             let side = s.origin().and_then(|o| crate::picks::our_side(o.kind, o.match_id, o.replay_id));
             out.push_str(&format!("{{\"t\":\"our_side\",\"side\":{}}}
 ", side.map_or("null".to_string(), |x| x.to_string())));
+            // 12-10 와드 텔레포트: 와드 모드 내보내기 함수(없으면 와드 텔레포트 없음)
+            out.push_str(&format!("{{\"t\":\"wardlink\",\"found\":{}}}\n", crate::wardlink::resolve()));
             write_lines(&format!("{origin} start"), &out);
             RUN.with(|r| *r.borrow_mut() = Some(Run { eng, ps, origin, champs_set: false, verified: false, later: vec![], side, marks: vec![] }));
         }));
@@ -162,6 +166,8 @@ impl StableMatchHook for Match {
                     }
                     run.eng.champs = c; run.champs_set = true; } }
                 hooks::set_tick(t, ptrs, ents);
+                // 12-10 와드 텔레포트: 와드 모드의 이 경기 와드 목록(못 읽으면 앞 목록 그대로)
+                if let Some(w) = crate::wardlink::points(t) { run.eng.wards = w; }
                 let mut out = String::new();
                 unsafe { engine::tick(&mut run.eng, &s, &run.ps, t, &mut out); }
                 // 화면에 보이는 경기(출처 2 화면 재생 · 3 관전 · 4 다시보기)면 주문 상태를 화면 쪽(hud)에 넘긴다

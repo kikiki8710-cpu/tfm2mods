@@ -62,6 +62,7 @@ impl Sim {
     pub unsafe fn sp_shield(&self, e: u64, amt: usize, dur: usize) -> bool { e > 0 && self.s().entity_add_shield(e as usize - 1, amt, dur) }
     pub unsafe fn sp_dmg_fixed(&self, src: u64, tgt: u64, amt: usize) -> bool { src > 0 && tgt > 0 && self.s().deal_damage_typed(src as usize - 1, tgt as usize - 1, amt, DamageTypeV1::Fixed, AttackTypeV1::Dot) }
     /// 12-10 텔레포트 채널 중 스킬 금지: 자신에게 짧은 BlockSkill(4) CC — 채널 동안 매 틱 다시 건다(취소·도착하면 몇 틱 안에 저절로 풀림)
+    pub unsafe fn sp_block_attack(&self, e: u64, ticks: u64) { if e > 0 { self.s().apply_cc(e as usize - 1, &CcV1::of_kind(CcKindV1::BlockAttack, ticks)); } }
     pub unsafe fn sp_block_skill(&self, e: u64, ticks: u64) { if e > 0 { self.s().apply_cc(e as usize - 1, &CcV1::of_kind(CcKindV1::BlockSkill, ticks)); } }
     pub unsafe fn sp_cc(&self, e: u64) -> Vec<(u32, u64)> {
         let Some(x) = (if e == 0 { None } else { self.s().get_entity(e as usize - 1) }) else { return vec![] };

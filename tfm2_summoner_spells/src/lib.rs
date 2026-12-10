@@ -4,7 +4,7 @@
 #![allow(dead_code)]
 mod spells; mod roster; mod ui; mod hud; mod dump; mod picks;
 mod lang;
-mod spcfg; mod hooks; mod sim; mod engine; mod matchhook;
+mod spcfg; mod hooks; mod sim; mod engine; mod matchhook; mod wardlink;
 #[path = "../../common/log_dir.rs"] mod log_dir;
 use mod_api_stable::{declare_stable_mod, LogLevel, SceneKindV1, StableClient, StableExtension, StableHost, StableMod};
 /// 전술 화면에서 본 우리 팀 쪽(0 = 파랑 · 1 = 빨강 · 그 밖 = 모름) — 경기 엔진이 「고른 주문」을 그 팀에 쓴다

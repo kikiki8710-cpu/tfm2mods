@@ -1,6 +1,6 @@
 [package]
 name = "tfm2_summoner_spells"
-version = "0.3.3"
+version = "0.3.5"
 edition = "2021"
 
 [lib]
