@@ -1,0 +1,12 @@
+**New mod: Wards**
+Both teams now place vision wards on their own during matches:
+• Bush checks - when an enemy they were watching slips into a bush, or an unseen enemy hits them, the nearest player wards that bush.
+• Gank, objective (dragon / Serpen) and split-push vision.
+• A ward gives vision like a unit standing there, so both teams' AI reacts to what it reveals. Wards can't be destroyed and last 60 s; 2 charges per player.
+Tuning: `wards_config.jsonc` in the mod folder.
+
+**Summoner Spells update:** Teleport now channels for 2 s, can land on your team's wards (with Wards enabled) and is cancelled by damage; players teleport into fights they win with them in it.
+
+Wards: <https://steamcommunity.com/sharedfiles/filedetails/?id=3853824524>
+Summoner Spells: <https://steamcommunity.com/sharedfiles/filedetails/?id=3849511197>
+Zip & source: <https://github.com/kikiki8710-cpu/tfm2-sub-mods/releases/tag/game-0.8.0>

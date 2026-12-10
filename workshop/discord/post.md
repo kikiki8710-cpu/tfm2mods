@@ -115,3 +115,9 @@ Both are built for 0.7.4 and follow the game language (English / Korean).
 - 알림 = `_mm_n.txt`(893자 · 창작마당 3853602895 + game-0.8.0 릴리스 링크) · 메시지 id 1580348679208833145.
 - 원고 생성 = `_mk_mm.py`(⚠역슬래시는 chr(92) — bash heredoc 으로 만든 첫 원고가 `ModData\tfm2_mod_manager` 의 `\t` 를 탭으로 깨뜨림, 제어문자 검사로 잡음).
 
+## 9. 2026-12-10 Wards 추가 + Summoner Spells 업데이트 (유저 「크롬 켜서 디스코드에다가 모드 하나 추가했다고 써 … 메인 포스트·제목 바꾸고 이미지 같이」)
+- 스레드 주소 = `https://discord.com/channels/1436169074282467340/1575732736105259099` (포럼 #mod-showcase = 채널 1513526479907065926 · 첫 메시지 id = 스레드 id → 주소 끝에 `/1575732736105259099` 를 한 번 더 붙이면 첫 메시지로 감).
+- 제목: `[0.8.0] SUB's Mods - 17 Workshop items` → `[0.8.0] SUB's Mods - 18 Workshop items`(… → 포스트 수정하기 → 제목 칸 ctrl+a → 입력 → 변경사항 저장하기).
+- 첫 메시지 = `_wards_first.txt`(1,994자 · 2000자 한도라 「subscribe to what you want」·「(was Transfer & Salary Fix)」 삭제 · AI 문구 축약 · Battle Lab 설명 축약 · 「Summoner Spells (SUB)」 → 「Summoner Spells」) · Match & Gameplay 에 Wards 를 Summoner Spells 다음에 · 창작마당 링크 18개 확인.
+- 알림 = `_wards_n.txt`(922자 · 와드 소개 + 소환사 텔레포트 변경 + 링크 3개) + 이미지 `workshop\tfm2_wards\images\01_wards_in_match.png` 첨부 · 메시지 id 1580550464112689194.
+  - 이미지 첨부 = 입력 칸 아래 숨은 `input[type=file]` 에 file_upload(클릭으로 파일 창 열지 말 것) → 입력 칸 클릭 → 비어 있는지 확인 뒤 paste → 길이·링크 수·첨부 이름 확인 → Enter.
