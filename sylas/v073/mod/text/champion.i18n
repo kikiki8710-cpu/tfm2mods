@@ -3,9 +3,10 @@
     "description": {
       "sylas": {
         "name": "사일러스",
-        "skill": "<#ffb900ff>사슬 채찍(Q)<>: 전방 직선으로 사슬을 뻗어 <#a974ffff>45<> + <i#asset/base/ui/banpick/champion_stat_icon:ap_0><#a974ffff>주문력의 60%<>만큼 <#a974ffff>마법 피해<>를 입히고 <#ef5350ff>2초 동안 30% 둔화<>시킨다. <#ffb900ff>0.5초<> 뒤 사슬이 다시 터져 <#a974ffff>25<> + <i#asset/base/ui/banpick/champion_stat_icon:ap_0><#a974ffff>주문력의 30%<> 추가 피해와 <#ef5350ff>50% 둔화<>를 가한다.",
-        "skill2": "<#ffb900ff>강제 연행(E)<>: 지정한 적 챔피언에게 사슬로 몸을 끌어당겨 도약, <#a974ffff>80<> + <i#asset/base/ui/banpick/champion_stat_icon:ap_0><#a974ffff>주문력의 80%<>만큼 <#a974ffff>마법 피해<>를 입히고 <#ef5350ff>0.5초 동안 공중에 띄운다<>. 동시에 자신의 체력을 <#5cd65cff>40<> + <i#asset/base/ui/banpick/champion_stat_icon:ap_0><#5cd65cff>주문력의 45%<>만큼 회복한다.",
-        "ult": "<#ffb900ff>강탈(R)<>: 사슬을 던져 적 챔피언을 자신에게 <#ef5350ff>끌어와 0.5초간 기절<>시키고 <#a974ffff>150<> + <i#asset/base/ui/banpick/champion_stat_icon:ap_0><#a974ffff>주문력의 70%<>만큼 <#a974ffff>마법 피해<>를 입힌다. 그 적의 힘을 빼앗아 <#ef5350ff>4초 동안 스킬 사용을 봉인<>(=궁극기 강탈)하고, 사일러스는 <#ffb900ff>7초<> 동안 <i#asset/base/ui/banpick/champion_stat_icon:ap_0><#ffffffff>주문력 +60<>, <i#asset/base/ui/banpick/champion_stat_icon:attack_speed_0><#ffffffff>공격 속도 +40%<>, <#ffffffff>스킬 쿨다운 -25%<>를 얻는다."
+        "skill": "<#ffb900ff>사슬 채찍(Q)<>: 지정 위치에서 교차한 사슬이 잠시 뒤 폭발합니다. 범위 안의 적에게 80~320 + 주문력의 90%만큼 <#a974ffff>물리 피해<>를 주고, 1초 동안 레벨에 따라 15~35% 둔화시킵니다.",
+        "skill2": "<#ffb900ff>도주 / 사슬 후려치기(E)<>: 먼저 지정 방향으로 돌진합니다. 다시 사용하면 사슬에 처음 맞은 적을 0.75초 동안 기절시키고 그 적에게 돌진합니다. 도착하면 80~280 + 주문력의 80%만큼 마법 피해를 주고 0.75초 동안 띄웁니다.",
+        "ult": "<#ffb900ff>강탈(R)<>: 사슬을 던져 적 챔피언을 자신에게 <#ef5350ff>끌어와 0.5초간 기절<>시키고 <#a974ffff>150<> + <i#asset/base/ui/banpick/champion_stat_icon:ap_0><#a974ffff>주문력의 70%<>만큼 <#a974ffff>마법 피해<>를 입힌다. 그 적의 힘을 빼앗아 <#ef5350ff>4초 동안 스킬 사용을 봉인<>(=궁극기 강탈)하고, 사일러스는 <#ffb900ff>7초<> 동안 <i#asset/base/ui/banpick/champion_stat_icon:ap_0><#ffffffff>주문력 +60<>, <i#asset/base/ui/banpick/champion_stat_icon:attack_speed_0><#ffffffff>공격 속도 +40%<>, <#ffffffff>스킬 쿨다운 -25%<>를 얻는다.",
+        "attack": "스킬로 <#ffb900ff>속박 해제<>를 얻으면 4초 안에 쓰는 다음 평타가 강화됩니다. 대상 주변 적에게 공격력의 130% + 주문력의 30%만큼 물리 피해를 주고, 주 대상에게 공격력의 40% + 주문력의 20%만큼 추가 물리 피해를 줍니다. <#ffb900ff>국왕시해자<>가 준비되면 다음 평타로 적에게 돌진해 105~245 + 주문력의 60%만큼 마법 피해를 주고, 잃은 체력에 비례해 자신을 회복합니다. 재사용 대기시간은 6초입니다."
       }
     }
   },
@@ -13,9 +14,10 @@
     "description": {
       "sylas": {
         "name": "Sylas",
-        "skill": "<#ffb900ff>Chain Lash (Q)<>: Lashes chains in a line, dealing <#a974ffff>45<> + <#a974ffff>60% AP<> magic damage and slowing by <#ef5350ff>30% for 2s<>. After 0.5s the chains detonate again for <#a974ffff>25<> + <#a974ffff>30% AP<> and a <#ef5350ff>50% slow<>.",
-        "skill2": "<#ffb900ff>Abduct (E)<>: Pulls himself to a target enemy champion, dealing <#a974ffff>80<> + <#a974ffff>80% AP<> magic damage and <#ef5350ff>knocking them up for 0.5s<>, while healing for <#5cd65cff>40<> + <#5cd65cff>45% AP<>.",
-        "ult": "<#ffb900ff>Hijack (R)<>: Throws his chains to <#ef5350ff>pull and stun<> a target enemy champion for 0.5s, dealing <#a974ffff>150<> + <#a974ffff>70% AP<> magic damage. Steals their power, <#ef5350ff>sealing their skills for 4s<> (hijacking their ultimate), and grants Sylas <#ffffffff>+60 AP, +40% attack speed, -25% skill cooldown<> for <#ffb900ff>7s<>."
+        "skill": "<#ffb900ff>Chain Lash (Q)<>: The chains converge at the target location and explode after a short delay, dealing 80–320 + 90% AP <#a974ffff>physical damage<> and slowing enemies by 15–35% for 1 second, based on level.",
+        "skill2": "<#ffb900ff>Abscond / Abduct (E)<>: Dash in the target direction. Recast to launch a chain that stuns the first enemy hit for 0.75 seconds and pulls Sylas to them. On arrival, deal 80–280 + 80% AP magic damage and knock the target up for 0.75 seconds.",
+        "ult": "<#ffb900ff>Hijack (R)<>: Throws his chains to <#ef5350ff>pull and stun<> a target enemy champion for 0.5s, dealing <#a974ffff>150<> + <#a974ffff>70% AP<> magic damage. Steals their power, <#ef5350ff>sealing their skills for 4s<> (hijacking their ultimate), and grants Sylas <#ffffffff>+60 AP, +40% attack speed, -25% skill cooldown<> for <#ffb900ff>7s<>.",
+        "attack": "Abilities can grant <#ffb900ff>Unshackled<> for 4 seconds. The next basic attack deals 130% AD + 30% AP physical damage around its target, plus 40% AD + 20% AP physical damage to the primary target. When <#ffb900ff>Kingslayer<> is ready, the next basic attack instead dashes to the enemy, deals 105–245 + 60% AP magic damage, and heals Sylas based on his missing health. Kingslayer has a 6-second cooldown."
       }
     }
   }

@@ -35,7 +35,10 @@ body = open(src, encoding='utf-8').read().split('**본문**')[1].split('```')[1]
 lines = body.split('\n')
 out, rows, head = [], [], ''
 for i, l in enumerate(lines):
-    if l.startswith('http'):
+    if l.startswith('http') and 'gall.dcinside.com' not in l:
+        # 갤러리 밖 주소(예: GitHub 릴리스 · 0.8.0 베타 글 12-04)는 링크 줄만 — 링크 카드는 갤러리 글 전용 틀이라 쓰지 않는다
+        out.append('<p><a href="%s" target="_blank">%s</a></p>' % (esc(l), esc(l)))
+    elif l.startswith('http'):
         title, desc, img = og(l)
         title = title.replace(GALL, '').strip()
         assert title and img, l

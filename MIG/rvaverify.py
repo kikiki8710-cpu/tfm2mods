@@ -48,7 +48,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 EXE = (r"C:\Program Files (x86)\Steam\steamapps\common"
        r"\Teamfight Manager2\TeamfightManager2.exe")
 SPEC = r"C:\tfm2mods\MIG\_spec\specs20_v3.json"
-AIMAP = r"C:\tfm2mods\MIG\aimap.json"
+AIMAP = os.environ.get("TFM2_AIMAP") or r"C:\tfm2mods\MIG\aimap.json"
+# ★2026-09-23 — `aimap.json` 은 `MIG\decomp\<ver>` 스캐폴딩에서 나오는데 그 트리는 0.5.8 판뿐이다.
+#   반면 `EXE` 는 **현재 설치본**(지금은 0.6.1)이라, 기본값 그대로 쓰면 0.6.1 주소를
+#   0.5.8 줄표에 대조하게 된다. 버전이 다른 줄표를 쓰려면 `TFM2_AIMAP` 으로 넘겨라.
 IRDIR = r"C:\tfm2mods\_gaibc"
 
 # 런타임으로 이미 증명된 것(대조 DIFF=0). 주소가 틀렸다면 갈렸을 표본 수.
@@ -79,6 +82,10 @@ def r2o(secs, rva):
 
 
 def ir_argc(sp):
+    # ★2026-09-23 — IR 이 없는 명세가 생겼다(스트립된 exe 에서 신설된 함수는
+    #   0.5.8 SDK 비트코드에 대응물이 없다). 예전엔 `ir.file` 이 None 이면 그대로 죽었다.
+    if not (sp.get("ir") or {}).get("file"):
+        return None
     p = os.path.join(IRDIR, sp["ir"]["file"])
     src = io.open(p, encoding="utf-8", errors="replace").read().split("\n")
     for k in range(sp["ir"]["frm"] - 1, sp["ir"]["frm"] + 8):
@@ -207,6 +214,8 @@ def ir_body_range(sp):
     ⟹ 지금은 ①`inlinedAt` 이 붙은 위치 제외 ②`scope` 의 DIFile 이 **함수 자신의 파일과 같은 것만**
       ③`line: 0` 제외. 그래야 범위가 「이 함수의 본문」이 된다.
     """
+    if not (sp.get("ir") or {}).get("file"):
+        return None          # ★IR 없는 명세(exe 디컴으로만 쓴 신규 함수) — S1 은 판정 불가
     src, loc, nfile, nscope = _meta(sp["ir"]["file"])
     # 함수 자신의 DIFile = define 줄의 `!dbg !N`(DISubprogram) 에서 얻는다.
     myfile = None

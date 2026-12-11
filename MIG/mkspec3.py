@@ -47,8 +47,19 @@ EV = [
     #   ⟹ ev 는 손으로 매기지 않고 **근거 문면에서 파생**하므로, 빠진 재료 이름을 넣는 것이 정답이다.
     (3, (u"tcx", u"MIR", u"tcxdict", u"정본", u"DWARF", u"srcmap", u"줄 길이", u"줄길이",
          u"dienum", u"distruct", u"divtable")),
+    # ★3.5 = 출하 exe 기계어 직접 대조(2026-09-23 신설). tcx 정본(3)과 IR 독해(4) 사이다.
+    #   왜 사이인가: IR 은 **SDK 비트코드**라 현행 exe 와 빌드가 다를 수 있다(0.6.1 실측 —
+    #   0.5.8 IR 에는 대응물이 아예 없는 신규 함수가 48개 나왔다). 「이 버전이 실제로 무엇을
+    #   하는가」에 대해서는 출하 바이너리 쪽이 IR 보다 강하다. 반대로 타입·오프셋·판별자는
+    #   여전히 tcx 가 정본이므로 3 보다는 아래다(디컴 오독 가능).
+    #   ⚠정수 자리가 없어 소수로 넣었다 — 새 정수를 끼우면 기존 269건을 전부 재번호해야 한다.
+    (3.5, (u"exe 디컴", u"디컴 대조", u"ghidra", u"Ghidra", u"기계어", u"출하 바이너리",
+           u"디스어셈", u"capstone", u".text 대조", u"xref 전수")),
     (4, (u"IR", u".ll:", u"icmp", u"dbg", u"m0", u"g0")),
 ]
+
+# ★현재 conv() 가 처리 중인 함수의 `exe.evidence` — 행 자체에 근거 문면이 없을 때의 폴백.
+CUR_EVID = u""
 
 
 def ev_mem(txt):
@@ -174,6 +185,14 @@ def evtier(txt):
             return tier
     if any(k in t for k in (u"추정", u"보인다", u"으로 보임", u"근거 없음")):
         return 5
+    # ★행에 근거 문면이 없으면 **그 함수의 `exe.evidence` 를 물려받는다**(2026-09-23 신설).
+    #   기존엔 무조건 4(LLVM IR 독해)로 떨어졌다. 그래서 IR 을 한 줄도 안 읽고 exe 디컴만으로
+    #   쓴 명세의 행까지 「IR 을 읽었다」는 등급을 달았다 — 거짓 근거이고, 나중에 그 등급을
+    #   믿고 판단하면 사고가 된다. 근거가 없으면 만들어내지 말고 함수 단위 근거로 내려간다.
+    if CUR_EVID:
+        for tier, keys in EV:
+            if any(k in CUR_EVID for k in keys):
+                return tier
     return 4
 
 
@@ -517,6 +536,8 @@ def plan_type(sp):
 
 # ── 변환 ─────────────────────────────────────────────────────────────
 def conv(i, sp):
+    global CUR_EVID
+    CUR_EVID = ((sp.get("exe") or {}).get("evidence") or u"")
     resolved_blob = json.dumps(sp.get("resolved") or [], ensure_ascii=False)
     o = {
         "i": i, "id": sp.get("id"), "name": sp.get("name"), "sym": sp.get("sym"),
@@ -563,8 +584,11 @@ def conv(i, sp):
         tcxfn = sorted(pool, key=_score)[0]
     else:
         tcxfn = (pool or [None])[0]
+    # ★2026-09-24: tcxdict 는 0.5.8 소스다. 0.6.1 에서 인자가 바뀐 함수는 명세의 `signature.tcx_061`(기계어로 확정한 소스 시그니처)이 정본이다.
+    _t061 = ((sp.get("signature") or {}).get("tcx_061") or u"").strip()
     o["sig"] = {
-        "tcx": (tcxfn or {}).get("sig"),
+        "tcx": _t061 or (tcxfn or {}).get("sig"),
+        "tcx_src": u"0.6.1 기계어(signature.tcx_061)" if _t061 else u"tcxdict(0.5.8 소스)",
         "vis": (tcxfn or {}).get("vis"),
         "path": (tcxfn or {}).get("path"),
         "mir": (tcxfn or {}).get("mir"),
@@ -767,6 +791,9 @@ def conv(i, sp):
             nt.append({"q": t, "class": klass, "ev": evtier(t)})
         else:
             op.append({"q": t, "class": klass, "ev": evtier(t)})
+    # ★2026-09-24: 0.5.8→0.6.1 변화 요약은 물음이 아니다 — `changes_061` 칸에 두고 사실 서술로만 싣는다(G7 과열림 방지).
+    for txt in sp.get("changes_061") or []:
+        nt.append({"q": u"0.6.1 변화: " + str(txt), "class": u"사실 서술", "ev": evtier(str(txt))})
     o["open"] = op
     o["closed"] = cl
     o["notes"] = nt
@@ -805,8 +832,11 @@ def main():
             "precedence": u"★정본 우선순위: mem(오프셋) · consts(상수) · callees/sig.tcx(시그니처) "
                           u"> logic(의사코드). 어긋나면 앞의 것이 맞다.",
             "ev_tiers": {"1": u"런타임 실측(game==mine DIFF=0)", "2": u"SDK 오라클 실행",
-                         "3": u"tcx/MIR/DWARF 정본", "4": u"LLVM IR 독해", "5": u"추론(근거 약함)"},
-            "ev_rule": u"ev<=3 이 뒤집히면 사고다. ev>=4 가 뒤집히는 것은 정상 수렴이다.",
+                         "3": u"tcx/MIR/DWARF 정본", "3.5": u"출하 exe 기계어 직접 대조(ghidra 디컴·디스어셈·xref 전수)",
+                         "4": u"LLVM IR 독해", "5": u"추론(근거 약함)"},
+            "ev_rule": u"ev<4 가 뒤집히면 사고다. ev>=4 가 뒤집히는 것은 정상 수렴이다. "
+                       u"3.5(exe 기계어)는 현행 버전 거동에 대해서는 4(IR)보다 강하지만, "
+                       u"타입·오프셋·판별자는 여전히 3(tcx)이 정본이다.",
             "autofill": u"callees[].sig · callers · siblings 는 tcx/IR 코퍼스에서 자동 생성"
                         u"(spec3lib.py). 사람이 채우지 않는다.",
             "corrections": D["meta"].get("corrections", []),
@@ -815,13 +845,37 @@ def main():
         "specs": [],
     }
     tot = {"open": 0, "closed": 0, "knobs": 0, "callees": 0, "unres": 0, "callers": 0}
+    # ★2026-09-24 증분 재생성 — conv(i, sp) 는 그 명세·index·코퍼스·생성기 코드에만 의존한다.
+    #   명세 JSON + index + 생성기 소스 해시가 같으면 이전 결과를 재사용한다. `--full` 이면 전부 다시 만든다.
+    import hashlib
+    CACHE = os.path.join(HERE, "_spec", "specs20_v3.cache.json")
+    code_h = hashlib.sha1()
+    for fn in ("mkspec3.py", "spec3lib.py", "tcxdict.py", "tcxaudit.py", os.path.join("_spec", "closelist.py")):
+        code_h.update(io.open(os.path.join(HERE, fn), "rb").read())
+    code_h = code_h.hexdigest()
+    cache = {}
+    if "--full" not in sys.argv and os.path.exists(CACHE):
+        try:
+            c0 = json.load(io.open(CACHE, encoding="utf-8"))
+            if c0.get("code") == code_h:
+                cache = c0.get("items", {})
+        except Exception:
+            cache = {}
+    new_cache, n_hit = {}, 0
     for i, sp in enumerate(S):
-        o = conv(i, sp)
+        key = hashlib.sha1((u"%d\n" % i + json.dumps(sp, ensure_ascii=False, sort_keys=True)).encode("utf-8")).hexdigest()
+        if key in cache:
+            o = cache[key]; n_hit += 1
+        else:
+            o = conv(i, sp)
+        new_cache[key] = o
         out["specs"].append(o)
         tot["open"] += len(o["open"]); tot["closed"] += len(o["closed"])
         tot["knobs"] += len(o["knobs"]); tot["callees"] += len(o["callees"])
         tot["unres"] += len(o["callees_unmatched"]["names"])
         tot["callers"] += o["callers"]["count"]
+        if key in cache:
+            continue
         print(u"[%02d] %-44s open %2d / closed %2d · knobs %2d · callees %2d(미매칭 %d) · callers %d"
               % (i, (o["name"] or "")[:44], len(o["open"]), len(o["closed"]), len(o["knobs"]),
                  len(o["callees"]), len(o["callees_unmatched"]["names"]),
@@ -853,6 +907,9 @@ def main():
     }
     with io.open(DST, "w", encoding="utf-8", newline="\r\n") as f:
         f.write(json.dumps(out, ensure_ascii=False, indent=1))
+    with io.open(CACHE, "w", encoding="utf-8") as f:
+        f.write(json.dumps({"code": code_h, "items": new_cache}, ensure_ascii=False))
+    print(u"증분: 재사용 %d · 재생성 %d" % (n_hit, len(S) - n_hit))
     print(u"\n" + "=" * 92)
     print(u"%s  (%.0f KB)" % (DST, os.path.getsize(DST) / 1024.0))
     print(u"  " + u" · ".join(u"%s %s" % (k, v) for k, v in out["meta"]["counts"].items()))

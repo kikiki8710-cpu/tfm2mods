@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <title>팀 파이트 아레나 2 갤러리 - dcinside</title>
+    <link rel="icon" type="image/png" href="ui/icons/tf-mark.png">
     <style>
         body { font-family: 'Malgun Gothic', sans-serif; font-size: 12px; color: #333; margin: 0; padding: 0; background-color: #f2f2f2; }
         .gallery-title { width: 950px; margin: 20px auto 10px; background-color: #ffffff; padding: 15px 20px; box-sizing: border-box; border-bottom: 2px solid #3b4890; display: flex; justify-content: space-between; align-items: center; }
         .gallery-title h2 { margin: 0; font-size: 18px; color: #333; display: flex; align-items: center; }
+        .gallery-mark { width: 28px; height: 28px; margin-right: 9px; border-radius: 5px; background: #394487; }
         .gallery-title span { font-size: 11px; color: #666; margin-left: 10px; }
         
         main { width: 950px; margin: 0 auto; background-color: #ffffff; min-height: 800px; padding: 20px; box-sizing: border-box; position: relative; }
@@ -262,6 +264,17 @@
         #vbBracketPanel .sw-head.sw-e { border-color: #5a3c3c; color: #e08f8f; }
         #vbBracketPanel .sw-match { margin-bottom: 10px; }
         #vbBracketPanel .sw-chip { margin-bottom: 6px; }
+
+        .embedded-gallery .layout-wrap { min-height: 100vh; padding: 0 12px 12px; box-sizing: border-box; }
+        .embedded-gallery .main-col { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
+        .embedded-gallery .main-col > main { flex: 1 0 auto; min-height: 0; }
+        .embedded-gallery .gallery-title { flex-wrap: wrap; gap: 10px; }
+        .embedded-gallery .settings-panel, .embedded-gallery .issue-modal-box { max-width: calc(100% - 40px); box-sizing: border-box; }
+        @media (max-width: 1200px) {
+            .embedded-gallery .layout-wrap { flex-wrap: wrap; }
+            .embedded-gallery .main-col { flex: 1 0 100%; order: -1; }
+            .embedded-gallery .standings-panel, .embedded-gallery .issue-panel { position: static; margin-top: 0; }
+        }
     </style>
 </head>
 <body>
@@ -278,11 +291,12 @@
 </aside>
 <div class="main-col">
 <div class="gallery-title">
-    <h2>팀 파이트 아레나 2 갤러리 <span>마이너 갤러리</span></h2>
+    <h2><img class="gallery-mark" src="ui/icons/tf-mark.png" alt="">팀 파이트 아레나 2 갤러리 <span>마이너 갤러리</span></h2>
     <div>
         <button class="settings-btn" id="themeToggleBtn" onclick="toggleTheme()" style="background:#555;">🌙 다크모드</button>
         <button class="settings-btn" onclick="toggleSettings()">⚙ 설정창 열기</button>
-        <button class="btn-download" onclick="downloadThisFile()">💾 파일 다운로드</button>
+        <button class="btn-download" id="downloadGalleryBtn" onclick="downloadThisFile()">💾 파일 다운로드</button>
+        <button class="settings-btn" id="closeEmbeddedBtn" hidden>닫기</button>
     </div>
 </div>
 
@@ -290,11 +304,12 @@
     <div class="settings-panel" id="settingsPanel">
         <h3>설정</h3>
 
-        <label>AI 엔진 선택</label>
+        <label for="aiProvider">AI 엔진 선택</label>
         <select id="aiProvider" onchange="onProviderChange(this.value)">
             <option value="cerebras">Cerebras (기본, 빠름)</option>
             <option value="gemini">Google Gemini</option>
         </select>
+        <p id="embeddedEngine" hidden></p>
 
         <div id="cerebrasBox">
             <label>Cerebras API Key</label>
@@ -702,11 +717,11 @@ ${md ? '[실제 경기 데이터 - 세트별 밴카드·선수 픽 챔피언·�
 - 글쓴이 주장이 맞으면 "ㅇㅈ 이게 맞지", "팩트라 개추" 동조. 실제 경기 데이터와 명백히 어긋나는 틀린 주장이면 그 수치를 근거로 반박. 어그로면 맞받아치기.
 - [금지] 롤 챔피언/구단/선수 이름(베이가, T1, 페이커 등)이 나와도 그건 이 게임(팀파2)의 요소다. "그건 롤 아니냐", "롤갤 아니다", "딴 게임 얘기냐"는 반응 절대 금지. 이름 출처 따지지 말고 우리 게임 얘기로 받아라.
 - 일부 댓글엔 sub_comments로 대댓글 1~3개를 달아 티키타카를 연출하라(@닉네임 태그 활용).
-- 과한 욕설/혐오/패드립은 금지. 욕은 경기력과 상황을 향해서만.`;
+${isPrivateProvider() ? '- 혐오 표현과 패드립은 빼라.' : '- 과한 욕설/혐오/패드립은 금지.'} 욕은 경기력과 상황을 향해서만.`;
 
         try {
             document.getElementById('statusMsg').innerText = '💬 갤러들이 니 글 보는 중...';
-            const aiText = await callAI(prompt, { maxTokens: 2500, temperature: 0.95, maxRetries: 2 });
+            const aiText = await callAI(prompt, { maxTokens: 2500, temperature: 0.95, maxRetries: 2, galleryVoice: true });
             const cmts = safeParseJsonArray(aiText);
             // 시간차를 두고 하나씩 등록
             let delay = 2000 + Math.random()*2500;
@@ -748,7 +763,12 @@ ${md ? '[실제 경기 데이터 - 세트별 밴카드·선수 픽 챔피언·�
     let currentPageIndex = 0;
     // ===== AI 공용 호출: Cerebras/Gemini 자동 분기 + 429/5xx 지수 백오프 재시도 =====
     // 반환값: 모델이 생성한 텍스트(string). 프롬프트 하나만 넘기면 됨.
-    function getAiProvider() { return localStorage.getItem('tfm2_ai_provider') || 'cerebras'; }
+    function getAiProvider() {
+        const saved = localStorage.getItem('tfm2_ai_provider');
+        if (saved === 'cerebras' || saved === 'gemini' || isPrivateProvider(saved)) return saved;
+        return privateProvider?.id ?? 'cerebras';
+    }
+    function isPrivateProvider(provider = getAiProvider()) { return !!privateProvider && provider === privateProvider.id; }
 
     // 댓글 활발도 설정 → 생성할 댓글 개수 범위 반환
     function getCommentCountRange() {
@@ -799,6 +819,21 @@ ${md ? '[실제 경기 데이터 - 세트별 밴카드·선수 픽 챔피언·�
         return m;
     }
 
+    const embeddedHost = window.tfm2CommunityEmbedded ? window.chrome?.webview : null;
+    const privateProvider = embeddedHost ? window.tfm2CommunityPrivateProvider : null;
+    function htmlText(value) {
+        const chars = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
+        return String(value ?? '').replace(/[&<>"']/g, ch => chars[ch]);
+    }
+    if (embeddedHost) {
+        document.getElementById('closeEmbeddedBtn').addEventListener('click', () => {
+            embeddedHost.postMessage({kind: 'close'});
+        });
+        window.addEventListener('keydown', event => {
+            if (event.key === 'Escape') embeddedHost.postMessage({kind: 'close'});
+        });
+    }
+
     async function callAI(prompt, opts) {
         opts = opts || {};
         const maxTokens = opts.maxTokens ?? 4000;
@@ -806,6 +841,7 @@ ${md ? '[실제 경기 데이터 - 세트별 밴카드·선수 픽 챔피언·�
         const maxRetries = opts.maxRetries ?? 4;
         const statusEl = document.getElementById('statusMsg');
         const provider = getAiProvider();
+        if (isPrivateProvider(provider)) return privateProvider.generate(prompt, maxTokens, opts.galleryVoice === true);
 
         // 요청 정보 구성
         let url, headers, body, keyMissing;
@@ -863,7 +899,9 @@ ${md ? '[실제 경기 데이터 - 세트별 밴카드·선수 픽 챔피언·�
     }
 
     function hasAiKey() {
-        return getAiProvider() === 'gemini'
+        const provider = getAiProvider();
+        if (isPrivateProvider(provider)) return true;
+        return provider === 'gemini'
             ? !!(localStorage.getItem('tfm2_gemini_key'))
             : !!(localStorage.getItem('tfm2_cerebras_api_key'));
     }
@@ -1014,24 +1052,31 @@ ${md ? '[실제 경기 데이터 - 세트별 밴카드·선수 픽 챔피언·�
 
     window.onload = function() {
         applySavedTheme();
-        const savedProvider = localStorage.getItem('tfm2_ai_provider') || 'cerebras';
-        document.getElementById('aiProvider').value = savedProvider;
+        document.getElementById('closeEmbeddedBtn').hidden = !embeddedHost;
+        if (embeddedHost) {
+            document.body.classList.add('embedded-gallery');
+            document.getElementById('downloadGalleryBtn').style.display = 'none';
+        }
+        const savedProvider = getAiProvider();
+        const providerSelect = document.getElementById('aiProvider');
+        if (privateProvider) {
+            providerSelect.add(new Option(privateProvider.name, privateProvider.id));
+            document.getElementById('embeddedEngine').textContent = privateProvider.help;
+        }
+        providerSelect.value = savedProvider;
         document.getElementById('geminiKey').value = localStorage.getItem('tfm2_gemini_key') || '';
         document.getElementById('geminiModel').value = localStorage.getItem('tfm2_gemini_model') || 'gemini-3.5-flash';
         onProviderChange(savedProvider);
         document.getElementById('apiKey').value = localStorage.getItem('tfm2_cerebras_api_key') || '';
         const savedModel = cerebrasModelName();
         document.getElementById('modelName').value = savedModel;
+        document.getElementById('modelSelect').value = CEREBRAS_MODELS.includes(savedModel) ? savedModel : 'custom';
 
         document.getElementById('customPrompt').value = localStorage.getItem('tfm2_custom_prompt') || defaultPromptBase;
         document.getElementById('loreMemo').value = localStorage.getItem('tfm2_lore_memo') || '';
         document.getElementById('myTeam').value = localStorage.getItem('tfm2_my_team') || '';
         document.getElementById('commentLevel').value = localStorage.getItem('tfm2_comment_level') || 'mid';
 
-        const selectElement = document.getElementById('modelSelect');
-        if (CEREBRAS_MODELS.includes(savedModel)) selectElement.value = savedModel;
-        else selectElement.value = 'custom';
-        
         archivedPages = JSON.parse(localStorage.getItem('dc_gallery_pages')) || [];
         pageTournaments = JSON.parse(localStorage.getItem('tfm2_page_tours') || '[]');
         try { const sd = JSON.parse(localStorage.getItem('tfm2_standings') || 'null'); if (sd) renderStandings(sd); } catch(e){}
@@ -1053,8 +1098,9 @@ ${md ? '[실제 경기 데이터 - 세트별 밴카드·선수 픽 챔피언·�
     function onProviderChange(provider) {
         const cerebrasBox = document.getElementById('cerebrasBox');
         const geminiBox = document.getElementById('geminiBox');
-        if (provider === 'gemini') { cerebrasBox.style.display = 'none'; geminiBox.style.display = 'block'; }
-        else { cerebrasBox.style.display = 'block'; geminiBox.style.display = 'none'; }
+        cerebrasBox.style.display = provider === 'cerebras' ? 'block' : 'none';
+        geminiBox.style.display = provider === 'gemini' ? 'block' : 'none';
+        document.getElementById('embeddedEngine').hidden = !isPrivateProvider(provider);
     }
 
     function onModelSelectChange(val) {
@@ -1133,18 +1179,20 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
     function renderIssues() {
         const ul = document.getElementById('issueList');
         if (!issueList.length) {
-            ul.innerHTML = '<li class="issue-empty">아직 이슈가 없습니다.<br>반응 불러오기를 하면 자동 생성됩니다.</li>';
+            ul.innerHTML = isPrivateProvider()
+                ? '<li class="issue-empty">아직 이슈가 없습니다.<br>새로고침 버튼을 눌러 이슈를 불러오세요.</li>'
+                : '<li class="issue-empty">아직 이슈가 없습니다.<br>반응 불러오기를 하면 자동 생성됩니다.</li>';
             return;
         }
         ul.innerHTML = issueList.map((it, i) =>
-            `<li onclick="viewIssue(${i})"><span class="issue-cat-badge ${catClass(it.category)}">${it.category}</span>${it.headline}</li>`
+            `<li onclick="viewIssue(${i})"><span class="issue-cat-badge ${catClass(it.category)}">${htmlText(it.category)}</span>${htmlText(it.headline)}</li>`
         ).join('');
     }
 
     function viewIssue(i) {
         const it = issueList[i];
         if (!it) return;
-        document.getElementById('issueModalCat').innerHTML = `<span class="issue-cat-badge ${catClass(it.category)}">${it.category}</span>`;
+        document.getElementById('issueModalCat').innerHTML = `<span class="issue-cat-badge ${catClass(it.category)}">${htmlText(it.category)}</span>`;
         document.getElementById('issueModalTitle').innerText = it.headline;
         document.getElementById('issueModalDate').innerText = `팀파이트 아레나 2 이슈 | ${it.date || ''}`;
         document.getElementById('issueModalContent').innerText = it.content;
@@ -1162,7 +1210,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
     }
 
     function applySavedTheme() {
-        if (localStorage.getItem('tfm2_theme') === 'dark') {
+        if ((localStorage.getItem('tfm2_theme') || (embeddedHost ? 'dark' : 'light')) === 'dark') {
             document.body.classList.add('dark');
             document.getElementById('themeToggleBtn').innerText = '☀️ 라이트모드';
         }
@@ -1179,6 +1227,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
         localStorage.setItem('tfm2_cerebras_model_name', document.getElementById('modelName').value);
         localStorage.setItem('tfm2_gemini_key', document.getElementById('geminiKey').value);
         localStorage.setItem('tfm2_gemini_model', document.getElementById('geminiModel').value);
+        renderIssues();
         localStorage.setItem('tfm2_custom_prompt', document.getElementById('customPrompt').value);
         localStorage.setItem('tfm2_lore_memo', document.getElementById('loreMemo').value.trim());
         localStorage.setItem('tfm2_my_team', document.getElementById('myTeam').value.trim());
@@ -1301,6 +1350,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
                 //   구 버전은 (series_id 변화 && 완료) 동시성립을 요구 → 시리즈 바뀌는 순간엔 미완료,
                 //   완료되는 순간엔 series_id 그대로라 두 조건이 동시에 참인 폴링이 없어 놓쳤다.
                 //   갤러리 열 때 이미 끝나 있던 시리즈는 생성 안 하도록 첫 폴링에서 seed 만 한다.
+                if (isPrivateProvider()) return;
                 const sid = latestMatchData.series_id;
                 if (autoCheckFirstPoll) {
                     autoCheckFirstPoll = false;
@@ -1356,7 +1406,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
         if (!highlights || !highlights.length) { panel.style.display = 'none'; content.innerHTML = ''; return; }
         panel.style.display = 'block';
         content.innerHTML = highlights.map(b => {
-            const evs = b.events.map(e => `<div style="font-size:11px; padding:2px 0; color:#444;"><span style="color:#3b4890; font-weight:bold;">${e.time}</span> ${e.text}</div>`).join('');
+            const evs = b.events.map(e => `<div style="font-size:11px; padding:2px 0; color:#444;"><span style="color:#3b4890; font-weight:bold;">${htmlText(e.time)}</span> ${htmlText(e.text)}</div>`).join('');
             return `<div style="padding:6px 12px; border-bottom:1px solid #f0f0f0;"><div style="font-size:11px; font-weight:bold; color:#666; margin-bottom:3px;">${b.set}세트 · 킬 ${b.blue}:${b.red}</div>${evs}</div>`;
         }).join('');
     }
@@ -1377,8 +1427,8 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
             else { st = '예정'; col = '#999'; }
             return `<div style="padding:5px 12px; border-bottom:1px solid #f0f0f0; font-size:11px;">
                 <div style="color:#333;"><b>M${m.n}</b> <span style="color:#999;">BO${m.bo}</span></div>
-                <div style="color:#555;">${t1} vs ${t2}</div>
-                <div style="color:${col}; font-weight:bold; font-size:10px;">${st}</div>
+                <div style="color:#555;">${htmlText(t1)} vs ${htmlText(t2)}</div>
+                <div style="color:${col}; font-weight:bold; font-size:10px;">${htmlText(st)}</div>
             </div>`;
         };
         let html = '';
@@ -1398,8 +1448,8 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
         buckets.forEach(b => {
             const noteCol = /진출/.test(b.note) ? '#2a9d5c' : (/탈락/.test(b.note) ? '#d64545' : '#999');
             html += `<div style="padding:4px 12px; border-bottom:1px solid #f0f0f0;">
-                <div style="font-size:11px; font-weight:bold; color:#333;">${b.win}승 ${b.loss}패${b.note ? ` <span style="color:${noteCol};">· ${b.note}</span>` : ''}</div>
-                ${b.teams.map(t => `<div style="font-size:11px; color:${t.isMine ? '#3b4890' : '#555'}; font-weight:${t.isMine ? 'bold' : 'normal'}; padding-left:6px;">${t.name} (${t.diff >= 0 ? '+' : ''}${t.diff})${t.isMine ? ' ◀' : ''}</div>`).join('')}
+                <div style="font-size:11px; font-weight:bold; color:#333;">${b.win}승 ${b.loss}패${b.note ? ` <span style="color:${noteCol};">· ${htmlText(b.note)}</span>` : ''}</div>
+                ${b.teams.map(t => `<div style="font-size:11px; color:${t.isMine ? '#3b4890' : '#555'}; font-weight:${t.isMine ? 'bold' : 'normal'}; padding-left:6px;">${htmlText(t.name)} (${t.diff >= 0 ? '+' : ''}${t.diff})${t.isMine ? ' ◀' : ''}</div>`).join('')}
             </div>`;
         });
         content.innerHTML = html;
@@ -1415,16 +1465,16 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
         empty.style.display = 'none';
         const myTeam = (localStorage.getItem('tfm2_my_team') || '').trim();
         let html = '';
-        html += `<div class="stand-sub">${data.league || '리그'}${data.matches ? ` <span style="font-weight:normal;color:#999;">(${data.matches})</span>` : ''}</div>`;
+        html += `<div class="stand-sub">${htmlText(data.league || '리그')}${data.matches ? ` <span style="font-weight:normal;color:#999;">(${htmlText(data.matches)})</span>` : ''}</div>`;
         html += `<table class="stand-table"><thead><tr><th style="width:26px;">순위</th><th class="tname" style="text-align:left;">팀</th><th style="width:24px;">승</th><th style="width:24px;">패</th><th style="width:36px;">득실</th></tr></thead><tbody>`;
         data.rows.forEach(r => {
             const isMy = myTeam && r.team.includes(myTeam);
-            html += `<tr class="rank-${r.rank <= 3 ? r.rank : 'n'} ${isMy ? 'myteam' : ''}"><td class="rk">${r.rank}</td><td class="tname" title="${r.team}">${r.team}</td><td>${r.win}</td><td>${r.loss}</td><td>${r.diff >= 0 ? '+' : ''}${r.diff}</td></tr>`;
+            html += `<tr class="rank-${r.rank <= 3 ? r.rank : 'n'} ${isMy ? 'myteam' : ''}"><td class="rk">${r.rank}</td><td class="tname" title="${htmlText(r.team)}">${htmlText(r.team)}</td><td>${r.win}</td><td>${r.loss}</td><td>${r.diff >= 0 ? '+' : ''}${r.diff}</td></tr>`;
         });
         html += `</tbody></table>`;
         if (data.format && !/정규|리그전/.test(data.format)) {
             html += `<div class="stand-sub" style="margin-top:10px; border-top:1px solid #eee; padding-top:8px;">🏆 현재 대회 단계</div>`;
-            html += `<div style="padding:4px 12px 12px; font-size:12px;"><span class="stand-badge">${data.format}</span></div>`;
+            html += `<div style="padding:4px 12px 12px; font-size:12px;"><span class="stand-badge">${htmlText(data.format)}</span></div>`;
         }
         content.innerHTML = html;
     }
@@ -1571,7 +1621,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
         const bar = document.getElementById('tournamentBar');
         if (!info || (!info.league && !info.stage)) { bar.style.display = 'none'; return; }
         bar.style.display = 'flex';
-        bar.innerHTML = `<span class="tour-badge">🏆 <span class="league">${info.league || '리그'}</span>${info.stage ? `<span class="stage">${info.stage}</span>` : ''}</span>`;
+        bar.innerHTML = `<span class="tour-badge">🏆 <span class="league">${htmlText(info.league || '리그')}</span>${info.stage ? `<span class="stage">${htmlText(info.stage)}</span>` : ''}</span>`;
     }
 
     // ===== 시각적 대진표 (게임 브래킷 그림) — vb 접두어로 V2.3 파서/프롬프트와 격리 =====
@@ -1711,12 +1761,12 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
         if (!c) return;
         const myTeam = (localStorage.getItem('tfm2_my_team') || '').trim();
         const cols = groups.map(g => {
-            let html = `<div class="sw-head">${g.n}조<br><span class="rec">${g.tour}</span></div>`;
+            let html = `<div class="sw-head">${g.n}조<br><span class="rec">${htmlText(g.tour)}</span></div>`;
             g.teams.forEach(t => {
                 const my = t.my || (myTeam && t.name.includes(myTeam));
                 const top = t.rank <= 2 ? ' win' : '';
                 html += `<div class="bk-box sw-chip"><div class="bk-team${top}${my ? ' myteam' : ''}">`
-                    + `<span class="nm">${t.rank}. ${t.name}</span><span class="sc">${t.w}-${t.l}</span></div></div>`;
+                    + `<span class="nm">${t.rank}. ${htmlText(t.name)}</span><span class="sc">${t.w}-${t.l}</span></div></div>`;
             });
             return `<div class="sw-col">${html}</div>`;
         });
@@ -1727,7 +1777,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
         if (!c) return;
         const myTeam = (localStorage.getItem('tfm2_my_team') || '').trim();
         const clsOf = (nm, win) => (win ? ' win' : '') + (myTeam && nm && nm.includes(myTeam) ? ' myteam' : '');
-        const chip = (t, right) => `<div class="bk-box sw-chip"><div class="bk-team${myTeam && t.name.includes(myTeam) ? ' myteam' : ''}"><span class="nm">${t.name}</span><span class="sc">${right}</span></div></div>`;
+        const chip = (t, right) => `<div class="bk-box sw-chip"><div class="bk-team${myTeam && t.name.includes(myTeam) ? ' myteam' : ''}"><span class="nm">${htmlText(t.name)}</span><span class="sc">${htmlText(right)}</span></div></div>`;
         let cols = [];
         if (sw.ms && sw.ms.length) {
             const rec = {};
@@ -1751,8 +1801,8 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
                 const live = /진행중/.test(x.state);
                 rounds[round].items.push(
                     `<div class="sw-match"><div class="bk-title"><span>${(x.date || '').slice(5).replace('-', '/')}</span><span class="bk-date">BO${x.bo}${live ? ' · <span style="color:#ff6b6b;">LIVE</span>' : ''}</span></div>`
-                    + `<div class="bk-box"><div class="bk-team${clsOf(t1, w1)}"><span class="nm">${t1}</span><span class="sc">${sc1}</span></div>`
-                    + `<div class="bk-team${clsOf(t2, w2)}"><span class="nm">${t2}</span><span class="sc">${sc2}</span></div></div></div>`
+                    + `<div class="bk-box"><div class="bk-team${clsOf(t1, w1)}"><span class="nm">${htmlText(t1)}</span><span class="sc">${sc1}</span></div>`
+                    + `<div class="bk-team${clsOf(t2, w2)}"><span class="nm">${htmlText(t2)}</span><span class="sc">${sc2}</span></div></div></div>`
                 );
             });
             cols = Object.keys(rounds).sort((a, b) => a - b).map(k => {
@@ -1777,7 +1827,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
                 if (html) cols.push(`<div class="sw-col">${html}</div>`);
             } else {
                 sw.buckets.forEach(b => {
-                    let html = `<div class="sw-head${b.w >= 3 ? ' sw-q' : (b.l >= 3 ? ' sw-e' : '')}">${b.w}-${b.l}${b.tag ? `<br><span class="rec">${b.tag}</span>` : ''}</div>`;
+                    let html = `<div class="sw-head${b.w >= 3 ? ' sw-q' : (b.l >= 3 ? ' sw-e' : '')}">${b.w}-${b.l}${b.tag ? `<br><span class="rec">${htmlText(b.tag)}</span>` : ''}</div>`;
                     b.teams.forEach(t => html += chip(t, t.sd));
                     cols.push(`<div class="sw-col">${html}</div>`);
                 });
@@ -1877,7 +1927,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
                 if ((x.s1.name || '') === w) win1 = true;
                 else if ((x.s2.name || '') === w) win2 = true;
                 else if (+sc1 > +sc2) win1 = true; else if (+sc2 > +sc1) win2 = true;
-                stateHtml = `승자 ${w}`;
+                stateHtml = `승자 ${htmlText(w)}`;
             } else if (/진행중/.test(x.state)) { stateHtml = '<span class="live">● LIVE</span>'; }
             const isFinal = !referenced.has(x.n) && depth[x.n] === maxD;
             const mk = (s, win) => {
@@ -1888,8 +1938,8 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
             html += `<div class="bk-match" style="left:${p.x}px; top:${p.y}px;">`
                 + `<div class="bk-title"><span>${isFinal ? (data.kind === 'promo' ? '🏆 최종전' : '🏆 결승전') : x.n + '경기'}</span><span class="bk-date">${(x.date || '').slice(5).replace('-', '/')} · BO${x.bo}</span></div>`
                 + `<div class="bk-box">`
-                + `<div class="bk-team${r1.cls}"><span class="nm">${r1.label}</span><span class="sc">${sc1}</span></div>`
-                + `<div class="bk-team${r2.cls}"><span class="nm">${r2.label}</span><span class="sc">${sc2}</span></div>`
+                + `<div class="bk-team${r1.cls}"><span class="nm">${htmlText(r1.label)}</span><span class="sc">${sc1}</span></div>`
+                + `<div class="bk-team${r2.cls}"><span class="nm">${htmlText(r2.label)}</span><span class="sc">${sc2}</span></div>`
                 + `</div>`
                 + (stateHtml ? `<div class="bk-state">${stateHtml}</div>` : '')
                 + `</div>`;
@@ -1905,8 +1955,8 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
 
     async function fetchAndGenerate() {
         if (isGenerating) { alert("반응을 불러오는 중입니다. 잠시만 기다려 주세요."); return; }
-        setRefreshBtn(false);
         if (!hasAiKey()) { document.getElementById('statusMsg').innerText = "설정창을 열어 " + aiKeyName() + "를 입력하세요."; return; }
+        setRefreshBtn(false);
 
         isGenerating = true;
         document.getElementById('statusMsg').innerText = '경기 결과 데이터 동기화 중...';
@@ -1919,8 +1969,8 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
                     const script = document.createElement('script');
                     script.id = 'match-data-script-loader';
                     script.src = 'latest_match.js?v=' + Date.now();
-                    script.onload = () => typeof latestMatchData !== 'undefined' ? (activeGameData = latestMatchData, resolve()) : reject(new Error("누락"));
-                    script.onerror = () => reject(new Error("실패"));
+                    script.onload = () => typeof latestMatchData !== 'undefined' ? (activeGameData = latestMatchData, resolve()) : reject(new Error("경기 데이터를 읽을 수 없습니다."));
+                    script.onerror = () => reject(new Error("최근 경기 데이터가 없습니다. 경기를 마친 뒤 다시 눌러 주세요."));
                     document.body.appendChild(script);
                 });
             }
@@ -1939,7 +1989,7 @@ ${prevHeadlines ? `\n[이미 나온 이슈들 - 제목·소재가 겹치면 절�
 
             // 먼저 이슈(뉴스)를 취재해두면 게시글이 이를 스크랩해 반응글을 쓸 수 있다
             document.getElementById('statusMsg').innerText = '📰 이슈 취재 중...';
-            await generateIssues(false);
+            if (!isPrivateProvider()) await generateIssues(false);
 
             document.getElementById('statusMsg').innerText = '반응 생성 중...';
 
@@ -2079,7 +2129,7 @@ ${JSON.stringify(activeGameData)}
   }
 ]`;
 
-            const aiText = await callAI(prompt, { maxTokens: 8192, temperature: 0.9 });
+            const aiText = await callAI(prompt, { maxTokens: 8192, temperature: 0.9, galleryVoice: true });
             const newPosts = safeParseJsonArray(aiText);
             // 페이지 단위로 대회 정보를 함께 보관 (배열이지만 비열거 속성으로 메타 저장)
             if (tourInfo) newPosts._tournament = tourInfo;
@@ -2134,11 +2184,11 @@ ${JSON.stringify(activeGameData)}
 
             tr.innerHTML = `
                 <td>${displayConcept ? '<b>개념</b>' : postNum}</td>
-                <td class="title-td" onclick="viewPost(${index})">${post.title} <b style="color: #ff5e5e; font-size:11px;">[${totalCmtCount}]</b></td>
-                <td>${post.author}</td>
-                <td>${extractTimeOnly(post.date)}</td>
-                <td>${post.views}</td>
-                <td>${post.likes}</td>
+                <td class="title-td" onclick="viewPost(${index})">${htmlText(post.title)} <b style="color: #ff5e5e; font-size:11px;">[${totalCmtCount}]</b></td>
+                <td>${htmlText(post.author)}</td>
+                <td>${htmlText(extractTimeOnly(post.date))}</td>
+                <td>${htmlText(post.views)}</td>
+                <td>${htmlText(post.likes)}</td>
             `;
             tbody.appendChild(tr);
         });
@@ -2218,7 +2268,7 @@ ${JSON.stringify(activeGameData)}
         imgArea.innerHTML = '';
         if (post.has_image && (post.image_desc || post.img_prompt_en)) {
             const fileName = post.image_desc || 'meme.jpg';
-            imgArea.innerHTML = `<div class="attach-box">🖼 [첨부 이미지: ${fileName}]</div>`;
+            imgArea.innerHTML = `<div class="attach-box">🖼 [첨부 이미지: ${htmlText(fileName)}]</div>`;
         }
 
         document.getElementById('viewContent').innerText = post.content;
@@ -2238,9 +2288,9 @@ ${JSON.stringify(activeGameData)}
             const cmtDiv = document.createElement('div');
             cmtDiv.className = 'comment-item';
             cmtDiv.innerHTML = `
-                <div class="comment-author">${cmt.author}</div>
-                <div class="comment-body">${cmt.content}</div>
-                <div class="comment-date">${cmt.date || '방금전'}</div>
+                <div class="comment-author">${htmlText(cmt.author)}</div>
+                <div class="comment-body">${htmlText(cmt.content)}</div>
+                <div class="comment-date">${htmlText(cmt.date || '방금전')}</div>
                 <div class="comment-actions"><span onclick="toggleReplyForm(${cmtIdx})">답글</span></div>
             `;
             container.appendChild(cmtDiv);
@@ -2254,11 +2304,12 @@ ${JSON.stringify(activeGameData)}
                     subDiv.className = 'sub-comment-item';
                     subDiv.innerHTML = `
                         <div class="sub-comment-prefix">└</div>
-                        <div class="comment-author">${sub.author}</div>
-                        <div class="comment-body">${sub.content}</div>
-                        <div class="comment-date">${sub.date || '방금전'}</div>
-                        <span class="sub-reply-btn" onclick="openTaggedReply(${cmtIdx}, '${String(sub.author).replace(/'/g, "\\'")}')">답글</span>
+                        <div class="comment-author">${htmlText(sub.author)}</div>
+                        <div class="comment-body">${htmlText(sub.content)}</div>
+                        <div class="comment-date">${htmlText(sub.date || '방금전')}</div>
+                        <span class="sub-reply-btn">답글</span>
                     `;
+                    subDiv.querySelector('.sub-reply-btn').addEventListener('click', () => openTaggedReply(cmtIdx, String(sub.author)));
                     subListDiv.appendChild(subDiv);
                 });
             }
@@ -2385,7 +2436,7 @@ ${targetAuthor ? `[중요] 이 댓글은 "@${targetAuthor}"를 콕 집어 향한
 
         try {
             document.getElementById('statusMsg').innerText = '💬 갤러들이 댓글을 확인하는 중...';
-            const aiText = await callAI(prompt, { maxTokens: 1500, temperature: 0.95, maxRetries: 2 });
+            const aiText = await callAI(prompt, { maxTokens: 1500, temperature: 0.95, maxRetries: 2, galleryVoice: true });
             const replies = safeParseJsonArray(aiText);
 
             // 실제 갤러처럼 시간차를 두고 하나씩 등록

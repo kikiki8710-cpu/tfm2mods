@@ -1,7 +1,7 @@
-//! community_reaction_mod — 최신 우리 팀 경기 요약을 `latest_match.js` 로 상시 내보내고 커뮤니티 반응 갤러리(TFA2_gallery.html)를 연다
+//! community_reaction_mod — 경기 요약을 `latest_match.js`로 내보내고 관리 화면에 갤러리를 표시한다.
 //! (원작 클래식 0.5.8 → 0.6.0 stable 재작성 2026-09-17. 원작 소스 = `C:\tfm2mods\community_reaction_mod_classic_058`).
 //! 구성:
-//!   · 클라(`StableExtension`): 세이브 로드(관리화면 `main.top.right` 존재) 시 갤러리 1회 오픈 / 4초마다 `send_command("crm_export")`
+//!   · 클라(`StableExtension`): 관리 화면 커뮤니티 탭 / 4초마다 `send_command("crm_export")`
 //!     (payload = 오늘 날짜 + 상대 전적 head_to_head — 둘 다 클라 전용 API) / 챔피언 한글명 맵(i18n) 채움 / 서버 응답 이벤트 로그
 //!   · 서버(`StableServerExtension::handle_command`): `export::run` — 레코드 JSON 으로 요약 조립 → `mods\community_reaction_mod\latest_match.js`
 //!   · sim 훅(`StableMatchHook`): 관전/리플레이 sim 에서 하이라이트 수집(`hl.rs`) — 같은 프로세스 static 으로 서버 export 가 읽음
@@ -10,11 +10,15 @@
 use mod_api_stable::{declare_stable_mod, CommandResultV1, LogLevel, SceneKindV1, StableClient, StableCommand, StableExtension, StableHost, StableMod, StableServerCtx, StableServerExtension};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
+mod community_tab;
 mod export;
 mod hl;
 mod names;
+#[cfg(feature = "private-openai")]
+mod openai;
+mod web_panel;
 
 const MOD_ID: &str = "community_reaction_mod";
 const DBG: bool = false; // 09-20 하이라이트 검증 후 OFF(진단 시 true)
@@ -24,7 +28,8 @@ const EXPORT_INTERVAL_US: u64 = 4_000_000;
 const MAIN_VIEW: &str = "main.top.right";
 
 static FRAME: AtomicU64 = AtomicU64::new(0);
-static GALLERY_OPENED: AtomicBool = AtomicBool::new(false);
+static SAVE_LOADED: AtomicBool = AtomicBool::new(false);
+static INGAME_TAB: OnceLock<bool> = OnceLock::new();
 static ACC_US: AtomicU64 = AtomicU64::new(0);
 static LAST_OPP: AtomicI64 = AtomicI64::new(-1);
 static NAMES_FILLED: AtomicBool = AtomicBool::new(false);
@@ -47,19 +52,36 @@ pub fn log(s: &str) {
     if let Some(d) = mod_dir() { use std::io::Write; if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(format!(r"{}\debug.log", d)) { let _ = writeln!(f, "[f{}] {}", FRAME.load(Ordering::Relaxed), s); } }
 }
 
-/// 갤러리 HTML 을 게임 프로세스 트리 밖(explorer 핸드오프)에서 오픈 — 원작 그대로.
-/// ⚠ 게임 자식으로 브라우저를 띄우면 스팀이 Job Object 로 실행상태를 추적해 게임 종료 후 "중지중" 무한대기.
+fn ingame_tab_enabled() -> bool {
+    *INGAME_TAB.get_or_init(|| {
+        let Some(folder) = mod_dir() else { return false };
+        let path = std::path::Path::new(&folder).join("community_reaction.cfg");
+        let Ok(config) = std::fs::read_to_string(path) else { return false };
+        config.trim_start_matches('\u{feff}').lines()
+            .map(|line| line.split('#').next().unwrap_or(""))
+            .filter_map(|line| line.split_once('='))
+            .filter(|(key, _)| key.trim() == "ingame_tab")
+            .last()
+            .is_some_and(|(_, value)| value.trim().eq_ignore_ascii_case("true"))
+    })
+}
+
 fn open_gallery() {
     use std::os::windows::process::CommandExt;
     const DETACHED_PROCESS: u32 = 0x0000_0008;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
-    let Some(d) = mod_dir() else { return };
-    let html = format!(r"{}\TFA2_gallery.html", d);
-    if !std::path::Path::new(&html).exists() { log("갤러리 HTML 없음 — 오픈 생략"); return; }
-    let ok = std::process::Command::new("explorer.exe").arg(&html).creation_flags(DETACHED_PROCESS | CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB).spawn().is_ok();
-    if !ok { let _ = std::process::Command::new("explorer.exe").arg(&html).creation_flags(DETACHED_PROCESS | CREATE_NO_WINDOW).spawn(); }
-    log(&format!("갤러리 오픈 {} ok={}", html, ok));
+    let Some(folder) = mod_dir() else { return };
+    let html = std::path::Path::new(&folder).join("TFA2_gallery.html");
+    if !html.is_file() { return; }
+    // Explorer hands off the file without keeping the browser in Steam's job.
+    let mut command = std::process::Command::new("explorer.exe");
+    command.arg(&html);
+    if command.creation_flags(DETACHED_PROCESS | CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB)
+        .spawn().is_err()
+    {
+        let _ = command.creation_flags(DETACHED_PROCESS | CREATE_NO_WINDOW).spawn();
+    }
 }
 
 fn fill_champ_names(ctx: &StableClient<'_>) {
@@ -87,11 +109,20 @@ impl StableExtension for Ext {
                     if *ln != note { *ln = note.to_string(); log(&format!("[client] 서버 응답: {}", note)); }
                 } else { log(&format!("[client] 서버 응답: {}", p)); }
             }
-            if ctx.scene_kind() != Some(SceneKindV1::InGame) { GALLERY_OPENED.store(false, Ordering::Relaxed); ACC_US.store(0, Ordering::Relaxed); return; }
-            // 세이브 로드 판정 = 관리 화면 루트 존재(타이틀도 InGame 씬이라 씬만으론 구분 불가). 리셋은 타이틀 복귀 때만.
-            let loaded = ctx.ui_exists(MAIN_VIEW);
-            if loaded && !GALLERY_OPENED.swap(true, Ordering::Relaxed) { open_gallery(); }
-            if !GALLERY_OPENED.load(Ordering::Relaxed) { return; }
+            let in_game = ctx.scene_kind() == Some(SceneKindV1::InGame);
+            let tab_enabled = ingame_tab_enabled();
+            let embedded = in_game && tab_enabled && community_tab::in_management(ctx);
+            if tab_enabled { community_tab::tick(ctx, embedded); }
+            if !in_game {
+                SAVE_LOADED.store(false, Ordering::Relaxed);
+                ACC_US.store(0, Ordering::Relaxed);
+                return;
+            }
+            // 초기 로드는 관리 화면에서 판정하고, 경기 화면에서도 기존 export 주기를 유지한다.
+            if (embedded || ctx.ui_exists(MAIN_VIEW)) && !SAVE_LOADED.swap(true, Ordering::Relaxed) {
+                if !embedded { open_gallery(); }
+            }
+            if !SAVE_LOADED.load(Ordering::Relaxed) { return; }
             if !NAMES_FILLED.load(Ordering::Relaxed) { fill_champ_names(ctx); }
             let acc = ACC_US.fetch_add(dt, Ordering::Relaxed) + dt;
             if acc < EXPORT_INTERVAL_US { return; }
@@ -145,7 +176,7 @@ impl StableServerExtension for Srv {
 }
 
 fn init(host: &StableHost) -> StableMod {
-    host.log(LogLevel::Info, "community_reaction_mod (stable 0.6.2)");
+    host.log(LogLevel::Info, "community_reaction_mod (stable 0.6.3)");
     let v = host.game_version();
     log(&format!("INIT game {}.{}.{} host_abi={}", v.major, v.minor, v.patch, host.abi_level()));
     let mut d = StableMod::new(MOD_ID);

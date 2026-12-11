@@ -96,7 +96,9 @@ _VAR = re.compile(u"^[A-Z]")
 
 def variant_split(a, b):
     u"""두 필드명이 **variant 성분에서 갈리는가**. 갈리면 enum 중첩이라 모순이 아니다."""
-    pa, pb = a.split(u"."), b.split(u".")
+    # ★2026-09-24: `ty@Champion.0.x` 처럼 `@Variant` 로 적은 표기도 variant 성분으로 본다(0.6.1 초안 규약).
+    #   `Jungle|Epic`·`Minion·Ghoul·Bear` 처럼 variant 여럿을 묶어 적은 성분도 대문자로 시작하면 variant 다.
+    pa, pb = a.replace(u"@", u".").split(u"."), b.replace(u"@", u".").split(u".")
     for x, y in zip(pa, pb):
         if x == y:
             continue
@@ -116,7 +118,12 @@ def skel(n):
       `03` 은 그 첨자를 생략했을 뿐이다(tcx `--enum EntityType` + rustc `E0164` 로 확정).
       `variant_split` 은 갈리는 성분(`0` vs `skill_cooldown`)이 대문자가 아니라 통과시키고,
       `prefix_of` 도 성분 수가 어긋나 통과시켜 **R1 5건 중 3건이 이 형태**였다."""
-    return u".".join(_SUF.sub(u"", s) for s in n.split(u".") if not s.isdigit())
+    # ★2026-09-24(0.6.1 정리 후 R1 157건 중 대부분이 표기 분열): 뒤따르는 설명 낱말(`stride 8`·`→ as_index`)·
+    #   `@tag`/`@Some.0` 표기·RawVec 내부 경로(`buf`·`inner`)는 사실 주장이 아니다 → 뼈대에서 뺀다(R1 soft 분류에만 쓰임).
+    n = re.split(u"\s*(?:→|->)", n)[0].strip().split(u" ")[0] if n.strip() else n
+    n = n.replace(u"@", u".")
+    return u".".join(_SUF.sub(u"", s) for s in n.split(u".")
+                     if s and not s.isdigit() and s not in (u"tag", u"Some", u"buf", u"inner"))
 
 
 def spelling_of(a, b):

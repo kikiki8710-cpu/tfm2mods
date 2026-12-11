@@ -1,13 +1,15 @@
 //! 사일러스 궁 강탈 (게임 0.8.0 베타 · 공식 stable API · 게임 함수 훅 0개)
 //!  - sylas:take   : 대상 챔피언 이름을 버프(sylas_src_<챔피언>)로 기억하고, 그 궁 칸을 복사해 보관(주인이 죽어도 유지)하고,
 //!                   sylas_stolen(HOLD_TICKS) 을 붙이고 궁 쿨을 돌려준다.
-//!  - sylas:use    : 보관한 궁(없으면 살아 있는 주인의 궁 칸) 효과를 사일러스 이름으로 대기열에 넣고 sylas_stolen 을 지운다(= 원래 궁으로).
+//!  - sylas:use    : 보관한 궁을 사일러스 이름으로 실행하고, 궁 자체에 후속 입력이 있으면 그 입력까지 유지한다.
 //!  - sylas:motion : 매 틱, 훔친 궁의 겹침 그림 버프.
 //!    + 화면만: 훔친 궁이 건 원본 동작 이름(ult, ult_loop…)을 사일러스 전용 이름(<챔피언>_<동작>)으로, 변신 궁 동안은 색판 이름으로 바꿔 재생한다(화면만).
 //!  동작 재생 = 화면 이벤트(코드 13 CasterAnimation · 코드 3 SetAnimation)를 이번 틱 수집기에 직접 넣는다(화면 전용 · 전투 상태 무변경).
 //!    데이터의 CasterAnimation 효과는 시전자 행동 상태(+0xd0)를 지우므로 쓰지 않는다. 이름이 run…idle 이면 대기·달리기가 덮지 못한다.
 //!  ⚠ 0.8.0 베타의 구조체 오프셋에 기대므로 다른 버전이면 아무것도 하지 않는다(ok()).
 use mod_api_stable::*;
+mod borrowed;
+mod pack_kit;
 mod table;
 use table::TABLE;
 mod sheet_tags;
@@ -21,6 +23,7 @@ const E_START: usize = 0x5c8;
 const E_TGT: usize = 0x5d0;
 const E_ATK: usize = 0x5d4;
 const E_CAST: usize = 0x5d8;
+const ACTION_STRIDE: usize = 0x38;
 /// 엔티티 행동 상태(0 없음 1 귀환 2 이동 3 평타 4 스킬 5 스킬2 6 궁) · 경과 틱(이동이면 목표 x,y) · 속도%
 const E_KIND: usize = 0xc8;
 const E_STATE: usize = 0xd0;
@@ -37,32 +40,59 @@ const HOLD_TICKS: usize = 3600;
 const POWER: &str = "sylas_owner_power";
 /// 주인 스탯 보정 창(이 버프가 있는 동안 POWER 를 켰다 껐다 한다 · 자체 능력치 없음)
 const PWWIN: &str = "sylas_owner_power_win";
-/// (World, 사일러스 id) -> (공격력 차, 마력 차) — 보정 창 동안 POWER 를 다시 걸 때 쓴다
-static PWMAP: std::sync::Mutex<Vec<((usize, usize), (i32, i32))>> = std::sync::Mutex::new(Vec::new());
-fn pw_put(key: (usize, usize), d: (i32, i32)) {
+/// (World, 사일러스 id) -> 공여자의 공격력·주문력. 자기 동작이 끝난 뒤 현재 스탯 기준으로 보정한다.
+static PWMAP: std::sync::Mutex<Vec<((usize, usize), (usize, usize))>> = std::sync::Mutex::new(Vec::new());
+fn pw_put(key: (usize, usize), d: (usize, usize)) {
     let mut v = PWMAP.lock().unwrap_or_else(|e| e.into_inner());
     v.retain(|(x, _)| *x != key);
     if v.len() >= 4096 { v.remove(0); }
     v.push((key, d));
 }
-fn pw_get(key: (usize, usize)) -> Option<(i32, i32)> { PWMAP.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|(x, _)| *x == key).map(|x| x.1) }
+fn pw_get(key: (usize, usize)) -> Option<(usize, usize)> { PWMAP.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|(x, _)| *x == key).map(|x| x.1) }
 fn pw_buff(d: (i32, i32), ticks: usize) -> BuffV1 { let mut b = BuffV1::timed(POWER, ticks.max(1)); b.attack = d.0; b.magic_power = d.1; b }
 
 /// 뺏는 순간 복사해 둔 주인의 궁 칸. 효과 Arc 는 우리가 참조 하나를 들고 있어 주인이 죽어도 살아 있다.
 #[derive(Clone, Copy)]
-struct Kept { arc: usize, evt: usize, atk: u32, cast: u32, tgt: u32, start: u64, pw: (usize, usize) }
+struct Kept {
+    action: Action,
+    owner: usize,
+    pw: (usize, usize),
+    extra: [Option<Action>; 2],
+    follow: borrowed::Follow,
+}
+#[derive(Clone, Copy)]
+struct Action { arc: usize, evt: usize, atk: u32, cast: u32, tgt: u32, start: u64, range: u64 }
 /// (World 주소, 사일러스 id) -> 보관한 궁. 경기마다 World 가 다르고 백그라운드 경기는 다른 스레드에서 돈다.
 static KEPT: std::sync::Mutex<Vec<((usize, usize), Kept)>> = std::sync::Mutex::new(Vec::new());
 fn kept_put(key: (usize, usize), k: Kept) {
     let mut v = KEPT.lock().unwrap_or_else(|e| e.into_inner());
-    v.retain(|(x, _)| *x != key); // 앞에 들고 있던 것의 참조는 놓아 준다(해제 함수를 모르므로 작은 누수로 둔다)
-    if v.len() >= 4096 { v.remove(0); }
+    if let Some(i) = v.iter().position(|(x, _)| *x == key) { release_kept(v.remove(i).1, true); }
+    if v.len() >= 4096 { release_kept(v.remove(0).1, true); }
     v.push((key, k));
 }
 fn kept_take(key: (usize, usize)) -> Option<Kept> {
     let mut v = KEPT.lock().unwrap_or_else(|e| e.into_inner());
     let i = v.iter().position(|(x, _)| *x == key)?;
     Some(v.remove(i).1)
+}
+fn kept_get(key: (usize, usize)) -> Option<Kept> {
+    KEPT.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|(k, _)| *k == key).map(|(_, value)| *value)
+}
+fn kept_follow(key: (usize, usize), follow: borrowed::Follow) {
+    if let Some((_, value)) = KEPT.lock().unwrap_or_else(|e| e.into_inner()).iter_mut().find(|(k, _)| *k == key) {
+        value.follow = follow;
+    }
+}
+fn clear_kept(key: (usize, usize)) {
+    if let Some(kept) = kept_take(key) { release_kept(kept, true); }
+}
+fn release_kept(kept: Kept, primary: bool) {
+    for action in primary.then_some(kept.action).into_iter().chain(kept.extra.into_iter().flatten()) {
+        // 할당은 게임 소유다. 엔진의 마지막 참조 해제 경로는 호출하지 않는다.
+        let strong = unsafe { &*(action.arc as *const std::sync::atomic::AtomicUsize) };
+        use std::sync::atomic::Ordering::SeqCst;
+        let _ = strong.fetch_update(SeqCst, SeqCst, |count| (count > 1).then(|| count - 1));
+    }
 }
 
 extern "system" {
@@ -102,15 +132,24 @@ unsafe fn ent(w: (usize, usize), id: usize) -> usize {
     f(w.0, id)
 }
 /// 엔티티 궁 칸을 읽는다(효과 없음 = None). 참조 수는 건드리지 않는다.
-unsafe fn slot(e: usize) -> Option<Kept> {
-    let k = Kept { arc: *((e + E_ARC) as *const usize), evt: *((e + E_VT) as *const usize), atk: *((e + E_ATK) as *const u32), cast: *((e + E_CAST) as *const u32), tgt: *((e + E_TGT) as *const u32), start: *((e + E_START) as *const u64), pw: (0, 0) };
+unsafe fn slot(e: usize, previous: usize) -> Option<Action> {
+    let e = e - previous * ACTION_STRIDE;
+    let k = Action {
+        arc: *((e + E_ARC) as *const usize),
+        evt: *((e + E_VT) as *const usize),
+        atk: *((e + E_ATK) as *const u32),
+        cast: *((e + E_CAST) as *const u32),
+        tgt: *((e + E_TGT) as *const u32),
+        start: *((e + E_START) as *const u64),
+        range: *((e + E_ARC + 0x10) as *const u64),
+    };
     if k.arc < 0x10000 || k.evt < 0x10000 || k.cast == u32::MAX { None } else { Some(k) }
 }
 /// (공격력, 마력) — 아이템·버프가 반영된 값
 fn power(sim: &StableSim<'_>, id: usize) -> (usize, usize) { sim.get_entity(id).map_or((0, 0), |e| { let s = e.stat(); (s.attack, s.magic_power) }) }
 unsafe fn arc_inc(arc: usize) { (*(arc as *const std::sync::atomic::AtomicUsize)).fetch_add(1, std::sync::atomic::Ordering::SeqCst); }
 /// 궁 효과를 caster 이름으로 대기열에. 참조 하나를 대기열에 넘긴다(호출 전에 그 몫을 들고 있어야 함). inp = 게임 InputTarget 3워드.
-unsafe fn queue(w: (usize, usize), k: &Kept, delay: usize, caster: usize, inp: [u64; 3]) {
+unsafe fn queue(w: (usize, usize), k: &Action, delay: usize, caster: usize, inp: [u64; 3]) {
     let q: unsafe extern "win64" fn(usize, usize, usize, usize, u32, usize, *const u64) = std::mem::transmute(*((w.1 + VT_QUEUE) as *const usize));
     q(w.0, delay, k.arc, k.evt, k.atk, caster, inp.as_ptr());
 }
@@ -184,18 +223,24 @@ impl StableEffectType for Take {
             world(sim).and_then(|w| {
                 let e = ent(w, input.target_id);
                 if e == 0 { return None; }
-                let mut k = slot(e)?;
-                arc_inc(k.arc);
-                k.pw = power(sim, input.target_id);
+                let action = slot(e, 0)?;
+                arc_inc(action.arc);
+                let extra = borrowed::extra_slots(&name).map(|index| {
+                    let extra = slot(e, index?)?;
+                    arc_inc(extra.arc);
+                    Some(extra)
+                });
+                let k = Kept { action, owner: input.target_id, pw: power(sim, input.target_id), extra, follow: borrowed::Follow::Ready };
                 Some((w.0, k))
             })
         };
-        match kept { Some((w, k)) => kept_put((w, caster), k), None => { unsafe { if let Some(w) = world(sim) { kept_take((w.0, caster)); } } } }
+        match kept { Some((w, k)) => kept_put((w, caster), k), None => { unsafe { if let Some(w) = world(sim) { clear_kept((w.0, caster)); } } } }
         while let Some(old) = source(sim, caster) { if sim.entity_remove_buff(caster, &format!("{SRC}{old}")) == 0 { break; } }
         sim.add_buff(caster, &BuffV1::named(&format!("{SRC}{name}")));
         sim.entity_remove_buff(caster, STOLEN);
         sim.add_buff(caster, &BuffV1::timed(STOLEN, HOLD_TICKS));
         sim.entity_reduce_cooldown(caster, SkillSlotV1::Ult, 1_000_000);
+        borrowed::on_take(sim, caster, &name);
     }
 }
 struct Use;
@@ -222,10 +267,12 @@ impl StableEffectType for Use {
         unsafe {
             let Some(w) = world(sim) else { return };
             let key = (w.0, caster);
-            let saved = KEPT.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|(x, _)| *x == key).map(|x| x.1);
-            let live = || -> Option<Kept> { let e = ent(w, owner?); if e == 0 { None } else { slot(e) } };
-            let Some(k) = saved.or_else(live) else { return };
-            if pw.is_none() && k.pw != (0, 0) { pw = Some(k.pw); } // 주인이 죽었으면 뺏을 때 저장한 스탯
+            let saved = kept_get(key);
+            let live = || -> Option<Action> { let e = ent(w, owner?); if e == 0 { None } else { slot(e, 0) } };
+            let Some(k) = saved.map(|saved| saved.action).or_else(live) else { return };
+            if let Some(saved) = saved {
+                pw = Some(donor_power(sim, saved));
+            }
             delay = k.start.min(150) as usize;
             let target = match k.tgt {
                 4 => caster,
@@ -233,19 +280,16 @@ impl StableEffectType for Use {
                 0..=2 => allies.first().map_or(caster, |a| a.1),
                 _ => input.target_id,
             };
-            let pos = |id| sim.get_entity(id).map_or((0, 0), |e| e.pos());
-            let ((tx, ty), (cx, cy)) = (pos(target), pos(caster));
-            let inp: [u64; 3] = match k.cast {
-                0 => [0, target as u64, 0],
-                1 => [2, tx, ty],
-                2 => [1, (tx as i64 - cx as i64) as u64, (ty as i64 - cy as i64) as u64],
-                // 시전 방식 '없음'도 대상 칸을 채워 준다(AddCasted 처럼 대상 엔티티에 붙는 효과가 대상 없음이면 아무 일도 안 한다 · mokou 실측 11-27)
-                // 게이트(시전 방식 3)는 어떤 꼬리표든 통과시킨다.
-                _ => [0, target as u64, 0],
-            };
-            // 보관본이면 우리가 든 참조를 대기열에 넘기고, 살아 있는 주인 것이면 하나 더 잡아서 넘긴다
-            if saved.is_some() { kept_take(key); } else { arc_inc(k.arc); }
-            queue(w, &k, delay, caster, inp);
+            if let Some(saved) = saved {
+                match borrowed::prepare(sim, w, caster, input.target_id, &champ, saved, delay) {
+                    borrowed::Cast::Wait => return,
+                    borrowed::Cast::Keep => arc_inc(k.arc),
+                    borrowed::Cast::Finish => release_kept(kept_take(key).unwrap_or(saved), false),
+                }
+            } else {
+                arc_inc(k.arc);
+            }
+            queue(w, &k, delay, caster, aim(sim, caster, target, k.cast));
         }
         if let Some(r) = r.filter(|r| !r.1.is_empty()) {
             // 시전 동작: 원본 시전 길이 동안(이동·대기가 덮지 못하는 이름)
@@ -253,26 +297,49 @@ impl StableEffectType for Use {
             sim.add_buff(caster, &BuffV1::timed("sylas_cast", t));
             play_in(sim, caster, &format!("run_{}_{}_idle", r.0, r.1), 100, t as u64);
         }
-        // 한 번 쓰면 원래 궁으로 돌아간다(강탈 능력치 버프도 이때 끝 — 예전과 같음)
-        sim.entity_remove_buff(caster, STOLEN);
-        sim.entity_remove_buff(caster, "sylas_hijacked");
+        // 검사의 처치 판정과 사냥꾼의 후속 돌진은 슬롯을 계속 보관한다.
+        if !borrowed::keeps_slot(&champ) {
+            sim.entity_remove_buff(caster, STOLEN);
+        }
         sim.add_buff(caster, &BuffV1::timed("sylas_act", 1200));
         // 피해량은 주인 기준: 궁이 터지는 동안(발사 지연 + 4초, 최소 5초 — 늦게 터지는 효과까지) 사일러스 공격력·마력을 주인 값으로 맞춘다
         // (그동안 사일러스 자기 평타·스킬도 이 값으로 계산된다 · 늦게 터지는 지속 효과의 뒤쪽은 사일러스 값)
         // (사일러스 자기 평타·스킬 동작 중에는 sylas:motion 이 POWER 를 잠깐 뺀다 = 자기 스킬은 사일러스 스탯)
-        if let Some((oa, om)) = pw {
-            if sim.entity_remove_buff(caster, POWER) != 0 { sim.add_buff(caster, &BuffV1::timed("sylas_pw_refresh", 1)); } // 지운 뒤 다시 계산되게
-            sim.entity_remove_buff(caster, PWWIN);
-            let (sa, sm) = power(sim, caster);
-            let d = ((oa as i64 - sa as i64).clamp(i32::MIN as i64, i32::MAX as i64) as i32, (om as i64 - sm as i64).clamp(i32::MIN as i64, i32::MAX as i64) as i32);
-            let t = (delay + 240).max(300);
-            if d != (0, 0) {
-                if let Some(w) = unsafe { world(sim) } { pw_put((w.0, caster), d); }
-                sim.add_buff(caster, &BuffV1::timed(PWWIN, t));
-                sim.add_buff(caster, &pw_buff(d, t));
-            }
-        }
+        if let Some(power) = pw { start_owner_power(sim, caster, power, (delay + 240).max(300)); }
     }
+}
+
+fn donor_power(sim: &StableSim<'_>, kept: Kept) -> (usize, usize) {
+    sim.get_entity(kept.owner).filter(|e| e.is_alive()).map_or(kept.pw, |owner| {
+        let stat = owner.stat();
+        (stat.attack, stat.magic_power)
+    })
+}
+
+fn aim(sim: &StableSim<'_>, caster: usize, target: usize, cast: u32) -> [u64; 3] {
+    let pos = |id| sim.get_entity(id).map_or((0, 0), |e| e.pos());
+    let ((tx, ty), (cx, cy)) = (pos(target), pos(caster));
+    match cast {
+        1 => [2, tx, ty],
+        2 => [1, tx.wrapping_sub(cx), ty.wrapping_sub(cy)],
+        // AddCasted 등 대상이 필요한 원본 효과를 위해 남은 방식도 엔티티 대상을 넣는다.
+        _ => [0, target as u64, 0],
+    }
+}
+
+fn start_owner_power(sim: &mut StableSim<'_>, caster: usize, desired: (usize, usize), ticks: usize) {
+    sim.entity_remove_buff(caster, POWER);
+    sim.entity_remove_buff(caster, PWWIN);
+    sim.add_buff(caster, &BuffV1::timed(PWWIN, ticks));
+    if let Some(w) = unsafe { world(sim) } { pw_put((w.0, caster), desired); }
+    apply_owner_power(sim, caster, desired, ticks);
+}
+
+fn apply_owner_power(sim: &mut StableSim<'_>, caster: usize, desired: (usize, usize), ticks: usize) {
+    let (sa, sm) = power(sim, caster);
+    let delta = |value: usize, stat: usize| (value as i64 - stat as i64).clamp(i32::MIN as i64, i32::MAX as i64) as i32;
+    let d = (delta(desired.0, sa), delta(desired.1, sm));
+    if d != (0, 0) { sim.add_buff(caster, &pw_buff(d, ticks)); }
 }
 
 /// 훔친 궁 버프 -> 사일러스 전용 겹침 그림 버프(진짜 주인에게 겹쳐 그려지지 않게 이름을 따로 둔다)
@@ -283,7 +350,7 @@ const FORMS: [(&str, &str); 5] = [("ghost_ult", "ghost"), ("siege_breaker_ult", 
 /// 사일러스 자기 동작 중 CasterAnimation 으로 나오는 것
 const OWN_CC: [&str; 2] = ["unshackled_attack", "skill2_cast"];
 /// 행동 상태 3~6 의 동작 이름과 길이(틱) — data_champion 과 같게
-const ACT: [(&str, u64); 4] = [("attack", 18), ("skill_dash", 20), ("skill_dash", 20), ("ult_sylas", 28)];
+const ACT: [(&str, u64); 4] = [("attack", 18), ("skill2_cast", 20), ("skill_dash", 20), ("ult_sylas", 28)];
 
 /// 지금 걸려 있는 동작 CC 가운데 우리가 다루는 것(훔친 궁의 동작 + 자기 동작)
 type Row = (&'static str, &'static str, &'static [&'static str], u32);
@@ -297,11 +364,28 @@ fn stealing(bs: &[BuffV1]) -> Option<&'static Row> {
 
 /// 전투 쪽(겹침 그림 버프) — 화면이 없는 경기에서도 똑같이 돈다
 #[derive(Clone, Default)]
-struct Motion { seen: Vec<(String, u64)>, view: View, pw_off_until: usize }
+struct Motion {
+    seen: Vec<(String, u64)>,
+    view: View,
+    pw_off_until: usize,
+    abduct_ready: Option<BuffV1>,
+    stiffness: Vec<borrowed::Stiffness>,
+    borrowed_inputs: borrowed::Inputs,
+}
 impl StablePassive for Motion {
     fn clone_box(&self) -> Box<dyn StablePassive> { Box::new(self.clone()) }
-    fn on_spawn(&mut self, _sim: &mut StableSim<'_>, _p: usize, _e: usize) { *self = Motion::default(); }
-    fn on_update(&mut self, sim: &mut StableSim<'_>, _seed: u64, _player: usize, me: usize) {
+    fn on_spawn(&mut self, sim: &mut StableSim<'_>, _player: usize, me: usize) {
+        self.borrowed_inputs.clear(sim, me);
+        borrowed::on_spawn(sim, me);
+        let abduct_ready = self.abduct_ready;
+        *self = Motion { abduct_ready, ..Motion::default() };
+        if let Some(buff) = abduct_ready {
+            sim.entity_remove_buff(me, pack_kit::ABDUCT);
+            sim.entity_stack_buff(me, &buff, 1, false);
+        }
+    }
+    fn on_update(&mut self, sim: &mut StableSim<'_>, _seed: u64, player: usize, me: usize) {
+        borrowed::on_update(sim, player, me, &mut self.stiffness, &mut self.borrowed_inputs);
         self.fight(sim, me);
         if unsafe { collector(sim) }.is_none() { return; }
         let t = sim.tick();
@@ -309,10 +393,23 @@ impl StablePassive for Motion {
         self.view.tick = t;
         self.view.step(sim, me);
     }
+    fn on_kill(&mut self, sim: &mut StableSim<'_>, _player: usize, me: usize, victim: usize) {
+        borrowed::on_kill(sim, me, victim);
+    }
+    fn on_assist(&mut self, sim: &mut StableSim<'_>, _player: usize, me: usize) {
+        borrowed::on_assist(sim, me);
+    }
+    fn on_damaged(&mut self, sim: &mut StableSim<'_>, _player: usize, me: usize, _attacker: usize, damage: usize) {
+        borrowed::on_damaged(sim, me, damage);
+    }
+    fn on_attack(&mut self, sim: &mut StableSim<'_>, _player: usize, me: usize, target: usize, _damage: &mut usize) {
+        borrowed::on_attack(sim, me, target);
+    }
 }
 impl Motion {
     fn fight(&mut self, sim: &mut StableSim<'_>, me: usize) {
         let bs = buffs(sim, me);
+        self.abduct_ready = bs.iter().find(|buff| buff.name() == pack_kit::ABDUCT).copied();
         // 주인 스탯 보정: 창 안에서도 사일러스 자기 평타·스킬1·스킬2 동작(행동 상태 3~5) 중에는 뺀다
         let win = bs.iter().find(|b| b.name() == PWWIN).map(|b| b.duration_tick);
         let has_pw = bs.iter().any(|b| b.name() == POWER);
@@ -326,7 +423,15 @@ impl Motion {
                     let own = t < self.pw_off_until;
                     // (지우기만 하면 능력치가 다시 계산되지 않는다 — 버프를 하나 붙여야 다시 계산된다 · 11-27 실측)
                     if own && has_pw { sim.entity_remove_buff(me, POWER); sim.add_buff(me, &BuffV1::timed("sylas_pw_refresh", 1)); }
-                    else if !own && !has_pw { if let Some(d) = pw_get((w.0, me)) { sim.add_buff(me, &pw_buff(d, left)); } }
+                    else if !own {
+                        if let Some(desired) = pw_get((w.0, me)).filter(|&desired| power(sim, me) != desired) {
+                            if has_pw {
+                                sim.entity_remove_buff(me, POWER);
+                                sim.add_buff(me, &BuffV1::timed("sylas_pw_refresh", 1));
+                            }
+                            apply_owner_power(sim, me, desired, left);
+                        }
+                    }
                 }
             },
             None => if has_pw { sim.entity_remove_buff(me, POWER); sim.add_buff(me, &BuffV1::timed("sylas_pw_refresh", 1)); },
@@ -435,8 +540,10 @@ impl View {
 }
 fn init(_host: &StableHost) -> StableMod {
     let mut m = StableMod::new("sylas");
+    pack_kit::register(&mut m);
     m.add_native_effect("sylas:take", Take);
     m.add_native_effect("sylas:use", Use);
+    borrowed::register(&mut m);
     m.add_native_passive("sylas:motion", Motion::default());
     m
 }

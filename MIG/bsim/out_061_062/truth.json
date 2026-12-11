@@ -1,0 +1,6572 @@
+{
+"pairs": {
+"0xd3d6c0": {
+"new": "0xd37520",
+"verdict": "SHIFTED(+280)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 243
+},
+"0xd3d7c0": {
+"new": "0xd37620",
+"verdict": "SHIFTED(+3)",
+"mod": "game-ai\\src\\plan_legacy\\handler\\chat.rs",
+"size": 189
+},
+"0xd3d980": {
+"new": "0xd377e0",
+"verdict": "SHIFTED(+280)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 248
+},
+"0xd3e400": {
+"new": "0xd381e0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 1324
+},
+"0xd3e930": {
+"new": "0xd38710",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 1116
+},
+"0xd3f500": {
+"new": "0xd392e0",
+"verdict": "SHIFTED(+270)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 235
+},
+"0xd3f7e0": {
+"new": "0xd395c0",
+"verdict": "SHIFTED(+35)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 499
+},
+"0xd3f9e0": {
+"new": "0xd397c0",
+"verdict": "SHIFTED(+35)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 629
+},
+"0xd3fc60": {
+"new": "0xd39a40",
+"verdict": "SHIFTED(+297)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 268
+},
+"0xd3fd70": {
+"new": "0xd39b50",
+"verdict": "SHIFTED(+109)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 112
+},
+"0xd3fde0": {
+"new": "0xd39bc0",
+"verdict": "SHIFTED(+3)",
+"mod": "game-ai\\src\\plan_legacy\\handler\\chat.rs",
+"size": 192
+},
+"0xd5aad0": {
+"new": "0xd58930",
+"verdict": "SHIFTED(+49)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 610
+},
+"0xd5ddb0": {
+"new": "0xd5bd00",
+"verdict": "SHIFTED(+280)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 413
+},
+"0xd5df50": {
+"new": "0xd5bea0",
+"verdict": "SHIFTED(+49)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 251
+},
+"0xd5e5c0": {
+"new": "0xd5c5a0",
+"verdict": "SHIFTED(+128)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 462
+},
+"0xd60ad0": {
+"new": "0xd5eaf0",
+"verdict": "SHIFTED(handler.rs+109, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 1627
+},
+"0xd743c0": {
+"new": "0xd75120",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 921
+},
+"0xd74760": {
+"new": "0xd754c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 458
+},
+"0xd7b1c0": {
+"new": "0xd7d0c0",
+"verdict": "SHIFTED(handler.rs+306, entity.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 8014
+},
+"0xd7d440": {
+"new": "0xd7f340",
+"verdict": "SHIFTED(+297)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 247
+},
+"0xd7d730": {
+"new": "0xd7f630",
+"verdict": "SHIFTED(+297)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 240
+},
+"0xd7d820": {
+"new": "0xd7f720",
+"verdict": "SHIFTED(+24)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 467
+},
+"0xd7dad0": {
+"new": "0xd7f9d0",
+"verdict": "SHIFTED(+297)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 182
+},
+"0xd7db90": {
+"new": "0xd7fa90",
+"verdict": "SHIFTED(+297)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 653
+},
+"0xd81000": {
+"new": "0xd82f70",
+"verdict": "SHIFTED(+128)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 445
+},
+"0xd81660": {
+"new": "0xd84040",
+"verdict": "SHIFTED(+3)",
+"mod": "game-ai\\src\\plan_legacy\\handler\\chat.rs",
+"size": 379
+},
+"0xd818d0": {
+"new": "0xd845e0",
+"verdict": "SHIFTED(+240)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 173
+},
+"0xd81980": {
+"new": "0xd84690",
+"verdict": "SHIFTED(+240)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 272
+},
+"0xd81a90": {
+"new": "0xd842b0",
+"verdict": "SHIFTED(+280)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 809
+},
+"0xd81dc0": {
+"new": "0xd847a0",
+"verdict": "SHIFTED(+297)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 249
+},
+"0xd89810": {
+"new": "0xdc95b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 547
+},
+"0xd89b20": {
+"new": "0xdc98c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 579
+},
+"0xd89e50": {
+"new": "0xdc9bf0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 160
+},
+"0xd89f60": {
+"new": "0xdc9d00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4275
+},
+"0xd8c3e0": {
+"new": "0xdcc180",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4800
+},
+"0xd8ea60": {
+"new": "0xdce800",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4575
+},
+"0xd8fce0": {
+"new": "0xdcfa80",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4805
+},
+"0xd91050": {
+"new": "0xdd0df0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4024
+},
+"0xd97490": {
+"new": "0xdd7230",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4280
+},
+"0xd9b900": {
+"new": "0xddb6a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4562
+},
+"0xd9dbf0": {
+"new": "0xddd990",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4331
+},
+"0xd9ed80": {
+"new": "0xddeb20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4372
+},
+"0xd9ff40": {
+"new": "0xddfce0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3382
+},
+"0xda1840": {
+"new": "0xde15e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 4479
+},
+"0xda2a00": {
+"new": "0xde27a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 4315
+},
+"0xda3b20": {
+"new": "0xde38c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 4401
+},
+"0xda4ca0": {
+"new": "0xde4a40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 4383
+},
+"0xda5e00": {
+"new": "0xde5ba0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3066
+},
+"0xda8140": {
+"new": "0xde7ee0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2872
+},
+"0xda8cc0": {
+"new": "0xde8a60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3471
+},
+"0xda9a90": {
+"new": "0xde9830",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3290
+},
+"0xdaa7b0": {
+"new": "0xdea550",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3324
+},
+"0xdac070": {
+"new": "0xdebe10",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3971
+},
+"0xdad040": {
+"new": "0xdecde0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3638
+},
+"0xdaea40": {
+"new": "0xdee7e0",
+"verdict": "SHIFTED(local.rs+0, lib.rs+256, simulation.rs+0, game.rs+2)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 2008
+},
+"0xdaf3c0": {
+"new": "0xdef160",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 1063
+},
+"0xdaf7f0": {
+"new": "0xdef590",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 793
+},
+"0xdafb70": {
+"new": "0xdef910",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 610
+},
+"0xdafe10": {
+"new": "0xdefbb0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 633
+},
+"0xdb00d0": {
+"new": "0xdefe70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 574
+},
+"0xdb0340": {
+"new": "0xdf00e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 591
+},
+"0xdb05c0": {
+"new": "0xdf0360",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 670
+},
+"0xdb0890": {
+"new": "0xdf0630",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 2332
+},
+"0xdb11e0": {
+"new": "0xdf0f80",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 461
+},
+"0xdb13b0": {
+"new": "0xdf1150",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 795
+},
+"0xdb1710": {
+"new": "0xdf14b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 518
+},
+"0xdb1e80": {
+"new": "0xdf1c20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 413
+},
+"0xdb20a0": {
+"new": "0xdf1e40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 406
+},
+"0xdb2240": {
+"new": "0xdf1fe0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 433
+},
+"0xdb2420": {
+"new": "0xdf21c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 302
+},
+"0xdb29d0": {
+"new": "0xdf2770",
+"verdict": "SHIFTED(local.rs+0, battle.rs+256)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 1420
+},
+"0xdb2f80": {
+"new": "0xdf2d20",
+"verdict": "SHIFTED(local.rs+0, battle.rs+256)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 1390
+},
+"0xdb3510": {
+"new": "0xdf32b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2061
+},
+"0xdb4590": {
+"new": "0xdf4330",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2356
+},
+"0xdb4f40": {
+"new": "0xdf4ce0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2468
+},
+"0xdb5960": {
+"new": "0xdf5700",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2017
+},
+"0xdb71c0": {
+"new": "0xdf6f60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2161
+},
+"0xdb7ab0": {
+"new": "0xdf7850",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2081
+},
+"0xdb9360": {
+"new": "0xdf9100",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 415
+},
+"0xdb9530": {
+"new": "0xdf92d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 1081
+},
+"0xdb99b0": {
+"new": "0xdf9750",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 521
+},
+"0xdb9bf0": {
+"new": "0xdf9990",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 357
+},
+"0xdb9d60": {
+"new": "0xdf9b00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 258
+},
+"0xdb9ea0": {
+"new": "0xdf9c40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 625
+},
+"0xdba150": {
+"new": "0xdf9ef0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 626
+},
+"0xdba6a0": {
+"new": "0xdfa440",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 668
+},
+"0xdba970": {
+"new": "0xdfa710",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 724
+},
+"0xdbbec0": {
+"new": "0xdfbc60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\action_eval.rs",
+"size": 1307
+},
+"0xdbc420": {
+"new": "0xdfc1c0",
+"verdict": "SHIFTED(local.rs+0, battle.rs+10, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 1529
+},
+"0xdbe120": {
+"new": "0xdfdec0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 697
+},
+"0xdbe3e0": {
+"new": "0xdfe180",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1283
+},
+"0xdbebf0": {
+"new": "0xdfe990",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1339
+},
+"0xdc0c00": {
+"new": "0xd8e570",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 270
+},
+"0xdc1240": {
+"new": "0xd8ebb0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 524
+},
+"0xdc1450": {
+"new": "0xd8edc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 833
+},
+"0xdc2850": {
+"new": "0xd901c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 423
+},
+"0xdc2a00": {
+"new": "0xd90370",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 611
+},
+"0xdc6270": {
+"new": "0xd944e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 1033
+},
+"0xdc6700": {
+"new": "0xd94970",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 1501
+},
+"0xdc6d60": {
+"new": "0xd94fd0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_discipline.rs",
+"size": 631
+},
+"0xdc7450": {
+"new": "0xd956c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 2288
+},
+"0xdc8160": {
+"new": "0xd963d0",
+"verdict": "SHIFTED(epic.rs+3, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 1284
+},
+"0xdc8670": {
+"new": "0xd968e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 1797
+},
+"0xdc8d80": {
+"new": "0xd96ff0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 274
+},
+"0xdca080": {
+"new": "0xd983e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 723
+},
+"0xdca8e0": {
+"new": "0xd98c70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 452
+},
+"0xdcaab0": {
+"new": "0xd98e40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 107
+},
+"0xdcd600": {
+"new": "0xd9bab0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 1769
+},
+"0xdce4e0": {
+"new": "0xd9c9e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 392
+},
+"0xdce7f0": {
+"new": "0xd9ccf0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 476
+},
+"0xdcf660": {
+"new": "0xd9dcb0",
+"verdict": "SHIFTED(+8)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 124
+},
+"0xdd11b0": {
+"new": "0xd9fe00",
+"verdict": "SHIFTED(+8)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 215
+},
+"0xddf3d0": {
+"new": "0xdaeef0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_discipline.rs",
+"size": 396
+},
+"0xddf560": {
+"new": "0xdaf080",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_discipline.rs",
+"size": 2740
+},
+"0xde15a0": {
+"new": "0xdb11d0",
+"verdict": "SHIFTED(+54)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 2692
+},
+"0xdeb7e0": {
+"new": "0xdbc250",
+"verdict": "SHIFTED(team_plan.rs+17, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 917
+},
+"0xdf0190": {
+"new": "0xdc1070",
+"verdict": "SHIFTED(+17)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 844
+},
+"0xdf0530": {
+"new": "0xdc1410",
+"verdict": "SHIFTED(+82)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 1561
+},
+"0xdf1090": {
+"new": "0xdc1fb0",
+"verdict": "SHIFTED(team_plan.rs+82, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 1649
+},
+"0xdf1710": {
+"new": "0xdc2630",
+"verdict": "SHIFTED(+17)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 695
+},
+"0xdf1eb0": {
+"new": "0xdc2f40",
+"verdict": "SHIFTED(+82)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 238
+},
+"0xdf22c0": {
+"new": "0xdc3350",
+"verdict": "SHIFTED(team_plan.rs+82, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 4664
+},
+"0xdf3500": {
+"new": "0xdc4590",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 54
+},
+"0xdf4170": {
+"new": "0xdc5200",
+"verdict": "SHIFTED(+17)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 264
+},
+"0xdf4280": {
+"new": "0xdc5310",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 340
+},
+"0xdf43e0": {
+"new": "0xdc5470",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 327
+},
+"0xdf4530": {
+"new": "0xdc55c0",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 126
+},
+"0xdf45b0": {
+"new": "0xdc5640",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_discipline.rs",
+"size": 509
+},
+"0xdf47b0": {
+"new": "0xdc5840",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_discipline.rs",
+"size": 126
+},
+"0xdf48b0": {
+"new": "0xdc5940",
+"verdict": "SHIFTED(+82)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 327
+},
+"0xdf4ab0": {
+"new": "0xdc5b40",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 302
+},
+"0xdf4be0": {
+"new": "0xdc5c70",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 322
+},
+"0xdf4d30": {
+"new": "0xdc5dc0",
+"verdict": "SHIFTED(+82)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 473
+},
+"0xdf8310": {
+"new": "0x10412f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 452
+},
+"0xdf84e0": {
+"new": "0xe693b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 350
+},
+"0xdf8a20": {
+"new": "0x10414c0",
+"verdict": "SHIFTED(death_battle.rs+0, blackboard.rs+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 303
+},
+"0xdf8ca0": {
+"new": "0xe69510",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 386
+},
+"0xe0bd40": {
+"new": "0x10010e0",
+"verdict": "SHIFTED(+10)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 3316
+},
+"0xe0faf0": {
+"new": "0x10630d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 1019
+},
+"0xe0fef0": {
+"new": "0x10634d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 533
+},
+"0xe10a10": {
+"new": "0x1063ff0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 519
+},
+"0xe10c20": {
+"new": "0x1064200",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 475
+},
+"0xe10fd0": {
+"new": "0x10645b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 397
+},
+"0xe11160": {
+"new": "0x1064740",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 490
+},
+"0xe11350": {
+"new": "0x1064930",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 1390
+},
+"0xe118c0": {
+"new": "0x1064ea0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 1942
+},
+"0xe127f0": {
+"new": "0x1065dd0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 689
+},
+"0xe12ab0": {
+"new": "0x1066090",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 856
+},
+"0xe12e10": {
+"new": "0xe226f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 816
+},
+"0xe14200": {
+"new": "0xe23a50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 6286
+},
+"0xe15b00": {
+"new": "0xe25350",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 2304
+},
+"0xe16760": {
+"new": "0xe25e50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 2039
+},
+"0xe16f60": {
+"new": "0xe26650",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 1951
+},
+"0xe17700": {
+"new": "0xe26df0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 1328
+},
+"0xe1d900": {
+"new": "0xe93fe0",
+"verdict": "SHIFTED(+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 610
+},
+"0xe1db70": {
+"new": "0xe94250",
+"verdict": "SHIFTED(epic.rs+26, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 4506
+},
+"0xe1fbe0": {
+"new": "0x1020990",
+"verdict": "SHIFTED(+10)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 353
+},
+"0xe26260": {
+"new": "0xe30fd0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 1099
+},
+"0xe266b0": {
+"new": "0x1073fd0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 405
+},
+"0xe26850": {
+"new": "0x1074170",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 307
+},
+"0xe26990": {
+"new": "0x10742b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 470
+},
+"0xe26e90": {
+"new": "0x10752a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 342
+},
+"0xe27300": {
+"new": "0xe99cc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 728
+},
+"0xe275e0": {
+"new": "0xe9a120",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 228
+},
+"0xe2ee00": {
+"new": "0xe3c540",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 2232
+},
+"0xe2f6c0": {
+"new": "0xe3ce00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 3553
+},
+"0xe304b0": {
+"new": "0xeb7470",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 1569
+},
+"0xe30ae0": {
+"new": "0xeb7aa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 1877
+},
+"0xe31240": {
+"new": "0xeb8200",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 551
+},
+"0xe31c60": {
+"new": "0xeb8c20",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 1409
+},
+"0xe321f0": {
+"new": "0xeb91b0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 1047
+},
+"0xe32610": {
+"new": "0xeb95d0",
+"verdict": "SHIFTED(+5)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\hide.rs",
+"size": 476
+},
+"0xe33060": {
+"new": "0xeba020",
+"verdict": "SHIFTED(+4)",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 410
+},
+"0xe33390": {
+"new": "0xeba350",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 394
+},
+"0xe33520": {
+"new": "0xeba4e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 588
+},
+"0xe33770": {
+"new": "0xeba730",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 588
+},
+"0xe339c0": {
+"new": "0xeba980",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 522
+},
+"0xe34830": {
+"new": "0xebb7f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 680
+},
+"0xe34c70": {
+"new": "0xebbc30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 479
+},
+"0xe35120": {
+"new": "0xebc0e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic\\hunt_and_poke.rs",
+"size": 404
+},
+"0xe352c0": {
+"new": "0xebc280",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen\\hunt_and_poke.rs",
+"size": 404
+},
+"0xe35460": {
+"new": "0xebc420",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\cover.rs",
+"size": 394
+},
+"0xe355f0": {
+"new": "0xebc5b0",
+"verdict": "SHIFTED(+42)",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 573
+},
+"0xe35830": {
+"new": "0xebc7f0",
+"verdict": "SHIFTED(+42)",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 638
+},
+"0xe36240": {
+"new": "0xebd280",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\move_actions.rs",
+"size": 394
+},
+"0xe363d0": {
+"new": "0xebd410",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 585
+},
+"0xe36620": {
+"new": "0xebd660",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 670
+},
+"0xe368c0": {
+"new": "0xebd900",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\jungle.rs",
+"size": 357
+},
+"0xe36a30": {
+"new": "0xebda70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 404
+},
+"0xe374c0": {
+"new": "0xebe560",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\steal.rs",
+"size": 305
+},
+"0xe37600": {
+"new": "0xebe6a0",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 375
+},
+"0xe37cb0": {
+"new": "0xebed50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 580
+},
+"0xe37f00": {
+"new": "0xebefa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 1412
+},
+"0xe38490": {
+"new": "0xebf9a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 544
+},
+"0xe386f0": {
+"new": "0xebfc00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 1688
+},
+"0xe38dd0": {
+"new": "0xec02e0",
+"verdict": "SHIFTED(passive_jungle.rs+7, jungle.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 362
+},
+"0xe391c0": {
+"new": "0xec06d0",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 705
+},
+"0xe3a720": {
+"new": "0xec1cb0",
+"verdict": "SHIFTED(+90)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 393
+},
+"0xe3e200": {
+"new": "0xec1ff0",
+"verdict": "SHIFTED(engage.rs+105, entity.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 1181
+},
+"0xe3ea90": {
+"new": "0xec24d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 418
+},
+"0xe40780": {
+"new": "0xec4380",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_discipline.rs",
+"size": 273
+},
+"0xe408a0": {
+"new": "0xec44a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 424
+},
+"0xe4d140": {
+"new": "0xeb6680",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 1598
+},
+"0xe4d780": {
+"new": "0xeb6cc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 1959
+},
+"0xe4e180": {
+"new": "0xff7360",
+"verdict": "SHIFTED(+45)",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 474
+},
+"0xe4e840": {
+"new": "0xff7920",
+"verdict": "SHIFTED(+5)",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 407
+},
+"0xe4efc0": {
+"new": "0xe6cdf0",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 3144
+},
+"0xe52f70": {
+"new": "0xff8fa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\attack_nexus.rs",
+"size": 5950
+},
+"0xe5c5c0": {
+"new": "0xe87e00",
+"verdict": "SHIFTED(goal_data.rs+2, simulation.rs+0, map_def.rs+0)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 4756
+},
+"0xe5dbb0": {
+"new": "0x1005590",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 2383
+},
+"0xe5e560": {
+"new": "0x1005f40",
+"verdict": "SHIFTED(+4)",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 1629
+},
+"0xe63c50": {
+"new": "0x100c900",
+"verdict": "SHIFTED(+4)",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 366
+},
+"0xe68cf0": {
+"new": "0xe8cb50",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 700
+},
+"0xe68fb0": {
+"new": "0xe8ce10",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 1786
+},
+"0xe6c6a0": {
+"new": "0xf75b50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 427
+},
+"0xe6c890": {
+"new": "0xf75fd0",
+"verdict": "SHIFTED(obj_contest.rs+0, objective_handlers.rs+46)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 752
+},
+"0xe6cf80": {
+"new": "0x1074490",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_hunt.rs",
+"size": 2621
+},
+"0xe6d9c0": {
+"new": "0x1074ed0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_hunt.rs",
+"size": 336
+},
+"0xe6db10": {
+"new": "0xe999c0",
+"verdict": "SHIFTED(goal_data.rs+2, map_def.rs+0)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 406
+},
+"0xe6dcb0": {
+"new": "0xe99b60",
+"verdict": "SHIFTED(goal_data.rs+2, map_def.rs+0)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 343
+},
+"0xe6de10": {
+"new": "0x1027260",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 263
+},
+"0xe70160": {
+"new": "0xf7a6e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 393
+},
+"0xe74690": {
+"new": "0xec6a00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_hunt.rs",
+"size": 7139
+},
+"0xe764c0": {
+"new": "0xec8830",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_poke.rs",
+"size": 6747
+},
+"0xe78170": {
+"new": "0xeca4e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 10730
+},
+"0xe7b600": {
+"new": "0xecd970",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_hunt.rs",
+"size": 7139
+},
+"0xe7d430": {
+"new": "0xecf7a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_poke.rs",
+"size": 6747
+},
+"0xe7f0e0": {
+"new": "0xed1450",
+"verdict": "SHIFTED(+82)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 698
+},
+"0xe7fb30": {
+"new": "0xed1ea0",
+"verdict": "SHIFTED(single_line.rs+0, blackboard.rs+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_line.rs",
+"size": 715
+},
+"0xe7fe50": {
+"new": "0xed21c0",
+"verdict": "SHIFTED(passive_line.rs+11, blackboard.rs+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_line.rs",
+"size": 718
+},
+"0xe80170": {
+"new": "0xed24e0",
+"verdict": "SHIFTED(passive_line.rs+8, blackboard.rs+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_line.rs",
+"size": 685
+},
+"0xe80470": {
+"new": "0xed27e0",
+"verdict": "SHIFTED(battle.rs+0, team_plan.rs+17)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 675
+},
+"0xe80770": {
+"new": "0xed2ae0",
+"verdict": "SHIFTED(battle.rs+65, team_plan.rs+17)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 675
+},
+"0xe80a70": {
+"new": "0xed2de0",
+"verdict": "SHIFTED(+17)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 1982
+},
+"0xe81280": {
+"new": "0xed35f0",
+"verdict": "SHIFTED(fight_model.rs+135, team_plan.rs+17)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 675
+},
+"0xe81580": {
+"new": "0xed38f0",
+"verdict": "SHIFTED(death_battle.rs+0, team_plan.rs+17)",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 675
+},
+"0xe81880": {
+"new": "0xed3bf0",
+"verdict": "SHIFTED(single_battle.rs+0, team_plan.rs+17)",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 675
+},
+"0xe81cc0": {
+"new": "0xed4030",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 548
+},
+"0xe81f40": {
+"new": "0xed42b0",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 574
+},
+"0xe828c0": {
+"new": "0xed4c30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 415
+},
+"0xe82e70": {
+"new": "0xed51e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 420
+},
+"0xe84020": {
+"new": "0xed6390",
+"verdict": "SHIFTED(death_battle.rs+0, team_plan.rs+17)",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 753
+},
+"0xe84370": {
+"new": "0xed66e0",
+"verdict": "SHIFTED(single_battle.rs+0, team_plan.rs+17)",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 753
+},
+"0xe855c0": {
+"new": "0xed7930",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 883
+},
+"0xe869d0": {
+"new": "0xed8d40",
+"verdict": "SHIFTED(+17)",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 450
+},
+"0xe87e60": {
+"new": "0xeda340",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 450
+},
+"0xe89af0": {
+"new": "0xedc180",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 456
+},
+"0xe89d10": {
+"new": "0xedc3a0",
+"verdict": "SHIFTED(+306)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 378
+},
+"0xe8ad70": {
+"new": "0xedd400",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 295
+},
+"0xe8cc10": {
+"new": "0xedf3e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 305
+},
+"0xe8cdb0": {
+"new": "0xedf580",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 719
+},
+"0xe8d0e0": {
+"new": "0xedf8b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 843
+},
+"0xe8d490": {
+"new": "0xedfc60",
+"verdict": "SHIFTED(battle.rs+10, player.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 835
+},
+"0xe8d990": {
+"new": "0xee03e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 318
+},
+"0xe8db30": {
+"new": "0xee0580",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 749
+},
+"0xe8e9b0": {
+"new": "0xee19a0",
+"verdict": "SHIFTED(goal_data.rs+2, utils.rs+0)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 3173
+},
+"0xe90210": {
+"new": "0xee3610",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 890
+},
+"0xe90720": {
+"new": "0xee3b20",
+"verdict": "SHIFTED(goal_data.rs+2, map_def.rs+0)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 1071
+},
+"0xe95dd0": {
+"new": "0xf80c70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 344
+},
+"0xe96a60": {
+"new": "0xe69d20",
+"verdict": "SHIFTED(+256)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 1000
+},
+"0xe96eb0": {
+"new": "0xe6a170",
+"verdict": "SHIFTED(+256)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 890
+},
+"0xe97230": {
+"new": "0xe6a4f0",
+"verdict": "SHIFTED(+256)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 1244
+},
+"0xe977c0": {
+"new": "0xe6aa80",
+"verdict": "SHIFTED(+256)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 1069
+},
+"0xe99720": {
+"new": "0xe6de30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_line.rs",
+"size": 7864
+},
+"0xea3f80": {
+"new": "0xf67110",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 3369
+},
+"0xea4cf0": {
+"new": "0xf67e80",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 1461
+},
+"0xea9460": {
+"new": "0xf8c6d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\recall.rs",
+"size": 444
+},
+"0xeac3f0": {
+"new": "0xe7c8f0",
+"verdict": "SHIFTED(+256)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 254
+},
+"0xeadd00": {
+"new": "0xe82a10",
+"verdict": "SHIFTED(+55)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 1064
+},
+"0xeae130": {
+"new": "0xe82e40",
+"verdict": "SHIFTED(+256)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 230
+},
+"0xeae220": {
+"new": "0xe82f30",
+"verdict": "SHIFTED(+256)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 1007
+},
+"0xeb2fb0": {
+"new": "0xe89380",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\defense_nexus.rs",
+"size": 11294
+},
+"0xeb6190": {
+"new": "0xe8c560",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\defense_nexus.rs",
+"size": 1413
+},
+"0xeb93c0": {
+"new": "0xf6e9e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\jungle.rs",
+"size": 954
+},
+"0xec62b0": {
+"new": "0xf76d20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 1266
+},
+"0xec6910": {
+"new": "0xe99fa0",
+"verdict": "SHIFTED(+61)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 379
+},
+"0xecff20": {
+"new": "0xfb4060",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1484
+},
+"0xed0920": {
+"new": "0xfb4a60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1795
+},
+"0xed1030": {
+"new": "0xfb5170",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1046
+},
+"0xed1880": {
+"new": "0xfb5c00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1304
+},
+"0xed2600": {
+"new": "0xfb6980",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1541
+},
+"0xed2c10": {
+"new": "0xfb6f90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1482
+},
+"0xed3610": {
+"new": "0xfb7990",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1614
+},
+"0xed3c60": {
+"new": "0xfb7fe0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1497
+},
+"0xed4240": {
+"new": "0xfb85c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 996
+},
+"0xed4630": {
+"new": "0xfb89b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 2215
+},
+"0xed4f80": {
+"new": "0xfb9300",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 2220
+},
+"0xed58d0": {
+"new": "0xfb9c50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 2201
+},
+"0xed6210": {
+"new": "0xfba590",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1820
+},
+"0xed7070": {
+"new": "0xfbb3f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 2128
+},
+"0xed8e00": {
+"new": "0xfbd4a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1764
+},
+"0xedb130": {
+"new": "0xfbf7d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 2111
+},
+"0xedcf90": {
+"new": "0xfc1630",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1926
+},
+"0xedde60": {
+"new": "0xfc2500",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 2440
+},
+"0xedef30": {
+"new": "0xfc35d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1873
+},
+"0xedfd30": {
+"new": "0xfc43d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 2190
+},
+"0xee0600": {
+"new": "0xfc4ca0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1547
+},
+"0xee12b0": {
+"new": "0xfc5b40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1770
+},
+"0xee26a0": {
+"new": "0xfc6f30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1890
+},
+"0xee2e50": {
+"new": "0xfc76e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1895
+},
+"0xee3c60": {
+"new": "0xfc84f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 2049
+},
+"0xee44b0": {
+"new": "0xfc8d40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1943
+},
+"0xee4c90": {
+"new": "0xfc9520",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1572
+},
+"0xee6ab0": {
+"new": "0xfcb230",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 752
+},
+"0xee6da0": {
+"new": "0xfcb520",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 1443
+},
+"0xee7440": {
+"new": "0xfcbbc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 854
+},
+"0xee77a0": {
+"new": "0xfcbf20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 543
+},
+"0xee7c30": {
+"new": "0xfcc140",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1783
+},
+"0xee8330": {
+"new": "0xfcc840",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 925
+},
+"0xee86d0": {
+"new": "0xfccbe0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1553
+},
+"0xeea2d0": {
+"new": "0xfce640",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 1439
+},
+"0xeeaa80": {
+"new": "0xfcedf0",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 1225
+},
+"0xef4f80": {
+"new": "0xf30c00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\finish_race.rs",
+"size": 4529
+},
+"0xef7f00": {
+"new": "0xfe6e80",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 371
+},
+"0xef8630": {
+"new": "0xfe75b0",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 612
+},
+"0xef88a0": {
+"new": "0xfe7820",
+"verdict": "SHIFTED(passive_jungle.rs+7, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 1459
+},
+"0xef8f00": {
+"new": "0xe30c20",
+"verdict": "SHIFTED(+62)",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 597
+},
+"0xef9160": {
+"new": "0xfe8f20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 288
+},
+"0xef9280": {
+"new": "0xe31c00",
+"verdict": "SHIFTED(+62)",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 288
+},
+"0xef93a0": {
+"new": "0xe31d20",
+"verdict": "SHIFTED(+62)",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 265
+},
+"0xef94b0": {
+"new": "0xe31e30",
+"verdict": "SHIFTED(+62)",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 239
+},
+"0xefcd40": {
+"new": "0xf36c30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 586
+},
+"0xefcfd0": {
+"new": "0xf36ec0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 759
+},
+"0xefd310": {
+"new": "0xf37200",
+"verdict": "SHIFTED(+24)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 270
+},
+"0xefdc00": {
+"new": "0xf37e80",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 847
+},
+"0xf00000": {
+"new": "0xf3a280",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 892
+},
+"0xf010b0": {
+"new": "0xf3b9a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 1731
+},
+"0xf01780": {
+"new": "0xf3c070",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 1731
+},
+"0xf01e50": {
+"new": "0xf3c740",
+"verdict": "SHIFTED(battle.rs+10, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 1731
+},
+"0xf078b0": {
+"new": "0xf6b2e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 379
+},
+"0xf09e40": {
+"new": "0x10604c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 898
+},
+"0xf0a5e0": {
+"new": "0x1060a70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 527
+},
+"0xf0b260": {
+"new": "0x10616f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action.rs",
+"size": 4947
+},
+"0xf0cca0": {
+"new": "0xf6f410",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\lane_economy.rs",
+"size": 398
+},
+"0xf0ce30": {
+"new": "0xf6f5a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\lane_economy.rs",
+"size": 535
+},
+"0xf0f590": {
+"new": "0xf708f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\action_eval.rs",
+"size": 5277
+},
+"0xf10a30": {
+"new": "0x10668b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 1126
+},
+"0xf10ea0": {
+"new": "0x1066d20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 473
+},
+"0xf110b0": {
+"new": "0x1066f30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 2112
+},
+"0xf118f0": {
+"new": "0x1067770",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 2791
+},
+"0xf14090": {
+"new": "0xf45640",
+"verdict": "SHIFTED(+259)",
+"mod": "game-ai\\src\\plan_legacy\\old\\defense_nexus.rs",
+"size": 1873
+},
+"0xf14fe0": {
+"new": "0xf47f60",
+"verdict": "SHIFTED(+337)",
+"mod": "game-ai\\src\\plan_legacy\\old\\defense_nexus.rs",
+"size": 337
+},
+"0xf15190": {
+"new": "0xf48110",
+"verdict": "SHIFTED(+259)",
+"mod": "game-ai\\src\\plan_legacy\\old\\defense_nexus.rs",
+"size": 5151
+},
+"0xf165b0": {
+"new": "0xf49530",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\plan_legacy\\old\\defense_nexus.rs",
+"size": 796
+},
+"0xf16980": {
+"new": "0xf49900",
+"verdict": "SHIFTED(+259)",
+"mod": "game-ai\\src\\plan_legacy\\old\\defense_nexus.rs",
+"size": 1906
+},
+"0xf17100": {
+"new": "0xf4b0c0",
+"verdict": "SHIFTED(+259)",
+"mod": "game-ai\\src\\plan_legacy\\old\\defense_nexus.rs",
+"size": 780
+},
+"0xf19320": {
+"new": "0xf50010",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 354
+},
+"0xf19490": {
+"new": "0xf50180",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 413
+},
+"0xf19630": {
+"new": "0xf50320",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 537
+},
+"0xf1e240": {
+"new": "0xe3f870",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 3192
+},
+"0xf1f360": {
+"new": "0x1031340",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\active_recall.rs",
+"size": 323
+},
+"0xf23d20": {
+"new": "0xe75aa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_poke.rs",
+"size": 757
+},
+"0xf24020": {
+"new": "0xe4cb70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 3589
+},
+"0xf24fd0": {
+"new": "0xe4db20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 12988
+},
+"0xf2b4d0": {
+"new": "0xf901c0",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 2417
+},
+"0xf2c080": {
+"new": "0xf90d70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 1874
+},
+"0xf2ca70": {
+"new": "0xf91760",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 2890
+},
+"0xf2d5c0": {
+"new": "0xf922b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 1192
+},
+"0xf31c90": {
+"new": "0xf96860",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 1407
+},
+"0xf32250": {
+"new": "0xf96e20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 2498
+},
+"0xf32ce0": {
+"new": "0xf978b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 2459
+},
+"0xf33680": {
+"new": "0xf98250",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 3242
+},
+"0xf34490": {
+"new": "0xe52af0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 262
+},
+"0xf348a0": {
+"new": "0xe52f00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 9281
+},
+"0xf36d70": {
+"new": "0xe553d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 2751
+},
+"0xf37830": {
+"new": "0xe55e90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 204
+},
+"0xf37940": {
+"new": "0xe55fa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 452
+},
+"0xf37b10": {
+"new": "0xe56170",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 3073
+},
+"0xf38830": {
+"new": "0xe56e90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 354
+},
+"0xf40be0": {
+"new": "0xe5f220",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 701
+},
+"0xf40ee0": {
+"new": "0xe5f520",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 7887
+},
+"0xf43350": {
+"new": "0xe98fe0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_poke.rs",
+"size": 2514
+},
+"0xf4af10": {
+"new": "0xf81090",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle_common.rs",
+"size": 447
+},
+"0xf4be90": {
+"new": "0xfd49b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\trace.rs",
+"size": 333
+},
+"0xf4bfe0": {
+"new": "0xfd4b00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\trace.rs",
+"size": 5996
+},
+"0xf4dc10": {
+"new": "0xfda090",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\trace.rs",
+"size": 1029
+},
+"0xf4e2c0": {
+"new": "0x1032a40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\buff_value.rs",
+"size": 6830
+},
+"0xf4fd70": {
+"new": "0x10344f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\buff_value.rs",
+"size": 1394
+},
+"0xf502f0": {
+"new": "0x1034a70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\buff_value.rs",
+"size": 614
+},
+"0xf50960": {
+"new": "0x10350e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\buff_value.rs",
+"size": 686
+},
+"0xf50e80": {
+"new": "0x1035600",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\buff_value.rs",
+"size": 1658
+},
+"0xf52dc0": {
+"new": "0x1037540",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\buff_value.rs",
+"size": 960
+},
+"0xf538d0": {
+"new": "0xf3f7b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\steal.rs",
+"size": 395
+},
+"0xf54b80": {
+"new": "0xf40a70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\steal.rs",
+"size": 727
+},
+"0xf54e60": {
+"new": "0xf40d50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\steal.rs",
+"size": 6113
+},
+"0xf57d80": {
+"new": "0xfa1af0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle_common.rs",
+"size": 2422
+},
+"0xf59790": {
+"new": "0xfa3500",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle_common.rs",
+"size": 602
+},
+"0xf5b8d0": {
+"new": "0x103c700",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 413
+},
+"0xf5bea0": {
+"new": "0x103ccd0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\buff_value.rs",
+"size": 437
+},
+"0xf5c060": {
+"new": "0x103ce90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 416
+},
+"0xf5c700": {
+"new": "0xfa92e0",
+"verdict": "SHIFTED(+23)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle_common.rs",
+"size": 414
+},
+"0xf60690": {
+"new": "0xf58cf0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 349
+},
+"0xf607f0": {
+"new": "0xf58e50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 524
+},
+"0xf60ca0": {
+"new": "0xf830f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 7241
+},
+"0xf62a20": {
+"new": "0x105cb70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic\\hunt_and_battle.rs",
+"size": 613
+},
+"0xf631a0": {
+"new": "0x1031a00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen\\hunt_and_poke.rs",
+"size": 4064
+},
+"0xf641e0": {
+"new": "0xe06f50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\cover.rs",
+"size": 713
+},
+"0xf65e40": {
+"new": "0xf8e310",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 542
+},
+"0xf660b0": {
+"new": "0x1004000",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\cast.rs",
+"size": 532
+},
+"0xf66880": {
+"new": "0x1004cc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 2177
+},
+"0xf67150": {
+"new": "0xfda970",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 841
+},
+"0xf67570": {
+"new": "0xfdad90",
+"verdict": "SHIFTED(position_eval.rs+0, score_parameter.rs+0, game.rs+2)",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 30351
+},
+"0xf714b0": {
+"new": "0xf99480",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 25413
+},
+"0xf77d90": {
+"new": "0x10132a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\cast.rs",
+"size": 5533
+},
+"0xf79390": {
+"new": "0x10148a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\cast.rs",
+"size": 804
+},
+"0xf79f60": {
+"new": "0x1016d70",
+"verdict": "SHIFTED(+147)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 1068
+},
+"0xf7a560": {
+"new": "0x1017670",
+"verdict": "SHIFTED(fight_model.rs+32, team_plan.rs+17)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 1396
+},
+"0xf7b5a0": {
+"new": "0x10186d0",
+"verdict": "SHIFTED(fight_model.rs+32, team_plan.rs+17, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 3721
+},
+"0xf7cf70": {
+"new": "0x101a0a0",
+"verdict": "SHIFTED(+32)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 885
+},
+"0xf83300": {
+"new": "0x101fe30",
+"verdict": "SHIFTED(+147)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 516
+},
+"0xf83510": {
+"new": "0x1020040",
+"verdict": "SHIFTED(fight_model.rs+32, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 915
+},
+"0xf838b0": {
+"new": "0x10203e0",
+"verdict": "SHIFTED(+147)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 468
+},
+"0xf85350": {
+"new": "0xe318e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\cover.rs",
+"size": 288
+},
+"0xf85470": {
+"new": "0xe31a00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\cover.rs",
+"size": 265
+},
+"0xf85580": {
+"new": "0xe31b10",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\cover.rs",
+"size": 239
+},
+"0xf85670": {
+"new": "0x1027940",
+"verdict": "SHIFTED(+32)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 456
+},
+"0xf85840": {
+"new": "0x1027370",
+"verdict": "SHIFTED(+135)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 738
+},
+"0xf85b30": {
+"new": "0x1027b10",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 262
+},
+"0xf85c40": {
+"new": "0x1027660",
+"verdict": "SHIFTED(+135)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 732
+},
+"0xf85fc0": {
+"new": "0x1027cc0",
+"verdict": "SHIFTED(+32)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 369
+},
+"0xf92010": {
+"new": "0xdff2c0",
+"verdict": "SHIFTED(+125)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 264
+},
+"0xf93930": {
+"new": "0xe00a00",
+"verdict": "SHIFTED(+249)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 593
+},
+"0xf93b90": {
+"new": "0xe00c60",
+"verdict": "SHIFTED(+256)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 510
+},
+"0xf93e50": {
+"new": "0xe00f20",
+"verdict": "SHIFTED(single_battle.rs+0, blackboard.rs+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 303
+},
+"0xf93f80": {
+"new": "0xe01050",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 139
+},
+"0xf96e60": {
+"new": "0xe42060",
+"verdict": "SHIFTED(+8)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_line.rs",
+"size": 2190
+},
+"0xf9d720": {
+"new": "0xe01f20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 19409
+},
+"0xfa2850": {
+"new": "0x105cf40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen\\hunt_and_battle.rs",
+"size": 613
+},
+"0xfb2d10": {
+"new": "0xe21ba0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 2889
+},
+"0xfb3860": {
+"new": "0xe61660",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_line.rs",
+"size": 4756
+},
+"0xfb4c20": {
+"new": "0xe27550",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 1703
+},
+"0xfbcd90": {
+"new": "0xe2f8b0",
+"verdict": "SHIFTED(serpen.rs+0, game.rs+2)",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 212
+},
+"0xfbce70": {
+"new": "0xe2f990",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 657
+},
+"0xfbd1d0": {
+"new": "0x1073700",
+"verdict": "SHIFTED(objective_handlers.rs+8, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 596
+},
+"0xfbfca0": {
+"new": "0xe31420",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 405
+},
+"0xfbfe40": {
+"new": "0xe315c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 307
+},
+"0xfbff80": {
+"new": "0xe31700",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 470
+},
+"0xfc0160": {
+"new": "0x1075020",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 256
+},
+"0xfc0260": {
+"new": "0xe31f20",
+"verdict": "SHIFTED(+65)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 405
+},
+"0xfc0400": {
+"new": "0xe320c0",
+"verdict": "SHIFTED(+65)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 331
+},
+"0xfc0690": {
+"new": "0xe32350",
+"verdict": "SHIFTED(+118)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 263
+},
+"0xfc08e0": {
+"new": "0xe325a0",
+"verdict": "SHIFTED(+83)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 290
+},
+"0xfc0e50": {
+"new": "0xe32b90",
+"verdict": "SHIFTED(+65)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 476
+},
+"0xfc1180": {
+"new": "0xe32d70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_battle.rs",
+"size": 379
+},
+"0xfc1300": {
+"new": "0xe32ef0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 385
+},
+"0xfc1490": {
+"new": "0xe33080",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 338
+},
+"0xfc15f0": {
+"new": "0xe331e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 426
+},
+"0xfc17a0": {
+"new": "0xe33390",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 728
+},
+"0xfc1a80": {
+"new": "0xe33670",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 228
+},
+"0xfcb000": {
+"new": "0xee91b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7539
+},
+"0xfccf90": {
+"new": "0xeeb140",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7869
+},
+"0xfcf060": {
+"new": "0xeed210",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7660
+},
+"0xfd1060": {
+"new": "0xeef210",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7961
+},
+"0xfd3190": {
+"new": "0xef1340",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7540
+},
+"0xfd5120": {
+"new": "0xef32d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 4047
+},
+"0xfd6130": {
+"new": "0xef42e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 4027
+},
+"0xfd7130": {
+"new": "0xef52e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3901
+},
+"0xfd80b0": {
+"new": "0xef6260",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 4295
+},
+"0xfd91c0": {
+"new": "0xef7370",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3825
+},
+"0xfda100": {
+"new": "0xef82b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 4027
+},
+"0xfdb100": {
+"new": "0xef92b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3922
+},
+"0xfdc0a0": {
+"new": "0xefa250",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3846
+},
+"0xfdcff0": {
+"new": "0xefb1a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 3957
+},
+"0xfe3720": {
+"new": "0xf01900",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7951
+},
+"0xfe57a0": {
+"new": "0xf03980",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 6952
+},
+"0xfeadc0": {
+"new": "0xf08fa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7394
+},
+"0xfecc20": {
+"new": "0xf0ae00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7245
+},
+"0xff06a0": {
+"new": "0xf0e880",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 6982
+},
+"0xff2360": {
+"new": "0xf10540",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7572
+},
+"0xff62a0": {
+"new": "0xf14480",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 8509
+},
+"0xffa580": {
+"new": "0xf18760",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7564
+},
+"0xffec20": {
+"new": "0xf1c550",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 993
+},
+"0xfff010": {
+"new": "0xf1c940",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 471
+},
+"0xfff1f0": {
+"new": "0xf1cb20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 355
+},
+"0xfff360": {
+"new": "0xf1cc90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1578
+},
+"0xfffc90": {
+"new": "0xf1d5c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 487
+},
+"0xfffe80": {
+"new": "0xf1d7b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1677
+},
+"0x10006c0": {
+"new": "0xf1dff0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 413
+},
+"0x1000860": {
+"new": "0xf1e190",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 209
+},
+"0x1000940": {
+"new": "0xf1e270",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 5986
+},
+"0x1002290": {
+"new": "0xf81bc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action.rs",
+"size": 741
+},
+"0x1003a30": {
+"new": "0x10432e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1770
+},
+"0x1004620": {
+"new": "0xf8ccc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic\\hunt_and_poke.rs",
+"size": 5068
+},
+"0x1005a50": {
+"new": "0xf1fb40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 834
+},
+"0x1005da0": {
+"new": "0xf1fe90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 658
+},
+"0x1006040": {
+"new": "0xf20130",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1398
+},
+"0x10065c0": {
+"new": "0xf206b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2052
+},
+"0x1006e50": {
+"new": "0xf20f40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2095
+},
+"0x100d060": {
+"new": "0xf27280",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1176
+},
+"0x100d500": {
+"new": "0xf27720",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 314
+},
+"0x100d640": {
+"new": "0xf27930",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 529
+},
+"0x100d860": {
+"new": "0xf27b50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 347
+},
+"0x1017220": {
+"new": "0xf32340",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 454
+},
+"0x10173f0": {
+"new": "0xf32510",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1454
+},
+"0x10179a0": {
+"new": "0xf32ac0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 897
+},
+"0x1017d30": {
+"new": "0xf32e50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1304
+},
+"0x1018650": {
+"new": "0xf33770",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 548
+},
+"0x1018880": {
+"new": "0xf990e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action.rs",
+"size": 922
+},
+"0x1018c20": {
+"new": "0x10663f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 938
+},
+"0x101c750": {
+"new": "0xf3b1e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 1004
+},
+"0x101db50": {
+"new": "0x1042c00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 427
+},
+"0x101dd00": {
+"new": "0x1042db0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 602
+},
+"0x101df60": {
+"new": "0x1043010",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 686
+},
+"0x10202c0": {
+"new": "0xf5cdb0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\lane_minion.rs",
+"size": 692
+},
+"0x1020580": {
+"new": "0xf5d070",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\lane_minion.rs",
+"size": 665
+},
+"0x1020910": {
+"new": "0xf5d400",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\lane_minion.rs",
+"size": 417
+},
+"0x1020ac0": {
+"new": "0xf5d5b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\lane_minion.rs",
+"size": 1765
+},
+"0x1029930": {
+"new": "0x10538f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 3316
+},
+"0x102ca70": {
+"new": "0x1057050",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\steal.rs",
+"size": 269
+},
+"0x102cb80": {
+"new": "0xe47fc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_poke.rs",
+"size": 12728
+},
+"0x1030120": {
+"new": "0xe4b560",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_poke.rs",
+"size": 4460
+},
+"0x1031450": {
+"new": "0xe4c890",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_poke.rs",
+"size": 731
+},
+"0x1032b50": {
+"new": "0x1037fa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\abstract_input.rs",
+"size": 8863
+},
+"0x10350a0": {
+"new": "0x103a4f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\abstract_input.rs",
+"size": 450
+},
+"0x1035380": {
+"new": "0x103a7d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\abstract_input.rs",
+"size": 3440
+},
+"0x10360f0": {
+"new": "0x103b540",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\abstract_input.rs",
+"size": 1135
+},
+"0x1036560": {
+"new": "0x103b9b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\abstract_input.rs",
+"size": 978
+},
+"0x1036940": {
+"new": "0x103bd90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\abstract_input.rs",
+"size": 901
+},
+"0x1036cd0": {
+"new": "0x103c120",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\abstract_input.rs",
+"size": 981
+},
+"0x10370b0": {
+"new": "0xf71d90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\lane_minion.rs",
+"size": 1225
+},
+"0x10375c0": {
+"new": "0xf722a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\lane_minion.rs",
+"size": 2190
+},
+"0x1039de0": {
+"new": "0x1069fc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 3191
+},
+"0x1041600": {
+"new": "0x10717e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 655
+},
+"0x1042350": {
+"new": "0x1072530",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 859
+},
+"0x10426b0": {
+"new": "0xf4cea0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 175
+},
+"0x10439c0": {
+"new": "0xf4df20",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 930
+},
+"0x1043d70": {
+"new": "0xf4e2d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 364
+},
+"0x1043f60": {
+"new": "0xf4e4c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 685
+},
+"0x1044940": {
+"new": "0xf4ef10",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 787
+},
+"0x1044c60": {
+"new": "0xf4f230",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 1586
+},
+"0x10452a0": {
+"new": "0xf4f870",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 317
+},
+"0x10454b0": {
+"new": "0xfa8690",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_hunt.rs",
+"size": 2621
+},
+"0x1045ef0": {
+"new": "0xfa90d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_hunt.rs",
+"size": 336
+},
+"0x1046040": {
+"new": "0xe62e50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_poke.rs",
+"size": 2514
+},
+"0xdd56b0": {
+"new": "0xda51e0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 23137
+},
+"0xde3e70": {
+"new": "0xdb44b0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 30082
+},
+"0xeeca70": {
+"new": "0xfd0fa0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 14720
+},
+"0xf7eb80": {
+"new": "0x101af40",
+"verdict": "SHIFTED(+32)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 10711
+},
+"0x100d9c0": {
+"new": "0xf27e30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 34069
+},
+"0x1007680": {
+"new": "0xf218a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 21700
+},
+"0xe9cad0": {
+"new": "0xf5fc70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 26678
+},
+"0x1002990": {
+"new": "0xf82150",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\small_action\\cast.rs",
+"size": 1907
+},
+"0xf2ed70": {
+"new": "0xf93ae0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\fight_check.rs",
+"size": 11569
+},
+"0x10212d0": {
+"new": "0xf84dd0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_hunt.rs",
+"size": 20021
+},
+"0xe54c50": {
+"new": "0x1057160",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_hunt.rs",
+"size": 20245
+},
+"0xd453a0": {
+"new": "0xd41790",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 77022
+},
+"0xe05900": {
+"new": "0xffacb0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 23797
+},
+"0xe60f40": {
+"new": "0x1009570",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 9588
+},
+"0xf9be60": {
+"new": "0xe46fe0",
+"verdict": "SHIFTED(passive_line.rs+11, entity.rs+0, map_def.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_line.rs",
+"size": 6198
+},
+"0xf3ef70": {
+"new": "0xe5d5d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 6007
+},
+"0xfba0c0": {
+"new": "0xe2cac0",
+"verdict": "SHIFTED(serpen.rs+0, game.rs+2)",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 7273
+},
+"0xd920b0": {
+"new": "0xdd1e50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 5505
+},
+"0xd936e0": {
+"new": "0xdd3480",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 5505
+},
+"0xda0cc0": {
+"new": "0xde0a60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2874
+},
+"0xda6a40": {
+"new": "0xde67e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2874
+},
+"0xda75c0": {
+"new": "0xde7360",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2874
+},
+"0xdab4f0": {
+"new": "0xdeb290",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2874
+},
+"0xdadec0": {
+"new": "0xdedc60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 2874
+},
+"0xf38e60": {
+"new": "0xe574c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\rl.rs",
+"size": 22825
+},
+"0xdfda40": {
+"new": "0x1049eb0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 22953
+},
+"0xeb6780": {
+"new": "0xf6baf0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\jungle.rs",
+"size": 10400
+},
+"0xd64060": {
+"new": "0xd639c0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler\\chat.rs",
+"size": 7149
+},
+"0xf1f4b0": {
+"new": "0xe711f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_poke.rs",
+"size": 12645
+},
+"0xea9620": {
+"new": "0xf69a70",
+"verdict": "SHIFTED(line_wait.rs+8, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_wait.rs",
+"size": 4609
+},
+"0xd8b0c0": {
+"new": "0xdcae60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4724
+},
+"0xd8d740": {
+"new": "0xdcd4e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4724
+},
+"0xd94d10": {
+"new": "0xdd4ab0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4887
+},
+"0xd960d0": {
+"new": "0xdd5e70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4887
+},
+"0xe9b6a0": {
+"new": "0xe6fdb0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\single_line.rs",
+"size": 5168
+},
+"0xddca80": {
+"new": "0xdac440",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_discipline.rs",
+"size": 10571
+},
+"0xd985f0": {
+"new": "0xdd8390",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4265
+},
+"0xd99740": {
+"new": "0xdd94e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4265
+},
+"0xd9a890": {
+"new": "0xdda630",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4042
+},
+"0xd9cb80": {
+"new": "0xddc920",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 4042
+},
+"0xdb3d90": {
+"new": "0xdf3b30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1933
+},
+"0xdb61c0": {
+"new": "0xdf5f60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1933
+},
+"0xdb69c0": {
+"new": "0xdf6760",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1933
+},
+"0xdb8360": {
+"new": "0xdf8100",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1933
+},
+"0xdb8b60": {
+"new": "0xdf8900",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 1933
+},
+"0xf644b0": {
+"new": "0xe07220",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\cover.rs",
+"size": 5380
+},
+"0xdebb80": {
+"new": "0xdbc5f0",
+"verdict": "SHIFTED(stdio.rs+0, team_plan.rs+17, entity.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 16432
+},
+"0xd68dc0": {
+"new": "0xd68c70",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 45147
+},
+"0xd40310": {
+"new": "0xd3a0f0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 20085
+},
+"0xf97cf0": {
+"new": "0xe42ef0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_line.rs",
+"size": 15679
+},
+"0xea5690": {
+"new": "0xe75da0",
+"verdict": "SHIFTED(hide.rs+5, entity.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\hide.rs",
+"size": 13606
+},
+"0x102a630": {
+"new": "0x10545f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 3890
+},
+"0xef1130": {
+"new": "0xe09cd0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 14331
+},
+"0xfb9270": {
+"new": "0xe2bc70",
+"verdict": "SHIFTED(serpen.rs+0, simulation.rs+0, game.rs+2)",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 3649
+},
+"0xf22a40": {
+"new": "0xe74780",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_poke.rs",
+"size": 4376
+},
+"0xe5ebc0": {
+"new": "0x10065a0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 9088
+},
+"0xf53a60": {
+"new": "0xf3f940",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\steal.rs",
+"size": 4382
+},
+"0xdcf7c0": {
+"new": "0xd9de20",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 3401
+},
+"0xf6ef30": {
+"new": "0xfe2750",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\position_eval.rs",
+"size": 9406
+},
+"0xf95730": {
+"new": "0xe40990",
+"verdict": "SHIFTED(passive_line.rs+8, simulation.rs+0, entity.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_line.rs",
+"size": 5780
+},
+"0xfb7a50": {
+"new": "0xe2a3f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 6161
+},
+"0xeebcd0": {
+"new": "0xfd0180",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 3282
+},
+"0xe19780": {
+"new": "0xe8fd80",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 5042
+},
+"0xe03a80": {
+"new": "0xf8a4a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_check.rs",
+"size": 6912
+},
+"0xe4fe20": {
+"new": "0xf5dd30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_check.rs",
+"size": 6877
+},
+"0xef72d0": {
+"new": "0xfe6160",
+"verdict": "SHIFTED(passive_jungle.rs+7, jungle.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 2923
+},
+"0xf17410": {
+"new": "0xf4b3d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 6583
+},
+"0xe63dc0": {
+"new": "0x100ca70",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 20131
+},
+"0xe69710": {
+"new": "0x1072890",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_hunt.rs",
+"size": 1224
+},
+"0x1037f60": {
+"new": "0xf9fd60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_hunt.rs",
+"size": 1224
+},
+"0xe1abc0": {
+"new": "0xe910e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 5454
+},
+"0xe17e60": {
+"new": "0xe8e410",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 6425
+},
+"0xdd2b50": {
+"new": "0xda2180",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 2780
+},
+"0x102b5c0": {
+"new": "0x10556c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\steal.rs",
+"size": 4834
+},
+"0xfdfda0": {
+"new": "0xefdf80",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 6982
+},
+"0xfe1a60": {
+"new": "0xeffc40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 6982
+},
+"0xfe7440": {
+"new": "0xf05620",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 6982
+},
+"0xfe9100": {
+"new": "0xf072e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 6982
+},
+"0xfee9e0": {
+"new": "0xf0cbc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 6982
+},
+"0xff4310": {
+"new": "0xf124f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7540
+},
+"0xff85f0": {
+"new": "0xf167d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7540
+},
+"0xea52b0": {
+"new": "0xf68440",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 983
+},
+"0xe54970": {
+"new": "0xffa9a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\attack_nexus.rs",
+"size": 730
+},
+"0xfddfb0": {
+"new": "0xefc160",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7286
+},
+"0xeaaa70": {
+"new": "0xf6aef0",
+"verdict": "SHIFTED(+8)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_wait.rs",
+"size": 934
+},
+"0x10325a0": {
+"new": "0xf69680",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_safe.rs",
+"size": 934
+},
+"0xe69c30": {
+"new": "0x1072df0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_hunt.rs",
+"size": 2240
+},
+"0x1038480": {
+"new": "0xfa02c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_hunt.rs",
+"size": 2240
+},
+"0xdd3630": {
+"new": "0xda2e20",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 2596
+},
+"0xfaead0": {
+"new": "0xe1c070",
+"verdict": "SHIFTED(battle.rs+65, entity.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 15066
+},
+"0xfc8f30": {
+"new": "0xee7150",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 7857
+},
+"0xfbbd30": {
+"new": "0xe2e780",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen.rs",
+"size": 3681
+},
+"0xddb4f0": {
+"new": "0xdaaf80",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 5507
+},
+"0xe51c80": {
+"new": "0xff7bd0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\obj_contest.rs",
+"size": 4199
+},
+"0xf147f0": {
+"new": "0xf47420",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\old\\defense_nexus.rs",
+"size": 1854
+},
+"0xe1c1b0": {
+"new": "0xe92720",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 4973
+},
+"0xf085d0": {
+"new": "0x105eab0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action.rs",
+"size": 6137
+},
+"0xe5a2d0": {
+"new": "0xe79930",
+"verdict": "SHIFTED(goal_data.rs+2, simulation.rs+0, map_def.rs+0)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 6658
+},
+"0xd74970": {
+"new": "0xd756d0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler\\auction.rs",
+"size": 22716
+},
+"0xe846c0": {
+"new": "0xed6a30",
+"verdict": "SHIFTED(passive_jungle.rs+0, blackboard.rs+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 1193
+},
+"0xe84bc0": {
+"new": "0xed6f30",
+"verdict": "SHIFTED(passive_jungle.rs+0, blackboard.rs+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 1193
+},
+"0xe850c0": {
+"new": "0xed7430",
+"verdict": "SHIFTED(passive_jungle.rs+7, blackboard.rs+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 1193
+},
+"0xee9420": {
+"new": "0xfcd7a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 3649
+},
+"0xf04160": {
+"new": "0xf5aaa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\attack_nexus.rs",
+"size": 1054
+},
+"0xf123e0": {
+"new": "0x1068260",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 3176
+},
+"0xd7de20": {
+"new": "0xd7fd20",
+"verdict": "SHIFTED(handler.rs+306, game.rs+2)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 1152
+},
+"0xef65a0": {
+"new": "0xfe5360",
+"verdict": "SHIFTED(passive_jungle.rs+7, team_plan.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 454
+},
+"0xd67ad0": {
+"new": "0xd677b0",
+"verdict": "SHIFTED(engage.rs+17, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 2776
+},
+"0xeeaf50": {
+"new": "0xfcf2c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 1872
+},
+"0xf06230": {
+"new": "0xf3d940",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\defense_nexus.rs",
+"size": 2112
+},
+"0xdcac10": {
+"new": "0xd98fa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 8373
+},
+"0xd65e10": {
+"new": "0xd659a0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler\\chat.rs",
+"size": 5228
+},
+"0xf04670": {
+"new": "0x1043a80",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action.rs",
+"size": 6916
+},
+"0xdd2120": {
+"new": "0xda12c0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 2471
+},
+"0xf06ac0": {
+"new": "0x105d1b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action.rs",
+"size": 3451
+},
+"0xe0ca40": {
+"new": "0x1001de0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 4500
+},
+"0xe5c4a0": {
+"new": "0xf6b960",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 279
+},
+"0xedf6d0": {
+"new": "0xfc3d70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1568
+},
+"0xee0c50": {
+"new": "0xfc6270",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1568
+},
+"0xee19e0": {
+"new": "0xfc68d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1568
+},
+"0xee2040": {
+"new": "0xfc7e90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1568
+},
+"0xf0b140": {
+"new": "0x1004680",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 279
+},
+"0xf662d0": {
+"new": "0x1004220",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\cast.rs",
+"size": 548
+},
+"0xf66500": {
+"new": "0x1004450",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\cast.rs",
+"size": 548
+},
+"0xf0a9f0": {
+"new": "0x1060fc0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 1778
+},
+"0xf628f0": {
+"new": "0x105ca10",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic\\hunt_and_battle.rs",
+"size": 289
+},
+"0xfa2720": {
+"new": "0x105cde0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen\\hunt_and_battle.rs",
+"size": 289
+},
+"0xde2030": {
+"new": "0xdb24e0",
+"verdict": "SHIFTED(+54)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 3680
+},
+"0x1004230": {
+"new": "0xf8c890",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic\\hunt_and_poke.rs",
+"size": 1003
+},
+"0xeae610": {
+"new": "0xe83320",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\lib.rs",
+"size": 9352
+},
+"0xf62c90": {
+"new": "0x1031490",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen\\hunt_and_poke.rs",
+"size": 1290
+},
+"0x1042760": {
+"new": "0xf4cf50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 1523
+},
+"0x1042d60": {
+"new": "0xf4d4f0",
+"verdict": "SHIFTED(objective_helpers.rs+0, game.rs+2)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 1579
+},
+"0xef0c70": {
+"new": "0xe09980",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 1204
+},
+"0xee3600": {
+"new": "0xfc52f0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1568
+},
+"0xf0a1d0": {
+"new": "0x1060850",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 1030
+},
+"0x1026880": {
+"new": "0x104fe40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\death_battle.rs",
+"size": 11145
+},
+"0xfa2ac0": {
+"new": "0xe0d840",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 42894
+},
+"0xdcd100": {
+"new": "0xd9b570",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 392
+},
+"0xe36cc0": {
+"new": "0xebdd00",
+"verdict": "SHIFTED(+32)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 391
+},
+"0xe36e50": {
+"new": "0xebde90",
+"verdict": "SHIFTED(+32)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 391
+},
+"0xe36fe0": {
+"new": "0xebe020",
+"verdict": "SHIFTED(+32)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 391
+},
+"0xed04f0": {
+"new": "0xfb4630",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1062
+},
+"0xed1450": {
+"new": "0xfb6120",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1062
+},
+"0xed1da0": {
+"new": "0xfb6550",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1062
+},
+"0xed21d0": {
+"new": "0xfb7560",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1062
+},
+"0xed6970": {
+"new": "0xfbacf0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xed7900": {
+"new": "0xfbbc80",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xed8000": {
+"new": "0xfbc380",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xed8700": {
+"new": "0xfbdbd0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xed9530": {
+"new": "0xfbe2d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xed9c30": {
+"new": "0xfbe9d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xeda330": {
+"new": "0xfbf0d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xedaa30": {
+"new": "0xfc0f30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xedb9b0": {
+"new": "0xfc0050",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1825
+},
+"0xedc120": {
+"new": "0xfc07c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1825
+},
+"0xedc890": {
+"new": "0xfc1e00",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xedd760": {
+"new": "0xfc2ed0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xf038d0": {
+"new": "0xf5a200",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\serpen\\hunt_and_battle.rs",
+"size": 458
+},
+"0xf5a5f0": {
+"new": "0xfa4360",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle_common.rs",
+"size": 2271
+},
+"0xdd2040": {
+"new": "0xda11d0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 216
+},
+"0xeab7b0": {
+"new": "0xe7bc90",
+"verdict": "SHIFTED(+55)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 2615
+},
+"0xf0d050": {
+"new": "0xf6f7c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\lane_economy.rs",
+"size": 1163
+},
+"0xf0d4e0": {
+"new": "0xf6fc70",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\lane_economy.rs",
+"size": 3167
+},
+"0xe1edf0": {
+"new": "0xe2fe50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\handler\\ambient.rs",
+"size": 3567
+},
+"0xea9140": {
+"new": "0xf8c3e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\recall.rs",
+"size": 571
+},
+"0xdca360": {
+"new": "0xd986c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 1320
+},
+"0x1044410": {
+"new": "0xf4e9a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 1320
+},
+"0xdcd290": {
+"new": "0xd9b700",
+"verdict": "SHIFTED(goal_data.rs+2, simulation.rs+0)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 788
+},
+"0xeeb6a0": {
+"new": "0xfcfad0",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 1572
+},
+"0xdc9bb0": {
+"new": "0xd97ec0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 1220
+},
+"0xde0c80": {
+"new": "0xdb0800",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_discipline.rs",
+"size": 1820
+},
+"0xdd4060": {
+"new": "0xda38b0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 1275
+},
+"0xde2f10": {
+"new": "0xdb3410",
+"verdict": "SHIFTED(+54)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 1342
+},
+"0xef0590": {
+"new": "0xe08e70",
+"verdict": "SHIFTED(+42)",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 1696
+},
+"0x1043390": {
+"new": "0xf4dab0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 484
+},
+"0xdd1290": {
+"new": "0xda01c0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 2580
+},
+"0xf57720": {
+"new": "0xfa1300",
+"verdict": "SHIFTED(battle_common.rs+23, simulation.rs+0)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle_common.rs",
+"size": 1625
+},
+"0xed31e0": {
+"new": "0xfb5590",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\path_field.rs",
+"size": 1062
+},
+"0xede830": {
+"new": "0xfbca80",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 1725
+},
+"0xe3dc80": {
+"new": "0xfd9720",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_check.rs",
+"size": 1408
+},
+"0xf7d470": {
+"new": "0x1015460",
+"verdict": "SHIFTED(+135)",
+"mod": "game-ai\\src\\plan_legacy\\old\\fight_model.rs",
+"size": 4164
+},
+"0xdd0e60": {
+"new": "0xd9f530",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 750
+},
+"0xeac7f0": {
+"new": "0xe80ab0",
+"verdict": "SHIFTED(+55)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 4963
+},
+"0xd3d880": {
+"new": "0xd376e0",
+"verdict": "SHIFTED(+240)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 242
+},
+"0xd3da80": {
+"new": "0xd378e0",
+"verdict": "SHIFTED(+280)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 242
+},
+"0xdbe8f0": {
+"new": "0xdfe690",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 764
+},
+"0xdbf2f0": {
+"new": "0xdff090",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 549
+},
+"0xdc7d40": {
+"new": "0xd95fb0",
+"verdict": "SHIFTED(+3)",
+"mod": "game-ai\\src\\plan_legacy\\old\\epic.rs",
+"size": 1046
+},
+"0xdf4830": {
+"new": "0xdc58c0",
+"verdict": "SHIFTED(+82)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 126
+},
+"0xdf4a00": {
+"new": "0xdc5a90",
+"verdict": "SHIFTED(+82)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan.rs",
+"size": 126
+},
+"0xdf8640": {
+"new": "0xff7540",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 492
+},
+"0xdf8830": {
+"new": "0xff7730",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 492
+},
+"0xe32ed0": {
+"new": "0xeb9e90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 394
+},
+"0xe33200": {
+"new": "0xeba1c0",
+"verdict": "SHIFTED(+10)",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 394
+},
+"0xe34ae0": {
+"new": "0xebbaa0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 394
+},
+"0xe35ab0": {
+"new": "0xebca70",
+"verdict": "SHIFTED(+42)",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 394
+},
+"0xe35c40": {
+"new": "0xebcc00",
+"verdict": "SHIFTED(+62)",
+"mod": "game-ai\\src\\plan_legacy\\old\\line_gank\\ganker.rs",
+"size": 394
+},
+"0xe3ec40": {
+"new": "0xec2680",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 418
+},
+"0xe3edf0": {
+"new": "0xec2830",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 418
+},
+"0xe3f120": {
+"new": "0xec2b60",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 418
+},
+"0xe3f2d0": {
+"new": "0xec2d10",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 418
+},
+"0xe3f480": {
+"new": "0xec2ec0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 418
+},
+"0xe3f630": {
+"new": "0xec3070",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 418
+},
+"0xe40070": {
+"new": "0xec3c70",
+"verdict": "SHIFTED(+50)",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 445
+},
+"0xe40230": {
+"new": "0xec3e30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 449
+},
+"0xe40400": {
+"new": "0xec4000",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 449
+},
+"0xe40a50": {
+"new": "0xec4650",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 424
+},
+"0xe40c00": {
+"new": "0xec4800",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 424
+},
+"0xe40f40": {
+"new": "0xec4b40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 424
+},
+"0xe410f0": {
+"new": "0xec4cf0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 424
+},
+"0xe412a0": {
+"new": "0xec4ea0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 424
+},
+"0xe41450": {
+"new": "0xec5050",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 424
+},
+"0xe4e360": {
+"new": "0x1041e30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_hunt.rs",
+"size": 414
+},
+"0xe4e500": {
+"new": "0x1041fd0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_hunt.rs",
+"size": 414
+},
+"0xe4e6a0": {
+"new": "0x1042170",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_hunt.rs",
+"size": 414
+},
+"0xe6aea0": {
+"new": "0xf74350",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 669
+},
+"0xe6b180": {
+"new": "0xf74630",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 669
+},
+"0xe821d0": {
+"new": "0xed4540",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 259
+},
+"0xe82330": {
+"new": "0xed46a0",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 264
+},
+"0xe82490": {
+"new": "0xed4800",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 259
+},
+"0xe825f0": {
+"new": "0xed4960",
+"verdict": "SHIFTED(+2)",
+"mod": "game-ai\\src\\goal_data.rs",
+"size": 264
+},
+"0xe82ab0": {
+"new": "0xed4e20",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 399
+},
+"0xe82c90": {
+"new": "0xed5000",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 399
+},
+"0xe867d0": {
+"new": "0xed8b40",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 420
+},
+"0xe89520": {
+"new": "0xedbbb0",
+"verdict": "SHIFTED(+11)",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 449
+},
+"0xe89740": {
+"new": "0xedbdd0",
+"verdict": "SHIFTED(+25)",
+"mod": "game-ai\\src\\action_score.rs",
+"size": 449
+},
+"0xe8aa00": {
+"new": "0xedd090",
+"verdict": "SHIFTED(+7)",
+"mod": "game-ai\\src\\plan_legacy\\old\\passive_jungle.rs",
+"size": 420
+},
+"0xe961f0": {
+"new": "0xf592b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 414
+},
+"0xe96390": {
+"new": "0xf59450",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 414
+},
+"0xe96530": {
+"new": "0xf595f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\line_defense.rs",
+"size": 414
+},
+"0xef6210": {
+"new": "0xf31e90",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 549
+},
+"0xef7090": {
+"new": "0xfe5f10",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\free_dist.rs",
+"size": 317
+},
+"0xefdf50": {
+"new": "0xf381d0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 847
+},
+"0xefe2a0": {
+"new": "0xf38520",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\tower_discipline.rs",
+"size": 847
+},
+"0xefe920": {
+"new": "0xf38ba0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 847
+},
+"0xefec70": {
+"new": "0xf38ef0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 847
+},
+"0xefefc0": {
+"new": "0xf39240",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 847
+},
+"0xeff310": {
+"new": "0xf39590",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\score_parameter.rs",
+"size": 847
+},
+"0xf02a50": {
+"new": "0xf3ce10",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\buff_value.rs",
+"size": 1169
+},
+"0xf1d4a0": {
+"new": "0xe696a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_poke.rs",
+"size": 414
+},
+"0xf1d640": {
+"new": "0xe69840",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_poke.rs",
+"size": 414
+},
+"0xf1d7e0": {
+"new": "0xe699e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_poke.rs",
+"size": 414
+},
+"0xf4b3d0": {
+"new": "0x10309b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\buff_value.rs",
+"size": 1169
+},
+"0xfadf00": {
+"new": "0xe1b410",
+"verdict": "SHIFTED(+22)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 1282
+},
+"0xfc0550": {
+"new": "0xe32210",
+"verdict": "SHIFTED(+118)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 307
+},
+"0xfc07a0": {
+"new": "0xe32460",
+"verdict": "SHIFTED(+125)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 307
+},
+"0xfff990": {
+"new": "0xf1d2c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 764
+},
+"0x1016d70": {
+"new": "0xfda740",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\path_finder.rs",
+"size": 549
+},
+"0x101d0a0": {
+"new": "0xf81550",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_hunt.rs",
+"size": 414
+},
+"0x101d240": {
+"new": "0xf816f0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_hunt.rs",
+"size": 414
+},
+"0x101d3e0": {
+"new": "0xf81890",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\serpen_hunt.rs",
+"size": 414
+},
+"0x101d580": {
+"new": "0xe3e810",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_poke.rs",
+"size": 414
+},
+"0x101d720": {
+"new": "0xe3e9b0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_poke.rs",
+"size": 414
+},
+"0x101d8c0": {
+"new": "0xe3eb50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\epic_poke.rs",
+"size": 414
+},
+"0xd5eb10": {
+"new": "0xd5caf0",
+"verdict": "SHIFTED(+280)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 4159
+},
+"0x1003110": {
+"new": "0xf827c0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\small_action.rs",
+"size": 2262
+},
+"0xdc9560": {
+"new": "0xd97840",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 1383
+},
+"0x1044210": {
+"new": "0xf4e770",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_helpers.rs",
+"size": 506
+},
+"0xd5d8c0": {
+"new": "0xd5b7d0",
+"verdict": "SHIFTED(+280)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 519
+},
+"0xdc8ea0": {
+"new": "0xd97110",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 498
+},
+"0xfc0b50": {
+"new": "0xe32850",
+"verdict": "SHIFTED(+87)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 761
+},
+"0xdcdcf0": {
+"new": "0xd9c1a0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\obj_contest.rs",
+"size": 1764
+},
+"0xdcea30": {
+"new": "0xd9cfb0",
+"verdict": "SHIFTED(+46)",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 648
+},
+"0xd68630": {
+"new": "0xd68460",
+"verdict": "SHIFTED(+17)",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 653
+},
+"0xdf94f0": {
+"new": "0x10458e0",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\old\\death_battle.rs",
+"size": 16845
+},
+"0xe35dd0": {
+"new": "0xebcd90",
+"verdict": "SHIFTED(+87)",
+"mod": "game-ai\\src\\plan_legacy\\old\\battle.rs",
+"size": 1131
+},
+"0xd5ad40": {
+"new": "0xd58ba0",
+"verdict": "SHIFTED(+134)",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 11135
+},
+"0xeb2960": {
+"new": "0xe876d0",
+"verdict": "SHIFTED(+13)",
+"mod": "game-ai\\src\\lib.rs",
+"size": 1197
+},
+"0xdd1cb0": {
+"new": "0xd9fee0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\team_plan\\objective_handlers.rs",
+"size": 909
+},
+"0xf0a830": {
+"new": "0x1060cc0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\small_action\\around.rs",
+"size": 376
+},
+"0xd63020": {
+"new": "0xd83130",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler.rs",
+"size": 1648
+},
+"0xe16400": {
+"new": "0xe25c50",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\utils.rs",
+"size": 849
+},
+"0xe26b70": {
+"new": "0x1026f30",
+"verdict": "IDENTICAL",
+"mod": "game-ai\\src\\plan_legacy\\sub_plan\\battle.rs",
+"size": 405
+},
+"0xd3db80": {
+"new": "0xec3ab0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\handler\\engage.rs",
+"size": 527
+},
+"0xf13230": {
+"new": "0xf45da0",
+"verdict": "EDITED",
+"mod": "game-ai\\src\\plan_legacy\\old\\defense_nexus.rs",
+"size": 2001
+}
+},
+"gone": [
+"0xee79c0",
+"0x101e950"
+],
+"added": [
+"0xd37be0",
+"0xd57780",
+"0xd5c050",
+"0xd5e2f0",
+"0xd613f0",
+"0xd836d0",
+"0xda0b00",
+"0xda0bd0",
+"0xda1e30",
+"0xda3e10",
+"0xda4a90",
+"0xdb3a30",
+"0xdb3b00",
+"0xe08a00",
+"0xe08ba0",
+"0xe296a0",
+"0xe3e2c0",
+"0xe7ccf0",
+"0xe8d5e0",
+"0xebf530",
+"0xee3200",
+"0xf21770",
+"0xf3b5d0",
+"0xf42e30",
+"0xf431a0",
+"0xf43ae0",
+"0xf43d30",
+"0xf440a0",
+"0xf45050",
+"0xf45140",
+"0xf46560",
+"0xf47d40",
+"0xf4a080",
+"0xf762c0",
+"0xf766a0",
+"0x1015220",
+"0x10171a0",
+"0x101a890"
+],
+"loc_old": [
+"0x10006c0",
+"0x1000860",
+"0x1000940",
+"0x1002290",
+"0x1002990",
+"0x1003110",
+"0x1003a30",
+"0x1004230",
+"0x1004620",
+"0x1005a50",
+"0x1005da0",
+"0x1006040",
+"0x10065c0",
+"0x1006e50",
+"0x1007680",
+"0x100d060",
+"0x100d500",
+"0x100d640",
+"0x100d860",
+"0x100d9c0",
+"0x1016d70",
+"0x1017220",
+"0x10173f0",
+"0x10179a0",
+"0x1017d30",
+"0x1018650",
+"0x1018880",
+"0x1018c20",
+"0x101c750",
+"0x101d0a0",
+"0x101d240",
+"0x101d3e0",
+"0x101d580",
+"0x101d720",
+"0x101d8c0",
+"0x101db50",
+"0x101dd00",
+"0x101df60",
+"0x101e950",
+"0x10202c0",
+"0x1020580",
+"0x1020910",
+"0x1020ac0",
+"0x10212d0",
+"0x1026880",
+"0x1029930",
+"0x102a630",
+"0x102b5c0",
+"0x102ca70",
+"0x102cb80",
+"0x1030120",
+"0x1031450",
+"0x10325a0",
+"0x1032b50",
+"0x10350a0",
+"0x1035380",
+"0x10360f0",
+"0x1036560",
+"0x1036940",
+"0x1036cd0",
+"0x10370b0",
+"0x10375c0",
+"0x1037f60",
+"0x1038480",
+"0x1039de0",
+"0x1041600",
+"0x1042350",
+"0x10426b0",
+"0x1042760",
+"0x1042d60",
+"0x1043390",
+"0x10439c0",
+"0x1043d70",
+"0x1043f60",
+"0x1044210",
+"0x1044410",
+"0x1044940",
+"0x1044c60",
+"0x10452a0",
+"0x10454b0",
+"0x1045ef0",
+"0x1046040",
+"0xd3d6c0",
+"0xd3d7c0",
+"0xd3d880",
+"0xd3d980",
+"0xd3da80",
+"0xd3db80",
+"0xd3e400",
+"0xd3e930",
+"0xd3f500",
+"0xd3f7e0",
+"0xd3f9e0",
+"0xd3fc60",
+"0xd3fd70",
+"0xd3fde0",
+"0xd40310",
+"0xd453a0",
+"0xd5aad0",
+"0xd5ad40",
+"0xd5d8c0",
+"0xd5ddb0",
+"0xd5df50",
+"0xd5e5c0",
+"0xd5eb10",
+"0xd60ad0",
+"0xd63020",
+"0xd64060",
+"0xd65e10",
+"0xd67ad0",
+"0xd68630",
+"0xd68dc0",
+"0xd743c0",
+"0xd74760",
+"0xd74970",
+"0xd7b1c0",
+"0xd7d440",
+"0xd7d730",
+"0xd7d820",
+"0xd7dad0",
+"0xd7db90",
+"0xd7de20",
+"0xd81000",
+"0xd81660",
+"0xd818d0",
+"0xd81980",
+"0xd81a90",
+"0xd81dc0",
+"0xd89810",
+"0xd89b20",
+"0xd89e50",
+"0xd89f60",
+"0xd8b0c0",
+"0xd8c3e0",
+"0xd8d740",
+"0xd8ea60",
+"0xd8fce0",
+"0xd91050",
+"0xd920b0",
+"0xd936e0",
+"0xd94d10",
+"0xd960d0",
+"0xd97490",
+"0xd985f0",
+"0xd99740",
+"0xd9a890",
+"0xd9b900",
+"0xd9cb80",
+"0xd9dbf0",
+"0xd9ed80",
+"0xd9ff40",
+"0xda0cc0",
+"0xda1840",
+"0xda2a00",
+"0xda3b20",
+"0xda4ca0",
+"0xda5e00",
+"0xda6a40",
+"0xda75c0",
+"0xda8140",
+"0xda8cc0",
+"0xda9a90",
+"0xdaa7b0",
+"0xdab4f0",
+"0xdac070",
+"0xdad040",
+"0xdadec0",
+"0xdaea40",
+"0xdaf3c0",
+"0xdaf7f0",
+"0xdafb70",
+"0xdafe10",
+"0xdb00d0",
+"0xdb0340",
+"0xdb05c0",
+"0xdb0890",
+"0xdb11e0",
+"0xdb13b0",
+"0xdb1710",
+"0xdb1e80",
+"0xdb20a0",
+"0xdb2240",
+"0xdb2420",
+"0xdb29d0",
+"0xdb2f80",
+"0xdb3510",
+"0xdb3d90",
+"0xdb4590",
+"0xdb4f40",
+"0xdb5960",
+"0xdb61c0",
+"0xdb69c0",
+"0xdb71c0",
+"0xdb7ab0",
+"0xdb8360",
+"0xdb8b60",
+"0xdb9360",
+"0xdb9530",
+"0xdb99b0",
+"0xdb9bf0",
+"0xdb9d60",
+"0xdb9ea0",
+"0xdba150",
+"0xdba6a0",
+"0xdba970",
+"0xdbbec0",
+"0xdbc420",
+"0xdbe120",
+"0xdbe3e0",
+"0xdbe8f0",
+"0xdbebf0",
+"0xdbf2f0",
+"0xdc0c00",
+"0xdc1240",
+"0xdc1450",
+"0xdc2850",
+"0xdc2a00",
+"0xdc6270",
+"0xdc6700",
+"0xdc6d60",
+"0xdc7450",
+"0xdc7d40",
+"0xdc8160",
+"0xdc8670",
+"0xdc8d80",
+"0xdc8ea0",
+"0xdc9560",
+"0xdc9bb0",
+"0xdca080",
+"0xdca360",
+"0xdca8e0",
+"0xdcaab0",
+"0xdcac10",
+"0xdcd100",
+"0xdcd290",
+"0xdcd600",
+"0xdcdcf0",
+"0xdce4e0",
+"0xdce7f0",
+"0xdcea30",
+"0xdcf660",
+"0xdcf7c0",
+"0xdd0e60",
+"0xdd11b0",
+"0xdd1290",
+"0xdd1cb0",
+"0xdd2040",
+"0xdd2120",
+"0xdd2b50",
+"0xdd3630",
+"0xdd4060",
+"0xdd56b0",
+"0xddb4f0",
+"0xddca80",
+"0xddf3d0",
+"0xddf560",
+"0xde0c80",
+"0xde15a0",
+"0xde2030",
+"0xde2f10",
+"0xde3e70",
+"0xdeb7e0",
+"0xdebb80",
+"0xdf0190",
+"0xdf0530",
+"0xdf1090",
+"0xdf1710",
+"0xdf1eb0",
+"0xdf22c0",
+"0xdf3500",
+"0xdf4170",
+"0xdf4280",
+"0xdf43e0",
+"0xdf4530",
+"0xdf45b0",
+"0xdf47b0",
+"0xdf4830",
+"0xdf48b0",
+"0xdf4a00",
+"0xdf4ab0",
+"0xdf4be0",
+"0xdf4d30",
+"0xdf8310",
+"0xdf84e0",
+"0xdf8640",
+"0xdf8830",
+"0xdf8a20",
+"0xdf8ca0",
+"0xdf94f0",
+"0xdfda40",
+"0xe03a80",
+"0xe05900",
+"0xe0bd40",
+"0xe0ca40",
+"0xe0faf0",
+"0xe0fef0",
+"0xe10a10",
+"0xe10c20",
+"0xe10fd0",
+"0xe11160",
+"0xe11350",
+"0xe118c0",
+"0xe127f0",
+"0xe12ab0",
+"0xe12e10",
+"0xe14200",
+"0xe15b00",
+"0xe16400",
+"0xe16760",
+"0xe16f60",
+"0xe17700",
+"0xe17e60",
+"0xe19780",
+"0xe1abc0",
+"0xe1c1b0",
+"0xe1d900",
+"0xe1db70",
+"0xe1edf0",
+"0xe1fbe0",
+"0xe26260",
+"0xe266b0",
+"0xe26850",
+"0xe26990",
+"0xe26b70",
+"0xe26e90",
+"0xe27300",
+"0xe275e0",
+"0xe2ee00",
+"0xe2f6c0",
+"0xe304b0",
+"0xe30ae0",
+"0xe31240",
+"0xe31c60",
+"0xe321f0",
+"0xe32610",
+"0xe32ed0",
+"0xe33060",
+"0xe33200",
+"0xe33390",
+"0xe33520",
+"0xe33770",
+"0xe339c0",
+"0xe34830",
+"0xe34ae0",
+"0xe34c70",
+"0xe35120",
+"0xe352c0",
+"0xe35460",
+"0xe355f0",
+"0xe35830",
+"0xe35ab0",
+"0xe35c40",
+"0xe35dd0",
+"0xe36240",
+"0xe363d0",
+"0xe36620",
+"0xe368c0",
+"0xe36a30",
+"0xe36cc0",
+"0xe36e50",
+"0xe36fe0",
+"0xe374c0",
+"0xe37600",
+"0xe37cb0",
+"0xe37f00",
+"0xe38490",
+"0xe386f0",
+"0xe38dd0",
+"0xe391c0",
+"0xe3a720",
+"0xe3dc80",
+"0xe3e200",
+"0xe3ea90",
+"0xe3ec40",
+"0xe3edf0",
+"0xe3f120",
+"0xe3f2d0",
+"0xe3f480",
+"0xe3f630",
+"0xe40070",
+"0xe40230",
+"0xe40400",
+"0xe40780",
+"0xe408a0",
+"0xe40a50",
+"0xe40c00",
+"0xe40f40",
+"0xe410f0",
+"0xe412a0",
+"0xe41450",
+"0xe4d140",
+"0xe4d780",
+"0xe4e180",
+"0xe4e360",
+"0xe4e500",
+"0xe4e6a0",
+"0xe4e840",
+"0xe4efc0",
+"0xe4fe20",
+"0xe51c80",
+"0xe52f70",
+"0xe54970",
+"0xe54c50",
+"0xe5a2d0",
+"0xe5c4a0",
+"0xe5c5c0",
+"0xe5dbb0",
+"0xe5e560",
+"0xe5ebc0",
+"0xe60f40",
+"0xe63c50",
+"0xe63dc0",
+"0xe68cf0",
+"0xe68fb0",
+"0xe69710",
+"0xe69c30",
+"0xe6aea0",
+"0xe6b180",
+"0xe6c6a0",
+"0xe6c890",
+"0xe6cf80",
+"0xe6d9c0",
+"0xe6db10",
+"0xe6dcb0",
+"0xe6de10",
+"0xe70160",
+"0xe74690",
+"0xe764c0",
+"0xe78170",
+"0xe7b600",
+"0xe7d430",
+"0xe7f0e0",
+"0xe7fb30",
+"0xe7fe50",
+"0xe80170",
+"0xe80470",
+"0xe80770",
+"0xe80a70",
+"0xe81280",
+"0xe81580",
+"0xe81880",
+"0xe81cc0",
+"0xe81f40",
+"0xe821d0",
+"0xe82330",
+"0xe82490",
+"0xe825f0",
+"0xe828c0",
+"0xe82ab0",
+"0xe82c90",
+"0xe82e70",
+"0xe84020",
+"0xe84370",
+"0xe846c0",
+"0xe84bc0",
+"0xe850c0",
+"0xe855c0",
+"0xe867d0",
+"0xe869d0",
+"0xe87e60",
+"0xe89520",
+"0xe89740",
+"0xe89af0",
+"0xe89d10",
+"0xe8aa00",
+"0xe8ad70",
+"0xe8cc10",
+"0xe8cdb0",
+"0xe8d0e0",
+"0xe8d490",
+"0xe8d990",
+"0xe8db30",
+"0xe8e9b0",
+"0xe90210",
+"0xe90720",
+"0xe95dd0",
+"0xe961f0",
+"0xe96390",
+"0xe96530",
+"0xe96a60",
+"0xe96eb0",
+"0xe97230",
+"0xe977c0",
+"0xe99720",
+"0xe9b6a0",
+"0xe9cad0",
+"0xea3f80",
+"0xea4cf0",
+"0xea52b0",
+"0xea5690",
+"0xea9140",
+"0xea9460",
+"0xea9620",
+"0xeaaa70",
+"0xeab7b0",
+"0xeac3f0",
+"0xeac7f0",
+"0xeadd00",
+"0xeae130",
+"0xeae220",
+"0xeae610",
+"0xeb2960",
+"0xeb2fb0",
+"0xeb6190",
+"0xeb6780",
+"0xeb93c0",
+"0xec62b0",
+"0xec6910",
+"0xecff20",
+"0xed04f0",
+"0xed0920",
+"0xed1030",
+"0xed1450",
+"0xed1880",
+"0xed1da0",
+"0xed21d0",
+"0xed2600",
+"0xed2c10",
+"0xed31e0",
+"0xed3610",
+"0xed3c60",
+"0xed4240",
+"0xed4630",
+"0xed4f80",
+"0xed58d0",
+"0xed6210",
+"0xed6970",
+"0xed7070",
+"0xed7900",
+"0xed8000",
+"0xed8700",
+"0xed8e00",
+"0xed9530",
+"0xed9c30",
+"0xeda330",
+"0xedaa30",
+"0xedb130",
+"0xedb9b0",
+"0xedc120",
+"0xedc890",
+"0xedcf90",
+"0xedd760",
+"0xedde60",
+"0xede830",
+"0xedef30",
+"0xedf6d0",
+"0xedfd30",
+"0xee0600",
+"0xee0c50",
+"0xee12b0",
+"0xee19e0",
+"0xee2040",
+"0xee26a0",
+"0xee2e50",
+"0xee3600",
+"0xee3c60",
+"0xee44b0",
+"0xee4c90",
+"0xee6ab0",
+"0xee6da0",
+"0xee7440",
+"0xee77a0",
+"0xee79c0",
+"0xee7c30",
+"0xee8330",
+"0xee86d0",
+"0xee9420",
+"0xeea2d0",
+"0xeeaa80",
+"0xeeaf50",
+"0xeeb6a0",
+"0xeebcd0",
+"0xeeca70",
+"0xef0590",
+"0xef0c70",
+"0xef1130",
+"0xef4f80",
+"0xef6210",
+"0xef65a0",
+"0xef7090",
+"0xef72d0",
+"0xef7f00",
+"0xef8630",
+"0xef88a0",
+"0xef8f00",
+"0xef9160",
+"0xef9280",
+"0xef93a0",
+"0xef94b0",
+"0xefcd40",
+"0xefcfd0",
+"0xefd310",
+"0xefdc00",
+"0xefdf50",
+"0xefe2a0",
+"0xefe920",
+"0xefec70",
+"0xefefc0",
+"0xeff310",
+"0xf00000",
+"0xf010b0",
+"0xf01780",
+"0xf01e50",
+"0xf02a50",
+"0xf038d0",
+"0xf04160",
+"0xf04670",
+"0xf06230",
+"0xf06ac0",
+"0xf078b0",
+"0xf085d0",
+"0xf09e40",
+"0xf0a1d0",
+"0xf0a5e0",
+"0xf0a830",
+"0xf0a9f0",
+"0xf0b140",
+"0xf0b260",
+"0xf0cca0",
+"0xf0ce30",
+"0xf0d050",
+"0xf0d4e0",
+"0xf0f590",
+"0xf10a30",
+"0xf10ea0",
+"0xf110b0",
+"0xf118f0",
+"0xf123e0",
+"0xf13230",
+"0xf14090",
+"0xf147f0",
+"0xf14fe0",
+"0xf15190",
+"0xf165b0",
+"0xf16980",
+"0xf17100",
+"0xf17410",
+"0xf19320",
+"0xf19490",
+"0xf19630",
+"0xf1d4a0",
+"0xf1d640",
+"0xf1d7e0",
+"0xf1e240",
+"0xf1f360",
+"0xf1f4b0",
+"0xf22a40",
+"0xf23d20",
+"0xf24020",
+"0xf24fd0",
+"0xf2b4d0",
+"0xf2c080",
+"0xf2ca70",
+"0xf2d5c0",
+"0xf2ed70",
+"0xf31c90",
+"0xf32250",
+"0xf32ce0",
+"0xf33680",
+"0xf34490",
+"0xf348a0",
+"0xf36d70",
+"0xf37830",
+"0xf37940",
+"0xf37b10",
+"0xf38830",
+"0xf38e60",
+"0xf3ef70",
+"0xf40be0",
+"0xf40ee0",
+"0xf43350",
+"0xf4af10",
+"0xf4b3d0",
+"0xf4be90",
+"0xf4bfe0",
+"0xf4dc10",
+"0xf4e2c0",
+"0xf4fd70",
+"0xf502f0",
+"0xf50960",
+"0xf50e80",
+"0xf52dc0",
+"0xf538d0",
+"0xf53a60",
+"0xf54b80",
+"0xf54e60",
+"0xf57720",
+"0xf57d80",
+"0xf59790",
+"0xf5a5f0",
+"0xf5b8d0",
+"0xf5bea0",
+"0xf5c060",
+"0xf5c700",
+"0xf60690",
+"0xf607f0",
+"0xf60ca0",
+"0xf628f0",
+"0xf62a20",
+"0xf62c90",
+"0xf631a0",
+"0xf641e0",
+"0xf644b0",
+"0xf65e40",
+"0xf660b0",
+"0xf662d0",
+"0xf66500",
+"0xf66880",
+"0xf67150",
+"0xf67570",
+"0xf6ef30",
+"0xf714b0",
+"0xf77d90",
+"0xf79390",
+"0xf79f60",
+"0xf7a560",
+"0xf7b5a0",
+"0xf7cf70",
+"0xf7d470",
+"0xf7eb80",
+"0xf83300",
+"0xf83510",
+"0xf838b0",
+"0xf85350",
+"0xf85470",
+"0xf85580",
+"0xf85670",
+"0xf85840",
+"0xf85b30",
+"0xf85c40",
+"0xf85fc0",
+"0xf92010",
+"0xf93930",
+"0xf93b90",
+"0xf93e50",
+"0xf93f80",
+"0xf95730",
+"0xf96e60",
+"0xf97cf0",
+"0xf9be60",
+"0xf9d720",
+"0xfa2720",
+"0xfa2850",
+"0xfa2ac0",
+"0xfadf00",
+"0xfaead0",
+"0xfb2d10",
+"0xfb3860",
+"0xfb4c20",
+"0xfb7a50",
+"0xfb9270",
+"0xfba0c0",
+"0xfbbd30",
+"0xfbcd90",
+"0xfbce70",
+"0xfbd1d0",
+"0xfbfca0",
+"0xfbfe40",
+"0xfbff80",
+"0xfc0160",
+"0xfc0260",
+"0xfc0400",
+"0xfc0550",
+"0xfc0690",
+"0xfc07a0",
+"0xfc08e0",
+"0xfc0b50",
+"0xfc0e50",
+"0xfc1180",
+"0xfc1300",
+"0xfc1490",
+"0xfc15f0",
+"0xfc17a0",
+"0xfc1a80",
+"0xfc8f30",
+"0xfcb000",
+"0xfccf90",
+"0xfcf060",
+"0xfd1060",
+"0xfd3190",
+"0xfd5120",
+"0xfd6130",
+"0xfd7130",
+"0xfd80b0",
+"0xfd91c0",
+"0xfda100",
+"0xfdb100",
+"0xfdc0a0",
+"0xfdcff0",
+"0xfddfb0",
+"0xfdfda0",
+"0xfe1a60",
+"0xfe3720",
+"0xfe57a0",
+"0xfe7440",
+"0xfe9100",
+"0xfeadc0",
+"0xfecc20",
+"0xfee9e0",
+"0xff06a0",
+"0xff2360",
+"0xff4310",
+"0xff62a0",
+"0xff85f0",
+"0xffa580",
+"0xffec20",
+"0xfff010",
+"0xfff1f0",
+"0xfff360",
+"0xfff990",
+"0xfffc90",
+"0xfffe80"
+],
+"loc_new": [
+"0x10010e0",
+"0x1001de0",
+"0x1004000",
+"0x1004220",
+"0x1004450",
+"0x1004680",
+"0x1004cc0",
+"0x1005590",
+"0x1005f40",
+"0x10065a0",
+"0x1009570",
+"0x100c900",
+"0x100ca70",
+"0x10132a0",
+"0x10148a0",
+"0x1015220",
+"0x1015460",
+"0x1016d70",
+"0x10171a0",
+"0x1017670",
+"0x10186d0",
+"0x101a0a0",
+"0x101a890",
+"0x101af40",
+"0x101fe30",
+"0x1020040",
+"0x10203e0",
+"0x1020990",
+"0x1026f30",
+"0x1027260",
+"0x1027370",
+"0x1027660",
+"0x1027940",
+"0x1027b10",
+"0x1027cc0",
+"0x10309b0",
+"0x1031340",
+"0x1031490",
+"0x1031a00",
+"0x1032a40",
+"0x10344f0",
+"0x1034a70",
+"0x10350e0",
+"0x1035600",
+"0x1037540",
+"0x1037fa0",
+"0x103a4f0",
+"0x103a7d0",
+"0x103b540",
+"0x103b9b0",
+"0x103bd90",
+"0x103c120",
+"0x103c700",
+"0x103ccd0",
+"0x103ce90",
+"0x10412f0",
+"0x10414c0",
+"0x1041e30",
+"0x1041fd0",
+"0x1042170",
+"0x1042c00",
+"0x1042db0",
+"0x1043010",
+"0x10432e0",
+"0x1043a80",
+"0x10458e0",
+"0x1049eb0",
+"0x104fe40",
+"0x10538f0",
+"0x10545f0",
+"0x10556c0",
+"0x1057050",
+"0x1057160",
+"0x105ca10",
+"0x105cb70",
+"0x105cde0",
+"0x105cf40",
+"0x105d1b0",
+"0x105eab0",
+"0x10604c0",
+"0x1060850",
+"0x1060a70",
+"0x1060cc0",
+"0x1060fc0",
+"0x10616f0",
+"0x10630d0",
+"0x10634d0",
+"0x1063ff0",
+"0x1064200",
+"0x10645b0",
+"0x1064740",
+"0x1064930",
+"0x1064ea0",
+"0x1065dd0",
+"0x1066090",
+"0x10663f0",
+"0x10668b0",
+"0x1066d20",
+"0x1066f30",
+"0x1067770",
+"0x1068260",
+"0x1069fc0",
+"0x10717e0",
+"0x1072530",
+"0x1072890",
+"0x1072df0",
+"0x1073700",
+"0x1073fd0",
+"0x1074170",
+"0x10742b0",
+"0x1074490",
+"0x1074ed0",
+"0x1075020",
+"0x10752a0",
+"0xd37520",
+"0xd37620",
+"0xd376e0",
+"0xd377e0",
+"0xd378e0",
+"0xd37be0",
+"0xd381e0",
+"0xd38710",
+"0xd392e0",
+"0xd395c0",
+"0xd397c0",
+"0xd39a40",
+"0xd39b50",
+"0xd39bc0",
+"0xd3a0f0",
+"0xd41790",
+"0xd57780",
+"0xd58930",
+"0xd58ba0",
+"0xd5b7d0",
+"0xd5bd00",
+"0xd5bea0",
+"0xd5c050",
+"0xd5c5a0",
+"0xd5caf0",
+"0xd5e2f0",
+"0xd5eaf0",
+"0xd613f0",
+"0xd639c0",
+"0xd659a0",
+"0xd677b0",
+"0xd68460",
+"0xd68c70",
+"0xd75120",
+"0xd754c0",
+"0xd756d0",
+"0xd7d0c0",
+"0xd7f340",
+"0xd7f630",
+"0xd7f720",
+"0xd7f9d0",
+"0xd7fa90",
+"0xd7fd20",
+"0xd82f70",
+"0xd83130",
+"0xd836d0",
+"0xd84040",
+"0xd842b0",
+"0xd845e0",
+"0xd84690",
+"0xd847a0",
+"0xd8e570",
+"0xd8ebb0",
+"0xd8edc0",
+"0xd901c0",
+"0xd90370",
+"0xd944e0",
+"0xd94970",
+"0xd94fd0",
+"0xd956c0",
+"0xd95fb0",
+"0xd963d0",
+"0xd968e0",
+"0xd96ff0",
+"0xd97110",
+"0xd97840",
+"0xd97ec0",
+"0xd983e0",
+"0xd986c0",
+"0xd98c70",
+"0xd98e40",
+"0xd98fa0",
+"0xd9b570",
+"0xd9b700",
+"0xd9bab0",
+"0xd9c1a0",
+"0xd9c9e0",
+"0xd9ccf0",
+"0xd9cfb0",
+"0xd9dcb0",
+"0xd9de20",
+"0xd9f530",
+"0xd9fe00",
+"0xd9fee0",
+"0xda01c0",
+"0xda0b00",
+"0xda0bd0",
+"0xda11d0",
+"0xda12c0",
+"0xda1e30",
+"0xda2180",
+"0xda2e20",
+"0xda38b0",
+"0xda3e10",
+"0xda4a90",
+"0xda51e0",
+"0xdaaf80",
+"0xdac440",
+"0xdaeef0",
+"0xdaf080",
+"0xdb0800",
+"0xdb11d0",
+"0xdb24e0",
+"0xdb3410",
+"0xdb3a30",
+"0xdb3b00",
+"0xdb44b0",
+"0xdbc250",
+"0xdbc5f0",
+"0xdc1070",
+"0xdc1410",
+"0xdc1fb0",
+"0xdc2630",
+"0xdc2f40",
+"0xdc3350",
+"0xdc4590",
+"0xdc5200",
+"0xdc5310",
+"0xdc5470",
+"0xdc55c0",
+"0xdc5640",
+"0xdc5840",
+"0xdc58c0",
+"0xdc5940",
+"0xdc5a90",
+"0xdc5b40",
+"0xdc5c70",
+"0xdc5dc0",
+"0xdc95b0",
+"0xdc98c0",
+"0xdc9bf0",
+"0xdc9d00",
+"0xdcae60",
+"0xdcc180",
+"0xdcd4e0",
+"0xdce800",
+"0xdcfa80",
+"0xdd0df0",
+"0xdd1e50",
+"0xdd3480",
+"0xdd4ab0",
+"0xdd5e70",
+"0xdd7230",
+"0xdd8390",
+"0xdd94e0",
+"0xdda630",
+"0xddb6a0",
+"0xddc920",
+"0xddd990",
+"0xddeb20",
+"0xddfce0",
+"0xde0a60",
+"0xde15e0",
+"0xde27a0",
+"0xde38c0",
+"0xde4a40",
+"0xde5ba0",
+"0xde67e0",
+"0xde7360",
+"0xde7ee0",
+"0xde8a60",
+"0xde9830",
+"0xdea550",
+"0xdeb290",
+"0xdebe10",
+"0xdecde0",
+"0xdedc60",
+"0xdee7e0",
+"0xdef160",
+"0xdef590",
+"0xdef910",
+"0xdefbb0",
+"0xdefe70",
+"0xdf00e0",
+"0xdf0360",
+"0xdf0630",
+"0xdf0f80",
+"0xdf1150",
+"0xdf14b0",
+"0xdf1c20",
+"0xdf1e40",
+"0xdf1fe0",
+"0xdf21c0",
+"0xdf2770",
+"0xdf2d20",
+"0xdf32b0",
+"0xdf3b30",
+"0xdf4330",
+"0xdf4ce0",
+"0xdf5700",
+"0xdf5f60",
+"0xdf6760",
+"0xdf6f60",
+"0xdf7850",
+"0xdf8100",
+"0xdf8900",
+"0xdf9100",
+"0xdf92d0",
+"0xdf9750",
+"0xdf9990",
+"0xdf9b00",
+"0xdf9c40",
+"0xdf9ef0",
+"0xdfa440",
+"0xdfa710",
+"0xdfbc60",
+"0xdfc1c0",
+"0xdfdec0",
+"0xdfe180",
+"0xdfe690",
+"0xdfe990",
+"0xdff090",
+"0xdff2c0",
+"0xe00a00",
+"0xe00c60",
+"0xe00f20",
+"0xe01050",
+"0xe01f20",
+"0xe06f50",
+"0xe07220",
+"0xe08a00",
+"0xe08ba0",
+"0xe08e70",
+"0xe09980",
+"0xe09cd0",
+"0xe0d840",
+"0xe1b410",
+"0xe1c070",
+"0xe21ba0",
+"0xe226f0",
+"0xe23a50",
+"0xe25350",
+"0xe25c50",
+"0xe25e50",
+"0xe26650",
+"0xe26df0",
+"0xe27550",
+"0xe296a0",
+"0xe2a3f0",
+"0xe2bc70",
+"0xe2cac0",
+"0xe2e780",
+"0xe2f8b0",
+"0xe2f990",
+"0xe2fe50",
+"0xe30c20",
+"0xe30fd0",
+"0xe31420",
+"0xe315c0",
+"0xe31700",
+"0xe318e0",
+"0xe31a00",
+"0xe31b10",
+"0xe31c00",
+"0xe31d20",
+"0xe31e30",
+"0xe31f20",
+"0xe320c0",
+"0xe32210",
+"0xe32350",
+"0xe32460",
+"0xe325a0",
+"0xe32850",
+"0xe32b90",
+"0xe32d70",
+"0xe32ef0",
+"0xe33080",
+"0xe331e0",
+"0xe33390",
+"0xe33670",
+"0xe3c540",
+"0xe3ce00",
+"0xe3e2c0",
+"0xe3e810",
+"0xe3e9b0",
+"0xe3eb50",
+"0xe3f870",
+"0xe40990",
+"0xe42060",
+"0xe42ef0",
+"0xe46fe0",
+"0xe47fc0",
+"0xe4b560",
+"0xe4c890",
+"0xe4cb70",
+"0xe4db20",
+"0xe52af0",
+"0xe52f00",
+"0xe553d0",
+"0xe55e90",
+"0xe55fa0",
+"0xe56170",
+"0xe56e90",
+"0xe574c0",
+"0xe5d5d0",
+"0xe5f220",
+"0xe5f520",
+"0xe61660",
+"0xe62e50",
+"0xe693b0",
+"0xe69510",
+"0xe696a0",
+"0xe69840",
+"0xe699e0",
+"0xe69d20",
+"0xe6a170",
+"0xe6a4f0",
+"0xe6aa80",
+"0xe6cdf0",
+"0xe6de30",
+"0xe6fdb0",
+"0xe711f0",
+"0xe74780",
+"0xe75aa0",
+"0xe75da0",
+"0xe79930",
+"0xe7bc90",
+"0xe7c8f0",
+"0xe7ccf0",
+"0xe80ab0",
+"0xe82a10",
+"0xe82e40",
+"0xe82f30",
+"0xe83320",
+"0xe876d0",
+"0xe87e00",
+"0xe89380",
+"0xe8c560",
+"0xe8cb50",
+"0xe8ce10",
+"0xe8d5e0",
+"0xe8e410",
+"0xe8fd80",
+"0xe910e0",
+"0xe92720",
+"0xe93fe0",
+"0xe94250",
+"0xe98fe0",
+"0xe999c0",
+"0xe99b60",
+"0xe99cc0",
+"0xe99fa0",
+"0xe9a120",
+"0xeb6680",
+"0xeb6cc0",
+"0xeb7470",
+"0xeb7aa0",
+"0xeb8200",
+"0xeb8c20",
+"0xeb91b0",
+"0xeb95d0",
+"0xeb9e90",
+"0xeba020",
+"0xeba1c0",
+"0xeba350",
+"0xeba4e0",
+"0xeba730",
+"0xeba980",
+"0xebb7f0",
+"0xebbaa0",
+"0xebbc30",
+"0xebc0e0",
+"0xebc280",
+"0xebc420",
+"0xebc5b0",
+"0xebc7f0",
+"0xebca70",
+"0xebcc00",
+"0xebcd90",
+"0xebd280",
+"0xebd410",
+"0xebd660",
+"0xebd900",
+"0xebda70",
+"0xebdd00",
+"0xebde90",
+"0xebe020",
+"0xebe560",
+"0xebe6a0",
+"0xebed50",
+"0xebefa0",
+"0xebf530",
+"0xebf9a0",
+"0xebfc00",
+"0xec02e0",
+"0xec06d0",
+"0xec1cb0",
+"0xec1ff0",
+"0xec24d0",
+"0xec2680",
+"0xec2830",
+"0xec2b60",
+"0xec2d10",
+"0xec2ec0",
+"0xec3070",
+"0xec3ab0",
+"0xec3c70",
+"0xec3e30",
+"0xec4000",
+"0xec4380",
+"0xec44a0",
+"0xec4650",
+"0xec4800",
+"0xec4b40",
+"0xec4cf0",
+"0xec4ea0",
+"0xec5050",
+"0xec6a00",
+"0xec8830",
+"0xeca4e0",
+"0xecd970",
+"0xecf7a0",
+"0xed1450",
+"0xed1ea0",
+"0xed21c0",
+"0xed24e0",
+"0xed27e0",
+"0xed2ae0",
+"0xed2de0",
+"0xed35f0",
+"0xed38f0",
+"0xed3bf0",
+"0xed4030",
+"0xed42b0",
+"0xed4540",
+"0xed46a0",
+"0xed4800",
+"0xed4960",
+"0xed4c30",
+"0xed4e20",
+"0xed5000",
+"0xed51e0",
+"0xed6390",
+"0xed66e0",
+"0xed6a30",
+"0xed6f30",
+"0xed7430",
+"0xed7930",
+"0xed8b40",
+"0xed8d40",
+"0xeda340",
+"0xedbbb0",
+"0xedbdd0",
+"0xedc180",
+"0xedc3a0",
+"0xedd090",
+"0xedd400",
+"0xedf3e0",
+"0xedf580",
+"0xedf8b0",
+"0xedfc60",
+"0xee03e0",
+"0xee0580",
+"0xee19a0",
+"0xee3200",
+"0xee3610",
+"0xee3b20",
+"0xee7150",
+"0xee91b0",
+"0xeeb140",
+"0xeed210",
+"0xeef210",
+"0xef1340",
+"0xef32d0",
+"0xef42e0",
+"0xef52e0",
+"0xef6260",
+"0xef7370",
+"0xef82b0",
+"0xef92b0",
+"0xefa250",
+"0xefb1a0",
+"0xefc160",
+"0xefdf80",
+"0xeffc40",
+"0xf01900",
+"0xf03980",
+"0xf05620",
+"0xf072e0",
+"0xf08fa0",
+"0xf0ae00",
+"0xf0cbc0",
+"0xf0e880",
+"0xf10540",
+"0xf124f0",
+"0xf14480",
+"0xf167d0",
+"0xf18760",
+"0xf1c550",
+"0xf1c940",
+"0xf1cb20",
+"0xf1cc90",
+"0xf1d2c0",
+"0xf1d5c0",
+"0xf1d7b0",
+"0xf1dff0",
+"0xf1e190",
+"0xf1e270",
+"0xf1fb40",
+"0xf1fe90",
+"0xf20130",
+"0xf206b0",
+"0xf20f40",
+"0xf21770",
+"0xf218a0",
+"0xf27280",
+"0xf27720",
+"0xf27930",
+"0xf27b50",
+"0xf27e30",
+"0xf30c00",
+"0xf31e90",
+"0xf32340",
+"0xf32510",
+"0xf32ac0",
+"0xf32e50",
+"0xf33770",
+"0xf36c30",
+"0xf36ec0",
+"0xf37200",
+"0xf37e80",
+"0xf381d0",
+"0xf38520",
+"0xf38ba0",
+"0xf38ef0",
+"0xf39240",
+"0xf39590",
+"0xf3a280",
+"0xf3b1e0",
+"0xf3b5d0",
+"0xf3b9a0",
+"0xf3c070",
+"0xf3c740",
+"0xf3ce10",
+"0xf3d940",
+"0xf3f7b0",
+"0xf3f940",
+"0xf40a70",
+"0xf40d50",
+"0xf42e30",
+"0xf431a0",
+"0xf43ae0",
+"0xf43d30",
+"0xf440a0",
+"0xf45050",
+"0xf45140",
+"0xf45640",
+"0xf45da0",
+"0xf46560",
+"0xf47420",
+"0xf47d40",
+"0xf47f60",
+"0xf48110",
+"0xf49530",
+"0xf49900",
+"0xf4a080",
+"0xf4b0c0",
+"0xf4b3d0",
+"0xf4cea0",
+"0xf4cf50",
+"0xf4d4f0",
+"0xf4dab0",
+"0xf4df20",
+"0xf4e2d0",
+"0xf4e4c0",
+"0xf4e770",
+"0xf4e9a0",
+"0xf4ef10",
+"0xf4f230",
+"0xf4f870",
+"0xf50010",
+"0xf50180",
+"0xf50320",
+"0xf58cf0",
+"0xf58e50",
+"0xf592b0",
+"0xf59450",
+"0xf595f0",
+"0xf5a200",
+"0xf5aaa0",
+"0xf5cdb0",
+"0xf5d070",
+"0xf5d400",
+"0xf5d5b0",
+"0xf5dd30",
+"0xf5fc70",
+"0xf67110",
+"0xf67e80",
+"0xf68440",
+"0xf69680",
+"0xf69a70",
+"0xf6aef0",
+"0xf6b2e0",
+"0xf6b960",
+"0xf6baf0",
+"0xf6e9e0",
+"0xf6f410",
+"0xf6f5a0",
+"0xf6f7c0",
+"0xf6fc70",
+"0xf708f0",
+"0xf71d90",
+"0xf722a0",
+"0xf74350",
+"0xf74630",
+"0xf75b50",
+"0xf75fd0",
+"0xf762c0",
+"0xf766a0",
+"0xf76d20",
+"0xf7a6e0",
+"0xf80c70",
+"0xf81090",
+"0xf81550",
+"0xf816f0",
+"0xf81890",
+"0xf81bc0",
+"0xf82150",
+"0xf827c0",
+"0xf830f0",
+"0xf84dd0",
+"0xf8a4a0",
+"0xf8c3e0",
+"0xf8c6d0",
+"0xf8c890",
+"0xf8ccc0",
+"0xf8e310",
+"0xf901c0",
+"0xf90d70",
+"0xf91760",
+"0xf922b0",
+"0xf93ae0",
+"0xf96860",
+"0xf96e20",
+"0xf978b0",
+"0xf98250",
+"0xf990e0",
+"0xf99480",
+"0xf9fd60",
+"0xfa02c0",
+"0xfa1300",
+"0xfa1af0",
+"0xfa3500",
+"0xfa4360",
+"0xfa8690",
+"0xfa90d0",
+"0xfa92e0",
+"0xfb4060",
+"0xfb4630",
+"0xfb4a60",
+"0xfb5170",
+"0xfb5590",
+"0xfb5c00",
+"0xfb6120",
+"0xfb6550",
+"0xfb6980",
+"0xfb6f90",
+"0xfb7560",
+"0xfb7990",
+"0xfb7fe0",
+"0xfb85c0",
+"0xfb89b0",
+"0xfb9300",
+"0xfb9c50",
+"0xfba590",
+"0xfbacf0",
+"0xfbb3f0",
+"0xfbbc80",
+"0xfbc380",
+"0xfbca80",
+"0xfbd4a0",
+"0xfbdbd0",
+"0xfbe2d0",
+"0xfbe9d0",
+"0xfbf0d0",
+"0xfbf7d0",
+"0xfc0050",
+"0xfc07c0",
+"0xfc0f30",
+"0xfc1630",
+"0xfc1e00",
+"0xfc2500",
+"0xfc2ed0",
+"0xfc35d0",
+"0xfc3d70",
+"0xfc43d0",
+"0xfc4ca0",
+"0xfc52f0",
+"0xfc5b40",
+"0xfc6270",
+"0xfc68d0",
+"0xfc6f30",
+"0xfc76e0",
+"0xfc7e90",
+"0xfc84f0",
+"0xfc8d40",
+"0xfc9520",
+"0xfcb230",
+"0xfcb520",
+"0xfcbbc0",
+"0xfcbf20",
+"0xfcc140",
+"0xfcc840",
+"0xfccbe0",
+"0xfcd7a0",
+"0xfce640",
+"0xfcedf0",
+"0xfcf2c0",
+"0xfcfad0",
+"0xfd0180",
+"0xfd0fa0",
+"0xfd49b0",
+"0xfd4b00",
+"0xfd9720",
+"0xfda090",
+"0xfda740",
+"0xfda970",
+"0xfdad90",
+"0xfe2750",
+"0xfe5360",
+"0xfe5f10",
+"0xfe6160",
+"0xfe6e80",
+"0xfe75b0",
+"0xfe7820",
+"0xfe8f20",
+"0xff7360",
+"0xff7540",
+"0xff7730",
+"0xff7920",
+"0xff7bd0",
+"0xff8fa0",
+"0xffa9a0",
+"0xffacb0"
+]
+}

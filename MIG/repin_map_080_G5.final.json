@@ -1,0 +1,415 @@
+{
+ "tfm2_custom_playoffs": {
+  "0x1c4310": {
+   "name": "UI_FIND",
+   "kind": "BYTES_UNIQUE(20B)",
+   "note": "",
+   "locs": [
+    "src/native.rs:74"
+   ],
+   "sect_old": ".text",
+   "new": "0x1c9ac0",
+   "sect_new": ".text",
+   "new_bytes": "415741564155415456575348",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · 명령 53개 동일 · 진입 16B 동일"
+  },
+  "0x2191d0": {
+   "name": "DROPDOWN_SET",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/native.rs:74"
+   ],
+   "sect_old": ".text",
+   "new": "0x21e8a0",
+   "sect_new": ".text",
+   "new_bytes": "55415741565657534883ec58",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · 명령 84개 동일 · 진입 16B 동일"
+  },
+  "0xa5bd80": {
+   "name": "MATCH_LOOKUP",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/native.rs:66"
+   ],
+   "sect_old": ".text",
+   "new": "0xa81870",
+   "sect_new": ".text",
+   "new_bytes": "5648837918000f849f000000",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · 명령열 동일 · 진입 16B 동일"
+  },
+  "0x1454551": {
+   "name": "CUP_DRAW_CALL",
+   "kind": "MID_OWNER_UNIQUE",
+   "note": "12B 0후보 / owner 0x1453680->0x1440de0 off 0xed1(동일오프셋 가정)",
+   "locs": [
+    "src/native.rs:73"
+   ],
+   "sect_old": ".text",
+   "new": "0x1441cb1",
+   "sect_new": ".text",
+   "new_bytes": "e89a27750090488b85600e00",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · 엔진 AGREE · 바이트 e8 9a 27 75 00 → 0x1b94450(CUP_DRAW) · 주변 명령 동일 · stock_cup_call 갱신"
+  },
+  "0x151ce90": {
+   "name": "MATCH_INSERT",
+   "kind": "BYTES_UNIQUE(20B)",
+   "note": "",
+   "locs": [
+    "src/native.rs:66"
+   ],
+   "sect_old": ".text",
+   "new": "0x150c7e0",
+   "sect_new": ".text",
+   "new_bytes": "5657534881ec600100004889",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · 진입 24B 대조(insert_mode 0x3b 그대로) · lea [rsi+0x19488]/inc [rsi+0x194b8] = DB +0x58"
+  },
+  "0x1b24070": {
+   "name": "CUP_DRAW",
+   "kind": "BYTES_UNIQUE(48B)",
+   "note": "",
+   "locs": [
+    "src/native.rs:73"
+   ],
+   "sect_old": ".text",
+   "new": "0x1b94450",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · 호출자 1곳(CUP_DRAW_CALL) · ★로직 변경: 16팀 검사 `cmp [rax+0x18],0xf; jbe` → `cmp 0x10; jne`(2곳) — 모드 보호 컵은 추첨을 통째로 건너뛰어 영향 없음(추정)"
+  },
+  "0x3a60cd0": {
+   "name": "UI_STATE_GET",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/native.rs:74"
+   ],
+   "sect_old": ".text",
+   "new": "0x3c0de80",
+   "sect_new": ".text",
+   "new_bytes": "5541565657534881ecf00000",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · root [rcx+0x70]·runner +0x230 그대로(엔진 Δ+0x18 은 모드가 안 쓰는 runner 필드 0x321→0x339)"
+  },
+  "0x3a936c0": {
+   "name": "MATCH_GET",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/native.rs:66"
+   ],
+   "sect_old": ".text",
+   "new": "0x3c3a3e0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · 서버 vtable 슬롯 0x4b54148 의 유일 qword 참조"
+  },
+  "0x3a94280": {
+   "name": "MATCH_SET",
+   "kind": "FN_UNIQUE",
+   "note": "12B 2후보 / size 4552->4552",
+   "locs": [
+    "src/native.rs:66"
+   ],
+   "sect_old": ".text",
+   "new": "0x3c3afa0",
+   "sect_new": ".text",
+   "new_bytes": "55415741564154565753b820",
+   "bytes_same": false,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · 서버 vtable 슬롯 0x4b54150 (= get+8)"
+  },
+  "0x49a4d60": {
+   "name": "UI_VTABLE",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/native.rs:74"
+   ],
+   "sect_old": ".rdata",
+   "new_repin": null,
+   "manual": "HIGH · 엔진 FAIL → 수동: UI_STATE_GET 0x3c0de80 의 유일 qword 참조 0x4b4f3f0 − 0x70 · 첫 qword 0xb8(UiVtableV1 size) · 슬롯 목록 전부 대응",
+   "new": "0x4b4f380"
+  },
+  "0x2c22aac": {
+   "name": "LEAGUE_LAST",
+   "kind": "FAIL",
+   "note": "12B 2후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_MULTI owner=0x2c22920 off=0x18c 2후보 | cg 판별실패 (1위 12.00 2위 12.00, 후보 2) (caller제한 2->2)",
+   "locs": [
+    "src/native.rs:76"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "ALIGN_AMBIG 0.82/0.80"
+   },
+   "new_repin": null,
+   "manual": "HIGH · 엔진 FAIL_OWNER → 수동: last() 스캔 12건 중 연도별 기록 리그 빌더 0x30eece0+0x18c · 9B LEAGUE 패턴 일치 · DB 노드 head 0x19518 + LC next 0xe0/id 0xc8 로 리그 판별(컵은 0xc0/0xa8)",
+   "new": "0x30eee6c"
+  },
+  "0x2c2411c": {
+   "name": "CUP_LAST",
+   "kind": "MID_OWNER_CG_MULTI",
+   "note": "12B 2후보 / owner 0x2c23f90->0x30f0330 본문검색 off 0x18c->0x18c",
+   "locs": [
+    "src/native.rs:77"
+   ],
+   "sect_old": ".text",
+   "new": "0x30f04bc",
+   "sect_new": ".text",
+   "new_bytes": "488b4ccaf84889ca480fafd3",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · 엔진 AGREE · 국제 빌더 0x30f0330 안 · 9B LEAGUE 패턴 일치"
+  },
+  "0x1af8b51": {
+   "name": "SEASON_LAST",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x1af89c0 off=0x191 skel 후보0 / head후보 0",
+   "locs": [
+    "src/native.rs:78"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_OWNER",
+    "how": "POOL_SMALL"
+   },
+   "new_repin": null,
+   "manual": "MID-HIGH · 엔진 FAIL_OWNER → 수동: 0.8.0b 시즌 선택 클로저 0x1af89c0 이 TournamentCompetition::create 0x1b9cde0(seed 표 0x16eb0/0x16eb8 사용)에 인라인 · `mov r10,[r10+0x20]; mov r14,[r10+rdi*8-8]`(4d8b5220 4d8b74faf8) · 레지스터 바뀜 → season_bytes/season_body 레이아웃 필드화 · rdi=len(0x1b9d75d xor edi,edi 로 죽음)·r10=ptr(0x1b9d743 덮임) · 분기 유입 없음",
+   "new": "0x1b9d733"
+  },
+  "0x1adf710": {
+   "name": "RANK_CORE",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 9후보 / owner 0x1adf710->0x1b5e630 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/native.rs:79"
+   ],
+   "sect_old": ".text",
+   "new": "0x1b5e630",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · 크기 0xad9→0xa20(seeded 플래그 LC+0xd3 분기 추가) · 호출 지점 6인자 ABI 동일 · 프롤로그 12B 동일"
+  },
+  "0x1ff7ede": {
+   "name": "RANK_CORE_CALL",
+   "kind": "MID_OWNER_HEAD_UNIQUE",
+   "note": "12B 0후보 / owner 0x1ff7870->0x15cf380 off 0x66e(동일오프셋 가정)",
+   "locs": [
+    "src/native.rs:79"
+   ],
+   "sect_old": ".text",
+   "new": "0x15cf9f0",
+   "sect_new": ".text",
+   "new_bytes": "89f8e83bec5800904889d648",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_LOOSE_GAP",
+    "repin": "0x15cf9ee",
+    "new": "0x15cf9f0",
+    "insn": "call xadf(5B) -> call xbe(5B)",
+    "repin_note": "12B 0후보 / owner 0x1ff7870->0x15cf380 off 0x66e(동일오프셋 가정)"
+   },
+   "new_aligned": "0x15cf9f0",
+   "new_repin": "0x15cf9ee",
+   "manual": "HIGH · 엔진 0x15cf9ee 는 명령 경계 아님(정렬값 채택) · get_real_id 0x15cf380 안 · 인자 준비 동일 · E8 → RANK_CORE"
+  },
+  "0x31e31b0": {
+   "name": "RANK_VIEW",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 0 / mid:OWNER_NONE owner=0x31e31b0 off=0x0 skel 후보0 / head후보 0",
+   "locs": [
+    "src/native.rs:80"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "MID · 엔진 FAIL → 구조 변경: game_view league_final_rank 0x267a320 이 6인자 순위 함수 대신 find 클로저 0x2653d20(rcx=env{LC,&정규,&플레이오프 Vec,&팀} · rdx=rank → al=찾음 · rdx=rank)를 부름 · 순위 계산 인라인 · 썽크를 view_thunk(decide_view) 로 교체 · 런타임 미실측",
+   "new": "0x2653d20"
+  },
+  "0x270093a": {
+   "name": "RANK_VIEW_CALL_1",
+   "kind": "MID_OWNER_CG_NONE_caller",
+   "note": "12B 0후보 / owner 0x2700570->0x267a320 off 0x3ca(동일오프셋 가정)",
+   "locs": [
+    "src/native.rs:80"
+   ],
+   "sect_old": ".text",
+   "new": "0x267a6bb",
+   "sect_new": ".text",
+   "new_bytes": "007424488b7d104889d64889",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "NO_ALIGN",
+    "how": "REPIN",
+    "nown": "0x267a320",
+    "st": "NO_ALIGN"
+   },
+   "new_repin": "0x267a6ea",
+   "manual": "MID · 구조 변경(RANK_VIEW 참고) · 0x2653d20 의 E8 호출 2곳 중 루프 안(rank 1..n-1) · 엔진 0x267a6ea 는 다른 호출"
+  },
+  "0x2700976": {
+   "name": "RANK_VIEW_CALL_2",
+   "kind": "MID_OWNER_CG_NONE_caller",
+   "note": "12B 0후보 / owner 0x2700570->0x267a320 off 0x406(동일오프셋 가정)",
+   "locs": [
+    "src/native.rs:80"
+   ],
+   "sect_old": ".text",
+   "new": "0x267a6dc",
+   "sect_new": ".text",
+   "new_bytes": "0e024889c131d24989f8ff15",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "NO_ALIGN",
+    "how": "REPIN",
+    "nown": "0x267a320",
+    "st": "NO_ALIGN"
+   },
+   "new_repin": "0x267a726",
+   "manual": "MID · 구조 변경 · 0x2653d20 의 E8 호출 2곳 중 마지막 rank(n) · E8 스캔 전체에서 2곳뿐"
+  },
+  "0x2459aea": {
+   "name": "PANEL_LEAGUE_LAST",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/native.rs:81"
+   ],
+   "sect_old": ".text",
+   "new": "0x2c4621a",
+   "sect_new": ".text",
+   "new_bytes": "488b5cc1f848899d38050000",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · 엔진 AGREE · 12B 동일 · 패널 함수 0x2c45d70 skel 1.0"
+  },
+  "0x245a727": {
+   "name": "PANEL_CUP_LAST",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/native.rs:83"
+   ],
+   "sect_old": ".text",
+   "new": "0x2c46e57",
+   "sect_new": ".text",
+   "new_bytes": "488b7cc1f84889bd18040000",
+   "bytes_same": true,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "EXACT"
+   },
+   "manual": "HIGH · 엔진 AGREE · 12B 동일"
+  },
+  "0x354d43f": {
+   "name": "RANK_LEN",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x354a430->0x2c23db0 off 0x300f(동일오프셋 가정)",
+   "locs": [
+    "src/native.rs:85"
+   ],
+   "sect_old": ".text",
+   "new": "0x2c26828",
+   "sect_new": ".text",
+   "new_bytes": "004c89b5d8090000488985e0",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "NO_ALIGN",
+    "how": "REPIN",
+    "nown": "0x2c23db0",
+    "st": "NO_ALIGN"
+   },
+   "new_repin": "0x2c26dbf",
+   "manual": "MID-HIGH · 엔진 NO_ALIGN → 구조 변경: `mov r15,[rsi-0xb0]` 없어짐 · 새 꼴 = 0x2c2681a call 0x28916b0(LC 조회) → 0x2c26828 `mov rsi,rax; mov rbx,[rax+0x28]`(7B · rip 상대 없음) → rbx 를 6과 비교(league_playoff / seeded_playoffs / league_tournament 분기) · 앞 3B f4 ff ff 지문 · 분기 유입 없음 · rank_len_bytes/rank_body 필드화"
+  },
+  "0x354a430": {
+   "name": "RANK_CREATE",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 9후보 / owner 0x354a430->0x2c23db0 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/native.rs:85",
+    "src/native.rs:88"
+   ],
+   "sect_old": ".text",
+   "new": "0x2c23db0",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "HIGH · 엔진값 채택 · 크기 0x7746→0x943b(seeded_playoffs 섹션 추가) · RANK_CREATE_CALL 의 E8 대상"
+  },
+  "0xe25fc3": {
+   "name": "RANK_CREATE_CALL",
+   "kind": "MID_OWNER_UNIQUE",
+   "note": "12B 0후보 / owner 0xe24d70->0xba29a0 off 0x1253(동일오프셋 가정)",
+   "locs": [
+    "src/native.rs:88"
+   ],
+   "sect_old": ".text",
+   "new": "0xba3bf3",
+   "sect_new": ".text",
+   "new_bytes": "e8b801080290e92005000048",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "AGREE",
+    "st": "LOOSE_GAP"
+   },
+   "manual": "HIGH · 엔진 AGREE · 디스패처 0xba29a0 안 · 7번째 인자 [rsp+0x30] → 진입 [rsp+0x38] 동일 · tag1 → LC id [r15+8] 동일"
+  }
+ }
+}

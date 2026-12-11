@@ -45,7 +45,10 @@ def main():
     D = json.load(io.open(V2, encoding="utf-8"))
     if any(s["id"] == sid for s in D["specs"]):
         print(u"✗ id %s 는 이미 정본에 있다 — 정정은 applypatch.py 로" % sid); return 1
-    if any(s.get("sym") == j.get("sym") for s in D["specs"]):
+    # ★sym 이 None 인 것끼리는 중복이 아니다(2026-09-23). None = 「심볼을 모른다」이지 「같은 심볼」이 아니다.
+    #   exe 가 스트립된 신규 버전 함수는 IR 대응물이 없어 sym 을 못 채우는데, 예전 검사는
+    #   None == None 으로 두 번째 등록을 막았다. 값이 있을 때만 중복으로 본다.
+    if j.get("sym") and any(s.get("sym") == j.get("sym") for s in D["specs"]):
         print(u"✗ sym %s 이 이미 정본에 있다(다른 id) — 중복 등록 금지" % j.get("sym")); return 1
     from mkspec20 import layer_of
     rec = dict(

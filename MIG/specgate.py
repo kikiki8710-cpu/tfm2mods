@@ -208,7 +208,7 @@ def _really_called(sp, names):
     ir = sp.get("ir") or {}
     f = ir.get("file")
     if not f:
-        return names
+        return _really_called_061(sp, names)
     rngs = [(ir.get("frm"), ir.get("to"))] + [(a.get("frm"), a.get("to")) for a in (ir.get("aux") or [])]
     key = (f, tuple(rngs))
     if key not in _IRTXT:
@@ -231,6 +231,49 @@ def _really_called(sp, names):
         base = re.split(r"[\s(⟵]", nm.strip())[0]
         if base and re.search(r"\b%d%s\b" % (len(base), re.escape(base)), txt):
             keep.append(nm)
+    return keep
+
+
+_STD_M = {"dist_sq", "dist2", "sat_sub", "sat_add", "sat_mul", "sqrt", "dealloc", "pop_front", "push_back", "stable_sort_by", "splitmix", "last", "min_by", "max_by", "enumerate", "map_or", "then", "or_insert", "or_insert_with", "clamp", "ceil", "back", "front", "fetch_add", "rotl",
+          "empty", "continue", "elif", "byte", "hi64", "splitmix64_mix", "last_mut", "iter", "iter_mut", "map", "filter", "filter_map", "any", "all", "find", "find_map", "push", "extend",
+          "min", "max", "min_by_key", "max_by_key", "unwrap", "unwrap_or", "is_some", "is_none", "and_then", "or", "len",
+          "sort_by", "retain", "clear", "remove", "insert", "get", "count", "sum", "fold", "chain", "take", "skip",
+          "saturating_sub", "saturating_add", "wrapping_add", "abs", "clone", "drop", "format", "entry", "or_default"}
+
+
+def _really_called_061(sp, names):
+    u"""★2026-09-24: 0.6.1 명세는 `ir` 이 없다(0.5.8 IR 은 더 이상 정답지가 아니다) — 위 IR 필터 대신 **표기 규약**으로 거른다.
+    0.6.1 초안 규약: 필드는 `name(+0xNN)`·`name(self+0xNN)`·`name(0xNNN)`(짧은 오프셋), 콜리는 `name(0xADDR)`·`name(args)(0xADDR)`·`vt+0xNN name()`.
+    ⓐ 모든 등장이 필드·타입 주석 꼴 ⓑ 주소로 문서화된 콜리 ⓒ calls 표(target/what)에 이름이 있는 것 ⓓ std·의사코드 기본 연산
+    ⓔ logic 안에서 정의한 보조 식 ⓕ 문자열 리터럴(format!/로그) 안에서만 나온 낱말 — 모두 「미정합」이 아니다."""
+    L = STRIKE.sub(u" ", sp.get("logic") or u"")
+    L = re.sub(r'"[^"\n]*"', '""', L)                                      # ⓕ 문자열 리터럴 제거
+    calls = json.dumps(sp.get("calls_raw") or sp.get("calls") or [], ensure_ascii=False)
+    FIELD = re.compile(r"\(\s*([\w.\[\]]*\+\s*0x|0x[0-9a-f]{1,4}\s*\)|(u|i)\d+\s*\)|usize\s*\)|bool\s*\)|[가-힣]+\s*\))")
+    keep = []
+    for nm in names:
+        base = re.split(r"[\s(⟵]", nm.strip())[0]
+        if not base or base in _STD_M:
+            continue
+        if re.fullmatch(r"[0-9a-f]{6,7}", base):
+            continue                                              # 주소를 이름처럼 적은 콜리(0x 생략)
+        if re.search(r"(?m)(^|[\s/])(fn\s+)?%s\s*\([^)\n]*\)\s*(:?=|->)|\b%s\s*:=" % (re.escape(base), re.escape(base)), L):
+            continue                                              # ⓔ logic 안에서 정의한 보조 식(`name(..) :=`)
+        if re.search(r"(vt|vtable)\s*\+\s*0x[0-9a-f]+\)?\s*%s\b" % re.escape(base), L):
+            continue                                              # ⓑ vtable 슬롯을 단 호출
+        if re.search(r"\b%s\s*\([^()\n]*(\([^()\n]*\)[^()\n]*)*\)\s*\(\s*0x[0-9a-f]{5,}" % re.escape(base), L):
+            continue                                              # ⓑ `name(args)(0xADDR)`
+        occ = [m.group(1) for m in re.finditer(r"\b%s\s*(\([^)\n]{0,40})?" % re.escape(base), L)]
+        paren = [o for o in occ if o]
+        if not paren:
+            continue                                              # ⓕ 호출 꼴 등장이 없다(문자열 안에서만 나왔다)
+        if all(FIELD.match(o) for o in paren):
+            continue                                              # ⓐ 필드·타입 주석
+        if any(re.match(r"\(\s*0x[0-9a-f]{5,}", o) for o in paren):
+            continue                                              # ⓑ 주소 콜리
+        if re.search(r"\b%s\b" % re.escape(base), calls):
+            continue                                              # ⓒ calls 표
+        keep.append(nm)
     return keep
 
 
@@ -278,10 +321,14 @@ def split_args(tcx):
     ⚠문자열 매칭(`"&TeamPlan" in tcx`)으로 하면 안 된다 — tcx 는 완전경로
     `&game_ai::plan_legacy::team_plan::TeamPlan` 을 쓰므로 매치가 실패하고
     **알려진 양성(08 params[6])을 놓친다**(초판이 그래서 0건이었다)."""
-    m = re.match(r"\s*fn\s*\((.*)\)\s*(?:->.*)?$", tcx, re.S)
+    # ★2026-09-24: 반환형에도 괄호가 있으면(`-> ((u64, usize), ..)`) 탐욕 정규식이 반환형까지 인자로 먹는다 — 괄호 짝으로 끝을 찾는다
+    m = re.match(r"\s*fn\s*\(", tcx)
     if not m:
         return []
-    body, out, depth, cur = m.group(1), [], 0, []
+    k, d = m.end(), 1
+    while k < len(tcx) and d:
+        d += {"(": 1, ")": -1}.get(tcx[k], 0); k += 1
+    body, out, depth, cur = tcx[m.end():k - 1], [], 0, []
     for ch in body:
         if ch in "<([":
             depth += 1
@@ -303,11 +350,14 @@ def gate5(i, sp):
     sg = sp.get("sig") or {}
     tcx = sg.get("tcx") or u""
     args = split_args(tcx)
+    # ★2026-09-24: 0.6.1 에서 손으로 쓴 tcx_061 은 `rnd: &mut T`·`&'_ mut T` 꼴이 섞인다 — 인자 이름·수명을 벗겨 비교한다
+    args = [re.sub(r"'\w+\s*", '', re.sub(r'^\s*[A-Za-z_]\w*\s*:\s*(?!:)', '', a)).strip() for a in args]
     # ★`(sret)` 슬롯은 **ABI 산물이고 소스 인자가 아니다** — tcx sig 에는 없다.
     #   빼지 않으면 00·07·15 가 전부 "개수 불일치"로 잡히는데 그건 오류가 아니다
     #   (명세가 `(sret)` 라고 정확히 표기해 둔 것이다).
     params = [p for p in (sg.get("params") or [])
-              if "sret" not in str(p.get("name") or "").lower()]
+              if "sret" not in str(p.get("name") or "").lower()
+              and not str(p.get("type") or "").lstrip().lower().startswith("sret")]
     if not args or not params:
         return
     if len(args) != len(params):
@@ -331,6 +381,8 @@ def gate5(i, sp):
             return
     for p, a in zip(params, args):
         t = STRIKE.sub(u" ", str(p.get("type") or u""))
+        if t.replace(" ", "") == a.replace(" ", ""):
+            continue                                   # 같은 표기(예: `&&mut closure`)는 대조할 것이 없다
         has_mut = "&mut" in t.replace(" ", "")
         want_mut = a.replace(" ", "").startswith("&mut")
         if has_mut != want_mut:

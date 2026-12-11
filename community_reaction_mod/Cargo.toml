@@ -1,19 +1,32 @@
 [package]
 name = "community_reaction_mod"
-version = "0.6.2"
+version = "0.6.3"
 edition = "2021"
 
 # 0.6.0+: stable ABI port (mod-api-stable). classic source = C:\tfm2mods\community_reaction_mod_classic_058 (rustc direct build, no Cargo).
-# client: 4s send_command("crm_export") + gallery open once per save load + StableMatchHook highlight collection
+# client: management-screen Community tab + 4s match export + match highlights
 # server: handle_command → record_get_json(Match/MatchReplay/LeagueCompetition/TournamentCompetition/League/Tournament) → latest_match.js
 # build: cargo build --release  /  deploy: python C:\tfm2mods\deploy_stable.py community_reaction_mod --ver 0.6.0
 
 [lib]
 crate-type = ["cdylib"]
 
+[features]
+private-openai = ["dep:ureq"]
+
 [dependencies]
 mod-api-stable = { path = "../sdk_060_stable/mod-api-stable" }
 serde_json = "1"
+ureq = { version = "3.6", optional = true, default-features = false, features = ["json", "native-tls"] }
+url = "2"
+webview2-com = "0.39.1"
+windows = { version = "0.62", features = [
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 [workspace]
 

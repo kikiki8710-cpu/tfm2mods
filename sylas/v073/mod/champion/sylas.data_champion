@@ -2,10 +2,11 @@
  "id": "sylas",
  "category": "Melee",
  "tags": [
+  "CC",
   "AP",
-  "Melee",
   "Magic",
-  "CC"
+  "Melee",
+  "Heal"
  ],
  "sprite": "asset/sylas/aseprite_resources/champions/sylas",
  "anim_prefix": "",
@@ -15,140 +16,261 @@
   "asset/sylas/icons/sylas_ult"
  ],
  "stat": {
-  "attack": 55,
-  "magic_power": 60,
-  "hp": 1050,
-  "defence": 30,
-  "magic_resistance": 26,
-  "move_speed": 950,
-  "hp_regen": 2,
-  "stack": 0,
-  "crit_chance": 0
+  "attack": 90,
+  "crit_chance": 0,
+  "defence": 29,
+  "hp": 1000,
+  "hp_regen": 9,
+  "magic_power": 30,
+  "magic_resistance": 32,
+  "move_speed": 1000,
+  "stack": 0
  },
  "growth": {
-  "attack": 4,
-  "magic_power": 17,
-  "hp": 95,
-  "defence": 7,
-  "magic_resistance": 3,
-  "move_speed": 8,
+  "attack": 20,
+  "crit_chance": 0,
+  "defence": 5,
+  "hp": 122,
   "hp_regen": 1,
-  "stack": 0,
-  "crit_chance": 0
+  "magic_power": 15,
+  "magic_resistance": 3,
+  "move_speed": 0,
+  "stack": 0
  },
  "attack": {
   "action_name": "attack",
-  "duration": 18,
-  "cooltime": 60,
-  "start_timing": 9,
-  "cancelable": true,
-  "range": 18000,
-  "casting_type": "Targeting",
-  "casting_target": "Enemy",
   "attack_type": "BaseAttack",
+  "can_use_with_move": false,
+  "cancelable": true,
+  "casting_target": "Enemy",
+  "casting_type": "Targeting",
+  "cooltime": 60,
+  "description": "#asset/base/text/champion?description.sylas.attack",
+  "duration": 18,
   "effect": {
-   "type": "Combine",
-   "effects": [
-    {
-     "type": "SwitchByBuff",
-     "buff_name": "unshackled",
-     "effect_none": {
-      "type": "Attack",
-      "damage": 0,
-      "attack_ratio": 100,
-      "hp_ratio": 0,
-      "target_hp_ratio": 0,
-      "attack_effect_type": "Target"
-     },
-     "effect_buff": {
+   "type": "SwitchByBuff",
+   "buff_name": "clown_ult",
+   "effect_none": {
+    "type": "Combine",
+    "effects": [
+     {
       "type": "Combine",
       "effects": [
        {
-        "type": "Attack",
-        "damage": 0,
-        "attack_ratio": 130,
-        "hp_ratio": 0,
-        "target_hp_ratio": 0,
-        "attack_effect_type": "Target"
-       },
-       {
-        "type": "RangeEffect",
-        "shape": {
-         "Circle": {
-          "radius": 25000
-         }
+        "type": "SwitchByBuff",
+        "buff_name": "sylas_kingslayer_cd",
+        "effect_none": {
+         "type": "Combine",
+         "effects": [
+          {
+           "type": "Combine",
+           "effects": [
+            {
+             "type": "MoveToTarget",
+             "speed": 4000,
+             "range": 40000,
+             "end_effects": [
+              {
+               "type": "Combine",
+               "effects": [
+                {
+                 "type": "Native",
+                 "effect_ref": "sylas:kingslayer"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "Sfx",
+             "name": "prisoner_ult_dash"
+            }
+           ]
+          }
+         ]
         },
-        "target": "EnemyWithoutTower",
-        "apply_type": "AroundCaster",
-        "effects": [
-         {
-          "type": "ApAttack",
-          "damage": 50,
-          "attack_ratio": 50,
-          "hp_ratio": 0,
-          "attack_effect_type": "Target"
-         }
-        ]
-       },
-       {
-        "type": "CasterAnimation",
-        "name": "unshackled_attack",
-        "tick": 40
-       },
-       {
-        "type": "CasterViewEffect",
-        "name": "unshackled_attack"
-       },
-       {
-        "type": "RemoveCasterBuff",
-        "name": "unshackled"
+        "effect_buff": {
+         "type": "Combine",
+         "effects": [
+          {
+           "type": "SwitchByBuff",
+           "buff_name": "unshackled",
+           "effect_none": {
+            "type": "Combine",
+            "effects": [
+             {
+              "type": "Native",
+              "effect_ref": "sylas:basic_attack"
+             }
+            ]
+           },
+           "effect_buff": {
+            "type": "Combine",
+            "effects": [
+             {
+              "type": "CasterAnimation",
+              "name": "unshackled_attack",
+              "tick": 20
+             },
+             {
+              "type": "CasterViewEffect",
+              "name": "unshackled_attack"
+             },
+             {
+              "type": "RemoveCasterBuff",
+              "name": "unshackled"
+             },
+             {
+              "type": "Native",
+              "effect_ref": "sylas:petricite_burst"
+             }
+            ]
+           }
+          },
+          {
+           "type": "Sfx",
+           "name": "prisoner_attack"
+          }
+         ]
+        }
        }
       ]
+     },
+     {
+      "type": "Native",
+      "effect_ref": "sylas:borrowed_attack"
      }
-    },
-    {
-     "type": "Sfx",
-     "name": "prisoner_attack"
-    }
-   ]
-  }
+    ]
+   },
+   "effect_buff": {
+    "type": "Native",
+    "effect_ref": "sylas:borrowed_attack"
+   }
+  },
+  "growth_range": 0,
+  "range": 17500,
+  "start_timing": 9
  },
  "skill": {
-  "action_name": "skill_dash",
-  "duration": 20,
-  "cooltime": 300,
-  "start_timing": 6,
-  "range": 30000,
-  "casting_type": "Targeting",
-  "casting_target": "EnemyWithoutTower",
+  "action_name": "skill2_cast",
   "attack_type": "Skill",
+  "can_use_with_move": false,
+  "cancelable": false,
+  "casting_target": "EnemyWithoutTower",
+  "casting_type": "Position",
+  "cooltime": 360,
+  "description": "#asset/base/text/champion?description.sylas.skill",
+  "duration": 20,
   "effect": {
-   "type": "Combine",
-   "effects": [
-    {
-     "type": "MoveToTarget",
-     "speed": 4000,
-     "range": 30000,
-     "end_effects": [
-      {
+   "type": "SwitchByBuff",
+   "buff_name": "sylas_crossbow_follow",
+   "effect_none": {
+    "type": "Combine",
+    "effects": [
+     {
+      "type": "Sfx",
+      "name": "prisoner_ult_dash"
+     },
+     {
+      "type": "RangeProjectile",
+      "name": "sylas_chain_zone",
+      "delay": 30,
+      "apply": 12,
+      "shape": {
+       "Circle": {
+        "radius": 18000
+       }
+      },
+      "applied_target": "EnemyWithoutTower",
+      "applied_effects": [
+       {
+        "effect": {
+         "type": "Combine",
+         "effects": [
+          {
+           "type": "Native",
+           "effect_ref": "sylas:chain_lash"
+          }
+         ]
+        },
+        "casting_type": "Targeting"
+       }
+      ]
+     },
+     {
+      "type": "ViewEffect",
+      "name": "skill1_sylas_chain"
+     },
+     {
+      "type": "AddCasterBuff",
+      "only_to_enemy": false,
+      "buff_state": {
+       "name": "unshackled",
+       "duration": {
+        "Time": {
+         "tick": 240
+        }
+       },
+       "attack_speed_mult": 125
+      }
+     }
+    ]
+   },
+   "effect_buff": {
+    "type": "Native",
+    "effect_ref": "sylas:borrowed_shot_q"
+   }
+  },
+  "growth_range": 0,
+  "range": 45000,
+  "start_timing": 10
+ },
+ "skill2": {
+  "action_name": "skill_dash",
+  "attack_type": "Skill",
+  "can_use_with_move": false,
+  "cancelable": false,
+  "casting_target": "EnemyWithoutTower",
+  "casting_type": "Direction",
+  "cooltime": 540,
+  "description": "#asset/base/text/champion?description.sylas.skill2",
+  "duration": 20,
+  "effect": {
+   "type": "SwitchByBuff",
+   "buff_name": "sylas_crossbow_follow",
+   "effect_none": {
+    "type": "Combine",
+    "effects": [
+     {
+      "type": "Sfx",
+      "name": "prisoner_skill1"
+     },
+     {
+      "type": "SwitchByBuff",
+      "buff_name": "sylas_allow_abduct",
+      "effect_none": {
        "type": "Combine",
        "effects": [
         {
-         "type": "ApAttack",
-         "damage": 95,
-         "attack_ratio": 80,
-         "hp_ratio": 0,
-         "attack_effect_type": "Target"
-        },
-        {
-         "type": "Heal",
-         "amount": 50,
-         "attack_ratio": 0,
-         "ap_ratio": 75,
-         "heal_type": "Caster"
+         "type": "RushTime",
+         "speed": 4000,
+         "range": 40000,
+         "tick": 18,
+         "applied_effects": [
+          {
+           "effect": {
+            "type": "Combine",
+            "effects": []
+           },
+           "casting_type": "Targeting"
+          }
+         ],
+         "casting_target": "EnemyWithoutTower",
+         "penetrate": true
         },
         {
          "type": "AddCasterBuff",
+         "only_to_enemy": false,
          "buff_state": {
           "name": "unshackled",
           "duration": {
@@ -156,166 +278,113 @@
             "tick": 240
            }
           },
-          "attack_speed_mult": 25
-         },
-         "only_to_enemy": false
+          "attack_speed_mult": 125
+         }
+        },
+        {
+         "type": "Native",
+         "effect_ref": "sylas:allow_abduct"
+        }
+       ]
+      },
+      "effect_buff": {
+       "type": "Combine",
+       "effects": [
+        {
+         "type": "Combine",
+         "effects": [
+          {
+           "type": "CasterAnimation",
+           "name": "skill2_cast",
+           "tick": 15
+          },
+          {
+           "type": "LinearProjectile",
+           "penetrate": false,
+           "speed": 3000,
+           "range": 95000,
+           "name": "skill2_sylas_chain",
+           "y_offset": 0,
+           "shape": {
+            "Circle": {
+             "radius": 12000
+            }
+           },
+           "applied_target": "EnemyWithoutTower",
+           "applied_effects": [
+            {
+             "effect": {
+              "type": "Combine",
+              "effects": [
+               {
+                "type": "Stun",
+                "duration": 45
+               },
+               {
+                "type": "Delayed",
+                "tick": 5,
+                "effects": [
+                 {
+                  "type": "MoveToTarget",
+                  "speed": 4000,
+                  "range": 95000,
+                  "end_effects": [
+                   {
+                    "type": "Combine",
+                    "effects": [
+                     {
+                      "type": "Native",
+                      "effect_ref": "sylas:abduct_hit"
+                     },
+                     {
+                      "type": "Airborne",
+                      "duration": 45
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             },
+             "casting_type": "Targeting"
+            }
+           ],
+           "end_effects": []
+          },
+          {
+           "type": "AddCasterBuff",
+           "only_to_enemy": false,
+           "buff_state": {
+            "name": "unshackled",
+            "duration": {
+             "Time": {
+              "tick": 240
+             }
+            },
+            "attack_speed_mult": 125
+           }
+          },
+          {
+           "type": "RemoveCasterBuff",
+           "name": "sylas_allow_abduct"
+          }
+         ]
         }
        ]
       }
-     ]
-    },
-    {
-     "type": "Sfx",
-     "name": "prisoner_ult_dash"
-    }
-   ]
-  },
-  "can_use_with_move": false,
-  "description": "#asset/base/text/champion?description.cf_sylas.skill"
- },
- "skill2": {
-  "action_name": "skill_dash",
-  "duration": 20,
-  "cooltime": 120,
-  "start_timing": 10,
-  "range": 50000,
-  "casting_type": "Direction",
-  "casting_target": "EnemyWithoutTower",
-  "attack_type": "Skill",
-  "effect": {
-   "type": "Combine",
-   "effects": [
-    {
-     "type": "SwitchByBuff",
-     "buff_name": "abduct",
-     "effect_none": {
-      "type": "Combine",
-      "effects": [
-       {
-        "type": "RushTime",
-        "speed": 4000,
-        "tick": 10,
-        "casting_target": "EnemyWithoutTower",
-        "range": 40000,
-        "penetrate": true,
-        "applied_effects": []
-       },
-       {
-        "type": "AddCasterBuff",
-        "buff_state": {
-         "name": "unshackled",
-         "duration": {
-          "Time": {
-           "tick": 240
-          }
-         },
-         "attack_speed_mult": 25
-        },
-        "only_to_enemy": false
-       },
-       {
-        "type": "AddCasterBuff",
-        "buff_state": {
-         "name": "abduct",
-         "duration": "Permanent"
-        },
-        "only_to_enemy": false
-       }
-      ]
-     },
-     "effect_buff": {
-      "type": "Combine",
-      "effects": [
-       {
-        "type": "AddCasterBuff",
-        "buff_state": {
-         "name": "unshackled",
-         "duration": {
-          "Time": {
-           "tick": 240
-          }
-         },
-         "attack_speed_mult": 25
-        },
-        "only_to_enemy": false
-       },
-       {
-        "type": "CasterAnimation",
-        "name": "skill2_cast",
-        "tick": 30
-       },
-       {
-        "type": "LinearProjectile",
-        "name": "skill2_sylas_chain",
-        "speed": 3000,
-        "range": 80000,
-        "penetrate": false,
-        "shape": {
-         "Circle": {
-          "radius": 15000
-         }
-        },
-        "applied_target": "EnemyWithoutTower",
-        "applied_effects": [
-         {
-          "casting_type": "Targeting",
-          "effect": {
-           "type": "Combine",
-           "effects": [
-            {
-             "type": "Stun",
-             "duration": 45
-            },
-            {
-             "type": "Delayed",
-             "tick": 5,
-             "effects": [
-              {
-               "type": "MoveToTarget",
-               "speed": 4000,
-               "range": 40000,
-               "end_effects": [
-                {
-                 "type": "Combine",
-                 "effects": [
-                  {
-                   "type": "ApAttack",
-                   "damage": 80,
-                   "attack_ratio": 80,
-                   "hp_ratio": 0,
-                   "attack_effect_type": "Target"
-                  },
-                  {
-                   "type": "Airborne",
-                   "duration": 45
-                  }
-                 ]
-                }
-               ]
-              }
-             ]
-            }
-           ]
-          }
-         }
-        ],
-        "end_effects": []
-       },
-       {
-        "type": "RemoveCasterBuff",
-        "name": "abduct"
-       }
-      ]
      }
-    },
-    {
-     "type": "Sfx",
-     "name": "prisoner_skill1"
-    }
-   ]
+    ]
+   },
+   "effect_buff": {
+    "type": "Native",
+    "effect_ref": "sylas:borrowed_shot_e"
+   }
   },
-  "can_use_with_move": false,
-  "description": "#asset/base/text/champion?description.cf_sylas.skill2"
+  "growth_range": 0,
+  "range": 80000,
+  "start_timing": 10
  },
  "ult": {
   "action_name": "ult_sylas",
@@ -466,16 +535,25 @@
    "name": "skill2_sylas_chain",
    "anim": "asset/sylas/fx/skill2_sylas_chain",
    "tag": "chain_proj",
-   "repeat": true,
-   "z": -1
+   "z": -1,
+   "repeat": true
   }
  ],
  "view_effects": [
   {
    "type": "Animation",
    "name": "unshackled_attack",
-   "anim": "asset/base/aseprite_resources/skill_effect/chef_effect",
-   "tag": "ult_effect"
+   "anim": "asset/sylas/fx/unshackled_effect",
+   "tag": "unshackled_effect",
+   "is_follow": false
+  },
+  {
+   "type": "Animation",
+   "name": "skill1_sylas_chain",
+   "anim": "asset/sylas/fx/chain_impact",
+   "tag": "chain_impact",
+   "z": -1,
+   "is_follow": false
   }
  ],
  "view_buffs": [

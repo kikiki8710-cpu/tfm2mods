@@ -27,12 +27,21 @@ MODS = os.path.join("C:", os.sep, "tfm2mods")
 LIVE = os.path.join("C:", os.sep, "Program Files (x86)", "Steam", "steamapps",
                     "common", "Teamfight Manager2", "TeamfightManager2.exe")
 
-CHAIN = ["0.5.2", "0.5.3", "0.5.4", "0.5.5", "0.5.6", "0.5.7", "0.5.8"]
+CHAIN = ["0.5.2", "0.5.3", "0.5.4", "0.5.5", "0.5.6", "0.5.7", "0.5.8", "0.6.0", "0.6.1"]
 
 
 def paths(v):
+    u"""★2026-09-23 정정 — `LIVE if v == "0.5.8"` 은 **낡은 가정**이었다.
+
+    이 도구를 쓰던 시점엔 설치본이 0.5.8 이라 그렇게 박아뒀는데, 지금 설치본은 0.6.1 이다.
+    그대로 두면 「0.5.8」을 달라고 해놓고 **0.6.1 바이너리를 읽고 성공으로 보고**한다 —
+    버전 대조 도구에서 가장 위험한 조용한 오염이다. 이제 **보관 폴더를 정본**으로 쓰고,
+    LIVE 는 보관본이 없을 때의 폴백으로만 둔다.
+    """
     pkl = os.path.join(MODS, "_fnidx_%s.pkl" % v.replace(".", ""))
-    exe = LIVE if v == "0.5.8" else os.path.join(ANA, "tfm2_%s" % v, "TeamfightManager2.exe")
+    exe = os.path.join(ANA, "tfm2_%s" % v, "TeamfightManager2.exe")
+    if not os.path.isfile(exe):
+        exe = LIVE
     return exe, pkl
 
 

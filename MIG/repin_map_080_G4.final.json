@@ -1,0 +1,671 @@
+{
+ "tfm2_transfer_fix": {
+  "0x1e321ba": {
+   "name": "RIP_SITES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x4ba(동일오프셋 가정)",
+   "locs": [
+    "src/lib.rs:58"
+   ],
+   "sect_old": ".text",
+   "new": "0x19035de",
+   "sect_new": ".text",
+   "new_bytes": "723afe02660f1106c6461800",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_MNEM",
+    "repin": "0x190360a",
+    "new": "0x19035de",
+    "insn": "movsd xmm, qword ptr [ri(8B) -> movsd xmm, qword ptr [ri(8B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x4ba(동일오프셋 가정)"
+   },
+   "new_aligned": "0x19035de",
+   "new_repin": "0x190360a",
+   "manual": "정렬 채택(엔진 0x190360a 오답) — movsd xmm0,[0.95](f2 0f 10 05 · 대상 0x48e7080) · 기본값1"
+  },
+  "0x1e321e9": {
+   "name": "RIP_SITES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x4e9(동일오프셋 가정)",
+   "locs": [
+    "src/lib.rs:60"
+   ],
+   "sect_old": ".text",
+   "new": "0x1903606",
+   "sect_new": ".text",
+   "new_bytes": "c70f872dfeffffeb08f20f10",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_LOOSE_GAP",
+    "repin": "0x1903639",
+    "new": "0x1903606",
+    "insn": "movsd xmm, qword ptr [ri(8B) -> movsd xmm, qword ptr [ri(8B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x4e9(동일오프셋 가정)"
+   },
+   "new_aligned": "0x1903606",
+   "new_repin": "0x1903639",
+   "manual": "정렬 채택(엔진 0x1903639 오답) — movsd xmm0,[0.95](f2 0f 10 05) · 기본값2"
+  },
+  "0x1e3224f": {
+   "name": "RIP_SITES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x54f(동일오프셋 가정)",
+   "locs": [
+    "src/lib.rs:54"
+   ],
+   "sect_old": ".text",
+   "new": "0x190366d",
+   "sect_new": ".text",
+   "new_bytes": "f2440f11561048837d10000f",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_LOOSE_GAP",
+    "repin": "0x190369f",
+    "new": "0x190366d",
+    "insn": "movsd xmm, qword ptr [ri(8B) -> movsd xmm, qword ptr [ri(8B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x54f(동일오프셋 가정)"
+   },
+   "new_aligned": "0x190366d",
+   "new_repin": "0x190369f",
+   "manual": "정렬 채택 — c 로드 movsd xmm6,[0.95](f2 0f 10 35 · 0.8.0b xmm7 -> 0.8.0 xmm6 되돌아감 · 접두 소스 수정)"
+  },
+  "0x1e32257": {
+   "name": "RVA_S_MAX",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x557(동일오프셋 가정)",
+   "locs": [
+    "src/lib.rs:46"
+   ],
+   "sect_old": ".text",
+   "new": "0x1903675",
+   "sect_new": ".text",
+   "new_bytes": "7d10000f846e010000ff157a",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_EXACT",
+    "repin": "0x19036a7",
+    "new": "0x1903675",
+    "insn": "maxsd xmm, xmm(4B) -> maxsd xmm, xmm(4B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x557(동일오프셋 가정)"
+   },
+   "new_aligned": "0x1903675",
+   "new_repin": "0x19036a7",
+   "manual": "정렬 채택 — maxsd xmm0,xmm6(f2 0f 5f c6 · ORIG_S_MAX c7->c6 소스 수정)"
+  },
+  "0x1e3225b": {
+   "name": "RIP_SITES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x55b(동일오프셋 가정)",
+   "locs": [
+    "src/lib.rs:56"
+   ],
+   "sect_old": ".text",
+   "new": "0x1903679",
+   "sect_new": ".text",
+   "new_bytes": "846e010000ff157aa6e50248",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_LOOSE_GAP",
+    "repin": "0x19036ab",
+    "new": "0x1903679",
+    "insn": "addsd xmm, qword ptr [ri(8B) -> addsd xmm, qword ptr [ri(8B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x55b(동일오프셋 가정)"
+   },
+   "new_aligned": "0x1903679",
+   "new_repin": "0x19036ab",
+   "manual": "정렬 채택 — addsd xmm0,[-0.95](f2 0f 58 05 · 대상 0x4909938)"
+  },
+  "0x1e323ab": {
+   "name": "INLINE@src/lib.rs:62",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x6ab(동일오프셋 가정)",
+   "locs": [
+    "src/lib.rs:62"
+   ],
+   "sect_old": ".text",
+   "new": "0x19037cc",
+   "sect_new": ".text",
+   "new_bytes": "29a5e50248837de800741848",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "NO_ALIGN",
+    "how": "REPIN",
+    "nown": "0x1903150",
+    "st": "NO_ALIGN"
+   },
+   "new_repin": "0x19037fb",
+   "manual": "수동(엔진 NO_ALIGN) — movapd xmm0,[{0.95,0}](66 0f 28 05 · 대상 0x4910b50)"
+  },
+  "0x1a247f0": {
+   "name": "RVA_P_FN",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/lib.rs:66"
+   ],
+   "sect_old": ".text",
+   "new": "0x16840f0",
+   "sect_new": ".text",
+   "new_bytes": "41565657534883ec48660f29",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택(STRONG) — 진입 16B 동일 · 신 콜러 추가(0x1dd3050·0x1dd39f0·0x16ca000·0x16dedd0)"
+  },
+  "0x474eff0": {
+   "name": "RIP_SITES",
+   "kind": "FAIL",
+   "note": "12B 2후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/lib.rs:54",
+    "src/lib.rs:58",
+    "src/lib.rs:60"
+   ],
+   "sect_old": ".rdata",
+   "new_repin": null,
+   "manual": ".rdata — 기본값1·2·c 의 신 rip 대상 · 값 0.95",
+   "new": "0x48e7080"
+  },
+  "0x4761b88": {
+   "name": "RIP_SITES",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/lib.rs:56"
+   ],
+   "sect_old": ".rdata",
+   "new_repin": null,
+   "manual": ".rdata — s.-c 신 rip 대상 · 값 -0.95",
+   "new": "0x4909938"
+  },
+  "0x47f3d70": {
+   "name": "INLINE@src/lib.rs:62",
+   "kind": "FAIL",
+   "note": "12B 2후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/lib.rs:62"
+   ],
+   "sect_old": ".rdata",
+   "new_repin": null,
+   "manual": ".rdata — s.def3 신 rip 대상 · 16B {0.95, 0}",
+   "new": "0x4910b50"
+  }
+ },
+ "tfm2_salary_rework": {
+  "0x1a247f0": {
+   "name": "RVA_P_FN",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/market_fix.rs:29"
+   ],
+   "sect_old": ".text",
+   "new": "0x16840f0",
+   "sect_new": ".text",
+   "new_bytes": "41565657534883ec48660f29",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택(STRONG) — 진입 16B 동일 · 신 콜러 추가(0x1dd3050·0x1dd39f0·0x16ca000·0x16dedd0)"
+  },
+  "0x1a5f460": {
+   "name": "RVA_CURVE",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/lib.rs:49"
+   ],
+   "sect_old": ".text",
+   "new": "0x16bf1f0",
+   "sect_new": ".text",
+   "new_bytes": "5657534883ec5066440f2944",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택(STRONG) — CURVE 진입 16B 동일"
+  },
+  "0x1a68da0": {
+   "name": "RVA_MARKET_VALUE",
+   "kind": "BYTES_UNIQUE(48B)",
+   "note": "",
+   "locs": [
+    "src/lib.rs:55"
+   ],
+   "sect_old": ".text",
+   "new": "0x16ca8a0",
+   "sect_new": ".text",
+   "new_bytes": "5657534883ec7066440f2954",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택(STRONG) — MARKET 진입 16B 동일"
+  },
+  "0x1a7f9e0": {
+   "name": "RVA_CONTRACT_DAYS",
+   "kind": "BYTES_UNIQUE(20B)",
+   "note": "",
+   "locs": [
+    "src/lib.rs:57"
+   ],
+   "sect_old": ".text",
+   "new": "0x1dd3f60",
+   "sect_new": ".text",
+   "new_bytes": "415741564154565755534883",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택(STRONG) — CONTRACT_DAYS 진입 동일"
+  },
+  "0x1e321ba": {
+   "name": "RIP_SITES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x4ba(동일오프셋 가정)",
+   "locs": [
+    "src/market_fix.rs:24"
+   ],
+   "sect_old": ".text",
+   "new": "0x19035de",
+   "sect_new": ".text",
+   "new_bytes": "723afe02660f1106c6461800",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_MNEM",
+    "repin": "0x190360a",
+    "new": "0x19035de",
+    "insn": "movsd xmm, qword ptr [ri(8B) -> movsd xmm, qword ptr [ri(8B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x4ba(동일오프셋 가정)"
+   },
+   "new_aligned": "0x19035de",
+   "new_repin": "0x190360a",
+   "manual": "정렬 채택(엔진 0x190360a 오답) — movsd xmm0,[0.95](f2 0f 10 05 · 대상 0x48e7080) · 기본값1"
+  },
+  "0x1e321e9": {
+   "name": "RIP_SITES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x4e9(동일오프셋 가정)",
+   "locs": [
+    "src/market_fix.rs:25"
+   ],
+   "sect_old": ".text",
+   "new": "0x1903606",
+   "sect_new": ".text",
+   "new_bytes": "c70f872dfeffffeb08f20f10",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_LOOSE_GAP",
+    "repin": "0x1903639",
+    "new": "0x1903606",
+    "insn": "movsd xmm, qword ptr [ri(8B) -> movsd xmm, qword ptr [ri(8B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x4e9(동일오프셋 가정)"
+   },
+   "new_aligned": "0x1903606",
+   "new_repin": "0x1903639",
+   "manual": "정렬 채택(엔진 0x1903639 오답) — movsd xmm0,[0.95](f2 0f 10 05) · 기본값2"
+  },
+  "0x1e3224f": {
+   "name": "RIP_SITES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x54f(동일오프셋 가정)",
+   "locs": [
+    "src/market_fix.rs:22"
+   ],
+   "sect_old": ".text",
+   "new": "0x190366d",
+   "sect_new": ".text",
+   "new_bytes": "f2440f11561048837d10000f",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_LOOSE_GAP",
+    "repin": "0x190369f",
+    "new": "0x190366d",
+    "insn": "movsd xmm, qword ptr [ri(8B) -> movsd xmm, qword ptr [ri(8B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x54f(동일오프셋 가정)"
+   },
+   "new_aligned": "0x190366d",
+   "new_repin": "0x190369f",
+   "manual": "정렬 채택 — c 로드 movsd xmm6,[0.95](f2 0f 10 35 · 0.8.0b xmm7 -> 0.8.0 xmm6 되돌아감 · 접두 소스 수정)"
+  },
+  "0x1e32257": {
+   "name": "RVA_S_MAX",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x557(동일오프셋 가정)",
+   "locs": [
+    "src/market_fix.rs:16"
+   ],
+   "sect_old": ".text",
+   "new": "0x1903675",
+   "sect_new": ".text",
+   "new_bytes": "7d10000f846e010000ff157a",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_EXACT",
+    "repin": "0x19036a7",
+    "new": "0x1903675",
+    "insn": "maxsd xmm, xmm(4B) -> maxsd xmm, xmm(4B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x557(동일오프셋 가정)"
+   },
+   "new_aligned": "0x1903675",
+   "new_repin": "0x19036a7",
+   "manual": "정렬 채택 — maxsd xmm0,xmm6(f2 0f 5f c6 · ORIG_S_MAX c7->c6 소스 수정)"
+  },
+  "0x1e3225b": {
+   "name": "RIP_SITES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x55b(동일오프셋 가정)",
+   "locs": [
+    "src/market_fix.rs:23"
+   ],
+   "sect_old": ".text",
+   "new": "0x1903679",
+   "sect_new": ".text",
+   "new_bytes": "846e010000ff157aa6e50248",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "DISAGREE_LOOSE_GAP",
+    "repin": "0x19036ab",
+    "new": "0x1903679",
+    "insn": "addsd xmm, qword ptr [ri(8B) -> addsd xmm, qword ptr [ri(8B)",
+    "repin_note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x55b(동일오프셋 가정)"
+   },
+   "new_aligned": "0x1903679",
+   "new_repin": "0x19036ab",
+   "manual": "정렬 채택 — addsd xmm0,[-0.95](f2 0f 58 05 · 대상 0x4909938)"
+  },
+  "0x1e323ab": {
+   "name": "RIP_SITES",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 0후보 / owner 0x1e31d00->0x1903150 off 0x6ab(동일오프셋 가정)",
+   "locs": [
+    "src/market_fix.rs:26"
+   ],
+   "sect_old": ".text",
+   "new": "0x19037cc",
+   "sect_new": ".text",
+   "new_bytes": "29a5e50248837de800741848",
+   "bytes_same": false,
+   "fn_start_new": false,
+   "fn_start_old": false,
+   "align": {
+    "verdict": "NO_ALIGN",
+    "how": "REPIN",
+    "nown": "0x1903150",
+    "st": "NO_ALIGN"
+   },
+   "new_repin": "0x19037fb",
+   "manual": "수동(엔진 NO_ALIGN) — movapd xmm0,[{0.95,0}](66 0f 28 05 · 대상 0x4910b50)"
+  },
+  "0x20d9830": {
+   "name": "RVA_DEMAND",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 784->784",
+   "locs": [
+    "src/lib.rs:47"
+   ],
+   "sect_old": ".text",
+   "new": "0x1dcda10",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택(STRONG) — DEMAND 진입 12B 동일 · 계약 (out,db,market,athlete,team,status,years) out+0x38"
+  },
+  "0x20de220": {
+   "name": "RVA_BASE_VALUE",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 696->696",
+   "locs": [
+    "src/lib.rs:53"
+   ],
+   "sect_old": ".text",
+   "new": "0x1915b80",
+   "sect_new": ".text",
+   "new_bytes": "415741564155415456575348",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택(STRONG) — BASE_VALUE 진입 15B 동일"
+  },
+  "0x474eff0": {
+   "name": "RIP_SITES",
+   "kind": "FAIL",
+   "note": "12B 2후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/market_fix.rs:22",
+    "src/market_fix.rs:24",
+    "src/market_fix.rs:25"
+   ],
+   "sect_old": ".rdata",
+   "new_repin": null,
+   "manual": ".rdata — 기본값1·2·c 의 신 rip 대상 · 값 0.95",
+   "new": "0x48e7080"
+  },
+  "0x4761b88": {
+   "name": "RIP_SITES",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/market_fix.rs:23"
+   ],
+   "sect_old": ".rdata",
+   "new_repin": null,
+   "manual": ".rdata — s.-c 신 rip 대상 · 값 -0.95",
+   "new": "0x4909938"
+  },
+  "0x47f3d70": {
+   "name": "RIP_SITES",
+   "kind": "FAIL",
+   "note": "12B 2후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/market_fix.rs:26"
+   ],
+   "sect_old": ".rdata",
+   "new_repin": null,
+   "manual": ".rdata — s.def3 신 rip 대상 · 16B {0.95, 0}",
+   "new": "0x4910b50"
+  }
+ },
+ "tfm2_inhibitor": {
+  "0x1b35690": {
+   "name": "RVA_SPAWN_MINION",
+   "kind": "FN_UNIQUE",
+   "note": "12B 9후보 / size 4430->4430",
+   "locs": [
+    "src/game.rs:9"
+   ],
+   "sect_old": ".text",
+   "new": "0x1ba4d20",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택 — 진입 꼬리 b8 18 12 00 그대로"
+  },
+  "0x1b3d450": {
+   "name": "RVA_AI_BUILDER",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 0 / mid:OWNER_NONE owner=0x1b3d450 off=0x0 skel 후보0 / head후보 0",
+   "locs": [
+    "src/ai.rs:14"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "수동(엔진 FAIL) — 유일 콜러 0x1c3920d 인자 7개 꼴 동일 · TowerType(+0x188) 스위치 표 대응 · od 배치 이동(TWIN 0x140->0x1D0 · SLOT2 0x1C0/1E0/200->0x288/2A8/2C8 소스 수정) · 꼬리 48 81 ec e8 그대로(sub rsp,0xbe8)",
+   "new": "0x1bb15a0"
+  },
+  "0x1c9b7b0": {
+   "name": "RVA_RECALC",
+   "kind": "BYTES_UNIQUE(48B)",
+   "note": "",
+   "locs": [
+    "src/game.rs:13"
+   ],
+   "sect_old": ".text",
+   "new": "0x1f3f810",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택"
+  },
+  "0x1ca6eb0": {
+   "name": "RVA_ADD_BUFF",
+   "kind": "BYTES_UNIQUE(20B)",
+   "note": "",
+   "locs": [
+    "src/game.rs:12"
+   ],
+   "sect_old": ".text",
+   "new": "0x1f42e70",
+   "sect_new": ".text",
+   "new_bytes": "41565657534883ec284889ce",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택"
+  },
+  "0x20130d0": {
+   "name": "RVA_TOWER_UPDATE",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 0 / mid:OWNER_NONE owner=0x20130d0 off=0x0 skel 후보0 / head후보 0",
+   "locs": [
+    "src/game.rs:8"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "수동(엔진 FAIL) — 신 디스패처 0x1f42f70 kind 별 함수 포인터 표(lea 0x1f47819) · 인자 (w,vt,rng,ctx,id,ev) 꼴 동일(vt+0x208/0x210 get·ctx+0x38) · Tower +0xD0/+0xE8 그대로 · 꼬리 48 81 ec 68(구 78 소스 수정)",
+   "new": "0x15eafb0"
+  },
+  "0x1b97630": {
+   "name": "RVA_ADD_ENTITY",
+   "kind": "BYTES_UNIQUE(12B)",
+   "note": "",
+   "locs": [
+    "src/game.rs:11"
+   ],
+   "sect_old": ".text",
+   "new": "0x1c02750",
+   "sect_new": ".text",
+   "new_bytes": "555657534881ecc807000048",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택 — World vtable A +0x1A8"
+  },
+  "0x1ba2ab0": {
+   "name": "RVA_MOBATICK",
+   "kind": "FAIL",
+   "note": "12B 9후보 / fn:NONE skel 후보0 / head후보 0 / mid:OWNER_NONE owner=0x1ba2ab0 off=0x0 skel 후보0 / head후보 0",
+   "locs": [
+    "src/game.rs:7"
+   ],
+   "sect_old": ".text",
+   "new_repin": null,
+   "manual": "수동(엔진 FAIL) — World vtable A +0x1C0 · 꼬리 b8 48 1e 00(구 78 소스 수정)",
+   "new": "0x1c0da30"
+  },
+  "0x1be8880": {
+   "name": "RVA_ENTITY_CLONE",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/game.rs:10"
+   ],
+   "sect_old": ".text",
+   "new": "0x1c52a30",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택"
+  },
+  "0x2f1d7a0": {
+   "name": "RVA_KEYRES",
+   "kind": "BYTES_UNIQUE(32B)",
+   "note": "",
+   "locs": [
+    "src/view.rs:14"
+   ],
+   "sect_old": ".text",
+   "new": "0x26bb670",
+   "sect_new": ".text",
+   "new_bytes": "5556574883ec70488d6c2470",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택 — 진입 16B 동일 · 오퍼랜드 diff 0/236(VE 버프 0x158/0x160 그대로)"
+  },
+  "0x479dc50": {
+   "name": "RVA_VT_MOBA_A",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:NO_OWNER 구 exe owner 없음",
+   "locs": [
+    "src/game.rs:14"
+   ],
+   "sect_old": ".rdata",
+   "new_repin": null,
+   "manual": "수동(엔진 FAIL) — .rdata World vtable A: +0x1A8=0x1c02750 · +0x1C0=0x1c0da30",
+   "new": "0x49557a8"
+  },
+  "0x2f33650": {
+   "name": "RVA_MINIMAP",
+   "kind": "MID_OWNER_CG_NONE",
+   "note": "12B 9후보 / owner 0x2f33650->0x3541b30 본문검색 off 0x0->0x0",
+   "locs": [
+    "src/timer.rs:15"
+   ],
+   "sect_old": ".text",
+   "new": "0x3541b30",
+   "sect_new": ".text",
+   "new_bytes": "554157415641554154565753",
+   "bytes_same": true,
+   "fn_start_new": true,
+   "fn_start_old": true,
+   "manual": "엔진 채택 — 꼬리 48 81 ec 48(구 58 소스 수정) · GV 필드 일괄 +0x18 · VE 0x298 버킷·필드 그대로"
+  },
+  "0x1b62517": {
+   "name": "RVA_MINION_RANGE_GATE",
+   "kind": "FAIL",
+   "note": "12B 0후보 / fn:NOT_FN_START 구 exe 함수시작 아님 / mid:OWNER_NONE owner=0x1b61ab0 off=0xa67 skel 후보0 / head후보 0",
+   "locs": [
+    "src/game.rs:19"
+   ],
+   "sect_old": ".text",
+   "align": {
+    "verdict": "FAIL_ALIGNED_EXACT",
+    "how": "C:CALLEE 10/10 (2위 6) size 6195->5395",
+    "new": "0x1bc7aba",
+    "insn": "movabs rcx, xd(10B) -> movabs rcx, xd(10B)"
+   },
+   "new_aligned": "0x1bc7aba",
+   "new_repin": null,
+   "manual": "정렬 채택 — mov rcx,imm64(80000²+1) 그대로 · cmp r10,rcx -> cmp r8,rcx(49 39 ca -> 49 39 c8 소스 수정)",
+   "new": "0x1bc7aba"
+  }
+ }
+}
